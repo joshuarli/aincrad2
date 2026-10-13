@@ -8,7 +8,7 @@
 {{ facts(figures, "") }}
 <div class="cols">
     <section class="section" data-section="living"><h2>Living here, best ranked first</h2>
-        <div class="band-names">{% for name in living %}{{ name }}{% endfor %}</div>
+        <div class="names">{% for name in living %}{{ name }}{% endfor %}</div>
         {% if living_more %}<span class="detail caption count-more">and {{ living_more }} more</span>{% endif %}
     </section>
     <section class="section" data-section="stays"><h2>Stays that ended, latest first</h2>

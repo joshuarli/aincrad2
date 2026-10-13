@@ -9,9 +9,9 @@
 {% elif view == "takings" %}
     {% if nothing %}none{% else %}<span class="xp">{{ xp }} XP</span> · <span class="coin">{{ col }}</span>{% endif %}
 {% elif view == "stops" %}
-    <div class="outing-stops" style="--stops: {{ stops|length }}">
+    <div class="trail clocked">
         {% for stop in stops %}
-            <div class="outing-stop"><i></i><span class="at">{{ stop.at }}</span>{% for said in stop.said %}<p>{{ said }}</p>{% endfor %}</div>
+            <div class="stop"><i></i><span class="at">{{ stop.at }}</span>{% for said in stop.said %}<p>{{ said }}</p>{% endfor %}</div>
         {% endfor %}
     </div>
 {% elif view == "people" %}

@@ -4,15 +4,15 @@
   no sheet of the rest.
 #}
 {% if view == "days" %}
-    <figure class="figure hunt-figure">
-        <div class="hunt-days" style="--days: {{ days }}">
+    <figure class="figure">
+        <div class="daybars" style="grid-template-columns: repeat({{ days }}, 1fr)">
             {% for column in columns %}
-                <div class="hunt-day"{% if column.said %} data-reveal="{{ column.said }}" tabindex="0"{% endif %} style="--h: {{ column.height }}px">
+                <div class="d" style="--h: {{ column.height }}{% if column.tier %}; --tier: {{ column.tier }}{% endif %}"{% if column.said %} data-reveal="{{ column.said }}" tabindex="0"{% endif %}>
                     {% if column.fell %}<span class="who">{{ column.fell }}</span><span class="mark">{% for _ in range(column.daggers) %}†{% endfor %}</span>{% endif %}<i></i>
                 </div>
             {% endfor %}
         </div>
-        <div class="hunt-axis" style="--days: {{ days }}">{% for tick in ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+        <div class="dayaxis" style="grid-template-columns: repeat({{ days }}, 1fr)">{% for tick in ticks %}<span>{{ tick }}</span>{% endfor %}</div>
         <figcaption class="caption">{{ caption }}</figcaption>
     </figure>
 {% elif view == "creatures" %}
@@ -25,7 +25,7 @@
         </div>
     {% endfor %}
 {% elif view == "hunters" %}
-    <div class="hunt-hist">
+    <div class="hist">
         {% for row in rows %}<span>{{ row.said }}</span><span class="dots">{% for _ in range(row.people) %}<i></i>{% endfor %}</span>{% endfor %}
     </div>
     <p class="note">{{ note }}</p>

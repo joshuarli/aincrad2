@@ -30,8 +30,11 @@ const LISTED:usize=8;
 /// How many outings through a place its drawing reads, the latest ones, so that a long
 /// run costs no more to draw than a short one.
 const OUTINGS_READ:usize=2000;
-/// How many places stand on the way through a place.
+/// How many places stand on the way through a place, and how many of those who fell on one day the day strip names.
 const STOPS_DRAWN:usize=7;
+const FELL_NAMED:usize=3;
+/// How many places beyond where an outing got to its way shows as ground that lay ahead.
+const AHEAD_DRAWN:usize=3;
 
 /// The largest whole number whose square is no more than `value`.
 /// How often hunting meets something, from the meetings an hour in thousandths: "1 meeting an
@@ -173,12 +176,30 @@ impl<'a> Ctx<'a> {
         let mut stood=places::stood(world,expedition);
         for place in [expedition.origin,expedition.deepest] {if !stood.contains(&place) {stood.push(place);}}
         let way=self.way_through(expedition.deepest,&stood)?;
-        let here=way.stops.iter().find(|(place,_)|*place==expedition.deepest).map_or(0,|(_,y)|*y);
-        let beyond=way.stops.iter().any(|(_,y)|*y>here);
-        let stops:Vec<_>=way.stops.iter().map(|(place,y)| {
-            let count=fights.iter().filter(|at|*at==place).count();
-            context! {link=>html(self.mention(Ref::Location(*place))),here=>*place==expedition.deepest,end=>*place==expedition.deepest&&beyond,ahead=>*y>here,
-                fights=>count,fell=>fell.iter().filter(|at|*at==place).count()}
+        // The way outings walked may end where this one did; the ground beyond that the run's outings reached is what lay ahead.
+        let mut places:Vec<LocationId>=way.stops.iter().map(|(place,_)|*place).collect();
+        let strata_of=|places:&[LocationId]|Strata::new(world,&self.saved.content,places.iter().copied());
+        let here_y=strata_of(&places).y(expedition.deepest);
+        let beyond_way=way.stops.iter().any(|(_,y)|*y>here_y);
+        if !beyond_way {
+            if let Some(floor)=a2_analysis::floors::of_location(&self.saved.content,expedition.deepest) {
+                let figures=self.place_figures();
+                let mut more:Vec<LocationId>=floor.locations.iter().copied().filter(|place|!places.contains(place)&&!figures[place.index()].outings.is_empty()).collect();
+                let wide=strata_of(&[places.clone(),more.clone()].concat());
+                more.retain(|place|wide.y(*place)>wide.y(expedition.deepest));
+                more.sort_by_key(|place|(wide.y(*place),*place));
+                places.extend(more.into_iter().take(AHEAD_DRAWN));
+            }
+        }
+        let strata=strata_of(&places);
+        places.sort_by_key(|place|(strata.y(*place),*place));
+        let here=strata.y(expedition.deepest);
+        let beyond=places.iter().any(|place|strata.y(*place)>here);
+        let stops:Vec<_>=places.iter().map(|place| {
+            let (place,y)=(*place,strata.y(*place));
+            let count=fights.iter().filter(|at|**at==place).count();
+            context! {link=>html(self.mention(Ref::Location(place))),here=>place==expedition.deepest,end=>place==expedition.deepest&&beyond,ahead=>y>here,
+                fights=>count,fell=>fell.iter().filter(|at|**at==place).count()}
         }).collect();
         let marks=[(!fights.is_empty()).then_some("● a fight"),(!fell.is_empty()).then_some("† where they fell"),beyond.then_some("the dashed places lay ahead")];
         let marks:Vec<&str>=marks.into_iter().flatten().collect();
@@ -197,21 +218,31 @@ impl<'a> Ctx<'a> {
             if let Some(count)=hunts.get_mut(usize::try_from(event.time.day()).expect("days fit")) {*count+=1;}
         }
         let most=hunts.iter().copied().max().unwrap_or(0).max(1);
-        // A bar is six pixels to a hunt while the busiest day fits the strip, and scaled to it past that.
-        let tall=|count:u32|if most<=14 {count*6} else {count*84/most};
+        // A bar is a unit to a hunt while the busiest day fits the strip, and scaled to it past that (a day with hunts is never flat).
+        let tall=|count:u32|if most<=14 || count==0 {count} else {(count*14/most).max(1)};
+        // A name over a day is lifted a step where the one before it stands close enough to meet it.
+        let mut last_named:Option<(usize,usize)>=None;
         let columns:Vec<_>=hunts.iter().enumerate().map(|(day,count)| {
             let fell:Vec<&(PlayerId,a2_base::SimTime,a2_base::ids::EventId)>=held.fell.iter().filter(|(_,at,_)|usize::try_from(at.day()).is_ok_and(|fell|fell==day)).collect();
+            let tier=if fell.is_empty() {0} else {
+                let tier=match last_named {Some((at,tier)) if day-at<5=>(tier+1)%3,_=>0};
+                last_named=Some((day,tier));tier
+            };
             context! {
-                height=>tall(*count),
+                height=>tall(*count),tier,
                 said=>(*count>0).then(||format!("Day {day}: {}",plural(i64::from(*count),"hunt","hunts"))),
-                fell=>(!fell.is_empty()).then(||html(fell.iter().map(|(player,..)|self.mention(Ref::Player(*player))).collect::<Vec<_>>().join(", "))),
+                fell=>(!fell.is_empty()).then(||{
+                    let named:Vec<String>=fell.iter().take(FELL_NAMED).map(|(player,..)|self.mention(Ref::Player(*player))).collect();
+                    let rest=fell.len().saturating_sub(FELL_NAMED);
+                    html(if rest>0 {format!("{} and {rest} more",named.join(", "))} else {named.join(", ")})
+                }),
                 daggers=>fell.len(),
             }
         }).collect();
         let ticks:Vec<_>=(0..days).map(|day|if day%5==0 {day.to_string()} else {String::new()}).collect();
         let first=hunts.iter().position(|count|*count>0);
         let total:u32=hunts.iter().sum();
-        let mut caption=format!("Hunts here on each day, {} in all",grouped(u64::from(total)));
+        let mut caption=if total==0 {"Nobody hunted here".to_owned()} else {format!("Hunts here on each day, {} in all",grouped(u64::from(total)))};
         if let Some(first)=first.filter(|first|*first>0) {caption.push_str(&format!(", none before day {first}"));}
         if !held.fell.is_empty() {caption.push_str("; † a person who fell");}
         caption.push('.');
@@ -251,7 +282,7 @@ impl<'a> Ctx<'a> {
         let line=crate::report::presentation::line_break(self.assets);
         // The days it was hunted on, then two columns: what lives there and who hunts there. A column with nothing in
         // the other beside it stands the sheet's width.
-        if held.hunts>0 {sheet=sheet.section("days","",None,self.hunt_days(id,held));}
+        if held.hunts>0||!held.fell.is_empty() {sheet=sheet.section("days","",None,self.hunt_days(id,held));}
         let mut left:Vec<(&str,String,Option<usize>,String)>=Vec::new();
         let mut right:Vec<(&str,String,Option<usize>,String)>=Vec::new();
         // What lives there, one creature to a row, with how often a meeting is of how many of it.
@@ -260,6 +291,9 @@ impl<'a> Ctx<'a> {
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
             let mut kinds:Vec<MonsterId>=Vec::new();
             for group in groups {if !kinds.contains(&group.monster) {kinds.push(group.monster);}}
+            // The meetings an hour are the place's, said once: on a creature's row where one lives there, and else in the heading.
+            let rate=(!unvisited).then(||meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency)));
+            let several=kinds.len()>1;
             let rows:Vec<_>=kinds.iter().map(|kind| {
                 let mut sizes:std::collections::BTreeMap<u16,i64>=std::collections::BTreeMap::new();
                 for group in groups.iter().filter(|group|group.monster==*kind) {*sizes.entry(group.count).or_insert(0)+=i64::from(group.weight);}
@@ -270,9 +304,10 @@ impl<'a> Ctx<'a> {
                     context! {width=>format!("{}.{}",share/10,share%10),common=>*weight==most&&sizes.len()>1,said=>if unvisited {format!("×{count}")} else if *weight==most&&sizes.len()>1 {format!("×{count}, most often")} else {format!("×{count}")},
                         tip=>(!unvisited).then(||format!("{} of meetings",a2_analysis::scales::percent(share)))}
                 }).collect();
-                context! {name=>html(self.mention(Ref::Monster(*kind))),rate=>(!unvisited).then(||meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency))),packs}
+                context! {name=>html(self.mention(Ref::Monster(*kind))),rate=>if several {None} else {rate.clone()},packs}
             }).collect();
-            if !rows.is_empty() {left.push(("creatures","Lives here".to_owned(),None,self.assets.render("place-sheet.html",context! {view=>"creatures",rows})));}
+            let lead=match (&rate,several) {(Some(rate),true)=>format!("Lives here, {rate}"),_=>"Lives here".to_owned()};
+            if !rows.is_empty() {left.push(("creatures",escape(&lead),None,self.assets.render("place-sheet.html",context! {view=>"creatures",rows})));}
         }
         // Who hunts there: one dot a person, a row for each number of hunts, the busiest named.
         if !held.hunters.is_empty() {
@@ -284,7 +319,8 @@ impl<'a> Ctx<'a> {
             let named:Vec<String>=busiest.iter().take(3).map(|player|self.mention(Ref::Player(**player))).collect();
             let rest=busiest.len().saturating_sub(3);
             let busiest_said=if rest>0 {format!("{} and {rest} more",named.join(", "))} else {super::list_and(&saved.world.telling,&named)};
-            let note=format!("One dot a person, {} in all. Most hunts, {top} each: {busiest_said}.",held.hunters.len());
+            let each=if busiest.len()>1 {format!("{top} each")} else {top.to_string()};
+            let note=format!("One dot a person, {} in all. Most hunts, {each}: {busiest_said}.",held.hunters.len());
             right.push(("hunters","Who hunts here".to_owned(),None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,note=>html(note)})));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.

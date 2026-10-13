@@ -8,7 +8,7 @@
 {{ facts(facts_rows, "") }}
 {% if members %}
     <section class="section" data-section="members"><h2>Members</h2>
-        <div class="band-names">{% for member in members %}{{ member }}{% endfor %}</div>
+        <div class="names">{% for member in members %}{{ member }}{% endfor %}</div>
         {% if members_more %}<span class="detail caption count-more">and {{ members_more }} more</span>{% endif %}
     </section>
 {% endif %}
@@ -26,10 +26,10 @@
                     {%- for mark in lane.marks %}<i class="band-mark {{ mark.kind }}" style="left: {{ mark.at }}%" data-reveal="{{ mark.reveal }}" tabindex="0"><b>{{ mark.label }}</b></i>{% endfor -%}
                 </div></div>
             {% endfor %}
-            <div class="band-axis">{% for tick in ticks %}<span style="left: {{ tick.at }}%">{{ tick.day }}</span>{% endfor %}</div>
+            <div class="band-axis"><span></span><div class="band-ticks">{% for tick in ticks %}<span style="left: {{ tick.at }}%">{{ tick.day }}</span>{% endfor %}</div></div>
         </div>
         {% if lanes_more %}<span class="detail caption count-more">and {{ lanes_more }} more {{ "person" if lanes_more == 1 else "people" }}</span>{% endif %}
-        <p class="band-key"><i class="join"></i> founded or joined · <i class="leave"></i> left, and why · <i class="dues"></i> dues paid, in col · the dark mark is the last to leave</p>
+        <p class="band-key"><i class="join"></i> founded or joined · <i class="leave"></i> left, and why · <i class="dues"></i> dues paid, in col{% if ended %} · the dark mark is the last to leave{% endif %}</p>
     </section>
 {% endif %}
 {% if ledger %}<p class="note band-footnote">{{ ledger }}</p>{% endif %}

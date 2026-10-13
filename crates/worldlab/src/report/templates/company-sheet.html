@@ -9,7 +9,7 @@
 {% if steadied %}
     <section class="section" data-section="steadied">
         {% for steady in steadied %}
-            <div class="row"><span>{{ steady.said }}</span><span class="band-pips" role="img" aria-label="{{ steady.said_times }}" data-reveal="{{ steady.said_times }}" tabindex="0">{% for _ in range(steady.pips) %}<i></i>{% endfor %}{% if steady.times > steady.pips %}<small>×{{ steady.times }}</small>{% endif %}</span></div>
+            <div class="row"><span>{{ steady.said }}</span><span class="pips" role="img" aria-label="{{ steady.said_times }}" data-reveal="{{ steady.said_times }}" tabindex="0">{% for _ in range(steady.pips) %}<i class="on"></i>{% endfor %}{% if steady.times > steady.pips %}<small>×{{ steady.times }}</small>{% endif %}</span></div>
         {% endfor %}
         {% if steadied_more %}<span class="detail caption count-more">and {{ steadied_more }} more</span>{% endif %}
     </section>

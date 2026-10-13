@@ -5,9 +5,9 @@
   fought there and a dagger someone who fell there.
 #}
 <figure class="figure">
-    <div class="way-trail">
+    <div class="trail">
         {% for stop in stops %}
-            <div class="way-stop{% if stop.here %} here{% endif %}{% if stop.end %} end{% endif %}{% if stop.ahead %} ahead{% endif %}"><i></i>
+            <div class="stop{% if stop.here %} here{% endif %}{% if stop.end %} end{% endif %}{% if stop.ahead %} ahead{% endif %}"><i></i>
                 {%- if stop.fights or stop.fell %}<span class="marks">
                     {%- if stop.fights %}<span class="fight">{% if stop.fights > 5 %}●×{{ stop.fights }}{% else %}{% for _ in range(stop.fights) %}●{% if not loop.last %} {% endif %}{% endfor %}{% endif %}</span>{% endif %}
                     {%- if stop.fell %} {% for _ in range(stop.fell) %}†{% endfor %}{% endif %}</span>{% endif %}

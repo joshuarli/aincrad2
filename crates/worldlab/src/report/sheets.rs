@@ -737,6 +737,7 @@ impl<'a> Ctx<'a> {
     }
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
+    #[cfg(test)]
     pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {self.fights_except(evidence,shown,|_|false)}
     /// The same, leaving out the fights `skip` says another chip already stands for; those are not counted as shown.
     pub(super) fn fights_except(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>,skip:impl Fn(FightId)->bool)->String {

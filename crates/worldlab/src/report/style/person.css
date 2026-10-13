@@ -138,11 +138,6 @@
 /* A link to a fallen person's own record (their ledger, their death, what they made) names no one: it is no name to mark. */
 .ref[data-gone][data-kind="record"]::after, .ref[data-gone][data-kind="death"]::after { content: none; }
 
-/* People told by their names alone, as a wrapped run: a household's tenants and a band's members. Their trade, level
-   and rank are the name's tooltip, so nothing repeats them beside every name. */
-.band-names { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.band-names > .ref { white-space: nowrap; }
-
 /* A band's story as lanes: a lane for each person, a mark where they joined, left, or paid dues, on the run's days. */
 .band-lanes { margin-top: var(--s3); }
 .band-lane { display: grid; grid-template-columns: 160px 1fr; align-items: center; height: 56px; border-bottom: 1px solid var(--rule); }
@@ -156,16 +151,15 @@
 .band-mark.dues { background: var(--col); }
 .band-mark.dues b { top: -16px; color: var(--col); }
 .band-mark.last { background: var(--ink); width: 14px; height: 14px; margin: -7px 0 0 -7px; }
-.band-axis { position: relative; height: 16px; margin: var(--s1) 0 0 160px; font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
-.band-axis span { position: absolute; transform: translateX(-50%); }
-.band-axis span:first-child { transform: none; }
+.band-axis { display: grid; grid-template-columns: 160px 1fr; margin-top: var(--s1); font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.band-ticks { position: relative; height: 16px; }
+.band-ticks span { position: absolute; transform: translateX(-50%); }
+.band-ticks span:first-child { transform: none; }
 .band-key { margin-top: var(--s3); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 .band-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .band-key i.join { background: var(--ink); }
 .band-key i.leave { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .band-key i.dues { background: var(--col); }
 .band-footnote { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-/* Who steadied whom, as dots for the times. */
-.band-pips { display: inline-flex; gap: var(--s1); align-items: center; }
-.band-pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
-.band-pips small { margin-left: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+/* A count that is more than the dots drawn for it. */
+.pips small { margin-left: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }

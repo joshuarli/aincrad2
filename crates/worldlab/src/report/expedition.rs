@@ -34,8 +34,9 @@ const PRIOR_DAYS:u32=14;
 const PRIOR_ROWS:usize=1;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
-/// The most stops a raid's story is told in.
+/// The most stops a raid's story is told in, and the most things it tells beside the call.
 const STOPS:usize=4;
+const RAID_BEATS:usize=4;
 pub(super) const TITLE:&str="Notable expeditions";
 
 /// An outing's aftermath with walking away from a party said once for each who did. An outing of one person had no party to walk away
@@ -153,13 +154,14 @@ impl<'a> Ctx<'a> {
             None=>("set out".to_owned(),format!("It went in {knew}.")),
         })
     }
-    /// A fight's sheet as a plain link in its own color, where the run kept one the tab gives a sheet.
-    pub(super) fn battle_link(&self,fight:FightId,label:&str)->Option<String> {
-        let target=Ref::Fight(fight);
+    /// A link to a thing's sheet in the color of what it is and no other: the way a row names a battle or a march whose outcome
+    /// is in its words. None where the tab gives the thing no sheet.
+    pub(super) fn plain_link(&self,target:Ref,kind:&str,label:&str)->Option<String> {
         if !self.has_sheet(target) {return None;}
-        let result=super::fight::result_name(self.fight(fight).result).1;
-        Some(self.assets.render_inline("mention.html",&[("class","ref"),("key",&self.key(target)),("kind","battle"),("attrs",&self.data("result",result)),("label",label)]))
+        Some(self.assets.render_inline("mention.html",&[("class","ref"),("key",&self.key(target)),("kind",kind),("attrs",""),("label",label)]))
     }
+    /// A fight's sheet as a plain link, where the run kept one the tab gives a sheet.
+    pub(super) fn battle_link(&self,fight:FightId,label:&str)->Option<String> {self.plain_link(Ref::Fight(fight),"battle",label)}
     /// Who called a raid: the one whose call the company mustered on.
     fn raid_caller(&self,expedition:&Expedition)->Option<PlayerId> {
         let (raid,_)=expedition.raid()?;
@@ -218,7 +220,21 @@ impl<'a> Ctx<'a> {
             }
             last=this;
         }
-        beats.into_iter().map(|(beat,count)|if count>1 {Beat {told:self.say_html("outing-log-repeat",&[("{what}",beat.told.trim_end_matches('.').to_owned()),("{count}",count.to_string())])+".",..beat} } else {beat}).collect()
+        let beats:Vec<Beat>=beats.into_iter().map(|(beat,count)|if count>1 {Beat {told:self.say_html("outing-log-repeat",&[("{what}",beat.told.trim_end_matches('.').to_owned()),("{count}",count.to_string())])+".",..beat} } else {beat}).collect();
+        // Fights the run kept no sheet of that read alike on one day at one place are one line that says how often: it is the same
+        // words over again otherwise.
+        let mut folded:Vec<(Beat,u32)>=Vec::new();
+        for beat in beats {
+            let alike=beat.row.as_ref().filter(|row|row.battle.is_none());
+            let same=alike.and_then(|row|folded.iter().position(|(held,_)|held.place==beat.place&&held.time.day()==beat.time.day()&&held.row.as_ref().is_some_and(|other|other.battle.is_none()&&other.met==row.met&&other.figures==row.figures)));
+            match same {Some(at)=>folded[at].1+=1,None=>folded.push((beat,1))}
+        }
+        folded.into_iter().map(|(beat,times)| {
+            if times==1 {return beat;}
+            let often=if times==2 {"twice".to_owned()} else {format!("{times} times")};
+            let said=|told:&str|format!("{}, {often}.",told.trim_end_matches('.'));
+            Beat {told:said(&beat.told),short:beat.short.as_deref().map(said),row:beat.row.map(|row|FightRow {figures:format!("{} · {often}",row.figures),..row}),..beat}
+        }).collect()
     }
 
     pub(super) fn expedition_sheet(&self,id:ExpeditionId)->Entry {
@@ -360,12 +376,12 @@ impl<'a> Ctx<'a> {
         let Some(company)=self.groups().raids.iter().find(|company|company.raid==raid) else {return self.mention(Ref::Raid(raid));};
         let (before,after)=self.raid_name_parts(company);
         let head=before.strip_suffix(" on ").unwrap_or(&before);
-        format!("{}{}.",self.mention_as(Ref::Raid(raid),head),escape(&after))
+        format!("{}{}.",self.plain_link(Ref::Raid(raid),"group",head).unwrap_or_else(||escape(head)),escape(&after))
     }
     /// The stops of a raid's story: the call first, then what weighed most of what happened, those of one minute and one place
     /// together under the time and the place's name. Never more than four stops: the lightest beats go first.
     fn outing_stops(&self,expedition:&Expedition,beats:Vec<Beat>)->Vec<Value> {
-        let mut kept=heaviest_in_order(beats,HAPPENED);
+        let mut kept=heaviest_in_order(beats,RAID_BEATS);
         let group=|kept:&[Beat]|{let mut stops:Vec<(SimTime,Option<LocationId>)>=Vec::new();for beat in kept {let key=(beat.time,beat.place);if stops.last()!=Some(&key) {stops.push(key);}}stops};
         while group(&kept).len()>STOPS {
             let lightest=(0..kept.len()).min_by_key(|at|(kept[*at].weight,std::cmp::Reverse(*at))).expect("a march has beats");

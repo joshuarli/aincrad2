@@ -43,7 +43,7 @@ pub(super) struct Groups {pub(super) companies:Vec<Company>,pub(super) household
 
 /// A dungeon battle as much as the saved outing log or retained fight record can tell.
 struct RaidBattle {
-    id:FightId,time:SimTime,place:LocationId,enemy:Ref,count:u16,result:FightResult,
+    id:FightId,time:SimTime,enemy:Ref,count:u16,result:FightResult,
     harm:Option<u32>,remedies:Option<u16>,xp:u32,col:u32,
 }
 
@@ -233,16 +233,6 @@ impl<'a> Ctx<'a> {
     fn ended_said(&self,company:&Company)->Option<String> {
         CompanyTeller::new(&self.saved.world,&self.saved.content).ended(company).map(|told|self.told(&told.text,&told.mentions))
     }
-    /// What the record holds of a company: its hunts, who steadied whom, dates kept, a wedding, heirs named.
-    fn company_record(&self,company:&Company)->String {
-        let told=CompanyTeller::new(&self.saved.world,&self.saved.content).tell(company);
-        self.told(&told.text,&told.mentions)
-    }
-    /// A company's account in a sentence: when it began hunting together and when it last did.
-    fn company_said(&self,company:&Company,people:String)->String {
-        let (first,last)=(company.first.day().to_string(),company.last.day().to_string());
-        if first==last {self.say_html("company-lede-one-day",&[("{people}",people),("{first}",first)])} else {self.say_html("company-lede",&[("{people}",people),("{first}",first),("{last}",last)])}
-    }
     pub(super) fn company_sheet(&self,first_hunt:EventId)->Entry {
         let company=self.company(first_hunt);
         let world=&self.saved.world;
@@ -309,7 +299,7 @@ impl<'a> Ctx<'a> {
             context! {name=>html(self.mention(Ref::Player(tenancy.who))),value=>days(tenancy.from.day(),at.day())}
         }).collect();
         let mut facts=Facts::default();
-        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("<span class=\"money\">{}</span> a week",col(rent)));}
+        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("<span class=\"col-n\">{}</span> a week",col(rent)));}
         facts=facts.add("Most at once",home.most);
         let body=self.assets.render("household-sheet.html",context! {
             lede=>html(lede),figures=>facts.rows(),living=>living_names,living_more=>living.len().saturating_sub(HOUSEHOLD_ROWS),
@@ -332,7 +322,7 @@ impl<'a> Ctx<'a> {
                 let Line::Fight {time,fight,place,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
                 if seen.contains(&fight) {continue;}
                 seen.push(fight);
-                battles.push(RaidBattle {id:fight,time,place,enemy:boss.map_or(Ref::Monster(monster),Ref::Boss),count,result,harm:Some(harm),remedies:Some(remedies),xp,col});
+                battles.push(RaidBattle {id:fight,time,enemy:boss.map_or(Ref::Monster(monster),Ref::Boss),count,result,harm:Some(harm),remedies:Some(remedies),xp,col});
             }
         }
         // A retained battle still belongs in the raid account if its outing log was not
@@ -341,7 +331,7 @@ impl<'a> Ctx<'a> {
             if seen.contains(&fight.id) {continue;}
             seen.push(fight.id);
             let (xp,col)=fight.rewards.iter().fold((0u32,0u32),|(xp,col),reward|(xp+reward.xp,col+reward.col));
-            battles.push(RaidBattle {id:fight.id,time:fight.time,place:fight.location,enemy:fight.boss.map_or(Ref::Monster(fight.monster),Ref::Boss),count:fight.count,result:fight.result,harm:None,remedies:None,xp,col});
+            battles.push(RaidBattle {id:fight.id,time:fight.time,enemy:fight.boss.map_or(Ref::Monster(fight.monster),Ref::Boss),count:fight.count,result:fight.result,harm:None,remedies:None,xp,col});
         }
         battles.sort_by_key(|battle|(battle.time,battle.id));
         let told=battles.iter().map(|battle| {
@@ -353,14 +343,12 @@ impl<'a> Ctx<'a> {
             };
             // A fight the run kept opens its sheet from the name it is called by; one it did not is that name, unlinked.
             let called=format!("{} · {enemy} · {result_word}",if world.fights.binary_search_by_key(&battle.id,|kept|kept.id).is_ok_and(|at|world.fights[at].raid.is_some()) {"Raid battle"} else {"Battle"});
-            let link=if self.has_sheet(Ref::Fight(battle.id)) {
-                self.assets.render_inline("mention.html",&[("class","ref"),("key",&self.key(Ref::Fight(battle.id))),("kind","battle"),("attrs",&self.data("result",result_key)),("label",&called)])
-            } else {escape(&called)};
+            let link=self.battle_link(battle.id,&called).unwrap_or_else(||escape(&called));
             let mut figures=Vec::new();
             if let Some(harm)=battle.harm {figures.push(format!("<span class=\"bad\">{} HP lost</span>",super::grouped(u64::from(harm))));}
             if let Some(remedies)=battle.remedies.filter(|count|*count>0) {figures.push(plural(i64::from(remedies),"remedy","remedies"));}
-            if battle.xp>0 {figures.push(format!("<span class=\"xp\">{} XP</span>",super::grouped(u64::from(battle.xp))));}
-            if battle.col>0 {figures.push(format!("<span class=\"coin\">{}</span>",super::works::col(i64::from(battle.col))));}
+            if battle.xp>0 {figures.push(format!("<span class=\"xp-n\">{} XP</span>",super::grouped(u64::from(battle.xp))));}
+            if battle.col>0 {figures.push(format!("<span class=\"col-n\">{}</span>",super::works::col(i64::from(battle.col))));}
             context! {
                 result_key,link=>html(link),figures=>html(figures.join(" · ")),
                 when=>format!("Day {} · {:02}:{:02}",battle.time.day(),battle.time.minute_of_day()/60,battle.time.minute_of_day()%60),
@@ -417,25 +405,26 @@ impl<'a> Ctx<'a> {
             (None,_)=>said.push_str(&format!(" {ending}")),
         }
         // The same march as the stages it went through, the ones it never reached hollow.
+        let step=|k:&str,v:String,said:String,end:bool,not:bool|context! {k,v,said=>html(said),end,not};
         let mut steps=Vec::<Value>::new();
         let calls=if company.calls_before==0 {String::new()} else {format!(", after {} that mustered nobody",plural(i64::from(company.calls_before),"call","calls"))};
-        steps.push(context! {k=>"Called",v=>format!("Day {}",company.formed.day()),said=>html(format!("{}{calls}",self.mention(Ref::Player(company.leader))))});
+        steps.push(step("Called",format!("Day {}",company.formed.day()),format!("{}{calls}",self.mention(Ref::Player(company.leader))),false,false));
         let answered=company.mustered.iter().map(|who|self.mention(Ref::Player(*who))).collect::<Vec<_>>().join(", ");
-        steps.push(context! {k=>"Answered",v=>company.mustered.len(),said=>html(format!("at {}: {answered}",self.mention(Ref::Location(company.place))))});
+        steps.push(step("Answered",company.mustered.len().to_string(),format!("at {}: {answered}",self.mention(Ref::Location(company.place))),false,false));
         if walked>0 {
             let mut at:Vec<u32>=company.left.iter().map(|(_,at)|at.day()).collect();at.sort_unstable();at.dedup();
             let said=if let [day]=at[..] {format!("{}, day {day}",self.people(&company.left.iter().map(|(who,_)|*who).collect::<Vec<_>>()))} else {
                 company.left.iter().map(|(who,at)|format!("{} day {}",self.mention(Ref::Player(*who)),at.day())).collect::<Vec<_>>().join(", ")
             };
-            steps.push(context! {k=>"Walked away",v=>walked,said=>html(said)});
+            steps.push(step("Walked away",walked.to_string(),said,false,false));
         }
         match company.outcome {
             RaidOutcome::Cleared(at)|RaidOutcome::Repelled(at)=>{
-                steps.push(context! {k=>"Went in",v=>format!("Day {}",at.day()),said=>html(self.mention(Ref::Location(place)))});
-                steps.push(context! {k=>badge,v=>ended_as,end=>true,said=>html(boss.clone())});
+                steps.push(step("Went in",format!("Day {}",at.day()),self.mention(Ref::Location(place)),false,false));
+                steps.push(step(badge,ended_as.to_owned(),boss.clone(),true,false));
             },
-            RaidOutcome::BrokeUp=>steps.push(context! {k=>badge,v=>ended_as,end=>true}),
-            RaidOutcome::Mustered=>steps.push(context! {k=>"Went in",v=>ended_as,not=>true}),
+            RaidOutcome::BrokeUp=>steps.push(step(badge,ended_as.to_owned(),String::new(),true,false)),
+            RaidOutcome::Mustered=>steps.push(step("Went in",ended_as.to_owned(),String::new(),false,true)),
         }
         let (battles,missing)=self.raid_battle_log(company);
         let marches:Vec<Value>=world.expeditions_of_raid(raid).map(|expedition| {
@@ -443,14 +432,14 @@ impl<'a> Ctx<'a> {
             let ended=match expedition.ending {a2_sim::expedition::Ending::BossFell(fallen)=>escape(&ended).replace(&escape(&self.label(Ref::Boss(fallen))),&self.mention(Ref::Boss(fallen))),_=>escape(&ended)};
             let went=self.outings.chronicled().went(world,expedition).len();
             let counted=format!("{} · {} · {ended}",plural(i64::try_from(went).expect("people fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"));
-            context! {link=>html(self.mention_plain(expedition.id)),said=>html(counted)}
+            context! {link=>html(self.plain_link(Ref::Expedition(expedition.id),"expedition",&self.label(Ref::Expedition(expedition.id))).unwrap_or_else(||escape(&self.label(Ref::Expedition(expedition.id))))),said=>html(counted)}
         }).collect();
         let body=self.assets.render("raid-sheet.html",context! {
             lede=>html(said),badge,tone=>match company.outcome {RaidOutcome::Cleared(_)=>"good",RaidOutcome::Repelled(_)|RaidOutcome::BrokeUp=>"bad",RaidOutcome::Mustered=>""},steps,
             battles_more=>battles.len().saturating_sub(RAID_BATTLES),battles=>battles.into_iter().take(RAID_BATTLES).collect::<Vec<_>>(),missing,marches,
         });
         let (before,_)=self.raid_name_parts(company);
-        Entry {kind:"group",eyebrow:"Raid company".into(),title:format!("{before}{}",self.label(Ref::Boss(company.boss))),tip,body,attrs:format!("{}{}",self.data("result",self.raid_result(raid)),self.data("title-refs",self.key(Ref::Boss(company.boss))))}
+        Entry {kind:"group",eyebrow:"Raid company".into(),title:format!("{before}{}",self.label(Ref::Boss(company.boss))),tip,body,attrs:self.data("result",self.raid_result(raid))}
     }
 
     /// The marches mustered on one boss as a line: how many, when, how many broke up before going in, and how the one that decided it came out. A

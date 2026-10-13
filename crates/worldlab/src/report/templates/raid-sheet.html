@@ -6,7 +6,7 @@
 #}
 <div class="tagline">{{ tag(badge, tone) }}</div>
 <p class="lede">{{ lede }}</p>
-<ol class="march-steps" style="--steps: {{ steps|length }}">
+<ol class="steps" style="grid-template-columns: repeat({{ steps|length }}, minmax(0, 1fr))">
     {% for step in steps %}
         <li class="{% if step.end %}end{% elif step.not %}not{% endif %}"><span class="k">{{ step.k }}</span><span class="v{% if step.end %} end{% endif %}">{{ step.v }}</span>{% if step.said %}<p>{{ step.said }}</p>{% endif %}</li>
     {% endfor %}
@@ -14,7 +14,7 @@
 {% if battles %}
     <section class="section" data-raid-battles><h2>{{ "The fight" if (battles|length == 1 and not battles_more and not missing) else "Every battle" }}</h2>
         {% for battle in battles %}
-            <div class="row" data-result="{{ battle.result_key }}"><span>{{ battle.link }} <span class="detail">{{ battle.when }}</span></span><span class="march-figures">{{ battle.figures }}</span></div>
+            <div class="row" data-result="{{ battle.result_key }}"><span>{{ battle.link }} <span class="detail">{{ battle.when }}</span></span><span class="nowrap">{{ battle.figures }}</span></div>
         {% endfor %}
         {% if battles_more %}<span class="detail caption count-more">and {{ battles_more }} more {{ "battle" if battles_more == 1 else "battles" }}</span>{% endif %}
         {% if missing %}<p class="note">{{ missing }} more {{ "battle" if missing == 1 else "battles" }} are counted in the outing totals, but their individual log entries were not kept.</p>{% endif %}

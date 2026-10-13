@@ -13,8 +13,11 @@ const ROSTER:usize=6;
 /// How many of a band's members its own sheet names before it says how many more there are.
 const ROSTER_ROWS:usize=9;
 /// How many people's lanes a band's sheet draws, and how many lots of its store it names before it counts the rest.
-const BAND_LANES:usize=8;
+const BAND_LANES:usize=6;
 const STORE_ROWS:usize=5;
+/// About how wide the lanes of a band are drawn, in pixels, and how many kinds of record its footnote names.
+const BAND_TRACK:f64=640.0;
+const LEDGER_KINDS:usize=4;
 /// How many lines of a company's history are told one by one, and how many of any one kind of
 /// them: a company's dues, store and promises are the same line said again, and they are counted.
 const LOG_SHOWN:usize=16;
@@ -203,9 +206,18 @@ impl Ctx<'_> {
         ordered.sort_by_key(|(who,marks)|(marks.iter().map(|mark|mark.day).min(),*who));
         let beyond=ordered.len().saturating_sub(BAND_LANES);
         ordered.truncate(BAND_LANES);
+        // A track is about this many pixels wide; a label that would meet the one before it on its side of the lane is left to the
+        // mark's own tooltip.
+        let per_day=BAND_TRACK/f64::from(span);
         let drawn=ordered.into_iter().map(|(who,marks)|{
+            let mut edge=[f64::NEG_INFINITY;2];
             let marks:Vec<Value>=marks.into_iter().map(|mark|{
-                let label=if mark.count>1 {format!("{} ×{}",mark.label,mark.count)} else {mark.label};
+                let mut label=if mark.count>1 {format!("{} ×{}",mark.label,mark.count)} else {mark.label};
+                if !label.is_empty() {
+                    let (side,x)=(usize::from(mark.kind!="dues"),f64::from(mark.day.min(span))*per_day);
+                    let half=label.chars().count() as f64*3.3+4.0;
+                    if x-half<edge[side]+2.0 {label.clear();} else {edge[side]=x+half;}
+                }
                 let at=u64::from(mark.day.min(span))*10_000/u64::from(span);
                 context! {kind=>mark.kind,label,reveal=>mark.reveal,at=>format!("{}.{:02}",at/100,at%100)}
             }).collect();
@@ -221,7 +233,7 @@ impl Ctx<'_> {
         let tip=self.say_counted("bands-card-tip",group.members.len(),&[("{purse}",grouped(u64::from(group.purse)))]);
         let mut roster:Vec<PlayerId>=group.members.clone();
         roster.sort_by_key(|member|group.leader!=Some(*member));
-        let members:Vec<Value>=roster.iter().take(ROSTER_ROWS).map(|member|html(format!("{}{}",self.mention(Ref::Player(*member)),if group.leader==Some(*member) {" <span class=\"detail\">leader</span>"} else {""}))).collect();
+        let members:Vec<Value>=roster.iter().take(ROSTER_ROWS).map(|member|html(if group.leader==Some(*member) {format!("<span class=\"nowrap\">{} <span class=\"detail\">leader</span></span>",self.mention(Ref::Player(*member)))} else {self.mention(Ref::Player(*member))})).collect();
         let events:Vec<&ChronicleEvent>=self.band_histories()[id.index()].events.iter().map(|event|&world.chronicle[event.index()]).filter(|event|!self.is_promise_to_self(event)).collect();
         let founded=events.iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded));
         let last=events.iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupDissolved)).and_then(|event|event.actors.first().copied());
@@ -239,12 +251,13 @@ impl Ctx<'_> {
         let promises=|name:ChronicleName|events.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(name)).count();
         let (sworn,withdrawn,kept)=(promises(ChronicleName::CommitmentProposed),promises(ChronicleName::CommitmentWithdrawn),promises(ChronicleName::CommitmentKept));
         let mut facts=Facts::default().add("Dues",self.say_counted("bands-dues",group.dues,&[]));
-        if dues>0 {facts=facts.add("Paid in dues",format!("<span class=\"money\">{}</span>",super::works::col(i64::try_from(dues).unwrap_or(i64::MAX))));}
+        if dues>0 {facts=facts.add("Paid in dues",format!("<span class=\"col-n\">{}</span>",super::works::col(i64::try_from(dues).unwrap_or(i64::MAX))));}
         if joined+left>0 {facts=facts.add("Joined · left",format!("{joined} · {left}"));}
         if sworn+withdrawn+kept>0 {facts=facts.add("Promises sworn · withdrawn · kept",format!("{sworn} · {withdrawn} · {kept}"));}
         // What the lanes do not draw is counted by kind: the store, the purse, the guild's work and the rest are many and alike.
         let (_,counted)=self.log_split(events.iter().copied().filter(|event|!matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::BandFounded|ChronicleName::GroupJoined|ChronicleName::GroupLeft|ChronicleName::GroupDues|ChronicleName::GroupDissolved|ChronicleName::CommitmentProposed|ChronicleName::CommitmentWithdrawn|ChronicleName::CommitmentKept))).collect());
-        let entries:Vec<String>=counted.iter().map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
+        let mut entries:Vec<String>=counted.iter().take(LEDGER_KINDS).map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
+        if counted.len()>LEDGER_KINDS {entries.push(format!("{} of other kinds",plural(i64::try_from(counted.len()-LEDGER_KINDS).expect("kinds fit"),"record","records")));}
         let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
         // The days the lanes stand on, a tick every few.
         let span=world.time.day().max(1);
@@ -254,7 +267,7 @@ impl Ctx<'_> {
             lede=>html(lede),facts_rows=>facts.rows(),members,members_more=>group.members.len().saturating_sub(ROSTER_ROWS),
             store=>group.store.iter().take(STORE_ROWS).map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(self.say_plain("bands-put-by",&[("{who}",self.mention(Ref::Player(lot.by)))]))}).collect::<Vec<_>>(),
             store_more=>group.store.len().saturating_sub(STORE_ROWS),
-            lanes,lanes_more=>beyond,ticks,ledger=>html(ledger),
+            lanes,lanes_more=>beyond,ticks,ended=>last.is_some(),ledger=>html(ledger),
         });
         Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&tip),body,attrs:String::new()}
     }

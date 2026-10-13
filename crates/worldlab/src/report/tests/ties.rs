@@ -118,19 +118,19 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             if !has_entry(html,tab,&key) {continue;}
             let sheet=entry_in(html,tab,&key);
             let (from,to)=(company.first.day(),company.last.day());
-            assert!(unlinked(sheet).contains(&if from==to {format!(" hunted in one party on day {from}.")} else {format!(" began hunting in one party on day {from} and last hunted together on day {to}.")}),"{}",unlinked(sheet));
-            // The lede names who hunted together first, as the one account of them.
+            assert!(unlinked(sheet).contains(&if from==to {format!("Hunted together on day {from}")} else {format!("Hunted together from day {from} to day {to}")}),"{}",unlinked(sheet));
+            // The lede says when and where; who hunted together is the title, whose names are links.
             let lede=sheet.split("<p class=\"lede\">").nth(1).unwrap().split("</p>").next().unwrap();
-            assert_eq!(opened(lede)[..company.members.len()],company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>()[..]);
+            assert!(opened(lede).iter().all(|key|key.starts_with('l')),"the lede links places only: {lede}");
             assert_eq!(sheet.contains("<dt>How it ended</dt>"),company.ended!=ties::Ended::Apart,"a company stopped by nothing recorded has no end to tell");
         }
         for home in &homes {
             if !has_entry(html,tab,&Ref::Household(home.dwelling).key()) {continue;}
             let sheet=entry_in(html,tab,&Ref::Household(home.dwelling).key());
             let tenants=&world.dwellings[home.dwelling.index()].tenants;
-            // Who lives there, the best ranked first and nine at most, is who the world has there.
+            // Who lives there, the best ranked first and five at most, is who the world has there.
             let standings=Standings::new(saved);
-            let mut best:Vec<_>=tenants.iter().copied().collect();best.sort_by_key(|tenant|(standings.players[tenant.index()].rank,*tenant));best.truncate(9);
+            let mut best:Vec<_>=tenants.iter().copied().collect();best.sort_by_key(|tenant|(standings.players[tenant.index()].rank,*tenant));best.truncate(5);
             match super::section_of(sheet,"living") {
                 Some(living)=>assert_eq!(opened(living),best.iter().map(|tenant|Ref::Player(*tenant).key()).collect::<Vec<_>>(),"{tab}: who lives there is who the world has there"),
                 None=>assert!(tenants.is_empty()),
@@ -163,8 +163,11 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     assert_eq!((found[0].mustered.clone(),found[0].muster,found[0].calls_before,found[0].outcome),(vec![PlayerId(0),PlayerId(1)],muster,1,ties::RaidOutcome::Repelled(SimTime(320))),"the call that mustered them is not one that mustered nobody");
     let html=render(&saved);
     let sheet=sheet_in(&html,"r0");
-    assert!(unlinked(sheet).contains(" called the first march on Illfang the Kobold Lord on day 0, after 1 call that mustered nobody.")&&unlinked(sheet).contains("They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
-    assert!(sheet.contains("<h2>The fight</h2><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
+    assert!(unlinked(sheet).contains(" called the march, and 2 answered. They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
+    assert!(unlinked(sheet).contains("after 1 call that mustered nobody"),"{}",unlinked(sheet));
+    // The march as its stages, and the fight it fought as a row that opens its sheet.
+    assert!(sheet.contains("<span class=\"k\">Boss stood</span><span class=\"v end\">Defeat</span>"),"{sheet}");
+    assert!(sheet.contains("<h2>The fight</h2>")&&sheet.contains("<a class=\"ref\" data-ref=\"e0\" data-kind=\"battle\">Raid battle · Illfang the Kobold Lord · Defeated</a>"),"what the company did together opens the boss fight: {sheet}");
     for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<a class=\"more\" data-ref=\"r0\" data-kind=\"group\">Marches they mustered for</a>"));}
     let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
@@ -182,7 +185,7 @@ fn outing_and_raid_mentions_carry_how_they_came_out() {
         let raid=sheet(&ctx,Ref::Raid(RaidId(0)));
         assert!(raid.contains("data-result=\"won\""),"the company's own sheet is ruled in the colour of the outcome: {raid}");
         assert!(raid.contains("<span class=\"tag good\">Boss fell</span>"));
-        assert!(raid.contains("and <span class=\"outcome\" data-result=\"won\">won</span>"),"{raid}");
+        assert!(raid.contains("<span class=\"k\">Boss fell</span><span class=\"v end\">Victory</span>"),"{raid}");
     }
     // The same march, wiped out by a boss left standing.
     saved.world.bosses[0].fallen=None;saved.world.fights[0].result=FightResult::Defeated;

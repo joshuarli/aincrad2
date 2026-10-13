@@ -94,22 +94,29 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                 // What was hunted there is one figure, the hunts and by how many.
                 assert_eq!(sheet.contains("<dt>Hunts</dt>"),held.hunts>0,"{tab}: {}",def.name);
                 assert_eq!(sheet.contains("data-section=\"creatures\""),def.encounter_table.is_some());
-                // Who hunted there most: the first five, in order, with their hunts and the fights they won.
+                // Who hunted there: one dot a person, and the busiest named, three at most.
                 match super::section_of(sheet,"hunters") {
                     Some(rest)=>{
                         assert!(sheet.contains(&format!("<dd>{}, by {}</dd>",grouped(u64::from(held.hunts)),super::super::works::plural(i64::try_from(held.hunters.len()).unwrap(),"person","people"))));
-                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
-                        assert!(rest.contains(&super::super::works::plural(held.hunters[0].1,"hunt","hunts")),"{rest}");
+                        let top=held.hunters[0].1;
+                        assert_eq!(opened(rest),held.hunters.iter().filter(|(_,hunts)|*hunts==top).take(3).map(|(player,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
+                        assert_eq!(rest.matches("<i></i>").count(),held.hunters.len(),"one dot a person: {rest}");
+                        assert!(rest.contains(&super::super::works::plural(top,"hunt","hunts")),"{rest}");
                         // A hunt is a fight won, so a row never counts wins apart from hunts.
                         assert!(!rest.contains(" won"),"{rest}");
                         hunted+=1;
                     },
                     None=>assert!(held.hunters.is_empty()),
                 }
-                // Who died there, each opening their death, the first four.
-                match super::section_of(sheet,"died") {
-                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(4).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
-                    None=>assert!(held.fell.is_empty(),"{tab}: {} lists its dead",def.name),
+                // Who died there stands on the day they fell, over the day strip, named and opening their own sheet.
+                match super::section_of(sheet,"days") {
+                    Some(strip)=>{
+                        let fell:Vec<String>=held.fell.iter().map(|(player,_,_)|Ref::Player(*player).key()).collect();
+                        assert!(opened(strip).iter().all(|key|fell.contains(&key.to_string())),"{tab}: {} names only those who fell there",def.name);
+                        assert_eq!(opened(strip).is_empty(),held.fell.is_empty(),"{tab}: {} names its dead",def.name);
+                        if !held.fell.is_empty() {died+=1;}
+                    },
+                    None=>assert!(held.fell.is_empty()&&held.hunts==0,"{tab}: {} draws its days and its dead",def.name),
                 }
                 // How dangerous it is taken to be is not drawn: it is the belief of the living, not of the place.
                 assert!(!sheet.contains("danger-bar"),"{tab}: {}",def.name);
@@ -138,17 +145,17 @@ fn a_places_sheet_draws_the_way_the_recorded_outings_went_through_it_and_marks_w
     let figures=ctx.place_figures();
     assert_eq!(figures[room.index()].outings,vec![ExpeditionId(0),ExpeditionId(1)]);
     let drawn=sheet(&ctx,Ref::Location(room));
-    let route=super::section_of(&drawn,"routes").expect("the room's sheet draws the way through it").split("<figure class=\"figure way\">").nth(1).expect("a drawing of the way").split("</figure>").next().unwrap();
-    // The town and the room are the two stops: the town opens, the room is marked and not linked.
-    assert_eq!(route.matches("class=\"tl-mark way-stop\"").count(),1,"{route}");
-    assert!(route.contains(&format!("data-ref=\"{}\" data-kind=\"location\"",Ref::Location(town).key()))&&route.contains("<g class=\"way-here\">"),"{route}");
-    // The one who fell there is a dagger that opens their death, and the caption says what the daggers are.
-    assert!(route.contains("data-ref=\"d4\" data-kind=\"death\"")&&route.contains("The way of the 2 outings through here; each † is a person who fell."),"{route}");
-    // The dead are listed as well, and the facts say who has been.
-    assert!(drawn.contains("<dt>Visited by</dt>")&&drawn.contains("data-section=\"died\""),"{drawn}");
+    let route=super::section_of(&drawn,"routes").expect("the room's sheet draws the way through it").split("<div class=\"trail\">").nth(1).expect("a strip of the way").split("</figure>").next().unwrap();
+    // The town and the room are the two stops: the town opens and the room, the place itself, is the accent.
+    assert_eq!(route.matches("<div class=\"stop").count(),2,"{route}");
+    assert!(route.contains(&format!("data-ref=\"{}\" data-kind=\"location\"",Ref::Location(town).key()))&&route.contains("<div class=\"stop here\">"),"{route}");
+    assert!(route.contains("The way of the 2 outings through here."),"{route}");
+    // The one who fell there stands on their day over the strip of days, and the facts say who has been.
+    let days=super::section_of(&drawn,"days").expect("the room's days are drawn");
+    assert!(days.contains("data-ref=\"p4\"")&&days.contains("†")&&drawn.contains("<dt>Visited by</dt>"),"{drawn}");
     // A place nobody went through, and safe ground, are told as before.
     let quiet=saved.content.locations.iter().find(|place|!place.safe&&place.id!=room&&figures[place.id.index()].outings.is_empty()).expect("a place no outing reached").id;
-    for place in [quiet,town] {assert!(!sheet(&ctx,Ref::Location(place)).contains("figure way"));}
+    for place in [quiet,town] {assert!(super::section_of(&sheet(&ctx,Ref::Location(place)),"routes").is_none());}
 }
 
 /// A place with several vendors says so once, as a count, in the heading of what is kept there.
