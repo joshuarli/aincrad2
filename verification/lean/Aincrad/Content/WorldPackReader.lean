@@ -496,7 +496,7 @@ private def resolveShape (name : String) : Option Shape :=
 private def rootShape : Shape := .record "Content" contentFields
 
 mutual
-  partial def referencedNames : Shape → List String
+  private partial def referencedNames : Shape → List String
     | .unsigned _ | .signed _ | .boundedUnsigned _ _ | .boundedSigned _ _ _ |
         .nonzeroUnsigned _ | .curve | .boolean | .text => []
     | .array _ element | .option element | .vector element | .newtype _ element =>
