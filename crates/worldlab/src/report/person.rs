@@ -50,8 +50,15 @@ impl Ctx<'_> {
             // The few links that are not a name in a row, each opening the ledger of their sheet: what they knew, where they ranked
             // and the bands they were of; and the march they last mustered for.
             let mut onward:Vec<String>=Vec::new();
-            if let Some((_,facts,_))=self.knowledge_section_of(id) {onward.push(self.onward_link(Ref::Bands(id),&self.say_counted("sheet-onward-knew",facts,&[])));}
-            if !self.person_rankings(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),&self.say_plain("sheet-onward-work",&[])));}
+            // What they knew and where they ranked are two sections of one ledger, so both are one link: a second link to the same
+            // sheet in one card would be drawn as a label that opens nothing.
+            let ledger=match (self.knowledge_section_of(id),!self.person_rankings(id).is_empty()) {
+                (Some((_,facts,_)),true)=>Some(self.say_counted("sheet-onward-knew-and-work",facts,&[])),
+                (Some((_,facts,_)),false)=>Some(self.say_counted("sheet-onward-knew",facts,&[])),
+                (None,true)=>Some(self.say_plain("sheet-onward-work",&[])),
+                (None,false)=>None,
+            };
+            if let Some(label)=ledger {onward.push(self.onward_link(Ref::Bands(id),&label));}
             // Where their band's history is not already the name of the band they are without, it is a link of its own.
             if onward.is_empty()&&player.group.is_some()&&!self.band_memberships(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),"The bands they have been of"));}
             if let Some(raid)=self.groups().raids.iter().rev().find(|company|company.mustered.contains(&id)) {onward.push(self.onward_link(Ref::Raid(raid.raid),"Marches they mustered for"));}

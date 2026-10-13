@@ -36,6 +36,7 @@ template "sheet-knowledge-from-eyes" { text "their own eyes" }
 template "sheet-knowledge-from" { text "from {from}, day {day}" }
 template "sheet-onward-knew" { text "Everything they knew ({count} fact)"; many "Everything they knew ({count} facts)" }
 template "sheet-onward-work" { text "Work and rankings" }
+template "sheet-onward-knew-and-work" { text "Everything they knew ({count} fact), their work and rankings"; many "Everything they knew ({count} facts), their work and rankings" }
 template "sheet-life-sold-to" { text "{sold}, all to {buyer}." }
 template "sheet-knowledge-sold" { text "Sold {count} fact for {col} col"; many "Sold {count} facts for {col} col" }
 template "sheet-knowledge-sale" { text "Day {day}: {fact} to {buyer} for {col}" }
