@@ -2,13 +2,11 @@
 
 The current state of the checks and the open findings, measured on 2026-10-10 with
 `target/iteration` builds. What the system is: [../BATTLE.md](../BATTLE.md). How to add to
-it: [AUTHORING.md](AUTHORING.md). Earlier measurements (duel and party rates, the
-forty-world batch, per-style tables) predate the ten-floor pack and are in git history; do
-not quote them.
+it: [AUTHORING.md](AUTHORING.md).
 
 ## Checks
 
-`battlelab check` (every suite is described in BATTLE.md §10; bounds are in
+`battlelab check` (the suites are described in BATTLE.md §10; bounds are in
 `crates/battlelab/src/bounds.rs`):
 
 | Suite | Result |
@@ -48,11 +46,11 @@ for every lint column on the fifteen standard scenarios.
 
 ## Open findings
 
-1. `morale-cascade` is below its bound (above). A balance finding for the integrator.
+1. `morale-cascade` is below its bound (above): a balance finding.
 2. The tournament findings above.
 3. Floors 2 to 10 are built and their abilities, bodies, wounds, statuses and boss phases
-   are semantically reviewed, but their joint balance is not qualified: it needs the
-   roadmap's 200-player, three-floor screening and the joint weapon and body matrix.
+   are semantically reviewed, but their joint balance is not qualified: it needs a
+   200-player, three-floor screening and the joint weapon and body matrix.
 4. World use of the guard, aim, closing-distance and feint knacks, of fighting styles and
    of company orders is wired but unmeasured: count actual uses in fights before changing
    style rules.
@@ -61,8 +59,9 @@ for every lint column on the fifteen standard scenarios.
    death) and must be re-measured with the ten-floor pack.
 6. A fight teaches the world one `monster-technique` belief per monster kind; resistances and
    technique learning are not exported.
-7. The `recall-wound` phrase key is never requested by the full tier (a carried wound is
-   told by the `entered-hurt` sentence); delete it or use it.
+7. The `recall-wound` phrase key is never requested by the full tier (`recall` in
+   `crates/battle-text/src/narrate.rs` is called with `wounds` off; a carried wound is told
+   by the `entered-hurt` sentence); delete it or use it.
 8. `crates/protocol/src/observation.rs` documents a `craft-prosthetic` verb that does not
    exist; a prosthetic is made with `make` and a patient.
 
@@ -75,5 +74,4 @@ for every lint column on the fifteen standard scenarios.
    boss-floor1-veterans --seed 2 --cell 1`; `battlelab sweep <scenario>` for many seeds,
    `battlelab explain <scenario> --seed N --event ID` for one blow's calculation.
 3. `make battle-dashboard`: who beats whom, and the technique budget.
-4. `make battle-check` (`FULL=1` for the heavy suites) and the gates in BATTLE.md §10.
-5. The earlier audit and qualification records are in git history.
+4. `make battle-check` (`FULL=1` for the heavy suites).

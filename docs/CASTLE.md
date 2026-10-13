@@ -421,7 +421,9 @@ lives there, and it is the one day the floor is unlike itself.
 **Some things are left without a name.** The world already lets the first finder
 name what they find. So every floor leaves things unnamed on purpose: a peak, a
 pool, a fish nobody has landed, the floor's one flower. The book lists them and the
-content gives them no name at all. A hundred floors written to the last noun leave
+country gives them no name. Content may carry a plain description where an item has
+to be called something (Seam flower, Steam Flower); that is a handle, not a name the
+people use. A hundred floors written to the last noun leave
 the people in them nothing to do but read. The First Company is the castle's old
 memory; this is where its new one goes.
 

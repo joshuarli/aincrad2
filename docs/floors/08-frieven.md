@@ -2,10 +2,7 @@
 
 Giant trees over a flooded forest floor. Plain country, and none of it on the
 ground.
-
-Built: content/floors/8/ (listed in content/pack.kdl). Words for every place,
-creature and item are in codex.kdl and the bestiary files; this book keeps what
-the content does not state.
+Built: `content/floors/8/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -82,27 +79,17 @@ it worse than a fall.
 
 ## The places
 
-- **Frieven** is the hub, a branch town on a ring of platforms above the
-  outer lake. It stands in the outermost giants because that is where the
-  light is, and because the stair from the floor below comes up there:
-  everything the floor buys is landed on its widest platform, filled with
-  stone to carry a forge, the iron landing. Metal is scarce on the floor and
-  wood is not worth pricing.
-- **Sluve** is the guarded village at the inner edge, there to tend things:
-  resin, walnuts, mushrooms, the managed roots below. One covered bridge
-  leads in. Bridge carpenters work from here across the whole floor.
-- **The roads** all meet at the Bridge Grove, the first stop from Frieven. From
-  it the Canopy Road, the Flooded Roots, the Hollow Trunk and Sluve lead
-  off. The High Nest and the Resin Glade are reached through the Hollow Trunk,
-  and the door of the Black Crown Tree opens from the Hollow Trunk too. The
-  Silk Matron holds the High Nest and bars the tower.
-- **The waters** are Floodroot Nut Reach (Flooded Roots), Bridge Grove Log
-  Pool, and the hidden Hollow Trunk Backwater, reached by a crawl through the
-  dead giant's dry inner shelf. Hidden rooms, traps and chance events are in
-  dungeon.kdl; the hail-hollow in the High Nest is where the flower grows.
-- **The tower** is the Black Crown Tree: three levels and Crown Heart. It is
-  the largest tree on the floor and it is living; its crown is black and part
-  of its trunk is charred hollow.
+Places are described in `codex.kdl`. Frieven is the hub, a branch town on a ring of platforms
+above the outer lake. It stands in the outermost giants because that is where the light is,
+and because the stair from the floor below comes up there: everything the floor buys is
+landed on its widest platform, filled with stone to carry a forge, the iron landing. Metal is
+scarce on the floor and wood is not worth pricing. Sluve is the guarded village at the inner
+edge, there to tend things (resin, walnuts, mushrooms, the managed roots below); bridge
+carpenters work from here across the whole floor. The roads all meet at the Bridge Grove;
+the High Nest and the Resin Glade are reached through the Hollow Trunk, and the door of the
+Black Crown Tree opens from the Hollow Trunk too. The tower is the largest tree on the floor
+and it is living: three levels and Crown Heart, its crown black and part of its trunk
+charred hollow. The hail-hollow in the High Nest is where the flower grows.
 
 **What the tower gives away.** Cold. The rain that falls down the tower's
 hollow has not had the length of a trunk to warm in, and the top level is
@@ -116,63 +103,14 @@ the tree once, from above, and nobody knows what.
 
 ## Who eats whom
 
-This floor is fed from the top down. The giants make everything, a long way
-overhead, and let it fall: leaves that steep the water black, and fruit. One
-kind of tree drops the ridged **canopy walnut**, one bears **green
-breadfruit** close against its trunk, one the hollow pink **rose apple**,
-and the pale-barked kind bleeds resin. What grows lower is small and makes
-do with what light is left: **flood fern tips** standing out of the water on
-tall stalks, **tree lemongrass** in the pockets of soil between roots, and
-**trunk oyster mushroom** on every dead stub.
-
-Fruit that reaches the water feeds the fish. The **flood carp** noses
-through breadfruit scraps; the **nutwater pacu** cracks fallen walnuts with
-square teeth and is the reason there are no walnut seedlings anywhere on the
-floor; the **bronze back bream** takes rose apples off the surface. **Root
-glassfish** and the **log pool rasbora** eat the gnat larvae that hatch in
-still black water, and the **red tail bream**, **branch perch** and **root
-gourami** eat glassfish and rasbora. The **trunk catfish** and the **long
-root eel** clean the bottom. The **flooded grove snakehead** hunts them all
-in the warm upper water. Over them are two fish with names: **Bowlback**,
-which eats only nuts and has grown enormous on them, and **The Fallen
-Bough**, which eats the fish of its hidden backwater and the young of the
-root turtle.
-
-The **root turtle** lives on the same windfall as the carp, with fern and
-whatever reaches down for a vine. Its shell is proof against everything in
-the water but the Fallen Bough. It is not proof against a fall, and the
-apes know it.
-
-In the canopy the fruit is taken before it drops. The **branch ape** eats
-breadfruit, walnut and rose apple, robs nests, and carries root turtles up
-to break them on a limb. The **red-faced ape** strips the sweet inner bark
-of the black crown tree and eats mushrooms and grubs. The **ironarm ape**
-eats what the lesser apes bring it. The **canopy hornbill** eats fruit,
-bridge figs, beetles, cicadas and small snakes and spreads the giants' seed,
-walled into a hollow with her chicks while the cock feeds her through a slit.
-The great apes of the dead giant have not yet finished its combs of trunk
-honey.
-
-The resin feeds the insects, and the insects are large. The **resin
-beetle** drinks at the bleeding trunks. The **saw-wing cicada** spends years
-as a grub sucking the sap of the drowned roots and a few weeks as an adult
-cutting bark for sap. The **bridge mantis** eats both, and hornbill chicks,
-and the infants of branch apes when it can reach one from a rail. In the
-tower the **black crown centipede** takes nestlings and bark grubs from the
-knot holes, and the **silk spool spider** eats mantises and keeps their
-forelimbs.
-
-The serpents hunt upward from the water. The **bark viper** waits in knot
-holes at the flood line for tree frogs and glassfish. The **green tree
-serpent** takes frogs, nestlings and bark grubs along the middle limbs. The
-**ringed tree serpent** hunts in threes for hornbill chicks and young apes,
-and is the reason a troop sleeps on the thinnest branches it can find.
-Hornbills eat the small serpents; nothing but people troubles the large.
-
-Two things on this floor are hunted by nothing. The **Silk Matron** in the
-high nest eats hornbills, mantises and any ape that climbs too high. **Orun
-the Canopy King** is fed by his troop and has not needed to hunt in a long
-time.
+This floor is fed from the top down. The giants make everything, a long way overhead, and let
+it fall: leaves that steep the water black, and fruit. What grows lower is small and makes do
+with what light is left. Fruit that reaches the water feeds the fish (the nutwater pacu cracks
+fallen walnuts and is the reason there are no walnut seedlings anywhere on the floor). The
+root turtle's shell is proof against everything in the water but the Fallen Bough; it is not
+proof against a fall, and the apes know it. In the canopy the fruit is taken before it drops;
+the resin feeds the insects, and the insects are large; the serpents hunt upward from the
+water. What each creature eats is in `codex.kdl`.
 
 People eat ape shoulder, hornbill, turtle, most of the fish and nearly all
 of the fruit, and stalk the bough pigeon on Canopy Road and the crested
@@ -181,86 +119,16 @@ though a good many things will knock them off a bridge.
 
 ## What lives here
 
-### Apes
-
-Hands, noise and numbers, as on the shore below, but here there is an
-endless supply of things to throw and nowhere to stand that is not a
-branch. The apes of this floor are the palm apes' larger cousins, and like
-them they tie things on themselves: a loop of vine round an ankle is a
-branch ape's whole notion of dress.
-
-- **Branch Ape.** The common ape, in troops of a dozen or more, fighting
-  with whatever fruit is in its hand and shaking rope bridges until the
-  planks turn over. It has no fear of the height and no sense of when it is
-  beaten. It is the king's sentinel.
-- **Red-Faced Ape.** Found only on the first level of the tower, where the
-  sweet bark is. It will not close with anything it has not first confused;
-  it throws bark chips from behind cover and reaches only for someone apart
-  from the rest.
-- **Ironarm Ape.** The great ape of the hollow trunk. Somebody fits the
-  ironwood bracers and the copper ring when the animal is small, and nobody
-  in Frieven or Sluve has ever seen it done or met who does it. The lesser
-  apes bring it fruit and it eats first. The troop holds while it stands and
-  scatters when it falls.
-
-### Serpents
-
-Tree snakes, three kinds, all of which bite and none of which squeezes. The
-marsh and lake serpents of floor 4 are their kin; the forest took them out
-of the water and thinned them.
-
-- **Green Tree Serpent.** Leaf-coloured, strikes straight down from an
-  anchored tail, and drops behind the trunk when pressed. People on the root
-  boats wear wide hats of plaited bark for this snake and no other reason.
-- **Ringed Tree Serpent.** Never alone: one shows itself while the other two
-  come along the far side of the limb for the smallest person present. A
-  stretch of forest with ringed serpents in it has no hornbills calling.
-- **Bark Viper.** Does nothing until a hand is put in or beside its knot
-  hole, then bites the hand and slides into the water. Root boatmen tap a
-  trunk with the pole before they take hold of it.
-
-### Turtles
-
-**Root Turtle.** A river turtle as wide as a cart wheel, ridged like the
-roots it lives among. In the water nothing but the Fallen Bough can hurt a
-grown one; out of it, the branch apes carry the young ones up and drop them.
-The turtle lineage elsewhere is a matter of what breaks the shell, and here
-the answer is a fall. It bites once, hard, then shoves its attacker toward
-the bank with its shell.
-
-### Insects of unreasonable size
-
-The resin and the warmth have done to insects here what heat did to the
-wyrm on the floor below.
-
-- **Resin Beetle.** Clings upside down beneath a limb and takes hold of the
-  first boot that passes over; when it is losing it folds and rolls, usually
-  against a bridge rope, where it sticks.
-- **Saw-Wing Cicada.** Its grubs come up on the one night of the year; the
-  adults live a few weeks in the glade and will not leave the tree they are
-  drinking from. Mantises and hornbills feast on them.
-- **Bridge Mantis.** Keeps to the bridge grove and the high nest, because a
-  bridge brings everything past one point. Where there are several, the
-  largest stands over any that falls and the rest hold while it does. It is
-  the Silk Matron's sentinel.
-- **Black Crown Centipede.** Fights from its knot hole in the tower's cold
-  top: shows its front legs, goes under the swing, and rakes the heel of
-  whoever steps in after it. People who do not follow it are seldom hurt.
-
-### Spiders
-
-**Silk Spool Spider.** A grey spider of the tower's upper levels that carries
-a bead of hardened resin on its back from the tree's own bleeding. It plants
-its legs where a bridge begins, snaps one strand across the first rank and
-hauls until the bridge's own rope bows toward the water. It stands in the way
-and does not come forward.
-
-### Birds
-
-**Canopy Hornbill.** Soot-winged, as big as a goose. It will not come within
-reach: it throws seeds from its casque at whoever stands behind the front
-rank and beats down dead leaves from a high fork to cover whatever else is
-attacking. Frieven is fond of it and does not hunt the hens.
+The apes of this floor are the palm apes' larger cousins: hands, noise and numbers, as on the
+shore below, but here there is an endless supply of things to throw and nowhere to stand that
+is not a branch. Like the palm apes they tie things on themselves: a loop of vine round an
+ankle is a branch ape's whole notion of dress. Somebody fits the ironarm ape's ironwood
+bracers and copper ring when the animal is small, and nobody in Frieven or Sluve has ever seen
+it done or met who does it. The tree snakes are three kinds, all of which bite and none of
+which squeezes; the marsh and lake serpents of floor 4 are their kin, which the forest took out
+of the water and thinned. The turtle lineage elsewhere is a matter of what breaks the shell,
+and here the answer is a fall. The resin and the warmth have done to insects here what heat
+did to the wyrm on the floor below. Fighting identities are in the bestiary files.
 
 ### The field boss
 
@@ -327,18 +195,7 @@ the floor; the keepsake that holds it is called Hail-thread flower.
 
 ## What people make of it
 
-Iron is carried up from below and is scarce (the floor-life block in
-town.kdl marks metal scarce), so the trade lives on what the animals leave:
-bone, sinew, shell, scale and feather stand in for iron wherever they can
-carry the strain. Materials, keys and made gear are in items.kdl and
-workshop.kdl; shop stock is in world.kdl and town.kdl; remedies and field
-tools in shelf.kdl and making.kdl; books and their hidden chests in
-library.kdl. Food, drink and bait are in larder.kdl and whimsy-larder.kdl:
-walnut is the floor's fat and breadfruit its grain. Rooms and houses are in
-dwellings.kdl and lodgings.kdl, errands in town.kdl and quests.kdl, small
-moments and keepsakes in moments.kdl and whimsy-codex.kdl. The best gear is
-made from keys: parts of the bosses, the named fish, the ironarm and the
-serpents, and finds in the tower and from the Sluve carpenter.
+Everything made or eaten here is in `content/floors/8/`. Iron is carried up from below and is scarce, so the trade lives on what the animals leave: bone, sinew, shell, scale and feather stand in for iron wherever they can carry the strain. Walnut is the floor's fat and breadfruit its grain. The best gear is made from keys: parts of the bosses, the named fish, the ironarm and the serpents, and finds in the tower and from the Sluve carpenter.
 
 ## The First Company
 

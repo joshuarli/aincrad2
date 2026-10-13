@@ -2,7 +2,7 @@
 
 aincrad2 is one Rust monorepo: the simulation, its native tools and a local realm
 server. This document owns the crate list, the dependency boundaries, the table of
-formats and versions, and the Makefile targets. The browser build, the MCP server,
+formats and versions, and the shape of the gate. The browser build, the MCP server,
 the TypeScript toolchain and the generated TypeScript and JSON Schema contracts were
 removed (D52, D53); the observer that replaces them is in [ROADMAP.md](ROADMAP.md).
 
@@ -30,7 +30,9 @@ aincrad2/
 ├── .cargo/config.toml      `cargo xtask` alias; mold linker on Linux
 ├── Makefile                developer porcelain (`make help`)
 ├── calibration/            the baseline calibration profile, an example grid and the parameter catalogue
-├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py
+├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py,
+│                           slow-tests.txt (tests `make quick` skips, with reasons)
+├── scripts/                refs.sh (reference runs), sample-run.sh (profiler wrapper of `make run`), visual/ (history-page harness)
 │
 ├── crates/
 │   ├── base/             a2-base             IDs, fixed-point, time, keyed RNG, calibration
@@ -142,12 +144,10 @@ carry `MindStatus`.
 
 ### Route fees
 
-Each local route quote carries a per-traveler `fee`. Ordinary routes quote zero; instant
-routes quote zero minutes and the authored `gate-fee`. Generated gates connect each
-floor's first authored safe location and unlock when both floors are open; Cardinal
-rejects an authored route joining a pair a gate already joins, so no route bypasses the
-fare. Routing uses subjective perception, maps and beliefs, minimizing minutes, then
-total fares, with explicit ID ties. Fees leave the world through the service money sink.
+Each local route quote carries a per-traveler `fee`: zero for ordinary routes, the
+authored `gate-fee` for a generated gate ([content-cardinal.md](content-cardinal.md)).
+Routing uses subjective perception, maps and beliefs, minimizing minutes, then total
+fares, with explicit ID ties. Fees leave the world through the service money sink.
 
 ### Goods mutation
 
@@ -172,14 +172,15 @@ bans, then one build of the test artifacts and release tools, then the test,
 determinism and battle gates overlapped. Every gate's failure is collected before the
 nonzero exit. `FULL=1 make ci` runs the full battle tier after the other gates finish
 so its timing check has no competing load. Tests run with `A2_WORKERS=1`; determinism
-defaults to one worker per seed, bounded by CPUs, and an explicit `A2_WORKERS`
+runs its processes on as many workers as cores minus two, and an explicit `A2_WORKERS`
 overrides it. Parallel helpers in `a2_base::native_parallel` keep input order, and
 nested calls run serially.
 
 `make run SEED=n` writes one world's offline HTML history under `runs/` ([worldlab.md](worldlab.md));
 `make history` re-renders the newest run without a rebuild; `make probe` is a fast
 three-seed day-60 diagnostic and `make exercise` the three-seed counter and
-performance gate; neither replaces `worldlab batch`. `make release` freezes an
+performance gate; neither replaces `worldlab batch`. `make quick` is the two-minute
+subset of `make test`. `make release` freezes an
 immutable artifact. `make content` writes the packs to `target/content/` (not committed).
 
 ## 7. Toolchain

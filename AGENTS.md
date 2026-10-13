@@ -127,15 +127,16 @@ docs/content/pack-prompt.template.md --examples tests/cards/sample`.
 ## Contracts (docs/STRUCTURE.md)
 
 Protocol types live in `crates/protocol` as plain Rust and are the only boundary
-between the simulation and its controllers. Enums are externally tagged with
-kebab-case variants, fields are snake_case, and there are no 64-bit integers.
-Bump `PROTOCOL_VERSION` / `PACK_FORMAT` on breaking changes. There is no generated
-TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
+between the simulation and its controllers; the wire rules and every version
+constant are in `docs/STRUCTURE.md`. Bump the constant (`PROTOCOL_VERSION`,
+`PACK_FORMAT`, ...) on any change that makes an old file misread. There is no
+generated TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
 
 ## Commands
 
 `make help` lists everything. There is no CI service: `make ci` (`check`, `test`,
-`determinism` and the battle suites) is the gate a change must pass.
+`determinism` and the battle suites) is the gate a change must pass; `make quick`
+(about two minutes) is the cheap subset of `make test` for the commonest breakage.
 Determinism stores no pinned hashes, so intentional behavior changes need no
 acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
 (see Testing). Clippy is not a gate: a change that compiles and passes `make ci` is
@@ -150,11 +151,12 @@ that wider run or a specific integration risk left uncovered by focused checks;
 state the reason first. Generic verification checklists use targeted repository
 equivalents. The complete gate remains required before claiming full gate success.
 
-- `cargo test` runs unit + property tests (money conservation, item ownership
-  uniqueness, commitment lifecycle validity, no player in two places).
-- `cargo xtask determinism` runs each determinism seed, and each battle scenario
-  marked for it, twice in separate native processes and requires identical
-  hashes. No hash is stored, so a failure always means real nondeterminism.
+- `make test` runs unit + property tests (money conservation, item ownership
+  uniqueness, commitment lifecycle validity, no player in two places). Run one test
+  as `docs/OPERATIONS.md` ("Development loop") says: a `-p` selection rebuilds
+  every dependency.
+- `cargo xtask determinism` (`make determinism`) fails only on real nondeterminism:
+  no hash is stored.
 - Behavior changes are judged with `worldlab batch` over three seeds (its default)
   and `worldlab compare`, not from a pinned hash. One seed is enough to smoke-test
   a merge; it judges nothing.
@@ -182,7 +184,8 @@ crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
 xtask/            determinism, lint-floats, lint-banned, ci
 calibration/      baseline calibration profile, an example grid and the parameter catalogue
-tools/            build-time engine identity source, release acceptance script
+tools/            build-time engine identity source, release acceptance script, slow-tests.txt (tests `make quick` skips)
+scripts/          refs.sh (reference runs), sample-run.sh (profiler wrapper of `make run`), visual/ (history-page harness)
 content/          one tree for every pack (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
   rules/          world/, battle/, text/, story/, codex/, telling/: shared rules per pack and authored observer patterns
@@ -194,6 +197,6 @@ content/          one tree for every pack (KDL); see "Content tree" below
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use
 tests/conformance protocol wire fixtures the protocol tests round-trip
-docs/             design (README.md indexes it)
+docs/             design (the root README.md indexes it)
 experiments/      content overlays + batch configs for A/B runs
 ```

@@ -1,11 +1,8 @@
 # Narration examples
 
-A gallery of how a fight reads. Every "now" block is the unedited output of the command
-above it on the current tree; `...` marks a cut. The "earlier" blocks are the telling
-from before narration told fights as prose (every begin and resolve, every gauge note,
-every arrival with its band number). They are kept for the contrast in register, are not
-reproducible, and gauge-only lines were already left out of them. How narration is built
-is in [BATTLE.md](../BATTLE.md) section 5; how to write the words is in
+A gallery of how a fight reads. Every block is the unedited output of the command above
+it; `...` marks a cut. Regenerate a block with its command when wording changes. How
+narration is built is in [BATTLE.md](../BATTLE.md) section 5; how to write the words is in
 [AUTHORING.md](AUTHORING.md).
 
 What to look for:
@@ -60,7 +57,7 @@ sentences or more.
 Ren, Kaito and Mei against the Kobold Lord and the kobold sentinel, with the lead changing hands; Kaito broke and ran, and Ren and Mei fell.
 ```
 
-`battlelab narrate boss-floor1 --seed 2` (full tier), now, opening and ending:
+`battlelab narrate boss-floor1 --seed 2` (full tier), opening and ending:
 
 ```text
 Ren, Kaito and Mei met the Kobold Lord and the kobold sentinel.
@@ -83,28 +80,12 @@ The Kobold Lord and the kobold sentinel held the ground, and Kaito ran.
 Neither side kept the tide for long, until the Kobold Lord's side kept the ending.
 ```
 
-Earlier, the same opening:
-
-```text
-It was Ren, Kaito and Mei against the Kobold Lord and the kobold sentinel.
-The Kobold Lord changes its fighting form.
-The Kobold Lord began a Skull Splitter.
-Ren shouted to the others.
-Kaito called out.
-Mei called out.
-"I know these," Ren called, and told the others how they came on.
-Kaito had fought this kind before, and said in a few words what to watch for.
-Mei called out what they knew of these.
-Ren, Kaito and Mei began a sidestep.
-Ren, Kaito and Mei gave ground on a slant.
-```
-
 The three calls are one sentence; the sweep is one sentence naming who it reached and who
 got clear; the lord's turn into wariness is one line that says what it meant.
 
 ## A pair of duelists
 
-`battlelab narrate duel-mirror --seed 4`, now (the whole fight):
+`battlelab narrate duel-mirror --seed 4` (the whole fight):
 
 ```text
 Ren and Kaito faced each other.
@@ -121,22 +102,9 @@ Ren never woke.
 Ren had maimed Kaito and not finished the work; Kaito was the one who finished Ren.
 ```
 
-Earlier, the same fight began:
-
-```text
-Ren and Kaito faced each other.
-Ren began a cut.
-Kaito began a cut.
-Ren's blade opened Kaito's left arm for 10 slash damage, a deep cut; the blood came quickly.
-The blood Kaito had lost was beginning to tell.
-Kaito was the first to bleed, from the left arm, where Ren's edge had been.
-Ren drew the first blood, and stood a little straighter.
-Kaito said nothing, and gave ground.
-```
-
 ## A flight
 
-`battlelab narrate flee-from-many --seed 1`, now (the whole fight). A side that won by
+`battlelab narrate flee-from-many --seed 1` (the whole fight). A side that won by
 getting away is told as having got away, not as having beaten the other:
 
 ```text
@@ -148,12 +116,9 @@ Ren got clear and did not look back.
 Kaito could not follow, and the fight was over.
 ```
 
-Earlier, the telling ran to 27 lines and ended `Ren was gone from the fight, running.
-It was decided. Ren beat Kaito and let it end there.`
-
 ## A party fight and the fall of a leader
 
-`battlelab narrate party-leader-death --seed 1`, now, the first lines and the last:
+`battlelab narrate party-leader-death --seed 1`, the first lines and the last:
 
 ```text
 Ren, Kaito, Mei and Sora met three kobolds.
@@ -176,13 +141,11 @@ Kaito and Mei were left standing, and the fight went out of the third kobold.
 ```
 
 The leader's fall is one line; what it did to the others is the sentences around it, and
-a rout is told for the first to break, the rest by their flights. Earlier, the fall shared
-the page with a dozen notes of nerve (`Mei was exultant now.`, `The second kobold's nerve
-was going.`, `Kaito and Mei were wavering.`).
+a rout is told for the first to break, the rest by their flights.
 
 ## An ambush
 
-`battlelab narrate tempo-ambush --seed 3`, now, the opening and the ending. It says who saw whom first
+`battlelab narrate tempo-ambush --seed 3`, the opening and the ending. It says who saw whom first
 and stops; the ending names the reversal if there was one.
 
 ```text

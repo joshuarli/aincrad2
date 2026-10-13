@@ -16,29 +16,24 @@ every item, place and creature has its words, every creature its sign and diet.
 | Floor | Hub; other settlements | Ordinary creatures (levels) | Field boss | Labyrinth | Floor boss |
 |---|---|---|---|---|---|
 | 1 | Town of Beginnings; Horunka, Tolbana | 12 (1–3) | none | two tiers: Town Watch Beat, Burrow Depths | Illfang the Kobold Lord |
-| 2 | Urbus; Taran | 13 (3–4) | Bullbous Bow | Lapis Labyrinth | Asterius the Taurus King |
-| 3 | Zumfut; Dessel | 13 (4–5) | Nephila Regina | Mist Labyrinth | Nerius the Evil Treant |
-| 4 | Rovia; Usco | 13 (4–5) | Great Shellback | Floodgate Labyrinth | Wythege the Hippocampus |
-| 5 | Karluin; Shiyaya | 13 (5–6) | The Buried Centurion | Colossus Labyrinth | Fuscus the Vacant Colossus |
+| 2 | Urbus; Taran | 13 (3–4) | Bullbous Bow | Lapis Labyrinth | Asterius The Taurus King |
+| 3 | Zumfut; Dessel | 13 (4–5) | Nephila Regina | Mist Labyrinth | Nerius The Evil Treant |
+| 4 | Rovia; Usco | 13 (4–5) | Great Shellback | Floodgate Labyrinth | Wythege The Hippocampus |
+| 5 | Karluin; Shiyaya | 13 (5–6) | The Buried Centurion | Colossus Labyrinth | Fuscus The Vacant Colossus |
 | 6 | Stachion; Gosukai | 13 (6–7) | Great Stoneback | Pentagonal Labyrinth | The Irrational Cube |
-| 7 | Rixio; Volupta (a town) | 13 (7–8) | Sunscale Crocodile | Wyrm Labyrinth | Aghiera the Igneous Wyrm |
-| 8 | Frieven; Sluve | 13 (8–9) | Silk Matron | the Black Crown Tree | Orun the Canopy King |
-| 9 | Karn; Veld | 13 (9–10) | Blackfang Wyvern | the Black Keep | Varang the Black Wyvern |
-| 10 | Sazanka; Kuroe | 13 (10–11) | White-Coil General | Thousand Snake Castle | Kagachi the Samurai Lord |
+| 7 | Rixio; Volupta (a town) | 13 (7–8) | Sunscale Crocodile | Wyrm Labyrinth | Aghiera The Igneous Wyrm |
+| 8 | Frieven; Sluve | 13 (8–9) | Silk Matron | the Black Crown Tree | Orun The Canopy King |
+| 9 | Karn; Veld | 13 (9–10) | Blackfang Wyvern | the Black Keep | Varang The Black Wyvern |
+| 10 | Sazanka; Kuroe | 13 (10–11) | White-Coil General | Thousand Snake Castle | Kagachi The Samurai Lord |
 
 (Floor 1's twelve include the Ruin Kobold Sentinel, met only in Illfang's room.)
 
 **What a floor holds.** Each floor directory has the same files
-([content-cardinal.md §1](content-cardinal.md#1-layout)): places and roads, towns,
-dwellings and lodgings, shops, workshop and making, larder, waters, game, gardens, library,
-quest, bestiary, field boss, labyrinth and boss; the raid's ground in `dungeon.kdl` (traps,
-hidden rooms and places where chance events happen); 24 moments with their keepsakes; and
-a whimsy larder of 12 finds, 4 or 5 look-alikes and 10 fare rules
-([WHIMSY.md](WHIMSY.md)). Floor 1 has no field boss and no labyrinth, making or shelf
-file: its two labyrinth tiers are locations of its graph. It alone has a briefing
-(`briefing.kdl`: the Town of Beginnings tells arrivals West Field's danger) and stock
-markets (`stocks.kdl`). Its book also holds the rules as they apply there
-([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md)).
+([content-cardinal.md §1](content-cardinal.md#1-layout)), with 24 moments and a whimsy
+larder of 12 finds, 4 or 5 look-alikes and 10 fare rules ([WHIMSY.md](WHIMSY.md)). Floor 1
+has no field boss and no labyrinth, making or shelf file: its two labyrinth tiers are
+locations of its graph. It alone has a briefing (`briefing.kdl`: the Town of Beginnings
+tells arrivals West Field's danger) and stock markets (`stocks.kdl`).
 
 **How floors join.** A floor's field boss bars its labyrinth's first stair until it
 falls. The labyrinth's levels climb by visible stairs to the floor boss's room. The
@@ -104,8 +99,7 @@ Stratum sketch, floor book, then cards or KDL.
    [content/pack-prompt.template.md](content/pack-prompt.template.md). Small passes go
    straight into KDL.
 
-All of floors 1 to 10 are built, each with a book of this kind. The built floors' books
-say so at the top.
+All of floors 1 to 10 are built, each with a book of this kind.
 
 When writing a book, start from the floor's real country and trade (the "Built on"
 column of CASTLE.md §4), take facts into your own notes and write from the notes, and

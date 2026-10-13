@@ -12,7 +12,7 @@ Design stance ([D8](DECISIONS.md), [D54](DECISIONS.md)):
   truth functions) is a **named Rust function**, referenced from content by name and
   validated by the compiler (§4).
 - The value is in the compiler: references, dense IDs, validation, fingerprint, overlays.
-  Syntax can come later, once we know what verbs need to say (§9).
+  Syntax can come later (§9).
 
 ## 1. Layout
 
@@ -400,15 +400,14 @@ condition "well-fed" {
   `"told"`, `"read"`, `"board"`; default all), `at-least` (required, one or more), `within-days`
   (required, one or more: the age an act may have), `min-confidence` (permille, default 0) and
   `roots` (1 to 4, default 1: how many different people the counted incidents must go back to).
-  Incidents are counted once each however often they were told; a withdrawn one counts for
-  nothing. `then` is one more count, over incidents the holder came by after the earliest the
+  What a count reads (once each however often told; a withdrawn incident counts for nothing) and how
+  an impression is held are in [knowledge-and-social.md](knowledge-and-social.md#impressions). `then` is one more count, over incidents the holder came by after the earliest the
   first counted; `requires "<impression>"` asks that the holder hold that impression of the same
   person; `unless` is a count that stops the impression when met, with `after #true` over
   incidents come by after the latest the first counted. `weighs "<hook>" <weight>` adds a term
-  at `"reply"` or `"approach"` ([agents.md](agents.md) §10). The third place an impression is read
-  is an offer storylet's role, `require "impression:<name>"` ([STORYLETS.md](STORYLETS.md) §2); an
-  impression with no `weighs` is valid only because a storylet requires it (`borne-out` and
-  `warn-a-friend`). Cardinal knows the name as this pack's impression, not as a registered predicate.
+  at `"reply"` or `"approach"` ([agents.md](agents.md) §10). An offer storylet's role may also
+  `require "impression:<name>"` ([STORYLETS.md](STORYLETS.md) §2); an impression with no `weighs`
+  is valid only because a storylet requires it (`borne-out` and `warn-a-friend`).
   A `fixture` gives one `expect` case and at least two `miss` cases, each naming the clause that
   stops it (`at-least`, `source`, `target`, `roots`, `within-days`, `min-confidence`, `then`,
   `requires`, `unless`). A case is `incident "<kind>" day=<n>` lines: an act of the subject's,
@@ -416,28 +415,25 @@ condition "well-fed" {
   seen unless `source="told"`, when `root=<n>` numbers whoever saw it, `backed=<n>` a second
   person who saw it and said so, and `heard=<day>` the day the word came; `confidence=` and
   `withdrawn=#true` set those; `today=<day>` on the case reads it later than its last day.
-  Cardinal reads every case with the function the simulation reads people's incidents with
-  (`a2_model::impression::Reading`) and requires that `expect` makes the impression, that each
-  `miss` does not, and that each `miss` does make it once the clause it names is taken out of
-  the way (in the impression and in the one it requires), so a near miss falls short by what it
-  says and nothing else. An impression whose counts ask for more than one incident needs a
-  `miss "at-least"`; one that asks for `roots` needs a `miss "roots"` (the same word all from
-  one root), and otherwise one that restricts `source` needs a `miss "source"`.
-  The check runs inside every compile of the world pack, not only in tests, so a pack whose
-  impression has no fixture or a wrong one does not build, and `a2-cardinal` depends on `a2-model`
-  for it. The shipped set is `let-me-down`, `stood-by-me`, `ill-spoken-of` and `borne-out`
-  (which `requires "ill-spoken-of"`).
+  Cardinal reads every case with `a2_model::impression::Reading`, the function the simulation
+  uses, and requires that `expect` makes the impression, that each `miss` does not, and that each
+  `miss` does make it once the clause it names is taken out of the way (in the impression and in
+  the one it requires), so a near miss falls short by what it says and nothing else. An
+  impression whose counts ask for more than one incident needs a `miss "at-least"`; one that asks
+  for `roots` needs a `miss "roots"`, and otherwise one that restricts `source` needs a
+  `miss "source"`. The check runs in every compile of the world pack, so a missing or wrong
+  fixture does not build (`a2-cardinal` depends on `a2-model` for it).
   Compile errors: no `about`; more than one `count` or one `then`; a missing or zero
   `within-days` or `at-least`; an unknown incident kind, source, target or hook; an impression
   that requires itself, one that requires it back, or one that itself requires another (depth
   two at most), or one of a different `about`; an impression with no `weighs` that no storylet
   requires; a missing fixture, or one that does not read as it says. `tuning`'s
   `impression-limit` bounds how many impressions a person holds; like `incident-limit` it is not
-  calibrated, and `impression-limit 0` switches impressions off: none is held, so none weighs on a
-  decision and `warn-a-friend` is never offered. `experiments/deep-sim/no-impressions.kdl` sets only
-  that switch, and `experiments/deep-sim/off.kdl` sets it with the incident switches.
-  The other deep-simulation fields of `tuning` (`presumed-limit`, `answer-prior`, `approach-floor`,
+  calibrated, and `impression-limit 0` switches impressions off (none is held, so none weighs and
+  `warn-a-friend` is never offered). `experiments/deep-sim/` has an overlay per switch. The other
+  deep-simulation fields of `tuning` (`presumed-limit`, `answer-prior`, `approach-floor`,
   `expect-weight`, `withhold-roster`, `pooled-muster-briefing`) are likewise not calibrated.
+
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,
@@ -527,10 +523,7 @@ text client's command list comes from the verb declarations ([protocol.md](proto
 | `reply(proposal, accept / refuse)`, `withdraw(commitment)` | creates or declines a commitment; early exit from an obligation |
 | `end-apprenticeship(with)`, `leave-party`, `announce-raid(boss, at, window)` | an apprentice leaves or a master releases; leave the party; establish an organizer's meeting and sign-up commitment (it spreads as ordinary beliefs) |
 | `battle-move(option, instance, target, aim)` | the choice a fight waiting on a person asks for; stands where the action stands in a turn ([BATTLE.md](BATTLE.md#a-fight-played-by-hand)) |
-| home and store | `rent`, `move-out`, `furnish`, `stow`, `take`, `collect`, `name-heir`, `belt`, `light` |
-| counters, tavern, bars | `open-counter`, `post-menu`, `close-counter`, `order`; `keep-tavern`, `leave-tavern`, `tavern-credit`, `run-tab`, `tavern-guild`; `post-rumours`, `buy-rumour`, `make-song`; `review` (a counter rating on the town's notice board) |
-| bands and guilds | `found-band`, `leave-group`, `group-policy`, `give-purse`, `pay-from-purse`, `group-stow`, `group-take`, and the guild acts of `guilds.kdl` ([GUILDS.md](GUILDS.md)) |
-| crime, relationships, whimsy | the acts of `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl` and `content/whimsy/` |
+| the rest | acts of subsystems sit beside their rules: home and store, counters and the tavern, bands, guilds ([GUILDS.md](GUILDS.md)), crime, relationships and whimsy (`bands.kdl`, `guilds.kdl`, `crime.kdl`, `violence.kdl`, `verbs-relationships.kdl`, `whimsy.kdl`, `rituals.kdl`, `content/whimsy/`) |
 
 ## 4. The Rust function registry
 
@@ -722,18 +715,12 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
   baseline, then `worldlab compare`, is the standard way to test a rule change
   ([TUNING.md](TUNING.md), `experiments/README.md`).
 
-## 9. When to design a real DSL
+## 9. No custom language yet
 
-Not now. Revisit if any of these become true:
-
-- Methods routinely need logic that a list of steps plus selectors cannot express, and the
-  registry grows a function per method.
-- Authors need expressions in content (`price * 1.2 if broker`) often enough that registry
-  functions become trivial wrappers.
-- Recognition of narrative patterns needs queries over the chronicle that the observe
-  predicates cannot express.
-
-At that point the KDL definitions are the corpus that tells us what the language must express.
+Revisit only if methods routinely need logic a list of steps plus selectors cannot express,
+if authors need expressions in content often enough that registry functions become trivial
+wrappers, or if recognising narrative patterns needs chronicle queries the observe predicates
+cannot express. The KDL definitions are then the corpus that says what the language must say.
 
 ## 10. Runtime references
 

@@ -25,10 +25,9 @@ Three kinds, because they have different powers and risks.
 | **observe** | the chronicle (read-only) | produce a match in the story log; feed worldlab, biographies and the history's cards | influence any agent's decisions |
 | **event** (not built) | truth | cause effects through **game-layer actors only** (spawn a monster, open a system quest, start a field boss) | edit any player's beliefs, relationships, goals or inventory directly |
 
-The world compiler accepts only offers (`kind "offer"`) and refuses an observe storylet in a world file; observe
-patterns compile into the story pack. Event storylets would be authored interventions by the game layer (a field
-boss when the frontline stalls, a rare spawn, a quest giver who appears once a floor is cleared); the compiler
-rejects any storylet kind but `offer` in the world pack.
+The world compiler accepts only `kind "offer"`; observe patterns compile into the story pack. Event storylets
+would be authored interventions by the game layer (a field boss when the frontline stalls, a rare spawn, a quest
+giver who appears once a floor is cleared).
 
 **Offer storylets are quests as real commitments.** A smith short on kobold iron who believes a hunter in the same
 tavern goes to the labyrinth, and trusts that hunter enough, may *ask*: `smith-asks-material` casts the smith and
@@ -82,7 +81,7 @@ template "smith-asks-material" {
 | `consider` | considerations scoring the offer as a candidate act (same machinery as methods); a `gate=#true` consideration at zero removes the match |
 | `weight` | base score of the offer |
 | `cooldown-minutes` | how long the same storylet with the same cast is unavailable after it is used |
-| `present` | name of a telling-pack `template` (`text` with `{p0}`, `{p1}`... for the cast); the realization key for clients, no prose lives in the storylet itself |
+| `present` | name of a telling-pack `template` (`text` with `{p0}`, `{p1}`... for the cast); the realization key for clients. A storylet carries no prose |
 
 ### The offer storylets
 
@@ -159,9 +158,6 @@ There is no general Datalog engine. Offer matching is:
   reserving room for planned work.
 - **Typed.** Roles hold players; predicates are registry functions, checked by Cardinal.
 
-Observe patterns are bound backwards from the event that completes them, through recorded causes and keyed
-lookups, under a binding rule the compiler enforces ([STORY.md](STORY.md#3-the-model)).
-
 ## 4. Time and history
 
 Offer storylets know the past only through the actor's own memories and beliefs. Observe patterns read the
@@ -188,8 +184,7 @@ director that does not depend on a human player.
 3. Event storylets, when they exist, act only through game-layer actors, declare their effects, draw randomness
    from the `Storylet` RNG stream, and are listed in the chronicle as authored causes.
 4. No storylet names a specific player, and none treats the human differently.
-5. Storylets carry no prose; `present` keys point to templates.
-6. Cooldowns (`World.storylet_cooldowns`) are keyed by the exact cast (storylet ID plus the role IDs in role
+5. Cooldowns (`World.storylet_cooldowns`) are keyed by the exact cast (storylet ID plus the role IDs in role
    order), never by a hash of it. Expired entries are dropped at each day start.
 
 ## 7. Authoring a storylet
@@ -201,7 +196,7 @@ An offer storylet that reuses an existing offer kind and predicates is content o
    `content/rules/telling/storylets.kdl`; the telling compiler refuses an offer whose template is missing.
 2. Add `consider` lines (and `gate=#true` where an input must veto) to make the offer depend on traits or career;
    the considerations are the ones in `considerations.kdl`.
-3. `cargo run -q -p a2-cardinal -- build content -o /tmp/world.pack` compiles it (one line, `path:line: message`,
+3. `cargo run -q -p a2-cardinal -- build content -o .work/tmp/world.pack` compiles it (one line, `path:line: message`,
    for a bad name); a `worldlab run` then shows `storylet-offer` events (`worldlab chronicle <RUN> --kind
    storylet-offer`, each offer used with the actor's reasons).
 

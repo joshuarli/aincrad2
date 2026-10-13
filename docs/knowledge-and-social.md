@@ -298,8 +298,8 @@ is said to have happened, and it matters to the speaker as its doer or the perso
 does; ties go to the lower key. Whatever would withhold the deed withholds the incident: a
 **Secretive** speaker says none, a **Guarded** one says them as long as deeds are below the secrecy
 cutoff, and a speaker paid for silence about the doer's deed keeps the incident quiet too.
-`gossip-incidents 0` keeps incidents out of tavern talk and changes nothing else (the switch;
-`experiments/deep-sim/no-incident-talk.kdl`), and `withhold-gossip 1` stops them with the facts.
+`gossip-incidents 0` keeps incidents out of tavern talk and changes nothing else (the switch),
+and `withhold-gossip 1` stops them with the facts.
 
 **Learning by word is recorded.** When word of an incident leaves its hearer holding one they did
 not hold, or supports one they held with a root they had not heard from, the chronicle gains
@@ -866,13 +866,10 @@ battle engine's ([BATTLE.md §9](BATTLE.md#bosses)).
 
 Owned by their own documents; here only how they ride on the machinery above.
 
-- **Deeds and luck** ([RENOWN.md](RENOWN.md) §2, §3.3): `deed(person, kind)` is taught to an
-  event's direct witnesses and then told like any belief (own account capped at brag
-  confidence, a Registry board at board confidence); `luck(person)` is inferred from witnessed
-  outcomes. Neither contains karma or a chance lean.
+- **Deeds and luck** ([RENOWN.md](RENOWN.md) §2, §3.3): taught to an event's direct witnesses,
+  then told like any belief. Neither contains karma or a chance lean.
 - **Bands and guilds** ([GUILDS.md](GUILDS.md)): membership is an open commitment with a
   reserved reference; pooled claims are learned only by consultation; `plot` is an ordinary typed fact.
-- **Crime** ([RENOWN.md](RENOWN.md) §4): a theft is private ledger truth; witnesses learn their
-  own observed lower bound as a deed. `player-attacked` and `player-killed` keep witness
-  provenance and have no public truth. Paid silence withholds a named claim from gossip. No
+- **Crime** ([RENOWN.md](RENOWN.md) §4): `player-attacked` and `player-killed` keep witness
+  provenance and have no public truth; paid silence withholds a named claim from gossip. No
   controller receives hidden karma, the crime ledger or another person's beliefs.

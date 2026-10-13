@@ -81,53 +81,30 @@ top of it.
 
 ## The places
 
-The map is a chain: Sazanka, Bamboo Hills, Stone Terraces, Serpent Road,
-Hidden Forge, Red Gate Pass, Kuroe. Kuroe also joins Sazanka directly, and
-joins the Ronin Shrine, whose door is the castle's entrance.
+The map is a chain: Sazanka, Bamboo Hills, Stone Terraces, Serpent Road, Hidden Forge, Red
+Gate Pass, Kuroe. Kuroe also joins Sazanka directly, and joins the Ronin Shrine, whose door
+is the castle's entrance. Places are described in `codex.kdl`.
 
-**Sazanka** is a tiled hill town of straight streets, timber gates and
-stone drains, at the foot of the terraces. It stands where the weir water is
-divided, because whoever keeps the boards decides which plots are flooded
-and when, and a town grew round that office. A hedge with a dark glossy leaf
-and a red winter flower lines every lane, and its seed is pressed for a thin
-clear oil that the town sells to everyone who owns a blade. It has a smith,
-an armorer, an apothecary, a general store and a grocer. Its tavern, the
-Buckwheat Room, is built round the noodle board: the knife is heard before
-the tea arrives.
+**Sazanka** stands at the foot of the terraces where the weir water is divided, because
+whoever keeps the boards decides which plots are flooded and when, and a town grew round that
+office. A hedge with a dark glossy leaf and a red winter flower lines every lane, and its seed
+is pressed for a thin clear oil that the town sells to everyone who owns a blade. Its tavern,
+the Buckwheat Room, is built round the noodle board.
 
-**Kuroe** is a small walled village at the place where the castle road
-begins to climb. It is there because the road is: for as long as anyone
-knows, Kuroe has been the last place a person can turn back, and it has made
-its living from those about to go up and those who have come down. Its trade
-is fitting. Its fitters make the guards, collars and wrappings of swords to
-tolerances they test with slips of hard steel, and they do not say for whom
-they first learned it. Its tavern, the Bean Bowl, decides at serving time
-which beans become a bowl and which a cup, and has no cream.
+**Kuroe** is a small walled village at the place where the castle road begins to climb: for as
+long as anyone knows it has been the last place a person can turn back, and it has made its
+living from those about to go up and those who have come down. Its trade is fitting. Its
+fitters make the guards, collars and wrappings of swords to tolerances they test with slips
+of hard steel, and they do not say for whom they first learned it. Its tavern, the Bean
+Bowl, has no cream.
 
-**Open country**, in the order a climber meets it:
-
-- **Bamboo Hills** (the rim): vipers hang in it, boars root through it, and
-  the castle's scouts stand behind screens of woven stems that look like more
-  bamboo. The Bamboo Root Run threads its roots; the Bamboo Wind Gap is the
-  clearing where one side knocks and the other is still.
-- **Stone Terraces**: the castle's spearmen and its grey footmen come down
-  this far, and boars come up. The Terrace Weir Reach is the head of the water.
-- **Serpent Road**: exposed turns with screens of bamboo wherever a traveller
-  might otherwise see the next bend. Red-ring serpents sun on its paving.
-- **Hidden Forge**: a smithy behind a waterfall, held by the White-Coil
-  General. The forge itself is on the map; only its spring pool is hidden.
-  The hearth is cold and the tongs are clean because he cleans them.
-- **Red Gate Pass**: sentinels on the ledges, the iron-masked at the gate and
-  the great boar under the persimmons. The vista of the flooded terraces,
-  the Red Gate Terraces, is taken from here.
-- **Ronin Shrine**: low halls and a yard with nobody to keep them, where
-  swordsmen of the castle practise alone and treat it as theirs.
-
-**The tower.** The Thousand Snake Castle is the labyrinth, climbed in three
-levels, with the Serpent Banner Hall at the top. Its door is barred until the
-White-Coil General falls. Each level keeps its way on behind a small tell:
-an eyeless screen, a copper pin in a grate (a second, brighter pin marks the
-drop), a banner with a mended hem.
+The Hidden Forge is a smithy behind a waterfall, held by the White-Coil General; the forge
+itself is on the map and only its spring pool is hidden. The hearth is cold and the tongs
+are clean because he cleans them. The Thousand Snake Castle is the labyrinth, climbed in
+three levels, with the Serpent Banner Hall at the top; its door is barred until the
+White-Coil General falls. Each level keeps its way on behind a small tell: an eyeless
+screen, a copper pin in a grate (a second, brighter pin marks the drop), a banner with a
+mended hem.
 
 **What the tower gives away.** Standing stone. On the upper stairs is a
 narrow guardian built of red gate blocks, squared and mortarless, which
@@ -142,116 +119,58 @@ from what was here. The stone above is white.
 
 ## Who eats whom
 
-Bamboo is the floor's grass. It feeds on the hard spring water and feeds
-almost everything else with its **young bamboo shoots**, which come up
-faster than anything can eat them. On the terraces people grow **terrace
-buckwheat** in the dry plots, rice and millet in the wet ones, and
-**mountain adzuki** in the walled gardens of Kuroe. **Road mugwort** takes
-the disturbed ground along the verges. **Hill maitake** fruits in great
-ruffled clumps at the feet of the few old trees left standing among the
-bamboo, and **red gate persimmon** holds its fruit into the cold when
-every other tree is bare.
-
-The **hill boar** eats shoots, roots, fallen persimmon, maitake and
-whatever it can dig out of a terrace in a night, which is why every plot
-has a clapper. It also eats snakes, as pigs do, rooting them out and
-trampling them, and that is why the serpents of this floor keep off the
-ground. The **razorback boar** of the pass does the same on a larger
-scale and fears nothing on the mountain.
-
-Frogs and mice live in the wet terraces and the bamboo litter in great
-numbers. The **bamboo viper** eats them, hanging from a culm above the
-height of a boar's back. The **red-ring serpent** eats frogs, vipers and
-the eggs of the castle's fowl, and suns itself on the road's paving,
-where no boar goes. In the castle the **castle constrictor** eats boar
-piglets and fowl that are put in to it, and is kept, as a household keeps
-a cat. In the web between the stems the **bamboo bell spider** eats the big
-moths and beetles that come to the castle's lamps, and anything else that
-follows the sound it makes.
-
-The water is clean and cold and holds a good deal. The **terrace minnow**
-moves between the flooded plots eating mosquito larvae, and the
-**ricefield carp** grazes the weed along the plot edges and is half tame.
-**Hill ayu** scrape the green film from stones in the weir current.
-**Stone spined goby** and **bamboo loach** pick through the gravel of the
-run; **silver hill dace** and **redfin crucian** take what falls on the
-surface. Above them are the hunters: the **spotted bamboo char** under
-the root shelf, the **Sazanka spring trout** in the forge pool, the
-**long river eel**, which leaves the channels at night to cross wet
-ground after frogs, and the **Red Gate salmon**, which nobody has seen
-arrive. Two fish have names: **Old White Whisker**, a catfish in the weir
-hole that eats carp, and **Red Sleeve**, a trout in the forge pool that
-eats other trout.
-
-The people of the castle sit at the top of all this. The **green-scale
-snakefolk**, the **snakefolk spearman** and the **white-coil sentinel**
-are snake-folk; they hunt boar on the mountain for meat and for the
-tusks, keep fowl, and take fish from the upper springs. With them, and
-fed from the same kitchens, are the masked ones: the **castle ashigaru**,
-the **iron-mask samurai** and the **serpent castle duelist**. The **red
-stair stoneguard** eats nothing.
-
-Nothing hunts the **White-Coil General**, who is a snake-folk captain and
-eats as his people do, nor **Kagachi the Samurai Lord**, of whom nobody
-below the castle knows what he eats or whether.
-
-People eat boar, serpent, the castle's salted fowl when they can take it,
-every fish and everything the terraces grow. Vipers kill a few each year
-in the bamboo. The boars kill more.
+Bamboo is the floor's grass. It feeds on the hard spring water and feeds almost everything
+else with its young shoots, which come up faster than anything can eat them. The terraces
+grow buckwheat in the dry plots, rice and millet in the wet ones. The hill boar eats
+shoots, roots, fallen persimmon and whatever it can dig out of a terrace in a night, which
+is why every plot has a clapper; it also eats snakes, as pigs do, rooting them out and
+trampling them, and that is why the serpents of this floor keep off the ground. What each
+creature eats is in `codex.kdl`. The people of the castle sit at the top of all this: the
+snake-folk hunt boar on the mountain for meat and for the tusks, keep fowl, and take fish
+from the upper springs, and the masked ones are fed from the same kitchens. The red stair
+stoneguard eats nothing. Nothing hunts the White-Coil General, who is a snake-folk
+captain and eats as his people do, nor Kagachi the Samurai Lord, of whom nobody below the
+castle knows what he eats or whether. People eat boar, serpent, the castle's salted fowl
+when they can take it, every fish and everything the terraces grow. Vipers kill a few each
+year in the bamboo. The boars kill more.
 
 ## What lives here
 
 Every family below comes from a lineage already in the castle
-([CASTLE.md](../CASTLE.md) section 5), changed by this country; the creature
-entries are in the bestiary files.
+([CASTLE.md](../CASTLE.md) section 5), changed by this country; each creature is
+described in `codex.kdl`.
 
 **Snake-folk.** A scaled people, upright, narrow in the shoulder, long in
 the neck. The castle is theirs. They settle every question among themselves
 by single combat and extend the same courtesy, in their own fashion, to
 anyone who climbs their road. Like the lizard-men three floors down they
 take their quickness from the sun, and like them they are best met early.
-The **Green-Scale Snakefolk** are the scouts: they cut at the ankle from
-behind a screen and leave the rest to whoever it was screening for. The
-**Snakefolk Spearman** keep the terraces and the road, each fighting alone,
-and enjoy it. The **White-Coil Sentinel** is the tall guard of the pass and
-the castle's doors, who does not range and takes whatever comes on a lowered
-spear.
 
 **The masked.** Swordsmen and footmen of the castle who are never seen
 without a mask or a closed helm. They are fed and quartered with the
 snake-folk and serve the same lord. Nobody in Sazanka or Kuroe can say what
-is under the masks, and the question is not a polite one. The **Castle
-Ashigaru** are the footmen, the only one of the castle's people who fight as
-a crowd; a file of them carrying baskets is as likely as a file carrying
-blades. The **Iron-Mask Samurai** carries the long two-handed sword of this
-floor, bows before it fights, and yields when it is beaten; people who answer
-the bow are fought fairly, and people who do not are still bowed to. The
-**Serpent Castle Duelist** keeps its point on the opponent's sword hand and
-cuts only when the fingers open.
+is under the masks, and the question is not a polite one. The castle
+ashigaru are the only one of the castle's people who fight as a crowd; a file
+of them carrying baskets is as likely as a file carrying blades. The
+iron-mask samurai bows before it fights and yields when it is beaten.
 
 **Serpents.** On this floor the serpent family divides cleanly: two that
-bite, one that coils, and none that does both. The **Bamboo Viper** bites
-from above and is gone. The **Red-Ring Serpent** hunts in twos and threes on
-the warm road and draws off when hurt. The **Castle Constrictor** does not
-bite: it was kept and fed in the castle's second-level gallery, never hunted
-for itself, and has no fear of people.
+bite, one that coils, and none that does both. The castle constrictor was
+kept and fed in the castle's second-level gallery, never hunted for itself,
+and has no fear of people.
 
 **Boars.** The charge, as on the first floor, in a country that has given the
-boar something new to eat and a hide thick enough to eat it. The **Hill
-Boar** is heavier and bolder than the frenzy boar of the lowest floor and
-raids the terraces by night. The **Razorback Boar** of the pass is the size
-of a small ox, fears nothing, and keeps coming at whoever hurt it last until
-one of them is dead.
+boar something new to eat and a hide thick enough to eat it.
 
-**Spiders.** The **Bamboo Bell Spider** strings its web between hollow
-bamboo stems. On this floor the knock of bamboo means a clapper, a tended
-plot and people near, and the spider has learned that it brings them. It
-does not understand the sound. Among the husks in its web are the bronze
-seed cases of a tree that does not grow on this floor.
+**Spiders.** The bamboo bell spider strings its web between hollow bamboo
+stems. On this floor the knock of bamboo means a clapper, a tended plot and
+people near, and the spider has learned that it brings them. It does not
+understand the sound. Among the husks in its web are the bronze seed cases of a
+tree that does not grow on this floor.
 
-**Made things.** The **Red Stair Stoneguard** is a thing of the same family
-as the keepers of the dry ruins five floors down, made for one post and still
-at it. It is older than the stairs it holds.
+**Made things.** The red stair stoneguard is a thing of the same family as the
+keepers of the dry ruins five floors down, made for one post and still at it.
+It is older than the stairs it holds.
 
 ### The field boss
 
@@ -314,14 +233,7 @@ explanation: no stream on the floor runs to any sea.
 
 ## What people make of it
 
-Everything is in `content/floors/10/`: `items.kdl` and `workshop.kdl` (what
-can be owned, made and fitted, with the keys), `making.kdl` and `shelf.kdl`
-(remedies and field tools), `larder.kdl` and `whimsy-larder.kdl` (food,
-drink, forage, bait), `library.kdl` (books), `dwellings.kdl` and
-`lodgings.kdl` (rooms and houses), `town.kdl` (taverns, shops, errands),
-`gardens.kdl`, `game.kdl`, `waters.kdl`, and `moments.kdl` and
-`whimsy-codex.kdl` (small things and keepsakes). Design reasons the content
-does not state:
+Everything is in `content/floors/10/`. Design reasons the content does not state:
 
 - The floor's trade is fitting, not mining. Every material comes off the
   castle's people, its serpents or its boars, and the long curved sword is

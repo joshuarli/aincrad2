@@ -23,6 +23,7 @@ What is left is in [docs/ROADMAP.md](docs/ROADMAP.md).
 ```
 make setup     # once (installs the pinned Rust toolchain)
 make help      # everything else
+make quick     # about two minutes: everything compiles, core crates' tests run
 make ci        # the gate a change must pass: check, test, determinism, battle suites
 make run       # simulate 90 days and write runs/run.*/history.html (SEED=n, DAYS=n)
 # Optional detailed choice scores: target/iteration/worldlab keep-decisions runs/run.…
@@ -31,7 +32,7 @@ make run       # simulate 90 days and write runs/run.*/history.html (SEED=n, DAY
 ## Headless tools
 
 ```sh
-cargo run -p a2-cardinal -- build content --out /tmp/floor1.pack
+cargo run -p a2-cardinal -- build content --out target/content/world.pack
 cargo run -p a2-worldlab -- run --seed 1 --output runs/seed-1
 cargo run -p a2-worldlab -- summary runs/seed-1
 cargo run -p a2-worldlab -- sample runs/seed-1 --alive 5 --dead 5 --why
@@ -59,9 +60,9 @@ Run output paths must be new directories.
 | [docs/BATTLE.md](docs/BATTLE.md), [battle/STATUS.md](docs/battle/STATUS.md), [battle/AUTHORING.md](docs/battle/AUTHORING.md), [battle/GRAMMAR.md](docs/battle/GRAMMAR.md), [battle/NARRATION-EXAMPLES.md](docs/battle/NARRATION-EXAMPLES.md) | The battle system, where it stands, how to author for it, the scenario and narration grammar, a gallery of how a fight reads |
 | [docs/STORY.md](docs/STORY.md), [STORYLETS.md](docs/STORYLETS.md), [STORY-STYLE.md](docs/STORY-STYLE.md) | Story recognition and the telling; offer storylets; house style |
 | [docs/story-reading/](docs/story-reading/reader-1.md) | Reader reports ([1](docs/story-reading/reader-1.md), [2](docs/story-reading/reader-2.md), [3](docs/story-reading/reader-3.md)) and the page dumps and answer sheets they read from |
-| [docs/worldlab.md](docs/worldlab.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report |
+| [docs/worldlab.md](docs/worldlab.md), [DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | Chronicle, biographies, causal inspection, experiments, evaluation, the report; the history page's design contract |
 | [docs/content-cardinal.md](docs/content-cardinal.md), [content/card-format.md](docs/content/card-format.md), [content/pack-prompt.template.md](docs/content/pack-prompt.template.md) | Cardinal: the content tree, KDL, verbs, the compiler; the content-card format and the request template for a large pack |
-| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [COOKING-OVERHAUL.md](docs/COOKING-OVERHAUL.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; cooking and provisioning; a book per floor (Floor 1's also holds its rules) |
+| [docs/CONTENT.md](docs/CONTENT.md), [CASTLE.md](docs/CASTLE.md), [COOKING.md](docs/COOKING.md), [docs/floors/](docs/floors/) | The floors as built and how one is made; the castle's rules; cooking and provisioning; a book per floor (Floor 1's also holds its rules) |
 | [docs/TUNING.md](docs/TUNING.md), [BALANCE.md](docs/BALANCE.md), [BALANCE-MARKERS.md](docs/BALANCE-MARKERS.md) | How to tune; current settings and why; what a working world looks like as numbers |
 | [docs/PERF.md](docs/PERF.md), [INSTRUMENTATION.md](docs/INSTRUMENTATION.md) | Performance budgets; inspecting a stalled world |
 | [docs/CAMPAIGN-IMPROVE-STORYTELLING.md](docs/CAMPAIGN-IMPROVE-STORYTELLING.md) | Record of the storytelling campaign: decisions that bind, results, unmet gates, open items |

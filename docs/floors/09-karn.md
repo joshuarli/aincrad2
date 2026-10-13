@@ -2,10 +2,7 @@
 
 Black-rock highlands and a dark elf castle. Plain country, cold and
 overlooked.
-
-Built: content/floors/9/ (listed in content/pack.kdl). Words for every place,
-creature and item are in codex.kdl and the bestiary files; this book keeps what
-the content does not state.
+Built: `content/floors/9/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -84,45 +81,20 @@ eye on the sky.
 
 ## The places
 
-**Karn** is built into the lee of a black ridge for two reasons that are the
-same reason: the ridge breaks the wind, and the coal comes out of the ridge.
-Every house shares a wall with a hearth, so the town is a set of warm rooms
-and the road to the stair is the cold between them. It lives on wool, oats
-and coal, and it has the floor's smith, armorer and apothecary. Its tavern is
-The Low Hearth.
-
-**Veld** is a small fortified village where the castle road enters the
-highlands, and it is there for the gate. The road was the elves' before it was
-anyone's, and Veld grew where it passes through the outermost of the old
-walls, to watch who comes down it. It lives on oats, milk and bilberries; its
-grocer stocks no coffee beans. Its tavern is The Bilberry Door.
-
-**The open country**, in the order the road climbs it:
-
-- **Black Moor.** The rim. No shelter, wild hounds, rams and beetles. The
-  loch, the cairn and a shepherd's bothy are here.
-- **Basalt Steps.** Narrow shelves with a drop behind each lip. The castle's
-  soldiers and iron-jaw hounds come this far, and crag wyverns hunt it. Its
-  vista is the White Water Gap, spray lifted off the step pool by wind.
-- **Hound Fields.** Walled grazing the patrols cross. The walls hide a
-  crouched approach and do nothing to the wind. Its vista is the Last Castle
-  Light.
-- **Wyvern Crags.** Knife ridges over the burning seam, warm underfoot, with a
-  hidden warm hollow on the seam that is quiet and fit to sleep in.
-- **Old Watch Fort.** The castle's ruined outwork, still garrisoned, with a
-  hidden guardroom the garrison keeps. In the graph it joins Karn directly and
-  is the door to the keep.
-- **Queen's Way.** A paved road behind a fall of stone, kept clear by nobody
-  seen. A wyvern keeps it, and the floor's third water lies hidden along it.
-
-**The waters** are Black Moor Loch, Basalt Step Pool and Queen's Road Water.
-The third is the sheltered water beside the hidden road; the book of the
-angler ends on it without saying how to reach it.
-
-**The tower** is the Black Keep, the castle's own inner tower, climbed in
-levels (Black Keep, Level 2, Level 3) to the Iron Audience. It stays shut
-until the field boss falls. The people of this floor's tower are at home in
-it.
+Places are described in `codex.kdl`. Karn is built into the lee of a black ridge for two
+reasons that are the same reason: the ridge breaks the wind, and the coal comes out of the
+ridge. Every house shares a wall with a hearth, so the town is a set of warm rooms and the
+road to the stair is the cold between them. Veld is a small fortified village where the
+castle road enters the highlands, there for the gate: the road was the elves' before it was
+anyone's, and Veld grew where it passes through the outermost of the old walls, to watch
+who comes down it; its grocer stocks no coffee beans. The Wyvern Crags are warm underfoot
+over the burning seam, with a hidden warm hollow on it quiet and fit to sleep in. The Old
+Watch Fort, the castle's ruined outwork, is still garrisoned and is the door to the keep. The
+Queen's Way is a paved road behind a fall of stone, kept clear by nobody seen; a wyvern keeps
+it, and the floor's third water lies hidden along it (the book of the angler ends on it
+without saying how to reach it). The tower is the Black Keep, the castle's own inner tower,
+climbed in three levels to the Iron Audience, and shut until the field boss falls. The
+people of this floor's tower are at home in it.
 
 **What the tower gives away.** A household. The upper levels are kept as a
 great house is kept: wool racked, jars counted, a porter in shoulder plates
@@ -134,140 +106,52 @@ a scout learns is that the floor above is a place of gates, ceremony and a
 people who keep them. The half-true thing is that those people are elves.
 
 ## Who eats whom
+Very little grows here, and all of it low: dark grass, heather, bilberry, bog myrtle, and
+moor oats that people sow in the wet ground and half escape each year; no tree stands
+anywhere. Several finds have a look-alike that harms (Iceland moss and slate lichen, sweet
+gale catkin and marsh rosemary, meadowsweet and bitter meadow), and the steam flower has a
+cold-ground twin, the frost flower. The grazing is thin, the herds are small, and everything
+that eats meat on this floor is eating from the same few hundred animals. That is why there
+are so many hounds. Wyverns are cold-blooded and this is a cold floor; they are here at all
+only because the coal seam burns under the crags, and they sleep on it. What each creature
+eats is in `codex.kdl`.
 
-Very little grows here, and all of it low. Dark grass and **black heather
-tips** cover the moor; **highland bilberry** grows wherever a wall or a
-boulder breaks the wind; **bog myrtle tips** mark the dry rim of every bog;
-**yellow cloudberry** hides among the drainage stones of the old road;
-**ridge kale** has gone wild from somebody's garden into the lee of fallen
-blocks; and **moor oats** are sown by people in the wet ground and half
-escape each year. The foraged finds are **Iceland moss** (and its look-alike
-**slate lichen**), **crowberry**, **cowberry**, **sweet gale catkin** (and
-**marsh rosemary**), **heath thyme**, **sundew leaf**, **wall rye**,
-**meadowsweet** (and **bitter meadow**), **mountain sorrel**, **ember moss**,
-the **winter petal**, and the floor's one flower, the **steam flower**, with
-its cold-ground twin the **frost flower**. No tree stands anywhere.
-
-Sheep graze it, kept by both towns for wool, and so does the **basalt
-ram**, which is what a sheep becomes when nobody has kept it for a very
-long time. The **moor stag** summers high on the inner ridges and comes down
-the steps only with the rut and the first snow. Hares live on the heather
-and snipe sit in it, feeding out on the moor only in rain. The grazing is
-thin, the herds are small, and everything that eats meat on this floor is
-eating from the same few hundred animals.
-
-That is why there are so many hounds. The **castle hound** is fed from the
-keep and hunts only what its masters send it against. The **black hound**
-is the same dog gone wild, in packs on the moor, running hares, lambs and
-ram kids. The **iron-jaw hound** is bred by the elves for one purpose, to
-take hold of an armoured thing and not let go, and it eats what it is
-given.
-
-The **crag wyvern** takes hares, lambs and black hounds when it can find
-one apart from its pack. The **ash-wing wyvern**, which is larger, takes
-grown rams off the steps and carries them to the warm ground. Wyverns are
-cold-blooded and this is a cold floor; they are here at all only because
-the coal seam burns under the crags, and they sleep on it. The **ridge
-vulture** follows both and cleans what they leave, and will not wait for a
-wounded animal to finish dying.
-
-Under the stones the **blackrock crawler** eats dung, carrion scraps and
-the papery wing skin that wyverns shed, and the **basalt web spider**, in
-the warm cracks over the seam and in the keep, eats crawlers and vulture
-chicks and lines its hole with the same shed skin.
-
-In the water the **moor minnow** and **basalt loach** live on midge larvae,
-which the bogs breed in clouds. The **black moor roach** grazes drowned
-grass at the loch's shallow edge. **Highland whitefish** and **ridge dace**
-take midges from the surface. **Coldwater perch**, **moor brown trout**,
-**black step char** and the **road pool grayling** eat the small fish and
-each other's young. The **long moor burbot** hunts the loch bed at night
-and the **silver crown trout** holds the best lies of the hidden water. Over
-them are **Black Bell**, a burbot the size of a hound whose knock under the
-bank nobody has explained, and **Ash Fin**, an old trout seen far more often
-than hooked, that has eaten everything in its reach of the road water at
-least once. They are the two legends of the floor's waters.
-
-The dark elves, **dark elf soldier**, **dark elf lancer**, **dark elf
-knight** and the **keep door bearer**, eat mutton, oats and fish like
-anyone, from their own walled grazing, and are hunted by nothing.
-
-Nor is the **Blackfang Wyvern**, which has the hidden road to itself and
-hunts rams by day from a perch above it. **Varang the Black Wyvern** does
-not hunt. It is fed in the audience court, by the porters, and has been
-for so long that the chains there are scored with its turning.
-
-People eat hound when they must, ram, vulture, every fish and all the
-berries, and are taken on the open moor by wyverns, which do not
-distinguish them from sheep.
+The dark elves eat mutton, oats and fish like anyone, from their own walled grazing, and are
+hunted by nothing. Nor is the Blackfang Wyvern, which has the hidden road to itself.
+Varang the Black Wyvern does not hunt: it is fed in the audience court, by the porters, and
+has been for so long that the chains there are scored with its turning. People eat hound
+when they must, ram, vulture, every fish and all the berries, and are taken on the open
+moor by wyverns, which do not distinguish them from sheep.
 
 ## What lives here
 
 Fights, signs and diet are in the bestiary files and codex.kdl. Here is each
 family's lineage and what the country did to it.
 
-**Hounds** (the pack and the flank). The country has given the line two
-masters: the elves, who breed them, and hunger.
-- *Black hound.* Castle hounds that slipped the patrol some generations back
-  and bred on the moor. Packs use the walls, run the far side unseen and come
-  over together at the weakest person; they break off as soon as two of them
-  bleed. Karn's shepherds carry a horn, not a spear, because noise ends it
-  sooner.
-- *Iron-jaw hound.* The elves' heavy breed, kept on the steps, the hidden
-  road and in the keep; it does not live long without a master, and wild ones
-  are unknown. It goes for the shield rim and will not let go, and its
-  socket fang survives only if the head was never struck.
-- *Castle hound.* The patrol's own, belled so that the wild packs keep off and
-  everyone else knows who owns the road. It does not rush: it holds a doorway
-  and calls the next hound up, and the others scatter when it is silenced.
+**Hounds** (the pack and the flank). The country has given the line two masters: the elves,
+who breed them, and hunger. The black hounds are castle hounds that slipped the patrol some
+generations back and bred on the moor; the iron-jaw is the elves' heavy breed and does not
+live long without a master.
 
-**Rams** (the horn and the herd). The *basalt ram* is the mesa goat's kin from
-seven floors down, and the sheep's, turned out on a colder hill and left
-there: footing as sure as the goat's and none of its caution. It charges at
-the sound of a drawn blade, along the foot of a wall, and does not stop until
-something breaks.
+**Rams** (the horn and the herd). The basalt ram is the mesa goat's kin from seven floors
+down, and the sheep's, turned out on a colder hill and left there: footing as sure as the
+goat's and none of its caution.
 
-**Birds of prey and carrion.** The *ridge vulture* is hunted by nothing,
-though spiders take its chicks. It will not start a fight but does not wait for the
-end of one: it comes down on the already hurt and blinds helpers with sleet
-and grit.
+**Wyverns.** The only large fliers in the Lowlands, and the first of a line that ends, far up
+the castle, in dragons. They are cold-blooded. Each morning they have to warm themselves on
+the ground above the burning seam before they can fly, and a wyvern met at first light away
+from the crags is slow and knows it.
 
-**Wyverns.** The only large fliers in the Lowlands, and the first of a line
-that ends, far up the castle, in dragons. They are cold-blooded. Each morning
-they have to warm themselves on the ground above the burning seam before they
-can fly, and a wyvern met at first light away from the crags is slow and
-knows it.
-- *Crag wyvern.* The small one. It drops on the highest head and, when its
-  strength goes, folds and crawls under an overhang.
-- *Ash-wing wyvern.* Larger, soot-edged from the seam it sleeps on. On the
-  crags it holds a narrow ledge with both wings spread until it or the party
-  is dead.
+**Things in the rock.** The spiders of the lineage are strung on something different on each
+floor; here the web is on stone.
 
-**Things in the rock.** The *blackrock crawler* wants no trouble and bites
-once, hard, at whoever turned its stone; it is in the book mostly because
-people put their hands under stones. The *basalt web spider* lets a long
-weapon pass and hooks the ankle behind it, and draws its line across a trail
-only after the first person has gone by. The spiders of the lineage are
-strung on something different on each floor; here the web is on stone.
-
-**Dark elves.** Tall, grey-skinned, grave, in black wool over fitted mail.
-This is their own country. The garrison in the mist forest six floors down
-serves the queen who lives here, and here they are not a garrison but a
-household: they keep sheep behind their own walls, breed hounds, mend the old
-road, and hold the keep as their people have always held it. Their quarrel on
-this floor is with nobody. They simply do not permit anyone on the road.
-- *Dark elf soldier.* The common guard of the steps and the fort, the same
-  people as the skirmishers of the mist forest on ground they know. It keeps
-  a wall at its back and draws in to guard when hurt.
-- *Dark elf lancer.* Keeps the fort's halls and the keep's bailey; takes the
-  gap between two shields with one thrust and steps out if it fails.
-- *Dark elf knight.* The officer of the fort stairs and the upper keep; holds
-  the stair above its enemies, and when it falls the stair is usually given
-  up.
-- *Keep door bearer.* A porter whose one charge is the bar of a door, found
-  only in the upper keep; it drives the bar at whoever hurt the guard nearest
-  it and shuts the door with its back when the fight goes against the
-  household.
+**Dark elves.** Tall, grey-skinned, grave, in black wool over fitted mail. This is their own
+country. The garrison in the mist forest six floors down serves the queen who lives here, and
+here they are not a garrison but a household: they keep sheep behind their own walls, breed
+hounds, mend the old road, and hold the keep as their people have always held it. Their
+quarrel on this floor is with nobody. They simply do not permit anyone on the road. The
+soldiers are the same people as the skirmishers of the mist forest on ground they know; the
+keep door bearer is a porter whose one charge is the bar of a door.
 
 ### The field boss
 
@@ -327,10 +211,7 @@ Flower as the twin; the country has no word of its own for it.
 
 ## What people make of it
 
-Everything a person can hold is described in codex.kdl and made or sold in
-items.kdl, larder.kdl, whimsy-larder.kdl, workshop.kdl, making.kdl, shelf.kdl,
-library.kdl, lodgings.kdl, dwellings.kdl, gardens.kdl and the vendors in
-world.kdl and town.kdl. The reasons behind them:
+Everything made or sold is in `content/floors/9/`. The reasons behind it:
 
 - **What the trade lives on.** Wool, oats, coal and bilberries; hide from the
   hounds, membrane from the wyverns, horn from the rams, and elf rivets, of
@@ -338,34 +219,11 @@ world.kdl and town.kdl. The reasons behind them:
   from a garrison. Wood is scarce: no tree stands here, and every stick of
   timber, every ash shaft, the bark for tanning, honey, rice and wheat comes
   up a stair.
-- **Keys.** They come from fights read rightly, not from numbers: the right
-  wing of the old wyvern, the left wing of the black one, an iron-jaw fang
-  from a hound whose head was never struck, a knight's guard rivet from an arm
-  taken off and not beaten in, the jaw of Black Bell, the ray of Ash Fin. The
-  rest are small errands and hidden stores: the clerk's seals, the hearthmaker's
-  rivet for a fed gate watch, the fort's pinless clasp, the fold of wool in a
-  road chest. The smith tempers with the iron-jaw fang, the guard rivet and
-  the hearthmaker's rivet.
-- **Food and drink.** Oats, ram and hound, kale and berries; the fish of each
-  water are kept apart in the cooking, and one table, with Black Bell and Ash
-  Fin and cloudberries, has never been laid. Honey for mead is brought up from
-  below.
-- **Remedies.** Myrtle, heather, bilberry and coal ash, made against this
-  floor's own hazards: wyvern fire and stove burns, shaking hands after a
-  wyvern passes close, spider bite, a black iron doorway to draw back through.
+- **Keys.** They come from fights read rightly, not from numbers: a wing taken off, an iron-jaw fang from a hound whose head was never struck, a knight's guard rivet from an arm taken off and not beaten in; the rest are small errands and hidden stores. The smith tempers with the iron-jaw fang, the guard rivet and the hearthmaker's rivet.
 - **Gear.** Cut for wool gloves and frozen pins: grips thick enough for a
   glove, closures without buckles, scabbards lined in wool. The plain gear is
   Karn's own; the elf-pattern and trophy pieces are made from the floor's
   drops and keys.
-- **Books.** Written for the cold: the smith's, the cook's, the cellarman's
-  and the angler's are sold in Karn. The others are earned or found
-  where they were left: an errand's reward, the old fort, a chimney and a
-  shutter, and one on the dry step of the audience court after Varang falls.
-- **Rooms and houses.** Every room is the cold bargained with one way or
-  another: a shared hearth wall, a chimney through a loft, a forge flue, a
-  coal stair, a wind screen.
-- **Small things.** Moments and keepsakes are in moments.kdl and
-  whimsy-codex.kdl.
 
 ## The First Company
 
@@ -406,6 +264,6 @@ had first seen the lights.
 - **Against [the castle document](../CASTLE.md).** The floor boss breathes
   fire, which the castle's lineage table keeps for the dragons far above; it
   is written as a thing of great age and not of kind. The ram is placed with
-  the castle's cattle and goats. The castle document asks that the one flower
-  be left unnamed; the content names it Steam Flower, and either the content
-  or that rule should give way.
+  the castle's cattle and goats. The one flower is left without a name in the
+  country; the item that carries it is called Steam Flower, a description and
+  not a name the people use.
