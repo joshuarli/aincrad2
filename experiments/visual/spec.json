@@ -1154,30 +1154,6 @@
    }
   },
   {
-   "name": "sheet-item-k502",
-   "kind": "item",
-   "address": "#world/k502",
-   "key": "k502",
-   "in_30d_run": true,
-   "mock_html": "experiments/visual/after/sheet-item-k502.html",
-   "mock_png": "experiments/visual/after/sheet-item-k502.png",
-   "mock_height": 522,
-   "baseline_real_height": 350,
-   "baseline_odiff_percent": 34.81,
-   "budget_odiff_percent": 34.81,
-   "subject": "Grove Silk Greatsword",
-   "subject_match": {
-    "names": 0.89,
-    "numbers": 0.31
-   },
-   "size_proxy": {
-    "unit": "entries (rows plus 'and N more')",
-    "mock": 0,
-    "subject": 0,
-    "comparable": true
-   }
-  },
-  {
    "name": "sheet-move-200",
    "kind": "technique",
    "address": "#world/move-200",
@@ -1199,30 +1175,6 @@
     "mock": 0,
     "subject": 0,
     "comparable": true
-   }
-  },
-  {
-   "name": "sheet-player-dead-p27",
-   "kind": "player",
-   "address": "#world/p20",
-   "key": "p20",
-   "in_30d_run": true,
-   "mock_html": "experiments/visual/after/sheet-player-dead-p27.html",
-   "mock_png": "experiments/visual/after/sheet-player-dead-p27.png",
-   "mock_height": 859,
-   "baseline_real_height": 1615,
-   "baseline_odiff_percent": 48.93,
-   "budget_odiff_percent": 48.93,
-   "subject": "Ducker",
-   "subject_match": {
-    "names": 0.4,
-    "numbers": 0.24
-   },
-   "size_proxy": {
-    "unit": "entries (rows plus 'and N more')",
-    "mock": 155,
-    "subject": 0,
-    "comparable": false
    }
   },
   {

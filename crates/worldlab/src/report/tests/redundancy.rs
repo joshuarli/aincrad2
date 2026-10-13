@@ -194,3 +194,15 @@ fn a_person_has_one_tier_on_every_surface_of_every_tab() {
     let split:Vec<_>=tiers.iter().filter(|(_,seen)|seen.len()>1).collect();
     assert!(split.is_empty(),"people with more than one tier on the page: {split:?}");
 }
+
+/// What a rule means for every part of a body is said once for the body, not again under each part.
+#[test]
+fn a_creatures_rules_say_how_a_vital_share_acts_once_not_under_each_part() {
+    let saved=fixture();let ctx=context(&saved);
+    let (species,body)=saved.battle.species.iter().enumerate().find_map(|(at,species)|(saved.battle.bodies[species.body.index()].parts.len()>2).then_some((a2_battle::SpeciesId(at as u16),species.body))).expect("a species has a body of several parts");
+    ctx.mention(Rule::Species(species));ctx.mention(Term::Body(body));
+    for part in 0..saved.battle.bodies[body.index()].parts.len() {ctx.mention(Rule::Part {body,part:a2_battle::PartId(part as u8)});}
+    let library=ctx.library();
+    let rules=unlinked(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
+    assert!(rules.matches("also comes off").count()==1,"{rules}");
+}
