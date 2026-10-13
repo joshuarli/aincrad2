@@ -242,7 +242,7 @@ theorem expand_stays_within_reach (fp : FightPack) (s : FS) (a : Nat) (ab : Abil
 
 /-- The source-change check leaves a released action intact; field removal is a distinct
 transition that cancels startup even after release. -/
-theorem released_action_survives_source_loss (fp : FightPack) (a : Nat) (s : FS) (c : Nat)
+theorem released_action_survives_part_or_gear_loss (fp : FightPack) (a : Nat) (s : FS) (c : Nat)
     (k : Clock) (act : Action) (hk : (s.fx? a).bind (·.clock? c) = some k)
     (hact : k.action = some act) (hr : act.released = true) : FS.lostStep fp a s c = s := by
   unfold FS.lostStep
