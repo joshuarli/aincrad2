@@ -93,6 +93,11 @@ error. A directory with no manifest (a test layer, a scenario directory) is all 
 pack's and needs neither. `a2_cardinal::export_facet(tree, "battle", dir)` writes one
 pack's part of a tree as a plain directory, for tests that change one pack alone.
 
+One thing is one file: a creature goes in `floors/<n>/bestiary/<creature>.kdl` and a
+weapon type in `arsenal/<type>.kdl`, never split across directories. Story declarations
+keep their own `rules/story/` files because their source must not affect the world pack
+fingerprint.
+
 Files are read in path order and declarations in file order; that order is ID order. A
 directory named by a number sorts as that number (floor 2 before floor 10). `pack.kdl`:
 
@@ -101,7 +106,10 @@ name "aincrad"
 floors 1 2 3 4 5 6 7 8 9 10
 ```
 
-Nothing under `floors/<n>/` is read unless `<n>` is listed.
+Nothing under `floors/<n>/` is read unless `<n>` is listed. The world, battle and text
+packs each have a root lock (`ids.lock`, `battle.ids.lock`, `text.ids.lock`) that Cardinal
+regenerates from source order; commit all three. Story pattern indices are part of the
+fingerprinted story pack and are saved with it.
 
 The grammar of battle content is in [BATTLE.md](BATTLE.md) (Appendix E) and
 [battle/AUTHORING.md](battle/AUTHORING.md).

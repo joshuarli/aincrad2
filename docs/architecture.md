@@ -321,12 +321,14 @@ Every ID is a `#[repr(transparent)]` newtype with `Ord` and no arithmetic, defin
   that file. Assigned by Cardinal and regenerated in `ids.lock` in deterministic source
   order. They are dense within one fingerprinted pack; deleting authored content leaves no
   tombstone. A changed pack may renumber IDs, and snapshots reject a mismatched content
-  fingerprint.
+  fingerprint. The legacy append-only enforcement is disabled outside its own tests.
 - **Runtime IDs** (`u32`): `PlayerId`, `ItemId`, `GroupId`, `PartyId`, `RaidId`,
   `CommitmentId`, `MarriageId`, `MessageId`, `EpisodeId`, `EventId` (chronicle),
   `FightId`, `WorkBoutId`, `ExpeditionId`, `LotId`, `PostingId`. Allocated from monotonic
   counters and never reused. Most are the index of their table; records dropped when they
-  stop mattering (ended expeditions, unkept fights) are found by id.
+  stop mattering (ended expeditions, unkept fights) are found by id. Players and items
+  keep their `Vec` slot after death or destruction, so history can reference them within
+  a run; removed authored content definitions need not be retained.
 
 Behaviour that is code is a Rust enum, not an ID: the proposal kinds
 (`a2_protocol::Proposal`), duties and `ReasonRef`. Content supplies their numbers by name.

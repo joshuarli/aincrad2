@@ -17,8 +17,9 @@ Application-wide balance controls are the Rust-owned `CALIBRATION` in
 [`calibration/baseline.json`](../calibration/baseline.json) exports it unchanged. Individual
 creature, item, location and floor values stay authored in KDL. Cardinal applies the
 calibration after authored overlays and stores the effective values in the packs, whose
-fingerprints include the calibration identity; decisions and resolvers read only the packs.
-A saved pack is never recalibrated on load. Structural IDs, representation limits and
+fingerprints include the calibration identity; decisions and resolvers read only the packs,
+never a mutable profile or a producer's defaults, so gameplay tuning literals and runtime
+globals do not belong anywhere else. A saved pack is never recalibrated on load. Structural IDs, representation limits and
 deterministic ordering stay code contracts; invalid bounds, overflows and incompatible world
 and battle settings fail compilation or bridge validation.
 
@@ -208,7 +209,8 @@ target/iteration/worldlab compare batches/base batches/candidate
 bootstrap intervals, over the seeds valid on both sides. Clear-day comparisons omit seeds
 that did not clear on either side, so always show failed clears beside them. Report clear
 counts and floor durations with deaths, ranks, subsystem benefits, time costs and anomalies.
-When a change touches combat, rerun the implicated battle scenarios, then judge the world.
+When a change touches combat, tune it with `battlelab sweep` on the implicated scenarios
+(the `floor1-*` ones for floor 1), then judge the world with a batch.
 Keep correctness, balance, performance and qualitative review as separate evidence;
 passing correctness checks does not establish balance
 ([experiments/README.md](../experiments/README.md)).
