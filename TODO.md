@@ -1,6 +1,7 @@
 # TODO
 
 - History page, body-plan sheets (`sheet-body-*`): draw a wireframe outline of the body with the parts marked on it, where blows land, instead of only a list or strip. Owner asked for it as a later addition, not part of the current redesign build.
+<<<<<<< HEAD
 - Verification: `Aincrad.Battle.released_action_survives_source_loss` (`verification/lean/`, `verification/contracts/battle.json`) still states the old rule that a released action lands after its source leaves the fight. The engine now drops those actions. This machine has no Lean toolchain, so update the statement where Lean is available.
 
 ## Known report issues
@@ -33,3 +34,7 @@ Gaps the prototype hit against the protocol, each a contract question for the ow
 - Game art: banner concept art for each place (a wide header image per place: the Town of Beginnings' fountain square at dusk, West Field's hedges and the mere, East Hills...), plus time-of-day and weather variants. The prototype's place headers carry a banner slot (a tinted placeholder band) so the art can drop in without a layout change.
 - Game, after the history-page redesign parity build lands: refresh the game's copy of the report styles (`python3 scripts/visual/game_assets.py`, which copies `crates/worldlab/src/report/style/*.css` into `game/report-style/`) and rebuild the You screen as the accepted player sheet (`experiments/visual/after/sheet-player-busiest`: Life lines, the five-lane chart, ties, gauges, belongings, traits) in its self view; the rest of the screens adopt the new components and layouts the same way. Until then the You screen is the interim instrument version.
 
+||||||| parent of 585d1f23 (docs(verification): close stale battle removal followup)
+- Verification: `Aincrad.Battle.released_action_survives_source_loss` (`verification/lean/`, `verification/contracts/battle.json`) still states the old rule that a released action lands after its source leaves the fight. The engine now drops those actions. This machine has no Lean toolchain, so update the statement where Lean is available.
+=======
+>>>>>>> 585d1f23 (docs(verification): close stale battle removal followup)
