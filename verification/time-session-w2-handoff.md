@@ -41,9 +41,11 @@ The three actual target builds were:
    error: Aincrad/Oracle/Ops/Session.lean:157:78: unexpected identifier; expected '}'
    ```
 
-No further Oracle target build was run after the three compile failures. The import and
-domain-table entry remain only in the parked commit; do not use them as evidence of
-conformance.
+No further Oracle target build was run after the three compile failures. The failed
+module was moved out of the accepted library to
+`verification/lean/parked/Session.lean`, outside the `Aincrad` package globs. Resume
+work from that exact path. `Aincrad/Oracle/Ops.lean` does not import or register it, and
+the parked source is not evidence of conformance.
 
 ## Remaining production boundaries
 

@@ -362,11 +362,15 @@ mod tests {
             obj(vec![("advance", obj(vec![
                 ("budget", n(1)), ("horizon", instant(10, 0)),
             ]))]),
+            obj(vec![("submit-pause", obj(vec![
+                ("after", n(0)), ("at", instant(1, 0)), ("order", n(1)), ("paused", Json::Bool(true)),
+            ]))]),
         ];
         for input in inputs {
             let mut random = Random::new(&[]);
             let stepped = DRIVER.step(&mut state, &input, &mut random).unwrap();
             assert!(matches!(stepped.result, ResultClass::Unsupported(_)));
+            assert_eq!(stepped.input, input);
             assert_eq!(state.game.world.snapshot(), initial_world);
         }
     }

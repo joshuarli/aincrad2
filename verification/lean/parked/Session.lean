@@ -2,9 +2,10 @@ import Aincrad.Oracle.Registry
 import Aincrad.Time.Session
 
 /-!
-The oracle for the bounded GameSession ingress slice. Its world projection is an
+Unfinished reference model for bounded GameSession ingress. Its world projection is an
 immutable parameter; unpaused scheduler, standing-plan, controller and encounter work
-is explicitly unsupported here rather than approximated.
+is unsupported rather than approximated. This file is outside the accepted Lean library
+until its transition definitions elaborate and can be checked against production.
 -/
 
 namespace Aincrad.Oracle.Ops.SessionOps
