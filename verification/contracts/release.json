@@ -663,10 +663,38 @@
     "conformance": "inconclusive",
     "model-proof": "not-run"
    },
-   "symbols": [
-    "a2_release::inspect (crates/release/src/loader.rs:137)"
+   "assumptions": [
+    "inspection is a synchronous local read; this case does not measure host-global calibration, RNG or scheduler state"
    ],
-   "witnesses": []
+   "cases": [
+    "release_consumer_normal_and_build_graph_excludes_cardinal: the consumer graph does not compile or link the content compiler",
+    "source-tree-cannot-replace-missing-battle: with authoring sources present in the checkout, production and Lean both refuse a release missing battle.pack on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "recipe retain-after-change: production and Lean pass all six steps, including relocation and archive, on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e"
+   ],
+   "evidence": [
+    "conformance"
+   ],
+   "gaps": [
+    "the source-free boundary is supported by the compiler-free consumer graph and missing-payload refusal, but calibration non-mutation, RNG non-use and scheduling non-use have not been instrumented or formally modeled",
+    "relocation/archive evidence concerns retained bytes and does not prove every loader call is free of other host effects"
+   ],
+   "history": [
+    "R1 continuation: source fallback has a targeted missing-payload negative, compiler-free dependency-graph evidence, and relocated retained-byte conformance on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e; REL-10 remains inconclusive outside that scope"
+   ],
+   "symbols": [
+    "a2_release::inspect (crates/release/src/loader.rs:137)",
+    "a2_worldlab::release_consumer_normal_and_build_graph_excludes_cardinal (crates/worldlab/tests/consumer_graph.rs)"
+   ],
+   "depends": [
+    "Aincrad.Content.inspect",
+    "Aincrad.Content.inspect_uses_one_read"
+   ],
+   "formal": [
+    "Aincrad.Content.inspect_uses_one_read"
+   ],
+   "witnesses": [
+    "Aincrad.Content.inspect_uses_one_read"
+   ]
   },
   {
    "area": "release",
