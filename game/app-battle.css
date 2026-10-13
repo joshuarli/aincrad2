@@ -1,0 +1,226 @@
+/* app-battle.css: the battle screen (views/fight.js) and the log it shares with the fight sheet. Tokens from the report styles only. The fighter cards, the
+   gauge rows and the round-by-round log are the report's own (report-style/battle.css); what is here is the JRPG frame around them.
+
+   THE LAYOUT. The fight is a 'focus' screen: you in the left panel (gauges, hurt, the blade and the draughts), what is known of the foe and the fight's log in the right
+   panel, and in the centre the message window, the scene (the foe, with its parts always visible to aim at), the clock, and the command window: every move a visible
+   button in five columns, then the description of the one under the cursor. Nothing scrolls and nothing hides behind a click.
+   THE CONTRACT. Every region has a fixed height for a window height (the custom properties just below, stepped at 860 and 760 px), the scene takes what is left, and what
+   changes inside a region (a cursor, a group of text, a part chosen) is reserved a slot there, so nothing moves or resizes when the cursor moves, a round resolves or
+   the log grows. The log is a tail: its newest rounds that fit, the rest 'earlier'. */
+.bt { --msg-h: 85px; --cell: 28px; --art: 112px; --plate-h: 120px; --font-cell: var(--t-body); --lh: 1.45; }
+@media (max-height: 860px) { .bt { --cell: 26px; --art: 84px; --plate-h: 96px; --font-cell: 14px; --lh: 1.35; } }
+@media (max-height: 760px) { .bt { --aim-w: 156px; --cell: 24px; --art: 64px; --plate-h: 84px; --font-cell: 13px; --lh: 1.3; } }
+/* The message window is as tall as the longest exchange takes at that width and type size (measured over every captured outcome with its wounds and the habit mark). */
+@media (max-width: 1360px) { .bt { --msg-h: 106px; } }
+@media (max-height: 860px) { .bt { --msg-h: 78px; } }
+@media (max-height: 860px) and (max-width: 1360px) { .bt { --msg-h: 97px; } }
+@media (max-height: 760px) { .bt { --msg-h: 76px; } }
+@media (max-height: 760px) and (max-width: 1360px) { .bt { --msg-h: 93px; } }
+@media (max-height: 700px) { .bt { --msg-h: 55px; } }
+@media (max-height: 700px) and (max-width: 1360px) { .bt { --msg-h: 81px; } }
+@media (min-height: 1000px) { .bt { --art: 184px; --plate-h: 170px; --cell: 32px; } }
+.bt { display: flex; flex-direction: column; gap: var(--gap-y, var(--s3)); min-height: 0; position: relative; }
+.bt > * { flex: none; min-width: 0; }
+.bt section { margin: 0; } /* the app's `.stage section` spacing is for page sections, not for the parts of one window */
+.bt .muted, .bt-side .muted, .bt-party .muted { color: var(--muted); }
+.bt .wound, .bt-side .wound, .bt-party .wound { color: var(--bad); }
+.wound[data-severity="3"] { font-weight: 600; }
+.bt .u { display: inline-flex; align-items: center; gap: 3px; margin-left: var(--s2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt .u:first-child { margin-left: 0; }
+
+/* ---- the message window: the last beat in the log's words, and where the clock stands ---- */
+.bt-msg { min-height: var(--msg-h); box-sizing: border-box; display: flex; justify-content: space-between; gap: var(--s3); padding: 8px var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--rule); }
+.bt-msg .said-lines { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
+.bt-msg .said { margin: 0; font: 400 var(--font-cell) / var(--lh) var(--serif); }
+/* A refusal lies over the message window (it moves nothing) and says all of it. */
+.bt-fail { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.bt-fail .now { margin: 0; box-sizing: border-box; min-height: var(--msg-h); background: var(--surface); }
+
+/* ---- the scene: the foe on its ground, with the parts it can be aimed at beside it ---- */
+.bt .bt-scene { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.bt .card { position: relative; height: 100%; min-height: 0; box-sizing: border-box; background: var(--surface); transition: border-color var(--duration-2) var(--ease); }
+.bt .card .mrow { grid-template-columns: 64px 1fr 92px; margin-top: 6px; height: 16px; }
+.bt-foe { display: grid; grid-template-columns: calc(var(--art) + 16px) minmax(0, 1fr) var(--aim-w, 156px); gap: var(--s3); align-items: stretch; padding: var(--s2) var(--s3); background: var(--sunken) !important; }
+.bt-foe .art { position: relative; display: grid; place-items: center; min-height: 0; }
+.bt-foe .foeart { padding: 0; border: 0; background: none; cursor: pointer; position: relative; z-index: 1; }
+.bt-foe .bt-art { width: var(--art); height: var(--art); margin: 0; object-fit: contain; vertical-align: top; }
+.bt-foe .ground { position: absolute; left: 50%; bottom: 2px; width: calc(var(--art) - 8px); height: 14px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(31 36 32 / .2), transparent); }
+.bt-foe .info { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.bt-foe .info .who { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font: 600 var(--t-title) / 1.2 var(--serif); }
+.bt-foe .info .who .round { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.bt-foe .info .who .ref { color: var(--c-creature); }
+.bt .line.hurt { display: grid; grid-template-columns: 40px minmax(0, 1fr); margin: 4px 0 0; font: 400 var(--t-small) / 1.4 var(--serif); }
+.bt .line.hurt .k { margin: 0; color: var(--muted); }
+
+/* The target cursor: a pointer beside the art and a ring on the card, when the move under the cursor is aimed at it. */
+.bt[data-target="foe"] .bt-foe { border-color: var(--ink); }
+.bt[data-target="foe"] .bt-foe .art::before { content: ""; position: absolute; left: 0; top: 46%; z-index: 2; border: 7px solid transparent; border-left: 11px solid var(--accent); border-right: 0; animation: bt-nudge 1.1s ease-in-out infinite; }
+.bt[data-target="self"] .bt-party { border-color: var(--ink); }
+
+/* The aim: the foe's parts from above, always visible; every part and region is a button. */
+.bt .aim { display: grid; grid-template-rows: var(--plate-h) auto; align-content: center; gap: var(--s1); justify-items: center; min-height: 0; }
+.bt .aim .plate { height: var(--plate-h); width: calc(var(--plate-h) * .8); }
+.bt .regions { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3px; min-height: 40px; }
+.bt .rchip { height: 18px; padding: 0 6px; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); font: 400 11px / 16px var(--serif); color: var(--muted); cursor: pointer; }
+.bt .rchip:hover { border-color: var(--ink); color: var(--ink); }
+.bt .rchip.sel { border-color: var(--accent); color: var(--accent); }
+.bt .rchip.hurt { color: var(--bad); }
+.plate .part { fill: var(--surface); stroke: var(--muted); stroke-width: 1.4; opacity: .5; transition: fill var(--duration-1), stroke var(--duration-1); }
+.plate .part.can { opacity: 1; cursor: pointer; }
+.plate .part.can:hover, .plate .part.sel { fill: color-mix(in srgb, var(--accent) 22%, var(--surface)); stroke: var(--accent); }
+.plate .part.wounded { fill: color-mix(in srgb, var(--bad) 14%, var(--surface)); stroke: var(--bad); }
+.plate .part.crippled { fill: color-mix(in srgb, var(--bad) 34%, var(--surface)); stroke: var(--bad); }
+.plate .part.gone { fill: none; stroke: var(--bad); stroke-dasharray: 3 3; opacity: .8; }
+
+/* Gauges: the report's meter, filled by a pseudo-element so the width can move when a move resolves. */
+.bt .meter, .bt-party .meter { position: relative; display: block; width: 100%; height: 8px; overflow: hidden; background: var(--sunken); }
+.bt .meter::before, .bt-party .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); background: var(--fill, var(--muted)); border-radius: inherit; transition: width 560ms var(--ease), background-color 320ms; }
+.meter.focus { --fill: var(--c-player); }
+.bt-foe .meter { background: var(--surface); }
+.pips { display: inline-flex; gap: var(--s1); }
+.pips i { width: 100%; max-width: 30px; height: 10px; flex: 1; border-radius: 2px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 480ms var(--ease), transform 480ms var(--ease); }
+.pips i.on { background: var(--hp-high); }
+.pips i:not(.on) { transform: scaleY(.7); }
+/* A move's figure pops over whoever it was done to and fades. */
+.bt .pop, .bt-party .pop { position: absolute; z-index: 3; left: 50%; top: 28%; font: 600 var(--t-title) / 1 var(--serif); white-space: nowrap; pointer-events: none; text-shadow: 0 0 6px var(--surface), 0 0 2px var(--surface); animation: bt-pop 1.3s var(--ease) forwards; }
+.pop.bad { color: var(--bad); } .pop.good { color: var(--good); } .pop.muted { color: var(--muted); font-size: var(--t-body); }
+.bt-party .pop { left: auto; right: var(--s2); top: var(--s2); animation-name: bt-pop-side; }
+
+/* ---- you, in the left panel ---- */
+.bt-party.side { display: flex; flex-direction: column; gap: var(--s2); position: relative; min-height: 0; }
+.bt-party .who { display: flex; align-items: baseline; gap: var(--s2); font: 600 var(--t-body) / 1.2 var(--serif); }
+.bt-party .who .name .ref { font-weight: 600; }
+.bt-party .who .detail { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.bt-party .mrow { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 14px 8px; gap: 3px var(--s1); height: auto; margin: 0; font: 400 var(--t-small) / 1.1 var(--serif); color: var(--muted); }
+.bt-party .mrow .mv { color: var(--ink); text-align: right; }
+.bt-party .mrow .meter { grid-column: 1 / -1; grid-row: 2; }
+.bt-party .line.hurt { display: grid; grid-template-columns: 40px minmax(0, 1fr); font: 400 var(--t-small) / 1.4 var(--serif); }
+.bt-party .line.hurt .k { color: var(--muted); }
+
+.bt-party .carried { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s2); }
+.bt-party .itile { width: 48px; height: 48px; }
+.bt-party .itile .ic { width: 38px; height: 38px; }
+.bt-party .itile.drink { cursor: pointer; }
+.bt-party .itile.drink.off { opacity: .45; cursor: default; }
+.bt-party .itile.drink .badge { position: absolute; right: -4px; bottom: -6px; font-size: 11px; box-shadow: 0 0 0 2px var(--surface); }
+
+/* ---- the right panel: what is known of the foe, then the log ---- */
+.bt-side { display: flex; flex-direction: column; gap: var(--s2); flex: 1 1 0; min-height: 0; }
+.bt-foecard { flex: none; display: flex; flex-direction: column; gap: 3px; padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.bt-foecard h3 { font: 600 var(--t-body) / 1.2 var(--serif); }
+.bt-foecard h3 .ref { color: var(--c-creature); }
+.bt-foecard .lede { margin: 0; font: 400 var(--t-small) / 1.45 var(--serif); }
+.bt-foecard .rows { display: grid; gap: 2px; margin: 0; }
+.bt-foecard .rows > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s2); min-height: calc(2 * 1.4em); font: 400 var(--t-small) / 1.4 var(--serif); }
+.bt-foecard dt { color: var(--muted); }
+.bt-foecard dd { margin: 0; }
+.bt-fightlog { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.bt-fightlog h3.sh { flex: none; margin: 0 0 var(--s1); }
+.bt-fightlog .tail { flex: 1 1 0; min-height: 0; }
+.bt-fightlog .tailbody, .bt-sheetlog .tailbody { flex: 1 1 0; min-height: 0; }
+.bt-sheetlog .tailbody { max-height: 44vh; }
+
+/* ---- the clock, in the left panel: your move against its blow, to one scale of ticks ---- */
+.bt-time { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.bt-time h3.sh { margin: 0 0 var(--s1); border: 0; padding: 0; }
+.bt-time h3 .aside { float: right; font-weight: 400; }
+.bt-time .trow { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s1); row-gap: 2px; margin-top: 4px; font: 400 var(--t-small) / 1.35 var(--serif); }
+.bt-time .tk { font-weight: 600; color: var(--muted); }
+.bt-time .tn { min-width: 0; min-height: calc(var(--tn-lines, 1) * 1.35em); }
+.bt-time .trow.it { --tn-lines: 2; }
+.bt-time .trow .lane { grid-column: 1 / -1; }
+.bt-time .lane { position: relative; display: flex; height: 14px; border-radius: 2px; background: var(--sunken); }
+.bt-time .seg, .bt-desc .mini .seg { display: grid; place-items: center; height: 100%; font: 600 10px / 1 var(--serif); color: var(--surface); }
+.seg.startup { background: color-mix(in srgb, var(--ink) 45%, var(--surface)); }
+.seg.resolve { background: var(--ink); }
+.seg.active { background: var(--c-player); }
+.seg.recovery { background: repeating-linear-gradient(135deg, var(--rule) 0 4px, var(--sunken) 4px 8px); color: var(--muted); }
+.bt-time .lane .seg:first-child { border-radius: 2px 0 0 2px; }
+.bt-time .land { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 1px; background: var(--accent); }
+.bt-time .land::after { content: ""; position: absolute; left: -4px; top: -3px; border: 5px solid transparent; border-top: 6px solid var(--accent); border-bottom: 0; }
+.bt-time .unread { flex: 1; align-self: center; border-top: 1px dashed var(--muted); }
+.bt-time .ruler { margin-top: 2px; height: 12px; }
+.bt-time .ruler .lane { height: 12px; background: none; }
+.bt-time .ruler b { position: absolute; top: 0; transform: translateX(-50%); font: 400 10px / 1 var(--serif); color: var(--muted); }
+.bt-time .verdict { margin: 4px 0 0; min-height: calc(3 * 1.35em); font: 400 var(--t-small) / 1.35 var(--serif); }
+
+/* ---- the command window: every move a visible button, five columns, then what is known of the one under the cursor ---- */
+.bt-cmd { container-type: inline-size; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--rule); }
+.bt-cmd .grid { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); padding: 6px var(--s2) 4px; min-height: calc(24px + 5 * var(--cell) + 10px); box-sizing: border-box; }
+.bt-cmd .gcol { display: grid; grid-auto-rows: minmax(var(--cell), auto); align-content: start; padding: 0 2px; border-right: 1px solid var(--rule); min-width: 0; }
+.bt-cmd .gcol:last-child { border-right: 0; }
+.bt-cmd .gcol > header { display: flex; align-items: center; gap: var(--s1); height: 24px; padding: 0 var(--s2); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.bt-cmd .gcol > header .gl { width: 14px; height: 14px; }
+.bt-cmd button { position: relative; font: 400 var(--font-cell) / 1.2 var(--serif); color: var(--ink); text-align: left; cursor: pointer; border: 0; background: none; border-radius: var(--radius); }
+.bt-cmd .cell { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 3px; min-height: var(--cell); box-sizing: border-box; padding: 0 3px; }
+
+.bt-cmd .cn { font: 400 10px / 1 var(--serif); font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.bt-cmd .cc { display: inline-flex; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.bt-cmd .cc .u { margin-left: var(--s1); }
+.bt-cmd .cc .u.stamina { color: var(--stamina); }
+.bt-cmd .cc .u.focus { color: var(--c-player); }
+.bt-cmd button:hover { background: var(--sunken); }
+.bt-cmd .cur { background: var(--sunken); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.bt-cmd button:focus-visible, .bt .foeart:focus-visible, .bt .plate .part:focus-visible, .bt .rchip:focus-visible, .bt-party .itile:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* The description: every row has a slot as tall as its longest text (set by the widest move and the narrowest centre), so the panel is one size whatever the move. */
+.bt-desc { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 6px var(--s3) 8px; border-top: 1px solid var(--rule); }
+.bt-desc header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); font: 600 var(--t-body) / 1.2 var(--serif); }
+.bt-desc header .tags { display: flex; flex-wrap: wrap; gap: var(--s1); font-weight: 400; }
+.bt-desc header .tag { padding: 1px var(--s2); font-size: 11px; }
+.bt-desc header .tag.hurt { color: var(--bad); border-color: var(--bad); }
+.bt-desc .says { margin: 0; min-height: calc(var(--says-lines, 3) * var(--lh) * 1em); font: 400 var(--t-small) / var(--lh) var(--serif); }
+.bt-desc .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; }
+.bt-desc .rows > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: var(--s2); font: 400 var(--t-small) / var(--lh) var(--serif); min-height: calc(var(--n, 1) * var(--lh) * 1em); }
+.bt-desc .rows .r-time { --n: 1; }
+.bt-desc .rows .r-power, .bt-desc .rows .r-own, .bt-desc .rows .r-cap { --n: 2; }
+.bt-desc .rows dt { color: var(--muted); }
+.bt-desc .rows dd { margin: 0; min-width: 0; }
+.bt-desc .mini { display: flex; height: 6px; margin-top: 3px; border-radius: 2px; background: var(--sunken); }
+
+/* ---- the log: the report's rounds, one move to a line (battle.css), with the lines' numbers told by whose move it was ---- */
+.bt-log .round { margin-top: var(--s2); }
+.bt-log .round:first-child { margin-top: 0; }
+.bt-log .round > h3 { padding-bottom: 3px; }
+.bt-log .log > li { display: block; padding: 0; }
+.bt-log .log .beat .said, .bt-log .log .hit > summary .said { color: inherit; font: 400 var(--t-small) / 1.4 var(--serif); }
+.bt-log .log .n { flex: 0 0 var(--s4); }
+.bt-log .log .n.us { color: var(--c-player); font-weight: 600; }
+.bt-log .log .n.them { color: var(--c-creature); }
+.bt-log .calc { margin: 0; }
+.bt-log .log .hit > summary::after { content: "details"; }
+.bt-log .log .hit[open] > summary::after { content: "hide"; }
+.bt-log .round.latest { padding-left: var(--s2); box-shadow: inset 2px 0 0 var(--accent); }
+.bt-log .round.latest > h3 { color: var(--accent); }
+.bt-log .round.latest .n { font-weight: 600; }
+.bt-log .kill .ref { color: inherit; }
+.bt-log .ic { width: 16px; height: 16px; }
+.bt-side .bt-log .log .beat, .bt-side .bt-log .log .hit > summary { padding: 2px 0; gap: var(--s2); }
+.modal .bt-log .round:first-child { margin-top: 0; }
+.modal .stacks { margin-top: 0; }
+
+@keyframes bt-pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+@keyframes bt-pop-side { 0% { opacity: 0; transform: translateY(10px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-30px) scale(1); } }
+@keyframes bt-nudge { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+    .bt .meter::before, .bt-party .meter::before, .pips i, .bt .card { transition: none; }
+    .bt .pop, .bt-party .pop { display: none; }
+    .bt[data-target="foe"] .bt-foe .art::before { animation: none; }
+}
+
+/* The stage of the fight does not slide in (the shell's 6 px entrance): the scene, the clock and the command window are measured from the first frame and never move. */
+#app[data-route="fight"] .stage.enter { animation: none; }
+
+/* The smallest windows: the aim is the drawing with its regions beside it, so the scene can be low. */
+@media (max-height: 700px) { .bt { --aim-w: 250px; --cell: 22px; --lh: 1.25; --font-cell: 12px; --art: 56px; --plate-h: 68px; }
+    .bt .aim { grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+    .bt .regions { justify-content: flex-start; } }
+@media (max-height: 700px) { .bt-msg { padding: 4px var(--s3); } .bt-cmd .grid { padding: 3px var(--s2) 2px; min-height: calc(18px + 5 * var(--cell) + 5px); } .bt-cmd .gcol > header { height: 18px; } .bt-desc { padding: 3px var(--s3) 4px; } }
+.bt-hurt { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.bt-hurt h3.sh { margin: 0 0 var(--s1); border: 0; padding: 0; }
+.bt-hurt .line.hurt { margin-top: 3px; }
+/* Your panel on the left: nothing in it shrinks, and in a short window it gives its padding to the words. */
+.sidepanel.bt-left .sbody > * { flex: none; }
+.sidepanel.bt-left .sbody > .bt-hurt { flex: 1 1 0; min-height: 0; }
+.bt-hurt .pitem .line.hurt { margin: 2px 0 0; }
+@media (max-height: 760px) { .sidepanel.bt-left .sbody { padding: var(--s2); gap: var(--s1); } .bt-party .mrow { grid-template-rows: 13px 7px; } .bt-party.side { gap: var(--s1); } .bt-party .carried { margin-top: var(--s1); } }

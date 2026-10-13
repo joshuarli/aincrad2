@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pack · Mio Nakamura</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="self.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side">
+      <a href="#">Here</a>
+      <a class="here" href="#">Pack</a>
+      <a href="#">Map</a>
+      <a href="#">People</a>
+      <a href="#">Mind</a>
+      <a href="#">Journal</a>
+      <a href="#">Messages <span class="count">1</span></a>
+    </nav>
+    <div class="you">
+      <div class="name"><a class="ref" data-kind="player" data-tier="0" href="#" style="text-decoration:none">Mio Nakamura</a></div>
+      <div class="sub">Level 2 · 280 of 1,150 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:97" data-tip="Health 776 / 800"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:59" data-tip="Fatigue 588 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">393 col</span></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 21:20</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">What you carry</div>
+    <h1 class="display" style="margin-top:var(--s2)">Pack</h1>
+    <div class="now" style="margin-top:var(--s3)">
+      <div class="say">Your <span class="ref" data-rarity="poor">Recruit's Practice Blade</span> has worn to 90 of 100.</div>
+      <div class="detail">All three shops in town repair it for 20 col.</div>
+      <div class="answers"><a class="btn quiet" href="#">Go to the general store</a></div>
+    </div>
+    <div class="cols" style="margin-top:var(--s4)">
+      <section class="section" style="margin-top:0">
+        <h2>Worn</h2>
+        <div class="row slot"><span class="part">Weapon</span><span class="grow"><img class="ic" src="icons/recruit-s-practice-blade.webp" alt=""><a class="ref" data-rarity="poor" href="#" data-tip="A straight sword with a cord-bound ash grip. The edge is left a hair blunt at the dealer's own wish, since most are swung first at a fence post.">Recruit's Practice Blade</a></span><span class="detail nowrap"><span class="meter" style="--share:90;width:56px;--fill:var(--muted);margin-right:var(--s2)"></span>90 of 100</span></div>
+        <div class="row slot empty"><span class="part">Head</span><span class="grow">Nothing</span></div>
+        <div class="row slot empty"><span class="part">Torso</span><span class="grow">Nothing <span class="detail">the general store sells a Novice's Traveling Cloak, 150 col</span></span></div>
+        <div class="row slot empty"><span class="part">Arms</span><span class="grow">Nothing</span></div>
+        <div class="row slot empty"><span class="part">Legs</span><span class="grow">Nothing</span></div>
+        <div class="row slot empty"><span class="part">Shield</span><span class="grow">Nothing</span></div>
+      </section>
+      <section class="section" style="margin-top:0">
+        <h2>Carried <span style="font-weight:400">· 4 of 8 places</span></h2>
+        <div class="row slot"><span class="part">Places</span><span class="grow"><span class="places"><i class="taken"></i><i class="taken"></i><i class="taken"></i><i class="taken"></i><i></i><i></i><i></i><i></i></span></span></div>
+        <div class="row slot"><span class="part">Belt</span><span class="grow"><img class="ic" src="icons/herbal-draught.webp" alt=""><a class="ref" data-rarity="common" href="#" data-tip="Green herbs bruised, simmered down and run through the still into a stoppered vial. It closes a shallow wound in a breath and tastes like a hedge.">Herbal Draught</a> II <span class="detail">×2 · in reach in a fight</span></span><a class="btn quiet" href="#">Drink one</a></div>
+        <div class="row slot"><span class="part">Pantry</span><span class="grow"><img class="ic" src="icons/boar-loin.webp" alt=""><a class="ref" data-rarity="common" href="#" data-tip="The long back muscle of a frenzy boar, lean and dark. West Field's hunters cut it out first and often leave the rest, since it is the one part that cooks tender over an open fire. Wild boar carries trichinella worms and hepatitis E, and the meat must be cooked through.">Boar Loin</a> III <span class="detail">×1 · to be cooked through</span></span></div>
+        <div class="row slot"><span class="part">Materials</span><span class="grow"><img class="ic" src="icons/boar-hide.webp" alt="">Hide <span class="detail">30 · boar hide and wolf pelt from today</span></span></div>
+        <a class="more" href="#">The belt holds four kinds; your policy drinks from it when health falls below 40%.</a>
+      </section>
+    </div>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

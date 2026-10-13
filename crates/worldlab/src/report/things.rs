@@ -307,6 +307,49 @@ impl<'a> Ctx<'a> {
         Some((format!("{}.",capital(&self.item_summary(piece,&story,true))),told,capital(&self.item_summary(piece,&story,false))))
     }
 
+    /// A short life told on the run's days: one lane to each event, its mark at the day it fell on and its
+    /// words beside the mark. Only a life whose every event the lane can say in a line is drawn so (a prize,
+    /// a fight carried into, where it is now); any other, and a long one, is the list of dated sentences.
+    pub(super) fn thing_strip(&self,item:ItemId)->Option<String> {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let story=self.things.item(world,content,item);
+        if !story.of_note||!(3..=4).contains(&(story.steps.len()+1)) {return None;}
+        let Rests::With {holder}=story.rests else {return None;};
+        if !world.players[holder.index()].is_alive() {return None;}
+        let piece=&world.items[item.index()];
+        let last=i64::from(world.time.day());
+        let left=|day:i64|day*2>last;
+        let mut lanes=Vec::new();
+        for step in &story.steps {
+            let day=i64::from(step.time.day());
+            match &step.what {
+                What::Came(Came::Prize {by,boss})=>lanes.push(context! {
+                    dot=>"prize",day,left=>left(day),
+                    text=>html(capital(&self.say_plain("things-sum-prize",&[("{boss}",self.mention(Ref::Boss(*boss)))]))),
+                    detail=>html(format!("{} struck it{}",self.who(*by),self.at(step.at))),
+                }),
+                What::Fought {fight,holder,..}=>{
+                    let record=self.fight(*fight);
+                    let weapon=content.items[piece.kind.index()].kind==ItemKind::Weapon;
+                    let carried=self.say_plain(if weapon {"things-carried"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"things-wore"} else {"things-had"},&[]);
+                    let (said,dot)=match record.result {FightResult::Won=>("won","won"),FightResult::Defeated=>("lost","tell"),FightResult::Fled=>("run from","tell"),FightResult::Stalemate=>("unsettled","tell")};
+                    lanes.push(context! {
+                        dot,day,left=>left(day),
+                        text=>html(format!("{} {} against {}<span class=\"detail\">{said}</span>",self.who(*holder),escape(&carried),self.fight_enemy_html(record))),
+                    });
+                },
+                _=>return None,
+            }
+        }
+        let day=last;
+        let how=if world.players[holder.index()].weapon==Some(item) {self.say_plain("things-in-hand",&[])} else if world.players[holder.index()].armor.contains(item) {self.say_plain("things-worn",&[])} else {String::new()};
+        lanes.push(context! {dot=>"now",day,left=>left(day),text=>html(format!("{}'s{}",self.who(holder),escape(&how)))});
+        let every=match last {..=40=>5,41..=100=>10,_=>20};
+        let mut days:Vec<i64>=(0..=last).step_by(every).collect();
+        if last-days.last().copied().unwrap_or(0)>=every as i64/2 {days.push(last);}
+        Some(self.assets.render("gear.html",context! {view=>"strip",max=>last,lanes,days}))
+    }
+
     /// One line of a followed count's story.
     fn lot_told(&self,story:&LotStory,step:&a2_analysis::things::LotStep)->String {
         let (world,content)=(&self.saved.world,&self.saved.content);
@@ -405,7 +448,8 @@ impl<'a> Ctx<'a> {
         let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
         told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
         let steps=told.len();
-        sheet=sheet.section("story",escape(&capital(&self.lot_summary(&story,false))),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
+        // The opening line says how it stands; what the list is of is what its heading says.
+        sheet=sheet.section("story","Where it has been",Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
         // What having one of it does, by the rule its kind is eaten or drunk under.
         if let (ItemKind::Food,Some(fare))=(kind.kind,content.fare.as_ref()) {
             let fed=&content.conditions[fare.fed.index()];
@@ -440,7 +484,8 @@ impl<'a> Ctx<'a> {
         let holds=&world.players[id.index()].larder.lots;
         let mut facts=Facts::default();let mut rows=0;
         let total=made.len()+batches.len()+catches.len()+carried.len()+holds.len();
-        let things=|stories:&[&ItemStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention(Ref::Gear(story.item))).collect(),stories.len());
+        // Two copies of one piece read as one name under two links: they are told once, with how many.
+        let things=|stories:&[&ItemStory]|row(copies_once(stories.iter().take(PER_ROW).map(|story|(self.label(Ref::Gear(story.item)),self.mention(Ref::Gear(story.item)))).collect()),stories.len());
         let counts=|stories:&[&LotStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention_as(Ref::Lot(story.lot),&proper_name(&self.saved.content.items[world.lots[story.lot.index()].kind.index()].name))).collect(),stories.len());
         if !made.is_empty() {facts=facts.add("Made",things(&made));rows+=1;}
         if !batches.is_empty() {facts=facts.add("Cooked, brewed and mixed",counts(&batches));rows+=1;}
@@ -452,7 +497,6 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the strip.
-pub(super) const TITLE:&str="Notable things";
 /// The things and followed counts of a stretch whose story weighs at least `WORTH_LISTING`,
 /// the weightiest first.
 fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,SimTime,String)> {
@@ -464,19 +508,13 @@ fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,S
     found.sort_by_key(|(weight,target,..)|(std::cmp::Reverse(*weight),target.key()));
     found
 }
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(ctx,&tells).is_empty()}
-/// The page's strip of the things with the most history, beside the notable works: each a line of
-/// summary under the thing's own name, which opens its story.
-pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
+/// The rows of the records' strip of the things with the most history: each a line of summary under the thing's own name, which
+/// opens its story, with the day it began; and a last line counting the rest.
+pub(super) fn listed(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->Vec<minijinja::Value> {
     let found=with_a_history(ctx,&tells);
-    if found.is_empty() {return String::new();}
-    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())])),lean=>"",opens=>""}).collect();
-    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[]),lean=>"",opens=>""});}
-    ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works things",title=>TITLE,key=>"",
-        note=>html(ctx.say_plain("things-strip-note",&[])),
-        lists=>[minijinja::context! {title=>"",rows}],
-    })
+    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())]))}).collect();
+    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[])});}
+    rows
 }
 
 /// The pieces the sheets of creatures, bosses, gear and things are built from.
@@ -529,5 +567,25 @@ impl Ctx<'_> {
     pub(super) fn death_cause_of(&self,player:PlayerId)->Option<a2_analysis::why::DeathCause> {
         let world=&self.saved.world;
         self.death_causes.get_or_init(||(0..world.players.len()).map(|at|a2_analysis::why::death_cause(world,&self.saved.content,PlayerId(u32::try_from(at).expect("a player fits")))).collect())[player.index()]
+    }
+}
+
+/// Things as (name, link): the ones that share a name are told once, as the first's link and how many there were.
+fn copies_once(named:Vec<(String,String)>)->Vec<String> {
+    let mut shown:Vec<(String,String,usize)>=Vec::new();
+    for (name,link) in named {
+        match shown.iter_mut().find(|(known,..)|*known==name) {Some(held)=>held.2+=1,None=>shown.push((name,link,1))}
+    }
+    shown.into_iter().map(|(_,link,copies)|if copies>1 {format!("{link} ×{copies}")} else {link}).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::copies_once;
+
+    #[test]
+    fn two_copies_of_one_piece_are_one_name_with_how_many() {
+        let said=copies_once(vec![("Horn At the Socket".into(),"<a g1>".into()),("Cap".into(),"<a g2>".into()),("Horn At the Socket".into(),"<a g3>".into())]);
+        assert_eq!(said,["<a g1> ×2","<a g2>"]);
     }
 }

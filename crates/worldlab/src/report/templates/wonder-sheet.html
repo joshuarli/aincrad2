@@ -1,6 +1,16 @@
 {% from "ui.html" import facts %}
 {#
-  A small wonder: what it was like as the claim, then where it is, who stopped for it first and when.
+  A small wonder: what it was like as the claim, where it is and who stopped for it first, and where it stands among the wonders
+  of the stretch on the run's days: the others as grey marks that name themselves under a pointer, this one in the accent.
 #}
 <p class="lede">{{ lede }}</p>
 {{ facts(rows, "") }}
+{% if strip %}
+<div class="days-strip">
+    <div class="dstrip" role="img" aria-label="{{ strip.said }}" style="--max: {{ strip.max }}">
+        {% for mark in strip.marks %}<a class="m" style="--d: {{ mark.at }}" data-ref="{{ mark.key }}" data-kind="record" data-reveal="{{ mark.said }}" tabindex="0"></a>{% endfor %}<span class="m me" style="--d: {{ strip.at }}"></span>
+    </div>
+    <div class="dtick" style="--max: {{ strip.max }}">{% for tick in strip.ticks %}<span style="--d: {{ tick.day }}">{{ tick.day }}</span>{% endfor %}</div>
+    <p class="detail remark">{{ strip.said }}</p>
+</div>
+{% endif %}

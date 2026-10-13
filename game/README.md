@@ -1,0 +1,255 @@
+# game/: the web client prototype, and the static mocks it is drawn from
+
+Two things live here, and `game/` stays self-contained (nothing references a path outside it, nothing
+touches the network, no build step, no dependencies):
+
+- **`index.html` is the playable prototype**: a scripted, deterministic click-through client fed by real data
+  (see "Prototype architecture"). Open it from a file or serve this folder (`python3 -m http.server`).
+- **`NN-*.html` are static mocks**, drawn in the history page's design language (`docs/DESIGN-SYSTEM.md`) with
+  no scripts: the visual reference for each screen (`screens.html` is the contact sheet, `mocks.html` browses them).
+
+The client is an `External` controller like any other: it reads one subjective `Observation`
+and submits one `Turn` (see `docs/protocol.md`). Nothing here may need a rule, a verb or a piece of
+information that a simulated player does not have.
+
+## What the client is
+
+A person is dealt a character on day 0 and lives one life in a realm that does not wait: shared time is
+wall-paced, and when no answer arrives the person's standing policy acts for them. Every screen answers
+one question the protocol asks or one thing the person is allowed to know:
+
+| Protocol | The client's surface |
+|---|---|
+| `here` (the place, who is visible, what it offers, ways out) | the Place |
+| `action` (one time-consuming verb: travel, hunt, rest, explore, hang out, make, fish...) | the verb palette on the Place |
+| `acts` (instant: buy, sell, equip, use, tell, propose, reply, set-policy...) | rows and buttons on the screen that owns the thing |
+| `battle` (a fight waiting on this person) | the Fight |
+| `self`, `mind` | You, the Mind |
+| `beliefs`, `relationships`, `incidents` | What you know, People |
+| `inbox`, `commitments`, `opportunities` | Messages |
+| `last_outcome`, `failures` | What happened |
+| the person's death, `run_end` | the end screens |
+
+## Design language, adapted for play
+
+- The same page: light, serif only, rules and whitespace, color only where it means something
+  (rarity, tier dot, kind, gauge, outcome). One rust accent per screen marks the one thing that needs
+  the person now.
+- The dead are told by the name alone (muted, hollow dot, dagger). Gauges are RPG colors; karma is a
+  scale, never a bar. Icons and hover tooltips stay.
+- A play screen is operated, not read: it may hold buttons. A primary `.btn` is ink on paper; at most
+  one per screen is primary. Everything else is a link or a `.btn.quiet`.
+- One decision at a time. A screen opens with the one thing the person is deciding, shows at most four
+  facts that bear on it, and puts the verbs where the decision is.
+- **No scrolling, as a rule.** The client is viewport-locked: nothing scrolls (page, panes, lists, tables, logs, dialogs, sidebars), at 1440x900 and at the 1280x720 minimum. Everything fits: long lists page or fold ('and N more' opens a sheet), categories are tabs, logs show the newest entries that fit. A headless fit test fails a build that reintroduces scroll.
+- **Nothing is revealed.** Every action is a visible button: no 'More' tiles or trays, no menus that open a second level, no 'show' toggles that hide controls. A fight shows all its moves at once; a place shows all its verbs. Long lists of things (people, wares) page with an always-visible pager and a find box, never hide an action. Detail lives in hover cards and sheets, never behind a click that gates a verb.
+- Sidebars are contextual: the left column and the right column show what helps in the current mode (the day log by default; in a fight the party and the fight's log; maps and dungeons go wide).
+- Desktop first, 1440 wide. Nothing in the client reveals what a simulated player could not see.
+
+## Files
+
+- `game.css`: the shell and the few components play needs beyond `design.css`. A mock links
+  `../experiments/visual/design.css` and `game.css` (and its own lane stylesheet, if any); new classes
+  are proposed in the mock's notes before they reach `game.css`.
+- `NN-name.html` + `NN-name.notes.md` + `NN-name.png`: one mock per screen. The notes say what the
+  screen decides, the protocol it maps to, what is cut, and the one bet it makes.
+- Icons are `../content/icons/*.webp` (the pack's own).
+
+## Real data
+
+Every name, number and sentence comes from a real run, never invented. A live observation:
+
+```
+printf 'look\nstatus\nmind\nmap\nbeliefs\nrelationships\nmessages\ncommitments\njournal 5\nquit\n' \
+  | target/debug/worldlab play --as 58 --seed 1 --players 100 --floors 5 --day-cap 9
+```
+
+`--json` prints the Observation exactly as the protocol carries it (ids, not names; look names up in
+`content/`). `worldlab play` accepts the verbs (`hunt 3h`, `travel`, `rest`, `set-policy`...) so a later
+state (a fight waiting, a wound, a death) can be reached by playing; `help` lists them. The reference
+character is Mio Nakamura (player 58, seed 1) arriving at the Town of Beginnings on day 0 at 18:00.
+
+## Browsing the static mocks
+
+`screens.html` lists every mock with its picture, what it decides and its bet, and `mocks.html` frames them
+with a picker. Both are generated: run `python3 scripts/visual/game_index.py` after adding or re-shooting mocks
+(it never writes `index.html`, the prototype).
+
+## Shooting
+
+`scripts/visual/vis mocks --dir game` shoots every mock in this folder (PNGs land in
+`.work/vis/mock-shots-game/`; copy the final one beside the HTML) and `scripts/visual/vis pdf --sheet game`
+writes one numbered contact-sheet PDF.
+
+## Prototype architecture
+
+**The rules the shell enforces** (each has a test that fails when it is broken; details at the top of `app/router.js`):
+
+1. **Nothing scrolls.** `html` and `body` do not scroll, the stage is a flex column of fixed height, and nothing may exceed its region. A list is a `ui.pager(items, {key, render})`
+   (or `ui.pagedTable(head, rows, {key})`: it measures its region, shows the rows or tiles that fit and a quiet `‹ 2 / 5 ›`, `[` and `]` or PageUp and PageDown turn the page);
+   a log is a `ui.tail(items, {key, render})` (the newest lines that fit, `‹ n earlier` and `newer ›` by a cursor, no gap); `and n more` is a `ui.fold(n, {id, title, render})`
+   that opens a sheet which pages itself; categories are `ui.tabs(tabs, key)`. Regions are flex items with `min-height: 0` (class `.fill`). Density steps down by custom
+   properties (`--pad-y --nav-h --tile-h --banner-h --doll`) below 860, 760 and 700 px of window height. `test-fit.html` loads every route, a sheet, a card and the tutorial at
+   1280x720, 1440x900 and 1920x1080 and fails on a scrollbar, an overflowing document, a region that holds more than it shows, or clipped content; a lane's route that is not
+   fitted yet is in `PENDING` in `app/smoke-fit.js` (printed, not failing) and leaves the list when it passes. Headless:
+   `Chrome --headless=new --window-size=1440,987 --dump-dom --virtual-time-budget=120000 file:///.../game/test-fit.html` (the window adds 87 px of its own chrome to the 900).
+   **Nothing is cut either (the no-truncation rule).** The no-scroll rule is met by design, never by cutting content: no `text-overflow: ellipsis`, no line clamp, no word cut off by its box,
+   no `display: none` or `visibility: hidden` inside a height or width media query, no type below `--t-small` (12 px), no string shortened by code. Density steps change type size, spacing,
+   columns, row heights, which region a thing lives in and how a list pages; never the words. Long text lives in a region that wraps (a side panel, a wider column); short labels are
+   written short at the source (a verb's detail is at most six words). `test-fit.html` fails on a computed ellipsis or clamp, a cut-off word, and clipped text in routes, sheets, cards and
+   the tutorial; it prints the visible words of every route and state as `DIGEST` lines, and `scripts/visual/game_fitcheck.py` runs it at 1280x720, 1440x900 and 1920x1080, diffs the
+   digests (any word missing at one size is listed), greps the source, and prints the offenders by lane.
+2. **Nothing is revealed.** There is no `More`: every action is a visible button. A long list of things pages (with a visible pager); detail is a hover card or a sheet.
+   `ui.moreTile`/`ui.moreTray` are legacy (no tile, a tray that is always open) so a lane that still calls them does not break while it moves its items onto the screen.
+3. **The page does not jerk.** `G.render` draws with `ui.morph`, not `innerHTML`: a node that is still there keeps its scroll, focus, hover, animation and picture. Controls are matched by
+   their act, ref, ui patch or link; give a `data-key` to anything that can move within its parent (rows) and never reuse one within a parent. Entrance classes (`enter`, `fresh`)
+   go only on new nodes and come off on `animationend`. Reserve space (tabular figures, fixed icon sizes, a stepper keyed `step-<key>-less|more`). `test-layout.html` measures the
+   landmarks before and after acts, clicks, hovers and a whole fight and fails if the frame moves more than 1 px or a focus, a scroll position or a breathing animation is lost.
+4. **Layouts.** A view returns `{main, left, right, rightTitle, layout}`; `layout` is `normal` (rail and day log), `focus` (a slim bar of the twelve places, the view's `left` panel, the
+   view's `right` panel with the day log one tab away as `Log | Day` and a button in the strip) or `wide` (both sidebars slim). `G.layouts[route]` is the default (`fight: 'focus'`;
+   `dungeon: 'wide'` and `dungeon-fight: 'focus'` are listed for when they exist: no dungeon screen is built yet). Build panels with `ui.sidePanel(title, body)` and
+   `ui.sideTabs([{id, label, body}], key)`.
+
+**The rail** has twelve places in three groups (Play: Here, Map, Journal, Messages; You: You, Pack, Policy, Mind, Knowledge; World: People, Home, Realm). Shop, Tavern and Make are
+tiles of Here (and the Pack offers Shop and Make as visible tiles); Explore is on the Map and in the fields; Propose is on People. A screen not in the rail lights the place it was
+reached from (`G.navFor`). The tutorial's beginner view locks every place except Here, Map and Pack until it ends (the new ones are never introduced during it).
+
+Three columns at 1440, an instrument rather than a toy and not a spreadsheet: a thin **strip** (brand, the stamp, the one decision clock as a thin
+bar and one word, then find, reset and a `?` hint), the **left rail** (seven places, each a glyph and a word, then the You card: name, level and XP
+bar, three dials with their values, the purse, the paper-doll), the **centre** (the decision: a kind line, the H1, a facts strip of up to four, then
+verbs as compact tiles with costs and tables of what is here, about 60 to 110 words a screen) and the **day's log** (the right column on every screen,
+320px, sticky at the viewport height, scrolling on its own). What a rule means and what a number is are hover cards (`data-tip`) or an `i` hint, never
+a paragraph. Classic `<script>` tags and one global, `G` (no ES modules, so it opens from `file://`); routes are URL hashes (`#/here`, `#/fight`), so
+back/forward and links work.
+
+**The day's log** (`G.dayLog` in `app/views/rail.js`, drawn by the shell; a view returns no `right`, and one that still does has it flowed under its
+centre). It is a diary of the person's day in the history page's grammar: a header `Day 0` with previous and next arrows (`ui.state.logDay`, null is
+today; any act returns it to today), a 24-hour strip (a mark per entry coloured by kind, a needle for now on today, the open proposal windows shaded),
+then the day's entries in time order, the latest highlighted in the accent and the column scrolled to it. Each entry is a time, a kind glyph and one
+sentence whose names are mentions (`ui.mentions`: places, things, creatures and people become cards and sheets); a wound is told in the rust accent;
+an entry that carries a fight opens the fight sheet (`ui.know.fight`: the outcome and every round). The entries are `s.feed` (state.js): `{id, t, text,
+kind, hurt?, minor?, minutes?, fight?, after?}`, up to 600, so earlier days stay browsable. Every act writes one (`{feed, kind, entry}` in its outcome,
+and `{entries: [...]}` for what it leaves behind: a wound, a level) and the realm writes the rest as time passes: a message arriving or lapsing, a
+condition wearing off, a wound mending (`advance` in state.js); a lane may `s.feed.push({t, text, kind})` itself. The kind colours are travel
+(travel route place explore), fight (hunt fight boss), trade (buy sell make), social (message lore player), rest (rest policy), hurt (hurt mend death);
+anything else is neutral. Consecutive entries with the same `minor` ('wait', 'rest') fold into one with a count ('Waited 3 hours' ×3, the times in its
+card). The Journal screen is the long view (the pack's own lines for the whole life) and is unchanged in purpose.
+
+**The first-time guide** (`app/tutorial.js`, `app-tutorial.css`; loaded last in `index.html`, never in `test.html`). On a first visit it starts when
+the seat is taken: a six-callout tour (the clock, the rail, the You card, the one thing that needs you, the day log, hover and click), then nine tasks on
+Mio's first hour (answer Yuto Ito, open Travel, walk to West Field, hunt, win the fight, find it in the day log, rest at the inn, open the Pack, on your
+own) that advance when the person does the real thing: a ring marks the control, a small card with an arrow stands beside it and never covers it, a
+`First day` checklist collapses in the corner. State is `localStorage['aincrad-tutorial']` (`new|active|done|dismissed`), outside the run, so a new life
+does not reset it. While it is active the beginner view dims the rail places not yet introduced (with a lock), shows today only in the day log and no strip
+until the tour has shown it, and hides the paper-doll until the Pack step; the realm clock is held while a card waits. Every card has Skip step and Turn the
+tutorial off; Esc pauses it (a `Tutorial` pill resumes); the `?` in the strip opens a menu (resume, restart, turn off, keyboard, about). It is off for
+`?tutorial=0` and any `?play=...`. The shell hooks are `G.tutorial.locked/hides/quiet` (read by `rail.js`), `data-open="menu"` (`ui.js`) and three wrapped
+entry points (`G.act`, `G.render`, `G.reset`); no act, state or datum changes. `test-tutorial.html` drives it headlessly (`app/smoke-tutorial.js`).
+
+**The fight** (`app/views/fight.js`, `app-battle.css`) is a `focus` screen drawn as a JRPG battle in the page's language. Left panel: you (level, experience, the four gauges, what is hurt, the blade, and the belt's draughts as a tile that drinks on a click). Right panel: what is known of the foe (the pack's first sentence, what your fights showed, the cue now), then the fight's log as a `ui.tail` of the report's rounds (`report-style/battle.css`: one move to a line, mentions, damage and wounds coloured; older rounds are 'earlier', and the sheet in the day log has them all). Centre: a message window (the last beat), the scene (the foe's art, its health in bands as the person perceives it, what is hurt, and its parts always visible as buttons to aim at), the clock (the move under the cursor as startup, resolve and recovery against the blow's `lands in N`), and the command window: every move a visible button in five columns (Strike, Pace, Defend, Help, Leave) with its cost chips, then the description of the one under the cursor (arrows move over the grid, Enter confirms, 1-9 and a-h jump, `,` and `.` step the aim; a hover or focus moves the cursor without a redraw). Every move's cost, timing, power and effect are the battle pack's own (`app/data-battle.js`, GENERATED by `scripts/visual/game_battle_data.py` from `content/arsenal/*.kdl`, `content/rules/battle/actions.kdl` and `statuses.kdl`); what the person's own fights showed of it is counted from this life's rounds and the captured exchanges, and a move never tried says so. LAYOUT CONTRACT: every region has a fixed height for the window height (custom properties on `.bt`, stepped at 860, 760 and 700 px), the scene takes what is left, and what changes inside a region has a reserved slot, so nothing moves, resizes, scrolls or clips; `test-battle.html` (`app/smoke-battle-layout.js`) holds it at 1280x720, 1440x900 and 1920x1080. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
+
+**Vibrancy** (the shell's light, colour and motion; no words). `ui.dayArc(t, {size: 'small'|'log'|'large', key, windows, until, clock})` is a half circle of sky:
+the sun crosses it 06:00 to 18:00, the moon the same arc 18:00 to 06:00, the dome tinted dawn, day, dusk or night from the tokens (`--col`, `--accent`,
+`--c-player`, `--ink`, `--surface` with `color-mix`), stars at night, open proposal windows laid on the rim, a ring round the body for the decision clock, and
+for a sleep to come (`until`) the stretch of sky it crosses with a dashed ghost body. It is in the strip (with the day number, the weather glyph from the pack's
+word, and the exact time in a hover card), in the day log's header (the 24-hour strip stays beneath it), on the Rest screen and on a rest's result. Bodies, rings
+and counted figures (`ui.counted`, the dials) are drawn at their last value and swept to the new one by `ui.settle()` after every draw: a registered `--a`
+angle transitions the sun round the dome, `stroke-dasharray` the rings, a short `requestAnimationFrame` count the numbers. The page's head carries a faint wash
+of the hour (`body[data-phase]` and `--wash`), a screen change fades in, new log entries slide in, tiles lift on hover and press, the paper-doll breathes and
+tints with vitality, the one thing that needs you pulses slowly. The place banner (`ui.banner(placeId, inner)`) heads Here, Travel, Hunt, Rest and a place's
+sheet: `header.banner[data-banner="<place id>"][data-tone="town|field|hills|labyrinth|boss"]` over a tinted gradient and a faint hatch; art goes in as
+`--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`, with no layout change; below 640px of window height the band falls back to plain text.
+Under `prefers-reduced-motion` every animation and transition is off and `ui.settle()` jumps to the final value.
+
+**Where every route is reached from.** The rail (twelve places), the tiles of Here (Travel, Hunt, Rest, Talk, Make, Relax, Shop, Explore, Wait, Home: all visible), the Map's Explore and the realm's own guards (fight, result, death, end). Nothing is behind a click.
+
+```
+index.html            the app (script order is the load order)       test.html + app/smoke.js   scripted runs through G.act, PASS/FAIL in the DOM
+app/data.js           GENERATED real data (G.data); header = provenance   app/icons.js           GENERATED object-view-box of the icons in use (G.icons)
+app/ui.js             G.ui helpers, clicks, tooltips, find box            app/state.js           G.state, persistence, G.act, G.defineAct, the clock
+app/acts.js           the rules of the core loop as acts                  app/router.js          hash routes, the shell, the view contract, G.nav
+app/views/*.js        one file per screen group: G.views.<id> = (s, route) => ({ main, right, title, bare })
+app.css               layout + components; tokens only                    report-style/          the report's own tokens/base/components CSS (generated)
+```
+
+**Primitives** (documented at the top of `app/ui.js`, styled in `app.css`; a screen is built from these). The v4 pass moved them toward an
+instrument; the signatures are stable, what changed is noted:
+
+| What | Helper | Classes | Changed in v4 |
+|---|---|---|---|
+| verb tile | `ui.verb(label, {glyph, icon, detail, cost, tip, act+args \| hash \| set, primary, off, on, cls})` | `.vtile` (`.primary .off .on .needs .sm`), `.vgrid` | a 52px row (glyph, name, short `detail`, cost chips) instead of a 112px square; `detail` is new |
+| item tile | `ui.itemTile(name, {qty, price, stat, badge, size, rarity})`, `ui.foeTile`, `ui.statOf(name)` | `.itile` (`.sm .lg .xl .foe .blank`), `.tiles` | 56px art with a `stat` chip (attack, durability, heals) as well as qty/price; 4px corners |
+| person chip | `ui.personChip(id, {word})` | `.pchip`, `.chips` | plain text with the tier dot, no pill |
+| table | `ui.table(head, rows, {align, cls})` | `.tbl` (hairline rows) | new |
+| facts strip | `ui.facts([[k, v, cls]])` | `.facts` | now at most four, small labels |
+| bar | `ui.bar(label, value, max, kind, {text})`, `ui.meter` | `.bar`, `.meter` | `ui.bar` is new |
+| ring | `ui.dial({label, value, max, kind, tip, show, glyph})` | `.dial` | unchanged |
+| stepper, hint, chips | `ui.stepper`, `ui.hint`, `ui.badge`, `ui.danger`, `ui.ladder` | `.stepper .hint .badge .danger .rung` | smaller; `badge` has a `stat` tone; corners 4px not pills |
+| card | `ui.card({head, glyph, aside}, body)` | `.card` | quieter head |
+| place graph | `ui.graph({nodes, edges, height})`, `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gedge .gelabel` | boxed, smaller type |
+| pages, tails, folds, side panels | `ui.pager`, `ui.pagedTable`, `ui.tail`, `ui.fold`, `ui.tabs`, `ui.sidePanel`, `ui.sideTabs` | `.pager .pbody .pnav .tail .cats .sidepanel` | new: nothing scrolls |
+| buttons | `ui.btn`, `ui.primary`, `ui.link`, `ui.setUi` | `.btn` (`.quiet`) | 13px, hairline; ink is the one primary |
+| names in a sentence | `ui.mentions(text)` | `.ref` | new |
+| glyph | `ui.glyph(name)` | `.gl` | for state and verbs only; `prev`, `next` added |
+
+**Hover cards and sheets.** Every name, tile and node shows the report's tip card on hover and opens a stacked "what you know" dialog on
+click. Both are drawn from one record per kind (`ui.know.player|place|item|foe|trait|condition(id)` in `app/ui.js`), built only from `G.data`
+and `G.state`: what this person has seen, been told or holds, with the pack's own words as the lede (cut to its first sentence, never
+reworded). The card's edge takes the colour of the rarity, tier or kind; a name that shows its own title gets the facts alone, a tile
+or node gets the kind and title above them; the dead's card gives the day they fell; a card is one level deep (no mention inside a card).
+The sheet is the report's `.modal-layer > .modal` (880 px, each stacked one a step down and right, Esc closes the top one, a click outside
+closes it, opening one already open returns to it) holding a `.kind`, a `.title`, one `.lede` sentence, at most four `.facts` and at most two
+sections. Wire it by using the helper: `ui.item(name)`, `ui.place(id)`, `ui.person(id)`, `ui.foe(kind)`, `ui.trait(name)`, `ui.condition(key)`,
+`ui.ref(kind, text, {id})`, the tiles above, or `data-ref="item:Herbal Draught"` (card and sheet) / `data-hover="place:1"` (card only);
+`G.sheet(kind, id)` opens one from code and `?sheet=place:1;item:Herbal Draught` from a link. A plain `data-tip="Title\nline"` stays for a short
+hint and wins over the record. Skills have no description in the captured data, so only gifts, flaws, aptitudes and conditions have sheets.
+
+**One state, one door.** `G.state` is a plain JSON object kept in `sessionStorage` (`reset` in the strip starts over). Every
+change goes through `G.act(name, args)`: it validates (a refusal is a `Failure` the screen shows, costs nothing), advances the
+clock (the realm moves on: messages arrive and lapse, wounds mend, conditions run out), applies the effect, appends to the
+feed/journal, saves, re-renders. A lane adds a rule with `G.defineAct('buy', (s, args, api) => {...})` (contract at the top of
+`app/state.js`: mutate the working copy `s`, return `{minutes, route, feed, journal}`, `throw api.fail(kind, text)` to refuse).
+While a fight waits every other act is refused, as the protocol says. Acts never touch the DOM; views never change state.
+
+**A screen** is `G.views.<id> = (s, route) => ({ main, right, title, bare })` returning HTML built with `G.ui.html` (escapes by
+default; helpers `ui.item/place/person/foe` give names with the report's colours, tier dots and tooltips, `ui.meter`, `ui.dial`,
+`ui.btn(act, args, label)`, `ui.section`, `ui.row`, `ui.now` (the one accent block), `ui.facts`; full list in `app/ui.js`).
+`G.failureBox(route)` shows the refusal of the screen's own act. **Nav items** for screens nobody has built point at
+`G.views` stubs (`app/views/stubs.js`) that say "not built yet" and name the static mock: a lane replaces a stub by assigning
+`G.views.<id>` in its own file loaded after `stubs.js` (add the `<script>` to `index.html` and `test.html`). Open
+`index.html?play=take-seat;travel:to=1;hunt:hours=1;battle-move:ability=slash` to start a run and play those acts first
+(`go:route=travel` moves to a screen first so a refusal shows there; `&tip=.pchip` opens the first card of a selector; `&sheet=place:1;item:Herbal Draught` opens sheets): a click path
+as a link, for screenshots and bug reports.
+
+**Real data only.** `app/data.js` is generated by `scripts/visual/game_capture.py` (read its docstring and the header of
+`data.js`): it drives `target/debug/worldlab play --as 58 --seed 1 --players 100 --floors 5 --day-cap 9` (text and `--json`)
+and reads the pack's own words from `content/`. Places, vendors, prices, people, messages, the four foes' exchanges
+(25 strategies x 2 grounds, every request and answer), hunt takes, rests, levels are rows of what really happened, picked by
+a seeded counter so a click path repeats. Never edit `data.js`; extend a capture. Run `capture` (about three minutes)
+then `build`; point `WORLDLAB=` at a copy of the binary if someone may rebuild it meanwhile. After regenerating, press `reset`.
+
+**What is reused from the history page** (`python3 scripts/visual/game_assets.py` refreshes it, so it does not rot):
+`report-style/{tokens,base,components}.css` are the report's shipped stylesheet partials (names with tier dot, rarity, the dead
+told by a dagger, `.meter`, `.tag`, `.phases`, `.figure`, the `.tip` card); `app/icons.js` and `icons/` are the pack's pictures cut to
+what they draw by the same `object-view-box` insets the report computes from `crates/worldlab/src/report/icons/extents.txt`.
+The tooltip placement in `app/ui.js` is `openTip` of `crates/worldlab/src/report/app.js` adapted by hand (a change there is a change
+to port). The find box (`/`) is a small substring search over what the person has met, not the report's MiniSearch (its source is TypeScript built
+with the page). Nothing of the generated history page's sheets is embedded: they hold world truth a person could not know.
+The static mocks keep linking `design.css` (a snapshot of the same tokens). `scripts/visual/game_localize.py` still reports
+anything in the folder that reaches outside it or the network.
+
+**Verify.** `Chrome --headless=new --disable-gpu --virtual-time-budget=20000 --dump-dom test.html` prints PASS/FAIL lines and
+`SMOKE: n passed, m failed`; shoot a screen with `--screenshot=out.png "file:///.../game/index.html?play=...#/fight"`.
+
+**Core slice built (v4):** Arrival, the Place, Travel (ways, minutes, the barred-gate refusal) and the Map, Hunt, an interactive Fight
+(one move a turn from the real options against a frenzy boar at West Field, a dire wolf there, a hill wolf and a thornback wasp at East
+Hills), the Result, Rest at the inn (and rest to heal), the Journal and the feed, the standing-policy beat (let the decision clock run
+out, or click the clock in the strip: the policy walks you to an inn and rests you), accepting or refusing a proposal. **Stubs:** You,
+Pack, Shop, Policy, Make, Home, People, Messages, Tavern, What you know, Mind, Propose, Explore, the realm, the end screens (a
+minimal Death screen tells the facts and offers a new life).
+
+**Decisions and gaps worth knowing.** The prototype starts the person with fights by hand and `always-fight` (the pack starts them by
+habit); the hunt screen flips it. `hunt 2h` to `hunt 6h` answer `invalid-params` in `worldlab play` although the simulator accepts
+1..6, so the prototype hunts an hour at a time. A person who falls ends the `worldlab play` session with no last observation, so the
+death screen has no real record to show beyond the vitality that led to it. Levels beyond 3 and grounds beyond West Field and East
+Hills (Horunka Forest, Tolbana's watch beat) were not captured: the prototype says so when you try.

@@ -2,35 +2,33 @@
 //! hand, a block on a person's sheet of what they knew, got wrong and passed on, and a
 //! board of the world's knowledge. `a2_analysis::knowledge` reads the records; this words
 //! and draws them.
-use minijinja::context;
+use minijinja::{context,Value};
 use super::assets::html;
 use std::collections::BTreeSet;
+use std::fmt::Write;
 use a2_analysis::knowledge::{self,Hearing,Travel};
 use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::works::{capital,col as col_said,detail_row,money,more_line};
+use super::works::{capital,col as col_said,detail_row,money,more_line,plural};
 use super::{escape,grouped,Scope};
 
-/// How many first hearings a fact's drawing shows, a row each.
-const DRAWN:usize=36;
-/// The drawing of a fact's days, in its own units: how many days it draws bars with words beside them for, how far apart those bars
-/// sit and how wide they are, the room slim bars share, and where the baseline and the tallest bar stand.
-const BARS_WITH_WORDS:usize=4;
-const BAR_SLOT:i64=128;
-const BAR_WIDE:i64=56;
-const BAR_ROOM:i64=528;
-const BAR_VIEW:i64=560;
-const BAR_ORIGIN:i64=40;
-const BAR_MARGIN:i64=16;
-const BAR_LABEL:i64=56;
-const BAR_BASE:i64=98;
-const BAR_TALL:i64=63;
-const BAR_AXIS:i64=24;
+/// The step line of how many held a fact, in its own units: where it begins and ends across, where its baseline stands and how tall
+/// the whole count is.
+const STEP_LEFT:i64=16;
+const STEP_RIGHT:i64=544;
+const STEP_BASE:i64=98;
+const STEP_TALL:i64=80;
+/// How far above the baseline a line's first dot must be for its words to fit under it.
+const STEP_LABEL:i64=24;
 /// How many of anything a list tells before it says how many more there are.
 const LISTED:usize=5;
 /// How many rows of first sales a fact's sheet lists.
 const SALE_ROWS:usize=5;
+/// How many facts of note a ledger names before it says how many more there are, and how many wrong beliefs and how many sales.
+const NOTED_ROWS:usize=6;
+const WRONG_ROWS:usize=4;
+const SOLD_GROUPS:usize=3;
 /// How many rows of one kind of what a person knew a sheet lists before it says how many more there are: nobody reads a hundred.
 const KNOWN_ROWS:usize=6;
 
@@ -62,52 +60,42 @@ impl<'a> Ctx<'a> {
             (None,false,_)=>self.say_plain("knowledge-from-eyes",&[]),
         }
     }
-    /// A fact's first hearings by the day they happened: a bar for each day, the part of it who saw the thing themselves in solid
-    /// green and the part who were told it in light, and the busiest day in the accent. Who they were is for the rows and sheets of
-    /// the people; the drawing says how fast it went.
-    pub(super) fn hearing_days(&self,travel:&Travel)->String {
-        let drawn=&travel.hearings[..travel.hearings.len().min(DRAWN)];
-        let (first,last)=drawn.iter().fold((u32::MAX,0),|(first,last),hearing|(first.min(hearing.time.day()),last.max(hearing.time.day())));
-        let span=usize::try_from(last-first+1).expect("days fit");
-        // Their own eyes: no one told them, no book and no registry.
-        let mut days=vec![(0u32,0u32);span];
-        for hearing in drawn {
-            let day=&mut days[usize::try_from(hearing.time.day()-first).expect("days fit")];
-            if hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none() {day.0+=1;} else {day.1+=1;}
+    /// How many had come to hold a fact by each day, as a step line over the days it spread through: every first hearing counts, so the
+    /// line ends at how many ever held it. The first day is marked in the accent, and the caption says how many saw it for themselves
+    /// and how many were told.
+    pub(super) fn hearing_steps(&self,travel:&Travel)->String {
+        let mut per_day=std::collections::BTreeMap::<u32,i64>::new();
+        let (mut seen,mut told)=(0,0);
+        for hearing in &travel.hearings {
+            *per_day.entry(hearing.time.day()).or_default()+=1;
+            // Their own eyes: no one told them, no book and no registry.
+            if hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none() {seen+=1;} else {told+=1;}
         }
-        let (seen,told)=days.iter().fold((0,0),|(seen,told),day|(seen+day.0,told+day.1));
-        let busiest=days.iter().enumerate().fold(0,|best,(index,day)|if day.0+day.1>days[best].0+days[best].1 {index} else {best});
-        let tallest=i64::from((days[busiest].0+days[busiest].1).max(1));
-        // A few days are wide bars with their words beside them; many are slim, and their figures are in the tooltips.
-        let inline=span<=BARS_WITH_WORDS;
-        let slot=if inline {BAR_SLOT} else {(BAR_ROOM/i64::try_from(span).expect("days fit")).max(2)};
-        let bar=(slot*3/4).clamp(2,BAR_WIDE);
-        let origin=if inline {BAR_ORIGIN} else {BAR_MARGIN};
-        // Drawn about as wide as the sheet, so the figure's words are the sheet's small size. Where a bar cannot be slimmer than
-        // two units, a span of more than the room allows widens the drawing, which the sheet scales, so no bar falls outside it.
-        let reach=origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN;
-        let width=if inline {(reach+BAR_LABEL).max(BAR_VIEW)} else {reach.max(BAR_VIEW)};
-        let step=span.div_ceil(8);
-        let height=|count:u32|a2_base::fixed::mul_div(i64::from(count),BAR_TALL,tallest);
-        let bars:Vec<_>=days.iter().enumerate().map(|(index,(seen,told))|{
-            let x=origin+i64::try_from(index).expect("days fit")*slot+(slot-bar)/2;
-            let (seen_high,total_high)=(height(*seen),height(seen+told));
-            let day=first+u32::try_from(index).expect("days fit");
-            context! {
-                x,wide=>bar,day,total=>seen+told,peak=>index==busiest,seen_y=>BAR_BASE-seen_high,seen_high,told_y=>BAR_BASE-total_high,told_high=>total_high-seen_high,
-                count_y=>BAR_BASE-total_high-6,counted=>bar>=12&&seen+told>0,
-                said=>if index==0||index+1==span||index%step==0 {Some(if inline {format!("Day {day}")} else {day.to_string()})} else {None},
-                tip=>format!("Day {day}: {seen} saw it, {told} were told"),
-            }
-        }).collect();
-        // The words beside the bars: how many saw it, at the first day any did, and how many were told, where the day was busiest.
-        let beside=|index:usize|origin+i64::try_from(index).expect("days fit")*slot+(slot-bar)/2+bar+8;
-        let saw=days.iter().position(|day|day.0>0).filter(|_|inline&&seen>0).map(|index|context! {x=>beside(index),said=>format!("{seen} saw it")});
-        let was_told=Some(days[busiest].1).filter(|told|inline&&*told>0).map(|told|context! {x=>beside(busiest),y=>BAR_BASE-height(days[busiest].0+days[busiest].1)/2,said=>format!("{told} told")});
+        let (first,last)=(*per_day.keys().next().expect("a fact that travelled was heard"),*per_day.keys().next_back().expect("a fact that travelled was heard"));
+        let total=i64::try_from(travel.hearings.len()).expect("hearings fit");
+        let reach=i64::from(last-first).max(1);
+        let x=|day:u32|STEP_LEFT+a2_base::fixed::mul_div(i64::from(day-first),STEP_RIGHT-STEP_LEFT,reach);
+        let y=|held:i64|STEP_BASE-a2_base::fixed::mul_div(held,STEP_TALL,total.max(1));
+        let mut held=0;
+        let mut path=String::new();
+        let mut start=None;
+        for (day,came) in &per_day {
+            held+=came;
+            if start.is_none() {start=Some(y(held));write!(path,"M{STEP_LEFT} {}",y(held)).expect("string write");} else {write!(path,"H{} V{}",x(*day),y(held)).expect("string write");}
+        }
+        let first_held=per_day[&first];
+        let ticks:Vec<u32>=if last-first<=3 {(first..=last).collect()} else {let third=(last-first)/3;vec![first,first+third,first+2*third,last]};
+        let said=format!("How many held it, by day: {seen} by their own eyes, {told} told.");
         self.assets.render("travel-tree.html",context! {
-            width,base=>BAR_BASE,view_height=>BAR_BASE+BAR_AXIS,line_to=>width-BAR_MARGIN,bars,saw,was_told,
-            said=>self.say_counted("knowledge-tree-said",drawn.len(),&[("{heard}",travel.hearings.len().to_string()),("{seen}",seen.to_string()),("{told}",told.to_string())]),
-            split=>if span>BARS_WITH_WORDS {Some(format!("{seen} saw it, {told} were told"))} else {None},
+            width=>STEP_RIGHT+STEP_LEFT,base=>STEP_BASE,left=>STEP_LEFT,right=>STEP_RIGHT,path,said,
+            // The first day's words sit under its dot, or at the top of the drawing where the dot is so low they would run into the days.
+            start=>{
+                let y=start.expect("a fact was heard");
+                let low=y>STEP_BASE-STEP_LABEL;
+                context! {y,held=>first_held,day=>first,said_x=>if low {STEP_LEFT} else {STEP_LEFT+10},said_y=>if low {12} else {y+20}}
+            },
+            end=>(last>first).then(||context! {held=>total,day=>last}),
+            ticks=>ticks.iter().map(|day|context! {x=>x(*day),day,anchor=>if *day==first {"start"} else if *day==last {"end"} else {"middle"}}).collect::<Vec<_>>(),
         })
     }
 
@@ -123,13 +111,10 @@ impl<'a> Ctx<'a> {
         } else {
             self.say_counted("knowledge-lede-held",people,&[("{heard}",heard.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string())])
         };
-        // The strip says how often it was told and what it fetched; the first sales are rows, a repeated pair of seller and buyer one row.
-        let mut facts=Facts::default();
-        if travel.tracked {facts=facts.add("Told",self.say_counted("knowledge-tellings",travel.tellings,&[]));}
+        // What it fetched is the heading of its sales, which are a row each; a seller who sold to the same buyer again is one row, at the
+        // place of their first sale.
         let mut sections=Vec::new();
         if !travel.sales.is_empty() {
-            facts=facts.add("Sold",self.say_counted("knowledge-sold-all",travel.sales.len(),&[("{col}",money(i64::try_from(travel.col()).expect("col fits")))]));
-            // A seller who sold to the same buyer again is one row, at the place of their first sale.
             let mut pairs:Vec<(PlayerId,PlayerId,Vec<(u32,u32)>)>=Vec::new();
             for (event,seller,buyer,price) in &travel.sales {
                 let day=world.chronicle[event.index()].time.day();
@@ -146,11 +131,12 @@ impl<'a> Ctx<'a> {
             let rows:String=pairs.iter().map(|(seller,buyer,days)|{
                 let times=match days.len() {1=>String::new(),2=>", twice".to_owned(),count=>format!(", {count} times")};
                 let when=days.iter().map(|(day,_)|day.to_string()).collect::<Vec<_>>().join(", ");
-                let price=if each.is_none() {format!(" · {}",col_said(days.iter().map(|(_,price)|i64::from(*price)).sum::<i64>()))} else {String::new()};
+                let price=if each.is_none() {format!(" · {}",money(days.iter().map(|(_,price)|i64::from(*price)).sum::<i64>()))} else {String::new()};
                 detail_row(&self.say_plain("knowledge-sale-row",&[("{seller}",self.mention(Ref::Player(*seller))),("{buyer}",self.mention(Ref::Player(*buyer))),("{times}",times)]),&format!("{}\u{a0}{when}{price}",if days.len()>1 {"Days"} else {"Day"}))
             }).collect();
             let rest=travel.sales.len()-shown;
-            let lead=match each {Some(price)=>format!("First sales, {} each",money(price)),None=>"First sales".to_owned()};
+            let sold=self.say_counted("knowledge-sold-all",travel.sales.len(),&[("{col}",money(i64::try_from(travel.col()).expect("col fits")))]);
+            let lead=match each {Some(price)=>format!("Sold {sold} ({} each)",money(price)),None=>format!("Sold {sold}")};
             sections.push(context! {key=>"sales",lead=>html(lead),body=>html(format!("{rows}{}",if rest>0 {more_line(&self.say_counted("sheet-more-unlisted",rest,&[]))} else {String::new()}))});
         }
         let who=|id:PlayerId|self.mention(Ref::Player(id));
@@ -165,7 +151,7 @@ impl<'a> Ctx<'a> {
             let rest=travel.costs.len().saturating_sub(LISTED);
             sections.push(context! {key=>"cost",lead=>"What acting on it cost",body=>html(format!("{rows}{}",if rest>0 {more_line(&self.say_counted("sheet-more-unlisted",rest,&[]))} else {String::new()}))});
         }
-        let body=self.assets.render("fact-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),tree=>html(self.hearing_days(travel)),sections});
+        let body=self.assets.render("fact-sheet.html",context! {lede=>html(lede),tree=>html(self.hearing_steps(travel)),sections});
         let tip=if travel.tracked {self.say_plain("knowledge-tip-tracked",&[("{day}",found.time.day().to_string()),("{heard}",heard.to_string()),("{people}",people.to_string()),("{sold}",travel.sales.len().to_string())])} else {self.say_plain("knowledge-tip-held",&[("{heard}",heard.to_string()),("{people}",people.to_string())])};
         Entry {kind:"fact",eyebrow:if travel.tracked {"A fact that travelled".into()} else {"A fact people hold".into()},title:capital(&self.fact_name(key)),tip,body,attrs:String::new()}
     }
@@ -238,6 +224,107 @@ impl<'a> Ctx<'a> {
         Some((escape(&lead),if known.is_empty() {wrong.len()+dealings.sold.len()} else {known.len()},body))
     }
 
+    /// What one person's ledger says of what they knew: a strip of the figures (how many facts of note and how many of them reports of
+    /// promises kept, what they were first to hold, what they told and what they sold), the first few facts of note and where each came
+    /// from, the beliefs that proved wrong, and what they sold, a sale to one buyer on one day at one price told as one line.
+    pub(super) fn ledger_knowledge(&self,id:PlayerId)->Value {
+        let saved=self.saved;let world=&saved.world;let content=&saved.content;
+        let held=knowledge::held_by(world,id,&self.truths);
+        let dealings=&self.dealings.get_or_init(||a2_analysis::frozen::dealings(world,content,self.travels()))[id.index()];
+        let held_keys:BTreeSet<_>=held.iter().map(|belief|belief.key).collect();
+        let mut known:Vec<(&Travel,&Hearing)>=self.hearings(id).iter().filter_map(|&(travel,hearing)|{
+            let travel=&self.travels()[travel];
+            held_keys.contains(&travel.key).then_some((travel,&travel.hearings[hearing]))
+        }).collect();
+        known.sort_by_key(|(travel,hearing)|(hearing.time,travel.key));
+        // A report of a promise kept, of a person or of a band, is counted in the strip and is one more of the same however many there are.
+        let kept_word=|travel:&Travel|{
+            let key=travel.key;
+            matches!(content.facts[key.kind.index()].name.as_str(),"deed"|"guild-deed")&&content.deeds.get(usize::try_from(key.b).unwrap_or(usize::MAX)).is_some_and(|deed|deed.name=="kept-word")
+        };
+        let kept=known.iter().filter(|(travel,_)|kept_word(travel)).count();
+        let other:Vec<&(&Travel,&Hearing)>=known.iter().filter(|(travel,_)|!kept_word(travel)).collect();
+        let mut facts=Facts::default();
+        if !known.is_empty() {
+            let kept_said=if kept>0 {format!(" <span class=\"detail\">{}</span>",escape(&plural(i64::try_from(kept).expect("a count fits"),"promise kept","promises kept")))} else {String::new()};
+            facts=facts.add("Facts of note",format!("{}{kept_said}",grouped(known.len() as u64)));
+        }
+        if !dealings.first.is_empty() {facts=facts.add("First to hold",plural(i64::try_from(dealings.first.len()).expect("a count fits"),"fact","facts"));}
+        if dealings.told>0 {facts=facts.add("Told",format!("{} <span class=\"detail\">to {}</span>",grouped(u64::from(dealings.told)),escape(&plural(i64::try_from(dealings.told_to).expect("a count fits"),"person","people"))));}
+        if !dealings.sold.is_empty() {
+            let col:i64=dealings.sold.iter().map(|sale|i64::from(sale.3)).sum();
+            facts=facts.add("Sold",format!("{} for {}",escape(&plural(i64::try_from(dealings.sold.len()).expect("a count fits"),"fact","facts")),money(col)));
+        }
+        // The first few facts of note, in the order they came to them; where the first came to them all in one way on one day that is said
+        // once, and otherwise the days they came over.
+        let first:Vec<&(&Travel,&Hearing)>=other.iter().take(NOTED_ROWS).copied().collect();
+        let by_eyes=|hearing:&Hearing|hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none();
+        let noted=(!first.is_empty()).then(||{
+            let (from,to)=(first[0].1.time.day(),first[first.len()-1].1.time.day());
+            let caption=if first.iter().all(|(_,hearing)|by_eyes(hearing))&&from==to {
+                format!("The first, all by their own eyes on day {from}")
+            } else if from==to {
+                format!("The first {}, on day {from}",a2_base::prose::number_word(first.len()))
+            } else {
+                format!("The first {}, from day {from} to day {to}",a2_base::prose::number_word(first.len()))
+            };
+            let items:Vec<String>=first.iter().map(|(travel,hearing)|{
+                let name=self.mention(Ref::Fact(travel.key));
+                match hearing.from {Some(from) if hearing.registry.is_none()=>format!("{name} <span class=\"detail\">from {}</span>",self.mention(Ref::Player(from))),_=>name}
+            }).collect();
+            context! {caption,items=>items.into_iter().map(html).collect::<Vec<_>>(),more=>(other.len()>first.len()).then(||format!("and {} more",grouped((other.len()-first.len()) as u64)))}
+        });
+        // What they held that is not so at this moment, the surest first.
+        let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
+        wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
+        let wrong_rows=(!wrong.is_empty()).then(||context! {
+            rows=>wrong.iter().take(WRONG_ROWS).map(|belief|context! {
+                said=>html(self.fact_said(belief.key)),
+                figure=>html(format!("believed {}, is {}",self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")))),
+                day=>belief.learned.day(),
+            }).collect::<Vec<_>>(),
+            more=>(wrong.len()>WRONG_ROWS).then(||format!("and {} more",wrong.len()-WRONG_ROWS)),
+        });
+        // What they sold: each buyer, day and price once, with what was sold as one line.
+        let mut sold:Vec<(PlayerId,u32,u32,Vec<FactKey>,usize)>=Vec::new();
+        for (event,buyer,key,col) in &dealings.sold {
+            let day=world.chronicle[event.index()].time.day();
+            let at=match sold.iter().position(|(who,when,price,..)|who==buyer&&*when==day&&price==col) {Some(at)=>at,None=>{sold.push((*buyer,day,*col,Vec::new(),0));sold.len()-1}};
+            sold[at].4+=1;
+            if let Some(key)=key {sold[at].3.push(*key);}
+        }
+        let unsold_rows=sold.len().saturating_sub(SOLD_GROUPS);
+        let sold_rows:Vec<Value>=sold.iter().take(SOLD_GROUPS).map(|(buyer,day,col,keys,count)|{
+            let price=if *count>1 {format!("{} each",money(i64::from(*col)))} else {format!("for {}",money(i64::from(*col)))};
+            context! {to=>html(format!("to {} on day {day}, {price}",self.mention(Ref::Player(*buyer)))),road=>html(self.sale_road(keys))}
+        }).collect();
+        context! {facts=>facts.rows(),noted,wrong=>wrong_rows,sold=>sold_rows,unsold=>(unsold_rows>0).then(||format!("and {unsold_rows} more sold"))}
+    }
+    /// The facts of one sale as a line: where roads were sold, the way to the place and the places it went through in order, and any
+    /// other fact as itself.
+    fn sale_road(&self,keys:&[FactKey])->String {
+        let content=&self.saved.content;
+        let (mut leads,mut through,mut others)=(Vec::new(),Vec::new(),Vec::new());
+        for key in keys {
+            match content.facts[key.kind.index()].name.as_str() {
+                "route"=>for raw in [key.a,key.b] {
+                    let Ok(place)=u16::try_from(raw).map(a2_base::ids::LocationId) else {continue;};
+                    if place.index()<content.locations.len()&&through.last()!=Some(&place) {through.push(place);}
+                },
+                "location-exists"=>leads.push(self.fact_said(*key)),
+                _=>others.push(self.fact_said(*key)),
+            }
+        }
+        let mut parts:Vec<String>=Vec::new();
+        parts.extend(leads);
+        if !through.is_empty() {
+            let places:Vec<String>=through.iter().map(|place|self.mention(Ref::Location(*place))).collect();
+            parts.push(format!("<span class=\"arr\">through</span> {}",places.join(" <span class=\"arr\">→</span> ")));
+        }
+        parts.extend(others);
+        parts.join(" ")
+    }
+
     /// A kind of what someone knew: a line that says how much where the claim above does not, then the first few rows of it and a
     /// sentence for the rest. Nothing where there is neither a line nor a row.
     fn kind_of_knowledge(&self,summary:Option<String>,rows:Vec<String>,total:usize)->String {
@@ -247,31 +334,45 @@ impl<'a> Ctx<'a> {
         self.assets.render("knowledge-kind.html",context! {summary,said=>html(lines+&rest)})
     }
 
-    /// The world's knowledge as a section of the story: a few cards of what stands out.
+    /// The world's knowledge as a section of the story: a few awards, each led by its figure, and the facts behind them.
     pub(super) fn knowledge_section(&self,anchor:&str,scope:Scope)->String {
         let saved=self.saved;let world=&saved.world;let travels=self.travels();
         if !any(self,scope) {return String::new();}
         let board=knowledge::board_since(world,&saved.content,travels,scope.since());let people=world.players.len();
-        let mut cards=Vec::new();
-        let mut card=|title:&str,by:&str,said:String,note:String|cards.push(context! {title,by,said=>html(said),note=>html(note)});
+        let times=|count:u64,one:&str,many:&str|if count==1 {one.to_owned()} else {many.to_owned()};
+        let mut awards=Vec::new();
         if let Some(travel)=board.secret.map(|key|self.travel(key)) {
             let found=travel.found().expect("a fact that travelled was held by someone");
-            card("The best-kept secret","Of the facts the pack calls secret, the most days of people not knowing it.",self.mention(Ref::Fact(travel.key)),self.say_counted("knowledge-card-secret",people,&[("{day}",found.time.day().to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{heard}",travel.hearings.len().to_string()),("{today}",world.time.day().to_string())]));
+            let heard=travel.hearings.len();
+            // One lit dot of a hundred for each hundredth of the people who had heard it.
+            let lit:Vec<bool>=(0..100).map(|at|at*people<heard*100).collect();
+            awards.push(context! {
+                title=>"The best-kept secret",figure=>grouped(heard as u64),unit=>format!("of {} had heard it by day {}",grouped(people as u64),world.time.day()),lit,
+                subject=>html(self.mention(Ref::Fact(travel.key))),by=>html(format!("found day {} by {}",found.time.day(),self.mention(Ref::Player(found.learner)))),
+            });
         }
         if let Some(travel)=board.most_sold.map(|key|self.travel(key)) {
-            card("The most-sold fact","By sales, then by the col they fetched.",self.mention(Ref::Fact(travel.key)),self.say_counted("knowledge-card-sold",knowledge::sales_since(world,travel,scope.since()).count(),&[("{col}",grouped(knowledge::sales_since(world,travel,scope.since()).map(|sale|u64::from(sale.3)).sum())),("{span}",self.say_plain(if scope.is_partial() {"knowledge-in-stretch"} else {"knowledge-in-all"},&[]))]));
+            let sales=knowledge::sales_since(world,travel,scope.since()).count();
+            let col:u64=knowledge::sales_since(world,travel,scope.since()).map(|sale|u64::from(sale.3)).sum();
+            let span=self.say_plain(if scope.is_partial() {"knowledge-in-stretch"} else {"knowledge-in-all"},&[]);
+            awards.push(context! {
+                title=>"The most-sold fact",figure=>grouped(sales as u64),unit=>html(format!("{}, <span class=\"col-n\">{} col</span> {}",times(sales as u64,"sale","sales"),grouped(col),escape(&span))),
+                subject=>html(self.mention(Ref::Fact(travel.key))),
+            });
         }
-        card("The costliest falsehood","The harm the world attributes to acting on something untrue; a death before any figure.",match &board.costliest {
-            Some(cost)=>self.cost_said(cost),
-            None=>self.say_plain("knowledge-no-cost",&[]),
-        },String::new());
-        if let Some((who,times))=board.found_out {
-            card("Most often found false","Whose word someone they told later saw for themselves was not so.",self.mention(Ref::Player(who)),self.say_counted("knowledge-times",times,&[]));
+        if let Some((who,count)) = board.found_out {
+            awards.push(context! {title=>"Most often found false",figure=>grouped(u64::from(count)),unit=>times(u64::from(count),"time","times"),subject=>html(self.mention(Ref::Player(who)))});
         }
-        if let Some((who,times))=board.first {
-            card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),self.say_counted("knowledge-facts",times,&[]));
+        if let Some((who,count)) = board.first {
+            awards.push(context! {title=>"Most often first to know",figure=>grouped(u64::from(count)),unit=>times(u64::from(count),"fact","facts"),subject=>html(self.mention(Ref::Player(who)))});
         }
-        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(&self.saved.world.telling),cards,omitted=>self.fact_budget().omitted,sheets=>super::sheets::FACT_SHEETS})
+        awards.push(match &board.costliest {
+            Some(cost)=>context! {title=>"The costliest falsehood",figure=>if cost.died {"A death".to_owned()} else {grouped(u64::from(cost.hp))},unit=>if cost.died {String::new()} else {"health lost".to_owned()},detail=>html(self.cost_said(cost))},
+            None=>context! {title=>"The costliest falsehood",figure=>"None",detail=>self.say_plain("knowledge-no-cost",&[])},
+        });
+        let omitted=self.fact_budget().omitted;
+        let more=if omitted>0 {format!("{} facts open how they travelled; {} more are named without a sheet",super::sheets::FACT_SHEETS,grouped(omitted as u64))} else {"Each fact opens how it travelled".to_owned()};
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,awards,more})
     }
 }
 

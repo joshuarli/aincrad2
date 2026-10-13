@@ -29,7 +29,7 @@ fn story(sheet:&str)->Vec<String> {
 /// The dated lines of a followed count's story, which a list of days and what was told of them, with the links and chips taken away.
 fn story_list(sheet:&str)->Vec<String> {
     let told=super::section_of(sheet,"story").expect("the sheet tells a story").split("<ol class=\"story\">").nth(1).expect("a story").split("</ol>").next().unwrap();
-    told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("</span>"," · ")).collect()
+    told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("<span class=\"told\">","").replace("</span>"," · ").trim_end_matches(" · ").to_owned()).collect()
 }
 /// A thing's whole story, a line to each step, as the sheet's list is drawn from it before a long one is cut to a list.
 fn story_of(ctx:&Ctx,item:ItemId)->Vec<String> {
@@ -117,9 +117,9 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     // The blade's kind is rare here, so anyone's other piece of that kind is followed too and may be named after it.
     for carrier in ["p1","p3"] {assert!(things(carrier).is_some_and(|block|block.starts_with(&format!("<dl class=\"facts wide\"><div><dt>Carried</dt><dd>{named}"))),"{carrier} carried it");}
     assert!(things("p4").is_none_or(|block|!block.contains("<dt>Made</dt>")),"someone who made nothing is not named as its maker");
-    // The page lists it among the things with a history, and the guide links the strip.
-    let strip=html.split("<section id=\"things\" class=\"works things\">").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
-    assert!(unlinked(strip).contains(&format!("<li><span class=\"day\">Day 2</span><span class=\"told\">{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span></li>",who(0),who(3))),"{strip}");
+    // The page lists it among the things with a history, in the Records destination the guide links.
+    let strip=html.split("<h2>Notable things</h2>").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
+    assert!(unlinked(strip).contains(&format!("<div class=\"row\"><span>{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span><span class=\"detail nowrap\">Day 2</span></div>",who(0),who(3))),"{strip}");
     assert!(strip.contains(&format!("data-ref=\"{}\"",Ref::Gear(blade).key()))&&html.contains("data-chapter=\"records\">Records</a>"),"the strip is part of the Records destination");
 }
 
@@ -244,12 +244,11 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
     let ctx=context(&saved);
     let story=ctx.noted().items.iter().find(|story|story.item==weapon).expect("a tempered thing is of note");
     assert!(story.history>0&&story.weight<crate::report::things::WORTH_LISTING,"{} of {}",story.history,story.weight);
-    assert_eq!(crate::report::things::section(&ctx,|_|true,"things"),"");
-    assert!(!crate::report::things::any(&ctx,|_|true));
+    assert!(crate::report::things::listed(&ctx,|_|true).is_empty());
 }
 
 #[test]
-fn a_weapon_that_is_sold_says_its_price_in_the_strip_of_facts_whatever_else_it_has() {
+fn a_weapon_that_is_sold_says_its_price_and_not_its_wear_in_the_strip_of_facts() {
     let saved=fixture();let ctx=context(&saved);
     let weapon=saved.world.players[0].weapon.unwrap();
     let kind=saved.world.items[weapon.index()].kind;
@@ -258,6 +257,26 @@ fn a_weapon_that_is_sold_says_its_price_in_the_strip_of_facts_whatever_else_it_h
         let sheet=sheet(&ctx,target);
         let strip=sheet.split("<dl class=\"facts").nth(1).and_then(|rest|rest.split("</dl>").next()).expect("a strip of facts");
         assert!(strip.matches("<dt>").count()<=super::super::skeleton::MAX_HIGHLIGHTS,"the strip is no longer than a strip: {strip}");
-        for label in ["<dt>Attack</dt>","<dt>Durability</dt>","<dt>Vendor</dt>"] {assert!(strip.contains(label),"{target:?} keeps {label}: {strip}");}
+        for label in ["<dt>Attack</dt>","<dt>Vendor</dt>"] {assert!(strip.contains(label),"{target:?} keeps {label}: {strip}");}
+        assert!(!strip.contains("<dt>Durability</dt>"),"a piece a vendor sells is one of many alike, so its wear is not a fact of it: {strip}");
     }
+}
+
+#[test]
+fn a_plain_piece_with_no_story_says_how_many_copies_the_world_holds_and_an_upgraded_one_is_its_own() {
+    let mut saved=fixture();
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let kind=saved.world.items[weapon.index()].kind;
+    // Two of a kind, neither of note: the sheet of one says so.
+    saved.content.items[kind.index()].rarity=a2_content::ItemRarity::Common;
+    let mut twin=saved.world.items[weapon.index()].clone();
+    twin.id=ItemId(u32::try_from(saved.world.items.len()).unwrap());
+    saved.world.items.push(twin);
+    saved.world.items[weapon.index()].plus=0;
+    let copies=saved.world.items.iter().filter(|piece|piece.kind==kind).count();
+    let ctx=context(&saved);
+    assert!(sheet(&ctx,Ref::Gear(weapon)).contains(&format!("One of {copies} copies in the world.")));
+    saved.world.items[weapon.index()].plus=1;
+    let ctx=context(&saved);
+    assert!(!sheet(&ctx,Ref::Gear(weapon)).contains("copies in the world"),"a piece with an upgrade is its own");
 }

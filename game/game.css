@@ -1,0 +1,38 @@
+/* The web client's shell and the few components play needs beyond design.css (tokens and shared components).
+   A mock links design.css first, then this file. Nothing here adds a color, size or
+   spacing value: every length is a design.css token. */
+.app { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 224px 1fr; gap: var(--s5); }
+.rail { position: sticky; top: var(--s4); align-self: start; }
+.brand { font: 600 var(--t-title) / 1.2 var(--serif); }
+.rail nav.side { margin-top: var(--s4); }
+.rail nav.side a { display: flex; justify-content: space-between; align-items: baseline; }
+.rail nav.side .count { font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
+.you { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+.you .name { font: 600 var(--t-body) / 1.3 var(--serif); }
+.you .sub { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.you .gauge { display: grid; grid-template-columns: 56px 1fr; gap: var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.you .gauge .meter { width: 100%; }
+.you .purse { margin-top: var(--s3); display: flex; justify-content: space-between; font: 600 var(--t-body) / 1 var(--serif); }
+.you .purse small { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.stage { min-width: 0; }
+.when { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+
+/* The one thing that needs the person now: a rule on the left in the accent, a sentence, the answers. */
+.now { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: var(--radius, 4px); background: var(--surface); }
+.now .say { font: 600 var(--t-body) / 1.45 var(--serif); }
+.now .detail { color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); margin-top: var(--s1); }
+.now .answers { display: flex; gap: var(--s2); margin-top: var(--s3); }
+
+/* A button: ink on paper is primary (at most one a screen), outline is quiet. */
+.btn { font: 600 var(--t-body) / 1 var(--serif); padding: var(--s2) var(--s3); border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--surface); text-decoration: none; display: inline-block; }
+.btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule); }
+
+/* The verbs a person can take now, one a row: what it is, what it costs, the way to take it. */
+.verbs .row { align-items: center; }
+.verbs .what { font: 600 var(--t-body) / 1.3 var(--serif); }
+.verbs .cost { color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+.verbs .go { margin-left: auto; }
+
+/* The realm does not wait: the time left before the standing policy answers for the person. */
+.clock { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.clock .meter { width: 160px; --fill: var(--muted); }

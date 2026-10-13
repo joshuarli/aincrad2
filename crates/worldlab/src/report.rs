@@ -18,13 +18,13 @@ mod craft;
 mod crime;
 mod effects;
 mod folds;
-mod lives;
 mod board;
 mod whimsy;
 mod work_bouts;
 mod nerve;
 mod panels;
 mod front;
+mod read;
 mod person;
 mod codex;
 mod icons;
@@ -42,6 +42,7 @@ mod facts;
 mod why;
 mod knowledge;
 mod renown;
+mod records;
 mod places;
 mod strata;
 mod presentation;
@@ -716,29 +717,18 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     // each tab's standings.
     let directory=ctx.key(Ref::Directory(sheets::Directory::Floor));
     let link=link_of(tab,chapters);
-    let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
-        // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
-        let mut shown=Shown::default();
-        // A table of the day, the place and what was said there where every paragraph reads so; otherwise the paragraphs as they are.
-        let rows=chapter.table.then(||gazette_rows(&ctx,chapter,&mut shown,&link)).flatten();
-        let headline=match (&chapter.headline,&rows) {
-            (Some(headline),_)=>Some(headline.clone()),
-            (None,Some(rows))=>Some(told_template(tab,"sheet-gazette-lede",&[("{days}",told_counted(tab,"sheet-gazette-days",rows.iter().map(|row|row.2).collect::<BTreeSet<_>>().len(),&[])),("{towns}",told_counted(tab,"sheet-gazette-towns",rows.iter().map(|row|row.1).collect::<BTreeSet<_>>().len(),&[]))])),
-            (None,None)=>None,
-        };
-        let paragraphs:Vec<_>=if rows.is_some() {Vec::new()} else {chapter.paragraphs.iter().enumerate().map(|(at,paragraph)|html(chapter.heads.iter().find(|(head,_)|*head==at).map_or(String::new(),|(_,head)|format!("<h3>{}</h3>",escape(head)))+&paragraph_html(&ctx,paragraph,&mut shown,&link))).collect()};
-        context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),headline,paragraphs,rows=>rows.map(|rows|rows.into_iter().map(|row|row.0).collect::<Vec<_>>())}
-    }).collect();
+    let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)|ctx.chapter_value(tab,index,chapter,chapters,&link)).collect();
     let reach=reach(&ctx,tab,chapters,&told,&directory,assets);
-    // Where the stretch ended short of its end, the page says so under its title: it is the one thing the run's claim leaves out.
-    let ending=chapters.iter().find(|chapter|chapter.title=="Ending").filter(|_|match (tab.state,tab.floor) {
-        (FloorState::Cleared {..},_)=>false,
-        (FloorState::Unfinished,Some(_))=>true,
-        (FloorState::Unfinished,None)=>floors::frontier(&saved.content,&floors::clears(world,&saved.content)).is_some()||matches!(world.ended,Some(EndReason::AllDead|EndReason::Stalled)),
-    }).and_then(|chapter|chapter.paragraphs.first()).map(|paragraph|rich_in(&ctx,&paragraph.text,&link));
+    // How the run ended, where the claim does not already carry it: a run that stalled at its day limit, or in which everyone died.
+    // Said once under the kind of the page, not as a closing note that repeats the title.
+    let stopped=match (&world.ended,tab.state) {
+        (Some(EndReason::Stalled),FloorState::Unfinished)=>Some(format!("stopped at its {}-day limit",saved.meta.day_cap)),
+        (Some(EndReason::AllDead),FloorState::Unfinished)=>Some(format!("everyone had died by day {}",world.time.day())),
+        _=>None,
+    };
     let front=match tab.floor {
-        None=>front::world(&ctx,tab,chapters,&link,ending,ctx.timeline_figure("",true),ctx.economy_flow()),
-        Some(_)=>front::floor(&ctx,tab,&link,ending,tab.definition().map_or_else(String::new,|floor|ctx.floor_map(floor))),
+        None=>front::world(&ctx,tab,chapters,&link,stopped,ctx.timeline_figure()),
+        Some(_)=>front::floor(&ctx,tab,&link,stopped,tab.definition().map_or_else(String::new,|floor|ctx.tab_floor_map(floor))),
     };
     let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
@@ -773,23 +763,16 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
         let own:Vec<&(&str,String,String)>=panels.iter().filter(|(goes_to,..)|*goes_to==destination.id).collect();
         let (bare,body)=match destination.id {
             "stories"=>{
-                let rows:Vec<Value>=front_page.into_iter().chain(stories.iter().copied()).map(|index|{
-                    let (place,first,last)=ctx.span_of(&chapters[index]);
-                    context! {title=>chapters[index].title.clone(),key=>front::opens(&format!("chapter-{index}")),detail=>html(ctx.where_and_when(&front::Story {index,chapter:&chapters[index],place,first,last},false))}
-                }).collect();
-                if rows.is_empty() {continue;}
-                let mut bodies=vec![assets.render("story.html",context! {view=>"stories",anchor=>tab.anchor_of("stories"),stories=>rows})];
+                let order=read::listed(front_page,&stories);
+                if order.is_empty() {continue;}
+                let list=ctx.stories_rows(tab,chapters,&order,&link_of(tab,chapters));
+                let mut bodies=vec![assets.render("story.html",context! {view=>"stories",anchor=>tab.anchor_of("stories"),list})];
                 bodies.extend(meanwhile.map(section));
                 ("stories".to_owned(),bodies.concat())
             },
             "gazette"=>match gazette {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
-            "records" if own.is_empty()=>match records {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
-            "records"=>{
-                let mut parts:Vec<String>=records.map(section).into_iter().collect();
-                parts.extend(own.iter().map(|(_,_,body)|body.clone()));
-                if parts.is_empty() {continue;}
-                ("records".to_owned(),wrapped("records",destination.title,&parts))
-            },
+            // The ledger of the destination leads with what the story tells of the stretch's deaths and holds the parts the tab has.
+            "records"=>match ctx.records_destination(tab,&tab.anchor_of("records"),destination.title,records.map(|index|&told[index])) {Some(body)=>("records".to_owned(),body),None=>continue},
             _=>match own.as_slice() {
                 []=>continue,
                 [(_,anchor,body)]=>(anchor.rsplit('/').next().unwrap_or(anchor).to_owned(),body.clone()),
@@ -814,7 +797,7 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
 
 /// The rows of a chapter laid out as a table, as markup, with each row's place for counting: a paragraph that begins with its day and its
 /// place, as the gazette tells them. A paragraph that does not read so leaves the chapter as paragraphs.
-fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->Option<Vec<(minijinja::Value,LocationId,u32)>> {
+fn gazette_rows(ctx:&Ctx,chapter:&Chapter,chapter_link:&dyn Fn(usize)->Option<String>)->Option<Vec<(minijinja::Value,LocationId,u32)>> {
     let mut rows=Vec::new();
     for paragraph in &chapter.paragraphs {
         let rest=paragraph.text.strip_prefix("Day ")?;
@@ -823,8 +806,8 @@ fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(
         let rest=rest.strip_prefix('\0')?;
         let (token,said)=rest.split_once("\0: ")?;
         let Ref::Location(place)=token_ref(token).0 else {return None;};
-        // The row's chips are those of its sentences; the paragraph is marked up once, so a chip is offered once to the table.
-        rows.push((context! {day,place=>html(ctx.mention(Ref::Location(place))),said=>html(rich_in(ctx,said,chapter_link)+&ctx.chips(&paragraph.evidence,shown))},place,day));
+        // A day's town is told in its own words: the tags of the stories behind its sentences are not repeated under the day.
+        rows.push((context! {day,place=>html(ctx.mention(Ref::Location(place))),said=>html(rich_in(ctx,said,chapter_link))},place,day));
     }
     (!rows.is_empty()).then_some(rows)
 }

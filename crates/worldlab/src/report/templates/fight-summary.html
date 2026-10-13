@@ -1,8 +1,7 @@
-{% from "ui.html" import more %}
 {#
-  The foot of a fight's sheet: where the rest of it is kept, and what the log cannot settle (the
+  The foot of a fight's sheet: the raid it was one battle of, and what the log cannot settle (the
   figures of damage taken do not add up to the change in vitality of everyone, for some changed
   between blows without a word).
 #}
-<p class="onward">{% if onward %}{{ onward|join(" · ") }} · {% endif %}{{ more("Every fighter", everyone, "directory") }}</p>
+{% if onward %}<p class="onward">{{ onward|join(" · ") }}</p>{% endif %}
 {% if unsettled %}<p class="onward">Some {{ words.vitality_lower }} here changed between blows without the log saying so, so damage taken does not add up to the change for everyone.</p>{% endif %}

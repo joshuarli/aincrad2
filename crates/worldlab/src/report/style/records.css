@@ -31,37 +31,125 @@
 .obituary { margin-top: var(--s2); }
 .reasons { font-size: var(--t-body); }
 
-/* The courses a decision scored, as dots on one line each: the chosen one filled and in the accent. */
-.figure svg .score-row text { text-anchor: end; }
-.figure svg .score-row[data-chosen] text { fill: var(--ink); font-weight: 600; }
-.figure svg .score-row[data-shut] { opacity: .5; }
-.figure svg .score-row[data-chosen] circle { fill: var(--accent); stroke: var(--accent); }
+/* The way of life, the goal and the plan an act was done under, one column each, the plan in bold. */
+.modal[data-kind="why"] .derivation { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s4); padding: var(--s3) 0; border-block: 1px solid var(--rule); }
+.modal[data-kind="why"] .derivation > div { display: flex; flex-direction: column; gap: var(--s1); }
+.modal[data-kind="why"] .derivation > div + div { padding-left: var(--s3); border-left: 1px solid var(--rule); }
+.modal[data-kind="why"] .derivation .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+/* The courses a decision scored on one scale: each a dot between the worst kept and the best, the chosen one filled in the accent. */
+.modal[data-kind="why"] .scores { margin-top: var(--s3); }
+.modal[data-kind="why"] .sc { display: grid; grid-template-columns: 300px minmax(0, 1fr) 40px; gap: var(--s3); align-items: center; padding: var(--s1) 0; font: 400 var(--t-body) / 1.4 var(--serif); color: var(--muted); }
+.modal[data-kind="why"] .sc .lab { text-align: right; }
+.modal[data-kind="why"] .sc .trk { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.modal[data-kind="why"] .sc .trk > i { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.modal[data-kind="why"] .sc .num { font: 400 var(--t-small) / 1 var(--serif); }
+.modal[data-kind="why"] .sc.chosen { color: var(--ink); font-weight: 600; }
+.modal[data-kind="why"] .sc.chosen .trk > i { background: var(--accent); box-shadow: none; }
+.modal[data-kind="why"] .sc.shut { opacity: .5; }
 
-/* The half day before a death: a band for each stay tinted by its ground, stress as one line,
-   decisions as ticks, the close call in the accent. */
-.modal[data-kind="death"] .figure svg path { stroke: var(--ink); }
-.figure svg .stay rect { fill: var(--ground, var(--c-place)); }
-.figure svg .tick line { stroke: var(--muted); stroke-width: 1.5; }
-.figure svg .tick[data-close] line { stroke: var(--accent); stroke-width: 3; }
-.figure svg line.point { stroke: var(--accent); stroke-width: 2; }
-.figure svg [data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 25%, var(--surface)); }
-.figure svg [data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 55%, var(--surface)); }
-.figure svg [data-ground="labyrinth"] { --ground: var(--c-place); }
-.figure svg [data-ground="boss"] { --ground: var(--c-boss); }
+/* The ground of a place wherever a stay or a stop is tinted by it: safe ground light green, a field a green, a labyrinth grey, a boss's
+   chamber the boss's red. */
+[data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 30%, var(--surface)); }
+[data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 60%, var(--surface)); }
+[data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
+[data-ground="boss"] { --ground: var(--c-boss); }
 
-/* The days a fact spread over: who saw it themselves solid, who was told it light, the busiest day in the accent. */
-.figure svg rect.seen { fill: var(--lore); }
-.figure svg rect.told { fill: var(--lore); opacity: .45; }
-.figure svg rect.peak { fill: var(--accent); }
-.figure svg text.seen { fill: var(--lore); }
+/* A sold road: the places it went through in order, one stop each, a bar of the ground's tint over the place's name. */
+.modal[data-kind="work"] .route { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); margin-top: var(--s3); }
+.modal[data-kind="work"] .stop { display: flex; flex-direction: column; gap: var(--s2); padding-right: var(--s2); }
+.modal[data-kind="work"] .stop > i { display: block; height: 12px; border-left: 1px solid var(--surface); background: var(--ground); }
+/* How rare a sale was: a line from nothing to its own price, the middle sale of its kind marked, this one at the end in the accent. */
+.modal[data-kind="work"] .rarity { position: relative; height: 56px; margin-top: var(--s3); }
+.modal[data-kind="work"] .rarity-line { position: absolute; inset: var(--s2) 0 auto 0; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.modal[data-kind="work"] .rarity-line > i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--muted); }
+.modal[data-kind="work"] .rarity-line > i.largest { left: 100%; background: var(--accent); }
+.modal[data-kind="work"] .rarity-key, .modal[data-kind="work"] .rarity-price { position: absolute; top: var(--s4); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal[data-kind="work"] .rarity-key { transform: translateX(-50%); }
+.modal[data-kind="work"] .rarity-price { right: 0; color: var(--accent); font-weight: 600; }
 
-/* A discovery's card: the day, its name in the story's face, and the pack's words for it. */
-.wonder .day { color: var(--accent); font: 600 var(--t-small) / 1.5 var(--serif); }
-.wonder h3 { font: 600 var(--t-body) / 1.35 var(--serif); }
-.wonder-text { margin-top: var(--s2); font: 400 var(--t-body) / 1.55 var(--serif); }
-.knowledge .field-person { margin-top: var(--s2); }
-.knowledge .worklist li { grid-template-columns: 4rem minmax(0, 1fr); }
-.worklist small { display: block; color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); }
+/* The half day before a death on one clock: two lanes of bars, where they were over what they chose, and the hours under. */
+.modal[data-kind="death"] .strip { margin-top: var(--s3); }
+.modal[data-kind="death"] .srow { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; margin-bottom: var(--s2); }
+.modal[data-kind="death"] .srow > .lk { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal[data-kind="death"] .track { position: relative; height: 28px; border-radius: var(--radius); background: var(--sunken); }
+.modal[data-kind="death"] .track > a, .modal[data-kind="death"] .track > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--s1);
+    overflow: hidden;
+    border-left: 1px solid var(--rule);
+    font: 400 var(--t-small) / 1 var(--serif);
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.modal[data-kind="death"] .track > a { background: var(--ground); }
+.modal[data-kind="death"] .track > a[data-ground="boss"] { color: var(--surface); }
+.modal[data-kind="death"] .track > .plan { border-left: 0; overflow: visible; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.modal[data-kind="death"] .track > .plan.close { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.modal[data-kind="death"] .saxis { position: relative; height: 16px; width: calc(100% - 64px); margin-left: auto; font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.modal[data-kind="death"] .saxis > span { position: absolute; transform: translateX(-50%); }
+.modal[data-kind="death"] .saxis > span:first-child { transform: none; }
+.modal[data-kind="death"] .saxis > span.end { right: 0; left: auto; transform: none; }
+.modal[data-kind="death"] .facts dd .ic { margin-right: var(--s1); }
+.modal[data-kind="death"] .facts dd a { text-decoration: none; }
+.modal[data-kind="death"] .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 
-/* A record's rows: a kind of thing, its grade and pieces beside it, how many at the right. */
-.modal[data-kind="record"] .row > span > .detail { margin-left: var(--s2); }
+/* A dead person's name in the title of their own sheet says it once: the sheet's dagger after the title stands for the name's. */
+.modal[data-gone][data-kind="death"] .modal-title h2 .ref, .modal[data-gone][data-kind="record"] .modal-title h2 .ref { color: inherit; }
+.modal[data-gone][data-kind="death"] .modal-title h2 .ref::before, .modal[data-gone][data-kind="record"] .modal-title h2 .ref::before { display: none; }
+.modal[data-gone][data-kind="death"] .modal-title h2 .ref::after, .modal[data-gone][data-kind="record"] .modal-title h2 .ref::after { content: none; }
+
+/* Money in a fact's sale rows, a work's lede and a ledger's sales is a figure: heavier than the words about it. */
+.modal:is([data-kind="fact"], [data-kind="work"], [data-kind="record"]) .money { font-weight: 600; }
+
+/* A ledger's facts of note flow as one paragraph with the more they leave out at its end; a sale's road is one wrapping line of places. */
+.modal[data-kind="record"] .index .caption { display: inline; margin: 0; }
+.modal[data-kind="record"] .section > .caption { display: block; margin-top: var(--s2); }
+.modal[data-kind="record"] .index { margin-top: 0; }
+.modal[data-kind="record"] .chain { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: baseline; margin-top: var(--s2); }
+.modal[data-kind="record"] .chain .arr { color: var(--muted); }
+.modal[data-kind="record"] .rankrows .row > .detail { white-space: normal; }
+.modal[data-kind="record"] .note { max-width: none; }
+.modal[data-kind="record"] .section > h2 .detail { font-weight: 400; margin-left: var(--s2); }
+.modal[data-kind="death"] .strip { padding-left: 0; }
+.modal[data-kind="work"] .rarity-key.near-start { transform: none; }
+
+/* The head of these sheets sits as the accepted drawings set it: the title a little lower under its kind, and the body beginning at once
+   under it, so that the first strip of facts or the lede lands where they put it. A record is one of these where it is a ledger or one of its
+   records; the other records (an economy line, a small wonder) are the page's own. */
+.modal:is([data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"], [data-kind="record"]:has(.modal-body > .ledger)) .modal-title h2 { margin-top: var(--s2); }
+.modal:is([data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"], [data-kind="record"]:has(.modal-body > .ledger)) .modal-body { padding-top: 0; }
+/* The facts of note run on as one paragraph: an item may break across lines, and its leading mark stays with it. */
+.modal[data-kind="record"] .index > span { white-space: normal; }
+
+/* A work record's standing as a place on a line: a dot for each person ranked, the best at the left. Those ahead of them are darker
+   and they are the one dot in the accent. The dots are one gradient tiled across the line, so a hundred of them are no markup. */
+.modal[data-kind="record"] .rankline {
+    --cell: calc((100% - 5px) / (var(--of) - 1));
+    position: relative;
+    height: var(--s3);
+    margin-top: var(--s3);
+    background: radial-gradient(circle at 2.5px 50%, var(--rule) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
+}
+.modal[data-kind="record"] .rankline > b {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 2.5px 50%, var(--muted) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
+    clip-path: inset(0 calc(100% - 5px - (var(--before) - 1) * (100% - 5px) / (var(--of) - 1)) 0 0);
+}
+.modal[data-kind="record"] .rankline > i {
+    position: absolute;
+    top: 50%;
+    left: calc(2.5px + var(--before) * (100% - 5px) / (var(--of) - 1));
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+.modal[data-kind="record"] .rankcap { display: flex; justify-content: space-between; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal[data-kind="record"] .rankrest { margin-top: var(--s3); }

@@ -1,0 +1,11 @@
+{% from "ui.html" import more %}
+{#
+  The first screen of a long part of the glossary: the rule every entry shares, the kinds of entry, the first few entries a line
+  each (name, a few words, figures) and the link that opens them all.
+#}
+{% if rule %}<p class="detail glossary-rule">{{ rule }}</p>{% endif %}
+<p class="glossary-kinds">{% for kind in kinds %}{% if not loop.first %} {% endif %}{{ kind.link }}{% endfor %}</p>
+{% for group in groups %}
+    <section class="section glossary-group"><h2>{{ group.eyebrow }}</h2>{% for row in group.rows %}<div class="row"><span><strong>{{ row.name }}</strong>{% if row.note %} <span class="detail">{{ row.note }}</span>{% endif %}</span>{% if row.figures %}<span class="detail nowrap">{{ row.figures }}</span>{% endif %}</div>{% endfor %}</section>
+{% endfor %}
+{% if rest %}{{ more(rest.said, rest.key, "glossary") }}{% endif %}

@@ -21,16 +21,35 @@ pub(super) fn karma_bar(value:i16,limit:i16)->Value {
 pub(super) fn deed_words(deed:&a2_content::DeedDef)->&str {deed.describe.trim_end_matches('.')}
 
 /// Everyone's hidden karma as columns from the lowest it can be to the highest, each as
-/// tall as the people in it.
+/// tall as the people in it; a column nobody is in is not drawn.
 fn karma_spread(karma:&[i16],limit:i16)->Vec<Value> {
     let limit=i64::from(limit.max(1));
     let mut held=[0usize;BINS as usize];
     for value in karma {held[usize::try_from(mul_div((i64::from(*value)+limit).clamp(0,2*limit-1),BINS,2*limit)).expect("a column is not negative")]+=1;}
     let most=i64::try_from(held.iter().copied().max().unwrap_or(0).max(1)).expect("people fit");
-    held.iter().enumerate().map(|(index,count)| {
+    held.iter().enumerate().filter(|(_,count)|**count>0).map(|(index,count)| {
         let index=i64::try_from(index).expect("columns fit");let people=i64::try_from(*count).expect("people fit");
         let (from,to)=(-limit+index*2*limit/BINS,-limit+(index+1)*2*limit/BINS);
-        context! {people,x=>10+index*22,tall=>if people==0 {0} else {mul_div(people,52,most).max(2)},positive=>index>=BINS/2,said=>format!("{} with karma from {from:+} to {to:+}",plural(people,"person","people"))}
+        context! {people,x=>index*80+8,tall=>mul_div(people,KARMA_TALL,most).max(2),said=>format!("{} with karma from {from:+} to {to:+}",plural(people,"person","people"))}
+    }).collect()
+}
+
+/// How tall the fullest column of the karma drawing is, in the drawing's own units.
+const KARMA_TALL:i64=54;
+
+/// A name's weeks on the Registry as columns in a box 40 wide and 14 tall: a column as tall as how loudly the name was posted
+/// that week against its loudest, and a flat tick for a week it was not posted. Positions are in tenths of a unit, written as
+/// decimals.
+fn weeks_drawn(course:&[i64])->Vec<Value> {
+    let tenths=|value:i64|format!("{}.{}",value/10,value%10);
+    let most=course.iter().copied().max().unwrap_or(0).max(1);
+    let slot=400/i64::try_from(course.len().max(1)).expect("weeks fit");
+    course.iter().enumerate().map(|(index,weight)| {
+        let x=10+i64::try_from(index).expect("weeks fit")*slot;
+        let wide=(slot-20).max(10);
+        if *weight<=0 {return context! {x=>tenths(x),x2=>tenths(x+wide),posted=>false};}
+        let tall=mul_div(*weight,125,most).max(10);
+        context! {x=>tenths(x),wide=>tenths(wide),y=>tenths(135-tall),tall=>tenths(tall),posted=>true}
     }).collect()
 }
 
@@ -51,36 +70,53 @@ pub(super) fn section(ctx:&Ctx,anchor:&str,scope:super::Scope)->String {
     // each name is how many of the weekly postings, on any board, have carried it.
     // Only the postings of the floor's own towns, in the stretch told.
     let boards:Vec<_>=world.registries.iter().filter(|board|scope.holds(board.location)&&scope.tells(SimTime(board.day*a2_base::time::MINUTES_PER_DAY))).collect();
-    let mut registries=Vec::new();
+    // Each Registry's last posting, as a column of the table beside the famous: the rank of a name, its weeks and what it was posted for.
+    struct Posted {rank:usize,course:Vec<i64>,deed:DeedKindId}
+    let mut columns:Vec<(Vec<LocationId>,BTreeMap<PlayerId,Posted>,Vec<PlayerId>)>=Vec::new();
+    let mut weeks_posted=0;
     if let Some(day)=boards.iter().filter(|board|!board.names.is_empty()).map(|board|board.day).max() {
         let weeks:BTreeSet<u32>=boards.iter().map(|board|board.day).collect();
-        let mut posted:BTreeMap<PlayerId,BTreeSet<u32>>=BTreeMap::new();
-        for board in &boards {for name in &board.names {posted.entry(name.person).or_default().insert(board.day);}}
+        weeks_posted=weeks.len();
         let mut lists:Vec<(Vec<(PlayerId,DeedKindId)>,Vec<LocationId>)>=Vec::new();
         for board in boards.iter().filter(|board|board.day==day&&!board.names.is_empty()) {
             let names:Vec<_>=board.names.iter().map(|name|(name.person,name.deed)).collect();
             match lists.iter_mut().find(|(known,_)|*known==names) {Some((_,towns))=>towns.push(board.location),None=>lists.push((names,vec![board.location]))}
         }
         for (names,towns) in lists {
-            let names:Vec<_>=names.iter().take(RANKED).map(|(person,deed)| {
+            let mut by_person=BTreeMap::new();let mut order=Vec::new();
+            for (rank,(person,deed)) in names.iter().take(RANKED).enumerate() {
                 // How loudly their name was posted, week by week: nothing in a week it was not.
                 let course:Vec<i64>=weeks.iter().map(|week|boards.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
-                context! {
-                    name=>name(*person),deed=>deed_words(&content.deeds[deed.index()]),held=>plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks"),
-                    course=>html(super::timeline::spark(ctx.assets,&course,&super::told::say_counted(&ctx.saved.world.telling,"renown-postings-said",u64::try_from(weeks.len()).expect("weeks fit"),&[]))),
-                }
-            }).collect();
-            registries.push(context! {day,weeks=>weeks.len(),names,towns=>towns.iter().map(|town|html(ctx.mention(Ref::Location(*town)))).collect::<Vec<_>>()});
+                by_person.insert(*person,Posted {rank:rank+1,course,deed:*deed});order.push(*person);
+            }
+            columns.push((towns,by_person,order));
         }
     }
+    // The table's people: the most famous, then whoever else a Registry posted, in the order the Registries list them.
+    let mut people:Vec<PlayerId>=famous.iter().take(RANKED).map(|(_,id)|*id).collect();
+    for (_,_,order) in &columns {for person in order {if !people.contains(person) {people.push(*person);}}}
+    let said=super::told::say_counted(&ctx.saved.world.telling,"renown-postings-said",u64::try_from(weeks_posted).expect("weeks fit"),&[]);
+    let rows:Vec<Value>=people.iter().map(|person| {
+        let place=famous.iter().take(RANKED).position(|(_,id)|id==person);
+        context! {
+            name=>name(*person),
+            // Fame is told for those the table lists as the most famous; a name a Registry posted is listed for the Registry.
+            fame=>place.map(|index|super::grouped(u64::from(famous[index].0))),
+            moved=>place.and_then(|index|ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==person).map(|at|at+1),index+1))),
+            cells=>columns.iter().map(|(_,posted,_)|posted.get(person).map(|posted| {
+                let deed=&content.deeds[posted.deed.index()];
+                context! {rank=>posted.rank,weeks=>weeks_drawn(&posted.course),said=>said.clone(),deed=>deed_words(deed),
+                    tone=>match deed.regard.signum() {1=>"good",-1=>"bad",_=>""}}
+            })).collect::<Vec<_>>(),
+        }
+    }).collect();
     ctx.assets.render("renown.html",context! {
         anchor,title=>TITLE,karma_word=>html(ctx.mention_as(super::codex::Word::Karma,"karma")),
-        known=>plural(i64::try_from(famous.len()).expect("people fit"),"person","people"),
-        // In a later tab a place among the famous says how it moved since the floor before fell.
-        famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>super::grouped(u64::from(*fame)),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
+        registries=>columns.iter().map(|(towns,..)|towns.iter().map(|town|html(ctx.mention(Ref::Location(*town)))).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        rows,
         people=>karma.len(),limit=>limit.max(1),spread=>karma_spread(&karma,limit),
         lowest=>lowest.iter().take(RANKED).map(|(value,id)|context! {name=>name(*id),karma=>karma_bar(*value,limit)}).collect::<Vec<_>>(),
-        registries,crime=>html(super::crime::section(ctx,scope)),
+        crime=>html(super::crime::section(ctx,scope)),
     })
 }
 /// One judgment of someone's karma by the chronicle, before the day's settling.

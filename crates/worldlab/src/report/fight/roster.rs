@@ -3,13 +3,26 @@
 use minijinja::{context,Value};
 use a2_analysis::{scales,told::Rule};
 use a2_sim::bridge::FightRecord;
-use super::super::{assets::html,codex::{Term,Word},escape,grouped,sheets::{Ctx,Ref}};
+use super::super::{assets::html,codex::{Term,Word},sheets::{Ctx,Ref}};
 use super::summary::reward_loot;
+
+/// How many fighters on a side it takes to set them two to a row.
+const SPREAD_FROM:usize=5;
+
+/// A carried thing as its picture alone, the name beside it kept for whoever reads the link and for its tooltip.
+fn by_picture(markup:&str)->String {
+    match (markup.find('>'),markup.rfind("</a>")) {
+        (Some(open),Some(close)) if markup.starts_with("<a ")&&open<close=>format!("{}<span class=\"name\">{}</span>{}",&markup[..=open],&markup[open+1..close],&markup[close..]),
+        _=>markup.to_owned(),
+    }
+}
 
 impl<'a> Ctx<'a> {
     pub(super) fn fight_roster(&self,fight:&'a FightRecord,outcome:&a2_battle::Outcome,reading:&a2_battle_text::Reading<'_>)->String {
         let saved=self.saved;let pack=&saved.battle;
         let tallies=self.fighter_tallies(fight,outcome,reading);
+        // What each went in hurt with is on their card, so the log need not open on it.
+        let carried=a2_battle_text::sheet::carried(reading,&super::FightLinks {ctx:self,fight});
         // Sides in the order their first fighter entered, so the party's column comes first.
         let mut sides:Vec<(a2_battle::SideId,Vec<Value>)>=Vec::new();
         // Monsters enter a fight without a world player; they are listed by their species.
@@ -29,41 +42,43 @@ impl<'a> Ctx<'a> {
                 }
             });
             // The draughts carried, each by name and how many.
-            let draughts=combatant.consumables.iter().filter(|(_,count)|*count>0).map(|(item,count)|format!("{}{}",self.mention(Term::Consumable(*item)),if *count>1 {format!(" ×{count}")} else {String::new()}));
-            let gear:Vec<Value>=carried_gear.chain(draughts).map(html).collect();
-            // A status someone enters in is there because of a condition they carried to the fight.
-            let entered=combatant.start_statuses.iter().map(|(status,stacks)|{
+            let draughts=combatant.consumables.iter().filter(|(_,count)|*count>0).map(|(item,count)|format!("{}{}",by_picture(&self.mention(Term::Consumable(*item))),if *count>1 {format!("<span class=\"n\">×{count}</span>")} else {String::new()}));
+            let gear:Vec<Value>=carried_gear.map(|piece|by_picture(&piece)).chain(draughts).map(html).collect();
+            // How they went in: the conditions they carried to the fight as the statuses those are, then the injuries they had.
+            let mut came:Vec<String>=combatant.start_statuses.iter().map(|(status,stacks)|{
                 let condition=saved.world.links.conditions.iter().position(|mirrored|*mirrored==Some(*status)).map(|index|&saved.content.conditions[index]);
                 let grade=if condition.is_some_and(|condition|condition.graded) {format!(" {}",scales::numeral(*stacks))} else {String::new()};
-                // A status that only repeats the condition it came from ("hungry, from Hungry") is said once.
-                let label=self.term_label(Term::Rule(Rule::Status(*status))).to_lowercase();
-                let repeats=|title:&str|{let title=title.to_lowercase();label==title||label==format!("guild {title}")};
-                format!("{}{grade}{}",self.mention(Rule::Status(*status)),condition.filter(|condition|!repeats(&condition.title)).map_or(String::new(),|condition|format!(", from {}",self.mention(Term::Condition(condition.id)))))
-            }).collect::<Vec<_>>().join("; ");
+                let word=format!("{}{grade}",self.mention(Rule::Status(*status)));
+                let def=&pack.statuses[status.index()];
+                // A condition that holds someone back is harm; one that does not is left in ink.
+                if !def.impairs.is_empty()||def.helpless||def.no_act||def.no_move||def.control {format!("<span class=\"st-bad\">{word}</span>")} else {word}
+            }).collect();
+            if let Some(hurt)=carried.iter().find(|held|held.actor==combatant.id) {
+                came.push(format!("with {} old {}: {}",hurt.count_word,if hurt.count==1 {"injury"} else {"injuries"},hurt.said));
+            }
+            let came=html(came.join(", "));
             // What a party member took from the fight: col, and the loot they carried home.
             let reward=player.and_then(|player|fight.rewards.iter().find(|reward|reward.player==player));
             // The piece the last blow won is the facts' to name, not the card's.
             let prized=tallies.iter().find(|(actor,_)|*actor==combatant.id).is_some_and(|(_,tally)|tally.get_attr("last_blow").is_ok_and(|held|held.is_true()));
-            let earned=reward.map(|reward|context! {col=>grouped(u64::from(reward.col)),loot=>reward.loot.iter().filter(|loot|!(prized&&matches!(loot,a2_sim::bridge::FightLoot::Unique {..}))).map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
-            // A person is told by what they do for a living; a creature by nothing but its name.
-            let role=player.and_then(|player|saved.world.players[player.index()].mind.career).map(|held|escape(&self.term_label(Term::Career(held)).to_lowercase()));
+            let earned=reward.map(|reward|context! {loot=>reward.loot.iter().filter(|loot|!(prized&&matches!(loot,a2_sim::bridge::FightLoot::Unique {..}))).map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
             let tally=tallies.iter().find(|(actor,_)|*actor==combatant.id).map(|(_,tally)|tally.clone()).expect("every combatant is tallied");
             let fell=carry.status==a2_battle::LifeState::Dead;
-            let fighter=context! {..tally,..context! {role,gear,entered=>html(entered),earned,foe=>player.is_none(),fell,fled=>carry.status==a2_battle::LifeState::Fled,yielded=>carry.status==a2_battle::LifeState::Surrendered}};
+            let fighter=context! {..tally,..context! {gear,came,earned,foe=>player.is_none(),fell,fled=>carry.status==a2_battle::LifeState::Fled,yielded=>carry.status==a2_battle::LifeState::Surrendered}};
             match sides.iter_mut().find(|(side,_)|*side==combatant.side) {
                 Some((_,fighters))=>fighters.push(fighter),
                 None=>sides.push((combatant.side,vec![fighter])),
             }
         }
-        // A party too big for one column of cards is set two to a row, so the sheet is not as long as the party is large.
-        let spread=sides.iter().any(|(_,fighters)|fighters.len()>=4);
+        // A side too big for one column of cards is set two to a row, so the sheet is not as long as the side is large.
+        let spread=sides.iter().any(|(_,fighters)|fighters.len()>=SPREAD_FROM);
         let sides:Vec<_>=sides.into_iter().map(|(_,fighters)|context!{fighters}).collect();
         let word=|target:Ref,label:&str|html(self.mention_as(target,label));
         self.assets.render("fight-roster.html",context! {
             sides,spread,
             words=>context! {
                 vitality=>word(Rule::Gauge(pack.core.vitality).into(),"Vitality"),nerve=>word(Rule::Gauge(pack.core.morale.expect("a pack that tracks nerve names its gauge")).into(),"Nerve"),
-                last_blow=>word(Word::LastBlow.into(),"last blow"),dealt=>word(Word::DamageDealt.into(),"Dealt"),kills=>word(Word::Kills.into(),"Kills"),
+                last_blow=>word(Word::LastBlow.into(),"last blow"),dealt=>word(Word::DamageDealt.into(),"Dealt"),
             },
         })
     }

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Explore · West Field</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="core.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side"><a class="here" href="#">Here</a><a href="#">Pack</a><a href="#">Map</a><a href="#">People</a><a href="#">Mind</a><a href="#">Journal</a><a href="#">Messages <span class="count">1</span></a></nav>
+    <div class="you">
+      <div class="name"><span class="ref" data-kind="player" data-tier="0">Mio Nakamura</span></div>
+      <div class="sub">Level 1 · 80 of 1,000 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:100" data-tip="Health 480 / 480"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:0" data-tip="Fatigue 0 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">300 col</span></div>
+    </div>
+  </aside>
+  <main class="stage">
+    <div class="when"><span>Day 0 · 18:10</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Floor 1 · field</div>
+    <h1 class="display" style="margin-top:var(--s2)">Explore <a class="ref" data-kind="place" href="#">West Field</a></h1>
+    <p class="lede">Search the nearby ground for ways and hidden places. There are fewer fights than in a hunt, but there are some.</p>
+
+    <div class="now">
+      <div class="say">Go looking for what is not on your map?</div>
+      <div class="detail">You choose no hours: you go, and come back when it is done. You have explored nowhere yet.</div>
+      <div class="answers"><a class="btn" href="#">Explore</a><a class="btn quiet" href="#">Not now</a></div>
+    </div>
+
+    <div class="cols" style="margin-top:var(--s4)">
+      <section class="section">
+        <h2>What you know</h2>
+        <div class="row"><span>Danger here <span class="detail">seen, certain</span></span><span class="value">level 1</span></div>
+        <div class="row"><span>Ways out</span><span class="value"><a class="ref" data-kind="place" href="#">Town of Beginnings</a> 10 min · <a class="ref" data-kind="place" href="#">Horunka</a> 12 min</span></div>
+        <div class="row"><span>Places stood in</span><span class="value">2</span></div>
+      </section>
+      <section class="section">
+        <h2>What you do not</h2>
+        <div class="unknowns">
+          <div class="unk">Whether this field hides a way out, or where.</div>
+          <div class="unk">What the ground will cost you in wounds.</div>
+        </div>
+        <p class="detail" style="margin-top:var(--s3)">Hunting also reveals what a place holds. Hidden ways are found by searching the ground.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

@@ -35,11 +35,17 @@ fn a_fight_and_an_outing_are_shown_whole() {
 #[test]
 fn a_death_a_decision_and_a_craft_are_shown_whole() {
     let (saved,html)=super::why::reasoned();
-    assert!(html.contains("class=\"obituary\"")||html.contains("data-section=\"steps\""),"the run holds a death sheet");
-    assert!(html.contains("class=\"score-row\"")&&html.contains("data-section=\"choice\""),"the run holds a decision ledger");
+    assert!(html.contains("data-section=\"strip\""),"the run holds a death sheet");
     assert_shown_whole(html,"the page of a played run");
     // A craft record is a sheet of its own, opened from a person's work; every one is shown whole too.
-    let ctx=context(saved);let mut crafts=0;
+    let ctx=context(saved);
+    // The page offers a decision's why only where the death strip's plan has a digest that speaks, so the ledgers of the run's decisions
+    // are drawn here from their own sheets: one that scored two courses or more is a scale of dots, shown whole.
+    let ledger=saved.world.chronicle.iter().find(|event|ctx.why_has_sheet(event.id)&&crate::report::why::is_decision(&saved.content,event)&&ctx.decisions.behind(&saved.content,event).is_some_and(|decision|decision.options.len()>=2)).expect("the run holds a decision ledger");
+    let ledger=sheet(&ctx,Ref::Why(ledger.id));
+    assert!(ledger.contains("class=\"sc")&&ledger.contains("data-section=\"scale\""),"a decision's sheet draws its courses on a scale");
+    assert_shown_whole(&ledger,"a decision's ledger");
+    let mut crafts=0;
     for field in ctx.fields().iter().filter(|field|field.skill.is_some_and(|skill|ctx.is_craft(skill))) {
         let skill=field.skill.expect("a craft field names its skill");
         for placing in &field.placings {
@@ -59,7 +65,7 @@ fn a_crime_ledger_is_shown_whole() {
         saved.world.crimes.ledger.push(crime);
     }
     let html=render(&saved);
-    assert!(html.contains("<div class=\"crime-ledger\">")&&html.contains("class=\"crime-part\""),"the fixture holds a ledger with a part");
+    assert!(html.contains("data-part=\"thefts\""),"the fixture holds a ledger with a part");
     assert_shown_whole(&html,"the crime ledger");
 }
 

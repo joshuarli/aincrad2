@@ -852,7 +852,8 @@ once. What a tab tells is its stretch, in these parts, each a destination of the
 1. **The front page**: the claim, its facts, the lead story, the others, the finds and the losses (below).
 2. **The stories** (`#chapter-N`, from 0), read from the one grouping every surface shares (`worldlab episodes`): the
    falls of a floor's lord pinned first with what each cost, headlines whose turning event carries stakes, episode cards
-   (the weightiest deaths in full, then the best of the rest), a meanwhile of notable single events and recognised
+   (the weightiest deaths in full, then the best of the rest; the front page tells at most five lines no card stands
+   behind and leaves the rest to the meanwhile), a meanwhile of the best eight notable single events and recognised
    stories no card took in, the records, the gazette (the last seven days, up to three towns a day, two things each,
    skipping what a surface above told) and the ending, which says how the floor or run ended (a stall or still-running
    boundary included).
@@ -867,24 +868,31 @@ things side by side: the **guide** at the left and the **front page** beside it.
 opens as a sheet over the front page.
 
 **The front page** says one claim and then little else, the length of a screen or two (`report/front.rs`, `story.html`): a
-kind line ("The world · seed 1"), the claim as the page's title ("Two floors fell in 90 days, and nine died"), at most four
-facts under it (the next floor's boss still to fall, bands founded, thefts, duels), the lead story (the one whose dead were
-mourned most, else the first told) with its first paragraphs, "Also told" (three other stories as headings, then "and N
-more stories"), "Worth noting" (five finds by day, then "and N more"), the losses (five of the most mourned, then "and N
-more on the Monument"), and, drawn once, the floor map on a floor's tab and the strip of days and its flow on the
-world's. A floor's tab tells how its floor fell and lists its places instead of the claim's wider facts. Every "and N
-more" is a link to the destination that holds the rest.
+kind line ("The world · seed 1", and how the run ended where it stalled at its day limit or everyone died), the claim as
+the page's title ("Two floors fell in 90 days, and nine died"), at most four facts under it (the next floor's boss still to
+fall, bands founded, thefts, duels), the strip of days drawn once (floors, raids, kept fights with a dagger for each death,
+the notable finds, col in the purses, and the day a floor fell in the accent), the lead story (the one whose dead were
+mourned most, else the first told) with its first paragraphs, and under it two columns: "Worth noting" (five finds, the
+largest and the first of their kind leading, then "and N more") on the left, and on the right "Also told" (two other stories
+as headings, then "and N more stories") and "Lost" (a name alone with what took them, up to five of the most mourned, then
+"and N more on the Monument"). Every dated row leads with a 56-unit strip of the tab's days and a mark at its day. A floor's
+tab tells how its floor fell, opening with the call, and lists its places instead of the claim's wider facts; an unfinished
+floor draws the way to its boss in ink and says what the map's numbers count. Every "and N more" is a link to the
+destination that holds the rest.
 
 **The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then
 the destinations in the groups "This floor", "Read" and "Look up", then Search. `report/panels.rs` is the one table
 of destinations, each with its panels, anchors and visibility rule (a destination a tab has nothing for is left
 out). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
 
-The Floor guide (`w`, or People in the guide) is a four-column directory (Players, Bestiary, Places, Floor bosses); the
-player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by fighting,
-every recorded field and the three nerve measures (a row is the place, the name over the figure the place is by, and a
-rank course across the floor snapshots; equal ranks go to the lower player id). A destination, a story and every sheet
-below are opened the same way and look the same.
+The Floor guide (`w`, or People in the guide) is the first screen of the tab's directory: a band of its bosses, then
+the first ten people by standing, the first dozen creatures and the first ten places, each ending in the link ("and 90
+more, searchable") that opens the complete directory (`directory-all`). That lists the tab's first `LISTED_PLAYERS`
+(200) by standing, the first ten as rows (place, name, experience, level) and the rest by level as running lines of
+names, then the places by floor with one link to the places no one has been to, and the creatures by level; its field
+opens the page's search (`/`). People are ranked by experience; the fields they could be ranked by are named, not
+sorted (equal ranks go to the lower player id). A destination, a story and every sheet below are opened the same way
+and look the same.
 
 **The sheet shell** (`report/skeleton.rs`, `templates/skeleton.html`) is one shape for every kind of sheet: a kind
 label and title, a lede, a strip of facts, then sections, with the shape and budgets in
@@ -929,8 +937,8 @@ in the browser's history; opening and closing sheets rewrites the address in pla
 keeps the scroll position. A sheet is stored once under its key, as the last tab that has the key wrote
 it (the fullest account): it is told to the end of the run so far, and where tabs would have told it
 differently it ends with "Told so far: day N, at the end of the run". A sheet serves every tab that
-opens it and every entry it opens, so no link in it is dead. Only the Floor guide is a tab's own view
-(`data-floors`), and a player mention inside an entry takes the shown tab's directory for where that
+opens it and every entry it opens, so no link in it is dead. Only the Floor guide and the complete directory are a tab's
+own view (`data-floors`), and a player mention inside an entry takes the shown tab's complete directory for where that
 player stands.
 
 ### Mentions, tooltips and sheets
@@ -984,11 +992,25 @@ which does not hold the sheet opens it in the first tab that does, and the addre
 **Folded terms.** Most terms of the rules are never read alone, so a technique, tell, piece of fighting gear, combatant
 kind, body part or rules term is stored as its tooltip plus the key of the sheet it belongs under (`data-parent`), and its
 explanation ends that sheet as a block under its own head (`<div class="fold" data-fold="{key}">`, `report/folds.rs`): a
-technique under the weapon family that grants it, else the item, creature or boss that carries it; gear under its item or
-creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`) or the index sheet
-`index-places`. Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
+technique under the item, creature or boss that carries it (one that only a weapon family grants, or every draught shares,
+is a sheet of its own, which the weapon type's sheet lists one to a line); gear under its item or
+creature; the rest under a glossary part. A glossary is exhaustive and flat: every entry one after another, alphabetical,
+a name, its kind and its gist over its facts (`<div class="gent">`), never grouped. `glossary-stats` and `-words` are that
+list. `glossary-conditions`, `-lore` and `-fight` are too long to read as one sheet, so each is a first screen (the rule that
+holds for every entry, the kinds, the first few entries a line each, "and 173 more entries") and the complete list is
+`glossary-conditions-all`, `-lore-all` and `-fight-all`, which the terms fold into. The places no one has been to are not
+folded: `index-places` is a matrix by level and kind of names that open nothing more than their tooltip (the place's
+description). Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and
 terms, not mentions.
+
+**What a creature fights by.** The exceptions are the rules a kind of combatant fights by, which are sheets drawn as the
+thing they are titled with (`report/codex/bestiary.rs`, `templates/bestiary.html`): the kind itself (its blows as one
+bar, its moves as bars on one scale of ticks with their tells on them, its armor, weapons and doctrine), one move (the
+tells an opponent can read, tick by tick), a doctrine (its rules in the order the engine tries them and every kind that
+fights by it) and a body plan (the split of the blows that land and its parts as a tree). A part of a body and a
+creature's natural weapon are drawn inside the sheet they belong to, so a mention opens that sheet and no block of its
+own is folded in. A kind whose creature this tab has not reached stays a folded term.
 
 ### Notable events, works, kitchen and expeditions
 
@@ -1015,21 +1037,21 @@ fight, a star for a notable work) opening a sheet: the line with its links, how 
 figures from the packs and what the world kept, the terms two people agreed, and the rest of the story, as of the tab's
 moment.
 
-**The kitchen and the line** (`#work-bouts`, when the run kept cooking or fishing contests, `world.work.records`) is a
-glance, not a log: a tally of kept bouts by grade 1 to 5, then a Kitchen strip and a Line strip with one row per dish or
-fish (best first, up to six a side), a mark per kept bout opening the person's sheet, and the best and worst bouts under
-each.
+**The kitchen and the line** (a part of the Records destination, `report/records.rs`, when the run kept cooking or
+fishing contests, `world.work.records`) is a glance, not a log: for each side, a histogram of its kept bouts by grade 1 to
+5 from the worst to the best, a line of how many bouts were played and kept and how many slipped, and a bar for each dish
+or fish (the most kept first, up to six, the rest counted). A person's bouts are on their own sheets.
 
 **Notable expeditions.** Every time a person or group leaves a safe place is one expedition ([architecture.md
-§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (`#expeditions`, `report/expedition.rs`,
-selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
+§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (the Records destination's "Outings that stood out",
+`report/records.rs`, selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
 (a march that brought down its boss, lost someone or went in force of three or more, `RAID_COMPANY`; a call signed and
 walked by one person who fought nothing is not listed); **the furthest down** (a record: deeper by floor then level than
 every earlier outing); **the deadliest** (two or more lost, `DEADLIEST_LOST`); **the richest** (a record by col taken);
 **what was found** (three hidden things or more, `FINDS_LEAST`; a chest does not count). An outing is listed once, under
 the first heading it earns, in the tab of the stretch it set out in; one still out is not listed. Each line is the
-outing's verdict sentence (`outing-<verdict>` in the telling pack; [STORY.md §6.4](STORY.md#64-the-tellers)) ending in a
-chip that opens its sheet. The wording is chosen in this order: someone did not come back (`-lost`), the leader went
+outing's own name opening its sheet, with its day and the one clause that says why it is listed (`outing-facet-*` in the telling
+pack; [STORY.md §6.4](STORY.md#64-the-tellers)). The wording is chosen in this order: someone did not come back (`-lost`), the leader went
 alone and the sentence stands in a list (`-solo`), the leader went alone (`-alone`), it went down into the labyrinth
 (`-deep`). An outing that turned back but brought something home is told as having come home; only a flight or a turn
 back with nothing to show is a retreat.
@@ -1187,8 +1209,8 @@ headed by the days it spans, a closing, nerve lines apart); an outing among its 
 with the chip that opens it, once. The **work block** (`report/livelihood.rs`) gives the trade, a row per field with their
 place in it ("2nd of 8"), best made things and catches, and what they have to work with; the **living block** meals,
 drinks, nights by where slept and col on food, drink, beds and rent; empty rows and blocks are left out. A **work record**
-(`q{P}x{S}`, `report/craft.rs`) lists what they made that the run still holds by kind and grade. Small drawings: *every
-life in small* (`report/lives.rs`), *sparklines* (`timeline::spark`) and *a death's last half day*. The dead are marked
+(`q{P}x{S}`, `report/craft.rs`) lists what they made that the run still holds by kind and grade. Small drawings: *sparklines*
+(`timeline::spark`) and *a death's last half day*. The dead are marked
 wherever named, as things stood at the tab's moment: a hollow dot, quieter ink and a dagger.
 
 ### A fight's sheet
@@ -1295,7 +1317,7 @@ serialized costs, not resident allocation.
 ## Nerve inspection
 
 Stress is a bar under Standing and a course on the lifeline of a person's sheet, the marks nerve tests left are ways
-of life under Character, and the Floor guide's player column sorts by the three nerve measures. The metrics and what
+of life under Character, and the Floor guide names the three nerve measures among the fields people are ranked by. The metrics and what
 they expose are in [STRESS.md](STRESS.md).
 
 ## Saved-run validation

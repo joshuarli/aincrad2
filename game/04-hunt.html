@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hunt · West Field</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="core.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side"><a class="here" href="#">Here</a><a href="#">Pack</a><a href="#">Map</a><a href="#">People</a><a href="#">Mind</a><a href="#">Journal</a><a href="#">Messages <span class="count">1</span></a></nav>
+    <div class="you">
+      <div class="name"><span class="ref" data-kind="player" data-tier="0">Mio Nakamura</span></div>
+      <div class="sub">Level 1 · 480 of 1,000 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:99" data-tip="Health 476 / 480"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:20" data-tip="Fatigue 198 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">326 col</span></div>
+    </div>
+  </aside>
+  <main class="stage">
+    <div class="when"><span>Day 0 · 19:10</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Floor 1 · field</div>
+    <h1 class="display" style="margin-top:var(--s2)">Hunt at <a class="ref" data-kind="place" href="#">West Field</a></h1>
+
+    <div class="now">
+      <div class="say">How many hours will you hunt?</div>
+      <div class="detail">An hour last time took you from fresh to used: 198 of 1,000 fatigue. If every hour costs as much, two bring you near 396 and three near 594. You leave a fight below 30% of your health.</div>
+      <div class="answers"><a class="btn" href="#">1 hour</a><a class="btn quiet" href="#">2 hours</a><a class="btn quiet" href="#">3 hours</a><a class="btn quiet" href="#">Another number, up to 6</a></div>
+    </div>
+
+    <div class="cols" style="margin-top:var(--s4)">
+      <section class="section">
+        <h2>What you believe about this ground</h2>
+        <div class="row"><span>Danger <span class="detail">seen at 18:10, certain</span></span><span class="value">level 1 <span class="detail">you are level 1</span></span></div>
+        <div class="row"><span><img class="ic" src="icons/wolf-pelt.webp" alt="">Wolf Pelt <span class="detail">how much there is</span></span><span class="value">10</span></div>
+        <div class="row"><span><img class="ic" src="icons/boar-hide.webp" alt="">Boar Hide <span class="detail">how much there is</span></span><span class="value">10</span></div>
+        <div class="row"><span><img class="ic" src="icons/wolf-fang.webp" alt="">Wolf Fang <span class="detail">how much there is</span></span><span class="value">10</span></div>
+        <a class="more" href="#">and the Frenzy Boar's technique, which you lean towards</a>
+      </section>
+      <section class="section">
+        <h2>What you do not know</h2>
+        <div class="unknowns">
+          <div class="unk">How much of this ground is left to fight.</div>
+          <div class="unk">Whether the next fight pays as much as the last.</div>
+          <div class="unk">What else walks here besides what you met.</div>
+        </div>
+        <p class="detail" style="margin-top:var(--s3)">You learn these by hunting. Your own hours are the only account of it you have.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

@@ -1,0 +1,4 @@
+Changed from A: the fight axis chart is gone. The log is the history page's (rounds, one move to a line, the foe's mention chip with its art icon); the five groups of moves are the fork, each line saying in words how the move meets the blow (lands with, before, after; up when it lands) beside its cost, ticks and what your own fights taught ("not tried yet"; Wait and Watch "tried once").
+Bet: timing is easier to feel as "up when its blow lands" than as a bar on an axis; the open Guard card carries power and the realm's record.
+Cut: the axis and the per-move margin glosses. Added: the foe in bands with "Your work: no blow struck yet" (it reads "3 of 4 blows landed" in the result), two inner voices, all 17 real options.
+Not shown honestly: "on record" is the realm's captured exchanges; allies-only moves are dim as offered; type in the move lines is the 12 px tier.

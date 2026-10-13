@@ -1,0 +1,36 @@
+{% from "ui.html" import more %}
+{#
+  Everyone and everything a tab has reached. The bosses, the first ten people by experience, then everyone else by level as running
+  lines of names; the places by floor and the creatures by level the same way. The finder opens the page's search.
+#}
+<button type="button" class="finder" data-search-open><span class="detail">Search people, creatures and places</span><kbd>/</kbd></button>
+{% if bosses %}
+<section class="section">
+    <h2>Bosses</h2>
+    {% for boss in bosses %}<div class="row"><span>{{ boss.name }} <span class="detail">{{ boss.place }}</span></span><span class="detail">{{ boss.status }}</span></div>{% endfor %}
+</section>
+{% endif %}
+<section class="section people">
+    <h2>People <span class="detail">{{ people_said }}</span></h2>
+    {% for person in rows %}<div class="row directory-player"><span><span class="detail rank-no">{{ person.rank }}</span>{{ person.name }}</span><span class="nowrap"><span class="xp-n">{{ person.xp }}</span> <span class="detail">level {{ person.level }}</span></span></div>{% endfor %}
+    {% if levels %}<div class="sub">The rest, by level</div>{% endif %}
+    {% for group in levels %}
+        <div class="groupk">Level {{ group.level }}<span class="detail">{{ group.count }}</span></div>
+        <p class="index">{% for name in group.people %}<span class="directory-player">{{ name }}</span> {% endfor %}</p>
+    {% endfor %}
+</section>
+<section class="section">
+    <h2>Places</h2>
+    {% for floor in places %}
+        <div class="groupk">{{ floor.floor }}<span class="detail">{{ floor.count }}</span></div>
+        <p class="index">{% for name in floor.names %}{{ name }} {% endfor %}</p>
+    {% endfor %}
+    {% if unvisited %}{{ more(unvisited.said, unvisited.key, "glossary") }}{% endif %}
+</section>
+<section class="section">
+    <h2>Creatures <span class="detail">{{ creature_count }}, by level</span></h2>
+    {% for group in creatures %}
+        <div class="groupk">Level {{ group.level }}<span class="detail">{{ group.count }}</span></div>
+        <p class="index">{% for name in group.names %}{{ name }} {% endfor %}</p>
+    {% endfor %}
+</section>

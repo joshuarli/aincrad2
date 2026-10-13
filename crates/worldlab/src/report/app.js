@@ -116,11 +116,11 @@ for (const tab of tabs) {
         libraries.get(tab).set(key, template);
     }
 }
-// Where each player stands in a tab, read from the Floor guide's player column.
+// Where each player stands in a tab, read from the complete directory of everyone the tab lists.
 // A mention inside a shared biography does not say it because the standing changes by tab.
 const standings = new Map(tabs.map(tab => {
-    const directory = libraries.get(tab).get('directory-floor');
-    if (!directory) throw new Error(`tab ${tab} has no floor guide`);
+    const directory = libraries.get(tab).get('directory-all');
+    if (!directory) throw new Error(`tab ${tab} has no directory of everyone`);
     return [tab, new Map(Array.from(directory.content.querySelectorAll('.directory-player [data-ref]'), link => [link.dataset.ref, link.dataset]))];
 }));
 let currentTab = homeTab;
@@ -154,7 +154,8 @@ function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
     const icon = libraries.get(tab).get(key)?.dataset.icon;
-    if (icon && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
+    // A sheet's own title names it and takes the sheet's picture at the head, not another before the name.
+    if (icon && !mention.closest('.modal-title') && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
     const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
@@ -241,30 +242,48 @@ async function updateSearch() {
     searchKinds.replaceChildren(...(counts.size > 1 ? [['', 'All', Array.from(counts.values()).reduce((sum, count) => sum + count, 0)], ...searchGroups.filter(([key]) => counts.has(key)).map(([key, name]) => [key, name, counts.get(key)])] : []).map(([key, name, count]) => {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'search-kind';
+        chip.className = 'search-kind tag';
         chip.dataset.group = key;
         chip.setAttribute('aria-pressed', String((searchGroup ?? '') === key));
         chip.textContent = `${name} ${count}`;
         return chip;
     }));
-    searchStatus.textContent = results.length ? `${results.length === 20 ? 'Top 20' : results.length} results` : 'No matching entries.';
+    // How many the kind chosen holds, of which the best are listed.
+    const found = searchGroup ? counts.get(searchGroup) : Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
+    searchStatus.textContent = results.length ? (found > results.length ? `Top ${results.length} results of ${found}` : `${results.length} results`) : 'No matching entries.';
     for (const result of results) {
-        const row = document.createElement('li');
+        const entry = libraries.get(tab).get(result.id);
         const link = document.createElement('a');
         link.href = `#${addressOf(tab, result.id)}`;
         link.dataset.searchKey = result.id;
-        const title = document.createElement('strong');
-        title.textContent = result.title;
-        const kind = document.createElement('small');
-        kind.textContent = result.kind;
-        const tip = document.createElement('small');
-        const entry = libraries.get(tab).get(result.id);
-        tip.textContent = entry.dataset.tip?.replaceAll('\n', ' · ') || entry.content.querySelector('.lede')?.textContent || '';
-        tip.className = 'search-result-tip';
-        link.append(title, kind, tip);
+        const what = document.createElement('span');
+        what.className = 'search-what';
+        what.textContent = searchHitWhat(entry.dataset.eyebrow, entry.dataset.tip);
+        link.append(...searchHitName(entry, result.id, result.title, tab), what);
+        const row = document.createElement('li');
         row.append(link);
         searchResults.append(row);
     }
+}
+
+// A hit is named as a mention of it is: its picture, then its name in the color of what it is (an item's rarity, a person's
+// kind and tier dot, the dagger of one who fell). What is not a thing in the world (a chapter, a rule) is a bold name.
+function searchHitName(entry, key, title, tab) {
+    if (!EDGED_KINDS.has(entry.dataset.kind)) {
+        const name = document.createElement('strong');
+        name.textContent = title;
+        return [name];
+    }
+    const name = document.createElement('span');
+    name.className = 'ref';
+    name.dataset.kind = entry.dataset.kind;
+    if (entry.dataset.rarity) name.dataset.rarity = entry.dataset.rarity;
+    const standing = entry.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
+    if (standing) for (const attribute of ['tier', 'gone']) if (standing[attribute]) name.dataset[attribute] = standing[attribute];
+    name.textContent = title;
+    const picture = document.createElement('template');
+    if (entry.dataset.icon) picture.innerHTML = iconHtml(entry.dataset.icon);
+    return [...picture.content.children, name];
 }
 
 function openSearch(from = document.activeElement) {
@@ -281,7 +300,7 @@ function openSearch(from = document.activeElement) {
     searchLayer.hidden = false;
     pushModal(null, searchLayer, from);
     // A tab's name and its note are separate elements, read apart so they are not run together.
-    document.getElementById('search-floor').textContent = Array.from(tabLinks.find(link => link.dataset.floor === currentTab).children, part => part.textContent).join(' · ');
+    searchDialog.setAttribute('aria-label', `Search ${Array.from(tabLinks.find(link => link.dataset.floor === currentTab).children, part => part.textContent).join(' · ')}`);
     searchQuery.focus();
     searchQuery.select();
     updateSearch();
@@ -349,18 +368,36 @@ function buildModal(key) {
         <button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${closeIcon}</button>
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
+    // A kind line that sorts the thing under a family (a weapon's type) names it by a link, as a title names a person.
+    if (entry.dataset.eyebrowOf) {
+        const [head, ...tail] = entry.dataset.eyebrow.split(' · ');
+        if (tail.length) {
+            const sorted = document.createElement('a');
+            sorted.dataset.term = entry.dataset.eyebrowOf;
+            sorted.textContent = tail.join(' · ');
+            dialog.querySelector('.kind').replaceChildren(`${head} · `, sorted);
+        }
+    }
     dialog.querySelector('h2').textContent = entry.dataset.title;
-    // A title that names a person links the name, which is then marked as every mention of them is.
-    const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
-    const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
-    if (at >= 0) {
+    // A title that names a person links the name, which is then marked as every mention of them is. A title that names
+    // several things (the people of a roster, who went and where) links each, in the order they stand in it.
+    const named = [...(entry.dataset.titleOf ? [entry.dataset.titleOf] : []), ...(entry.dataset.titleRefs ? entry.dataset.titleRefs.split(' ') : [])];
+    const title = entry.dataset.title;
+    const pieces = [];
+    let cursor = 0;
+    for (const key of named) {
+        const whose = library.get(key);
+        const at = whose ? title.indexOf(whose.dataset.title, cursor) : -1;
+        if (at < 0) continue;
         const name = document.createElement('a');
         name.className = 'ref';
-        name.dataset.ref = entry.dataset.titleOf;
-        name.dataset.kind = 'player';
+        name.dataset.ref = key;
+        name.dataset.kind = whose.dataset.kind;
         name.textContent = whose.dataset.title;
-        dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
+        pieces.push(title.slice(cursor, at), name);
+        cursor = at + whose.dataset.title.length;
     }
+    if (pieces.length) dialog.querySelector('h2').replaceChildren(...pieces, title.slice(cursor));
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.
     for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
@@ -369,11 +406,11 @@ function buildModal(key) {
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
     // A term folded into this sheet is told beside its name in the words of its tooltip.
-    for (const fold of dialog.querySelectorAll('[data-fold]')) {
+    // A glossary entry says its gist beside its name already; a fold under a sheet says it under its heading.
+    for (const fold of dialog.querySelectorAll('.folded [data-fold]')) {
         const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;
         if (said) fold.querySelector(':scope > h4').append(Object.assign(document.createElement('small'), { className: 'fold-tip', textContent: said }));
     }
-    updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {
         const disc = document.createElement('span');
         disc.className = 'medal-disc';
@@ -383,53 +420,6 @@ function buildModal(key) {
     }
     layer.append(dialog);
     return layer;
-}
-
-function updatePlayerDirectory(root) {
-    const directory = root.matches?.('.player-directory') ? root : root.querySelector('.player-directory');
-    if (!directory) return;
-    const picked = directory.querySelector('.directory-field[aria-pressed="true"]');
-    const metric = picked.dataset.metric;
-    const population = Number(directory.dataset.playerCount);
-    const title = picked.textContent;
-    const moments = JSON.parse(directory.dataset.moments);
-    directory.querySelector('.directory-field-by').textContent = `Ranked by ${picked.dataset.rankedBy}`;
-    const rows = Array.from(directory.querySelectorAll('.directory-player'));
-    // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
-    const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
-    for (const row of rows) {
-        const rank = rankOf(row);
-        row.querySelector('.directory-rank').textContent = rank <= population ? String(rank) : '—';
-        row.dataset.position = rank <= 3 ? String(rank) : '';
-        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`) ?? 'No recorded work';
-        const svg = row.querySelector('.rank-spark');
-        if (!svg) continue;
-        const values = JSON.parse(row.dataset.progress)[metric] ?? moments.map(() => population + 1);
-        const points = values.map((value, index) => {
-            const x = values.length === 1 ? 50 : 2 + Math.round(index * 96 / (values.length - 1));
-            const place = Math.max(1, Math.min(population, Number(value)));
-            const y = 2 + Math.round((place - 1) * 20 / Math.max(1, population - 1));
-            return `${x},${y}`;
-        });
-        const label = `${title} rank across ${moments.join(', ')}`;
-        svg.setAttribute('aria-label', label);
-        svg.querySelector('title').textContent = label;
-        svg.querySelector('polyline').setAttribute('points', points.join(' '));
-        let end = svg.querySelector('circle');
-        if (end) end.remove();
-        if (points.length) {
-            end = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            const [x, y] = points.at(-1).split(',');
-            end.setAttribute('cx', x);
-            end.setAttribute('cy', y);
-            end.setAttribute('r', '3');
-            svg.append(end);
-        }
-    }
-    rows.sort((a, b) => rankOf(a) - rankOf(b) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
-    directory.querySelector('.directory-player-list').append(...rows);
-    const visible = rows.filter(row => !row.hidden).length;
-    directory.querySelector('.directory-results').textContent = visible === rows.length ? String(rows.length) : `${visible} of ${rows.length}`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.
@@ -463,24 +453,6 @@ function selectFloor(tab) {
     const address = addressOf(tab, '');
     history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
 }
-
-// Finding a player by name leaves the selected ranking intact and counts the visible rows.
-document.addEventListener('input', event => {
-    const box = event.target.closest?.('.directory-search');
-    if (!box) return;
-    const wanted = box.value.trim().toLowerCase();
-    const directory = box.closest('.player-directory');
-    for (const row of directory.querySelectorAll('.directory-player')) {
-        row.hidden = wanted !== '' && !row.querySelector('[data-ref]').textContent.toLowerCase().includes(wanted);
-    }
-    updatePlayerDirectory(directory);
-});
-document.addEventListener('click', event => {
-    const field = event.target.closest?.('.directory-field');
-    if (!field) return;
-    for (const other of field.parentElement.children) other.setAttribute('aria-pressed', String(other === field));
-    updatePlayerDirectory(field.closest('.player-directory'));
-});
 
 function focusTop() {
     stack.at(-1)?.layer.querySelector('.modal').focus({ preventScroll: true });
@@ -603,6 +575,13 @@ document.addEventListener('click', event => {
     if (tabLink) {
         event.preventDefault();
         selectFloor(tabLink.dataset.floor);
+        return;
+    }
+    // A field drawn in a sheet that stands for the page's search opens it.
+    const finder = event.target.closest('[data-search-open]');
+    if (finder) {
+        event.preventDefault();
+        openSearch(finder);
         return;
     }
     // A pinned tooltip is dismissed by a click anywhere but on the mention that pinned it.
@@ -740,6 +719,8 @@ function openTip(target, pointer, pinned = false) {
         // name shows only what the entry adds, the kind being the color of the card's edge.
         const named = EDGED_KINDS.has(entry.dataset.kind) && target.textContent.trim() === entry.dataset.title;
         if (!named) el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
+        // A thing is named by its mention, but not how good it is: its grade and class are the line above its figures.
+        else if (entry.dataset.kind === 'item') el.append(tipLine('tip-text', entry.dataset.eyebrow));
         // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
         el.append(...texts);

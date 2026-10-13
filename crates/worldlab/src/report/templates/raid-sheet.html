@@ -1,20 +1,28 @@
-{% from "ui.html" import facts, dated_row, tag %}
-{# A raid company's sheet: how it ended and the account of the muster, who walked away, the fight, every battle its outings still identify, and each march. #}
-<p class="lede">{{ tag(badge, "good" if result == "won" else ("bad" if result == "defeated" else "")) }} {{ lede }}</p>
-{% if left %}{{ facts(left, "") }}{% endif %}
-{# What they did together is the boss fight: its sheet tells it blow by blow. #}
-{% if fights %}<section class="section" data-raid-fight><h2>The fight</h2><p class="fights">{{ fights }}</p></section>{% endif %}
+{% from "ui.html" import tag %}
+{#
+  A raid company's sheet: how it ended as a tag, the march in a sentence and then as the stages it went
+  through (called, answered, who walked away, went in, how it ended), the stages it never reached hollow;
+  the fight, a row to each battle its outings still identify; and each time it set out, one row.
+#}
+<div class="tagline">{{ tag(badge, tone) }}</div>
+<p class="lede">{{ lede }}</p>
+<ol class="steps" style="grid-template-columns: repeat({{ steps|length }}, minmax(0, 1fr))">
+    {% for step in steps %}
+        <li class="{% if step.end %}end{% elif step.not %}not{% endif %}"><span class="k">{{ step.k }}</span><span class="v{% if step.end %} end{% endif %}">{{ step.v }}</span>{% if step.said %}<p>{{ step.said }}</p>{% endif %}</li>
+    {% endfor %}
+</ol>
 {% if battles %}
-    <section class="section" data-raid-battles><h2>Every battle</h2>
+    <section class="section" data-raid-battles><h2>{{ "The fight" if (battles|length == 1 and not battles_more and not missing) else "Every battle" }}</h2>
         {% for battle in battles %}
-            {% set told %}<span data-battle="{{ battle.id }}" data-result="{{ battle.result_key }}">Met {{ battle.enemy }} at {{ battle.place }} and {{ battle.result }}{% if battle.receipt %}: {{ battle.receipt|join(", ") }}{% endif %}.</span>
-                {#- A retained fight opens the full battle sheet; the outing log keeps only its outcome. #}
-                {%- if battle.sheet %} <span class="fights">{{ battle.sheet }}</span>{% endif %}{% endset %}
-            {{ dated_row("Day " ~ battle.day ~ " · " ~ battle.clock, told) }}
+            <div class="row" data-result="{{ battle.result_key }}"><span>{{ battle.link }} <span class="detail">{{ battle.when }}</span></span><span class="nowrap">{{ battle.figures }}</span></div>
         {% endfor %}
         {% if battles_more %}<span class="detail caption count-more">and {{ battles_more }} more {{ "battle" if battles_more == 1 else "battles" }}</span>{% endif %}
         {% if missing %}<p class="note">{{ missing }} more {{ "battle" if missing == 1 else "battles" }} are counted in the outing totals, but their individual log entries were not kept.</p>{% endif %}
     </section>
 {% endif %}
 {# Each time they set out is told whole on its own sheet. #}
-{% if marches %}<section class="section"><h2>The march</h2><p class="fights" data-marches>{{ marches }}</p></section>{% endif %}
+{% if marches %}
+    <section class="section" data-marches><h2>The marches</h2>
+        {% for march in marches %}<div class="row"><span>{{ march.link }}</span><span class="detail">{{ march.said }}</span></div>{% endfor %}
+    </section>
+{% endif %}

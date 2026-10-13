@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Leave the fight</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="fight.css">
+</head><body>
+<div class="app focus">
+  <aside class="rail fold">
+    <div class="brand">A</div>
+    <div class="mini">
+      <span class="meter hp" style="--share:93" data-tip="Mio Nakamura&#10;Vitality 114 / 122"></span>
+      <span>114</span>
+    </div>
+    <a class="open" href="#">Open the rail</a>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 19:12</span><span>East Hills · tick 177</span></div>
+    <div class="kind" style="margin-top:var(--s3)">A fight is waiting on you</div>
+    <h1 class="display" style="margin-top:var(--s2)">Leave the hill wolf?</h1>
+
+    <div class="fight" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)">
+      <div class="col">
+        <div class="now">
+          <div class="say">A fight left is not a fight won.</div>
+          <div class="detail">The <a class="ref" data-kind="monster" href="#"><img class="ic" src="icons/hill-wolf.webp" alt="">hill wolf</a> is on you, and leaving an engagement is struck at as you go. Choose one way, or go back to the moves.</div>
+        </div>
+
+        <section class="section ways moves">
+          <h2>Four ways out</h2>
+          <div class="row"><div><div class="what">Flight</div><div class="cost">A contest of speed with each one that pursues; it is harder with every pursuer, and a level counts. Only the wolf is on you.</div></div><a class="btn quiet go" href="#">Flee</a></div>
+          <div class="row"><div><div class="what">Retreat</div><div class="cost">Leaves the engagement; the blow it provokes is the cost.</div></div><a class="btn quiet go" href="#">Withdraw</a></div>
+          <div class="row"><div><div class="what">Careful withdrawal</div><div class="cost">Leaves the engagement the same way, with more care.</div></div><a class="btn quiet go" href="#">Disengage</a></div>
+          <div class="row leave"><div><div class="what">Surrender</div><div class="cost">Yield to it. It can be refused, and then the fight goes on.</div></div><a class="btn quiet go" href="#">Surrender</a></div>
+        </section>
+
+        <div class="clock"><span class="meter" style="--share:40"></span><span>The fight runs a tick a second. If no answer comes, your habit takes the move, and leaves below 30% of your health.</span></div>
+        <a class="more" href="#" style="margin-top:var(--s3)">Back to the moves</a>
+      </div>
+
+      <div class="col">
+        <div class="card orders">
+          <div class="who"><span>Your standing orders</span><span class="detail">set before the fight</span></div>
+          <div class="mrow"><span>Vitality</span><span class="meter hp marked" data-state="high" style="--share:93"><i style="--at:30"></i><i style="--at:40"></i><b class="up" style="--at:40">drink 40%</b><b style="--at:30">leave 30%</b></span><span class="mv">114 / 122</span></div>
+          <p class="line" style="margin-top:var(--s5)">You leave a fight below 30% of your health and drink below 40%. Orders cannot be changed while a fight waits; the next safe place can.</p>
+        </div>
+        <div class="card">
+          <div class="who"><span><a class="ref" data-kind="monster" href="#"><img class="ic" src="icons/hill-wolf.webp" alt="">Hill Wolf</a></span><span class="tag">on you</span></div>
+          <div class="mrow"><span>Health</span><span class="meter hp" data-state="low" style="--share:25"></span><span class="mv">1 of 4 bands</span></div>
+          <p class="line"><span class="k">Shows</span>jaws open, at you</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

@@ -85,10 +85,10 @@ fn a_sheet_the_tabs_would_have_told_differently_is_stored_once_and_says_when_it_
 }
 
 #[test]
-fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
+fn a_technique_a_family_grants_is_a_sheet_of_its_own_and_a_status_is_kept_in_the_glossary() {
     let saved=fixture();let ctx=context(&saved);
     let pack=&saved.battle;
-    // A technique that a weapon family grants is kept with the weapon type, not under the family's short ladder.
+    // A technique that a weapon family grants is a sheet of its own, which its weapon type's sheet links to one to a line.
     let (family,technique)=pack.families.iter().enumerate().find_map(|(at,family)|family.abilities.first().map(|ability|(at,*ability))).expect("a weapon family grants a technique");
     let (family_key,move_key)=(Ref::Term(Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))).key(),Ref::Term(Term::Rule(a2_analysis::told::Rule::Ability(technique))).key());
     ctx.mention(a2_analysis::told::Rule::Ability(technique));
@@ -99,14 +99,13 @@ fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
     let status_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Status(status))).key();
     let weapon_type=saved.world.links.family_types[family].expect("the family is a weapon type");
     let type_key=Ref::Term(Term::WeaponType(weapon_type)).key();
-    for (key,parent) in [(&move_key,&type_key),(&status_key,&"glossary-conditions".to_owned())] {
-        let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
-        assert!(head.contains(&format!(" data-parent=\"{parent}\"")),"{key} says where it is kept: {head}");
-        assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
-        assert!(!tip_of(&library,key).is_empty(),"{key} keeps its tooltip");
-        let kept=sheet_in(&library,parent);
-        assert!(kept.contains(&format!("<div class=\"fold\" data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
-    }
+    let head=library.split(&format!("data-sheet=\"{status_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(head.contains(" data-parent=\"glossary-conditions-all\""),"{status_key} says where it is kept: {head}");
+    assert!(head.split_once('>').unwrap().1.is_empty(),"{status_key} has no body of its own");
+    assert!(sheet_in(&library,"glossary-conditions-all").contains(&format!(" data-fold=\"{status_key}\"")),"the glossary holds {status_key}");
+    let technique_sheet=sheet_in(&library,&move_key);
+    assert!(!technique_sheet.contains(" data-parent="),"a technique only a family grants is no fold of the weapon type: {technique_sheet}");
+    assert!(!sheet_in(&library,&type_key).contains(&format!("data-fold=\"{move_key}\"")),"the weapon type links to it and keeps no card of it");
     // A mention of it is still a term mention, and the key is not stored twice.
     assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
     // A weapon family and its weapon type are sheets of their own.
@@ -114,24 +113,30 @@ fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
 }
 
 #[test]
-fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_folded_into_the_index_of_such_places() {
+fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_a_name_in_the_index_of_such_places() {
     let saved=fixture();let ctx=context(&saved);
     let cue=a2_battle::CueId(0);
     ctx.mention(a2_analysis::told::Rule::Cue(cue));
     let (visited,unvisited)=(saved.content.population.start,saved.content.locations.iter().map(|place|place.id).find(|place|ctx.unvisited(*place)&&*place!=saved.content.population.start).expect("a place nobody has been to"));
     assert!(!ctx.unvisited(visited),"the town everyone began in has been visited");
     ctx.mention(Ref::Location(visited));ctx.mention(Ref::Location(unvisited));
+    ctx.mention(Ref::Index(sheets::IndexPart::Places));
     let library=ctx.library();
     let cue_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Cue(cue))).key();
     let tell=sheet_in(&library,&cue_key);
     assert!(tell.contains(" data-only=\"tip\"")&&!tell.contains(" data-parent="),"a tell is its tooltip: {tell}");
     assert!(tip_of(&library,&cue_key).contains("Shown by"),"and the tooltip says which techniques show it");
-    // The place nobody has stood in is a line of the index; the town is a sheet.
-    let away=sheet_in(&library,&Ref::Location(unvisited).key());
-    assert!(away.contains(" data-parent=\"index-places\""),"{away}");
-    assert!(sheet_in(&library,"index-places").contains(&format!("<div class=\"fold\" data-fold=\"l{}\">",unvisited.0)));
-    assert!(!sheet_in(&library,&Ref::Location(visited).key()).contains(" data-parent="));
-    assert!(!sheet_in(&library,"index-places").contains("None of the")&&!sheet_in(&library,"index-places").contains("Visited by"),"it does not count visitors that are none");
+    // The place nobody has stood in is its description and nothing more, a name in the index; the town is a sheet.
+    let away_key=Ref::Location(unvisited).key();
+    let away=sheet_in(&library,&away_key);
+    assert!(away.contains(" data-only=\"tip\"")&&!away.contains(" data-parent="),"{away}");
+    assert!(!tip_of(&library,&away_key).is_empty(),"its tooltip is what it is like");
+    let index=sheet_in(&library,"index-places");
+    assert!(index.contains("class=\"matrix places-matrix\"")&&index.contains(&format!("data-ref=\"{away_key}\"")),"{index}");
+    assert!(!index.contains(&format!("data-ref=\"{}\"",Ref::Location(visited).key())),"a place someone has been to is not in it");
+    let visited_sheet=sheet_in(&library,&Ref::Location(visited).key());
+    assert!(!visited_sheet.contains(" data-parent=")&&!visited_sheet.contains(" data-only="));
+    assert!(!index.contains("None of the")&&!index.contains("Visited by"),"it does not count visitors that are none");
 }
 
 #[test]
@@ -166,15 +171,18 @@ fn a_creature_links_the_rules_it_fights_by_and_the_terms_of_that_fight_are_kept_
 }
 
 #[test]
-fn a_weapon_family_is_a_ladder_of_techniques_and_of_weapons_of_five_rows_each() {
+fn a_weapon_family_is_a_ladder_of_techniques_and_every_weapon_of_its_type() {
     let saved=fixture();let ctx=context(&saved);
     let family=a2_battle::FamilyId(saved.battle.families.iter().position(|family|family.abilities.len()>5).expect("a family with many techniques") as u8);
     let sheet=sheet(&ctx,Ref::Term(Term::Rule(Rule::Family(family))));
-    for section in ["techniques","weapons"] {
-        let body=section_of(&sheet,section).unwrap_or_else(||panic!("the family has {section}: {sheet}"));
-        assert!(body.matches("class=\"row\"").count()<=5,"{section} is five rows at most: {body}");
-    }
-    assert!(section_of(&sheet,"techniques").unwrap().contains("more techniques</a>"),"the rest of the techniques is one link: {sheet}");
+    let techniques=section_of(&sheet,"techniques").expect("the family has techniques");
+    assert!(techniques.contains("class=\"ladder\""),"the techniques stand on the rungs that open them: {techniques}");
+    assert!(techniques.contains("that need no proficiency</a>"),"the techniques that need none are one link: {techniques}");
+    // Every weapon of the family's type is a row of its list, not five and a link to the rest.
+    let kind=saved.world.links.family_types[family.index()].expect("the family is a weapon type");
+    let weapons=saved.content.items.iter().filter(|item|matches!(item.kind,a2_content::ItemKind::Weapon)&&item.weapon_type==Some(kind)).count();
+    let listed=section_of(&sheet,"weapons").expect("the family has weapons");
+    assert_eq!(listed.matches("class=\"row\"").count(),weapons,"{listed}");
     assert!(!sheet.contains("class=\"fold\""),"no technique card is kept under a family's short sheet");
 }
 
@@ -203,6 +211,53 @@ fn a_creatures_rules_say_how_a_vital_share_acts_once_not_under_each_part() {
     ctx.mention(Rule::Species(species));ctx.mention(Term::Body(body));
     for part in 0..saved.battle.bodies[body.index()].parts.len() {ctx.mention(Rule::Part {body,part:a2_battle::PartId(part as u8)});}
     let library=ctx.library();
-    let rules=unlinked(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
-    assert!(rules.matches("also comes off").count()==1,"{rules}");
+    // Each part's hover says it of that part; what is read on the sheet says it once at most, in the body's column of vitality.
+    let kind=without_tags(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
+    let plan=without_tags(sheet_in(&library,&Ref::Term(Term::Body(body)).key()));
+    assert!(kind.matches("also comes off").count()<=1&&plan.matches("also comes off").count()<=1,"{kind} {plan}");
+}
+
+/// A kind of combatant, a move, a doctrine and a body plan are each drawn as what they are titled with, and not as the first creature
+/// that uses them; a part of a body is a row of its body plan and opens it.
+#[test]
+fn the_rules_a_creature_fights_by_are_sheets_of_what_they_are_titled_with() {
+    use a2_battle_text::pack::Standing;
+    let saved=fixture();let ctx=context(&saved);
+    let pack=&saved.battle;
+    // A kind of combatant of the world that has a move above a basic action, and a body of more than one part.
+    let (species,mover)=pack.species.iter().enumerate().find_map(|(at,def)|{
+        let id=a2_battle::SpeciesId(at as u16);
+        if !saved.world.links.monsters.contains(&Some(id))||pack.bodies[def.body.index()].parts.len()<2 {return None;}
+        let moves=def.equipment.iter().flat_map(|piece|pack.equipment[piece.index()].abilities.iter()).chain(def.abilities.iter());
+        moves.copied().find(|ability|saved.text.standing(pack,*ability)!=Standing::Basic).map(|ability|(id,ability))
+    }).expect("a kind of combatant has a move that stands above a basic action");
+    let def=&pack.species[species.index()];
+    let kind_key=Ref::Term(Term::Rule(Rule::Species(species))).key();
+    let move_key=Ref::Term(Term::Rule(Rule::Ability(mover))).key();
+    let body_key=Ref::Term(Term::Body(def.body)).key();
+    let doctrine_key=Ref::Term(Term::Doctrine(def.doctrine)).key();
+    ctx.mention(Rule::Species(species));
+    ctx.mention(Rule::Ability(mover));
+    ctx.mention(Rule::Part {body:def.body,part:a2_battle::PartId(0)});
+    let library=ctx.library();
+    let kind=sheet_in(&library,&kind_key);
+    assert!(kind.contains("class=\"phases\"")&&kind.contains("class=\"maneuver\"")&&kind.contains("data-title-of=\"m"),"the kind is its blows, its moves and its title's creature: {kind}");
+    assert!(!kind.contains("class=\"fold\""),"nothing is folded under a kind of combatant: {kind}");
+    // The move is the move: its own sheet, a clock of its tells, and it opens no creature.
+    let head=library.split(&format!("data-sheet=\"{move_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(head.contains("data-kind=\"technique\"")&&!head.contains(" data-parent="),"a move of a kind of combatant is a sheet of its own: {head}");
+    let clock=sheet_in(&library,&move_key);
+    assert!(clock.contains("class=\"strip\"")&&clock.contains("class=\"seg"),"{clock}");
+    // The body plan is one bar and its parts, a row each; a part is a row of it and opens it.
+    let body=sheet_in(&library,&body_key);
+    let parts=pack.bodies[def.body.index()].parts.len();
+    assert!(body.contains("class=\"shares\"")&&body.matches("<li class=\"prow\">").count()==parts,"every part is a row of its body plan: {body}");
+    let part_key=Ref::Term(Term::Rule(Rule::Part {body:def.body,part:a2_battle::PartId(0)})).key();
+    let part=library.split(&format!("data-sheet=\"{part_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(part.contains(&format!(" data-parent=\"{body_key}\"")),"{part}");
+    assert!(!body.contains(&format!("data-fold=\"{part_key}\"")),"a part is drawn in its body, not folded under it");
+    // The doctrine lists its rules in order, each once.
+    let doctrine=sheet_in(&library,&doctrine_key);
+    assert!(doctrine.contains("class=\"rules\"")==!pack.doctrines[def.doctrine.index()].rules.is_empty());
+    assert_eq!(doctrine.matches("<li><span>").count(),pack.doctrines[def.doctrine.index()].rules.len(),"{doctrine}");
 }

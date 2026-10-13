@@ -1,0 +1,16 @@
+/* app-world.css: the world screens' small pieces (the map's frame, the go row, the end screens); tokens only. */
+
+.w-frame { margin-top: var(--s4); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.w-go { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s4); }
+.stage section { margin-top: var(--s4); }
+.tbl tr.lapsed td { color: var(--accent); }
+.tbl tr.muted td { color: var(--muted); }
+.tbl.floors b { font: 600 var(--t-title) / 1 var(--serif); }
+
+/* the end of a life and of a run: one narrow column */
+.w-end { padding-top: var(--s5); }
+.w-end .lede { margin-top: var(--s3); }
+.w-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s5); }
+
+.w-frame .graph { height: clamp(150px, 30vh, 300px) !important; }
+.stage .w-go { margin-top: 0; }

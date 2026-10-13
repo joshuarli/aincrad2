@@ -37,7 +37,7 @@
 {% endmacro %}
 
 {# One line of a dated timeline. #}
-{% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}
+{% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}<span class="told">{{ line.told }}</span></li>{% endmacro %}
 
 {# A dated timeline: a day, then what happened on it. A long one tells its first eight lines and
    its last sixteen and says how many came between: a band's sworn promises or a busy
@@ -112,6 +112,7 @@
 {% call lane("Day", "", days.width, 16, "Days " ~ days.first ~ " to " ~ days.last, "tl-axis") %}
     <path class="tl-rule" d="M0 .5H{{ days.width }}{{ days.ticks }}"/>
     {% for label in days.labels %}<text x="{{ label.x }}" y="14" text-anchor="{{ label.anchor }}">{{ label.day }}</text>{% endfor %}
+    {% for fell in days.fells %}<text class="tl-fell" x="{{ fell.x }}" y="14" text-anchor="middle">{{ fell.day }}</text>{% endfor %}
 {% endcall %}
 {% endmacro %}
 

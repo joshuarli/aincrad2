@@ -1,32 +1,9 @@
-{% from "ui.html" import figure %}
 {#
-  What a kept decision weighed, in words first: what was chosen over what, how clearly, and what
-  decided it, then the courses it scored as dots on one line each, better to the right, the chosen
-  one filled. Then the beliefs it rested on, each said true or false where that is known.
+  The beliefs a kept decision rested on, each said true or false where that is known and whose word it was, under
+  the "Because" heading they are part of. The courses it scored are the why sheet's own scale.
 #}
-{% if choice %}{% set plot = choice.plot %}
-    <section class="section" data-section="choice">
-        <h2>The choice</h2>
-        <p>{{ choice.said }}</p>
-        {% if plot %}
-            {% call figure("How good each course looked to them, better to the right. The filled dot is the one they chose.") %}
-            <svg viewBox="0 0 {{ plot.width }} {{ plot.height }}" role="img" aria-label="The courses scored, the better further right">
-                {% for row in plot.rows %}
-                    <g class="score-row"{% if row.chosen %} data-chosen{% elif row.shut %} data-shut{% endif %}>
-                        <title>{{ row.name }}: scored {{ row.score }}{% if row.shut %}, shut out{% endif %}</title>
-                        <text x="{{ plot.label }}" y="{{ row.y + 4 }}" text-anchor="end">{{ row.name }}</text>
-                        <line x1="{{ plot.label + 10 }}" y1="{{ row.y }}" x2="{{ plot.width - 6 }}" y2="{{ row.y }}"/>
-                        <circle{% if row.chosen %} class="point"{% endif %} cx="{{ row.x }}" cy="{{ row.y }}" r="4"/>
-                    </g>
-                {% endfor %}
-            </svg>
-            {% endcall %}
-        {% endif %}
-    </section>
-{% endif %}
 {% if beliefs %}
-    <section class="section" data-section="beliefs">
-        <h2>Beliefs acted on</h2>
+    <div class="beliefs">
         {% for held in beliefs %}
             <div class="row"><span>{{ held.fact }}: believed {{ held.value }}
                 {%- if held.so == "false" %}, <span class="bad">false</span>, it was {{ held.truth }}
@@ -34,5 +11,5 @@
                 {%- else %}, not known{% endif %} · {{ held.source }}</span></div>
         {% endfor %}
         {% if more_beliefs %}<span class="left-out">{{ more_beliefs }}</span>{% endif %}
-    </section>
+    </div>
 {% endif %}

@@ -3,20 +3,21 @@ use super::*;
 use a2_analysis::timeline::{self,RaidStep};
 use a2_sim::state::Life;
 
-/// The world's timeline in a story panel.
-fn figure(story:&str)->&str {story.split("<figure id=\"").nth(1).expect("a timeline under the masthead").split("</figure>").next().unwrap()}
-/// A lane of a timeline by its name: the figure under the name, and its drawing.
+/// The world's timeline sheet in a story panel.
+fn figure(story:&str)->&str {story.split("class=\"read read-timeline tl\">").nth(1).expect("a timeline sheet").split("</section>").next().unwrap()}
+/// A lane of a timeline by its name: the figure under the name, and its marks.
 fn lane<'a>(timeline:&'a str,name:&str)->Option<(&'a str,&'a str)> {
-    let rest=timeline.split(&format!("<span class=\"tl-name\">{name} <small>")).nth(1)?;
+    let rest=timeline.split(&format!("<span class=\"k\">{name}<small>")).nth(1)?;
     let (figure,rest)=rest.split_once("</small>").unwrap();
-    Some((figure,rest.split("</svg>").next().unwrap()))
+    Some((figure,rest.split("</div></div>").next().unwrap()))
 }
 /// The keys the marks of a drawing open.
 fn marked(drawing:&str)->Vec<&str> {
-    drawing.split("<a class=\"tl-mark\" data-ref=\"").skip(1).map(|rest|{
-        let key=rest.split('"').next().unwrap();
-        key
-    }).collect()
+    drawing.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()
+}
+/// The keys the marks of a person's lifeline open.
+fn lifemarks(drawing:&str)->Vec<&str> {
+    drawing.split("<a class=\"tl-mark\" data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()
 }
 /// A person's lifeline on their sheet.
 fn lifeline(sheet:&str)->&str {super::section_of(sheet,"lifeline").expect("a sheet has a lifeline")}
@@ -34,19 +35,20 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     let (saved,html)=climb();
     let (guide,story)=tab_panels(html,"floor-2");
     assert!(guide.contains("<li><a href=\"#floor-2/section-timeline\" data-chapter=\"floor-2/timeline\">Timeline</a></li>"));
-    assert!(story.contains("<figure id=\"floor-2/timeline\" class=\"timeline\""),"the timeline is a destination of the guide");
+    assert!(story.contains("<section id=\"floor-2/timeline\" class=\"read read-timeline tl\">"),"the timeline is a destination of the guide");
     let drawn=figure(story);let world=&saved.world;
     let told=timeline::world_timeline(world,&saved.content);
     let alive=world.players.iter().filter(|player|player.is_alive()).count();
-    assert_eq!(lane(drawn,"Alive").unwrap().0,format!("{alive} of {}",world.players.len()));
     // Under the floors every lane is the stretch this tab tells: what has happened since the first floor fell.
     let since=saved.floors[0].time;
     let late:Vec<_>=told.deaths.iter().filter(|death|death.time>since).collect();
-    let (count,deaths)=lane(drawn,"Deaths").unwrap();
-    assert_eq!((count.parse::<usize>().unwrap(),deaths.matches("class=\"tl-death\"").count()),(late.len(),late.len()),"one square for each who died in the stretch");
+    let before=told.deaths.len()-late.len();
+    let (said,living)=lane(drawn,"Alive").unwrap();
+    assert_eq!(said,format!("{} → {alive}",world.players.len()-before));
+    assert_eq!(living.matches("class=\"dag\"").count(),late.len(),"a dagger for each who died in the stretch, on the line of the living");
     let mut fallen:Vec<String>=late.iter().map(|death|Ref::Death(death.player).key()).collect();fallen.sort();
-    let mut squares:Vec<String>=marked(deaths).into_iter().map(str::to_owned).collect();squares.sort();
-    assert_eq!(squares,fallen,"each square opens the death it is");
+    let mut daggers:Vec<String>=marked(living).into_iter().map(str::to_owned).collect();daggers.sort();
+    assert_eq!(daggers,fallen,"each dagger opens the death it is");
     let (kept,fights)=lane(drawn,"Kept fights").unwrap();
     let fought:Vec<_>=world.fights.iter().filter(|fight|fight.time>since).collect();
     // The tab gives sheets to the first few of its fights; each mark is one of the stretch's, in the order they were fought.
@@ -57,26 +59,28 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     assert_eq!(marks.len(),sheets,"a mark for each fight that has a sheet");
     assert_eq!(marks,kept_keys.iter().map(String::as_str).filter(|key|marks.contains(key)).collect::<Vec<_>>(),"each mark is a fight kept in the stretch, in the order they were fought");
     // A floor's tab draws its own floor alone, on the days it was told in.
-    let floors=lane(drawn,"Floors").unwrap().1;
     let fell=saved.floors[0].time.day();
-    assert!(floors.contains(&format!(">Floor 2 · opened day {fell} · standing</text>"))&&!floors.contains("Floor 1"),"{floors}");
-    assert_eq!(floors.matches("class=\"tl-floor\"").count(),1,"a floor's tab draws no other floor");
+    assert_eq!(lane(drawn,"Floor 2").unwrap().0,format!("opened day {fell} · standing"));
+    assert!(lane(drawn,"Floor 1").is_none(),"a floor's tab draws no other floor");
+    assert_eq!(drawn.matches("class=\"floorbar").count(),1,"a floor's tab draws no other floor");
     // The world draws every floor reached, on the days of the whole run.
     let whole=figure(tab_panels(html,"world").1);
-    let all=lane(whole,"Floors").unwrap().1;
-    assert!(all.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&all.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{all}");
-    assert_eq!(all.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
+    assert_eq!(lane(whole,"Floor 1").unwrap().0,format!("opened day 0 · fell day {fell}"));
+    assert_eq!(lane(whole,"Floor 2").unwrap().0,format!("opened day {fell} · standing"));
+    assert_eq!(whole.matches("class=\"floorbar").count(),2,"a floor nobody has opened is not drawn");
+    let both=|drawing:&str|{let (_,first)=lane(drawing,"Floor 1").unwrap();let (_,second)=lane(drawing,"Floor 2").unwrap();format!("{first}{second}")};
+    let all=both(whole);
     // Whether a field boss falls within the run's days is the world's to decide, so the marks are read against the bosses that fell.
     let fallen_field:Vec<_>=saved.content.bosses.iter().filter(|boss|boss.field&&world.bosses[boss.id.index()].fallen.is_some()).map(|boss|Ref::Boss(boss.id).key()).collect();
-    assert_eq!(marked(all),std::iter::once(Ref::Boss(BossId(0)).key()).chain(fallen_field).collect::<Vec<_>>(),"the fall opens the boss where no fight of it was kept, and a field boss that fell has a mark of its own");
+    assert_eq!(marked(&all),std::iter::once(Ref::Boss(BossId(0)).key()).chain(fallen_field).collect::<Vec<_>>(),"the fall opens the boss where no fight of it was kept, and a field boss that fell has a mark of its own");
     // A field boss that fell is drawn on its floor whatever the world's own course: the second floor's boss, made to fall on its last day.
     let mut felled=saved.clone();
     let field=saved.content.floors[1].locations.iter().find_map(|place|saved.content.bosses.iter().find(|boss|boss.field&&boss.location==*place)).expect("the second floor has a field boss").id;
     let by=world.bosses[0].fallen.expect("the first floor's boss fell").1;
     felled.world.bosses[field.index()].fallen=Some((world.time,by));
     let felled_html=render(&felled);
-    let drawn_felled=lane(figure(tab_panels(&felled_html,"world").1),"Floors").unwrap().1;
-    assert_eq!(marked(drawn_felled),vec![Ref::Boss(BossId(0)).key(),Ref::Boss(field).key()],"a field boss that fell has a mark of its own");
+    let drawn_felled=both(figure(tab_panels(&felled_html,"world").1));
+    assert_eq!(marked(&drawn_felled),vec![Ref::Boss(BossId(0)).key(),Ref::Boss(field).key()],"a field boss that fell has a mark of its own");
     assert!(drawn.contains(&format!("aria-label=\"Days {fell} to {}\"",world.time.day())),"the days under the lanes are the stretch's");
     // The raids lane counts the stretch's own musters and fights, and is there all the same when there are none.
     let in_stretch=|step:RaidStep|told.raids.iter().filter(|mark|mark.step==step&&mark.time>since).count();
@@ -96,23 +100,23 @@ fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the
     let told=timeline::world_timeline(&saved.world,&saved.content);
     assert_eq!(told.raids.iter().map(|mark|(mark.step,mark.company)).collect::<Vec<_>>(),vec![(RaidStep::Called,1),(RaidStep::Called,1),(RaidStep::Called,1),(RaidStep::Mustered,2),(RaidStep::Fought,2)]);
     let html=render(&saved);
-    let (count,raids)=lane(figure(&html),"Raids").unwrap();
+    let (count,raids)=lane(figure(tab_panels(&html,"world").1),"Raids").unwrap();
     assert_eq!(count,"1 mustered · 1 fought");
     assert!(html.contains("aria-label=\"3 called, 1 mustered, 1 fought\""));
-    assert_eq!(raids.split("class=\"tl-call\" d=\"").nth(1).unwrap().split('"').next().unwrap().matches('M').count(),3,"a tick for each call");
-    assert!(raids.contains("<title>Day 0 · a company of 2 mustered at "));
+    assert_eq!(raids.split("class=\"calls\" d=\"").nth(1).unwrap().split('"').next().unwrap().matches('M').count(),3,"a tick for each call");
+    assert!(raids.contains("data-reveal=\"Day 0 · a company of 2 mustered at "));
     assert_eq!(marked(raids),vec![Ref::Fight(FightId(0)).key()],"going through the door opens the fight");
-    assert!(raids.contains("data-kind=\"battle\" data-result=\"defeated\"><path class=\"tl-fought\""));
+    assert!(raids.contains("data-kind=\"battle\" data-result=\"defeated\""));
 }
 
 #[test]
 fn a_raid_that_went_in_on_an_outing_the_run_holds_is_a_mark_that_opens_the_outing() {
     let saved=super::expedition::raided();
-    let drawn=context(&saved).timeline_figure("time",false);
+    let drawn=context(&saved).timeline_sheet("time");
     let (count,raids)=lane(&drawn,"Raids").unwrap();
     assert_eq!(count,"1 mustered · 1 fought");
     assert_eq!(marked(raids),vec![Ref::Expedition(a2_base::ids::ExpeditionId(0)).key()],"going through the door opens the raid told whole, which opens the fight");
-    assert!(raids.contains("data-kind=\"expedition\" data-result=\"won\"><path class=\"tl-fought\""));
+    assert!(raids.contains("data-kind=\"expedition\" data-result=\"won\""));
 }
 
 /// A day's mark is taken as the day begins, so what a person earns or spends and the level
@@ -161,8 +165,8 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         assert!(drawn.contains(&format!("aria-label=\"Days {} to {}\"",since.map_or(0,|since:SimTime|since.day()),world.time.day())),"{tab} runs from where its stretch began to its own day");
         let dead=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if within(at))).count();
-        assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its stretch");
-        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_none()).count().min(crate::report::sheets::FIGHT_SHEETS)+world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_some()).count());
+        assert_eq!(drawn.matches("class=\"dag\"").count(),dead,"{tab} counts the dead of its stretch");
+        assert_eq!(drawn.matches("<span class=\"dot\">").count(),world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_none()).count().min(crate::report::sheets::FIGHT_SHEETS)+world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_some()).count());
         let mut keys=marked(drawn);
         // A person's sheet is told once, as of the end of the run, so its lifeline is read in the tab that ends there.
         if tab!="floor-2" {
@@ -174,7 +178,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             // Only the first few places in the standings have the lifeline: the rest have the brief sheet.
             if sheet.contains("A brief sheet.") {continue;}
             let life=lifeline(sheet);
-            keys.extend(marked(life));
+            keys.extend(lifemarks(life));
             // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
             let last=player.days.last().unwrap();
             assert_eq!(course(life,"Level").unwrap().0,"");
@@ -269,18 +273,15 @@ fn a_level_that_rose_once_is_one_step_in_its_lane() {
 }
 
 #[test]
-fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
+fn the_directory_marks_the_dead_by_their_name_alone() {
     let mut saved=fixture();
     let died=event(&mut saved,"death",vec![PlayerId(1)],2*1440);
     saved.world.players[1].life=Life::Dead {at:SimTime(2*1440),event:died};
     let html=render(&saved);let world=&saved.world;let tab=tabs(&saved).last().unwrap().key.clone();
-    let directory=entry_in(&html,&tab,"directory-floor");
-    assert!(directory.contains("data-moments=")&&directory.contains("class=\"life-spark\""));
-    assert_eq!(directory.matches("<svg class=\"life-spark\"").count(),world.players.len(),"one life graph for each person");
-    assert!(!directory.contains("Level over days")&&!directory.contains("Rank progression")&&!directory.contains("class=\"rank-spark\""));
+    let directory=entry_in(&html,&tab,"directory-all");
+    assert!(!directory.contains("life-spark")&&!directory.contains("rank-spark")&&!directory.contains("<svg"),"a person is a row of words, with no drawing beside it");
     let dead=world.players.iter().filter(|player|!player.is_alive()).count();
     assert!(dead>0);
-    assert_eq!((directory.matches("class=\"tl-died\"").count(),directory.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead));
     // The dead are marked as such wherever they are named.
     let key=Ref::Player(world.players[1].id).key();
     assert!(directory.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&directory.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));

@@ -11,17 +11,24 @@ use a2_base::ids::ItemKindId;
 use a2_content::{ItemKind,ItemRarity};
 use a2_analysis::scales::percent;
 use a2_base::fixed::{mul_div,mul_div_wide};
-use a2_base::time::MINUTES_PER_DAY;
+use a2_base::time::{SimTime,MINUTES_PER_DAY};
 use std::cell::{Cell,RefCell};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 use super::codex::Word;
 use super::sheets::{Blocks,Ctx,Entry,Facts,Ref};
-use super::{assets::html,grouped};
+use super::{assets::html,escape,grouped};
 
 
 pub(super) const TITLE:&str="Economy";
+
+/// How many ways in, and how many ways out, the flow names before it gathers the rest, and how far apart its labels stand.
+const FLOW_NAMED:usize=8;
+const FLOW_LABEL_STEP:i64=15;
+
+/// How a band that gathers several ways of one side is drawn: as a source if they are all sources, otherwise as a sink.
+fn side_flow(parts:&[(String,&str,u64)])->&'static str {if parts.iter().all(|(_,flow,_)|*flow=="source") {"source"} else {"sink"}}
 
 /// How many followed things of one rarity a list names before it counts the rest.
 const RARE_LISTED:usize=30;
@@ -112,12 +119,27 @@ impl DailyEconomies {
 /// product before division while retaining the checked i64 report range.
 fn share(amount:u64,total:u64)->String {percent(mul_div_wide(i64::try_from(amount).expect("col fits"),1000,i64::try_from(total.max(1)).expect("col fits")))}
 
+/// What each stretch between two kept moments added to a running count: the minute the stretch ended on and the figure.
+fn added(moments:&[Arc<Moment>],count:impl Fn(&Economy)->u64)->Vec<(u32,u64)> {
+    moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect()
+}
 /// What each stretch between two kept moments added to a running count, in words: the
 /// figure a row's tooltip gives for each day.
-fn by_day(telling:&a2_content::telling::TellingPack,moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String {
-    let added:Vec<(u32,u64)>=moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect();
+fn by_day(telling:&a2_content::telling::TellingPack,added:&[(u32,u64)],what:&str)->String {
     let days=added.iter().map(|(minute,amount)|day_figure(telling,minute.div_ceil(MINUTES_PER_DAY),*amount)).collect::<Vec<_>>().join(", ");
     super::told::say(telling,"economy-by-day",&[("{what}",what.to_owned()),("{days}",days)])
+}
+/// A row's days as a line in a 120 by 24 box on a scale of `most` the box's whole height, along its own floor: one point for each
+/// stretch, spread from the first end to the last. Nothing where there are not two points to join.
+fn spark(added:&[(u32,u64)],most:u64)->Option<String> {
+    let (first,last)=(i64::from(added.first()?.0),i64::from(added.last()?.0));
+    if added.len()<2||last<=first {return None;}
+    let most=i64::try_from(most.max(1)).expect("counts fit");
+    Some(added.iter().map(|(minute,amount)|{
+        let x=mul_div(i64::from(*minute)-first,1200,last-first);
+        let y=210-mul_div(i64::try_from(*amount).expect("counts fit"),190,most);
+        format!("{}.{},{}.{}",x/10,x%10,y/10,y%10)
+    }).collect::<Vec<_>>().join(" "))
 }
 /// A figure and the day it belongs to, for a tooltip that reads a line day by day.
 fn day_figure(telling:&a2_content::telling::TellingPack,day:u32,figure:u64)->String {
@@ -131,7 +153,7 @@ impl Ctx<'_> {
     pub(super) fn rare_sheet(&self,counted:Counted,rarity:ItemRarity)->Entry {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let noted=self.noted();
-        let within=|time:a2_base::SimTime|self.since.is_none_or(|since|time>since);
+        let within=|time:SimTime|self.since.is_none_or(|since|time>since);
         let of_rarity=|kind:ItemKindId|content.items[kind.index()].rarity==rarity;
         let mut found:Vec<(i64,String,String)>=Vec::new();
         if counted==Counted::Crafted {
@@ -160,12 +182,16 @@ impl Ctx<'_> {
         let total=self.economy().tallies.iter().find(|tally|tally.by_rarity==Some(counted)).and_then(|tally|tally.lines.iter().find(|line|line.label==rarity.name())).map_or(0,|line|line.amount);
         let amount=self.say_counted(match counted {Counted::Crafted=>"economy-rare-crafted",Counted::Caught=>"economy-rare-caught",Counted::Eaten=>"economy-rare-eaten"},total,&[("{rarity}",rarity.name().to_owned())]);
         let followed=if found.is_empty() {self.say_plain("economy-rare-followed-none",&[])} else {self.say_counted("economy-rare-followed",found.len(),&[])};
-        let lede=self.say_plain("economy-rare-lede",&[("{amount}",amount),("{followed}",followed)]);
+        let lede=self.say_plain("economy-rare-lede",&[("{amount}",amount),("{followed}",followed.clone())]);
         let left=found.len().saturating_sub(RARE_LISTED);
         let mut facts=Facts::default();
-        for (_,thing,told) in found.into_iter().take(RARE_LISTED) {facts=facts.add(thing,told);}
+        for (_,thing,told) in found.iter().take(RARE_LISTED).cloned() {facts=facts.add(thing,told);}
         if left>0 {facts=facts.add("And",self.say_counted("economy-rare-more",left,&[]));}
-        let body=Blocks::default().lede(lede.clone()).facts(facts,"wide").html(self.assets);
+        // The count is the one fact; what was followed by name is the list under it, or one muted line where nothing was.
+        let noun=match counted {Counted::Crafted=>"Pieces of work",Counted::Caught=>"Fish landed",Counted::Eaten=>"Meals, cups and drinks"};
+        let count=Facts::default().add(format!("{noun} of {} kind",rarity.name()),grouped(total));
+        let mut body=Blocks::default().facts(count,"").facts(facts,"wide").html(self.assets);
+        if found.is_empty() {body.push_str(&format!("<p class=\"detail remark\">{}</p>",escape(&followed)));}
         Entry {kind:"record",eyebrow:"Economy".into(),title:format!("{}: {}",counted_title(counted),rarity.name()),tip:lede,body,attrs:self.data("rarity",super::rarity_name(rarity))}
     }
     pub(super) fn economy_to_date(&self)->&Economy {self.economy_to_date.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
@@ -199,46 +225,65 @@ impl Ctx<'_> {
         })
     }
     /// The col in circulation at each kept moment, as one line over the days: what the
-    /// purses and estates held, which is all that came in less all that went out for good.
+    /// purses and estates held, which is all that came in less all that went out for good. Its rules
+    /// stand at round figures, its days at round days, and a floor's fall inside the stretch is marked.
     fn col_chart(&self,moments:&[Arc<Moment>])->Value {
-        let (width,height,left,right,top,bottom)=(640i64,188i64,54i64,10i64,10i64,22i64);
+        let (width,height,left,right,top,bottom)=(800i64,140i64,56i64,10i64,12i64,32i64);
         let from=i64::from(moments[0].minute);
         let until=i64::from(moments.last().expect("a history has a moment").minute.max(1)).max(from+1);
         let lines:[(&str,&str,fn(&Economy)->u64);1]=[("held","in circulation",|economy|economy.held)];
-        let most=i64::try_from(moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1)).expect("col fits");
+        let most=moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1);
+        let most_i=i64::try_from(most).expect("col fits");
         let x=|minute:u32|left+mul_div(i64::from(minute)-from,width-left-right,until-from);
         // Lifetime col may exceed the i64 product range before scaling to pixels.
-        let y=|col:u64|height-bottom-mul_div_wide(i64::try_from(col).expect("col fits"),height-top-bottom,most);
+        let y=|col:u64|height-bottom-mul_div_wide(i64::try_from(col).expect("col fits"),height-top-bottom,most_i);
         let (first_day,last_day)=((from+i64::from(MINUTES_PER_DAY)-1)/i64::from(MINUTES_PER_DAY),until/i64::from(MINUTES_PER_DAY));
-        let days=last_day-first_day;
-        // A tick a day while they fit, then every so many.
-        let step=(days/8+1).max(1);
+        // A rule at each round figure (1, 2 or 5 of a power of ten) that puts at most four above nothing within the most held.
+        let mut step=1u64;
+        'step: loop {for round in [1,2,5] {if most/(step*round)<=4 {step*=round;break 'step;}}step*=10;}
+        // A day is numbered at every round step of days: the smallest that gives no more than seven.
+        let day_step=[1i64,2,5,10,20,50,100].into_iter().find(|step|(last_day-first_day)/step<=7).unwrap_or(100);
+        let falls:Vec<SimTime>=self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).filter(|at|i64::from(at.0)>from&&i64::from(at.0)<until).collect();
+        let fall_days:Vec<i64>=falls.iter().map(|at|i64::from(at.day())).collect();
         context! {
             width,height,left,right=>width-right,floor=>height-bottom,
-            said=>self.say_counted("economy-circulation-said",days,&[]),
+            said=>self.say_counted("economy-circulation-said",last_day-first_day,&[]),
             lines=>lines.iter().map(|(name,said,of)| {
                 let last=moments.last().expect("a history has a moment");
                 context! {name=>*name,said=>*said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
                     told=>moments.iter().map(|moment|day_figure(&self.saved.world.telling,moment.minute/MINUTES_PER_DAY,of(&moment.economy))).collect::<Vec<_>>().join(", ")}
             }).collect::<Vec<_>>(),
-            rules=>(0..=4).map(|step|{let col=u64::try_from(most).expect("col is not negative")*step/4;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
-            days=>(first_day..=last_day).filter(|day|(day-first_day)%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
+            rules=>(0..=most/step).map(|at|{let col=at*step;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
+            // A day that sits within a step of a fall's own number gives way to it.
+            days=>(first_day..=last_day).filter(|day|(day-first_day)%day_step==0&&fall_days.iter().all(|fall|(fall-day).abs()*3>=day_step)).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
+            falls=>falls.iter().map(|at|context! {day=>at.day(),x=>x(at.0)}).collect::<Vec<_>>(),
         }
     }
     /// All the col there has been as it flowed: at the left what the purses began with and
     /// each way more came in, at the right each way it went out for good and what is still
     /// held, every band as thick as its col. Both sides come to the same sum, which is the
-    /// trunk between them.
+    /// trunk between them. The largest ways are named, in order; the rest are gathered into
+    /// one band that says how many they are, so that no two labels touch.
     fn col_flow(&self,economy:&Economy)->Value {
-        let (width,top,tall,gap,node,trunk)=(880i64,6i64,260i64,4i64,8i64,14i64);
-        let (left,right,middle)=(176i64,width-208,width/2-18);
-        let ins:Vec<(&str,&str,u64)>=std::iter::once(("held at the start","start",economy.began_with)).chain(economy.earned.parts.iter().map(|part|(part.label.as_str(),"source",part.amount))).filter(|(_,_,col)|*col>0).collect();
-        let outs:Vec<(&str,&str,u64)>=economy.spent.parts.iter().map(|part|(part.label.as_str(),"sink",part.amount)).chain(std::iter::once(("still held","held",economy.held))).filter(|(_,_,col)|*col>0).collect();
+        let (width,top,tall,gap,node,trunk)=(800i64,6i64,190i64,4i64,8i64,12i64);
+        let (left,right,middle)=(190i64,width-234,width/2-28);
+        let mut ins:Vec<(String,&str,u64)>=std::iter::once(("held at the start".to_owned(),"start",economy.began_with)).chain(economy.earned.parts.iter().map(|part|(part.label.clone(),"source",part.amount))).filter(|(_,_,col)|*col>0).collect();
+        let mut outs:Vec<(String,&str,u64)>=economy.spent.parts.iter().map(|part|(part.label.clone(),"sink",part.amount)).filter(|(_,_,col)|*col>0).collect();
+        // The largest first on each side; what is held stays last.
+        ins.sort_by_key(|(_,_,col)|std::cmp::Reverse(*col));
+        outs.sort_by_key(|(_,_,col)|std::cmp::Reverse(*col));
+        for side in [&mut ins,&mut outs] {
+            if side.len()>FLOW_NAMED+1 {
+                let smaller=side.split_off(FLOW_NAMED);
+                side.push((format!("{} smaller",smaller.len()),side_flow(&smaller),smaller.iter().map(|(_,_,col)|*col).sum()));
+            }
+        }
+        if economy.held>0 {outs.push(("still held".to_owned(),"held",economy.held));}
         let whole=i64::try_from(ins.iter().map(|(_,_,col)|*col).sum::<u64>().max(outs.iter().map(|(_,_,col)|*col).sum::<u64>()).max(1)).expect("col fits");
         // One side of the drawing: its nodes spread down the height with a gap between, each joined to its own slice of the trunk.
         // Thin bands keep a line's height between their labels, which can run below the bands themselves.
         let lowest=Cell::new(top+tall);
-        let side=|parts:&[(&str,&str,u64)],at:i64,trunk_at:i64,label_at:i64,anchor:&'static str| {
+        let side=|parts:&[(String,&str,u64)],at:i64,trunk_at:i64,label_at:i64,anchor:&'static str| {
             let room=tall-gap*i64::try_from(parts.len().max(1)-1).expect("parts fit");
             let (mut y,mut slice,mut label)=(top,top,i64::MIN);
             parts.iter().map(|(name,flow,col)| {
@@ -250,10 +295,10 @@ impl Ctx<'_> {
                 let bend=(from+to)/2;
                 let ((a0,a1),(b0,b1))=if at<trunk_at {((y,y+thick),(slice,slice+cut))} else {((slice,slice+cut),(y,y+thick))};
                 // Labels keep a line's height between them, so thin bands' names do not overprint.
-                label=(y+thick/2+3).max(label+14);
+                label=(y+thick/2+4).max(label+FLOW_LABEL_STEP);
                 lowest.set(lowest.get().max(label));
                 let drawn=context! {
-                    name=>*name,flow=>*flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
+                    name=>name.as_str(),flow=>*flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
                     x=>at,y,thick,band=>format!("M{from} {a0}C{bend} {a0} {bend} {b0} {to} {b0}V{b1}C{bend} {b1} {bend} {a1} {from} {a1}Z"),
                     label_x=>label_at,label_y=>label,anchor,
                 };
@@ -261,36 +306,36 @@ impl Ctx<'_> {
                 drawn
             }).collect::<Vec<_>>()
         };
-        let (ins,outs)=(side(&ins,left,middle,left-6,"end"),side(&outs,right,middle+trunk,right+node+6,"start"));
+        let (ins,outs)=(side(&ins,left,middle,left-8,"end"),side(&outs,right,middle+trunk,right+node+8,"start"));
         context! {
             width,height=>lowest.get()+10,node,trunk_x=>middle,trunk_y=>top,trunk_w=>trunk,trunk_h=>tall,
             ins,outs,
             said=>self.say_plain("economy-flow-said",&[("{col}",grouped(u64::try_from(whole).expect("col is not negative")))]),
         }
     }
-    /// The flow of col alone, as a figure the front page holds: nothing where nothing changed hands.
-    pub(super) fn economy_flow(&self)->String {
-        let economy=self.economy();
-        if economy.is_quiet() {return String::new();}
-        self.assets.render("economy.html",context! {only_flow=>true,flow=>self.col_flow(economy)})
-    }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
     pub(super) fn economy_section(&self,anchor:&str)->String {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let moments=self.economy_moments();
-        let tallies:Vec<_>=economy.tallies.iter().map(|tally| {
-            // A row's bar is as long as its share of the tally's largest row.
-            let most=tally.lines.iter().map(|held|held.amount).max().unwrap_or(0).max(1);
+        // Every row of a count by rarity is drawn on one scale, so that a rare row beside the common ones is the flat line it is;
+        // the rows of the others share another.
+        let series:Vec<Vec<Vec<(u32,u64)>>>=economy.tallies.iter().map(|tally|tally.lines.iter().map(|held|added(moments,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))).collect()).collect();
+        let busiest=|by_rarity:bool|economy.tallies.iter().zip(&series).filter(|(tally,_)|tally.by_rarity.is_some()==by_rarity).flat_map(|(_,lines)|lines.iter().flatten().map(|(_,amount)|*amount)).max().unwrap_or(0);
+        let (rarity_most,kind_most)=(busiest(true),busiest(false));
+        let whole_days=moments.windows(2).all(|pair|pair[1].minute.div_ceil(MINUTES_PER_DAY)==pair[0].minute.div_ceil(MINUTES_PER_DAY)+1);
+        let scale_note=if rarity_most==0 {String::new()} else {format!("One scale for every rarity row, 0 to {} {}: a flat line is rare beside the common ones.",grouped(rarity_most),if whole_days {"a day"} else {"between one kept day and the next"})};
+        let tallies:Vec<_>=economy.tallies.iter().zip(&series).map(|(tally,lines)| {
+            let most=if tally.by_rarity.is_some() {rarity_most} else {kind_most};
             context! {
                 title=>tally.title.as_str(),counts=>tally.counts.as_str(),
                 // A tally counted by rarity has rows that wear each rarity's own colour.
                 by_rarity=>tally.by_rarity.is_some(),
                 // A line is found by its label: a day before a sort first happened has no line for it.
-                lines=>tally.lines.iter().map(|held|context! {label=>held.label.clone(),amount=>grouped(held.amount),share=>held.amount*100/most,
+                lines=>tally.lines.iter().zip(lines).map(|(held,added)|context! {label=>held.label.clone(),amount=>grouped(held.amount),spark=>spark(added,most),
                     // A rarity worth following opens the things of it that were: the plainer rows are only counts.
                     link=>tally.by_rarity.and_then(|counted|ItemRarity::ALL.iter().copied().find(|rarity|rarity.name()==held.label).filter(|rarity|rarity.is_followed()).map(|rarity|html(self.mention_as(Ref::Rare(counted,rarity),&held.label)))),
-                    by_day=>by_day(&self.saved.world.telling,moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+                    by_day=>by_day(&self.saved.world.telling,added,&held.label)}).collect::<Vec<_>>(),
             }
         }).collect();
         let stocks:Vec<Value>=economy.markets.first().map_or(Vec::new(),|first|first.stocks.iter().enumerate().map(|(row,(stock,_))| {
@@ -310,16 +355,16 @@ impl Ctx<'_> {
             context! {name=>stock.name(),prices}
         }).collect());
         self.assets.render("economy.html",context! {
-            only_flow=>false,anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
+            anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
             earned=>grouped(economy.earned.total),spent=>grouped(economy.spent.total),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.
             kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day().saturating_sub(self.since.map_or(0,|since|since.day())),
             // A later tab's economy begins with what the purses held when the floor before fell.
             stretch=>self.since.is_some(),
-            chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,
+            chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,scale_note,
             towns=>economy.markets.iter().map(|market|html(self.mention(Ref::Location(market.location)))).collect::<Vec<_>>(),
-            weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,
+            weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),weeks_said=>a2_base::prose::number_word(economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len())),stocks,
         })
     }
 }

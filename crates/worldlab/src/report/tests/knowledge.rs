@@ -31,8 +31,8 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
         assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
         let anchor=format!("{tab}/knowledge");
         assert!(guide.contains(&format!("<li><a href=\"#{tab}/section-knowledge\" data-chapter=\"{anchor}\">What was known</a></li>")));
-        let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
-        // The section lists no facts of its own: it is a few cards.
+        let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge read read-knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
+        // The section lists no facts of its own: it is a few awards.
         assert!(!section.contains("<h3>Facts that travelled</h3>")&&!section.contains("<ul class=\"worklist\">"));
         let people=world.players.len();
         let mut reached=[0usize;2];
@@ -48,18 +48,13 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
             let heard=travel.hearings.len();
             if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of the {people} came to hold it, {} never heard, and {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
             else {assert!(unlinked(sheet).contains(&format!("{heard} of the {people} hold it "))&&sheet.contains("Only who holds it now is recorded"));}
-            // The drawing: a bar for each day of the first hearings, each saying how many of them saw it themselves and how many were told.
-            let drawing=sheet.split("<figure class=\"figure\">").nth(1).unwrap().split("</svg>").next().unwrap();
-            let drawn:Vec<&knowledge::Hearing>=travel.hearings.iter().take(36).collect();
-            let (mut saw,mut was_told)=(0,0);
-            for bar in drawing.split("<title>Day ").skip(1) {
-                let counts=bar.split("</title>").next().unwrap().split_once(": ").unwrap().1;
-                let (seen,told)=counts.split_once(" saw it, ").unwrap();
-                saw+=seen.parse::<usize>().unwrap();was_told+=told.strip_suffix(" were told").unwrap().parse::<usize>().unwrap();
-            }
-            assert_eq!(saw+was_told,drawn.len(),"{tab}: {key} draws its first hearings by the day");
-            assert_eq!(saw,drawn.iter().filter(|hearing|hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none()).count(),"those who saw it themselves");
-            assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
+            // The drawing: one step line of how many held it by day, its caption saying how many of them saw it themselves and how many were
+            // told, and ending on how many came to hold it.
+            let drawing=sheet.split("<figure class=\"figure\">").nth(1).unwrap().split("</figure>").next().unwrap();
+            let saw=travel.hearings.iter().filter(|hearing|hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none()).count();
+            assert!(drawing.contains(&format!("How many held it, by day: {saw} by their own eyes, {} told.",heard-saw)),"{tab}: {key} says how it was heard");
+            assert!(drawing.contains(&format!("{heard} by day ")),"{tab}: {key} ends on how many held it");
+            assert_eq!(unlinked(sheet).contains("Sold "),!travel.sales.is_empty());
             assert_eq!(sheet.contains("data-section=\"misheard\""),!travel.misheard.is_empty());
         }
         // A sheet is stored once for every tab that opens it, so a tab holds the facts that its own budget gave a sheet and those that the sheets
@@ -108,7 +103,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     use a2_sim::state::{FactKey,PropagationRecord,Source};
     let mut saved=fixture();
     // Nothing learned and nothing lost: a world with no record of knowledge has no section.
-    assert!(!render(&saved).contains("class=\"knowledge\""));
+    assert!(!render(&saved).contains("class=\"knowledge read read-knowledge\""));
     let danger=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap();
     let field=saved.content.locations.iter().find(|place|!place.safe).unwrap().id;
     let key=FactKey {kind:danger,a:u32::from(field.0),b:0};
@@ -118,8 +113,8 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let harm=event(&mut saved,"misinformation-harm",vec![PlayerId(0)],300);
     saved.world.chronicle[harm.index()].reasons=vec![Reason {reference:ReasonRef::Event(used),weight:1}];saved.world.chronicle[harm.index()].value=37;
     let html=render(&saved);
-    let section=html.split("<section id=\"knowledge\" class=\"knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
-    let card=unlinked(section.split("<h3>The costliest falsehood</h3>").nth(1).unwrap().split("</article>").next().unwrap());
+    let section=html.split("<section id=\"knowledge\" class=\"knowledge read read-knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
+    let card=unlinked(section.split("<div class=\"k\">The costliest falsehood</div>").nth(1).unwrap().split("<span class=\"more\">").next().unwrap());
     let (victim,teller,place)=(escape(history::player_name(&saved.world,&saved.content,PlayerId(0))),escape(history::player_name(&saved.world,&saved.content,PlayerId(1))),escape(&proper_name(&saved.content.locations[field.index()].name)));
     assert!(card.contains(&format!("{victim} acted on how dangerous {place} is as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
     // The fact's own sheet tells the cost too, and who had it from whom.
@@ -127,22 +122,20 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     assert!(sheet.contains("data-section=\"cost\"")&&unlinked(sheet).contains(&format!("First held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));
 }
 
-/// A fact first heard over more days than the figure has room for is drawn on a wider ground, so
-/// that no bar stands outside it.
+/// A fact first heard over many days is one step line that stays inside its drawing and ends on how many ever held it.
 #[test]
-fn the_days_a_fact_spread_over_are_all_inside_the_drawing_however_many_they_are() {
+fn the_step_line_of_a_fact_stays_inside_its_drawing_and_ends_on_how_many_held_it() {
     use a2_analysis::knowledge::{Hearing,Travel};
     use a2_sim::state::FactKey;
     let saved=fixture();let ctx=context(&saved);
     let hearing=|day:u32,learner:u32|Hearing {registry:None,time:SimTime(day*1440),learner:PlayerId(learner),value:0,from:None,read:false,hops:0,sold:None};
     let travel=Travel {key:FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},tracked:true,hearings:vec![hearing(0,0),hearing(200,1),hearing(399,2)],tellings:0,sales:Vec::new(),misheard:Vec::new(),costs:Vec::new(),holders:3};
-    let drawn=ctx.hearing_days(&travel);
+    let drawn=ctx.hearing_steps(&travel);
     let width:i64=drawn.split("viewBox=\"0 0 ").nth(1).unwrap().split(' ').next().unwrap().parse().unwrap();
-    let mut bars=0;
-    for bar in drawn.split("<rect ").skip(1) {
-        let at=|attribute:&str|->i64 {bar.split(&format!("{attribute}=\"")).nth(1).unwrap().split('"').next().unwrap().parse().unwrap()};
-        assert!(at("x")+at("width")<=width,"a bar at {} of {} is outside the drawing of {width}",at("x"),at("width"));
-        bars+=1;
-    }
-    assert_eq!(bars,3);
+    let path=drawn.split("<path d=\"").nth(1).unwrap().split('"').next().unwrap();
+    let numbers:Vec<i64>=path.split(|letter:char|!letter.is_ascii_digit()).filter(|number|!number.is_empty()).map(|number|number.parse().unwrap()).collect();
+    // A start, then a step across and up for each of the two later days: three points of the line.
+    assert_eq!(numbers.len(),2+2*2,"{path}");
+    assert!(numbers.chunks(2).all(|point|(0..=width).contains(&point[0])),"a step at {numbers:?} is outside the drawing of {width}");
+    assert!(drawn.contains("1 by day 0")&&drawn.contains("3 by day 399"),"the line says where it began and how many held it at its end: {drawn}");
 }

@@ -70,10 +70,6 @@ struct Told {
     said: String,
     /// Someone went down or fell in it.
     felled: bool,
-    /// The tide changed hands in it, and to whom: it is told after the sentence.
-    tide: Option<String>,
-    /// The tide reached a surge for the party.
-    surge: bool,
 }
 
 struct Composer<'a, 'r> {
@@ -86,11 +82,21 @@ struct Composer<'a, 'r> {
     delivered: &'r HashMap<EventId, i32>,
     /// What strikes took, sorted, for how large a figure is among them.
     figures: &'r [i32],
+    /// Fighters who struck with one technique all fight: their card names it, so their lines need not.
+    one_technique: &'r HashSet<ActorId>,
 }
 
 fn said(links: &dyn Links, told: Marked) -> String {
     let (text, spans) = told.into_parts();
     mention::render(&text, &spans, links)
+}
+
+/// A part of someone's body as the telling names it.
+fn part_of(source: Source<'_>, owner: ActorId, part: PartId) -> Marked {
+    let Some(entrant) = source.entrant(owner) else { return "a part".into(); };
+    let def = &source.pack.bodies[entrant.body.index()].parts[part.index()];
+    let name = source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone());
+    Marked::mention(&name, Mention::Part { body: entrant.body, part })
 }
 
 fn article(word: &str) -> &'static str {
@@ -121,13 +127,7 @@ impl Composer<'_, '_> {
 
     fn name(&self, actor: ActorId) -> Marked { naming::combatant(self.source(), actor) }
 
-    fn part(&self, owner: ActorId, part: PartId) -> Marked {
-        let source = self.source();
-        let Some(entrant) = source.entrant(owner) else { return "a part".into(); };
-        let def = &source.pack.bodies[entrant.body.index()].parts[part.index()];
-        let name = source.text.term(TermKind::Part, def.name_tag.0).map_or_else(|| plain(&def.name), |term| term.text.clone());
-        Marked::mention(&name, Mention::Part { body: entrant.body, part })
-    }
+    fn part(&self, owner: ActorId, part: PartId) -> Marked { part_of(self.source(), owner, part) }
 
     fn figure(&self, amount: i32) -> String {
         if amount == 0 { return "no damage".to_owned(); }
@@ -160,10 +160,14 @@ impl Composer<'_, '_> {
             (Degree::Miss, _) | (_, None) => self.name(target),
             (_, Some(part)) => marked!(self.name(target), "'s ", self.part(target, part)),
         };
-        // A technique is said by the pack's own name for it, as the fighters' cards give it.
-        let ability_name = plain(&source.pack.abilities[ability.index()].name);
-        let with = marked!(article(&ability_name), " ", Marked::mention(&ability_name, Mention::Ability(ability)));
-        let mut line = format!("{} {verb} {} with {}", said(self.links, self.name(attacker).capitalized()), said(self.links, struck), said(self.links, with));
+        // A technique is said by the pack's own name for it, as the fighters' cards give it; a fighter who struck with
+        // only one is not told by it on every line.
+        let mut line = format!("{} {verb} {}", said(self.links, self.name(attacker).capitalized()), said(self.links, struck));
+        if !self.one_technique.contains(&attacker) {
+            let ability_name = plain(&source.pack.abilities[ability.index()].name);
+            let with = marked!(article(&ability_name), " ", Marked::mention(&ability_name, Mention::Ability(ability)));
+            line.push_str(&format!(" with {}", said(self.links, with)));
+        }
         if degree != Degree::Miss {
             line.push_str(&format!(": {}", self.figure(self.dealt(strike, target))));
             let wounds: Vec<String> = strike.moment.iter().filter_map(|index| match events[*index].kind {
@@ -187,8 +191,6 @@ impl Composer<'_, '_> {
         let mut downed = false;
         let mut ending: Vec<String> = Vec::new();
         let mut fled = false;
-        let mut tide = None;
-        let mut surge = false;
         for index in &strike.moment {
             let event = &events[*index];
             match event.kind {
@@ -226,20 +228,6 @@ impl Composer<'_, '_> {
                     ending.push(format!("{} {went}.", capital(self.pronoun_or_name(actor, target, target_pronouns))));
                 }
                 EventKind::Fled { actor } if actor == target => fled = true,
-                // Only a turn someone's deed made is told; a tide that merely settles back is not news.
-                EventKind::TideChanged { to, .. } if crate::tempo::turned(source, event) => {
-                    let band = |tide| TideBand::read(tide, &source.pack.rules);
-                    {
-                        let party = source.setup.combatants.first().map_or(0, |combatant| combatant.side.index());
-                        let band = band(to.abs());
-                        tide = Some(if band == TideBand::Even { "The tide evened out.".to_owned() } else {
-                            let ahead = (to > 0) == (party == 0);
-                            let who = if ahead { "the party is" } else { "the enemies are" };
-                            surge |= ahead && band == TideBand::Surging;
-                            format!("The tide turned: {who} {}.", band.words())
-                        });
-                    }
-                }
                 _ => {}
             }
         }
@@ -277,7 +265,7 @@ impl Composer<'_, '_> {
             sentences.push(format!("{} was left {word}.", said(self.links, self.name(actor).capitalized())));
         }
         sentences.extend(ending);
-        Told { said: sentences.join(" "), felled, tide, surge }
+        Told { said: sentences.join(" "), felled }
     }
 
     /// Whoever it was done to, by the pronoun the sentence before it leaves clear, else by name.
@@ -369,8 +357,82 @@ fn tidied(line: &explain::Line) -> explain::Line {
     line
 }
 
+/// One move as the fight's overview draws it, numbered as the log numbers its lines.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MoveMark {
+    pub number: u32,
+    pub round: u32,
+    /// The party struck it (the side the fight is told from), and not its opponents.
+    pub party: bool,
+    /// What the blow took from its target; nothing for a miss.
+    pub damage: i32,
+    pub missed: bool,
+    /// Someone went down or fell in it.
+    pub fell: bool,
+}
+
+/// Which side had the tide, and how far: `strength` is 0 for even, 1 for pressing, 2 for surging.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tide {
+    pub party: bool,
+    pub strength: u8,
+}
+
+/// The fight in one view: each move, and who held the tide after it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Overview {
+    pub moves: Vec<MoveMark>,
+    /// The tide after each move, in the order of `moves`.
+    pub tide: Vec<Tide>,
+    /// What the party fought, said in the plural as the telling says it, when every opponent is of one kind.
+    pub foes: Option<String>,
+}
+
+/// The injuries a fighter went into the fight with, for the page that gives each fighter a card.
+pub struct Carried {
+    pub actor: ActorId,
+    pub count: usize,
+    /// The count as the telling says it ("nine").
+    pub count_word: String,
+    /// The first parts by name, then how many more: "the right leg, the torso, the left leg and six more".
+    pub said: String,
+}
+
+/// A number said as the telling says it: in words up to twelve.
+pub fn count_word(count: usize) -> String {
+    crate::narrate::NUMBERS.get(count).map_or_else(|| count.to_string(), |word| (*word).to_owned())
+}
+
+/// What each fighter who went in hurt carried: the parts already injured, in the order the fight recorded them,
+/// so the card can say it once and the log need not open on it.
+pub(super) fn carried(reading: &Reading<'_>, links: &dyn Links) -> Vec<Carried> {
+    let source = reading.source;
+    let mut held: Vec<(ActorId, Vec<PartId>)> = Vec::new();
+    for event in &source.log.events {
+        let EventKind::EnteredHurt { actor, part, .. } = event.kind else { continue; };
+        match held.iter_mut().find(|(known, _)| *known == actor) {
+            Some((_, parts)) => if !parts.contains(&part) { parts.push(part); },
+            None => held.push((actor, vec![part])),
+        }
+    }
+    // A long list of old hurts is counted past the third: the card says there are many, not which each is.
+    const LISTED: usize = 3;
+    held.into_iter().map(|(actor, parts)| {
+        let named: Vec<String> = parts.iter().take(LISTED).map(|part| said(links, marked!("the ", part_of(source, actor, *part)))).collect();
+        let rest = parts.len().saturating_sub(LISTED);
+        let said = if rest == 0 { list(named) } else { format!("{} and {} more", named.join(", "), count_word(rest)) };
+        Carried { actor, count: parts.len(), count_word: count_word(parts.len()), said }
+    }).collect()
+}
+
+/// A fight told as rounds of moves, and the same moves drawn as a whole.
+pub struct Telling {
+    pub rounds: String,
+    pub overview: Overview,
+}
+
 /// The rounds of a fight, each of its moves one line.
-pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
+pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> Telling {
     let source = reading.source;
     let full = narrate(reading, Tier::Full, viewpoint);
     let opened = source.opening();
@@ -392,7 +454,13 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         _ => None,
     }).sum::<i32>()).filter(|sum| *sum > 0).collect();
     sums.sort_unstable();
-    let composer = Composer { reading, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums };
+    // The techniques each fighter struck with over the whole fight.
+    let mut struck_with: HashMap<ActorId, HashSet<AbilityId>> = HashMap::new();
+    for event in events.iter() {
+        if let EventKind::AttackResolved { attacker, ability, .. } = event.kind { struck_with.entry(attacker).or_default().insert(ability); }
+    }
+    let one_technique: HashSet<ActorId> = struck_with.into_iter().filter(|(_, techniques)| techniques.len() == 1).map(|(actor, _)| actor).collect();
+    let composer = Composer { reading, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums, one_technique: &one_technique };
 
     enum Item<'a> { Move { strike: &'a Strike, told: Told }, Beat { html: String } }
     // (round of the line, the line's place in the log, what it is)
@@ -423,6 +491,8 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
             }
             continue;
         }
+        // What someone carried into the fight is the fighter's card's to say, not a line of the log.
+        if lead.is_some_and(|lead| matches!(events[lead].kind, EventKind::EnteredHurt { .. })) { continue; }
         // The frame of the fight is the lede's; a sentence about what a strike's line already said is an echo.
         let carries_fall = sentence.evidence.iter().filter_map(|id| source.index_of(*id)).any(|index| matches!(events[index].kind, EventKind::Died { .. } | EventKind::Downed { .. }));
         let echo = if sentence.storylet.is_none() {
@@ -451,23 +521,35 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
     }
     // The calculation of the blow that brought the last one down is the one left open.
     let felling = items.iter().rposition(|(_, _, item)| matches!(item, Item::Move { told, .. } if told.felled));
-    let surging = items.iter().position(|(_, _, item)| matches!(item, Item::Move { told, .. } if told.surge));
+    let party = source.setup.combatants.first().map(|combatant| combatant.side);
+    let tides = crate::tempo::tides_before(source);
     let mut number = 0;
+    let mut marks: Vec<MoveMark> = Vec::new();
+    let mut tide: Vec<Tide> = Vec::new();
     let mut sections: Vec<(String, Vec<Value>)> = Vec::new();
     let mut round = 0;
     let mut begun = false;
     for (position, (at, _, item)) in items.iter().enumerate() {
+        // A line never goes back to an earlier round; what comes before the first strike is the opening.
+        round = round.max(*at);
         let line = match item {
-            Item::Beat { html: said } => context! {number => Value::from(()), said => html(said.clone()), tide => Value::from(()), turn => false, blows => Vec::<Value>::new(), open => false},
+            Item::Beat { html: said } => context! {number => Value::from(()), said => html(said.clone()), side => Value::from(()), last => false, blows => Vec::<Value>::new(), open => false},
             Item::Move { strike, told } => {
                 number += 1;
+                let EventKind::AttackResolved { attacker, target, degree, .. } = events[strike.attack].kind else { unreachable!("a strike begins at an attack") };
+                let ours = source.side(attacker) == party;
+                let missed = degree == Degree::Miss;
+                marks.push(MoveMark { number, round, party: ours, damage: if missed { 0 } else { composer.dealt(strike, target) }, missed, fell: told.felled });
+                // The tide a move leaves is the one the next move finds: what its aftermath changed counts to it.
+                let next = items[position + 1..].iter().find_map(|(_, _, item)| match item { Item::Move { strike, .. } => Some(strike.attack), Item::Beat { .. } => None });
+                let held = tides[next.unwrap_or(events.len()).min(events.len())];
+                let band = TideBand::read(held.abs(), &source.pack.rules);
+                tide.push(Tide { party: (held > 0) == party.is_none_or(|side| side.index() == 0), strength: match band { TideBand::Even => 0, TideBand::Pressing => 1, _ => 2 } });
                 let blows: Vec<Value> = if source.trace.is_some() { vec![context! {rows => composer.working(strike, calc_links)}] } else { Vec::new() };
-                context! {number, said => html(told.said.clone()), tide => told.tide.clone(), turn => surging == Some(position), blows, open => felling == Some(position)}
+                context! {number, said => html(told.said.clone()), side => if ours { "us" } else { "them" }, last => felling == Some(position), blows, open => felling == Some(position)}
             }
         };
         if matches!(item, Item::Move { .. }) { begun = true; }
-        // A line never goes back to an earlier round; what comes before the first strike is the opening.
-        round = round.max(*at);
         let title = if begun { format!("Round {round}") } else { "Opening".to_owned() };
         match sections.last_mut() {
             Some((last, lines)) if *last == title => lines.push(line),
@@ -475,7 +557,15 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         }
     }
     let rounds: Vec<Value> = sections.into_iter().map(|(title, lines)| context! {title, lines}).collect();
-    templates.render("battle/rounds.html", context! {rounds})
+    let rounds = templates.render("battle/rounds.html", context! {rounds});
+    Telling { rounds, overview: Overview { moves: marks, tide, foes: foes(source, party) } }
+}
+
+/// What the party met, in the plural, when every opponent is of one kind and has no name of its own.
+fn foes(source: Source<'_>, party: Option<SideId>) -> Option<String> {
+    let mut kinds = source.setup.combatants.iter().filter(|combatant| Some(combatant.side) != party).map(|combatant| (combatant.species, naming::named(source, combatant.id)));
+    let (species, named) = kinds.next()?;
+    (!named && kinds.all(|(other, named)| other == species && !named)).then(|| naming::species_term(source, species, true).to_lowercase())
 }
 
 impl Composer<'_, '_> {

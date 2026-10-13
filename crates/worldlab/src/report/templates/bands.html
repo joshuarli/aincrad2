@@ -1,20 +1,3 @@
-{# The companies still together, a card each, then those that ended or dwindled as a line of names. #}
-<section id="{{ anchor }}">
-    <h2>{{ title }}</h2>
-    <p class="note">{{ founded }} founded; {{ together }} still together with more than one member {{ when }}.</p>
-    {% if bands %}
-        <div class="field-grid">
-            {% for band in bands %}
-                <article class="field band">
-                    <h3>{{ band.name }}</h3>
-                    <p class="field-by">Founded day {{ band.founded }} · {{ band.members }} members · {{ band.purse }} col in the purse</p>
-                    <p class="band-roster">{{ band.roster|join(", ") }}{% if band.unnamed %} and {{ band.unnamed }} more{% endif %}</p>
-                </article>
-            {% endfor %}
-        </div>
-    {% endif %}
-    {% if rest %}
-        <h3>{{ rest|length }} more bands</h3>
-        <p class="band-rest">{% for band in rest %}<span>{{ band.name }} <small>{{ band.note }}</small></span>{% endfor %}</p>
-    {% endif %}
-</section>
+{% from "ui.html" import row %}
+{# Every band of the stretch, with what became of it: a name, and its days if it ended or its members if it is together. #}
+{% for band in rows %}{{ row(band.name, "", band.note) }}{% endfor %}

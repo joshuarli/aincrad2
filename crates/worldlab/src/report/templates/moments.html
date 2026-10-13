@@ -1,15 +1,12 @@
-{# The discoveries people stopped to notice: a card each, in the order they were first seen. #}
-<section id="{{ anchor }}">
+{# The discoveries people stopped to notice: a strip of the days they were found on, then one entry each in the order they were first seen. #}
+<section id="{{ anchor }}" class="read read-wonders" style="--max: {{ span }}">
     <h2>{{ title }}</h2>
-    <p class="note">The discoveries people stopped to notice, in the order they were first seen.</p>
-    <div class="field-grid">
+    <p class="lede">{{ said }}</p>
+    <div class="dstrip" role="img" aria-label="Small wonders by the day they were found">{% for mark in marks %}<a class="m" data-ref="{{ mark.key }}" data-kind="record" style="--d: {{ mark.at }}"></a>{% endfor %}</div>
+    <div class="dtick">{% for tick in ticks %}<span style="--d: {{ tick.at }}">{{ tick.day }}</span>{% endfor %}</div>
+    <div class="read-rails">
         {% for wonder in wonders %}
-            <article class="field wonder">
-                <span class="day">Day {{ wonder.day }}</span>
-                <h3>{{ wonder.name }}</h3>
-                <p class="field-by">{{ wonder.place }}{% if wonder.finder %} · found by {{ wonder.finder }}{% endif %}</p>
-                <p class="wonder-text">{{ wonder.described }}</p>
-            </article>
+            <div class="rail"><span class="d">Day {{ wonder.day }}</span><div><p class="name">{{ wonder.name }}{% if wonder.finder %} <span class="detail">· {{ wonder.finder }} at {{ wonder.place }}</span>{% else %} <span class="detail">· {{ wonder.place }}</span>{% endif %}</p><p class="said">{{ wonder.described }}</p></div></div>
         {% endfor %}
     </div>
 </section>
