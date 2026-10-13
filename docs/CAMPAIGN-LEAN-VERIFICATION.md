@@ -140,7 +140,18 @@ registered theorems in 59 modules, the allowed-axiom audit, all six current
 reader/routing guard files, and fresh kernel replay. Its log is
 `.work/evidence/proof-gate-full-battle-route-4bd0a2b8.log`. The Battle-order
 theorem now explicitly assumes a complete-reader decode refusal instead of a
-partial framing refusal. World Release routing is under independent review.
+partial framing refusal. World Release routing `67fc4a23` and its independent
+review `71ca676e` are root-integrated at `c05ecf39`/`bc395e3a`. Review reproduced
+the old wrong-magic/version ordering failure, then passed the same input,
+22 reused native phase-1–3 mappings and 32 model controls, including five
+wire-valid graph refusals. Seven exact approved closure replacements are
+registered at `56073800`. The Battle-order theorem now requires successful
+complete World routing, not merely accepted framing and a partial graph.
+The stale World trailing-data recipe expectation is corrected; that corpus
+recipe has not been rerun. The combined proof gate at `56073800` passed all
+722 registered theorems, the allowed-axiom audit, all eight current guard
+files, and fresh kernel replay; its log is
+`.work/evidence/proof-gate-six-readers-56073800.log`.
 The separate cumulative body-budget module `4aa4a762`, final guards
 `70d3e108`, and independent review `ede3b8cb` are root-integrated at
 `61f8ecab`/`91a1da48`/`3e4e87db`. Native shared-budget controls agree on
