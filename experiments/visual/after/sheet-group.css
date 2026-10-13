@@ -1,18 +1,8 @@
-/* Proposed additions shared by the group, location and expedition sheets; each is a candidate for design.css.
-   Only tokens from design.css are used; every face is the serif. */
-
-/* Two lists of equal weight use design.css's .cols; their sections sit flush at the top. */
-.cols { align-items: start; margin-top: var(--s4); }
-.cols > .section, .cols > div > .section:first-child { margin-top: 0; }
+/* Layout shared by the group, location and expedition sheets: two lists of equal weight use
+   design.css's .cols and their sections sit flush at the top. */
+/* In these sheets a remark inside a row stands a step off the name. Other sheets are drawn flush, so
+   design.css does not set it. */
 .row .detail { margin-left: var(--s2); }
 .row > .detail:last-child { margin-left: 0; }
-
-/* People without a row each: a run of names, wrapped. Their level, trade and rank are the name's tooltip,
-   so nothing repeats them beside every name. */
-.names { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.names > .ref { white-space: nowrap; }
-
-/* A short note under a list or a figure, in the muted small face. */
-.note { margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.col-n { color: var(--col); font-weight: 600; }
-.xp-n { color: var(--xp); font-weight: 600; }
+.cols { align-items: start; margin-top: var(--s4); }
+.cols > .section, .cols > div > .section:first-child { margin-top: 0; }

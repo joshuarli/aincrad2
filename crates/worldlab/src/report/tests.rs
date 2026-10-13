@@ -596,6 +596,22 @@ fn a_price_in_a_told_event_sets_its_thousands_apart() {
     let said=unlinked(&ctx.told_event(&saved.world.chronicle[id.index()]));
     assert!(said.contains("paid 1,203 col for"),"{said}");
 }
+/// A boss's advised power and a remedy's lasting condition are figures like any other: thousands set apart.
+#[test]
+fn a_boss_power_and_a_condition_length_set_their_thousands_apart() {
+    let mut saved=fixture();
+    saved.content.bosses[0].recommended_power=3000;
+    let boss=saved.content.bosses[0].id;
+    let said=sheet(&context(&saved),Ref::Boss(boss));
+    assert!(said.contains("advised power 3,000")&&!said.contains("advised power 3000"),"{said}");
+    assert!(said.contains("<dt>Advised power</dt><dd>3,000</dd>"),"the sheet's own figure is grouped too: {said}");
+    let remedy=saved.content.remedies.iter().find(|remedy|remedy.condition.is_some()).expect("the shipped shelf has a remedy that leaves a condition").clone();
+    let condition=remedy.condition.expect("it leaves one");
+    saved.content.conditions[condition.index()].lasts_minutes=1440;
+    let kind=remedy.item;
+    let said=unlinked(sheet(&context(&saved),Ref::Kind(kind)).as_str());
+    assert!(said.contains("(1,440 minutes)"),"{said}");
+}
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
     let mut saved=fixture();
@@ -640,9 +656,8 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
                 if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
                 let plain=escape(&history::sentence(&run.world,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
-                // The page sets thousands apart in a figure; the plain history sentence does not.
-                let ungrouped=unlinked(&linked).as_bytes().iter().enumerate().filter(|(at,byte)|!(**byte==b',' &&*at>0&&unlinked(&linked).as_bytes()[*at-1].is_ascii_digit()&&unlinked(&linked).as_bytes().get(*at+1).is_some_and(|next|next.is_ascii_digit()))).map(|(_,byte)|*byte).collect::<Vec<u8>>();
-                assert_eq!(String::from_utf8(ungrouped).unwrap(),plain,"seed {seed} event {}",id.0);
+                // The page and the plain history sentence set thousands apart alike.
+                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
                 assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
                 told+=1;
             }
@@ -2592,6 +2607,90 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert_eq!(saved.world.hash(),before);
 }
 
+/// Events of one kind that read alike on one day are one row that says how often, not the same line again.
+#[test]
+fn a_ledger_tells_identical_events_of_a_day_once_with_how_many() {
+    let mut saved=fixture();
+    for minute in [1000,1010,1020] {let id=event(&mut saved,"buy",vec![PlayerId(0)],minute);saved.world.chronicle[id.index()].value=40;}
+    let other=event(&mut saved,"buy",vec![PlayerId(0)],2*1440);saved.world.chronicle[other.index()].value=40;
+    let ctx=context(&saved);
+    let events:Vec<&ChronicleEvent>=saved.world.chronicle.iter().filter(|event|event.time.0>0).collect();
+    let (lines,_)=ctx.band_log(events);
+    let told:Vec<String>=lines.iter().map(|line|format!("{} {}",line.get_attr("day").unwrap(),unlinked(&line.get_attr("told").unwrap().to_string()))).collect();
+    assert_eq!(told.len(),2,"{told:?}");
+    assert!(told[0].ends_with(" ×3")&&!told[1].contains('×'),"{told:?}");
+}
+/// A route sold as several facts records each at the whole price; a sheet tells the sale once, not once per leg at that price.
+#[test]
+fn the_legs_of_one_sale_are_not_each_told_at_the_whole_price() {
+    let mut saved=fixture();
+    let sold=[event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],200),event(&mut saved,"buy",vec![PlayerId(0)],100)];
+    for id in &sold[..2] {saved.world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(0));}
+    saved.world.chronicle[sold[3].index()].commitment=Some(a2_base::ids::CommitmentId(0));
+    let ctx=context(&saved);
+    let at=|at:usize|&saved.world.chronicle[sold[at].index()];
+    assert!(ctx.is_leg_of_same_sale(at(0),at(1)),"two facts of one sale");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(0)),"not itself");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(2)),"a sale of another exchange");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(3)),"an event of the same exchange that is not a sale");
+}
+/// A count of one takes the singular, and an "a" before a filled-in word takes that word's sound.
+#[test]
+fn a_count_and_an_article_filled_into_a_template_agree_with_the_word() {
+    let saved=fixture();let ctx=context(&saved);
+    assert_eq!(ctx.say_counted("tie-others",1,&[]),"and 1 other they knew by sight");
+    assert_eq!(ctx.say_counted("tie-others",2,&[]),"and 2 others they knew by sight");
+    assert_eq!(ctx.say_plain("codex-e-sever",&[("{part}","eye".to_owned())]),"severs an eye part");
+    assert_eq!(ctx.say_plain("codex-e-sever",&[("{part}","head".to_owned())]),"severs a head part");
+    assert_eq!(super::ties::company_tip(1,"day 4",1),"1 hunt together, day 4 · 1 fight won");
+    assert_eq!(super::ties::company_tip(5,"days 4–9",12),"5 hunts together, days 4–9 · 12 fights won");
+}
+/// A fact the tab gives no sheet is still words about someone, and the someone is a mention (the dead drawn as the dead).
+#[test]
+fn a_fact_without_a_sheet_still_links_the_person_it_is_about() {
+    let saved=fixture();let ctx=context(&saved);
+    let luck=saved.content.facts.iter().find(|fact|fact.name=="luck").expect("the pack has a fact of luck").id;
+    let key=a2_sim::state::FactKey {kind:luck,a:1,b:0};
+    assert!(!ctx.has_sheet(Ref::Fact(key)),"no travelling fact is held for this one");
+    let said=ctx.mention(Ref::Fact(key));
+    assert!(said.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(1)).key()))&&unlinked(&said).starts_with("how lucky "),"{said}");
+}
+/// Rows that read alike on one day are one row that says how many, in the place of the first.
+#[test]
+fn rows_that_read_alike_on_one_day_are_one_row_with_how_many() {
+    let row=|day:&str,told:&str|(day.to_owned(),told.to_owned(),());
+    let folded=super::works::fold_alike(vec![row("Day 4","kept"),row("Day 4","sold"),row("Day 4","kept"),row("Day 5","kept"),row("Day 4","kept")]);
+    let told:Vec<(&str,&str)>=folded.iter().map(|(day,told,())|(day.as_str(),told.as_str())).collect();
+    assert_eq!(told,[("Day 4","kept ×3"),("Day 4","sold"),("Day 5","kept")]);
+}
+/// A wound's sheet says what part it is left on with the article of the part's name: an eye part, a head part.
+#[test]
+fn a_wound_sheet_gives_the_part_it_is_left_on_the_article_of_its_name() {
+    let saved=fixture();let ctx=context(&saved);
+    let wounds=u8::try_from(saved.battle.wounds.len()).expect("wounds fit");
+    for wound in 0..wounds {ctx.mention(a2_analysis::told::Rule::Wound(a2_battle::WoundId(wound)));}
+    let library=ctx.library();
+    let mut deep=0;
+    for wound in 0..wounds {
+        let said=entry_text(&library,&Ref::Term(Term::Rule(a2_analysis::told::Rule::Wound(a2_battle::WoundId(wound)))).key());
+        for after in said.split("deep into a").skip(1) {
+            deep+=1;
+            let word=after.trim_start_matches([' ']).split_whitespace().next().unwrap_or("");
+            assert!(!a2_base::prose::takes_an(word),"\"a {word}\" in {said}");
+        }
+        assert!(!said.contains("deep into an ")||a2_base::prose::takes_an(said.split("deep into an ").nth(1).and_then(|rest|rest.split_whitespace().next()).unwrap_or("")),"{said}");
+    }
+    assert!(deep>0,"some wound is left on a named kind of part");
+}
+/// Each fact of one sale is recorded at the whole price, so the sale is counted once in what a person's sales fetched.
+#[test]
+fn a_sale_of_several_facts_counts_its_price_once() {
+    let mut saved=fixture();
+    let legs=[event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(2)],900)];
+    for id in &legs[..2] {saved.world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(0));}
+    let sold:Vec<_>=legs.iter().zip([PlayerId(1),PlayerId(1),PlayerId(2)]).zip([280u32,280,40]).map(|((id,buyer),price)|(*id,buyer,None,price)).collect();
+    assert_eq!(super::knowledge::sold_total(&saved.world,&sold),320,"the two legs of one sale are 280 once, and the sale without a commitment is 40");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();

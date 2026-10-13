@@ -1,18 +1,10 @@
 /* Economy proposal. Beyond layout, the additions are listed in tab-economy.notes.md. */
-.sheet { margin-top: 0; }
+/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
+   design.css does not set it. */
 .facts > div { min-width: 120px; }
 .facts dd .detail { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-left: var(--s1); }
 .facts dd.in { color: var(--good); } .facts dd.out { color: var(--col); }
 
-.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
-.figure .hair { stroke: var(--rule); stroke-width: 1; fill: none; }
-.figure .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
-.figure .lab.muted { fill: var(--muted); }
-.figure .col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
-.figure .col-end { fill: var(--col); stroke: var(--surface); stroke-width: 1.5; }
-/* The one accent is the day the first floor fell, the same dotted line as on the front page. */
-.figure .fell { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
-.figure .fell-day { fill: var(--accent); font-weight: 600; }
 .figure.chart { margin-top: var(--s3); }
 .figure.flow { margin-top: var(--s5); }
 .figure .flow-part { --flow: var(--col); }
@@ -30,12 +22,6 @@
 .row.ledger { align-items: center; }
 .row.ledger .name { flex: 1; }
 .row.ledger .value { min-width: 56px; text-align: right; }
-/* A row's line is its 30 days, drawn in the colour of what the row is: a rarity, or ink. */
-.spark { width: 120px; height: 24px; flex: none; overflow: visible; }
-.spark .hair { stroke: var(--rule); stroke-width: 1; }
-.spark polyline { fill: none; stroke: var(--rarity-common); stroke-width: 1.5; stroke-linejoin: round; }
-.spark.poor polyline { stroke: var(--rarity-poor); } .spark.uncommon polyline { stroke: var(--rarity-uncommon); }
-.spark.rare polyline { stroke: var(--rarity-rare); } .spark.kind polyline { stroke: var(--ink); }
 .ref[data-rarity] { text-decoration: none; }
 
 table.prices { width: 100%; border-collapse: collapse; margin-top: var(--s2); font-variant-numeric: tabular-nums; }

@@ -61,15 +61,24 @@ pub(super) fn money(amount:impl Into<i64>)->String {format!("<span class=\"money
 pub(super) fn detail_row(told:&str,detail:&str)->String {format!("<div class=\"row\"><span>{told}</span><span class=\"detail\">{detail}</span></div>")}
 /// What closes a short list that has more behind it: a line that says how many, where there is nothing to open.
 pub(super) fn more_line(said:&str)->String {format!("<span class=\"left-out\">{}</span>",escape(said))}
+/// Rows of (day, told) with the ones that read alike on one day made one, which then says how many: a row gives the day and
+/// not the minute, so two events of the same words are otherwise the same line over again. Each row keeps its first place.
+pub(super) fn fold_alike<T>(rows:Vec<(String,String,T)>)->Vec<(String,String,T)> {
+    let mut folded:Vec<(String,String,T,usize)>=Vec::new();
+    for (day,told,rest) in rows {
+        match folded.iter_mut().find(|(seen_day,seen_told,..)|*seen_day==day&&*seen_told==told) {Some(row)=>row.3+=1,None=>folded.push((day,told,rest,1))}
+    }
+    folded.into_iter().map(|(day,told,rest,times)|(day,if times>1 {format!("{told} ×{times}")} else {told},rest)).collect()
+}
 /// The words a fragment of markup is read as, with its tags taken away.
-fn spoken(markup:&str)->String {
+pub(super) fn spoken(markup:&str)->String {
     let mut out=String::new();let mut in_tag=false;
     for letter in markup.chars() {match letter {'<'=>in_tag=true,'>'=>in_tag=false,_ if !in_tag=>out.push(letter),_=>{}}}
     out
 }
 /// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
 /// A recorded whole number as a figure of the page: thousands set apart, a minus sign where negative.
-pub(super) fn figure(raw:i32)->String {format!("{}{}",if raw<0 {"−"} else {""},grouped(u64::from(raw.unsigned_abs())))}
+pub(super) fn figure(raw:impl Into<i64>)->String {let raw=raw.into();format!("{}{}",if raw<0 {"−"} else {""},grouped(raw.unsigned_abs()))}
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
     let count=count.into();
     format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})
@@ -276,10 +285,10 @@ impl<'a> Ctx<'a> {
     fn rarity(&self,work:&Work)->String {
         let people=self.saved.world.players.len();
         match (work.largest,work.times) {
-            (Some((_,middle)),times)=>self.say_plain("works-rarity-largest",&[("{times}",times.to_string()),("{middle}",col(middle))]),
+            (Some((_,middle)),times)=>self.say_plain("works-rarity-largest",&[("{times}",grouped(u64::from(times))),("{middle}",col(middle))]),
             (None,1)=>self.say_plain("works-rarity-only",&[]),
-            (None,times) if work.first=>self.say_plain("works-rarity-first",&[("{times}",times.to_string())]),
-            (None,times)=>self.say_counted("works-rarity-among",people,&[("{times}",times.to_string()),("{with}",work.people.to_string())]),
+            (None,times) if work.first=>self.say_plain("works-rarity-first",&[("{times}",grouped(u64::from(times)))]),
+            (None,times)=>self.say_counted("works-rarity-among",people,&[("{times}",grouped(u64::from(times))),("{with}",grouped(u64::from(work.people)))]),
         }
     }
 
@@ -318,6 +327,13 @@ impl<'a> Ctx<'a> {
         match amount.signum() {1=>self.data("valence","good"),-1=>self.data("valence","bad"),_=>String::new()}
     }
 
+    /// Whether `part` is another fact or guide of the sale `event` is one of. Each is recorded at the whole sale's
+    /// price, so a sheet that told them all would show one price once per leg; the sheet's figures list the goods.
+    pub(super) fn is_leg_of_same_sale(&self,event:&ChronicleEvent,part:&ChronicleEvent)->bool {
+        let sold=|event:&ChronicleEvent|matches!(self.saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::FactSold|ChronicleName::GuideSold));
+        part.id!=event.id&&event.commitment.is_some()&&part.commitment==event.commitment&&sold(event)&&sold(part)
+    }
+
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
@@ -340,9 +356,11 @@ impl<'a> Ctx<'a> {
         sheet=sheet.section("figures","Figures",None,rows);
         if !work.story.is_empty() {
             // What happened to a thing is told as the thing's own story tells it.
-            let mut rest:String=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);detail_row(&part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),&format!("Day\u{a0}{}",part.time.day()))}).collect();
-            if work.story.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(work.story.len()-STORY_LINES).to_string())])));}
-            sheet=sheet.section("story","The rest of it",None,rest);
+            let story:Vec<EventId>=work.story.iter().copied().filter(|part|!self.is_leg_of_same_sale(event,self.chronicled(*part))).collect();
+            let lines=fold_alike(story.iter().map(|part|{let part=self.chronicled(*part);(format!("Day\u{a0}{}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),())}).collect());
+            let mut rest:String=lines.iter().take(STORY_LINES).map(|(day,told,())|detail_row(told,day)).collect();
+            if lines.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(lines.len()-STORY_LINES).to_string())])));}
+            if !story.is_empty() {sheet=sheet.section("story","The rest of it",None,rest);}
         }
         let body=sheet.html(self.assets);
         Entry {kind:"work",eyebrow:format!("{} · {}",if work.is_tangible() {"Notable work"} else {"Notable event"},work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
@@ -376,7 +394,7 @@ impl<'a> Ctx<'a> {
                     facts=facts.add("Where it bites",asks.join(" · "));
                     let tally=&world.waters[water.id.index()].tally;
                     let landed:u32=tally.caught[fish.rarity as usize].iter().sum();
-                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",tally.empty.to_string()),("{landed}",self.say_counted("works-fish",landed,&[]))]);
+                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",grouped(u64::from(tally.empty))),("{landed}",self.say_counted("works-fish",landed,&[]))]);
                     if water.named_fish==Some(fish.id) {kept.push_str(&self.say_plain("works-water-named",&[("{fish}",escape(&fish.name)),("{times}",self.say_counted("places-times",tally.hooked,&[])),("{lost}",tally.lost.to_string()),("{landed}",tally.landed.to_string())]));}
                     facts=facts.add("The water",kept);
                     if matches!(work.kind,N::RareCatch|N::TrophyCatch) {
