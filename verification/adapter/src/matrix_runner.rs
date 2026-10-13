@@ -699,7 +699,7 @@ mod tests {
     }
 
     #[test]
-    fn writer_rejects_a_multi_field_contrast_without_creating_a_report() {
+    fn writer_rejects_multi_field_and_structural_contrasts_without_creating_a_report() {
         let scratch = Scratch::new();
         let release = pinned_release();
         let executable = executable();
@@ -725,6 +725,31 @@ mod tests {
             "valid-control",
             "target",
             evidence,
+        )
+        .is_err());
+
+        let structural = PairEvidence::Boundary {
+            case: BaselineObservation {
+                input: json!({"op":"noop"}),
+                expected_from_oracle: json!("noop"),
+                observed_from_baseline: json!("noop"),
+            },
+            control: BaselineObservation {
+                input: json!({"op":{"a":"1","b":"2"}}),
+                expected_from_oracle: json!({"a":"1","b":"2"}),
+                observed_from_baseline: json!({"a":"1","b":"2"}),
+            },
+        };
+        assert!(write_pair_report(
+            &scratch.0,
+            &release,
+            &executable,
+            &executable,
+            "A01",
+            "unsafe-case",
+            "valid-control",
+            "op",
+            structural,
         )
         .is_err());
         assert!(!scratch.0.join(".work/evidence").exists());

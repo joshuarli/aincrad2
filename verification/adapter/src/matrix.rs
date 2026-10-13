@@ -936,10 +936,14 @@ fn collect_input_differences(
         }
         (StrictValue::Object(_), StrictValue::Object(_))
         | (StrictValue::Array(_), StrictValue::Array(_)) => false,
-        _ => {
+        (
+            StrictValue::Null | StrictValue::Bool(_) | StrictValue::Number(_) | StrictValue::String(_),
+            StrictValue::Null | StrictValue::Bool(_) | StrictValue::Number(_) | StrictValue::String(_),
+        ) => {
             differences.push(path.clone());
             differences.len() <= 1
         }
+        _ => false,
     }
 }
 
@@ -1569,6 +1573,34 @@ A50 INF-02,INF-13
         .unwrap();
         assert!(!inputs_differ_only_at(&case, &multiple, "/params/fight/abilities/0/reach"));
         assert!(!inputs_differ_only_at(&case, &multiple, "/params/fight/abilities/0"));
+    }
+
+    #[test]
+    fn pair_contrast_rejects_structural_changes_but_accepts_scalar_leaf_changes() {
+        let structural_changes = [
+            (r#"{"op":"noop"}"#, r#"{"op":{"a":"1","b":"2"}}"#, "op"),
+            (r#"{"op":{"a":"1","b":"2"}}"#, r#"{"op":"noop"}"#, "op"),
+            (r#"{"op":["item"]}"#, r#"{"op":{"item":"value"}}"#, "/op"),
+            (r#"{"op":{"item":"value"}}"#, r#"{"op":["item"]}"#, "/op"),
+            (r#"{"outer":{"value":null}}"#, r#"{"outer":{"value":{"a":"1"}}}"#, "/outer/value"),
+            (r#"{"outer":{"value":{"a":"1"}}}"#, r#"{"outer":{"value":null}}"#, "/outer/value"),
+        ];
+        for (case, control, contrast) in structural_changes {
+            let case: StrictValue = serde_json::from_str(case).unwrap();
+            let control: StrictValue = serde_json::from_str(control).unwrap();
+            assert!(
+                !inputs_differ_only_at(&case, &control, contrast),
+                "structural difference was accepted at {contrast}"
+            );
+        }
+
+        let numeric: StrictValue = serde_json::from_str(r#"{"outer":{"value":4}}"#).unwrap();
+        let textual: StrictValue = serde_json::from_str(r#"{"outer":{"value":"4"}}"#).unwrap();
+        assert!(inputs_differ_only_at(&numeric, &textual, "/outer/value"));
+
+        let escaped_case: StrictValue = serde_json::from_str(r#"{"params":{"a/b":{"c~d":1}}}"#).unwrap();
+        let escaped_control: StrictValue = serde_json::from_str(r#"{"params":{"a/b":{"c~d":2}}}"#).unwrap();
+        assert!(inputs_differ_only_at(&escaped_case, &escaped_control, "/params/a~1b/c~0d"));
     }
 
     fn test_release_manifest_with_world_digest(world_bytes: &[u8]) -> a2_release::ReleaseManifest {
