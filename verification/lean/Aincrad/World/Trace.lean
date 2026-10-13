@@ -1,4 +1,4 @@
-import Aincrad.World.Algebra
+import Aincrad.World.Footprints
 
 /-!
 Finite traces (WLD-12): a trace is a list of primitive effects run in order. Each
@@ -9,6 +9,12 @@ leaves alone.
 -/
 
 namespace Aincrad.World
+
+/-- Fields that some effect in the sequence may write. This is a static union of the
+primitive write sets; successful and refused executions cannot introduce writes. -/
+def World.traceWrites : List Effect → EffectField → Bool
+  | [], _ => false
+  | e :: es, field => e.writesField field || World.traceWrites es field
 
 /-- Run effects in order; a refused step stops the run and reports where. -/
 def World.run (w : World) : List Effect → Option World
@@ -25,6 +31,50 @@ def World.runPrefix (w : World) : List Effect → World
     match w.apply e with
     | some w1 => w1.runPrefix es
     | none => w
+
+/-- A successful finite effect trace preserves every field absent from its write set. -/
+theorem run_footprint (es : List Effect) (w w' : World)
+    (h : w.run es = some w') :
+    ∀ field, World.traceWrites es field = false → World.sameField w w' field := by
+  induction es generalizing w w' with
+  | nil =>
+      intro field _
+      simp only [World.run] at h
+      cases h
+      cases field <;> rfl
+  | cons e es ih =>
+      intro field hnot
+      simp only [World.traceWrites, Bool.or_eq_false_iff] at hnot
+      simp only [World.run] at h
+      cases hs : w.apply e with
+      | none => simp [hs] at h
+      | some middle =>
+          rw [hs] at h
+          have hstep := apply_footprint w middle e hs
+          have hfirst := hstep field hnot.1
+          have htail := ih middle w' h field hnot.2
+          exact sameField_trans field hfirst htail
+
+/-- A refused finite trace keeps the original state after its committed prefix, whose
+fields can change only if some attempted effect writes them. -/
+theorem runPrefix_footprint (es : List Effect) (w : World) :
+    ∀ field, World.traceWrites es field = false →
+      World.sameField w (w.runPrefix es) field := by
+  induction es generalizing w with
+  | nil =>
+      intro field _
+      exact sameField_refl w field
+  | cons e es ih =>
+      intro field hnot
+      simp only [World.traceWrites, Bool.or_eq_false_iff] at hnot
+      simp only [World.runPrefix]
+      cases hs : w.apply e with
+      | none => exact sameField_refl w field
+      | some middle =>
+          have hstep := apply_footprint w middle e hs
+          have hfirst := hstep field hnot.1
+          have htail := ih middle field hnot.2
+          exact sameField_trans field hfirst htail
 
 theorem run_valid (es : List Effect) : ∀ (w w' : World), Valid w → w.run es = some w' → Valid w' := by
   induction es with
