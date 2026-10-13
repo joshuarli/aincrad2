@@ -18,6 +18,9 @@ mod compare;
 mod conform;
 mod driver;
 mod evidence;
+mod dossier;
+mod policy;
+mod reproduce;
 mod fixtures;
 mod mutation;
 mod oracle;
@@ -28,6 +31,15 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: a2-verification <command> [options]
+  dossier --file NOMINATION --report NEWDIR
+                                           archive pinned subject inputs and run required evidence recipes
+  policy --file MANIFEST --cases NOMINATION
+                                           evaluate retained evidence against independently nominated inputs
+  reproduce --file MANIFEST --cases NOMINATION --report NEWDIR
+                                           rerun retained commands and diagnose exact result differences
+  digest --file PATH                       compute file or directory identity for nomination
+  build-parity --file RECIPE --root NEWDIR --report REPORT
+                                           compare actual worldlab and adapter-linked build on fixed seeds
   call [--file PATH]                       answer JSON Lines requests with the production helpers
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
@@ -69,6 +81,8 @@ struct Args {
     max_cases: Option<usize>,
     max_steps: Option<usize>,
     timeout_ms: Option<u64>,
+    engine: Option<PathBuf>,
+    release: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<Args, lexopt::Error> {
@@ -89,6 +103,8 @@ fn parse_args() -> Result<Args, lexopt::Error> {
         max_cases: None,
         max_steps: None,
         timeout_ms: None,
+        engine: None,
+        release: None,
     };
     while let Some(arg) = p.next()? {
         match arg {
@@ -104,6 +120,8 @@ fn parse_args() -> Result<Args, lexopt::Error> {
             Long("max-cases") => a.max_cases = Some(p.value()?.parse()?),
             Long("max-steps") => a.max_steps = Some(p.value()?.parse()?),
             Long("timeout-ms") => a.timeout_ms = Some(p.value()?.parse()?),
+            Long("engine") => a.engine = Some(p.value()?.into()),
+            Long("release") => a.release = Some(p.value()?.into()),
             Value(v) if a.command.is_empty() => a.command = v.string()?,
             Value(v) if a.sub.is_empty() => a.sub = v.string()?,
             _ => return Err(arg.unexpected()),
@@ -138,6 +156,52 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "build-parity" => {
+            let run = || -> Result<u8, String> {
+                let mut recipe: dossier::ParityRequest = dossier::load(args.file.as_deref().ok_or("build-parity needs --file RECIPE")?)?;
+                if let Some(path) = &args.engine { recipe.executable.path = path.clone(); }
+                if let Some(path) = &args.release { recipe.release.path = path.clone(); }
+                let destination = args.root.as_deref().ok_or("build-parity needs --root NEWDIR")?;
+                let report = dossier::run_parity(&recipe, destination)?;
+                dossier::write(args.report.as_deref().ok_or("build-parity needs --report REPORT")?, &report)?;
+                let status: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
+                println!("nominated build parity: {}", status.id());
+                Ok(status::exit_code(status))
+            };
+            match run() { Ok(code) => ExitCode::from(code), Err(e) => fail(e) }
+        }
+        "digest" => {
+            let Some(path) = args.file.as_deref() else { return fail("digest needs --file") };
+            match dossier::digest(path) { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
+        }
+        "dossier" | "policy" | "reproduce" => {
+            let Some(file) = args.file.as_deref() else { return fail("dossier commands need --file") };
+            let run = || -> Result<policy::Decision, String> {
+                if args.command == "dossier" {
+                    let request: dossier::Request = dossier::load(file)?;
+                    let destination = args.report.as_deref().ok_or("dossier needs --report NEWDIR")?;
+                    let manifest = dossier::create(&request, destination)?;
+                    dossier::verify(&manifest, destination, &request)
+                } else {
+                    let nomination = args.cases.as_deref().ok_or("policy/reproduce needs --cases NOMINATION")?;
+                    let request: dossier::Request = dossier::load(nomination)?;
+                    if args.command == "reproduce" {
+                        reproduce::reproduce(file, &request, args.report.as_deref().ok_or("reproduce needs --report NEWDIR")?)
+                    } else {
+                        let manifest: dossier::Manifest = dossier::load(file)?;
+                        dossier::verify(&manifest, file.parent().ok_or("manifest has no parent")?, &request)
+                    }
+                }
+            };
+            match run() {
+                Ok(decision) => {
+                    println!("dossier policy: {}", decision.status.id());
+                    for reason in decision.reasons { eprintln!("DOSSIER {reason}"); }
+                    ExitCode::from(status::exit_code(decision.status))
+                },
+                Err(e) => fail(e),
+            }
+        }
         "call" => call(args.file.as_deref()),
         "compare" => {
             let Some(cases) = &args.cases else { return fail("compare needs --cases") };
@@ -199,7 +263,15 @@ fn main() -> ExitCode {
                 _ => paths::evidence_root(&root).and_then(|e| checks::mutations(&root, &e)),
             };
             match reqs {
-                Ok(r) => ExitCode::from(checks::report(&format!("{} check", args.command), &r)),
+                Ok(r) => {
+                    if let Some(path) = &args.report {
+                        let cases: Vec<_> = r.iter().map(|r| serde_json::json!({"id": r.name, "status": r.status,
+                            "steps_requested": 1, "steps_agreed": if r.status == status::Status::Pass { 1 } else { 0 }, "details": r.details})).collect();
+                        let report = serde_json::json!({"schema": "a2-verification-requirements/1", "status": status::aggregate(r.iter().map(|r| r.status)), "cases": cases});
+                        if let Err(e) = dossier::write(path, &report) { return fail(e); }
+                    }
+                    ExitCode::from(checks::report(&format!("{} check", args.command), &r))
+                },
                 Err(e) => fail(e),
             }
         }
