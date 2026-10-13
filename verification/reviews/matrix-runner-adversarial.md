@@ -51,23 +51,24 @@ Route: restrict a changed-leaf comparison to two scalar values. Any unequal
 container must recurse with matching shape or fail, including mixed container
 types. Keep regression cases for all three pairs and a normal nested array leaf.
 
-### MR-02: foundation pair validation collapses structural changes
+### MR-02: foundation pair validation collapses container-shape changes
 
-At `faa1d55d`, `foundation_matrix.rs::diff_leaves` counts different object keys
-and unequal array lengths as one difference at their parent. Its caller promises
-exactly one non-identity JSON leaf, but accepts this canonical pair:
+At `faa1d55d`, `foundation_matrix.rs::diff_leaves` counts unequal array lengths
+and mixed scalar/container values as one difference at their parent. Its caller
+promises exactly one non-identity JSON leaf. The array pair `["1"]` versus
+`["2","3"]` produces only `$.op.args`, even though the container shape and its
+existing element change. Expected: reject container-shape replacements, rather
+than admit them as a minimally different leaf control. This is a producer
+admission defect; the current runner does not itself promote it to recorded R8
+evidence.
 
-```jsonl
-{"v":1,"id":"a01-switch-case","profile":"reference-v1","op":{"mul-div":{"a":"7","b":"1","c":"2"}}}
-{"v":1,"id":"a01-switch-control","profile":"reference-v1","op":{"mul-div-wide":{"a":"7","b":"1","c":"2"}}}
-```
-
-`parse_inputs` accepts both requests and `validate_pairs` returns `Ok(())`.
-The only semantic difference it records is `$.op`, even though the operation
-variant changed. The array pair `["1"]` versus `["2","3"]` similarly produces
-only `$.op.args`. Expected: reject structural replacements, rather than admit
-them as a minimally different leaf control. This is a producer admission defect;
-the current runner does not itself promote it to recorded R8 evidence.
+The first review also tried replacing the `mul-div` operation name with
+`mul-div-wide` while preserving all arguments. Both canonical requests parsed
+and `validate_pairs` returned `Ok(())`. That alone is not a demonstrated violation:
+the operation discriminant is conceptually one scalar leaf, and the contract did
+not specify a same-operation invariant. The initial fail expectation for that
+probe was too strong. Any claim that a control must exercise the same domain
+boundary requires a separately specified policy; it is not part of MR-02.
 
 Route: fail on different object key sets, array lengths, or container types;
 recurse into matching containers and count only changed scalar leaves. Preserve
@@ -135,7 +136,8 @@ a2-battle libraries under the primary check worktree's
 `verification/adapter/target/verif/build/<crate>/<id>/out/`. No engine build was
 run. The matrix probe exits 101 with the two expected failure assertions: actual
 pair Pass and actual writer success. Its three other probes pass. The foundation
-probe exits 101 with the expected structural and identity assertion failures;
+probe initially exited 101 with array-shape and identity assertion failures and
+the overly strong operation-name assertion described above;
 the genuine 16-input run passes. These are successful defect reproductions, not
 passing qualification commands. The writer reproduction requires a new report
 destination; its `create_new` behavior correctly rejects replay onto the same
@@ -204,3 +206,36 @@ drills, performance gates, full CI, nor release/worldlab parity. It grants no
 model-proof, instance-proof, mutation-detection, recovery-drill, or nominated-build
 credit. A04 remains unsupported; A05 remains a generic capacity observation with
 the typed actor/wound/item/event invariants unsupported.
+
+## Independent correction recheck
+
+`28862ef4bd9fac91404f7e7def6034e2ddfb2c63` was consumed into exact disposable
+matrix source copies in this worktree and compiled with the same cached-library
+scratch command. MR-01 is corrected in that commit. All three original bad pairs
+now return `Status::Fail`. Each actual writer invocation returns the one-field
+contrast error while `.work/evidence` is still absent. These invocations used a
+new scratch repository root, so an existing report's exclusive-creation error
+cannot explain the rejection.
+
+Both evaluator and actual writer accept the positive controls `/op/0/x` on a
+nested scalar field and `/params/a~1b/c~0d` on escaped object keys. The resulting
+file bytes match the returned bound digest. The tests remove their own isolated
+scratch roots after verification.
+
+Five independent probes and the owner's two new regressions passed, selected
+with `--exact` so the similarly named foundation module was not included:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/probe.rs .work/tmp/probe
+.work/tmp/probe --exact matrix::adversarial_review::container_replacement_false_pass --nocapture
+.work/tmp/probe --exact matrix::adversarial_review::inspect_all_container_replacements --nocapture
+.work/tmp/probe --exact matrix::adversarial_review::actual_writer_rejects_all_container_replacements_before_write --nocapture
+.work/tmp/probe --exact matrix::adversarial_review::independent_expected_values_and_controls_are_required --nocapture
+.work/tmp/probe --exact matrix::adversarial_review::malformed_pointer_shape_duplicate_and_float_rejections --nocapture
+.work/tmp/probe --exact matrix::tests::pair_contrast_rejects_structural_changes_but_accepts_scalar_leaf_changes --nocapture
+.work/tmp/probe --exact matrix::runner::tests::writer_rejects_multi_field_and_structural_contrasts_without_creating_a_report --nocapture
+```
+
+An initial substring filter also selected the unchanged foundation probes and
+therefore exited 101 for their original findings. The exact matrix-only reruns
+above all exit 0. Foundation corrections remain pending independent recheck.
