@@ -3,6 +3,7 @@
 //! how they stand, each section headed by a sentence of its own.
 use a2_base::ids::PlayerId;
 use super::sheets::{Ctx,Entry,Ref,rank_attrs};
+use super::escape;
 use super::skeleton::{Column,Skeleton};
 mod facts;
 mod identity;
@@ -14,6 +15,14 @@ mod kit;
 impl Ctx<'_> {
     /// Whether this person has the brief sheet in this tab.
     pub(super) fn is_brief(&self,id:PlayerId)->bool {!self.all_full&&!(self.featured.borrow()[id.index()]&&self.standings.players[id.index()].rank<=super::sheets::FULL_SHEETS)}
+
+    /// A link under the columns that opens an entry and is named by what it holds, not by a person or a thing.
+    fn onward_link(&self,target:Ref,label:&str)->String {
+        // The kind a link names is the entry's own, which `entity_kind` in sheets.rs says (private there): of the links here,
+        // a raid's company is a group and a person's ledger a record.
+        let kind=match target {Ref::Raid(_)=>"group",_=>"record"};
+        format!("<a class=\"more\" data-ref=\"{}\" data-kind=\"{kind}\">{}</a>",self.key(target),escape(label))
+    }
 
     pub(super) fn player_sheet(&self,id:PlayerId)->Entry {
         let standing=self.standings.players[id.index()];
@@ -41,11 +50,11 @@ impl Ctx<'_> {
             // The few links that are not a name in a row, each opening the ledger of their sheet: what they knew, where they ranked
             // and the bands they were of; and the march they last mustered for.
             let mut onward:Vec<String>=Vec::new();
-            if let Some((_,facts,_))=self.knowledge_section_of(id) {onward.push(self.mention_as(Ref::Bands(id),&self.say_counted("sheet-onward-knew",facts,&[])));}
-            if !self.person_rankings(id).is_empty() {onward.push(self.mention_as(Ref::Bands(id),&self.say_plain("sheet-onward-work",&[])));}
+            if let Some((_,facts,_))=self.knowledge_section_of(id) {onward.push(self.onward_link(Ref::Bands(id),&self.say_counted("sheet-onward-knew",facts,&[])));}
+            if !self.person_rankings(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),&self.say_plain("sheet-onward-work",&[])));}
             // Where their band's history is not already the name of the band they are without, it is a link of its own.
-            if onward.is_empty()&&player.group.is_some()&&!self.band_memberships(id).is_empty() {onward.push(self.mention_as(Ref::Bands(id),"The bands they have been of"));}
-            if let Some(raid)=self.groups().raids.iter().rev().find(|company|company.mustered.contains(&id)) {onward.push(self.mention_as(Ref::Raid(raid.raid),"Marches they mustered for"));}
+            if onward.is_empty()&&player.group.is_some()&&!self.band_memberships(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),"The bands they have been of"));}
+            if let Some(raid)=self.groups().raids.iter().rev().find(|company|company.mustered.contains(&id)) {onward.push(self.onward_link(Ref::Raid(raid.raid),"Marches they mustered for"));}
             let onward=if onward.is_empty() {String::new()} else {format!("<p class=\"onward\">{}</p>",onward.join(" · "))};
             sheet.html(self.assets)+&onward
         };

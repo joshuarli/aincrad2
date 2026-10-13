@@ -912,11 +912,11 @@ below are opened the same way and look the same.
 draws a kind label (small, muted) and the title; under it a **lede** (one sentence, the one claim), a strip of **facts**
 (at most four label and value pairs; more is a list), then **sections**, each headed by a small muted heading and of at
 most five rows, one line each (a name with its muted detail and a figure at the right, or a day and what was told of
-it), and where more exist one link, "and 37 more", that opens the entry which holds them (`more_unlisted` is the same
-line as plain text where there is nothing to open). A sheet has at most one figure (a drawing and the one line that
+it), and where more exist one link, "and 37 more", that opens the entry which holds them (where there is nothing to open, the
+count is plain text, `span.detail.caption.count-more`). A sheet has at most one figure (a drawing and the one line that
 says what it shows). A section with nothing in it is not written, a long sheet is summarised and never folded away, and
 two lists of equal weight go in two columns (a person's and a group's sheet are the width of every other sheet, 880 px).
-The macros are in `templates/ui.html` (`facts`, `row`, `dated_row`, `more`, `tag`, `figure`, `cols`, `meter`, `scale`),
+The macros are in `templates/ui.html` (`facts`, `row`, `dated_row`, `more`, `tag`, `figure`, `meter`, `scale`; the two columns are `skeleton.html`'s own),
 so a new sheet is its renderer with these and a registry entry, and the shell refuses a strip of more than four
 facts (`MAX_HIGHLIGHTS`) and cuts a list to five rows (`MAX_ROWS`).
 
@@ -1066,7 +1066,7 @@ when, how long, led by whom, how many went, came back and were lost, its fights 
 what it cost and what it took and found; the test
 `every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log` holds the log to the tally); for a raid
 the call, signers and what became of each promise, the muster, who left, the plan phase by phase and the company sheet's
-battle list (`r`); a nerve row per member; the route (`templates/route.html`: safe ground, the field, then each labyrinth
+battle list (`r`); a nerve row per member; the route (`templates/place-routes.html`: safe ground, the field, then each labyrinth
 level, a stop per place in the order walked, fights, finds, traps, deaths and a boss's fall marked where they happened
 and opening their sheets); who went; the dated log (an outing whose log was not kept is told from the chronicle events
 that name it and says so); and what happened to its people within a day of its end. An outing that weighed nothing is

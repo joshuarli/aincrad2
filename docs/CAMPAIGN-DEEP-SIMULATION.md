@@ -1,7 +1,7 @@
 # Deep simulation: incidents, impressions and other minds
 
-Status: **resumed in P4 under orchestrated lanes (§0.7, §14.1), integrated on `campaign/deep-sim`.** Start from the
-handoff in §14. Written 2026-10-11 against `main` at `919638d8`, from an outside brief
+Status: **built; closed 2026-10-12 and merged into `main`.** The final report is §15; §13 is the log, §14 the
+handoff as it stood at the pause. Written 2026-10-11 against `main` at `919638d8`, from an outside brief
 (`deep-simulation.md` at the repository root) checked against the code. Where the two disagreed the code won;
 Appendix A lists the disagreements. Every `path:line` below was read at that commit and is a place to start
 looking, not a promise that the line has not moved.
@@ -797,6 +797,51 @@ Other figures the counters gave, for the owner: of 1,919 musters in three runs, 
 |---|---|---|---|---|
 | P4 impressions, **stopped part-way at the owner's request** | `45b114a8` (`fix:` `misinformed` is known to the learner only: a teller mid-episode could see it in their episode outcome; D108), `3df2a296` (the `impression` family, Cardinal's checks, the evaluator in `a2-model`, fixtures run at compile time; `a2-cardinal` depends on `a2-model`; D109, D110), `4e4b8a2a` (held impressions, saved-equals-fresh invariant, both views, `ReasonRef::Impression`; D111, D112), `916c68c4` (the `reply`, `approach` and storylet `require` hooks; `let-me-down`, `stood-by-me`, `ill-spoken-of`, `borne-out`; `warn-a-friend`; D113). `SAVE_FORMAT` 74, `PACK_FORMAT` 81, `PROTOCOL_VERSION` 41, chronicle `CODEC_VERSION` 2 | the worker's: a2-sim (1,218 pass), a2-agent (477), the a2-cardinal impression and telling tests by name, `cargo check --workspace --all-features --tests`, both lints | **None from a batch.** Each shipped impression changes a chosen act in a fixture and does not with `impression-limit 0` (register row 7, by fixture) | No batch, no smoke: who holds each impression and how often a reason names one is unknown (register row 8 `not run`). The whole a2-cardinal suite, a2-analysis, a2-runtime and worldlab's tests were not run after `916c68c4`; `battlelab check` has not judged the new crate edge; `make ci` not run since P3 |
 
+| Phase | Landed | Commands | Figures | Unverified |
+|---|---|---|---|---|
+| P4 finish | `4a916abe` (overlays `off.kdl`/`no-impressions.kdl`, `worldlab player` impressions, `impressions.holders_permille.*` and `impressions.named_by_events.*`), `e3117da7` (`let-me-down` counted over a fortnight: it was held by 519, 448, 480 permille of the living, over half in seed 1) | the standard batch shipped and with `off.kdl` into `batches/deep-sim/p4-on`, `p4-off`; one-seed attempts for the rewrite | After the rewrite: `let-me-down` 301, 365, 314; `stood-by-me` 338, 295, 292; `ill-spoken-of` 37, 37, 50; `borne-out` 16, 21, 22 (permille of the living); `p4-off` equals P3's off batch on every key but five funnel counters, which count the new `warn-a-friend` offer being evaluated and refused | Direction of the clear-day movement (floor 3 on day 75, 67, 71 on; 68, 100, 82 off) is not established by three seeds |
+| P5/P6 tranche | roster input (`a1e780c7` and its merge: `raid-roster-seen`, curve `raid-roster-gathered`, `withhold-roster`, funnel row `roster-weighed`), presumed knowledge and answer counts (`lane/minds-state`), its uses in tellings, sales and warnings, the expected answer with its forecast field and health rows, the briefing bridge without `Raid.prepared`, `worldlab packet`; formats `SAVE_FORMAT` 77, `PACK_FORMAT` 85, `PROTOCOL_VERSION` 43; D114 to D121 | the §5.6 matrix (`experiments/deep-sim/matrix.json`, 10 candidates, 30 runs) into `batches/deep-sim/p7-matrix`; held-out seeds 101, 102, 142 shipped and with `off.kdl`, once | See the register below | See §15 |
+
+**Matrix at the close (final tree, standard seeds 1, 2, 42; paired median difference of the variant against the shipped pack, bootstrap interval, `*` where the matrix's noise test is exceeded; clear days are floor 3).**
+
+| Capability removed | Floor 3 clear day | Deaths | Boss surprises | Musters formed | Class |
+|---|---|---|---|---|---|
+| All of them (`off`) | +16 [-2, 35] | +1 [-5, 6] | 0 [-1, 5] | +31 [-21, 34] | the world's baseline; no single item exceeds noise |
+| Incidents (store, telling, everything that reads them) | -2 [-16, 14] | -3 [-5, 13] | 0 [0, 1] | +3 [-16, 35] | floor 1 cleared 12 days sooner without them `*` [-15, -8]; otherwise no measurable effect |
+| Incidents in tavern talk | +14 [0, 16] | -1 [-5, 3] | +1 [-1, 2] | +21 [10, 51] `*` | changes how many musters form, no other outcome |
+| Impressions | +6 [4, 16] `*` | 0 [-11, 1] | +2 [1, 2] `*` | +23 [1, 29] `*` | changes outcomes: with them fewer sign up (sign-ups +237 [17, 366] `*` without) and floor 3 clears sooner |
+| Roster input | -10 [-16, 25] | -4 [-8, 0] | 0 [-1, 1] | -10 [-15, 48] | no measurable effect in three seeds (on the wave-1 tree two seeds cleared about 40 days sooner with it and one 6 days later; on this tree the median is 10 days later with it: the sign moved) |
+| Presumed knowledge | +23 [-3, 53] | -7 [-11, -1] `*` | +2 [0, 5] | +46 [7, 69] `*` | changes outcomes, and at a cost: with it fewer musters form and more people die |
+| Expected answer | +3 [-9, 17] | -1 [-3, 2] | 0 [-1, 1] | +11 [6, 35] `*` | changes who forms musters, nothing else |
+| Briefing by telling (against the pooled muster) | 0 [0, 7] | 0 [-5, 0] | 0 [0, 1] | 0 [0, 4] | no measurable effect: a briefing carries no stakes in the batch; fixtures show it matters when a pattern is missed |
+
+**Held-out seeds 101, 102, 142 (run once, after the standard seeds were closed).** Shipped against `off`: floor 3 on
+day 66, 68, 62 against 74, 48, 114; deaths 19, 20, 13 against 21, 18, 21; musters formed 32, 41, 45 against 40,
+23, 51; every impression is held by some and by fewer than half (`let-me-down` 287, 244, 278; `stood-by-me` 281,
+244, 427; `ill-spoken-of` 60, 11, 53; `borne-out` 16, 11, 21). Where the standard seeds' median moved by 16 days
+sooner for the shipped pack, the held-out median moved by 8.
+
+**Register at the close (§7).**
+
+| # | Status | Proof |
+|---|---|---|
+| 1 | unmet on known failures, plus one new | `make -k ci` on `37ac57af`: determinism passes (five seeds); battle checks fail `morale-cascade` and `narration-reads-well`, and the tests fail `a2-battlelab` `every_fast_check_suite_passes_on_the_shipped_packs`, a2-worldlab `report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it` and `report::tests::a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it` (all known or predating the campaign), and a2-worldlab bin `tests::allocation_measurement_preserves_hash_and_excludes_persistence` (new, untriaged: deallocations 2,094,309 against 2,094,306 with equal allocations and bytes); `make exercise` fails as at P0 ("day 100 decision cost was not measured") |
+| 2 | met, with one exception | every mutation of §5.7 is a test over both views except "a guild backing pledged in private", which was not written |
+| 3, 4 | met | P2 fixtures; `worldlab why --roles --effects --max-hops --max-nodes` |
+| 5, 6 | met | P3 and P4 tests |
+| 7 | met | each impression changes a chosen act in a fixture and does not with `impression-limit 0` |
+| 8 | met on the held-out seeds; unmet on one standard seed | `borne-out` holds for 22, 0, 11 permille (seed 2: nobody) in the standard seeds and 16, 11, 21 on the held-out; its reason appears on 228, 32, 264 events |
+| 9 | met | P5 tests; in the standard batch the proposals made to a target expected under 200 per mille fall from 368, 444, 285 (practical), 730, 1608, 955 (social), 1639, 2728, 580 (information) without the gate to about zero with it |
+| 10 | met | `worldlab health` forecast rows, `forecast.<class>.<band>.proposals` and `.accepted` in the batch |
+| 11 | met | `p4-off` and `w1-off` equal P3's off batch on every key but the `warn-a-friend` offer counters |
+| 12 | met | the table above, with the P1 register |
+| 13 | met | roster and briefing built by their triggers, absence with a cause not built; each has its paired variant |
+| 14 | unmet on the baseline, as before | the encoded chronicle was over its gate before the campaign; `make exercise` fails before it measures (§15) |
+| 15 | met | saved-run tests with every store populated |
+| 16 | met | protocol round-trip fixtures; scripted external turn; `warn-a-friend` in `opportunities` |
+| 17 | met | `docs/story-reading/deep-sim/` |
+| 18 | pending the owner | |
+
 **Reading rule (written 2026-10-12, before any final run was opened).** One seed (1), the shipped pack and the same
 pack with `experiments/deep-sim/off.kdl`, 200 people, three floors, 180 days, saved with `worldlab world`. Items are
 the ten `commitment-refused` events of highest notability whose reasons name an impression (`worldlab packet
@@ -889,6 +934,67 @@ ready items.
   boards) were not built; a refusal's impression-backed causes share the three belief-learning slots.
 - Only the owned `Observation` carries `opportunities`; a decision over the borrowed view never takes a storylet
   offer.
+
+## 15. Final report (2026-10-12)
+
+**Built and measured.**
+- P0: three defects repaired (`d54b9497` sour memories signed, `313ed257` the nerve band check binds, `a91c2fec`
+  calibration docs); the blindness helper.
+- P1: the society's links measured. Combat orders and standards, tavern gossip and guild knowledge each made the
+  world clear sooner when removed; the quartermaster never issued anything.
+- P2: causal links L1 to L6 and a bounded `worldlab why`.
+- P3: incidents held by everyone in every seed, told in talk, with `incident-learned`.
+- P4: four impressions, held by some and by fewer than half of the living, naming events in reasons.
+- P5: presumed knowledge and answer counts on the relationship, their uses in tellings, sales and warnings, and the
+  expected answer with its forecast field and health rows.
+- P6: the roster input and the briefing bridge; absence with a cause was not built (1.1 to 4.1% of no-shows against a
+  10% trigger).
+- P7: the matrix and the held-out seeds above; ten reading items, five warnings and three lives read by three
+  readers (`docs/story-reading/deep-sim/`).
+
+**Built and not measured to a conclusion.**
+- The roster input has no outcome that exceeds the matrix's noise test in three seeds. On the wave-1 tree the
+  shipped pack cleared floor 3 about 40 days sooner than the roster-off pack in two seeds and 6 days later in
+  the third; on the final tree the median is 10 days later with it, interval [-16, 25]. Its sign moved between
+  trees, so no direction is claimed.
+- Every lie-driven path (lie, correction, withdrawal, `falsely-accused`, `wrong-belief-use`) is proven by fixture
+  only: no native person lies and no such event occurred in any run.
+- `borne-out` and `warn-a-friend` are rare (0 to 22 permille of the living; the warning is told a handful of
+  times a run).
+- A briefing carries no stakes in the batch.
+
+**Not built.** Written incidents (guides and boards); absence with a cause; `AffairBelief` as an incident kind;
+a text client that can tell an incident; belief-use capture beyond route and zone-danger beliefs. The expected
+answer has no decay: a person refused enough in one class is not asked again in it (D118).
+
+**Defects found and repaired on the way.**
+- `fix:` commits: sour memories, the nerve band, a belief-use pass that tallied (`755b1329`), a told thing
+  found wrong known to its teller (`45b114a8`).
+- Two overflow sites in decision code, `keys()` in `materials.rs` and `gather()` in `wants.rs`, where an unknown
+  route made `now + u32::MAX` panic (`d5cef9ef`): these would have crashed any run that reached them.
+- A report defect: deaths in an outing's log were folded into "(n in the same minute)", naming one of several
+  (`37ac57af`).
+- A telling-pack gap (the roster reason) and three tests that pinned the earlier window or claimed the stores
+  change nothing, all corrected where they were wrong.
+
+**For the owner, beyond §11.**
+- **Presumed knowledge costs musters and lives in this world, though floor 3 clears no later:** without it
+  deaths fall by 7 [-11, -1] and 46 more musters form. Leaving out what a listener is presumed to hold also keeps raid calls from travelling. This is the
+  capability's first honest finding; the simulation was not tuned to hide it (rule 7).
+- **Impressions make fewer people sign up** (237 more sign-ups without them) yet floor 3 clears sooner with them.
+- **Self-directed promises** exist in the pack for both runs: "Asuna promised Asuna a payment of 567 col". It
+  predates this work and is not repaired.
+- **The reading packets' pairing is too loose:** the counterpart by person and day is another offer in most
+  items. A pairing by the same proposal with one switch off would serve; the tool's rules were corrected for the
+  lives window and the selection by sign, not for the pairing.
+- **Two a2-worldlab tests are red on `main` for reasons that predate the campaign:** `karma_replayed_from_the_chronicle_ends_where_the_world_left_it`
+  (it ends at -300 or -502 where the test says -678: it is sensitive to world behaviour) and
+  `a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it` (its app.js text assertion names code the
+  address change replaced).
+- **Contract changes** are D114 to D121; formats `SAVE_FORMAT` 77, `PACK_FORMAT` 85, `PROTOCOL_VERSION` 43.
+  Switches are uncalibrated `tuning` fields (D121).
+- **The spec text** of §5.2 (written incidents), §5.3 and §9 describes some things that were dropped or built
+  differently; the code and the decisions are the record.
 
 ## Appendix A. Where the brief and the code disagreed
 

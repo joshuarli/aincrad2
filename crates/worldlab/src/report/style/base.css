@@ -20,18 +20,15 @@ figure { margin: 0; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--ink); }
 button { font: inherit; color: inherit; }
-strong { font-weight: 600; }
-.column { width: min(var(--column), 100% - 2 * var(--s3)); margin-inline: auto; }
+b, strong { font-weight: 600; }
 .label {
     font: 600 var(--t-small) / 1.2 var(--serif);
     color: var(--muted);
 }
 
 /* ── Masthead ────────────────────────────────────────────────────────────── */
-.masthead { padding-block: var(--s5) var(--s4); }
 h1 {
     margin: var(--s3) 0;
     font: 600 var(--t-display) / 1.2 var(--serif);
     text-wrap: balance;
 }
-.dek { font-size: var(--t-body); line-height: 1.55; color: var(--muted); text-wrap: balance; }

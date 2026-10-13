@@ -3,7 +3,6 @@ use std::collections::{BTreeMap,BTreeSet};
 use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
 use a2_base::{SimTime,ids::*};
-use a2_content::runtime::FactName;
 use super::{assets::html,sheets::{Ctx,Ref},works::plural};
 pub(super) const TITLE:&str="Fame and karma";
 /// How many people a card of the panel ranks.
@@ -11,19 +10,6 @@ const RANKED:usize=6;
 /// The columns the panel's drawing sorts everyone's karma into, half of them either side of zero.
 const BINS:i64=10;
 
-/// A display name for the confidence-weighted fame tally; 1,500 is where a known
-/// person's harmful deeds and refusals begin to carry their authored cost.
-pub(super) fn fame_level(fame:u32)->&'static str {
-    match fame {
-        0..=1_499=>"Citizen",
-        1_500..=4_999=>"Established",
-        5_000..=14_999=>"Distinguished",
-        15_000..=49_999=>"Illustrious",
-        50_000..=149_999=>"Exalted",
-        150_000..=499_999=>"Legendary",
-        _=>"Godlike",
-    }
-}
 
 /// Hidden karma as a bar either side of zero: where it starts, how far it runs, its figure, and
 /// the figure against its limit for a reader who points at it.
@@ -98,10 +84,9 @@ pub(super) fn section(ctx:&Ctx,anchor:&str,scope:super::Scope)->String {
     })
 }
 /// One judgment of someone's karma by the chronicle, before the day's settling.
-pub(super) struct KarmaMove {pub time:SimTime,pub event:EventId,pub kind:ChronicleKindId,pub amount:i16}
+pub(super) struct KarmaMove {pub time:SimTime,pub event:EventId,pub amount:i16}
 #[derive(Default)]
-/// `deed_events` are the chronicle events that made someone the subject of a deed, in order.
-struct PersonRenown {karma_moves:Vec<KarmaMove>,heard_deeds:BTreeMap<u32,(i64,DeedKindId)>,deed_events:Vec<(SimTime,DeedKindId,EventId)>}
+struct PersonRenown {karma_moves:Vec<KarmaMove>}
 pub(super) struct RenownIndex {people:Vec<PersonRenown>,
     /// Each person's karma as the world reckoned it, day by day from the first to the last of the run.
     karma:Vec<KarmaLedger>,
@@ -112,24 +97,6 @@ impl RenownIndex {
     fn new(ctx:&Ctx)->Self {
         let world=&ctx.saved.world;let content=&ctx.saved.content;
         let mut people:Vec<PersonRenown>=(0..world.players.len()).map(|_|PersonRenown::default()).collect();
-        // A daily dot can say which deed's strongest reported account was heard that
-        // day. This is context from retained receipts, never an estimate of the fame rise.
-        let deed_kind=content.runtime.fact(FactName::Deed);
-        for record in world.propagation.iter().filter(|record|Some(record.key().kind)==deed_kind&&record.value>0) {
-            let deed=&content.deeds[record.key().b as usize];
-            let weight=mul_div(i64::from(deed.weight)*i64::from(record.value),i64::from(record.confidence.get()),1000);
-            if weight==0 {continue;}
-            let heard=&mut people[record.key().a as usize].heard_deeds;
-            let candidate=(weight,deed.id);
-            match heard.entry(record.time.day()) {
-                std::collections::btree_map::Entry::Vacant(entry)=>{entry.insert(candidate);},
-                std::collections::btree_map::Entry::Occupied(mut entry)=>{
-                    let held=*entry.get();
-                    // Equal account weights choose ascending deed ID, regardless of receipt order.
-                    if weight>held.0||weight==held.0&&deed.id<held.1 {entry.insert(candidate);}
-                },
-            }
-        }
         let mut broken_receipts:BTreeMap<(CommitmentId,PlayerId),usize>=BTreeMap::new();
         for event in &world.chronicle {
             let def=&content.chronicle_kinds[event.kind.index()];
@@ -148,10 +115,9 @@ impl RenownIndex {
                 .is_some_and(|obligation|matches!(obligation.status,a2_sim::state::OStatus::Broken(a2_sim::state::BreakReason::GoodsUnavailable|a2_sim::state::BreakReason::InsufficientCol)));
             for line in &def.consequences {
                 if physical_failure&&matches!(line,a2_content::ChronicleConsequence::Karma {..}|a2_content::ChronicleConsequence::Deed {..}) {continue;}
-                if let a2_content::ChronicleConsequence::Deed {role,kind}=line&&let Some(subject)=event.actors.get(usize::from(*role)) {people[subject.index()].deed_events.push((event.time,*kind,event.id));}
                 let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};
                 let start=usize::from(*role);
-                let judged=KarmaMove {time:event.time,event:event.id,kind:event.kind,amount:*amount};
+                let judged=KarmaMove {time:event.time,event:event.id,amount:*amount};
                 if matches!(def.schema.roles[start].value_type,a2_content::ChronicleValueType::Group {..}) {
                     if let Some(actors)=event.actors.get(start..) {
                         let unique:BTreeSet<_>=actors.iter().copied().collect();
@@ -183,41 +149,12 @@ impl Ctx<'_> {
         if self.saved.content.deeds.is_empty() {return None;}
         Some(format!("{} · #{} of {}",super::grouped(u64::from(self.fame_now(id))),self.renown_index().fame_place[id.index()],self.saved.world.players.len()))
     }
-    /// Their hidden karma as a bar, where it tells them from others. Karma held at the limit either way is held by many and the
-    /// course of it is drawn on their lifeline, so the bar is left off.
-    pub(super) fn karma_figure(&self,id:PlayerId)->Option<String> {
-        let content=&self.saved.content;
-        if content.deeds.is_empty() {return None;}
-        let player=&self.saved.world.players[id.index()];
-        // Karma goes on settling toward zero in a dead person's record. Their sheet states what it was when they died,
-        // which is the figure their lifeline ends on.
-        let karma=match player.life {
-            a2_sim::state::Life::Dead {at,..}=>{
-                if !self.karma_course_exact(id,at) {return None;}
-                self.karma_course(id,at).last().expect("a start").1
-            },
-            a2_sim::state::Life::Alive=>player.renown.karma,
-        };
-        if karma.unsigned_abs()>=content.renown.karma_limit.unsigned_abs() {return None;}
-        Some(self.assets.render("karma-bar.html",context! {karma=>karma_bar(karma,content.renown.karma_limit)}))
-    }
 
     /// The authoritative daily tally of living holders' beliefs, including forgotten
     /// accounts and confidence decay. The last recorded day is the current minute.
     pub(super) fn fame_course(&self,id:PlayerId)->&[a2_sim::state::FameDay] {self.saved.world.fame_series(id)}
     /// The latest authoritative fame sample, shared by the drawing, figures and ranking.
     pub(super) fn fame_now(&self,id:PlayerId)->u32 {self.fame_course(id).last().expect("every person has an initial fame sample").fame}
-    /// Optional context for a daily rise: the strongest positive account heard that
-    /// day, with equal weights resolved by ascending deed ID. It supplies no fame value.
-    pub(super) fn fame_deed_on_day(&self,id:PlayerId,day:u32)->Option<DeedKindId> {self.renown_index().people[id.index()].heard_deeds.get(&day).map(|(_,deed)|*deed)}
-    /// The event that made someone the subject of the deed their fame was raised by on a day: the
-    /// latest of that deed's events by the end of the day. Nothing where the deed's account
-    /// reached them from an event the chronicle does not hold.
-    pub(super) fn fame_deed_event(&self,id:PlayerId,day:u32)->Option<EventId> {
-        let person=&self.renown_index().people[id.index()];
-        let (_,deed)=person.heard_deeds.get(&day)?;
-        person.deed_events.iter().rev().find(|(time,kind,_)|kind==deed&&time.day()<=day).map(|(_,_,event)|*event)
-    }
     /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment, killing and
     /// righteous duel moves it within the limits, and each new day settles it toward zero.
     pub(super) fn karma_course(&self,id:PlayerId,until:SimTime)->Vec<(SimTime,i16)> {
@@ -275,7 +212,7 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let kind=|name:&str|content.chronicle_kinds.iter().position(|def|def.name==name).map(|at|ChronicleKindId(u16::try_from(at).expect("kinds fit")));
     let (killed_player,duel,death,marked,penance,fell)=(kind("killed-player"),kind("duel"),kind("death"),kind("marked"),kind("penance-done"),kind("posting-fell"));
-    let player_cause_base=content.monsters.len()+content.bosses.len()+4;
+    let player_cause_base=content.monsters.len()+content.bosses.len()+a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len();
     let (bled_out,infected,fought)=(kind("bled-out"),kind("died-of-infection"),kind("fight-fought"));
     // A killing nobody but the two of them saw: of those who watched the first blow, only the killer and the victim were
     // among those about when the victim died. A death some time after the blow has its own company, which the chronicle
@@ -398,7 +335,17 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
         }
     }
     let end=world.time.day();
-    walks.into_iter().map(|mut walk|{settle_to(&mut walk,end);KarmaLedger {points:walk.points,inexact_from:walk.inexact_from}}).collect()
+    // The world settles everyone, the dead included, so a replay that does not end on the karma and ceiling it left them
+    // with charged a killing on the wrong event or twice (a duel's death may be a wound of an earlier fight, which the
+    // saved fights do not say), and says nothing from its last move on.
+    walks.into_iter().zip(&world.players).map(|(mut walk,player)| {
+        settle_to(&mut walk,end);
+        if walk.karma!=i32::from(player.renown.karma)||walk.ceiling!=i32::from(player.renown.ceiling) {
+            let last=walk.points.last().map_or(SimTime(0),|(time,_)|*time);
+            walk.inexact_from.get_or_insert(last);
+        }
+        KarmaLedger {points:walk.points,inexact_from:walk.inexact_from}
+    }).collect()
 }
 
 /// A killer's karma after the killing: the ceiling lowered for good, the karma held beneath it, and the costs of a

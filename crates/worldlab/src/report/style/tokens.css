@@ -5,7 +5,9 @@
  *   type     28 display, 20 title, 15 body, 12 small (weights 400 and 600)
  *   space    4, 8, 16, 24, 40
  *   radius   4 px; 999 px only for a pill
- *   border   1 px in --rule, the only border; one shadow, on whatever floats
+ *   border   1 px in --rule, the only border, with one exception: a tooltip card's left edge is
+ *            --edge-width wide, in the color of the kind or rarity it is about
+ *   shadow   one drop shadow, --shadow, on whatever floats
  *   color    ink and its quieter grades, one accent, then colors that carry meaning:
  *            rarity of a thing, tier of a person, kind of a place or boss, state of a gauge
  * The stylesheet is joined from the partials of this directory in the order assets.rs lists.
@@ -39,6 +41,7 @@
     --radius: 4px;
     --radius-pill: 999px;
     --shadow: 0 8px 32px rgb(31 36 32 / .12);
+    --edge-width: 3px;
 
     /* Color carries meaning: the rarity or grade of a thing, the tier of a person, the kind of
        a place, boss or battle, the state of a gauge, the outcome of an act. Everything else is
@@ -78,16 +81,12 @@
     --scrim: rgb(31 36 32 / .42);
 
     /* Layout of the page itself. */
-    --column: 72rem;
     /* How wide a line of prose runs before it is hard to follow back. */
     --measure: 72ch;
-    --sidebar-width: 18rem;
-    --pager-height: 3.5rem;
     /* Every dialog is one width, the width of a sheet. */
     --modal-width: 880px;
     --modal-narrow: var(--modal-width);
     --modal-medium: var(--modal-width);
-    --modal-sheet: var(--modal-width);
     /* How far each stacked dialog sits down and right of the one beneath it. */
     --modal-step: 14px;
 
@@ -107,10 +106,8 @@
     --text-xs: var(--t-small);
     --text-sm: var(--t-body);
     --text-md: var(--t-body);
-    --text-prose: var(--t-body);
     --text-lg: var(--t-title);
     --text-xl: var(--t-title);
-    --text-display: var(--t-display);
 
     --space-1: var(--s1);
     --space-2: var(--s2);
@@ -118,12 +115,9 @@
     --space-4: var(--s3);
     --space-5: var(--s4);
     --space-6: var(--s5);
-    --space-7: var(--s5);
-    --space-8: var(--s5);
 
     --radius-1: var(--radius);
     --radius-2: var(--radius);
-    --radius-3: var(--radius);
 
     --bg: var(--ground);
     --text: var(--ink);
@@ -131,7 +125,6 @@
     --line: var(--rule);
     --line-strong: var(--rule);
     --warn: var(--col);
-    --shadow-1: none;
     --shadow-2: var(--shadow);
 
     /* A tooltip is a dark card; its good and bad are the lighter grades read on dark. */
@@ -139,11 +132,6 @@
     --tip-text: var(--surface);
     --tip-good: #6fcf94;
     --tip-bad: #ef8a7b;
-
-    /* Health shades from its hue; what the last blow took is the lighter trace. */
-    --hp-saturation: 52%;
-    --hp-lightness: 40%;
-    --hp-lost: #e2a79d;
 
     --medal-gold: #c58b17;
     --medal-silver: #8796a6;
@@ -162,12 +150,4 @@
     --k-lore: var(--lore);
     --k-rule: var(--muted);
     --status-flowing: #087f9b;
-
-    /* Charts: one series colour for a lone measure, and a colour for each place col goes to. */
-    --series-1: #2a78d6;
-    --money-goods: var(--series-1); --money-food: #eb6834; --money-drink: #1baf7a;
-    --money-gear: #eda100; --money-remedies: #e87ba4; --money-bulk-stock: #9266cc;
-    --money-beds: #4f9fba; --money-rent: #cf5860; --money-stations: #718096;
-    --money-repairs: #b27b3c; --money-tempering: #7d9c32; --money-care: #ce6cae;
-    --money-pastimes: #477b5d; --money-services: #c05b2c; --money-lost: #69717d;
 }

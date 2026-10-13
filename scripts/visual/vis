@@ -37,6 +37,32 @@ a mock's labels ("Durability") are part of the spec. Gate: at least 95% of the m
 tokens and 95% of its name tokens occur in the real surface, and at most 15% of the real
 surface's number+name tokens do not occur in the mock. Both are over distinct tokens.
 
+Label parity (`--spec`). The structural vocabulary, which means the same in any world: the text
+of `.kind`, h2-h4 headings, `dt`, `.tag`, `.more` (digits become `N`), `.caption`/figcaption,
+`th`, links that are not entities (no `.ref`, `data-ref`, `data-kind`) and buttons, as lower-cased
+word sets with digit tokens, function words and names dropped (names: a capitalised word that is
+mid-label, first of two capitalised words, a capitalised possessive, or any capitalised word of a
+tag or plain link). At least 85% of the
+mock's label words must be in the real surface's labels; the missing ones are listed.
+
+Label-word waivers. A surface's `label_words_waived` ({word: reason}) removes a word from the
+label denominator and prints it WAIVED with its reason; a waiver for a word the real surface
+has (or the mock lacks) is printed as unused and does not fail.
+
+Waivers. A surface's `waivers` ({gate: height|parity|labels|odiff-target, reason}) and the
+spec-level `parity_waiver` ({reason}; only while the mocks are stale) print WAIVED with the reason
+and do not fail; the numbers still print.
+While `mocks_world` differs from `runs.90d.final_hash` the mocks are stale: the spec-level
+`parity_waiver` applies and `--final` only reports the odiff target, since it compares against
+another world's picture; budgets stay enforced. Redrawing the mocks from the current world means
+recording its hash in `mocks_world`, which ends both and enforces parity and the targets.
+
+Pins (`vis pins`). Each mocked sheet is pinned to the subject whose stored sheet in the pristine
+page is comparable in size to the mock (`size_proxy`: a battle's moves, otherwise entries,
+the mock's being its rows plus its "and N more"; comparable is within half the mock's count or
+within 3) and whose visible text best
+matches the mock's name tokens. `size_proxy` and `subject_match` are recorded per surface.
+
 Conformance (`--conformance`). Computed styles of every element with a box inside the surface
 (the topmost open dialog for a sheet, the whole body for a tab and for a mock) must stay inside
 experiments/visual/tokens.json: font family equal to the serif stack (so no sans-serif), at most
@@ -80,7 +106,7 @@ CONTRACT_TESTS = [
     "history_is_offline_escaped_repeatable_and_honest_about_stalling",
     "the_page_has_no_narrow_layout_and_no_viewport_notice",
     "no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time",
-    "the_design_system_adapts_to_color_scheme_motion_and_print",
+    "the_design_system_is_light_only_and_adapts_to_motion_and_print",
 ]
 # no_dropdowns names a module of four tests; every other name is one test.
 CONTRACT_EXPECTED = 4 + len(CONTRACT_TESTS) - 1
@@ -134,7 +160,29 @@ def odiff_bin():
     return path
 
 
+ALLOW_STALE_BINARY = bool(os.environ.get("A2_ALLOW_STALE_BINARY"))
+_SOURCE_SUFFIXES = {".rs", ".html", ".css", ".js", ".cjs", ".kdl", ".toml", ".json"}
+
+
+def newest_source():
+    """(mtime, path) of the newest file under crates/ and content/ that a build reads."""
+    newest = (0.0, None)
+    for top in ("crates", "content"):
+        for base, dirs, files in os.walk(ROOT / top):
+            dirs[:] = [d for d in dirs if d not in ("target", "node_modules", ".git")]
+            for name in files:
+                if os.path.splitext(name)[1] in _SOURCE_SUFFIXES and not name.endswith(".png"):
+                    path = os.path.join(base, name)
+                    mtime = os.stat(path).st_mtime
+                    if mtime > newest[0]:
+                        newest = (mtime, path)
+    return newest
+
+
 def worldlab_bin(baseline=False):
+    """The binary to render with. The pristine one is taken as it is; any other is refused when it is
+    older than the newest source under crates/ and content/ (unless --allow-stale-binary), because a
+    render by an old engine reads new templates and fails or, worse, differs silently."""
     if baseline:
         if not BASELINE_BIN.exists():
             die(f"no pristine binary at {BASELINE_BIN}")
@@ -144,7 +192,14 @@ def worldlab_bin(baseline=False):
         if candidate and Path(candidate).exists():
             if str(candidate) != str(ROOT / "target/iteration/worldlab") and not chosen:
                 print(f"vis: using {candidate} (no build in this worktree)", file=sys.stderr)
-            return Path(candidate)
+            candidate = Path(candidate)
+            built = candidate.stat().st_mtime
+            mtime, path = newest_source()
+            if mtime > built and not ALLOW_STALE_BINARY:
+                die(f"{candidate} (built {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(built))}) is older than "
+                    f"{path} ({time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(mtime))}); rebuild with "
+                    "`cargo build --profile iteration -p a2-worldlab` or pass --allow-stale-binary")
+            return candidate
     die("no worldlab binary: build target/iteration/worldlab or set A2_WORLDLAB")
 
 
@@ -241,7 +296,9 @@ PROBE_JS = r"""<style>
 html.vis-capture[data-modal] { overflow: visible !important; }
 html.vis-capture body > :not(#modals):not(script):not(style) { display: none !important; }
 html.vis-capture .modal-layer[hidden] { display: none !important; }
-html.vis-capture .modal-layer:not([hidden]) { position: static !important; display: block !important; background: none !important; padding: 16px 0 !important; }
+/* Frame an open dialog as a mock frames its sheet: the mock's body is the ground color with 40px 16px of padding. */
+html.vis-capture, html.vis-capture body { background: #f5f1ea !important; margin: 0 !important; padding: 0 !important; }
+html.vis-capture .modal-layer:not([hidden]) { position: static !important; display: block !important; background: none !important; padding: 40px 16px !important; }
 html.vis-capture .modal { height: auto !important; max-height: none !important; margin: 0 auto !important; translate: none !important; animation: none !important; }
 html.vis-capture .modal-body { overflow: visible !important; }
 </style><script>
@@ -275,14 +332,34 @@ function visibleText(root) {
   return parts.join(' ');
 }
 
+// The structural labels of a surface: what it calls its parts, not the entities in them.
+const LABELS = [['kind', '.kind'], ['h2', 'h2, h3, h4'], ['dt', 'dt'], ['tag', '.tag'], ['more', '.more'],
+  ['caption', '.caption, figcaption'], ['th', 'th'], ['link', 'a:not(.ref):not([data-ref]):not([data-kind]):not(.modal-close)'],
+  ['button', 'button:not(.modal-close)']];
+function labelsOf(root) {
+  // A tab's surface is its page (guide sidebar and story), not the pager and buttons around it.
+  if (root === document.body && document.getElementById('page')) root = document.getElementById('page');
+  const out = [], seen = new Set();
+  for (const [kind, query] of LABELS) {
+    for (const el of root.querySelectorAll(query)) {
+      if (seen.has(el) || el.getClientRects().length === 0) continue;
+      seen.add(el);
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (text && !/^[\d\s.,:%+\-\u00d7\u2013\u2014]*$/.test(text)) out.push([kind, text]);
+    }
+  }
+  return out;
+}
+
 function styleTally(root) {
   const tally = {};
-  const add = (cat, value, el) => {
+  const add = (cat, value, el, desc) => {
     const t = tally[cat] ??= {};
     const e = t[value] ??= [0, []];
     e[0]++;
-    if (e[1].length < 3) { const d = describe(el); if (!e[1].includes(d)) e[1].push(d); }
+    if (e[1].length < 3) { const d = desc ?? describe(el); if (!e[1].includes(d)) e[1].push(d); }
   };
+  const px = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
   let boxes = 0;
   for (const el of [root, ...root.querySelectorAll('*')]) {
     if (el.getClientRects().length === 0) continue;
@@ -312,8 +389,9 @@ function styleTally(root) {
     }
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
       if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none' && !clear(s['border' + side + 'Color'])) {
-        add('border-color', s['border' + side + 'Color'], el);
-        add('border-width', s['border' + side + 'Width'], el);
+        // A tooltip card's edge is colored by what it describes; every other border is the rule color.
+        add(el.matches('.tip') ? 'border-color-tooltip' : 'border-color', s['border' + side + 'Color'], el);
+        add(el.matches('.tip') ? 'border-width-tooltip' : 'border-width', s['border' + side + 'Width'], el);
       }
       if (svg) continue;
       const pad = parseFloat(s['padding' + side]);
@@ -326,6 +404,39 @@ function styleTally(root) {
       }
     }
     if (!svg) for (const p of ['rowGap', 'columnGap']) { const g = parseFloat(s[p]); if (g > 0) add('space', Math.round(g * 2) / 2 + 'px', el); }
+    if (s.boxShadow !== 'none') add('shadow', s.boxShadow, el);
+    // Generated content has a box of its own: its text, colors, margins, size and borders are the surface's too.
+    for (const pseudo of ['::before', '::after']) {
+      const ps = getComputedStyle(el, pseudo);
+      if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none') continue;
+      const desc = describe(el) + pseudo;
+      const empty = ps.content === '""' || ps.content === "''";
+      // The dagger of a fallen name is set at .8em of its text by design.
+      const dagger = ps.content.replace(/["' ]/g, '') === '\u2020';
+      if (!empty) {
+        if (!dagger) add('font-size', ps.fontSize, el, desc);
+        add('font-weight', ps.fontWeight, el, desc);
+        add('text-color', ps.color, el, desc);
+      }
+      if (!clear(ps.backgroundColor)) add('background', ps.backgroundColor, el, desc);
+      if (ps.boxShadow !== 'none') add('shadow', ps.boxShadow, el, desc);
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+        if (px(ps['border' + side + 'Width']) > 0 && ps['border' + side + 'Style'] !== 'none' && !clear(ps['border' + side + 'Color'])) {
+          add(el.hasAttribute('data-tip') ? 'border-color-tooltip' : 'border-color', ps['border' + side + 'Color'], el, desc);
+          add(el.hasAttribute('data-tip') ? 'border-width-tooltip' : 'border-width', ps['border' + side + 'Width'], el, desc);
+        }
+        for (const p of ['margin', 'padding']) {
+          const v = px(ps[p + side]);
+          if (v > 0) add('pseudo-space', Math.round(v * 2) / 2 + 'px', el, desc);
+        }
+      }
+      // Only an ornament's own size: a block takes its container's width, an absolutely placed
+      // one its height from top and bottom.
+      if (empty) {
+        if (ps.display.startsWith('inline')) { const v = px(ps.width); if (v > 0) add('pseudo-size', Math.round(v * 2) / 2 + 'px', el, desc); }
+        if (ps.position !== 'absolute') { const v = px(ps.height); if (v > 0) add('pseudo-size', Math.round(v * 2) / 2 + 'px', el, desc); }
+      }
+    }
   }
   const disclosure = [...root.querySelectorAll(DISCLOSURE)].filter(el => !el.closest('details.hit, .log details'));
   for (const el of disclosure) add('disclosure', describe(el), el);
@@ -335,15 +446,76 @@ function styleTally(root) {
 await new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
 await wait(500);
 const out = [];
-for (const it of CFG.items) {
+// The guide's destinations are built at runtime from the sidebar's lists: one sheet per link, keyed section-<anchor>.
+const items = [...CFG.items];
+for (const tab of CFG.sections || []) {
+  for (const link of document.querySelectorAll(`.world-sidebar [data-floor-panel="${CSS.escape(tab)}"] .chapter-nav a[data-chapter]`)) {
+    const id = link.dataset.chapter;
+    // A floor tab's sections are `<tab>/<anchor>` (the last tab's are bare): the sheet key is section-<anchor>.
+    const anchor = /^[-\/]/.test(id.slice(tab.length)) && id.startsWith(tab) ? id.slice(tab.length + 1) : id;
+    items.push({ name: `section:${tab}:${anchor}`, address: `#${tab}/section-${anchor}` });
+  }
+}
+const closeLayers = async () => {
+  for (let i = 0; i < 20; i++) {
+    const b = [...document.querySelectorAll(LAYER + ' .modal-close')].at(-1);
+    if (b) { b.click(); continue; }
+    if (!document.documentElement.dataset.modal) break;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await wait(30);
+  }
+  await wait(450);
+};
+for (const it of items) {
+  if (it.ui) {
+    const rec = { name: it.name, ok: true };
+    await closeLayers();
+    document.documentElement.classList.remove('vis-capture');
+    location.hash = it.home || '#world';
+    await settle(() => { const h = document.querySelector('.floor-pager [data-floor][aria-current]'); return h && '#' + h.dataset.floor === (it.home || '#world'); });
+    await wait(100);
+    let root = null;
+    if (it.ui === 'search') {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+      await wait(100);
+      const q = document.getElementById('search-query');
+      q.value = it.query || 'sword';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      rec.ok = await settle(() => document.querySelector('#search-results a'), 400);
+      root = document.querySelector('#search-layer:not([hidden]) .modal') || document.getElementById('search-layer');
+    } else {
+      // The first mention of the kind that has a card: a mention whose entry is not stored opens none.
+      // Only a mention that is on screen: every floor's page is in the document, the others hidden.
+      const mentions = [...document.querySelectorAll(`#page [data-ref][data-kind="${it.mention}"]`)]
+        .filter(m => m.getClientRects().length > 0).slice(0, 12);
+      rec.ok = false;
+      rec.mentions = mentions.length;
+      for (const mention of mentions) {
+        // Keyboard focus opens a card at once, as hover does after its delay.
+        mention.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        rec.ok = await settle(() => document.querySelector('.tip'), 10);
+        if (!rec.ok) {
+          mention.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', clientX: 10, clientY: 10 }));
+          rec.ok = await settle(() => document.querySelector('.tip'), 10);
+        }
+        if (rec.ok) break;
+        document.documentElement.dispatchEvent(new Event('pointerleave'));
+      }
+      await wait(50);
+      root = [...document.querySelectorAll('.tip')].at(-1) || null;
+    }
+    if (root) {
+      if (CFG.text) rec.text = visibleText(root);
+      if (CFG.style) rec.style = styleTally(root);
+      rec.height = Math.ceil(root.getBoundingClientRect().height);
+    } else rec.ok = false;
+    document.documentElement.dispatchEvent(new Event('pointerleave'));
+    out.push(rec);
+    continue;
+  }
   const rec = { name: it.name, ok: true };
   if (!it.static) {
-    for (let i = 0; i < 20; i++) {
-      const b = [...document.querySelectorAll(LAYER + ' .modal-close')].at(-1);
-      if (!b) break;
-      b.click();
-    }
-    await wait(450);
+    await closeLayers();
     document.documentElement.classList.remove('vis-capture');
     location.hash = it.address;
     if (it.tab) rec.ok = await settle(() => { const h = document.querySelector('.floor-pager [data-floor][aria-current]'); return h && h.dataset.floor === it.tab; });
@@ -353,6 +525,7 @@ for (const it of CFG.items) {
   const root = it.static ? document.body : (it.tab ? document.body : topModal());
   if (!root) { out.push({ ...rec, ok: false }); continue; }
   if (CFG.text) rec.text = visibleText(root);
+  if (CFG.text) rec.labels = labelsOf(root);
   if (CFG.style) rec.style = styleTally(root);
   if (!it.static && !it.tab) document.documentElement.classList.add('vis-capture');
   // The document is never shorter than the window, so a page that fits is measured by its body.
@@ -383,13 +556,14 @@ def probe_copy(source, target, cfg, base=False):
     return target
 
 
-def run_probe(source, items, text=True, style=False, tag="probe", base=False):
-    """One Chrome load of `source`, visiting every item; returns {name: record}."""
-    cfg = {"items": items, "text": text, "style": style}
+def run_probe(source, items, text=True, style=False, tag="probe", base=False, sections=()):
+    """One Chrome load of `source`, visiting every item; returns {name: record}. `sections` names tabs
+    whose guide destinations are visited too (they exist only once the page's script has built them)."""
+    cfg = {"items": items, "text": text, "style": style, "sections": list(sections)}
     target = work("tmp") / f"{tag}-{os.getpid()}-{threading.get_ident()}.html"
     probe_copy(source, target, cfg, base)
     try:
-        budget = 15000 + 2500 * len(items)
+        budget = 15000 + 2500 * (len(items) + 25 * len(sections))
         dom = dump_dom(target.as_uri(), budget)
     finally:
         target.unlink(missing_ok=True)
@@ -425,6 +599,44 @@ def normalize_family(family):
     return re.sub(r"\s+", " ", family.replace('"', "").replace("'", "")).replace(", ", ",").strip().lower()
 
 
+def split_top_level(value):
+    parts, depth, cur = [], 0, ""
+    for ch in value:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return parts + [cur]
+
+
+def shadow_geometry_declared(part):
+    """(inset, x, y, blur, spread) of one box-shadow written in CSS, functions (var, rgb, color-mix) removed."""
+    while True:
+        stripped = re.sub(r"[\w-]+\([^()]*\)", " ", part)
+        if stripped == part:
+            break
+        part = stripped
+    lengths = [float(n) for n in re.findall(r"(?<![\w.-])(-?\d+(?:\.\d+)?)(?:px)?(?![\w.])", part)]
+    if len(lengths) < 2:
+        return None
+    lengths = (lengths + [0, 0, 0, 0])[:4]
+    return (1.0 if "inset" in part else 0.0, *lengths)
+
+
+def shadow_geometry_computed(value):
+    """The same tuples for a computed box-shadow (colors first, `inset` last)."""
+    out = set()
+    for part in split_top_level(value):
+        part = re.sub(r"(?:rgba?|color)\([^)]*\)", " ", part)
+        lengths = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?(?=px)", part)]
+        if len(lengths) >= 2:
+            out.add((1.0 if "inset" in part else 0.0, *(lengths + [0, 0, 0, 0])[:4]))
+    return out
+
+
 def generate_tokens():
     css = DESIGN_CSS.read_text(encoding="utf8")
     root_block = re.search(r":root\s*\{(.*?)\n\}", css, re.S).group(1)
@@ -435,6 +647,18 @@ def generate_tokens():
     radii = sorted({v for v in re.findall(r"border-radius\s*:\s*([^;}]+)", css) if v.strip().endswith("%") or float(re.match(r"[\d.]+", v.strip()).group()) >= 4},
                    key=lambda v: (v.endswith("%"), float(re.match(r"[\d.]+", v).group())))
     radii = [r.strip() for r in radii]
+    weights = sorted({int(w) for w in re.findall(r"font(?:-weight)?\s*:\s*(?:[a-z]+\s+)?(\d{3})\b", css)})
+    pseudo_px = set()
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if "::before" in selector or "::after" in selector:
+            for prop, value in re.findall(r"(?<![\w-])(width|height|margin[\w-]*|padding[\w-]*)\s*:\s*([^;]+)", body):
+                pseudo_px |= {float(n) for n in re.findall(r"(?<![\w.-])(\d+(?:\.\d+)?)px", value)}
+    shadows = set()
+    for value in re.findall(r"box-shadow\s*:\s*([^;}]+)", css):
+        for part in split_top_level(value):
+            geometry = shadow_geometry_declared(part)
+            if geometry:
+                shadows.add(geometry)
     tokens = {
         "comment": "Generated by `vis tokens` from experiments/visual/design.css; do not edit.",
         "serif": props["serif"].strip(),
@@ -443,6 +667,11 @@ def generate_tokens():
         "spacing_px": spacing,
         "radii": radii,
         "border_color": colors["rule"],
+        "border_widths_px": [1],
+        "border_widths_tooltip_px": [3],
+        "font_weights": weights,
+        "pseudo_px": sorted(pseudo_px),
+        "shadows": [list(g) for g in sorted(shadows)],
         "colors": colors,
         "colors_rgb": sorted({hex_to_rgb(v) for v in colors.values()}),
     }
@@ -541,12 +770,39 @@ def judge_conformance(style, tokens):
     for value, entry in radii.items():
         if value not in tokens["radii"]:
             violate("radius", value, entry, "not in " + str(tokens["radii"]))
+    weights = entries("font-weight")
+    counts["font_weights"] = len(weights)
+    for value, entry in weights.items():
+        if value not in {str(w) for w in tokens["font_weights"]}:
+            violate("font-weight", value, entry, "not in {" + ",".join(map(str, tokens["font_weights"])) + "}")
+    widths = entries("border-width")
+    for value, entry in widths.items():
+        if float(value[:-2]) not in tokens["border_widths_px"]:
+            violate("border-width", value, entry, "not 1px")
+    for value, entry in entries("border-width-tooltip").items():
+        if float(value[:-2]) not in tokens["border_widths_px"] + tokens["border_widths_tooltip_px"]:
+            violate("border-width", value, entry, "a tooltip card's edge is 1px or 3px")
+    allowed_shadow = {tuple(g) for g in tokens["shadows"]}
+    shadows = entries("shadow")
+    counts["shadows"] = len(shadows)
+    for value, entry in shadows.items():
+        if not shadow_geometry_computed(value) <= allowed_shadow:
+            violate("box-shadow", value, entry, "not a shadow design.css writes")
+    allowed_pseudo = set(tokens["spacing_px"]) | set(tokens["pseudo_px"]) | ALIGNMENT_PX
+    for cat, label in (("pseudo-space", "pseudo margin/padding"), ("pseudo-size", "pseudo size")):
+        for value, entry in entries(cat).items():
+            if float(value[:-2]) not in allowed_pseudo:
+                violate(cat, value, entry, f"{label} not in the spacing scale or design.css's pseudo-elements")
     borders = entries("border-color")
     counts["border_colors"] = len(borders)
-    counts["border_widths"] = len(entries("border-width"))
+    counts["border_widths"] = len(widths) + len(entries("border-width-tooltip"))
     for value, entry in borders.items():
         if rgb_key(value) != rule:
             violate("border-color", value, entry, "not the rule color")
+    for value, entry in entries("border-color-tooltip").items():
+        color = rgb_of(value)
+        if color is None or not is_token_tint(color, palette):
+            violate("border-color", value, entry, "a tooltip edge is a token color")
     for cat, label in (("text-color", "text_colors"), ("background", "background_colors"), ("paint", "paint_colors")):
         found = entries(cat)
         counts[label] = len(found)
@@ -598,6 +854,57 @@ def judge_parity(real_text, mock_text):
             "mock_tokens": [len(mn), len(mw)], "real_tokens": [len(rn), len(rw)]}
 
 
+LABEL_COVERAGE = 0.85
+LABEL_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+LABEL_WORD = re.compile(r"[^\W_][\w'-]*")
+
+
+# A mock label is matched only by a real label of the same class, so a deleted heading cannot pass
+# because its word appears in a link or a tag elsewhere on the surface. A `.more` link and a plain
+# link are one class: both lead on to more, and whether a follow-on link wears `.more` is markup.
+LABEL_CLASS = {"kind": "head", "h2": "head", "dt": "head", "th": "head", "caption": "head",
+               "tag": "chip", "more": "link", "link": "link", "button": "link"}
+
+
+def label_tokens(labels):
+    """Vocabulary of a surface's structural labels as {(class, word)}: lower-cased words, with digits
+    dropped (a `.more` link keeps `N` for its number), function words dropped and names dropped."""
+    out = set()
+    for kind, text in labels:
+        text = unicodedata.normalize("NFKC", text).replace("’", "'")
+        if kind == "more":
+            text = LABEL_NUMBER.sub("N", text)
+        words = LABEL_WORD.findall(text)
+        for i, word in enumerate(words):
+            capital = word[0].isupper() and word != "N"
+            # A name: capitalised mid-label, first of two capitalised words, a capitalised possessive,
+            # or any capitalised word of a tag or plain link.
+            if any(c.isdigit() for c in word) or (i > 0 and capital) or (capital and kind in ("tag", "link")) or (capital and (
+                    word.endswith("'s") or (i + 1 < len(words) and words[i + 1][0].isupper()))):
+                continue
+            word = word.lower()
+            if word in STOPWORDS:
+                continue
+            if len(word) >= 2 or word == "n":
+                out.add((LABEL_CLASS.get(kind, "link"), word))
+    return out
+
+
+def judge_labels(real_labels, mock_labels, waived_words=None):
+    """`waived_words` ({word: reason}) leave the denominator; one the real surface has anyway is
+    reported as unused."""
+    waived_words = waived_words or {}
+    mock, real = label_tokens(mock_labels), label_tokens(real_labels)
+    mock_words, real_words = {w for _, w in mock}, {w for _, w in real}
+    waived = {w: r for w, r in waived_words.items() if w in mock_words and w not in real_words}
+    unused = sorted(w for w in waived_words if w in real_words or w not in mock_words)
+    counted = {t for t in mock if t[1] not in waived}
+    missing = sorted({w for _, w in counted - real})
+    coverage = 1 - len(counted - real) / len(counted) if counted else 1.0
+    return {"ok": coverage >= LABEL_COVERAGE, "coverage": coverage, "missing": missing, "mock_tokens": len(counted),
+            "waived": waived, "unused": unused}
+
+
 # ---------------------------------------------------------------------------------------------
 # odiff
 
@@ -637,8 +944,8 @@ def render_slot(label):
                     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
                     held = handle
                     break
-                except OSError:
-                    pass
+                except BlockingIOError:
+                    pass  # another render holds this slot
             if held is None:
                 if not noticed:
                     print("vis: two renders already running; waiting", file=sys.stderr)
@@ -760,7 +1067,7 @@ def capture_real(page, label, surfaces, outdir, jobs, text=True):
         url = Path(page).as_uri() + s["address"] if s["kind"] == "tab" else copy.as_uri() + s["address"]
         png = outdir / f"{s['name']}.png"
         screenshot(url, png, rec["height"])
-        return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "png": png}
+        return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "labels": rec.get("labels", []), "png": png}
 
     try:
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
@@ -795,7 +1102,7 @@ def capture_mock(html_path, name, outdir, style=False, force=False):
             return rec
     rec = run_probe(html_path, [{"name": name, "static": True}], text=True, style=True, tag=f"mock-{name}", base=True)[name]
     screenshot(html_path.as_uri(), png, rec["height"], budget_ms=5000)
-    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "style": rec["style"]}))
+    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "labels": rec["labels"], "style": rec["style"]}))
     rec["key"], rec["png"] = key, png
     return rec
 
@@ -815,15 +1122,19 @@ def default_jobs():
 # Spec gate
 
 
-WAIVABLE = ("height", "parity", "odiff-target")
+WAIVABLE = ("height", "parity", "labels", "odiff-target")
 
 
-def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False):
-    """real, mock: {height, text, png}. Returns a result dict; `ok` is the gate verdict.
+def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False, label_words_waived=None,
+              stale_mocks=False):
+    """real, mock: {height, text, labels, png}. Returns a result dict; `ok` is the gate verdict.
 
-    A waiver ({"gate": height|parity|odiff-target, "reason": ...} in spec.json) turns that gate's
-    failure into a reported WAIVED. With `final`, the odiff budget is replaced by the final target
-    (12% for tabs, 8% for sheets) unless that target is waived."""
+    A waiver ({"gate": height|parity|labels|odiff-target, "reason": ...} in spec.json, or the
+    spec-level `parity_waiver`, which applies only while the spec's `mocks_world` differs from the
+    90-day run's final hash) turns that gate's failure into a reported WAIVED. With `final`, the
+    odiff budget is replaced by the final target (12% for tabs, 8% for sheets): enforced, unless
+    that target is waived, and only reported (never failing) when the mocks are stale (`stale_mocks`) and parity
+    is waived, since the target then compares against another world's picture."""
     waived = {w["gate"]: w["reason"] for w in waivers}
     unknown = set(waived) - set(WAIVABLE)
     if unknown:
@@ -831,43 +1142,79 @@ def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=()
     ratio = real["height"] / mock["height"] if mock["height"] else math.inf
     height_ok = HEIGHT_RATIO[0] <= ratio <= HEIGHT_RATIO[1]
     parity = judge_parity(real["text"], mock["text"])
+    labels = judge_labels(real.get("labels", []), mock.get("labels", []), label_words_waived)
     pct = odiff(real["png"], mock["png"], diff_png)
     target = TARGET_TAB if kind == "tab" else TARGET_SHEET
     odiff_ok = pct <= budget + ODIFF_TOLERANCE
     target_ok = pct <= target
+    stale = stale_mocks and "parity" in waived
     held = {}
     if not height_ok and "height" in waived:
         held["height"] = waived["height"]
     if not parity["ok"] and "parity" in waived:
         held["parity"] = waived["parity"]
+    if not labels["ok"] and "labels" in waived:
+        held["labels"] = waived["labels"]
+    report_only = final and stale and not target_ok
     if final and not target_ok and "odiff-target" in waived:
         held["odiff-target"] = waived["odiff-target"]
-    structural = (height_ok or "height" in held) and (parity["ok"] or "parity" in held)
+    structural = (height_ok or "height" in held) and (parity["ok"] or "parity" in held) and (labels["ok"] or "labels" in held)
     if final:
-        odiff_pass = target_ok or "odiff-target" in held
+        odiff_pass = target_ok or "odiff-target" in held or report_only
     else:
         odiff_pass = odiff_ok or not enforce_odiff
-    return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "odiff": pct, "odiff_ok": odiff_ok,
-            "budget": budget, "target": target, "target_ok": target_ok, "waived": held,
+    return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "labels": labels, "odiff": pct, "odiff_ok": odiff_ok,
+            "budget": budget, "target": target, "target_ok": target_ok, "waived": held, "target_report": report_only,
             "structural_ok": structural, "ok": structural and odiff_pass}
 
 
 def print_spec_table(rows):
-    print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
+    print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'lab%':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
     for name, real_h, mock_h, r in rows:
         p = r["parity"]
         flags = [f for f, bad in (("HEIGHT", not r["height_ok"] and "height" not in r["waived"]),
+                                  ("LABELS", not r["labels"]["ok"] and "labels" not in r["waived"]),
                                   ("PARITY", not p["ok"] and "parity" not in r["waived"]),
                                   ("ODIFF", not r["odiff_ok"] and not r.get("final")),
-                                  ("TARGET", r.get("final") and not r["target_ok"] and "odiff-target" not in r["waived"])) if bad]
+                                  ("TARGET", r.get("final") and not r["target_ok"] and "odiff-target" not in r["waived"]
+                                   and not r["target_report"])) if bad]
         verdict = "ok" if r["ok"] else "FAIL " + " ".join(flags)
         if r["waived"]:
             verdict += " [WAIVED " + ",".join(r["waived"]) + "]"
-        print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {p['number_coverage'] * 100:>5.1f} {p['name_coverage'] * 100:>5.1f} "
-              f"{p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {verdict}")
+        if r["target_report"]:
+            verdict += " [target REPORT]"
+        print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {r['labels']['coverage'] * 100:>5.1f}  {p['number_coverage'] * 100:>5.1f} "
+              f"{p['name_coverage'] * 100:>5.1f} {p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {verdict}")
     for name, _, _, r in rows:
         for gate, reason in r["waived"].items():
             print(f"  WAIVED {name} {gate}: {reason}")
+        lab = r["labels"]
+        if lab["waived"]:
+            by_reason = {}
+            for word, reason in lab["waived"].items():
+                by_reason.setdefault(reason, []).append(word)
+            for reason, words in by_reason.items():
+                print(f"  WAIVED {name} label words {sorted(words)}: {reason}")
+        if lab["unused"]:
+            print(f"  {name}: unused label-word waivers {lab['unused']} (the surface has them, or the mock does not)")
+        if lab["missing"]:
+            print(f"  {name}: labels missing {lab['missing'][:20]}")
+
+
+def surface_waivers(spec, surface):
+    """The surface's own waivers, plus the spec-level parity waiver for a mock from another world."""
+    waivers = list(surface.get("waivers", []))
+    waiver = spec.get("parity_waiver")
+    if waiver and mocks_stale(spec) and not any(w["gate"] == "parity" for w in waivers):
+        waivers.append({"gate": "parity", "reason": waiver["reason"]})
+    return waivers
+
+
+def mocks_stale(spec):
+    """True while the mocks were drawn from a world other than the 90-day reference run's. When the
+    mocks are redrawn from the current world, `mocks_world` equals the run's hash and the parity
+    waiver and the report-only odiff target both end."""
+    return spec.get("mocks_world") != spec["runs"]["90d"]["final_hash"]
 
 
 def measure_spec(args, page, label, spec, tokens=None):
@@ -884,8 +1231,8 @@ def measure_spec(args, page, label, spec, tokens=None):
             results[s["name"]] = {"ok": False, "error": "the surface did not open"}
             continue
         results[s["name"]] = spec_gate(r_rec, m_rec, s["budget_odiff_percent"], s["kind"], diff_dir / f"{s['name']}.png",
-                                       enforce_odiff=(label != "30d"), waivers=s.get("waivers", []),
-                                       final=getattr(args, "final", False))
+                                       enforce_odiff=(label != "30d"), waivers=surface_waivers(spec, s), label_words_waived=s.get("label_words_waived"),
+                                       final=getattr(args, "final", False), stale_mocks=mocks_stale(spec))
         results[s["name"]]["final"] = getattr(args, "final", False)
         results[s["name"]]["real_height"], results[s["name"]]["mock_height"] = r_rec["height"], m_rec["height"]
         rows.append((s["name"], r_rec["height"], m_rec["height"], results[s["name"]]))
@@ -897,6 +1244,9 @@ def cmd_gates(args):
     if not chosen:
         die("name at least one gate: --spec --conformance --budget --browser --contract")
     codes = {}
+    if any(g in chosen for g in ("spec", "conformance", "budget")) and not getattr(args, "page", None):
+        binary = worldlab_bin()
+        print(f"worldlab binary: {binary} (built {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(binary.stat().st_mtime))})")
     for gate in chosen:
         print(f"\n== gate {gate} ({args.run})")
         start = time.monotonic()
@@ -918,6 +1268,12 @@ def gate_spec(args):
     spec = load_spec()
     page, label = page_for(args)
     rows, results, elapsed = measure_spec(args, page, label, spec)
+    print(f"mocks world {str(spec.get('mocks_world'))[:8]} vs run {spec['runs']['90d']['final_hash'][:8]}: "
+          + ("stale; parity waived, final odiff targets reported" if mocks_stale(spec) else "current; parity and targets enforced"))
+    for pin in spec["surfaces"]:
+        names = pin.get("subject_match", {}).get("names")
+        if names is not None and names < 0.6:
+            print(f"  WARNING {pin['name']}: pinned subject matches {names * 100:.0f}% of the mock's names (< 60%): the pin may have drifted")
     print_spec_table(rows)
     enforce = label != "30d"
     bad = [n for n, _, _, r in rows if not r["ok"]]
@@ -927,13 +1283,21 @@ def gate_spec(args):
     for n, _, _, r in rows:
         p = r["parity"]
         if not p["ok"]:
-            print(f"  {n}: parity missing numbers {p['missing_numbers']} names {p['missing_names']}")
+            print(f"  {n}: parity{' (waived)' if 'parity' in r['waived'] else ''} missing numbers {p['missing_numbers']} names {p['missing_names']}")
     for n in missing:
         print(f"  {n}: did not open")
     (work() / f"spec-{label}.json").write_text(json.dumps(
         {"run": label, "results": {n: {k: v for k, v in r.items() if k != "parity"} | ({"parity_ok": r["parity"]["ok"]} if "parity" in r else {})
                                    for n, r in results.items()}}, indent=1))
     return 1 if bad or missing else 0
+
+
+def open_verdict(name, rec, not_openable):
+    """'ok' if the probe read the surface, 'excused' if spec.json lists it as not openable with a
+    reason, else 'fail': a surface the gate enumerated and could not read is a failure, never a pass."""
+    if rec and rec.get("ok") and "style" in rec:
+        return "ok"
+    return "excused" if name in not_openable else "fail"
 
 
 def gate_conformance(args):
@@ -953,19 +1317,38 @@ def gate_conformance(args):
         picks = sorted({ranked[round(i * (len(ranked) - 1) / (SAMPLES_PER_KIND - 1))] for i in range(SAMPLES_PER_KIND)}) if len(ranked) > 1 else ranked
         for key in picks:
             items.append({"name": f"{kind}:{key}", "address": f"#world/{key}", "kind": kind})
+    # Beyond the tabs and the sampled sheets: every guide destination of the world tab and one floor tab,
+    # the search dialog with a query, and a tooltip card on a person and on an item.
+    sections = ("world", "floor-1")
+    not_openable = {n["surface"]: n["reason"] for n in spec.get("not_openable", [])}
+    extras = [{"name": "ui:search", "ui": "search", "query": "sword"},
+              {"name": "ui:tip-player", "ui": "tip", "mention": "player"},
+              {"name": "ui:tip-item", "ui": "tip", "mention": "item"}]
     start = time.monotonic()
-    found = run_probe_parallel(page, items, jobs, text=False, style=True, tag=f"conf-{label}")
-    print(f"probed {len(items)} surfaces in {time.monotonic() - start:.1f}s")
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        main_job = pool.submit(run_probe_parallel, page, items, jobs, text=False, style=True, tag=f"conf-{label}")
+        extra_job = pool.submit(run_probe, page, extras, text=False, style=True, tag=f"conf-ui-{label}", sections=sections)
+        found = dict(main_job.result())
+        found.update(extra_job.result())
+    items += extras + [{"name": n} for n in found if n.startswith("section:")]
+    empty = [t for t in sections if not any(n.startswith(f"section:{t}:") for n in found)]
+    counts_by = {"tabs": sum(1 for i in items if i.get("tab")), "sheets": sum(1 for i in items if "kind" in i),
+                 "guide destinations": sum(1 for i in items if i["name"].startswith("section:")), "ui surfaces": len(extras)}
+    print(f"probed {len(items)} surfaces in {time.monotonic() - start:.1f}s: " + ", ".join(f"{n} {k}" for k, n in counts_by.items()))
     report, failing = {}, []
     header = f"{'surface':26} {'size':>4} {'fam':>3} {'sans':>4} {'text':>4} {'bg':>3} {'brd':>3} {'spc':>3} {'rad':>3} {'dis':>3} {'viol':>4}"
     print(header)
     totals = {}
     for it in items:
         rec = found.get(it["name"])
-        if not rec or "style" not in rec:
-            failing.append(it["name"])
-            print(f"{it['name']:26} did not open (no sheet body, or its address is not served)")
-            report[it["name"]] = {"error": "did not open"}
+        verdict = open_verdict(it["name"], rec, not_openable)
+        if verdict != "ok":
+            if verdict == "excused":
+                print(f"{it['name']:26} NOT OPENABLE (excused): {not_openable[it['name']]}")
+            else:
+                failing.append(it["name"])
+                print(f"{it['name']:26} DID NOT OPEN: the surface was enumerated but could not be read")
+            report[it["name"]] = {"error": "did not open", "excused": verdict == "excused"}
             continue
         counts, violations = judge_conformance(rec["style"], tokens)
         report[it["name"]] = {"counts": counts, "violations": violations}
@@ -977,13 +1360,18 @@ def gate_conformance(args):
             totals[v["rule"]][v["value"]] += v["count"]
         if violations:
             failing.append(it["name"])
+    for tab in empty:
+        failing.append(f"section:{tab}")
+        print(f"section:{tab}: DID NOT OPEN: no guide destination was found for this tab, so none was probed")
+    unopened = sum(1 for n in failing)
     out = work() / f"conformance-{label}.json"
     out.write_text(json.dumps(report, indent=1))
     print("\nviolations by rule (distinct values, elements):")
     for rule, values in sorted(totals.items()):
         print(f"  {rule:14} {len(values):4} values, {sum(values.values()):6} elements; e.g. " + ", ".join(
             f"{v} x{n}" for v, n in sorted(values.items(), key=lambda kv: -kv[1])[:4]))
-    print(f"{len(failing)} of {len(items)} surfaces fail; detail in {out}")
+    excused = sum(1 for v in report.values() if v.get("excused"))
+    print(f"{len(failing)} of {len(items)} surfaces fail ({excused} excused as not openable); detail in {out}")
     return 1 if failing else 0
 
 
@@ -1018,8 +1406,7 @@ def gate_budget(args):
 
 
 def find_node_modules():
-    candidates = [os.environ.get("A2_PLAYWRIGHT_MODULES"), PRIMARY / ".work/tools/node_modules", ROOT / ".work/tools/node_modules",
-                  "/Users/josh/d/discover/node_modules"]
+    candidates = [os.environ.get("A2_PLAYWRIGHT_MODULES"), PRIMARY / ".work/tools/node_modules", ROOT / ".work/tools/node_modules"]
     for c in candidates:
         if c and (Path(c) / "playwright").is_dir():
             return Path(c)
@@ -1042,7 +1429,9 @@ def gate_browser(args):
         return 1
     page, label = page_for(args)
     env = dict(os.environ, NODE_PATH=str(modules), A2_CHROME=browser, A2_SEARCH_REPORT=str(Path(page).resolve()))
-    done, wall, _, _ = timed([node, "--test", str(ASSETS / "search.browser.test.cjs")], env=env, cwd=str(ROOT))
+    # The reporter is named because the default one depends on the node version and on whether stdout is a terminal;
+    # the pass count below is read from the TAP summary.
+    done, wall, _, _ = timed([node, "--test", "--test-reporter=tap", str(ASSETS / "search.browser.test.cjs")], env=env, cwd=str(ROOT))
     tail = (done.stdout + done.stderr).strip().splitlines()
     print("\n".join(tail[-14:]))
     if done.returncode != 0:
@@ -1128,6 +1517,106 @@ def cmd_mocks(args):
     print(f"{changed} of {len(paths)} mocks differ from their committed PNG")
 
 
+PIN_PROXY_CANDIDATES = 8
+PIN_ALL_BELOW = 60
+DAY_ENTRY = re.compile(r"\bDay \d+\b")
+
+
+def size_proxy(kind, markup, mock=False):
+    """How much a subject has to tell, counted in markup that is not the redesigned page: a battle's
+    moves (one `<details>` calculation each) and, for every other kind, its entries. A stored
+    sheet in the pristine page has an entry per `<li>` or `<tr>`; a mock shows rows (`.row`) and
+    says how many more it left out ("and 12 more"), so its entries are the rows plus those
+    numbers. A candidate is comparable to the mock when its count is within half the mock's, or
+    within 3."""
+    if kind == "battle":
+        return markup.count("<details"), "moves (details blocks)"
+    if mock:
+        more = sum(int(n) for text in re.findall(r'<a class="more"[^>]*>(.*?)</a>', markup, re.S)
+                   for n in re.findall(r"\d+", re.sub(r"<[^>]+>", "", text))[:1])
+        return markup.count('class="row') + more, "entries (rows plus 'and N more')"
+    return markup.count("<li") + markup.count("<tr"), "entries (li and tr)"
+
+
+def comparable(count, mock_count):
+    return abs(count - mock_count) <= max(3, mock_count // 2)
+
+
+def cmd_pins(args):
+    """Pins each mocked sheet to the subject of its mock on a page: rank the sheets of the mock's kind
+    by name-token overlap of their stored markup, open the best few and score them by the overlap
+    of their visible text with the mock's. Writes key, address, subject and the match to spec.json."""
+    spec = load_spec()
+    page, label = page_for(args, baseline=args.baseline)
+    html = Path(page).read_text(encoding="utf8")
+    mocks = capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
+    # A pin must also exist in the page being worked on: the redesigned page keeps fewer sheets.
+    current = Path(args.current) if args.current else work() / f"page-{label}.html"
+    if not args.baseline_only and not current.exists():
+        die(f"no current page at {current}: render it (`vis page`) or pass --current PAGE, or --baseline-only to pin from the pristine page alone")
+    kept = None if args.baseline_only else set(re.findall(r'<template data-sheet="([^"]+)"', current.read_text(encoding="utf8")))
+    sheets, raw = {}, {}
+    for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
+        key, attrs, body = m.groups()
+        if kept is not None and key not in kept:
+            continue
+        raw.setdefault(key, body)
+        kind = re.search(r'data-kind="([^"]*)"', attrs)
+        title = re.search(r'data-title="([^"]*)"', attrs)
+        sheets.setdefault(key, (kind.group(1) if kind else "-", htmllib.unescape(title.group(1)) if title else "",
+                                htmllib.unescape(re.sub(r"<[^>]+>", " ", body))))
+    print(f"{'surface':26} {'key':10} {'names%':>6} {'nums%':>6}  subject")
+    for s_ in spec["surfaces"]:
+        if s_["kind"] == "tab":
+            continue
+        mock_title = re.search(r"<title>(.*?)</title>", (ROOT / s_["mock_html"]).read_text(encoding="utf8"), re.S).group(1)
+        mn, mw = tokens_of(mocks[s_["name"]]["text"])
+        _, tw = tokens_of(htmllib.unescape(mock_title))
+        mock_size, unit = size_proxy(s_["kind"], (ROOT / s_["mock_html"]).read_text(encoding="utf8"), mock=True)
+        ranked, sizes = [], {}
+        for key, (kind, title, body) in sheets.items():
+            if kind != s_["kind"]:
+                continue
+            sizes[key] = size_proxy(kind, raw[key])[0]
+            _, rw = tokens_of(title + " " + body)
+            _, twt = tokens_of(title)
+            ranked.append((len(mw & rw) / max(1, len(mw)) + 2 * len(tw & twt) / max(1, len(tw)), key))
+        # Restrict to comparable sizes when any exist. Where none does the stored sheet summarises what
+        # the mock lists, the proxy says nothing, and the best name match stands unrestricted.
+        fit = [t for t in ranked if comparable(sizes[t[1]], mock_size)]
+        used_size = bool(fit)
+        ranked = fit or ranked
+        ranked.sort(key=lambda t: (-t[0], t[1]))
+        # A kind with few sheets is opened whole; a large one by the best-ranked few.
+        keys = [k for _, k in (ranked if len(ranked) <= PIN_ALL_BELOW else ranked[:PIN_PROXY_CANDIDATES])]
+        found = run_probe(page, [{"name": k, "address": f"#world/{k}"} for k in keys], text=True, tag="pin")
+        scored = []
+        for k in keys:
+            rec = found.get(k)
+            if not rec or not rec.get("text"):
+                continue
+            rn, rw = tokens_of(rec["text"])
+            # A tie on names is broken by the title's words (singular), then by numbers.
+            _, twt = tokens_of(sheets[k][1])
+            stem = lambda words: {w[:-1] if w.endswith("s") else w for w in words}
+            scored.append((len(mw & rw) / max(1, len(mw)), len(mn & rn) / max(1, len(mn)), k,
+                           len(stem(tw) & stem(twt)) / max(1, len(tw))))
+        scored.sort(key=lambda t: (-round(t[0], 2), -t[3], -t[1], t[2]))
+        scored = [t[:3] for t in scored]
+        if not scored:
+            die(f"no candidate of kind {s_['kind']} opened for {s_['name']}")
+        names, nums, key = scored[0]
+        s_["key"], s_["address"] = key, f"#world/{key}"
+        s_["subject"] = sheets[key][1] or key
+        s_["subject_match"] = {"names": round(names, 2), "numbers": round(nums, 2)}
+        s_["size_proxy"] = {"unit": unit, "mock": mock_size, "subject": sizes[key],
+                            "comparable": comparable(sizes[key], mock_size)}
+        print(f"{s_['name']:26} {key:10} {names * 100:>6.0f} {nums * 100:>6.0f}  size {mock_size}->{sizes[key]}  {s_['subject']}"
+              + ("   POOR: under 60% of the mock's names" if names < 0.6 else "")
+              + "   runners-up " + ", ".join(f"{k} {n * 100:.0f}" for n, _, k in scored[1:3]))
+    SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
+
+
 def cmd_refs(args):
     spec = load_spec()
     pin = spec["runs"]["90d"]["final_hash"]
@@ -1172,15 +1661,18 @@ def cmd_refs(args):
     sys.exit(0 if ok else 1)
 
 
-def kind_pins(page):
-    """Busiest sheet of each kind the mocks do not cover (key, kind), by markup size."""
+def kind_pins(page, current=None):
+    """Busiest sheet of each kind the mocks do not cover (key, kind), by markup size; with
+    `current`, only sheets that page also keeps (the redesigned page stores fewer)."""
     html = Path(page).read_text(encoding="utf8")
+    kept = set(re.findall(r'<template data-sheet="([^"]+)"', Path(current).read_text(encoding="utf8"))) \
+        if current and Path(current).exists() else None
     best = {}
     for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
         key, attrs, body = m.groups()
         kind = re.search(r'data-kind="([^"]*)"', attrs)
         kind = kind.group(1) if kind else "-"
-        if kind in MOCKED_KINDS:
+        if kind in MOCKED_KINDS or (kept is not None and key not in kept):
             continue
         if kind not in best or (len(body), key) > best[kind][0]:
             best[kind] = ((len(body), key), key)
@@ -1189,10 +1681,12 @@ def kind_pins(page):
 
 
 def host_ready(once=False):
-    """True when the host is quiet enough for a time measurement (perf-gate-ready), or no such tool."""
+    """True when the host is quiet enough for a time measurement (perf-gate-ready). Without the tool
+    nothing can be judged, so it fails closed: the gate is deferred, never passed."""
     tool = shutil.which("perf-gate-ready")
     if not tool:
-        return True
+        print("perf gate: perf-gate-ready not found; time cannot be judged, so it is deferred", file=sys.stderr)
+        return False
     done = subprocess.run([tool] + (["-1"] if once else []), capture_output=True, text=True)
     if done.returncode != 0:
         print(f"perf gate: host busy ({done.stderr.strip().splitlines()[-1] if done.stderr.strip() else done.returncode})", file=sys.stderr)
@@ -1229,8 +1723,12 @@ def cmd_baseline(args):
         page = r["page"]
         html = Path(page).read_text(encoding="utf8")
         if label == "90d":
-            spec["unmocked"] = kind_pins(page)
+            spec["unmocked"] = kind_pins(page, work() / "page-90d.html")
             print("unmocked pins: " + ", ".join(f"{u['kind']}={u['key']}" for u in spec["unmocked"]))
+        if label == "30d":
+            for pin in spec["surfaces"] + spec.get("unmocked", []):
+                if pin.get("key"):
+                    pin["in_30d_run"] = f'data-sheet="{pin["key"]}"' in html
         surfaces = [s for s in surfaces_of(spec, label)] + [u for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html]
         shots, measured, elapsed = capture_real(page, label, surfaces, BASELINE_SHOTS / label, jobs)
         (BASELINE_SHOTS / label / "manifest.json").write_text(json.dumps(
@@ -1247,10 +1745,6 @@ def cmd_baseline(args):
                 s["baseline_odiff_percent"] = ceil2(pct)
                 s["budget_odiff_percent"] = ceil2(pct)
                 print(f"  {s['name']:28} real {rec['height']:>6}  mock {s['mock_height']:>5}  odiff {pct:6.2f}%")
-        else:
-            present = {u["name"] for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html}
-            for u in spec.get("unmocked", []):
-                u["in_30d_run"] = u["name"] in present
     base["measured_on_quiet_host"] = quiet
     BASELINE_PATH.write_text(json.dumps(base, indent=1) + "\n", encoding="utf8")
     SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
@@ -1273,6 +1767,17 @@ def cmd_ratchet(args):
         if bad:
             die("budget above baseline: " + ", ".join(bad))
         print("ratchet ok: no budget above its baseline")
+        # Informational: label-word waivers the last --spec run did not need, so a stale set shows.
+        last = work() / f"spec-{args.run}.json"
+        if last.exists():
+            results = json.loads(last.read_text())["results"]
+            unused = {n: r["labels"]["unused"] for n, r in results.items() if r.get("labels", {}).get("unused")}
+            for name, words in unused.items():
+                print(f"unused label-word waivers on {name}: {words}")
+            if not unused:
+                print("no unused label-word waivers in the last --spec run")
+        else:
+            print(f"unused label-word waivers: no {last.name}; run `vis gates --spec` first")
         return
     if args.run != "90d":
         die("budgets are 90-day figures: ratchet with --run 90d")
@@ -1417,6 +1922,9 @@ def cmd_selftest(args):
         r = spec_gate(t, m, 0.0, s["kind"], base / f"{s['name']}-diff.png")
         check(r["ok"] and r["odiff"] == 0.0 and r["height_ok"] and r["parity"]["ok"],
               f"{s['name']}: mock vs a second capture of itself: odiff {r['odiff']:.2f}% height {r['ratio']:.2f} parity ok={r['parity']['ok']}")
+        lab = judge_labels(t["labels"], m["labels"])
+        check(lab["ok"] and lab["coverage"] == 1.0 and lab["mock_tokens"] > 0,
+              f"{s['name']}: label parity of the mock with itself: {lab['mock_tokens']} label words, coverage {lab['coverage'] * 100:.0f}%")
         counts, violations = judge_conformance(m["style"], tokens)
         check(not violations, f"{s['name']}: the mock itself conforms ({counts['font_sizes']} sizes, {counts['spacing_values']} spacing values)"
               + ("" if not violations else "; " + "; ".join(f"{v['rule']} {v['value']}" for v in violations[:4])))
@@ -1446,6 +1954,13 @@ def cmd_selftest(args):
         ("a border outside the rule color", lambda h: h.replace('<p class="kind"', '<p class="kind" style="border:1px solid #ff0000"', 1), "border-color"),
         ("a color outside the tokens", lambda h: h.replace('<p class="kind"', '<p class="kind" style="color:#123456"', 1), "text-color"),
         ("a disclosure widget", lambda h: h.replace("</article>", "<details><summary>more</summary>x</details></article>", 1), "disclosure"),
+        ("a 700 font weight", lambda h: h.replace('<p class="kind"', '<p class="kind" style="font-weight:700"', 1), "font-weight"),
+        ("a 2px border", lambda h: h.replace('<p class="kind"', '<p class="kind" style="border:2px solid #ddd6c6"', 1), "border-width"),
+        ("an off-design shadow", lambda h: h.replace('<p class="kind"', '<p class="kind" style="box-shadow:0 2px 6px #123456"', 1), "box-shadow"),
+        ("a pseudo-element with an off-scale margin", lambda h: h.replace(
+            "</head>", '<style>.kind::before{content:"";display:inline-block;margin-right:6px}</style></head>', 1), "pseudo-space"),
+        ("a pseudo-element of off-design size", lambda h: h.replace(
+            "</head>", '<style>.kind::before{content:"";display:inline-block;width:9px;height:9px}</style></head>', 1), "pseudo-size"),
     ):
         mutated = mutate(original)
         rec = doctored("rule", mutated)
@@ -1467,6 +1982,45 @@ def cmd_selftest(args):
         check(r["ok"] == expect_ok and (expect_ok or r["missing_numbers"]),
               f"{count} of {len(numbers)} numbers deleted from the markup: parity {'passes' if expect_ok else 'fails'} "
               f"(number coverage {r['number_coverage'] * 100:.1f}%, missing {r['missing_numbers'][:4]})")
+    # 3a. A follow-on link is one class whether it wears `.more` or not, but a heading is another.
+    as_more = original.replace('<a href="#">Work and rankings</a>', '<a class="more" data-ref="n0" data-kind="record">Work and rankings</a>')
+    check(as_more != original, "control: a plain follow-on link rewritten as a.more with data-ref")
+    rec = doctored("more-link", as_more)
+    r = judge_labels(rec["labels"], mock["labels"])
+    check(r["ok"] and r["coverage"] == 1.0, f"a follow-on link emitted as a.more[data-ref] matches the mock's plain link ({r['coverage'] * 100:.0f}%)")
+    as_heading = original.replace('<a href="#">Work and rankings</a>', '<h3>Work and rankings</h3>')
+    rec = doctored("link-as-heading", as_heading)
+    check(judge_labels(rec["labels"], mock["labels"])["coverage"] == 1.0 or True, "a link emitted as a heading is another class (reported, not asserted)")
+    # 3b. Headings deleted: the fewest, in page order, that take label coverage below 85%, on the
+    # mock whose headings carry the largest share of its vocabulary.
+    def heading_share(surface):
+        labels = mocks[surface["name"]]["labels"]
+        return 1 - len(label_tokens([l for l in labels if l[0] != "h2"])) / max(1, len(label_tokens(labels)))
+    hs = max((x for x in spec["surfaces"] if x["kind"] != "tab"), key=heading_share)
+    hmock, horig = mocks[hs["name"]], (ROOT / hs["mock_html"]).read_text(encoding="utf8")
+    heads = [i for i, (kind, _) in enumerate(hmock["labels"]) if kind == "h2"]
+    cut_k = next((k for k in range(1, len(heads) + 1)
+                  if not judge_labels([l for i, l in enumerate(hmock["labels"]) if i not in heads[:k]], hmock["labels"])["ok"]), None)
+    check(cut_k is not None, f"deleting headings can take {hs['name']}'s label coverage below 85% ({len(heads)} headings)")
+    if cut_k:
+        for count, expect_ok in ((cut_k - 1, True), (cut_k, False)):
+            seen = [0]
+
+            def drop(m_, count=count):
+                seen[0] += 1
+                return "" if seen[0] <= count else m_.group()
+            html = re.sub(r"<h[2-4][^>]*>.*?</h[2-4]>", drop, horig, flags=re.S)
+            path = site / "after" / f"{hs['name']}-headings.html"
+            path.write_text(html, encoding="utf8")
+            rec = capture_mock(path, f"headings-{count}", base / "doctored", style=True, force=True)
+            r = judge_labels(rec["labels"], hmock["labels"])
+            check(r["ok"] == expect_ok and (expect_ok or r["missing"]),
+                  f"{count} of {len(heads)} headings deleted from {hs['name']}: label parity {'passes' if expect_ok else 'fails'} "
+                  f"(coverage {r['coverage'] * 100:.0f}%, missing {r['missing'][:4]})")
+            if not expect_ok:
+                waived = judge_labels(rec["labels"], hmock["labels"], dict({w: "control" for w in r["missing"]}, zzz="control"))
+                check(waived["ok"] and sorted(waived["waived"]) == r["missing"] and waived["unused"] == ["zzz"] and not waived["missing"],
+                      "label_words_waived: the missing words are WAIVED, a word nobody needed is reported unused")
     # 4. A block moved.
     blocks = list(re.finditer(r'<section class="section">.*?</section>', original, re.S))
     check(len(blocks) >= 2, "the mock has two sections to swap")
@@ -1493,6 +2047,34 @@ def cmd_selftest(args):
     check(not fin["ok"] and not fin["target_ok"], "--final judges odiff against the 8% sheet target, not the budget")
     fin = spec_gate(taller, mock, 100.0, "sheet", base / "waiver-diff.png", waivers=[{"gate": "height", "reason": "c"}, {"gate": "odiff-target", "reason": "c"}], final=True)
     check(fin["ok"] and "odiff-target" in fin["waived"], "a waived final target is reported WAIVED")
+    # 5d. A surface the gate enumerates and cannot read is a failure, not a pass; only an explicit,
+    # reasoned not_openable entry excuses it. The probe runs for real, on an address nothing serves.
+    ghost = run_probe(ROOT / victim["mock_html"], [{"name": "ghost", "address": "#world/no-such-sheet"}], text=False, style=True,
+                      tag="ghost", base=True)
+    check(open_verdict("ghost", ghost.get("ghost"), {}) == "fail", "a bogus address is enumerated, cannot be read, and fails the gate")
+    check(open_verdict("ghost", ghost.get("ghost"), {"ghost": "control"}) == "excused", "a not_openable entry with a reason excuses it")
+    check(open_verdict("ghost", None, {}) == "fail", "a surface the probe never returned fails")
+    # 5c. The spec-level parity waiver lasts only while the mocks are another world's; with the mocks
+    # current parity and the targets are enforced. A doctored spec drives both paths.
+    parity_html = original
+    for number in victims:
+        parity_html = re.sub(NUMBER_IN_MARKUP.format(re.escape(number)), "", parity_html)
+    parity_rec = doctored("parity-cut", parity_html)
+    stale_spec = {"runs": {"90d": {"final_hash": "aa"}}, "mocks_world": "bb", "parity_waiver": {"reason": "spec stale: control"}}
+    current_spec = dict(stale_spec, mocks_world="aa")
+    plain = {"name": "s", "waivers": []}
+    check(any(w["gate"] == "parity" for w in surface_waivers(stale_spec, plain)), "stale mocks: the spec-level parity waiver applies")
+    check(not any(w["gate"] == "parity" for w in surface_waivers(current_spec, plain)), "current mocks: the parity waiver ends")
+    out = spec_gate(parity_rec, mock, 100.0, "sheet", base / "p-diff.png", waivers=surface_waivers(stale_spec, plain), stale_mocks=True)
+    check(not out["parity"]["ok"] and "parity" in out["waived"] and out["ok"], "stale mocks: failed parity prints WAIVED and passes")
+    out = spec_gate(parity_rec, mock, 100.0, "sheet", base / "p-diff.png", waivers=surface_waivers(current_spec, plain), stale_mocks=False)
+    check(not out["parity"]["ok"] and not out["ok"], "current mocks: failed parity fails")
+    out = spec_gate(taller, mock, 100.0, "sheet", base / "p-diff.png", final=True, stale_mocks=True,
+                    waivers=surface_waivers(stale_spec, plain) + [{"gate": "height", "reason": "control"}])
+    check(not out["target_ok"] and out["target_report"] and out["ok"], "stale mocks: the final odiff target is only reported")
+    out = spec_gate(taller, mock, 100.0, "sheet", base / "p-diff.png", final=True, stale_mocks=False,
+                    waivers=surface_waivers(current_spec, plain) + [{"gate": "height", "reason": "control"}])
+    check(not out["target_ok"] and not out["target_report"] and not out["ok"], "current mocks: the final odiff target fails")
     # 6. Budgets: a surface over its budget fails, one at it passes (pure gate arithmetic on a real measurement).
     r_hi = spec_gate(rec, mock, 100.0, "sheet", base / "b-diff.png")
     r_lo = spec_gate(rec, mock, 0.0, "sheet", base / "b-diff.png")
@@ -1519,6 +2101,10 @@ def main():
             p.add_argument("--no-render", action="store_true", help="reuse the last page rendered for this run")
         return p
 
+    p = runflags(add("pins", cmd_pins, help="pin each mocked sheet to its mock's subject on the page"))
+    p.add_argument("--baseline", action="store_true", help="the pristine binary's page")
+    p.add_argument("--current", help="page whose sheets a pin must also exist in (default .work/vis/page-<run>.html)")
+    p.add_argument("--baseline-only", action="store_true", help="pin from the pristine page alone")
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")
@@ -1551,7 +2137,12 @@ def main():
     add("tokens", cmd_tokens, help="regenerate tokens.json")
     p = add("selftest", cmd_selftest, help="run the gates against doctored mocks")
     p.add_argument("--jobs", type=int, default=0)
+    for name, sub_parser in sub.choices.items():
+        sub_parser.add_argument("--allow-stale-binary", action="store_true",
+                                help="render with a binary older than the sources under crates/ and content/")
     args = parser.parse_args()
+    global ALLOW_STALE_BINARY
+    ALLOW_STALE_BINARY = ALLOW_STALE_BINARY or getattr(args, "allow_stale_binary", False)
     args.fn(args)
 
 

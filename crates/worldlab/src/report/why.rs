@@ -303,22 +303,10 @@ impl<'a> Ctx<'a> {
         let digest=self.digest(self.event(event));
         digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).map_or_else(String::new,|line|self.assets.render_inline("inline-why.html",&[("said",&self.told(&line.told.text,&line.told.mentions))]))
     }
-    /// The key a drawing's mark opens for an event's why, where it has one.
-    pub(super) fn why_key(&self,event:EventId)->Option<String> {self.why_ref(event).map(|why|self.key(why))}
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
     pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
         let link=self.why_mention(event.id);
         if link.is_empty() {link} else {format!(" {link}")}
-    }
-    /// The link a line of a life story ends on: its person's death where the line tells
-    /// it, and otherwise the why of the event behind it. Nothing for a line no decision is behind.
-    pub(super) fn why_link(&self,player:PlayerId,line:&BiographyLine)->String {
-        let Some(event)=line_event(&self.saved.world,player,line) else {return String::new();};
-        if self.saved.content.runtime.chronicle_name(self.event(event).kind)==Some(ChronicleName::Death) {
-            let key=self.key(Ref::Death(player));
-            return self.assets.render_inline("mention.html",&[("class","why"),("key",&key),("kind","death"),("attrs"," aria-label=\"Why\""),("label","?")]);
-        }
-        self.why_mention(event)
     }
     pub(super) fn why_sheet(&self,id:EventId)->Entry {
         let event=self.event(id);let saved=self.saved;
@@ -357,7 +345,6 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let story=why::death_story(world,&saved.content,&self.decisions,id).expect("a death sheet is of someone who died");
         let name=self.label(Ref::Player(id));let place=self.mention(Ref::Location(story.place));
-        let _=&place;
         let lede=super::rich(self,&self.run().cards[&id].headline);
         // Said plainly: whether the death followed from something false, and whose word it was.
         let danger=&story.danger;

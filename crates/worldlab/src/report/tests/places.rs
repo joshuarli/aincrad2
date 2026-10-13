@@ -103,9 +103,9 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                     },
                     None=>assert!(held.hunters.is_empty()),
                 }
-                // Who died there, each opening their death, the first five.
+                // Who died there, each opening their death, the first four.
                 match super::section_of(sheet,"died") {
-                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(5).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
+                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(4).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
                     None=>assert!(held.fell.is_empty(),"{tab}: {} lists its dead",def.name),
                 }
                 // How dangerous it is taken to be is not drawn: it is the belief of the living, not of the place.

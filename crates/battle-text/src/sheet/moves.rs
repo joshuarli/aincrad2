@@ -78,7 +78,6 @@ struct Told {
 
 struct Composer<'a, 'r> {
     reading: &'r Reading<'a>,
-    viewpoint: Viewpoint,
     links: &'r dyn Links,
     templates: &'r dyn Templates,
     began: &'r HashSet<EventId>,
@@ -228,7 +227,7 @@ impl Composer<'_, '_> {
                 }
                 EventKind::Fled { actor } if actor == target => fled = true,
                 // Only a turn someone's deed made is told; a tide that merely settles back is not news.
-                EventKind::TideChanged { from, to, .. } if crate::tempo::turned(source, event) => {
+                EventKind::TideChanged { to, .. } if crate::tempo::turned(source, event) => {
                     let band = |tide| TideBand::read(tide, &source.pack.rules);
                     {
                         let party = source.setup.combatants.first().map_or(0, |combatant| combatant.side.index());
@@ -393,7 +392,7 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         _ => None,
     }).sum::<i32>()).filter(|sum| *sum > 0).collect();
     sums.sort_unstable();
-    let composer = Composer { reading, viewpoint, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums };
+    let composer = Composer { reading, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums };
 
     enum Item<'a> { Move { strike: &'a Strike, told: Told }, Beat { html: String } }
     // (round of the line, the line's place in the log, what it is)

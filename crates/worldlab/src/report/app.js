@@ -32,6 +32,9 @@ function holdStartupCommands() {
     };
 }
 const replayStartupCommands = holdStartupCommands();
+// A startup that throws (it is reported to the console as any uncaught error is) must not leave the page holding every
+// click and key for ever: the held commands are released as the error arrives.
+window.addEventListener('error', replayStartupCommands, { once: true });
 
 // Expand shared report fragments, then add the explanations, sheets and tabs.
 // The report and this code are self-contained; nothing fetches or computes history.
@@ -570,7 +573,9 @@ function closeTop() {
 // or a chapter in it, and a bare `p3` the same in the last tab. Back and
 // Forward arrive here, and so does a link opened from elsewhere.
 function openFromAddress() {
-    const name = decodeURIComponent(location.hash.slice(1));
+    // A hash that is not valid percent-encoding names nothing; it is read as written rather than failing the page.
+    let name = location.hash.slice(1);
+    try { name = decodeURIComponent(name); } catch (error) { if (!(error instanceof URIError)) throw error; }
     const slash = name.indexOf('/');
     const head = slash < 0 ? name : name.slice(0, slash);
     let tab = name === '' ? homeTab : libraries.has(head) ? head : lastTab;
@@ -713,12 +718,9 @@ function openTip(target, pointer, pinned = false) {
         el.append(tipLine('tip-text', target.dataset.reveal));
     } else {
         el.dataset.kind = entry.dataset.kind;
-        // The card takes the meaning the name it is for carries (an item's rarity, a person's tier, the dagger of
-        // someone who fell), so that its edge and its words are colored as the name is.
-        for (const name of ['rarity', 'tier', 'gone']) {
-            const meant = target.dataset[name] ?? entry.dataset[name];
-            if (meant) el.dataset[name] = meant;
-        }
+        // The card takes the rarity the name it is for carries, so that its edge is colored as the name is.
+        const rarity = target.dataset.rarity ?? entry.dataset.rarity;
+        if (rarity) el.dataset.rarity = rarity;
         if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
         if (entry.dataset.valence) el.dataset.valence = entry.dataset.valence;
         // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
@@ -848,4 +850,5 @@ for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-flo
 openFromAddress();
 requestAnimationFrame(() => prepareSearch(currentTab));
 
+window.removeEventListener('error', replayStartupCommands);
 replayStartupCommands();

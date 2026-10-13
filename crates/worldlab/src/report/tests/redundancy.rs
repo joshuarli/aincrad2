@@ -29,22 +29,6 @@ fn a_rendered_run_meets_the_redundancy_policy_on_every_tab_and_sheet() {
 }
 
 #[test]
-fn a_long_list_shows_its_first_rows_and_says_in_one_sentence_how_many_it_left_out() {
-    let saved=fixture();let ctx=context(&saved);
-    let rows=|count:usize|(1..=count).map(|row|format!("row {row}")).collect::<Vec<_>>();
-    // Up to six rows are all shown, one to a line, and nothing is said of the rest.
-    let few=ctx.capped(rows(6),6);
-    assert!(few.contains("row 6")&&!few.contains("more"),"{few}");
-    // Seven are six rows and a sentence that counts the one left out; nothing is hidden behind a control.
-    let many=ctx.capped(rows(7),7);
-    assert!(many.contains("row 6")&&!many.contains("row 7")&&many.ends_with("<div class=\"row\">and 1 more not listed</div>"),"{many}");
-    // A list longer than the rows the sheet wrote counts everything past the rows shown.
-    let long=ctx.capped(rows(10),99);
-    assert!(long.contains("row 6")&&!long.contains("row 7")&&long.ends_with("and 93 more not listed</div>"),"{long}");
-    assert!(!long.contains("<details")&&!long.contains("<summary"),"{long}");
-}
-
-#[test]
 fn an_entry_that_opens_nothing_is_not_stored_as_a_sheet() {
     let saved=fixture();
     let page=super::super::fragments::expand_for_test(&compact_render(&saved));

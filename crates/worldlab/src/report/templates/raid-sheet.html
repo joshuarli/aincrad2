@@ -12,7 +12,7 @@
                 {%- if battle.sheet %} <span class="fights">{{ battle.sheet }}</span>{% endif %}{% endset %}
             {{ dated_row("Day " ~ battle.day ~ " · " ~ battle.clock, told) }}
         {% endfor %}
-        {% if battles_more %}<span class="detail count-more">and {{ battles_more }} more {{ "battle" if battles_more == 1 else "battles" }}</span>{% endif %}
+        {% if battles_more %}<span class="detail caption count-more">and {{ battles_more }} more {{ "battle" if battles_more == 1 else "battles" }}</span>{% endif %}
         {% if missing %}<p class="note">{{ missing }} more {{ "battle" if missing == 1 else "battles" }} are counted in the outing totals, but their individual log entries were not kept.</p>{% endif %}
     </section>
 {% endif %}

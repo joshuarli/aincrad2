@@ -523,3 +523,11 @@ impl Ctx<'_> {
         kept.join(" ")
     }
 }
+
+impl Ctx<'_> {
+    /// What the death of someone was of, from the one reading made for everyone the first time it is asked.
+    pub(super) fn death_cause_of(&self,player:PlayerId)->Option<a2_analysis::why::DeathCause> {
+        let world=&self.saved.world;
+        self.death_causes.get_or_init(||(0..world.players.len()).map(|at|a2_analysis::why::death_cause(world,&self.saved.content,PlayerId(u32::try_from(at).expect("a player fits")))).collect())[player.index()]
+    }
+}

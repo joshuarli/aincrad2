@@ -10,7 +10,7 @@
 <nav class="floor-pager" aria-label="Floors">
     <ol>
         {% for page in bar %}
-            <li><a href="#{{ page.key }}" data-floor="{{ page.key }}"{% if page.last %} data-last{% endif %}{% if page.home %} data-home aria-current="true"{% endif %}><span>{{ page.name }}</span><small>{{ page.note }}</small></a></li>
+            <li><a href="#{{ page.key }}" data-floor="{{ page.key }}"{% if page.last %} data-last{% endif %}{% if page.home %} data-home aria-current="true"{% endif %}><span>{{ page.name }}</span>{{ " " }}<small>{{ page.note }}</small></a></li>
         {% endfor %}
     </ol>
 </nav>

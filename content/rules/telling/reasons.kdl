@@ -113,7 +113,6 @@ template "reason-expected-answer" { text "of how {other} had answered them befor
 template "reasons-for" { text "Because {for}." }
 template "reasons-against" { text "Though {against}." }
 template "reasons-both" { text "Because {for}, though {against}." }
-template "reasons-derived" { text "This followed from {cause}; the reasons are that event's own." }
 template "reasons-unscored" { text "This run was saved without the scoring of its decisions, so this page keeps only the reasons recorded on the event." }
 
 // What is recorded of an event that was no one's decision, in place of reasons it does not have.

@@ -1,6 +1,0 @@
-{# What a fight paid, a row to each recipient: their name and what they carried home, then experience and col. #}
-<div class="rewards" data-rewards>
-    {% for reward in rewards %}
-        <div class="row" data-reward-player="{{ reward.player }}"><span>{{ reward.name }}{% if reward.loot %}<span class="detail">{{ reward.loot|join(" · ") }}</span>{% endif %}</span><span class="value" data-xp="{{ reward.xp }}" data-col="{{ reward.col }}">{{ reward.xp }} XP · +{{ reward.col }} col</span></div>
-    {% endfor %}
-</div>

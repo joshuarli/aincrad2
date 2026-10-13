@@ -9,14 +9,6 @@ sentence "home-furnished" "{furnisher} put a {furnishing} into {dwelling} in {lo
 // Where the owner's home is recorded with the naming, the kind's own sentence says it; this is for a naming made before the home was recorded, told with the place where the record puts the owner.
 sentence "heir-named" "{owner} named {heir} the one to have what was theirs{?home, beginning with their place at {home}}." stakes=400 family="homes" frame="acted"
 template "heir-named-at" { text "{owner} named {heir} to have their place at {dwelling} when they were gone." }
-// A household's sheet lists each stay that ended under the days it lasted; the household is the sheet's own subject, so the line says only how the stay ended.
-template "household-stay-moved-out" { text "{who} moved out." }
-template "household-stay-put-out" { text "{who} was put out with the rent unpaid." }
-template "household-stay-died" { text "{who} died." }
-template "household-stay-gone-by" { text "{who} was gone by day {day}; the day they left is not recorded." }
-template "household-stay-moved-out-back" { text "{who} moved out, and came back on day {back}." }
-template "household-stay-put-out-back" { text "{who} was put out with the rent unpaid, and came back on day {back}." }
-template "household-stay-gone-by-back" { text "{who} was gone by day {day}, and came back on day {back}; the day they left is not recorded." }
 sentence "home-inherited" "{deceased} left {heir} their belongings and their bed in {dwelling} in {loc}, to keep until the paid week ran out." stakes=400 family="homes" frame="settled"
 sentence "estate-sale" "{dwelling} in {loc} was cleared, and what {deceased} had kept there went on sale." stakes=400 family="homes" frame="settled"
 sentence "estate-bought" "{buyer} bought {deceased}'s{?purchase {purchase}}{!purchase belongings} from the estate sale in {loc}{?price for {price} col}." family="homes" frame="acted"
