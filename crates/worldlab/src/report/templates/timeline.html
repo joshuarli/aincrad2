@@ -12,8 +12,10 @@
             <text x="{{ floor.label_x }}" y="{{ floor.top + 10 }}" text-anchor="{{ floor.anchor }}">{{ floor.label }}</text>
             <rect class="tl-floor"{% if floor.open %} data-open{% endif %} x="{{ floor.from }}" y="{{ floor.top + floor.bar }}" width="{{ floor.wide }}" height="8" rx="4"/>
             {% if floor.reached %}<circle class="tl-reached" cx="{{ floor.reached.x }}" cy="{{ floor.top + floor.bar + 4 }}" r="3.5"><title>{{ floor.reached.said }}</title></circle>{% endif %}
+        {% endfor %}
+        {# The bosses are drawn over every bar, so that the next floor's, which begins where a fall stands, does not cover the mark. The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise. #}
+        {% for floor in floors.rows %}
             {% for boss in floor.field_bosses %}{% call mark(boss) %}<path class="tl-boss" d="M{{ boss.x - 4 }} {{ floor.top + floor.bar + 8 }}l4-8l4 8z"/>{% endcall %}{% endfor %}
-            {# The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise. #}
             {% if floor.fall %}{% call mark(floor.fall) %}<circle class="tl-boss" cx="{{ floor.to }}" cy="{{ floor.top + floor.bar + 4 }}" r="5"/>{% endcall %}{% endif %}
         {% endfor %}
     {% endcall %}
