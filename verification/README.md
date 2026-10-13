@@ -14,10 +14,27 @@ bounded checks and are not the repository's complete simulation gate (`make ci`)
 ## Qualification workflows
 
 `make verification-full PROFILE=reference-v1` gathers the proof spine, negative
-fixtures, reference conformance, release corpus, information cases, contract evidence,
-transition and extraction coverage, the scenario matrix, and mutation evidence. It
-retains each result status and continues through the remaining checks after a failure.
-The target succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
+fixtures, hand-authored and generated reference conformance (including time traces),
+795 foundation shards and the three battle anatomy shards, the release corpus, paired
+information cases, accepted-release session restore, settlement boundary tests, choice
+privacy, observation traces, content-read and extraction audits, contract evidence,
+transition and extraction coverage, the scenario matrix, and mutation evidence. The
+exhaustive checks record bounded completion separately from conformance; the battle
+runner validates all 64,256 generated cases, and the foundation runner validates its
+795 unique shard commands and manifest-declared case total. Missing prerequisites or
+incomplete outputs remain nonpassing. The settlement runner requires the exact five registered
+public-boundary test identities and a matching test summary; it is `checker-run`, not
+Lean conformance. Session restore is run only against the existing accepted
+`release/shipped` artifact, and remains checker-run evidence without a Lean comparison.
+
+The full report uses schema `a2-verification-workflow/1`; every item row carries its
+own evidence class, so model proof, checker run, conformance, and mutation detection
+statuses stay distinct. The matrix section also summarizes all 50 registered pairs;
+missing producer output remains `not-run` rather than being inferred from structural
+matrix checks. The paired information small-state run emits separate conformance rows
+and a `bounded-exhaustive` completion row; its bound covers initial observation and
+decision pairs, not state transitions. The workflow retains every result and continues
+after failures. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
 `unsupported`, and `not-applicable` remain nonpassing. Mutation evidence is checked
 against each current patch and expectation digest. The workflow checks retained records;
 it does not rerun every mutation by default, and a build failure is never a mutation

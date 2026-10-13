@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use crate::profiles::Profile;
+use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
 
 const POSTGRES_IMAGE: &str = "postgres:18";
@@ -20,6 +21,7 @@ const DATABASE_NAME: &str = "aincrad";
 const DATABASE_USER: &str = "aincrad";
 const DRIVER_TIMEOUT: Duration = Duration::from_secs(600);
 const DATABASE_START_TIMEOUT: Duration = Duration::from_secs(60);
+const WORKFLOW_SCHEMA: &str = "a2-verification-workflow/1";
 
 static NEXT_SCRATCH_ID: AtomicU64 = AtomicU64::new(0);
 
@@ -30,8 +32,17 @@ pub enum FullCheck {
     ProofSpine,
     NegativeFixtures,
     ReferenceConformance,
+    FoundationExhaustive,
+    BattleExhaustive,
     ReleaseCorpus,
     InformationCases,
+    InformationSmallState,
+    SessionRestore,
+    SettlementTests,
+    ChoicePrivacy,
+    ObservationTraces,
+    ContentReadAudit,
+    ExtractionAudit,
     ContractEvidence,
     Coverage,
     Matrix,
@@ -39,12 +50,21 @@ pub enum FullCheck {
 }
 
 impl FullCheck {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 18] = [
         Self::ProofSpine,
         Self::NegativeFixtures,
         Self::ReferenceConformance,
+        Self::FoundationExhaustive,
+        Self::BattleExhaustive,
         Self::ReleaseCorpus,
         Self::InformationCases,
+        Self::InformationSmallState,
+        Self::SessionRestore,
+        Self::SettlementTests,
+        Self::ChoicePrivacy,
+        Self::ObservationTraces,
+        Self::ContentReadAudit,
+        Self::ExtractionAudit,
         Self::ContractEvidence,
         Self::Coverage,
         Self::Matrix,
@@ -56,8 +76,17 @@ impl FullCheck {
             Self::ProofSpine => "proof-spine",
             Self::NegativeFixtures => "negative-fixtures",
             Self::ReferenceConformance => "reference-conformance",
+            Self::FoundationExhaustive => "foundation-exhaustive",
+            Self::BattleExhaustive => "battle-exhaustive",
             Self::ReleaseCorpus => "release-corpus",
             Self::InformationCases => "information-cases",
+            Self::InformationSmallState => "information-small-state",
+            Self::SessionRestore => "session-restore",
+            Self::SettlementTests => "settlement-tests",
+            Self::ChoicePrivacy => "choice-privacy",
+            Self::ObservationTraces => "observation-traces",
+            Self::ContentReadAudit => "content-read-audit",
+            Self::ExtractionAudit => "extraction-audit",
             Self::ContractEvidence => "contract-evidence",
             Self::Coverage => "coverage",
             Self::Matrix => "matrix",
@@ -70,8 +99,17 @@ impl FullCheck {
         matches!(
             self,
             Self::ReferenceConformance
+                | Self::FoundationExhaustive
+                | Self::BattleExhaustive
                 | Self::ReleaseCorpus
                 | Self::InformationCases
+                | Self::InformationSmallState
+                | Self::SessionRestore
+                | Self::SettlementTests
+                | Self::ChoicePrivacy
+                | Self::ObservationTraces
+                | Self::ContentReadAudit
+                | Self::ExtractionAudit
                 | Self::ContractEvidence
                 | Self::Coverage
                 | Self::Matrix
@@ -83,6 +121,7 @@ impl FullCheck {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ItemResult {
     pub id: String,
+    pub evidence_class: EvidenceClass,
     pub status: Status,
     pub details: Vec<String>,
 }
@@ -123,6 +162,7 @@ pub struct CheckReport {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct FullReport {
+    pub schema: &'static str,
     pub profile: String,
     pub status: Status,
     pub checks: Vec<CheckReport>,
@@ -143,6 +183,7 @@ pub fn run_full(
                 details: vec![error],
                 rows: vec![ItemResult {
                     id: format!("{}/runner", check.id()),
+                    evidence_class: check.runner_class(),
                     status: Status::Fail,
                     details: vec!["workflow step did not produce a complete report".into()],
                 }],
@@ -156,9 +197,35 @@ pub fn run_full(
             .flat_map(|check| std::iter::once(check.status).chain(check.rows.iter().map(|row| row.status))),
     );
     FullReport {
+        schema: WORKFLOW_SCHEMA,
         profile: profile.id().to_string(),
         status,
         checks,
+    }
+}
+
+impl FullCheck {
+    const fn runner_class(self) -> EvidenceClass {
+        match self {
+            Self::ProofSpine => EvidenceClass::ModelProof,
+            Self::NegativeFixtures
+            | Self::ReleaseCorpus
+            | Self::SessionRestore
+            | Self::SettlementTests
+            | Self::ChoicePrivacy
+            | Self::ObservationTraces
+            | Self::ContentReadAudit
+            | Self::ExtractionAudit
+            | Self::ContractEvidence
+            | Self::Coverage
+            | Self::Matrix => EvidenceClass::CheckerRun,
+            Self::ReferenceConformance
+            | Self::FoundationExhaustive
+            | Self::BattleExhaustive
+            | Self::InformationCases
+            | Self::InformationSmallState => EvidenceClass::Conformance,
+            Self::MutationEvidence => EvidenceClass::MutationDetection,
+        }
     }
 }
 
@@ -891,6 +958,7 @@ mod tests {
         if check.requires_rows() {
             CheckResult::rows(vec![ItemResult {
                 id: format!("{}-row", check.id()),
+                evidence_class: check.runner_class(),
                 status: Status::Pass,
                 details: Vec::new(),
             }])
@@ -947,11 +1015,13 @@ mod tests {
                     rows: vec![
                         ItemResult {
                             id: "FND-01/model-proof".into(),
+                            evidence_class: EvidenceClass::ModelProof,
                             status: Status::Pass,
                             details: Vec::new(),
                         },
                         ItemResult {
                             id: "FND-01/conformance".into(),
+                            evidence_class: EvidenceClass::Conformance,
                             status: Status::Unsupported,
                             details: vec!["reference behavior is not modeled".into()],
                         },
@@ -971,6 +1041,23 @@ mod tests {
         assert_eq!(evidence.status, Status::Unsupported);
         assert_eq!(evidence.rows[1].status, Status::Unsupported);
         assert_eq!(report.status, Status::Unsupported);
+    }
+
+    #[test]
+    fn full_report_serializes_versioned_evidence_classes() {
+        let report = run_full(Profile::ReferenceV1, |check, _| {
+            Ok(CheckResult::rows(vec![ItemResult {
+                id: format!("{}-row", check.id()),
+                evidence_class: check.runner_class(),
+                status: Status::Pass,
+                details: Vec::new(),
+            }]))
+        });
+        let value = serde_json::to_value(report).unwrap();
+
+        assert_eq!(value["schema"], "a2-verification-workflow/1");
+        assert_eq!(value["checks"][0]["rows"][0]["evidence_class"], "model-proof");
+        assert_eq!(value["checks"][2]["rows"][0]["evidence_class"], "conformance");
     }
 
     #[test]
