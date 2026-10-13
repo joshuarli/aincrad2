@@ -1,14 +1,35 @@
-{% from "ui.html" import facts, row, dated_row %}
-{# A company's sheet: how it stands (the lede and the figures), who is in it, what its store holds, and what happened to it. #}
+{% from "ui.html" import facts, row %}
+{#
+  A company's sheet: how it began and how it stands or ended (the lede), the figures it is made of, who is
+  in it, what its store holds, and what happened to it as lanes of marks by person and day. What is left
+  out of the lanes is counted by kind: the dues, the store and the promises are many and alike.
+#}
 <p class="lede">{{ lede }}</p>
 {{ facts(facts_rows, "") }}
-<section class="section" data-section="members"><h2>Members</h2>
-    {% for member in members %}{{ row(member.name, member.role) }}{% endfor %}
-    {% if members_more %}<span class="detail caption count-more">and {{ members_more }} more</span>{% endif %}
-</section>
-{% if store %}<section class="section" data-section="store"><h2>In the store</h2>{% for lot in store %}{{ row(lot.name, lot.slot) }}{% endfor %}</section>{% endif %}
-<section class="section" data-section="history"><h2>History</h2>
-    {% for line in history %}{{ dated_row(line.day, line.told) }}{% endfor %}
-</section>
-{# What is left out of the lines above is counted by kind: the dues, the store and the promises are many and alike. #}
-{% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
+{% if members %}
+    <section class="section" data-section="members"><h2>Members</h2>
+        <div class="names">{% for member in members %}{{ member }}{% endfor %}</div>
+        {% if members_more %}<span class="detail caption count-more">and {{ members_more }} more</span>{% endif %}
+    </section>
+{% endif %}
+{% if store %}
+    <section class="section" data-section="store"><h2>In the store</h2>
+        {% for lot in store %}{{ row(lot.name, lot.slot) }}{% endfor %}
+        {% if store_more %}<span class="detail caption count-more">and {{ store_more }} more</span>{% endif %}
+    </section>
+{% endif %}
+{% if lanes %}
+    <section class="section" data-section="history"><h2>As told, by person and day</h2>
+        <div class="band-lanes">
+            {% for lane in lanes %}
+                <div class="band-lane"><span class="band-who">{{ lane.name }}</span><div class="band-track">
+                    {%- for mark in lane.marks %}<i class="band-mark {{ mark.kind }}" style="left: {{ mark.at }}%" data-reveal="{{ mark.reveal }}" tabindex="0"><b>{{ mark.label }}</b></i>{% endfor -%}
+                </div></div>
+            {% endfor %}
+            <div class="band-axis"><span></span><div class="band-ticks">{% for tick in ticks %}<span style="left: {{ tick.at }}%">{{ tick.day }}</span>{% endfor %}</div></div>
+        </div>
+        {% if lanes_more %}<span class="detail caption count-more">and {{ lanes_more }} more {{ "person" if lanes_more == 1 else "people" }}</span>{% endif %}
+        <p class="band-key"><i class="join"></i> founded or joined · <i class="leave"></i> left, and why · <i class="dues"></i> dues paid, in col{% if ended %} · the dark mark is the last to leave{% endif %}</p>
+    </section>
+{% endif %}
+{% if ledger %}<p class="note band-footnote">{{ ledger }}</p>{% endif %}

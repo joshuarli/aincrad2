@@ -739,6 +739,7 @@ impl<'a> Ctx<'a> {
     }
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
+    #[cfg(test)]
     pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {self.fights_except(evidence,shown,|_|false)}
     /// The same, leaving out the fights `skip` says another chip already stands for; those are not counted as shown.
     pub(super) fn fights_except(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>,skip:impl Fn(FightId)->bool)->String {
@@ -776,7 +777,9 @@ impl<'a> Ctx<'a> {
                     entry.tip=super::prose::plain(lede).trim().to_owned();
                     if lede.contains(" data-term=")||lede.contains(" data-ref=") {entry.body.clone()} else {entry.body.split_once("</p>").map_or("",|(_,rest)|rest).to_owned()}
                 })} else {None};
-                folded=Some((parent,super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone())}));
+                // Where the parent draws it, only its tooltip and the sheet it opens are kept.
+                let fold=(!Self::drawn_in(target,parent)).then(||super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone())});
+                folded=Some((parent,fold));
                 entry.body=String::new();
                 // It opens as the sheet it is kept in, whose size that is.
                 entry.attrs=entry.attrs.replace(&self.data("size","narrow"),"");
@@ -794,7 +797,7 @@ impl<'a> Ctx<'a> {
                 let parent_key=parent.key();
                 // The sheet it is folded into is written too.
                 if library.known.insert(parent_key.clone()) {library.queued.push_back(parent);}
-                library.folds.entry(parent_key).or_insert_with(||(parent,Vec::new())).1.push(fold);
+                if let Some(fold)=fold {library.folds.entry(parent_key).or_insert_with(||(parent,Vec::new())).1.push(fold);}
             }
             library.sheets.insert(key,Template {head,body});
         }

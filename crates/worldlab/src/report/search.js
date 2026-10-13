@@ -40,7 +40,7 @@ function searchGroupOf(dataset) {
     switch (dataset.kind) {
         case 'player': return 'person';
         case 'location': return 'place';
-        case 'item': case 'monster': case 'boss': case 'creature': case 'gear': return 'thing';
+        case 'item': case 'monster': case 'boss': case 'creature': case 'doctrine': case 'gear': return 'thing';
         case 'battle': case 'expedition': case 'death': case 'group': case 'work': case 'fact': return 'event';
         case 'why': return 'reason';
         default: return 'other';
