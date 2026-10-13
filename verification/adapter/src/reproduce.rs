@@ -1007,14 +1007,61 @@ mod tests {
         let mut command = report_command(2, &["applied", "refused"]); command.report_kind = ReportKind::Conformance;
         assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
     }
+    fn conformance_record(kind: crate::wire2::Kind, id: &str, refused: bool) -> String {
+        use crate::wire::{Json, ResultClass};
+        let text = |value: &str| Json::Str(value.into());
+        let state = Json::Obj(vec![("count".into(), text("0")), ("limit".into(), text("5")), ("log".into(), Json::Num("0".into())), ("schema".into(), text("synthetic-counter/1"))]);
+        let init = kind == crate::wire2::Kind::Init;
+        let input = if init { Json::Obj(vec![("limit".into(), text("5")), ("schema".into(), text("synthetic-counter.params/1")), ("start".into(), text(if refused { "6" } else { "0" }))]) }
+            else if refused { Json::Obj(vec![("add".into(), Json::Obj(vec![("n".into(), text("-1"))]))]) }
+            else { Json::Obj(vec![("checkpoint".into(), Json::Obj(vec![]))]) };
+        crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "synthetic-counter".into(), pre: if init { Json::Null } else { state.clone() }, input, result: if refused { ResultClass::Refused(if init { "start-out-of-range" } else { "negative-amount" }.into()) } else { ResultClass::Applied(Json::Obj(vec![])) }, events: vec![], random: vec![], post: if init && refused { Json::Null } else { state } })
+    }
+    #[test]
+    fn dossier_conformance_rejects_duplicate_raw_report_fields() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let initialization = conformance_record(crate::wire2::Kind::Init, "case.init", false);
+        let suite = crate::trace::SuiteReport { schema: crate::trace::CONFORM_REPORT_SCHEMA.into(), status: Status::Pass, cases: vec![crate::trace::CaseReport { id: "case".into(), mode: crate::trace::Mode::Trace, status: Status::Pass, diagnostic: false, initialization: crate::trace::InitializationEvidence::Observed { record: initialization.clone() }, steps_requested: 0, steps_agreed: 0, prefix: vec![initialization], divergences: vec![], note: None }] };
+        let raw = serde_json::to_string(&suite).unwrap();
+        let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
+        std::fs::write(&path, &raw).unwrap(); assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        let mut accepted = Vec::new();
+        for (field, fragment) in [("schema", format!("\"schema\":\"{}\"", crate::trace::CONFORM_REPORT_SCHEMA)), ("status", "\"status\":\"pass\"".into()), ("note", "\"note\":null".into())] {
+            assert!(raw.contains(&fragment));
+            let duplicated = raw.replacen(&fragment, &format!("{fragment},{fragment}"), 1);
+            std::fs::write(&path, duplicated).unwrap();
+            if report_status(&path, &command).is_ok() { accepted.push(field); }
+        }
+        assert!(accepted.is_empty(), "duplicate raw fields escaped strict report parsing: {accepted:?}");
+    }
+    #[test]
+    fn dossier_conformance_no_state_failures_cannot_be_relabelled_pass() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
+        let mut accepted = Vec::new();
+        for (kind, id) in [(crate::wire2::Kind::Init, "case.init"), (crate::wire2::Kind::Transition, "case.s1")] {
+            for failure in ["unsupported", "integrity-failure"] {
+                let crate::wire2::Reply::Record(mut record) = crate::wire2::parse_reply(&conformance_record(kind, id, false)).unwrap() else { unreachable!() };
+                record.result = if failure == "unsupported" { crate::wire::ResultClass::Unsupported("missing-feature".into()) } else { crate::wire::ResultClass::IntegrityFailure("unclassified".into()) }; record.post = crate::wire::Json::Null;
+                let observed = crate::wire2::encode_record(&record); let initialization = conformance_record(crate::wire2::Kind::Init, "case.init", false);
+                let (steps, init, prefix) = if kind == crate::wire2::Kind::Init { (0, observed, vec![]) } else { (1, initialization.clone(), vec![initialization, observed]) };
+                let report = serde_json::json!({"schema":crate::trace::CONFORM_REPORT_SCHEMA,"status":"pass","cases":[{"id":"case","mode":"trace","diagnostic":false,"status":"pass","steps_requested":steps,"steps_agreed":steps,"initialization":{"status":"observed","record":init},"prefix":prefix,"divergences":[],"note":null}]});
+                std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+                if report_status(&path, &command).is_ok() { accepted.push(format!("{kind:?}/{failure}")); }
+            }
+        }
+        assert!(accepted.is_empty(), "nonpassing wire results accepted in a passing report: {accepted:?}");
+    }
     #[test]
     fn dossier_conformance_v2_binds_initialization_and_preserves_matched_refusal() {
         let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
-        let record = |kind, id: &str, refused: bool| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-params/1".into()))]), result: if refused { crate::wire::ResultClass::Refused("invalid-params".into()) } else { crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])) }, events: vec![], random: vec![], post: if refused { crate::wire::Json::Null } else { crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-state/1".into()))]) } });
+        let record = conformance_record;
         let initialization = record(crate::wire2::Kind::Init, "case.init", false);
         let report = serde_json::json!({"schema":crate::trace::CONFORM_REPORT_SCHEMA,"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"initialization":{"status":"observed","record":initialization},"prefix":[initialization,record(crate::wire2::Kind::Transition,"case.s1",false)],"divergences":[],"note":null}]});
         let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
         dossier::write(&path, &report).unwrap(); assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        let mut refused_step = report.clone(); refused_step["cases"][0]["prefix"][1] = serde_json::json!(record(crate::wire2::Kind::Transition, "case.s1", true));
+        std::fs::write(&path, serde_json::to_vec(&refused_step).unwrap()).unwrap(); assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
         for kind in ["missing-schema", "unknown-schema", "extra-suite-field", "extra-case-field", "missing-init", "null-init", "missing-record", "null-record", "missing-note", "not-observed", "unknown-init", "extra-init-field", "wrong-id", "wrong-kind", "wrong-profile", "noncanonical", "applied-dropped-prefix"] {
             let mut altered = report.clone();
             match kind {
@@ -1049,7 +1096,7 @@ mod tests {
     #[test]
     fn dossier_conformance_prefix_cannot_be_relabelled_as_another_case() {
         let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
-        let record = |kind, id: &str| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-params/1".into()))]), result: crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])), events: vec![], random: vec![], post: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-state/1".into()))]) });
+        let record = |kind, id: &str| conformance_record(kind, id, false);
         assert!(crate::wire2::parse_reply(&record(crate::wire2::Kind::Init, "other.init")).is_ok());
         let report = serde_json::json!({"schema":crate::trace::CONFORM_REPORT_SCHEMA,"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"initialization":{"status":"observed","record":record(crate::wire2::Kind::Init,"case.init")},"prefix":[record(crate::wire2::Kind::Init,"other.init"),record(crate::wire2::Kind::Transition,"other.s1")],"divergences":[],"note":null}]});
         std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
