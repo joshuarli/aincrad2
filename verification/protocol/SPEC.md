@@ -218,7 +218,12 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   A `modeled` extraction field must appear, under its `Type.field` name, as a `Projected` field of a driver whose
   name is the domain or starts with `<domain>-`. A transition is `mapped` (with a driver), or `blocked` with a
   reason in `notes`; a blocked or unmapped transition makes a contract whose `symbols` name it unable to claim a
-  conformance pass. A contract that names a `reviewer` needs `reviews/<id>.md`.
+  conformance pass. The optional `reviewer` is a string. A formal `model-proof` or `instance-proof` pass needs a
+  named reviewer whose review requirement passes; conformance-only claims may omit a reviewer. Pending or
+  explicitly unreviewed declarations are `not-run` before any review file is opened. A reviewer declaration may
+  name one explicit flat path under `verification/reviews/`; the checker reads that exact path and separately
+  requires the canonical `reviews/<id>.md` document. Without an explicit path, the canonical document is also the
+  review target. Review paths outside that directory and symlinks are rejected.
 - A trace failure is reduced by `shrink::shrink`: only whole steps are removed; profile, domain and initial
   parameters are fixed; kept steps keep input, random values and order; the reduced case must fail with the
   same call and field at its last step. The original is kept beside the reduced case with a `reproducer.json`
