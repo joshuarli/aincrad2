@@ -3,7 +3,7 @@
 use a2_analysis::{fights,history};
 use a2_base::fixed::mul_div;
 use a2_analysis::told::Rule;
-use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
+use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,SideId,SpeciesId,StatusId,WoundId};
 use a2_battle_text::{DeferredLinks,Links,Mention,Reading,Source};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::Term;
@@ -13,6 +13,8 @@ use super::{escape,proper_name};
 mod summary;
 mod roster;
 mod told;
+mod overview;
+mod boss;
 
 /// How one combatant came out of a fight, in the engine's own units.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -100,8 +102,6 @@ pub(super) enum Origin {
 pub(super) struct Doings {
     /// Each technique struck with, in the order first used: how often, and how often it landed.
     pub(super) used:Vec<(AbilityId,u32,u32)>,
-    /// Each wound taken, in the order first taken, with who or what left it and how often.
-    pub(super) wounds:Vec<(PartId,WoundId,Option<Origin>,u32)>,
     /// Each status put on them by someone or something other than themselves.
     pub(super) statuses:Vec<(StatusId,Option<Origin>,u32)>,
 }
@@ -125,7 +125,7 @@ fn origin(log:&Log,event:&Event)->Option<Origin> {
     }
 }
 
-/// The techniques each combatant struck with, the wounds they took and the statuses put on
+/// The techniques each combatant struck with and the statuses put on
 /// them, in actor order as `tally` has them. A status someone chose for themselves
 /// (taking a guard) is not something done to them.
 pub(super) fn doings(rows:&[Tally],outcome:&Outcome)->Vec<Doings> {
@@ -137,10 +137,6 @@ pub(super) fn doings(rows:&[Tally],outcome:&Outcome)->Vec<Doings> {
     for event in &outcome.log.events {
         match event.kind {
             EventKind::AttackResolved {attacker,ability,degree,..}=>tally_up(&mut all[at(attacker)].used,ability,degree!=Degree::Miss),
-            EventKind::WoundCreated {target,part,kind,..}=>{
-                let by=origin(&outcome.log,event);let list=&mut all[at(target)].wounds;
-                match list.iter_mut().find(|(known_part,known,known_by,_)|(*known_part,*known,*known_by)==(part,kind,by)) {Some(entry)=>entry.3+=1,None=>list.push((part,kind,by,1))}
-            },
             EventKind::StatusApplied {actor,status,..}=>{
                 let by=origin(&outcome.log,event);if by==Some(Origin::Actor(actor)) {continue;}
                 let list=&mut all[at(actor)].statuses;

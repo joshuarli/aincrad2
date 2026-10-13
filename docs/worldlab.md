@@ -867,13 +867,17 @@ things side by side: the **guide** at the left and the **front page** beside it.
 opens as a sheet over the front page.
 
 **The front page** says one claim and then little else, the length of a screen or two (`report/front.rs`, `story.html`): a
-kind line ("The world · seed 1"), the claim as the page's title ("Two floors fell in 90 days, and nine died"), at most four
-facts under it (the next floor's boss still to fall, bands founded, thefts, duels), the lead story (the one whose dead were
-mourned most, else the first told) with its first paragraphs, "Also told" (three other stories as headings, then "and N
-more stories"), "Worth noting" (five finds by day, then "and N more"), the losses (five of the most mourned, then "and N
-more on the Monument"), and, drawn once, the floor map on a floor's tab and the strip of days and its flow on the
-world's. A floor's tab tells how its floor fell and lists its places instead of the claim's wider facts. Every "and N
-more" is a link to the destination that holds the rest.
+kind line ("The world · seed 1", and how the run ended where it stalled at its day limit or everyone died), the claim as
+the page's title ("Two floors fell in 90 days, and nine died"), at most four facts under it (the next floor's boss still to
+fall, bands founded, thefts, duels), the strip of days drawn once (floors, raids, kept fights with a dagger for each death,
+the notable finds, col in the purses, and the day a floor fell in the accent), the lead story (the one whose dead were
+mourned most, else the first told) with its first paragraphs, and under it two columns: "Worth noting" (five finds, the
+largest and the first of their kind leading, then "and N more") on the left, and on the right "Also told" (two other stories
+as headings, then "and N more stories") and "Lost" (a name alone with what took them, up to five of the most mourned, then
+"and N more on the Monument"). Every dated row leads with a 56-unit strip of the tab's days and a mark at its day. A floor's
+tab tells how its floor fell, opening with the call, and lists its places instead of the claim's wider facts; an unfinished
+floor draws the way to its boss in ink and says what the map's numbers count. Every "and N more" is a link to the
+destination that holds the rest.
 
 **The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then
 the destinations in the groups "This floor", "Read" and "Look up", then Search. `report/panels.rs` is the one table
@@ -990,6 +994,14 @@ creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-wor
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and
 terms, not mentions.
 
+**What a creature fights by.** The exceptions are the rules a kind of combatant fights by, which are sheets drawn as the
+thing they are titled with (`report/codex/bestiary.rs`, `templates/bestiary.html`): the kind itself (its blows as one
+bar, its moves as bars on one scale of ticks with their tells on them, its armor, weapons and doctrine), one move (the
+tells an opponent can read, tick by tick), a doctrine (its rules in the order the engine tries them and every kind that
+fights by it) and a body plan (the split of the blows that land and its parts as a tree). A part of a body and a
+creature's natural weapon are drawn inside the sheet they belong to, so a mention opens that sheet and no block of its
+own is folded in. A kind whose creature this tab has not reached stays a folded term.
+
 ### Notable events, works, kitchen and expeditions
 
 After its chapters a tab lists the notable things of its stretch in two sections chosen alike: **Notable events**
@@ -1015,21 +1027,21 @@ fight, a star for a notable work) opening a sheet: the line with its links, how 
 figures from the packs and what the world kept, the terms two people agreed, and the rest of the story, as of the tab's
 moment.
 
-**The kitchen and the line** (`#work-bouts`, when the run kept cooking or fishing contests, `world.work.records`) is a
-glance, not a log: a tally of kept bouts by grade 1 to 5, then a Kitchen strip and a Line strip with one row per dish or
-fish (best first, up to six a side), a mark per kept bout opening the person's sheet, and the best and worst bouts under
-each.
+**The kitchen and the line** (a part of the Records destination, `report/records.rs`, when the run kept cooking or
+fishing contests, `world.work.records`) is a glance, not a log: for each side, a histogram of its kept bouts by grade 1 to
+5 from the worst to the best, a line of how many bouts were played and kept and how many slipped, and a bar for each dish
+or fish (the most kept first, up to six, the rest counted). A person's bouts are on their own sheets.
 
 **Notable expeditions.** Every time a person or group leaves a safe place is one expedition ([architecture.md
-§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (`#expeditions`, `report/expedition.rs`,
-selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
+§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (the Records destination's "Outings that stood out",
+`report/records.rs`, selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
 (a march that brought down its boss, lost someone or went in force of three or more, `RAID_COMPANY`; a call signed and
 walked by one person who fought nothing is not listed); **the furthest down** (a record: deeper by floor then level than
 every earlier outing); **the deadliest** (two or more lost, `DEADLIEST_LOST`); **the richest** (a record by col taken);
 **what was found** (three hidden things or more, `FINDS_LEAST`; a chest does not count). An outing is listed once, under
 the first heading it earns, in the tab of the stretch it set out in; one still out is not listed. Each line is the
-outing's verdict sentence (`outing-<verdict>` in the telling pack; [STORY.md §6.4](STORY.md#64-the-tellers)) ending in a
-chip that opens its sheet. The wording is chosen in this order: someone did not come back (`-lost`), the leader went
+outing's own name opening its sheet, with its day and the one clause that says why it is listed (`outing-facet-*` in the telling
+pack; [STORY.md §6.4](STORY.md#64-the-tellers)). The wording is chosen in this order: someone did not come back (`-lost`), the leader went
 alone and the sentence stands in a list (`-solo`), the leader went alone (`-alone`), it went down into the labyrinth
 (`-deep`). An outing that turned back but brought something home is told as having come home; only a flight or a turn
 back with nothing to show is a retreat.

@@ -35,8 +35,8 @@ fn a_fight_and_an_outing_are_shown_whole() {
 #[test]
 fn a_death_a_decision_and_a_craft_are_shown_whole() {
     let (saved,html)=super::why::reasoned();
-    assert!(html.contains("class=\"obituary\"")||html.contains("data-section=\"steps\""),"the run holds a death sheet");
-    assert!(html.contains("class=\"score-row\"")&&html.contains("data-section=\"choice\""),"the run holds a decision ledger");
+    assert!(html.contains("data-section=\"strip\""),"the run holds a death sheet");
+    assert!(html.contains("class=\"sc")&&html.contains("data-section=\"scale\""),"the run holds a decision ledger");
     assert_shown_whole(html,"the page of a played run");
     // A craft record is a sheet of its own, opened from a person's work; every one is shown whole too.
     let ctx=context(saved);let mut crafts=0;
@@ -59,7 +59,7 @@ fn a_crime_ledger_is_shown_whole() {
         saved.world.crimes.ledger.push(crime);
     }
     let html=render(&saved);
-    assert!(html.contains("<div class=\"crime-ledger\">")&&html.contains("class=\"crime-part\""),"the fixture holds a ledger with a part");
+    assert!(html.contains("data-part=\"thefts\""),"the fixture holds a ledger with a part");
     assert_shown_whole(&html,"the crime ledger");
 }
 

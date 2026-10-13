@@ -4,9 +4,8 @@
 use std::collections::BTreeMap;
 use minijinja::{context,Value};
 use a2_base::ids::{EventId,PlayerId};
-use a2_content::runtime::FactName;
 use a2_protocol::{AttackSituation,BribePurpose,DuelTerms,Good,Mark,Proposal,TheftTarget};
-use a2_sim::state::{CPhase,Source};
+use a2_sim::state::CPhase;
 use a2_sim::violence::ViolenceKind;
 use super::{assets::html,escape,grouped,sheets::{Ctx,Ref}};
 
@@ -25,19 +24,22 @@ impl Tone {
     fn name(self)->&'static str {match self {Self::Answered=>"good",Self::Open=>"warn",Self::Stands=>"bad"}}
 }
 
-/// One act as a line: the day it fell on (none for what has no day), who did what with the
-/// way into why it was done, the small facts after it, and how it ended. A name on the
-/// wanted list is no one act and has no event to ask about.
-fn row(ctx:&Ctx,day:Option<u32>,head:String,why:Option<EventId>,meta:Vec<String>,tone:Tone,outcome:&str)->Value {
-    let head=match why.map(|event|ctx.why_mention(event)).filter(|link|!link.is_empty()) {Some(link)=>format!("{head} {link}"),None=>head};
-    context! {day,head=>html(head),meta=>meta.into_iter().map(html).collect::<Vec<_>>(),tone=>tone.name(),outcome}
+/// One act as a line: the day it fell on (none for what has no day), who did what with the way into why it was done, a pill for
+/// what is worth marking on it, a quiet line of small facts under it, and a figure at its right (what it was worth, or how it
+/// ended, in the tone of how it ended). A name on the wanted list is no one act and has no event to ask about.
+fn row(ctx:&Ctx,day:Option<u32>,head:String,why:Option<EventId>,tags:Vec<String>,notes:Vec<String>,tone:Option<Tone>,value:&str)->Value {
+    // Only the link to a why's own sheet is kept: a why with no sheet of its own is a sentence that repeats under every act of
+    // a kind, and the ledger is a list of acts.
+    let head=match why.map(|event|ctx.why_mention(event)).filter(|link|link.starts_with("<a ")) {Some(link)=>format!("{head} {link}"),None=>head};
+    context! {day,head=>html(head),tags=>tags.into_iter().map(html).collect::<Vec<_>>(),notes=>notes.into_iter().map(html).collect::<Vec<_>>(),tone=>tone.map_or("",Tone::name),value}
 }
 /// A list's rows, and how many more acts there were than are shown.
-fn list(ctx:&Ctx,heading:&str,by:&str,rows:Vec<Value>,count:usize,more_template:&str)->Value {
+fn list(ctx:&Ctx,rows:Vec<Value>,count:usize,more_template:&str)->Value {
     let more=count.saturating_sub(rows.len());
-    context! {heading,by,rows,more=>if more>0 {Some(ctx.say_counted(more_template,more,&[]))}else{None}}
+    context! {rows,more=>if more>0 {Some(ctx.say_counted(more_template,more,&[]))}else{None}}
 }
-fn figure(label:&str,value:impl std::fmt::Display)->Value {context! {label,value=>value.to_string(),described=>false}}
+/// A figure of a strip. `tone` names how it reads: "bad" for what is to the ill of the world, "col" for money.
+fn figure(label:&str,value:impl std::fmt::Display,tone:&str)->Value {context! {label,value=>value.to_string(),tone}}
 
 /// The shop worth of what a theft took: its col and the shop price of the things in it.
 /// Goods with no price (stock, parts, what someone knows) add nothing.
@@ -68,7 +70,6 @@ fn thefts(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     // The most valuable first; among equals, the most seen, then the earliest.
     let mut order:Vec<usize>=(0..crimes.len()).collect();
     order.sort_by_key(|&at|(std::cmp::Reverse(scored[at].0),std::cmp::Reverse(crimes[at].witnesses.len()+crimes[at].recognised.len()),at));
-    let deed=content.runtime.fact(FactName::Deed);
     let rows:Vec<Value>=order.iter().take(SHOWN).map(|&at| {
         let crime=&crimes[at];let event=&world.chronicle[crime.event.index()];
         let from=match (crime.victim,&crime.target) {
@@ -77,24 +78,22 @@ fn thefts(ctx:&Ctx,scope:super::Scope)->Option<Value> {
             (None,TheftTarget::Group(group))=>ctx.mention(Ref::Group(*group)),
             (None,TheftTarget::Home(home))=>escape(&content.dwellings[home.index()].name),
         };
-        // Later accounts of the thief's deeds that no one saw for themselves.
-        let told=world.propagation.iter().filter(|record|Some(record.key().kind)==deed&&record.key().a==crime.thief.0&&record.time>=event.time&&!matches!(record.source(),Source::Observed)).count();
-        let mut meta=vec![ctx.say_plain("crime-took",&[("{goods}",ctx.goods(&crime.goods))])];
-        meta.push(if crime.witnesses.is_empty() {ctx.say_plain("crime-unseen",&[])}else{ctx.say_plain("crime-seen-by",&[("{names}",named(ctx,&crime.witnesses,NAMED_WITNESSES))])});
-        if !crime.recognised.is_empty() {meta.push(ctx.say_counted("crime-recognitions",crime.recognised.len(),&[]));}
-        if told>0 {meta.push(ctx.say_counted("crime-accounts-later",told,&[]));}
-        let (tone,outcome)=if caught(crime) {(Tone::Answered,"Caught")}else if !crime.witnesses.is_empty() {(Tone::Open,"Seen")}else{(Tone::Stands,"Got away")};
-        row(ctx,Some(event.time.day()),ctx.say_plain("crime-robbed",&[("{thief}",ctx.mention(Ref::Player(crime.thief))),("{from}",from)]),Some(crime.event),meta,tone,outcome)
+        // The pill says only what sets an act apart: who saw it, or that the thing stolen was recognised on the thief. A theft nobody
+        // saw is the common one, and the strip counts those.
+        let mut tags=Vec::new();
+        if !crime.witnesses.is_empty() {tags.push(ctx.say_plain("crime-seen-by",&[("{names}",named(ctx,&crime.witnesses,NAMED_WITNESSES))]));}
+        if !crime.recognised.is_empty() {tags.push(ctx.say_counted("crime-recognitions",crime.recognised.len(),&[]));}
+        row(ctx,Some(event.time.day()),ctx.say_plain("crime-robbed",&[("{thief}",ctx.mention(Ref::Player(crime.thief))),("{from}",from)]),Some(crime.event),tags,Vec::new(),None,&format!("{} col",grouped(scored[at].0)))
     }).collect();
     let unseen=crimes.iter().filter(|crime|crime.witnesses.is_empty()&&!caught(crime)).count();
     let stats=vec![
-        figure("Thefts",crimes.len()),figure("Got away",unseen),
-        figure("Caught",crimes.iter().filter(|crime|caught(crime)).count()),
-        figure("Worth taken",format!("{} col",grouped(scored.iter().map(|(worth,_)|worth).sum()))),
+        figure("Thefts",crimes.len(),""),figure("Got away",unseen,"bad"),
+        figure("Caught",crimes.iter().filter(|crime|caught(crime)).count(),""),
+        figure("Worth taken",format!("{} col",grouped(scored.iter().map(|(worth,_)|worth).sum())),"col"),
     ];
     Some(context! {
         key=>"thefts",title=>"Thefts",count=>crimes.len(),stats,tally=>Vec::<Value>::new(),undated=>false,
-        lists=>vec![list(ctx,"","Worth is the col taken and the shop price of what else was. Caught is a stolen thing recognised on the thief.",rows,crimes.len(),"crime-more-thefts")],
+        list=>list(ctx,rows,crimes.len(),"crime-more-thefts"),
     })
 }
 
@@ -123,7 +122,7 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     offers.sort_by_key(|offer|(std::cmp::Reverse(offer.amount),matches!(offer.tone,Tone::Answered),offer.at));
     let bribe_rows:Vec<Value>=offers.iter().take(SHOWN).map(|offer|row(
         ctx,Some(offer.day),ctx.say_plain("crime-offered",&[("{briber}",ctx.mention(Ref::Player(offer.briber))),("{taker}",ctx.mention(Ref::Player(offer.taker))),("{amount}",super::works::col(offer.amount)),("{purpose}",offer.purpose.clone())]),
-        offer.event,Vec::new(),offer.tone,offer.outcome,
+        offer.event,Vec::new(),Vec::new(),Some(offer.tone),offer.outcome,
     )).collect();
     // The heaviest accusations first; a name still posted before one that came down.
     let mut posted:Vec<usize>=(0..postings.len()).collect();
@@ -133,18 +132,18 @@ fn bribes_and_accusations(ctx:&Ctx,scope:super::Scope)->Option<Value> {
         let (tone,outcome)=if posting.penance.is_some() {(Tone::Answered,"Atoned")}else if posting.fell.is_some() {(Tone::Open,"Removed")}else{(Tone::Stands,"Posted")};
         row(ctx,Some(world.chronicle[posting.event.index()].time.day()),
             ctx.say_plain("crime-posted",&[("{person}",ctx.mention(Ref::Player(posting.person))),("{place}",ctx.mention(Ref::Location(posting.location)))]),
-            Some(posting.event),vec![ctx.say_plain("crime-weight",&[("{weight}",posting.weight.to_string())]),ctx.say_plain("crime-accused-by",&[("{names}",named(ctx,&posting.accusers,NAMED_WITNESSES))])],tone,outcome)
+            Some(posting.event),Vec::new(),vec![ctx.say_plain("crime-weight",&[("{weight}",posting.weight.to_string())]),ctx.say_plain("crime-accused-by",&[("{names}",named(ctx,&posting.accusers,NAMED_WITNESSES))])],Some(tone),outcome)
     }).collect();
     let taken=offers.iter().filter(|offer|!matches!(offer.tone,Tone::Answered)).count();
     let stats=vec![
-        figure("Bribes taken",taken),figure("Refused",offers.len()-taken),
-        figure("Col paid",grouped(world.crimes.bribes.iter().map(|bribe|match world.standing.commitments[bribe.commitment.index()].proposal {Proposal::Bribe {amount,..}=>u64::from(amount),_=>0}).sum())),
-        figure("Names posted",postings.len()),figure("Still posted",postings.iter().filter(|posting|posting.fell.is_none()&&posting.penance.is_none()).count()),
+        figure("Bribes taken",taken,""),figure("Refused",offers.len()-taken,""),
+        figure("Col paid",grouped(world.crimes.bribes.iter().map(|bribe|match world.standing.commitments[bribe.commitment.index()].proposal {Proposal::Bribe {amount,..}=>u64::from(amount),_=>0}).sum()),"col"),
+        figure("Names posted",postings.len(),""),figure("Still posted",postings.iter().filter(|posting|posting.fell.is_none()&&posting.penance.is_none()).count(),""),
     ];
     let mut lists=Vec::new();
-    if !offers.is_empty() {lists.push(list(ctx,"Bribes","Largest sums first. Refused is a bribe the other turned down.",bribe_rows,offers.len(),"crime-more-bribes"));}
-    if !postings.is_empty() {lists.push(list(ctx,"Postings on a Registry","Heaviest accusations first.",posting_rows,postings.len(),"crime-more-postings"));}
-    Some(context! {key=>"bribes",title=>"Bribes and accusations",count=>offers.len()+postings.len(),stats,tally=>Vec::<Value>::new(),undated=>false,lists})
+    if !offers.is_empty() {lists.push(context! {heading=>"Bribes",list=>list(ctx,bribe_rows,offers.len(),"crime-more-bribes")});}
+    if !postings.is_empty() {lists.push(context! {heading=>"Postings on a Registry",list=>list(ctx,posting_rows,postings.len(),"crime-more-postings")});}
+    Some(context! {key=>"bribes",title=>"Bribes and accusations",stats,tally=>Vec::<Value>::new(),undated=>false,lists})
 }
 
 /// The kind of a fight in a few words, and the one word for a tally of killings.
@@ -195,7 +194,7 @@ fn duels_and_killings(ctx:&Ctx,scope:super::Scope)->Option<Value> {
             (2,..)=>(Tone::Stands,"Both fell"),(1..,..)=>(Tone::Stands,"Killed"),
             (_,Some(_),true)=>(Tone::Answered,"Yielded"),(_,_,false)=>(Tone::Open,"Survived"),(_,None,true)=>(Tone::Open,"Drawn"),
         };
-        row(ctx,Some(fight.time.day()),head,Some(fight.event),meta,tone,outcome)
+        row(ctx,Some(fight.time.day()),head,Some(fight.event),Vec::new(),meta,Some(tone),outcome)
     }).collect();
     let killed:usize=fights.iter().map(|fight|deaths(fight)).sum();
     let mut by_kind:BTreeMap<String,usize>=BTreeMap::new();
@@ -204,10 +203,10 @@ fn duels_and_killings(ctx:&Ctx,scope:super::Scope)->Option<Value> {
     tally.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));
     let tally:Vec<Value>=tally.into_iter().take(TALLIED).map(|(kind,count)|context! {kind,count}).collect();
     let duels=fights.iter().filter(|fight|matches!(fight.kind,ViolenceKind::Duel {..})).count();
-    let stats=vec![figure("Fights",fights.len()),figure("Dead",killed),figure("Duels",duels),figure("Attacks",fights.len()-duels)];
+    let stats=vec![figure("Fights",fights.len(),""),figure("Dead",killed,"bad"),figure("Duels",duels,""),figure("Attacks",fights.len()-duels,"")];
     Some(context! {
-        key=>"fights",title=>"Duels and killings",count=>fights.len(),stats,tally,undated=>false,
-        lists=>vec![list(ctx,"","Deadliest first, then the most watched.",rows,fights.len(),"crime-more-fights")],
+        key=>"fights",title=>"Duels and killings",stats,tally,undated=>false,
+        list=>list(ctx,rows,fights.len(),"crime-more-fights"),
     })
 }
 
@@ -226,13 +225,13 @@ fn wanted(ctx:&Ctx)->Option<Value> {
         let mut meta=vec![karma];
         if *bounty>0 {meta.insert(0,ctx.say_plain("crime-bounty",&[("{amount}",super::works::col(i64::try_from(*bounty).expect("bounties fit")))]));}
         let (tone,outcome)=if matches!(mark,Mark::Red) {(Tone::Stands,"Red")}else{(Tone::Open,"Orange")};
-        row(ctx,None,ctx.mention(Ref::Player(*id)),None,meta,tone,outcome)
+        row(ctx,None,ctx.mention(Ref::Player(*id)),None,Vec::new(),meta,Some(tone),outcome)
     }).collect();
     let red=names.iter().filter(|(mark,..)|matches!(mark,Mark::Red)).count();
-    let stats=vec![figure("Marked",names.len()),figure("Red",red),figure("Open bounty",format!("{} col",grouped(names.iter().map(|(_,bounty,_)|bounty).sum())))];
+    let stats=vec![figure("Marked",names.len(),""),figure("Red",red,"bad"),figure("Open bounty",format!("{} col",grouped(names.iter().map(|(_,bounty,_)|bounty).sum())),"col")];
     Some(context! {
-        key=>"wanted",title=>"Wanted names",count=>names.len(),stats,tally=>Vec::<Value>::new(),undated=>true,
-        lists=>vec![list(ctx,"","Red before Orange, then the largest open bounty. Hidden karma is the game's, not the world's.",rows,names.len(),"crime-more-names")],
+        key=>"wanted",title=>"Wanted names",stats,tally=>Vec::<Value>::new(),undated=>true,
+        list=>list(ctx,rows,names.len(),"crime-more-names"),
     })
 }
 

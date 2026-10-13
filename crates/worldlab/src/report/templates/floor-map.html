@@ -1,17 +1,18 @@
 {#
   A floor's schematic: places tinted by their ground, as large as the people in them,
   joined by the ways between them. A closed way is dashed and a hidden one dotted. A way
-  off the floor is a short spur with the floor it leads to. Each of the dead is a square
-  under the place they fell in, a mark of its own that opens that death.
+  off the floor is a short spur with the floor it leads to. Each of the dead is a dagger
+  under the place they fell in, a mark of its own that opens that death. On an unfinished floor the way to
+  its boss is drawn in ink.
   The legend under it says which ground each tint is.
 #}
-<figure class="figure mapfig">
-<svg class="tl-plot map" data-floor="{{ floor }}" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ label }}">
+<figure class="figure mapfig"{% if crop %} data-tight{% endif %}>
+<svg class="tl-plot map" data-floor="{{ floor }}" viewBox="0 {{ crop }} {{ width }} {{ height }}" role="img" aria-label="{{ label }}">
     {% for way in ways %}
-        <path class="map-way"{% if way.closed %} data-closed{% endif %}{% if way.hidden %} data-hidden{% endif %} d="M{{ way.x0 }} {{ way.y0 }}L{{ way.x1 }} {{ way.y1 }}"><title>{{ way.said }}</title></path>
+        <path class="map-way"{% if way.closed %} data-closed{% endif %}{% if way.hidden %} data-hidden{% endif %}{% if way.route %} data-road{% endif %} d="M{{ way.x0 }} {{ way.y0 }}L{{ way.x1 }} {{ way.y1 }}"><title>{{ way.said }}</title></path>
     {% endfor %}
     {% for gate in gates %}
-        <g class="map-gate"{% if gate.closed %} data-closed{% endif %}><title>{{ gate.said }}</title><path d="M{{ gate.x }} {{ gate.y }}l{{ gate.dx }} {{ gate.dy }}"/><text x="{{ gate.label_x }}" y="{{ gate.label_y }}" text-anchor="{{ gate.anchor }}">floor {{ gate.floor }}</text></g>
+        <g class="map-gate"{% if gate.closed %} data-closed{% endif %}><title>{{ gate.said }}</title><path d="M{{ gate.x }} {{ gate.y }}l{{ gate.dx }} {{ gate.dy }}"/><text x="{{ gate.label_x }}" y="{{ gate.label_y }}" text-anchor="{{ gate.anchor }}">{{ gate.label }}</text></g>
     {% endfor %}
     {% for place in places %}
         <a class="tl-mark map-place" data-ref="{{ place.key }}" data-kind="location" data-ground="{{ place.ground }}" data-note="{{ place.note }}">
@@ -22,9 +23,9 @@
             {% else %}<text class="map-name" x="{{ place.x }}" y="{{ place.name_y }}" text-anchor="middle">{{ place.name }}</text>{% endif %}
         </a>
         {% for death in place.fell %}
-            <a class="tl-mark" data-ref="{{ death.key }}" data-kind="death" data-note="Died here on day {{ death.day }}"><rect class="tl-death" x="{{ death.x }}" y="{{ death.y }}" width="5" height="5"/></a>
+            <a class="tl-mark" data-ref="{{ death.key }}" data-kind="death" data-note="Died here on day {{ death.day }}"><text class="map-dagger" x="{{ death.x }}" y="{{ death.y }}" text-anchor="middle">†</text></a>
         {% endfor %}
     {% endfor %}
 </svg>
-<figcaption class="legend">{% for ground, said in [("haven", "safe ground"), ("field", "field"), ("labyrinth", "labyrinth"), ("boss", "boss room")] %}<span><i data-ground="{{ ground }}" aria-hidden="true"></i>{{ said }}</span>{% endfor %}</figcaption>
+<figcaption class="legend">{% for ground, said in [("haven", "safe ground"), ("field", "field"), ("labyrinth", "labyrinth"), ("boss", "boss room")] %}<span><i data-ground="{{ ground }}" aria-hidden="true"></i>{{ said }}</span>{% endfor %}{% if explained %}<span class="muted">{{ explained }}</span>{% endif %}</figcaption>
 </figure>

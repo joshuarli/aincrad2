@@ -328,7 +328,8 @@ fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_broke_up_and_whi
     assert!(ctx.groups.set(crate::report::ties::Groups {companies:Vec::new(),households:Vec::new(),raids:vec![march(0,3,1,RaidOutcome::BrokeUp),march(1,5,2,RaidOutcome::BrokeUp),march(2,8,3,RaidOutcome::Cleared(at(8,12,0)))]}).is_ok());
     let said=unlinked(&ctx.groups_section("groups",crate::report::Scope::WHOLE));
     let boss=&saved.content.bosses[0].name;
-    assert!(said.contains(&format!("Three marches were mustered on {boss}, from day 3 to day 8; two broke up before going in. The third march, {}&#39;s, took it.",name(&saved,3))),"{said}");
+    assert!(said.contains(boss.as_str())&&said.contains("days 3–8"),"{said}");
+    assert!(said.contains(&format!("3 marches, two broke up before going in; {}&#39;s took it",name(&saved,3)))||said.contains(&format!("3 marches, two broke up before going in; {}'s took it",name(&saved,3))),"{said}");
     assert_eq!(said.matches("broke up before going in").count(),1,"three marches are not three lines: {said}");
     assert!(!said.contains("set out"),"{said}");
 }
@@ -505,4 +506,59 @@ fn a_story_resting_only_on_the_leads_events_is_not_also_told() {
     assert!(super::super::front::restates(&lead,&chapter("The charge",&[1,2])),"a part of the lead");
     assert!(!super::super::front::restates(&lead,&chapter("Another affair",&[2,9])),"one event the lead lacks");
     assert!(!super::super::front::restates(&lead,&chapter("A chapter of no events",&[])),"nothing to compare");
+}
+
+/// A dated row of the front page marks its day on the same days the strip above it draws: the mark stands at its day's share of
+/// the 56 units, a story over several days is drawn as the span, and a row with no day has no mark.
+#[test]
+fn a_front_pages_day_strip_marks_the_day_on_the_strips_own_days() {
+    use super::super::front::{strip,Mark};
+    let attr=|value:&minijinja::Value,name:&str|value.get_attr(name).expect("a strip is a map").to_string();
+    let find=strip(Mark::Find,23,23,30);
+    assert_eq!((attr(&find,"x"),attr(&find,"said"),attr(&find,"kind")),("42.9".into(),"day 23".into(),"find".into()),"day 23 of 30 stands at 42.9 of 56");
+    assert!(find.get_attr("from").unwrap().is_none(),"one day is a mark and no span");
+    let story=strip(Mark::Story,8,11,30);
+    assert_eq!((attr(&story,"from"),attr(&story,"x"),attr(&story,"said")),("14.9".into(),"20.5".into(),"days 8\u{2013}11".into()),"a span runs from its first day to its last");
+    assert!(strip(Mark::Loss,0,0,30).is_none(),"a row that rests on no day has no strip");
+    assert_eq!(attr(&strip(Mark::Find,40,40,30),"x"),"56.0","a day past the strip's days stands at its end");
+}
+
+/// A loss on the front page is a name alone and what took them under it: the headline's leading person is split from the rest.
+#[test]
+fn a_losss_headline_splits_into_the_person_and_what_took_them() {
+    let (name,rest)=super::super::front::name_and_rest("\0P7\0 fell to \0M3\0 in \0L4\0.").expect("a headline opens with a person");
+    assert_eq!((name,rest),("\0P7\0"," fell to \0M3\0 in \0L4\0."));
+    assert!(super::super::front::name_and_rest("Nobody fell.").is_none());
+}
+
+/// The world's front page lays the days out once under the facts, before the story; its dead are a memorial of names alone and
+/// its finds lead with the largest and the first of their kind.
+#[test]
+fn the_world_front_page_draws_its_days_before_its_stories_and_its_dead_as_names() {
+    let (saved,html)=climb();
+    let (_,story)=tab_panels(html,"world");
+    let main=story.split("<main class=\"front\">").nth(1).expect("a front page").split("</main>").next().unwrap();
+    let strip=main.find("class=\"timeline compact\"").expect("the days are drawn on the front page");
+    let lead=main.find("<article class=\"lead\">").expect("a lead story");
+    assert!(strip<lead,"the days come under the facts and before the story");
+    let drawn=&main[strip..lead];
+    assert!(!drawn.contains(">Deaths<")&&!drawn.contains("Notable events")&&!drawn.contains("Notable works"),"the strip's deaths are daggers over its fights and its finds one lane");
+    assert!(drawn.contains("tl-dagger")==!saved.world.players.iter().all(|player|player.is_alive()),"a dagger for the dead, where there are dead");
+    assert!(!main.contains("class=\"flow-part\""),"the flow of col is the economy's, not the front page's");
+    let columns=main.split("class=\"cols front-cols\"").nth(1).expect("two columns under the lead");
+    let lost=columns.split("<section class=\"section memorial\">").nth(1);
+    let fell=saved.world.players.iter().filter(|player|!player.is_alive()).count();
+    assert_eq!(lost.is_some(),fell>0,"a memorial where someone fell");
+    if let Some(lost)=lost {
+        let lost=lost.split("</section>").next().unwrap();
+        assert_eq!(lost.matches("class=\"row dated\"").count(),fell.min(5),"each of the fallen is a row, up to five");
+        assert!(lost.matches("class=\"dagger\"").count()==fell.min(5),"each row's strip is marked with a dagger");
+    }
+    let noting=columns.split("<h2>Worth noting</h2>").nth(1).map(|rest|rest.split("</section>").next().unwrap());
+    if let Some(noting)=noting {
+        // The largest lead, then the first of their kind, then the rest.
+        let tags:Vec<&str>=noting.split("<span class=\"tag\">").skip(1).map(|rest|rest.split('<').next().unwrap()).collect();
+        let rank=|tag:&&str|match *tag {"largest"=>0,_=>1};
+        assert!(tags.windows(2).all(|pair|rank(&pair[0])<=rank(&pair[1])),"{tags:?}");
+    }
 }

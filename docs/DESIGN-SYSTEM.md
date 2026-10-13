@@ -55,14 +55,19 @@ All are custom properties on `:root` in `style/tokens.css`.
 | Type sizes | `--t-display` 28 · `--t-title` 20 · `--t-body` 15 · `--t-small` 12 (px; nothing else) |
 | Weights | 400 and 600 |
 | Family | `--serif` for everything: prose, names, links, navigation, labels and numbers (tabular figures) |
-| Ink | `--ink` text · `--muted` secondary · `--rule` hairlines · `--surface` a sheet's card · `--ground` the page · `--sunken` a gauge's empty track |
+| Ink | `--ink` text · `--muted` secondary · `--rule` hairlines · `--surface` a sheet's card · `--ground` the page · `--sunken` a gauge's empty track and any other quiet fill |
 | Accent | `--accent` (rust), one per surface; `--good` and `--bad` for outcomes; `--col` for money |
 | Meaning colors | rarity `--rarity-poor` to `--rarity-legendary`; tier `--tier-0` to `--tier-4`; kind `--c-player`, `--c-place`, `--c-boss`, `--c-battle`, `--c-creature`, `--lore`; gauges `--hp-high`/`-mid`/`-low`, `--stamina`, `--nerve`, `--fatigue`, `--stress`, `--karma`, `--xp` |
 | Space | `--s1` 4 · `--s2` 8 · `--s3` 16 · `--s4` 24 · `--s5` 40 (px; nothing else) |
 | Radius | `--radius` 4 px; `--radius-pill` 999 px for a tag or a gauge; 50% for a dot |
-| Border | 1 px `--rule`; no other widths or colors |
-| Shadow | `--shadow`, one, on whatever floats (a dialog) |
+| Border | 1 px `--rule`; no other widths or colors, except a tooltip card's left edge: `--edge-width` (3 px) in the color of the kind or rarity it is about |
+| Shadow | `--shadow`, one, on whatever floats (a dialog); the mocks draw a tooltip's a little tighter and darker (`0 8px 24px` at .2), which the page does not yet |
 | Width | prose at most `--measure` (72 ch); every sheet `--modal-width` (880 px); two columns only when each holds a list of equal weight |
+| Motion and focus | `--ease`, `--duration-1` (120 ms) and `--duration-2` (260 ms); `--scrim` behind a dialog; `--focus` for the keyboard ring |
+
+`experiments/visual/design.css`, which the mocks link, carries the colors, type sizes and spacing as
+custom properties and writes the radius, shadow, measure and dialog width as literals (4 px, 999 px,
+`0 8px 32px rgb(31 36 32 / .12)`, 72ch, 880 px); `tokens.css` names them. The values are the same.
 
 `tokens.css` also keeps a block of legacy names (`--text-sm`, `--space-3`, `--font-sans`, `--bg`
 and the rest), each an alias of a token above or a value of the older design that has no token.
@@ -95,11 +100,54 @@ Each is a class in `style/components.css` unless noted; the ones with a macro in
 - **Phases.** `.phases` of `.phase`s: a run in states, each as wide as its share.
 - **Mention.** `.ref`: a link that opens its sheet, in its meaning color; hover previews it.
   `data-gone` marks the dead; `.ref.quiet` is a repeat that opens nothing.
-- **Tooltip.** `#tips` `.tip`: one dark card, one level deep.
+- **Tooltip.** `#tips` `.tip`: one dark card, one level deep, lean: no icon, its words one line each
+  (a person: `#33 in fighting · level 5 · smith`, the fallen `fell day 18` in place of the level; an
+  item: its grade above its price). 320 px at most, a 3 px edge in the color of what it is about.
 - **Dialog.** `.modal` over `.modal-layer`, 880 px; stacked ones step down and right
   (`--modal-step`).
+- **Search.** `#report-search`, a dialog of its own: 640 px, 80 px from the top, tall as about six hits
+  with the rest scrolling. A field with Esc at its right (`.search-query`), the kinds as pills with
+  counts (`.search-kind.tag`), "Top 20 results of N" (`.search-count`), then one line per hit: a
+  picture, the name as its mention is colored, and at the right its kind and one figure
+  (`.search-what`). The sentence a tooltip tells is not repeated.
 - **Link.** Underlined ink in the rule color; hover darkens the underline, never changes the hue.
 - **Helpers.** `.accent`, `.good`, `.bad`, `.nowrap`.
+- **Remarks and figures.** `.detail` (muted, small), `.col-n` and `.xp-n` (money and experience as
+  figures), `.remark` (a note under a list or a figure), `.cluster-title` (names a run of rows inside
+  one section), `.tagline` (tags under a sheet's head), `.onward` (where the rest of a sheet is
+  told), `.unit` (a count at a section heading's right), `.section.bare` (a list with no heading),
+  `.memorial` (rows with no rules between them).
+- **The run's days.** Whatever is drawn on the days takes `--max` (the last day, 30 unless a surface
+  says otherwise); a mark sits at its day `--d`, a span runs from `--a` to `--b`. `.dstrip` with
+  `.dtick` (marks, then the day numbers); `.lanes` of `.daylane`s (a bar of days each, and
+  `.lanes.dates` for the day numbers); `.strip` of `.event` lanes (a ring is mustered, a diamond
+  went in, a dot happened, `.fell` the day that mattered); `.daybars` with `.dayaxis` (a count for
+  each day); `.trail` of `.stop`s (the way through places, reached ones filled and the ones ahead
+  hollow; `.clocked` tells each stop); `.mini` (a 56 px strip in a dated row); `.spark` (a row's own
+  days in the color of what it is).
+- **Small quantities.** `.pips` (n filled of m), `.rank` in `.rankrows` (where one stood in a
+  field), `.qbar` and `.qrows` (a quiet bar for an unbounded count), `.ticks` (startup and recovery
+  on the clock), `.amounts` (a label, a bar, a figure), `.hist` (people as dots, a row to a count).
+- **Lists.** `.steps` (the stages of an outing), `.index` (names as flowing lines), `.names` (a run
+  of people), `.rail` (a day in the margin, its lines to the right), `.labelled` (a label in the
+  margin), `.gent` (a glossary entry: `.gh` its name and gist, `.gf` its facts), `.finder` (a
+  guide's search field), `.ladder` (a column to a rung), `.matrix` (levels by kinds), `.rules`
+  (numbered), `.tech` (a technique to a line).
+- **Grounds and creatures.** `i.haven`, `i.field`, `i.lab` and `i.boss` are the ground a stay was
+  on: pale, mid, gray, red. `.maneuver` draws a creature's move, windup and recovery on one scale,
+  and `.facts.attrs` sets six cells.
+- **Figure marks.** In a `.figure`: `.hair`, `.fell` (the day that mattered, dotted) with
+  `.fell-day`, `.lab` (`.muted`), `.purse` and `.purse-end` (col over the days).
+
+All of these are in `design.css`, where a mock uses them, and in `components.css`, except what would
+restyle the live page and is moved by the surface that rebuilds it: a fight's sheet (`.stacks`,
+`.stack`, `.card`, `.mrow`, `.gear`, `.told`, `.round`, `.log`, `.calc`, `.dmg` and their kin, which
+`battle.css` already has under the same names), the row columns `.row .when`, `.what` and `.name`
+(scoped to `.front` in `tabs.css`), the side navigation `nav.side` (the page's is `.world-sidebar`),
+the floor map and `.legend` (in `expedition-places.css`), `.figure svg`'s visible overflow, and
+`.hovertarget`, which only shows a tooltip in a still mock. A few small rules are drawn in some mocks
+and not in others, so each lane sheet keeps its own: a remark's step off the name in a row, the facts
+cell's 120 px, `.cols` sections flush at the top, and a `.more` a full step under the lede.
 
 ## Surface families
 
@@ -107,7 +155,7 @@ A surface's own rules live in the partial for its family and use components firs
 
 | Partial | Surfaces |
 |---|---|
-| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, the kitchen and the line, the crime ledger, ranking cards |
+| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, bands and guilds, the records ledger and its kitchen, fame and the crime ledger |
 | `person.css` | a person's sheet (two columns) and a group's: life, ties, gauges, karma, items |
 | `battle.css` | a fight's sheet: fighter `.card`s in `.stacks`, the `.log` in `.round`s one move to a line, the one open `.calc`; nerve readings |
 | `expedition-places.css` | an outing's sheet, a place's sheet and floor map (`.mapfig`), the way through a place |
@@ -117,8 +165,9 @@ A surface's own rules live in the partial for its family and use components firs
 
 ## Information diet by surface kind
 
-- **Front page.** The claim as the title, up to four facts, the lead story, up to three others
-  as one-line headings, up to five finds and five losses, and the map or the days drawn once.
+- **Front page.** The claim as the title, up to four facts, the map or the days drawn once, the
+  lead story, then in two columns up to five finds, and up to two others as one-line headings with
+  up to five losses (names alone), each dated row on a strip of the tab's days.
   Ledgers, records, fame, the gazette and the rest are destinations opened from the guide, not
   one scroll.
 - **Player.** Lede, four facts, the life in at most five dated lines, closest ties, and the

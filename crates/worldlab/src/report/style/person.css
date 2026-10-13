@@ -7,8 +7,17 @@
 /* A section's heading sits on its rule with no margin of its own; the page's general heading rule would give it one. */
 .modal[data-kind="player"] .section > h2, .modal[data-kind="group"] .section > h2 { margin: 0; }
 
+/* The head sits close over the lede: a kind label, eight pixels, the name; the lede's own margin is the whole gap below it. */
+.modal[data-kind="player"] .modal-title h2 { margin-top: var(--s2); }
+.modal[data-kind="player"] .modal-body { padding-top: 0; }
+/* The lede keeps the measure the sheet is drawn at, and rows of prose the rhythm its labels and figures use (1.55), not the dialog's looser 1.6. */
+.modal[data-kind="player"] .modal-body .lede { max-width: 72ch; }
+.modal[data-kind="player"] .modal-body { line-height: 1.55; }
+
 /* The two columns. */
 .cols { align-items: start; margin-top: var(--s4); }
+/* The right column carries the wider rows (items two across), so it is a little wider than the left whatever it holds. */
+.modal[data-kind="player"] .cols { grid-template-columns: minmax(0, 47fr) minmax(0, 50fr); }
 .col > .section:first-child { margin-top: 0; }
 /* A group has no heading of its own: its rows say what it is, and a rule sets it off from the one above. */
 .col > .section:not(:has(> h2)) { margin-top: var(--s4); border-top: 1px solid var(--rule); }
@@ -30,10 +39,9 @@
 .kv .k { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
 .kv .detail { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
 
-/* Items: a label over a two-column grid of icon items (belt, pack). */
+/* Items: a label over a two-column grid of icon items (belt, pack). A name longer than its cell wraps in it rather than run into the next. */
 .subhead { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-top: var(--s3); display: flex; justify-content: space-between; }
-.items { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3); margin-top: var(--s2); }
-.items > span { white-space: nowrap; }
+.items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s3); margin-top: var(--s2); }
 .items .n { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-left: var(--s1); }
 
 /* Icon-only chips: the name is in the tooltip. */
@@ -137,3 +145,29 @@
 
 /* A link to a fallen person's own record (their ledger, their death, what they made) names no one: it is no name to mark. */
 .ref[data-gone][data-kind="record"]::after, .ref[data-gone][data-kind="death"]::after { content: none; }
+
+/* A band's story as lanes: a lane for each person, a mark where they joined, left, or paid dues, on the run's days. */
+.band-lanes { margin-top: var(--s3); }
+.band-lane { display: grid; grid-template-columns: 160px 1fr; align-items: center; height: 56px; border-bottom: 1px solid var(--rule); }
+.band-who { padding-right: var(--s2); }
+.band-track { position: relative; height: 100%; border-left: 1px solid var(--rule); }
+.band-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.band-mark { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; }
+.band-mark b { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
+.band-mark.join { background: var(--ink); }
+.band-mark.leave { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.band-mark.dues { background: var(--col); }
+.band-mark.dues b { top: -16px; color: var(--col); }
+.band-mark.last { background: var(--ink); width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.band-axis { display: grid; grid-template-columns: 160px 1fr; margin-top: var(--s1); font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.band-ticks { position: relative; height: 16px; }
+.band-ticks span { position: absolute; transform: translateX(-50%); }
+.band-ticks span:first-child { transform: none; }
+.band-key { margin-top: var(--s3); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.band-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.band-key i.join { background: var(--ink); }
+.band-key i.leave { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.band-key i.dues { background: var(--col); }
+.band-footnote { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+/* A count that is more than the dots drawn for it. */
+.pips small { margin-left: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
