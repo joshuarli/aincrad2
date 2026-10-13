@@ -69,6 +69,9 @@ fn claim(ctx:&Ctx,tab:&Tab)->String {
     format!("{floors_said} in {}, and {died}",super::works::plural(i64::from(days),"day","days"))
 }
 
+/// The line over a title: what the page is of, and how the run ended where that is news.
+fn kind(of:String,stopped:Option<String>)->String {stopped.map_or(of.clone(),|stopped|format!("{of} · {stopped}"))}
+
 /// A fact under the title: a label and its value, which is markup.
 fn fact(label:&str,value:impl Into<String>)->Value {context! {k=>label,v=>html(value.into())}}
 
@@ -221,7 +224,7 @@ fn without_when(headline:&str)->String {
 }
 
 /// The front page of the world: the claim, the figures, the days drawn once, the stories, the finds and the losses.
-pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>,timeline:String)->Value {
+pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>,stopped:Option<String>,timeline:String)->Value {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let clears=floors::clears(world,content);
     let mut facts=Vec::new();
@@ -235,13 +238,13 @@ pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
     if crime.duels>0 {facts.push(fact("Duels",crime.duels.to_string()));}
     let (lead,also)=told(ctx,tab,chapters,link);
     context! {
-        kind=>format!("The world · seed {}",tab.saved.meta.seed),title=>html(claim(ctx,tab)),facts,lead,also,noting=>noting(ctx,tab),losses=>losses(ctx,tab),
+        kind=>kind(format!("The world · seed {}",tab.saved.meta.seed),stopped),title=>html(claim(ctx,tab)),facts,lead,also,noting=>noting(ctx,tab),losses=>losses(ctx,tab),
         strip=>html(timeline),
     }
 }
 
 /// How a floor's boss stands: fallen on a day by a blow and a company, or not yet.
-pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,map:String)->Value {
+pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,stopped:Option<String>,map:String)->Value {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let number=tab.floor.expect("a floor's front page is of a floor");
     let definition=tab.definition();
@@ -276,7 +279,18 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,map:St
             if mustered>0 {facts.push(fact("Marches mustered",marches_said(mustered,went_in,&elsewhere)));}
             let rows:Vec<Value>=fall.map(|fall|{
                 let said=super::told::fall_said(&ctx.saved,&fall);
-                sentences(&said).into_iter().take(THE_FALL).map(|sentence|context! {when=>format!("Day {}",clear.time.day()),told=>html(rich_in(ctx,&sentence,link))}).collect()
+                let mut rows:Vec<Value>=Vec::new();
+                // The call comes first: how often the one who led sounded it before the fall, and how many answered where they mustered.
+                let calls:Vec<_>=timeline.raids.iter().filter(|mark|mark.step==RaidStep::Called&&mark.leader==fall.leader&&mark.time<=clear.time).collect();
+                if let Some(first)=calls.iter().map(|mark|mark.time.day()).min() {
+                    let times=if calls.len()==1 {"once".to_owned()} else {format!("{} times",count(calls.len()))};
+                    let answered=timeline.raids.iter().filter(|mark|mark.step==RaidStep::Mustered&&mark.leader==fall.leader&&mark.time<=clear.time).max_by_key(|mark|mark.time)
+                        .map_or(String::new(),|mark|format!("; {} answered at {}",mark.company,ctx.mention(Ref::Location(mark.location))));
+                    let when=if first<clear.time.day() {format!("Days {first} to {}",clear.time.day())} else {format!("Day {first}")};
+                    rows.push(context! {when,told=>html(format!("{} sounded the call {times} before it fell{answered}.",ctx.mention(Ref::Player(fall.leader))))});
+                }
+                rows.extend(sentences(&said).into_iter().take(THE_FALL).map(|sentence|context! {when=>format!("Day {}",clear.time.day()),told=>html(rich_in(ctx,&sentence,link))}));
+                rows
             }).unwrap_or_default();
             (format!("{} fell on day {}",boss_link.unwrap_or_default(),clear.time.day()),rows)
         },
@@ -314,7 +328,7 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,map:St
         context! {name=>html(ctx.mention(Ref::Location(*place))),creatures=>html(creatures),hunts=>said}
     }).collect();
     context! {
-        kind=>format!("Floor {number}"),title=>html(title),facts,map=>html(map),
+        kind=>kind(format!("Floor {number}"),stopped),title=>html(title),facts,map=>html(map),
         fall=>rows,places=>listed,places_headed=>headed,places_more=>(left>0).then(||format!("and {left} more {}",if left==1 {"place"} else {"places"})),places_key=>opens("places"),
     }
 }

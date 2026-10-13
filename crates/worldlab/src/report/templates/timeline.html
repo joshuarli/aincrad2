@@ -6,7 +6,7 @@
 #}
 <figure{% if anchor %} id="{{ anchor }}"{% endif %} class="timeline{% if compact %} compact{% endif %}" aria-label="Timeline">
     {# Floors: a bar for as long as each stood open, and a mark for each turn of its climb. #}
-    {% call lane("Floors", "", width, floors.height, floors.said) %}
+    {% call lane("Floors", "", width, floors.height, floors.said, "tl-floors") %}
         {{ guides(floors.falls) }}
         {% for floor in floors.rows %}
             <text x="{{ floor.label_x }}" y="{{ floor.top + 10 }}" text-anchor="{{ floor.anchor }}">{{ floor.label }}</text>

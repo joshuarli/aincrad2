@@ -345,7 +345,10 @@ function labelsOf(root) {
     for (const el of root.querySelectorAll(query)) {
       if (seen.has(el) || el.getClientRects().length === 0) continue;
       seen.add(el);
-      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      // What a label says is what is drawn: the tooltip of a drawing's mark (an svg <title>) is not a word of the surface.
+      const drawn = el.querySelector('title') ? el.cloneNode(true) : el;
+      if (drawn !== el) drawn.querySelectorAll('title').forEach(t => t.remove());
+      const text = drawn.textContent.replace(/\s+/g, ' ').trim();
       if (text && !/^[\d\s.,:%+\-\u00d7\u2013\u2014]*$/.test(text)) out.push([kind, text]);
     }
   }

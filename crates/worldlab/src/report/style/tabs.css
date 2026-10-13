@@ -33,10 +33,8 @@
 .front .row .detail { align-self: baseline; }
 /* A list with no heading of its own takes the top rule a heading would have given. */
 .front .section.bare { margin-top: var(--s4); }
-.front .section.bare .row:first-of-type { border-top: 1px solid var(--rule); }
-/* A list headed by what it lists and the unit of its figures at the right. */
-.front .section.hunted > h2 { display: flex; justify-content: space-between; border-bottom: 0; }
-.front .section.hunted > h2 .unit { font-weight: 400; }
+/* The rule over a list's first row stands for the heading's own, which the heading with a unit leaves off. */
+.front .section.hunted > h2 { border-bottom: 0; }
 /* The two columns under the lead: finds on the left; the other stories and the lost stacked on the right. A dated row's day is a
    position on the strip's own days, and the place stands under its sentence. */
 .front-cols { gap: var(--s4); margin-top: var(--s4); }
@@ -46,15 +44,6 @@
 .front-cols .row .what small { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .front-cols .row .what small .ref { font-size: var(--t-small); }
 .front-cols .row .what .tag { margin-left: var(--s1); }
-.mini { display: block; width: 56px; height: 28px; overflow: visible; }
-.mini .hair { stroke: var(--rule); stroke-width: 1; }
-.mini .span { stroke: var(--ink); stroke-width: 2; }
-.mini .find { fill: var(--lore); }
-.mini .story { fill: var(--ink); }
-.mini .dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); }
-.mini .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
-/* The memorial is quiet: no rules between its rows. */
-.memorial .row { border-bottom: 0; padding: var(--s2) 0; }
 .front .mapfig { position: relative; }
 .front .mapfig svg { max-width: 880px; }
 /* The map's own caption says what the title and the legend already say. */
@@ -161,6 +150,8 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .tl-col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
 .tl-col-end { fill: var(--col); stroke: var(--tl-surface); stroke-width: 1.5; }
 .tl-rule { fill: none; stroke: var(--rule); }
+/* The strip's floors stand under their names: the lane's own name sits level with the bars. */
+.timeline.compact .tl-floors { align-items: end; }
 .tl-guide { fill: none; stroke: var(--rule); stroke-dasharray: 2 3; }
 /* On the front page the day a floor fell is its one accent: a dotted line through every lane and the day numbered under it. */
 .timeline.compact .tl-guide { stroke: var(--accent); }

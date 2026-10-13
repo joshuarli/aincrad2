@@ -148,7 +148,9 @@ impl Ctx<'_> {
             });
             context! {
                 top=>if compact {0} else {i64::try_from(row).expect("floors fit")*28},bar,label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
-                reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
+                // On the strip the floors share one row, so a floor first stood on at the fall of the one below has its ring under that
+                // fall's disc: the disc says it.
+                reached=>match floor.reached {Some((at,Some(by))) if !(compact&&told_floors.iter().any(|other|other.cleared.is_some_and(|fell|scale.x(fell)==scale.x(at)))) =>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
                 field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
         }).collect();

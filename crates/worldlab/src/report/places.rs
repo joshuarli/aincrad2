@@ -142,9 +142,12 @@ impl<'a> Ctx<'a> {
         let rows=i64::from(layout.spots.iter().map(|spot|spot.of).max().unwrap_or(1));
         let height=TOP+(rows-1)*PITCH+BELOW;
         let step=if layout.columns>1 {(WIDTH-EDGE-NAMES)/i64::from(layout.columns-1)} else {0};
+        // The fields stand centred on their own tallest column, and the labyrinth is read from the foot of the figure up, so
+        // that a labyrinth taller than the fields does not push them down.
+        let field_rows=i64::from(layout.spots.iter().filter(|spot|!spot.deep).map(|spot|spot.of).max().unwrap_or(1));
         let at=|spot:&Spot|{
             let x=EDGE+i64::from(spot.column)*step;
-            let y=if spot.deep {TOP+(rows-1)*PITCH-i64::from(spot.slot)*PITCH} else {TOP+(rows-1)*PITCH/2+(2*i64::from(spot.slot)-i64::from(spot.of-1))*PITCH/2};
+            let y=if spot.deep {TOP+(rows-1)*PITCH-i64::from(spot.slot)*PITCH} else {TOP+(field_rows-1)*PITCH/2+(2*i64::from(spot.slot)-i64::from(spot.of-1))*PITCH/2};
             (x,y)
         };
         let name=|place:LocationId|self.label(Ref::Location(place));
