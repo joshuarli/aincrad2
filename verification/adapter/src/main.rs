@@ -56,6 +56,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            paired-world information-boundary cases against the policy;
                                            `info-coverage` checks the surface register against the sources;
                                            `info-table [check]` generates or checks the Lean policy table
+  choice-privacy [--root DIR] [--report PATH]
+                                           compare native legal-choice lists and authorized controls
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -315,6 +317,7 @@ fn main() -> ExitCode {
             }
         }
         "info-coverage" => ops::info::run_coverage(&root),
+        "choice-privacy" => ops::choice_privacy::run_choice_privacy(&root, args.report.as_deref()),
         "info-table" => ops::info_table::run(&root, args.sub == "check"),
         "info" => ops::info::run_info(&ops::info::Options {
             root: root.clone(),
