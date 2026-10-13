@@ -36,6 +36,9 @@ cleared. R2 remains open at the archive-creation caller, which changes its sourc
 before invoking the now-correct helper. Reproduction has the same ordering gap
 by source inspection; no complete qualifying reproduction is claimed.
 
+Final caller fix `9bfeef5e` is under independent recheck with the original
+public-creation negative, sibling controls and physical overlap variants.
+
 - **Area:** Data
 - **Where:** `verification/adapter/src/dossier.rs:383`,
   `verification/adapter/src/dossier.rs:440`,
