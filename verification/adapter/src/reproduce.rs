@@ -663,7 +663,7 @@ mod tests {
         let identity = Command::new(&launcher).arg("identity").output().unwrap(); assert!(identity.status.success());
         assert_eq!(evidence::digest_bytes(&identity.stdout), pins.launcher_identity_blake3);
         std::fs::write(root.join("identity.stdout"), identity.stdout).unwrap(); std::fs::write(root.join("identity.stderr"), identity.stderr).unwrap();
-        let command = dossier::Command { id: "harness-ipc".into(), program: "adapter".into(), args: vec!["mutation-check".into(), "--mutation".into(), "harness-mutation".into(), "--root".into(), "{output}/mutation-root".into(), "--report".into(), "{output}/certificate.json".into()], env: std::collections::BTreeMap::from([("A2_EVIDENCE".into(), "{output}/mutation-root/.work/evidence".into())]), timeout_ms: 900_000, report: "certificate.json".into(), observations: vec![], expected_cases: 1, report_kind: ReportKind::MutationDetection, expected_ids: vec!["harness-mutation".into()], case_contracts: std::collections::BTreeMap::from([("harness-mutation".into(), vec!["CMP-06".into()])]) };
+        let command = dossier::Command { id: "harness-ipc".into(), program: "adapter".into(), args: vec!["mutation-check".into(), "--mutation".into(), "harness-mutation".into(), "--root".into(), "{output}/mutation-root".into(), "--report".into(), "{output}/certificate.json".into()], env: std::collections::BTreeMap::from([("A2_EVIDENCE".into(), "{output}/mutation-root/.work/evidence".into()), ("A2_EVIDENCE_ROOT".into(), "{output}/mutation-root/.work/evidence".into())]), timeout_ms: 600_000, report: "certificate.json".into(), observations: vec![], expected_cases: 1, report_kind: ReportKind::MutationDetection, expected_ids: vec!["harness-mutation".into()], case_contracts: std::collections::BTreeMap::from([("harness-mutation".into(), vec!["CMP-06".into()])]) };
         let mut inputs = std::collections::BTreeMap::new(); let mut bindings = std::collections::BTreeMap::new();
         for (name, path, kind) in [("mutation-root", source.clone(), RetentionKind::SourceSnapshot), ("mutation-plan", root.join("inputs/mutation-plan"), RetentionKind::Ordinary), ("adapter", launcher.clone(), RetentionKind::Ordinary)] {
             let mut input = Input { path, blake3: String::new(), retention: kind }; input.blake3 = dossier::input_digest(&input, &input.path).unwrap(); bindings.insert(name.into(), input.blake3.clone()); inputs.insert(name.into(), input);
@@ -672,7 +672,7 @@ mod tests {
         let output = root.join("run"); std::fs::create_dir(&output).unwrap(); let stage = MutationStage::prepare(&request, &root, &output).unwrap();
         let expected = dossier::mutation_expected_records(&request, &root, &request.commands[0]).unwrap();
         let stdout = std::fs::File::create(output.join("stdout")).unwrap(); let stderr = std::fs::File::create(output.join("stderr")).unwrap();
-        let mut process = Command::new(&launcher); process.args(["mutation-check", "--mutation", "harness-mutation", "--root"]).arg(&stage.path).arg("--report").arg(output.join("certificate.json")).env("A2_EVIDENCE", stage.path.join(".work/evidence")).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
+        let mut process = Command::new(&launcher); process.args(["mutation-check", "--mutation", "harness-mutation", "--root"]).arg(&stage.path).arg("--report").arg(output.join("certificate.json")).env("A2_EVIDENCE", stage.path.join(".work/evidence")).env("A2_EVIDENCE_ROOT", stage.path.join(".work/evidence")).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
         #[cfg(unix)]
         process.process_group(0);
         let mut owner = ExecutionOwner { child: process.spawn().unwrap(), cleaned: false }; let deadline = Instant::now() + Duration::from_millis(request.commands[0].timeout_ms);
@@ -681,6 +681,12 @@ mod tests {
         assert!(cleanup.is_ok(), "actual CLI exit {exit}; cleanup {cleanup:?}; stage preserved");
         assert!(exit.success(), "setup/execution failure is not a mutation detection; actual stdout/stderr and stage remain retained");
         assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), pins.source_snapshot_blake3);
+        let capsule: evidence::MutationCertificateEnvelope = dossier::load(&output.join("certificate.json")).unwrap();
+        assert_eq!(capsule.schema, evidence::MUTATION_CERTIFICATES_SCHEMA); assert_eq!(capsule.records.len(), 1);
+        match &capsule.records[0].artifacts {
+            evidence::MutationArtifactDescriptor::SelfTest { clean_test, mutant_test, .. } => { assert_eq!(clean_test.exit_code, Some(0)); assert_eq!(mutant_test.exit_code, Some(101)); },
+            _ => panic!("the bounded witness may retain only the registered harness self-test; stage preserved"),
+        }
         stage.export_and_remove(&output.join("certificate.json"), &request.commands[0], &expected, &source).unwrap();
         let report: serde_json::Value = dossier::load(&output.join("certificate.json")).unwrap();
         let retained = output.join("mutation-evidence"); assert_eq!(mutation_certificate_status(&report, &request.commands[0], &expected, MutationArtifactRoots { source: &source, evidence: &retained }).unwrap(), (Status::Pass, true));
@@ -788,7 +794,9 @@ mod tests {
         };
         let expected = dossier::mutation_expected_records(&request, &scratch.0, request.commands.last().unwrap()).unwrap();
         let record: evidence::DetectionRecord = serde_json::from_value(expected["harness-mutation"].clone()).unwrap();
-        let producer = evidence::MutationEvidence { id: record.id.clone(), class: record.class.clone(), patch_blake3: record.patch_blake3.clone(), expect_blake3: record.expect_blake3.clone(), mutated_adapter_blake3: String::new(), detector: record.detector.clone(), expected_failing_cases: record.expected_failing_cases.clone(), failing_cases: record.failing_cases.clone(), unmutated_mismatches: 0, detected: true, artifacts: evidence::RetainedMutationArtifacts::HarnessSelfTest { source_root: source.clone(), patch: source.join("verification/corpus/mutations/harness-mutation/mutation.patch"), expect: source.join("verification/corpus/mutations/harness-mutation/expect"), clean_test: evidence::RetainedProcessOutput { stdout: artifact("clean.stdout", "test comparison-boundary ... ok\n"), stderr: artifact("clean.stderr", ""), exit_code: Some(0) }, mutant_test: evidence::RetainedProcessOutput { stdout: artifact("mutant.stdout", "test comparison-boundary ... FAILED\n"), stderr: artifact("mutant.stderr", ""), exit_code: Some(101) } } };
+        let clean_log = "running 1 test\ntest comparison-boundary ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n";
+        let mutant_log = "running 1 test\ntest comparison-boundary ... FAILED\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n";
+        let producer = evidence::MutationEvidence { id: record.id.clone(), class: record.class.clone(), patch_blake3: record.patch_blake3.clone(), expect_blake3: record.expect_blake3.clone(), mutated_adapter_blake3: String::new(), detector: record.detector.clone(), expected_failing_cases: record.expected_failing_cases.clone(), failing_cases: record.failing_cases.clone(), unmutated_mismatches: 0, detected: true, artifacts: evidence::RetainedMutationArtifacts::HarnessSelfTest { source_root: source.clone(), patch: source.join("verification/corpus/mutations/harness-mutation/mutation.patch"), expect: source.join("verification/corpus/mutations/harness-mutation/expect"), clean_test: evidence::RetainedProcessOutput { stdout: artifact("clean.stdout", clean_log), stderr: artifact("clean.stderr", ""), exit_code: Some(0) }, mutant_test: evidence::RetainedProcessOutput { stdout: artifact("mutant.stdout", mutant_log), stderr: artifact("mutant.stderr", ""), exit_code: Some(101) } } };
         std::fs::create_dir(root.join("mutations")).unwrap(); dossier::write(&root.join("mutations/harness-mutation.json"), &record).unwrap();
         let certificate = evidence::MutationCertificate { detection: record, artifacts: producer.artifact_descriptor().unwrap() };
         (scratch, request, certificate, source, root)
