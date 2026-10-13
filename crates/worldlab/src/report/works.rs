@@ -8,12 +8,12 @@ use a2_analysis::scales::{numeral,percent};
 use a2_analysis::works::{self,Work};
 use a2_base::SimTime;
 use a2_base::fixed::mul_div;
-use a2_base::ids::{EventId,ItemKindId,PlayerId,SkillId,TraitId};
+use a2_base::ids::{EventId,ItemKindId,LocationId,PlayerId,SkillId,TraitId};
 use a2_content::runtime::{ChronicleName,FactName,ScaleName,SkillName};
 use a2_content::{IngredientNeed,ItemRarity,Made,Origin,RecipeDef};
 use a2_sim::state::ChronicleEvent;
 use super::codex::Term;
-use minijinja::Value;
+use minijinja::{context,Value};
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::skeleton::Skeleton;
 use super::{escape,grouped,rarity_name,readable};
@@ -26,6 +26,9 @@ pub(super) const PER_KIND:usize=2;
 const STORY_LINES:usize=5;
 /// The most figures of the rule and the numbers a work came by that its sheet lists before it says how many more there are.
 const FIGURE_ROWS:usize=5;
+/// Where on a sale's line of how rare it was a marker's words stop being centered on it and begin at it, in tenths of a percent: nearer
+/// the start than this they would run off the sheet's edge.
+const NEAR_START_TENTHS:i64=100;
 /// The most names a figure of a work lists on its line.
 const NAMES_LISTED:usize=5;
 
@@ -332,6 +335,7 @@ impl<'a> Ctx<'a> {
     }
 
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
+        use ChronicleName as N;
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
         let told=a2_analysis::history::sentence(&saved.world,event,&[]).replace(" ()","");
@@ -342,22 +346,51 @@ impl<'a> Ctx<'a> {
         let unsaid:Vec<String>=event.actors.iter().filter(|actor|!in_lede(Ref::Player(**actor))).map(|actor|self.mention(Ref::Player(*actor))).collect();
         if !unsaid.is_empty() {sheet=sheet.highlight("Who",unsaid.join(" · "));}
         if !in_lede(Ref::Location(event.location)) {sheet=sheet.highlight("Where",self.mention(Ref::Location(event.location)));}
-        sheet=sheet.highlight("When",day_and_hour(event.time)).highlight("How rare",capital(&rarity));
-        // What it was by, as rows: the figure at the left and what it is of at the right, the first few and then how many more.
-        let mut figures=self.figures(&work,event);
-        if let Some(commitment)=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
-        let figures=figures.rows();
-        let said=|value:&Value,name:&str|value.get_attr(name).map_or_else(|_|String::new(),|held|held.to_string());
-        let mut rows:String=figures.iter().take(FIGURE_ROWS).map(|row|detail_row(&said(row,"value"),&said(row,"label"))).collect();
-        if figures.len()>FIGURE_ROWS {rows.push_str(&more_line(&self.say_counted("sheet-more-unlisted",figures.len()-FIGURE_ROWS,&[])));}
-        sheet=sheet.section("figures","Figures",None,rows);
-        if !work.story.is_empty() {
-            // What happened to a thing is told as the thing's own story tells it.
-            let story:Vec<EventId>=work.story.iter().copied().filter(|part|!self.is_leg_of_same_sale(event,self.chronicled(*part))).collect();
-            let lines=fold_alike(story.iter().map(|part|{let part=self.chronicled(*part);(format!("Day\u{a0}{}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),())}).collect());
-            let mut rest:String=lines.iter().take(STORY_LINES).map(|(day,told,())|detail_row(told,day)).collect();
-            if lines.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(lines.len()-STORY_LINES).to_string())])));}
-            if !story.is_empty() {sheet=sheet.section("story","The rest of it",None,rest);}
+        sheet=sheet.highlight("When",day_and_hour(event.time));
+        let commitment=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index()));
+        // A sale tells how rare it was as a place on a line from nothing to its own price, under a claim that names what was sold and
+        // how many there were; every other work says it in a sentence.
+        let sold_noun=match work.kind {N::FactSold|N::Sell|N::WaterSecretSold|N::BookSold=>Some("sales"),N::Buy|N::EstateBought=>Some("purchases"),_=>None};
+        let track=sold_noun.zip(work.largest).filter(|(_,(came,_))|*came>0);
+        // The road a sale was of is drawn as the route itself, which says what was agreed and what the rest of its story told.
+        let road=if work.kind==N::FactSold {commitment.map(|commitment|self.sold_road(commitment)).filter(|places|places.len()>1)} else {None};
+        if track.is_none() {sheet=sheet.highlight("How rare",capital(&rarity));}
+        // A sale's purse is what the seller held when the floor fell, not at the end of the run, and how it stands is a tag.
+        let sale=matches!(work.kind,N::FactSold)&&road.is_some();
+        if sale {
+            if let Some(who)=event.actors.first() {
+                sheet=sheet.highlight(format!("{}'s purse {}",escape(a2_analysis::history::player_name(&saved.world,&saved.content,*who)),self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet));
+            }
+            if let Some((stands,tone))=commitment.map(|commitment|self.commitment_stands(commitment)) {
+                sheet=sheet.highlight("How it stands",format!("<span class=\"tag{}\">{}</span>",if tone.is_empty() {String::new()} else {format!(" {tone}")},escape(&stands)));
+            }
+        }
+        if let Some(places)=&road {
+            let stops:Vec<Value>=places.iter().map(|place|context! {ground=>super::timeline::ground(saved.content.locations[place.index()].kind),place=>html(self.mention(Ref::Location(*place)))}).collect();
+            sheet=sheet.section("route","What was sold: the road, one leg at a time",None,self.assets.render("work-parts.html",context! {view=>"route",stops}));
+        }
+        if let Some((noun,(came,middle)))=track {
+            let at=|price:i64|{let tenths=mul_div(price.clamp(0,came),1000,came);format!("{}.{}",tenths/10,tenths%10)};
+            let heading=format!("The largest of {} {noun} in this world",grouped(u64::from(work.times)));
+            sheet=sheet.section("rarity",heading,None,self.assets.render("work-parts.html",context! {view=>"track",middle_at=>at(middle),near_start=>mul_div(middle.clamp(0,came),1000,came)<NEAR_START_TENTHS,middle=>col(middle),price=>col(came)}));
+        }
+        if !sale {
+            // What it was by, as rows: the figure at the left and what it is of at the right, the first few and then how many more.
+            let mut figures=self.figures(&work,event);
+            if let Some(commitment)=commitment {figures=self.terms(figures,commitment);}
+            let figures=figures.rows();
+            let said=|value:&Value,name:&str|value.get_attr(name).map_or_else(|_|String::new(),|held|held.to_string());
+            let mut rows:String=figures.iter().take(FIGURE_ROWS).map(|row|detail_row(&said(row,"value"),&said(row,"label"))).collect();
+            if figures.len()>FIGURE_ROWS {rows.push_str(&more_line(&self.say_counted("sheet-more-unlisted",figures.len()-FIGURE_ROWS,&[])));}
+            sheet=sheet.section("figures","Figures",None,rows);
+            if !work.story.is_empty() {
+                // What happened to a thing is told as the thing's own story tells it.
+                let story:Vec<EventId>=work.story.iter().copied().filter(|part|!self.is_leg_of_same_sale(event,self.chronicled(*part))).collect();
+                let lines=fold_alike(story.iter().map(|part|{let part=self.chronicled(*part);(format!("Day\u{a0}{}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),())}).collect());
+                let mut rest:String=lines.iter().take(STORY_LINES).map(|(day,told,())|detail_row(told,day)).collect();
+                if lines.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(lines.len()-STORY_LINES).to_string())])));}
+                if !story.is_empty() {sheet=sheet.section("story","The rest of it",None,rest);}
+            }
         }
         let body=sheet.html(self.assets);
         Entry {kind:"work",eyebrow:format!("{} · {}",if work.is_tangible() {"Notable work"} else {"Notable event"},work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
@@ -564,11 +597,39 @@ impl<'a> Ctx<'a> {
             Good::Graded {kind,grade,qty}=>self.say_plain("works-goods-graded",&[("{qty}",qty.to_string()),("{kind}",self.mention(Ref::Kind(*kind))),("{grade}",numeral(*grade).to_string())]),
         }).collect::<Vec<_>>().join(", ")
     }
+    /// How a commitment stands, in words, and to whose good or ill that is: kept on both sides is good, a closed one that was
+    /// broken is bad, and one still open leans neither way.
+    fn commitment_stands(&self,commitment:&a2_sim::state::Commitment)->(String,&'static str) {
+        use a2_sim::state::{CPhase,OStatus};
+        let (met,broken)=(commitment.obligations.iter().filter(|duty|duty.status==OStatus::Met).count(),commitment.obligations.iter().filter(|duty|matches!(duty.status,OStatus::Broken(_))).count());
+        match commitment.phase {
+            CPhase::Closed if broken==0=>(self.say_plain("works-stands-kept",&[]),"good"),
+            CPhase::Closed=>(self.say_counted("works-stands-closed",broken,&[]),"bad"),
+            _=>(self.say_counted("works-stands-open",commitment.obligations.len(),&[("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{met}",met.to_string())]),""),
+        }
+    }
+    /// The places a sale of the knowledge of roads went through, in the order the roads were given: each road is a fact of the places
+    /// it joins, and a way to a place adds nothing the roads have not named. Nothing where the sale was of anything else.
+    fn sold_road(&self,commitment:&a2_sim::state::Commitment)->Vec<LocationId> {
+        use a2_protocol::{Good,Proposal};
+        let Proposal::Exchange {give,want,..}=&commitment.proposal else {return Vec::new();};
+        let content=&self.saved.content;
+        let mut places:Vec<LocationId>=Vec::new();
+        for good in give.goods.iter().chain(&want.goods) {
+            let Good::Fact {fact}=good else {continue;};
+            let key=a2_sim::state::FactKey::from(fact);
+            if content.facts[key.kind.index()].name!="route" {continue;}
+            for raw in [key.a,key.b] {
+                let Ok(place)=u16::try_from(raw).map(LocationId) else {continue;};
+                if place.index()<content.locations.len()&&places.last()!=Some(&place) {places.push(place);}
+            }
+        }
+        places
+    }
     /// What two people agreed, as their commitment keeps it: who asked whom, what each was
     /// to give, and how it stands.
     fn terms(&self,mut facts:Facts,commitment:&a2_sim::state::Commitment)->Facts {
         use a2_protocol::Proposal;
-        use a2_sim::state::{CPhase,OStatus};
         let content=&self.saved.content;
         let goods=|bundle:&a2_protocol::Bundle|self.goods(bundle);
         let (asker,asked)=(self.mention(Ref::Player(commitment.created_by)),self.mention(Ref::Player(commitment.recipient)));
@@ -594,8 +655,7 @@ impl<'a> Ctx<'a> {
             Proposal::Tenancy {dwelling}=>agreed("tenancy",&[("{dwelling}",escape(&content.dwellings[dwelling.index()].name))]),
             _=>return facts,
         };
-        let (met,broken)=(commitment.obligations.iter().filter(|duty|duty.status==OStatus::Met).count(),commitment.obligations.iter().filter(|duty|matches!(duty.status,OStatus::Broken(_))).count());
-        let stands=match commitment.phase {CPhase::Closed if broken==0=>self.say_plain("works-stands-kept",&[]),CPhase::Closed=>self.say_counted("works-stands-closed",broken,&[]),_=>self.say_counted("works-stands-open",commitment.obligations.len(),&[("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{met}",met.to_string())])};
+        let (stands,_)=self.commitment_stands(commitment);
         facts=facts.add("What was agreed",agreed).add("How it stands",stands);
         facts
     }
