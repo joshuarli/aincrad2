@@ -142,7 +142,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "formal-info-current",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Authorized-state equivalence, written from the classification and not from the projector, implies an equal observation, rows included.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -261,7 +261,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "formal-info-current",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Belief projection preserves belief: a held claim is shown as held, never replaced by the truth, and changing the truth moves no belief.",
    "status": {
     "conformance": "pass",
@@ -490,7 +490,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "formal-info-current",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "A told incident, an impression and a presumed entry are the holder's claim and never reveal the act's truth or another's real knowledge; copies of one root are one piece of evidence.",
    "status": {
     "conformance": "pass",
@@ -526,7 +526,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Sensory loss reduces only the channels and precision the policy removes.",
    "status": {
     "model-proof": "pass",
@@ -559,7 +559,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
    "status": {
     "model-proof": "pass",

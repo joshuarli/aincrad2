@@ -128,7 +128,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Semantic acceptance implies compatible source, target, effect, material and survival contracts.",
    "status": {
     "checker-run": "not-run",
@@ -270,7 +270,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "formal-release-current",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The abstract decoder charges actual elements, strings and nesting before construction and shares one budget across the six packs.",
    "status": {
     "conformance": "pass",
@@ -432,7 +432,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "formal-release-current",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The restricted canonical JSON encoder has a unique representation for accepted values.",
    "status": {
     "conformance": "pass",
@@ -495,7 +495,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "formal-release-current",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The loader enforces the exact role and file roster and the length and digest bindings of every payload.",
    "status": {
     "conformance": "pass",
@@ -561,7 +561,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Verification, decoding, execution and the archival copy use the same retained bytes.",
    "status": {
     "conformance": "pass",
@@ -624,7 +624,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Execution requires the exact approved engine, content and time compatibility; inspection is not approval.",
    "status": {
     "conformance": "pass",
@@ -788,7 +788,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Checker results and instance certificates identify their exact input, assumptions, coverage and checker and proof identities.",
    "status": {
     "checker-run": "pass",
