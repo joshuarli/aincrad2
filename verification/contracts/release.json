@@ -76,6 +76,7 @@
    "assumptions": [],
    "cases": [
     "recipes battle-part-parent-out-of-range, battle-parts-attached-in-a-cycle, battle-part-integrity-not-positive: production and reader both answer invalid-runtime-content-battle",
+    "recipe battle-bridge-boss-species-out-of-range: production and reader both refuse an out-of-range battle bridge species on development release ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
     "control-shipped: the reader decodes 23 body plans (all parts, tags, capacities) and 184 species of the shipped battle pack and finds no fault; counts agree with production's export"
    ],
    "depends": [
@@ -89,29 +90,35 @@
     "Aincrad.Content.Battle.read",
     "Aincrad.Content.Battle.BossBridge",
     "Aincrad.Content.Battle.BossPhase",
-    "Aincrad.Content.Battle.bossBridgeOk"
+    "Aincrad.Content.Battle.bossBridgeOk",
+    "Aincrad.Content.Battle.bridgeBossFault",
+    "Aincrad.Content.crossFault"
    ],
    "evidence": [
     "model-proof",
     "instance-proof",
-    "checker-run"
+    "checker-run",
+    "conformance"
    ],
    "formal": [
     "Aincrad.Content.Battle.planFault_none",
+    "Aincrad.Content.Battle.bridgeBossFault_none",
+    "Aincrad.Content.crossFault_none_requires_battle_bridge",
     "Aincrad.Content.Battle.plan_witness",
     "Aincrad.Content.Battle.showcase_plan_instance_valid",
     "Aincrad.Content.Battle.illfang_bridge_instance_valid"
    ],
    "gaps": [
     "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals and species body references; the whole battle pack is framed to its last byte by the generated layout, while abilities, effects, wounds and non-boss bridge fields are skipped: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
-    "world-boss bridge records are decoded and the selected Illfang instance is range/phase-checked; its species ID is matched to the decoded `illfang` species, but world-side boss, pattern, drop and carried-weapon links are not proved, nor is the whole bridge validator",
+    "`bridgeBossFault` checks the decoded battle bridge's species/sentinel IDs, phase order and doctrine/status/equipment/tag bounds; world-side boss/species mirror, phase-threshold, pattern, drop-item and carried-weapon compatibility remain unproved",
     "the closed showcase body and Illfang bridge values are matched to payload bytes by a Lean checker run on a retained historical release, not the closing release; the kernel theorems prove only plan structure and selected bridge ID/phase bounds",
     "survival groups are decoded (part.survival) and range-checked only"
    ],
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
     "R1c: battle bodies decoded and validated",
-    "R7: selected Illfang bridge fields decoded; closed showcase and Illfang instances checked against retained historical battle bytes"
+    "R7: selected Illfang bridge fields decoded; closed showcase and Illfang instances checked against retained historical battle bytes",
+    "R1 continuation: cross-pack acceptance now rejects a battle bridge that fails `bridgeBossFault`; exact-byte mutant checked an out-of-range bridge species on development release ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e"
    ],
    "id": "REL-02",
    "negatives": [],
