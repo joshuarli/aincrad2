@@ -155,7 +155,13 @@ fn told(teller: &Teller<'_>, segs: &[Seg], motive: &dyn Fn(EventId) -> Option<To
         match seg {
             Seg::Text(text) => told.push(text.as_str()),
             Seg::Value(value) => told.push(teller.value(value)),
-            Seg::Sentence(event) => told.push(history::sentence(teller.world, &teller.world.chronicle[event.index()], &[])),
+            // The people and the place the event names stay links, so that a dead one is told by the name as everywhere else.
+            Seg::Sentence(event) => {
+                let recorded = &teller.world.chronicle[event.index()];
+                let mut names: Vec<(String, crate::told::Entity)> = recorded.actors.iter().map(|who| (history::player_name(teller.world, teller.content, *who).to_owned(), crate::told::Entity::Player(*who))).collect();
+                names.push((teller.content.locations[recorded.location.index()].name.clone(), crate::told::Entity::Location(recorded.location)));
+                told.push(crate::motive::link_names(history::sentence(teller.world, recorded, &[]), names));
+            },
             Seg::Reasons(event) => told.push(motive(*event)?),
         }
     }
@@ -263,5 +269,17 @@ mod tests {
         let placed = place(&entries, 2);
         assert_eq!(placed.iter().filter(|placement| matches!(placement, Placement::Tier(_))).count(), 20);
         assert!(placed[20..].iter().all(|placement| *placement == Placement::Left(Cut::Budget)));
+    }
+    #[test]
+    fn a_sentence_segment_keeps_the_people_it_names_as_mentions() {
+        let (content, world) = crate::test_run::twelve_days();
+        let program = Program::build(a2_story::ProgramDef::default()).expect("an empty program builds");
+        let teller = Teller { program: &program, world, content };
+        let (event, who) = world.chronicle.iter().find_map(|event| {
+            let first = *event.actors.first()?;
+            history::sentence(world, event, &[]).contains(history::player_name(world, content, first)).then_some((event.id, first))
+        }).expect("some event of the run names its first actor");
+        let told = told(&teller, &[Seg::Sentence(event)], &|_| None).expect("a sentence is told");
+        assert!(told.mentions.iter().any(|mention| mention.entity == crate::told::Entity::Player(who)), "{told:?}");
     }
 }
