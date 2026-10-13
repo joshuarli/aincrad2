@@ -1,0 +1,6 @@
+diff --git a/crates/base/src/rng.rs b/crates/base/src/rng.rs
+--- a/crates/base/src/rng.rs
++++ b/crates/base/src/rng.rs
+@@ -64,1 +64,1 @@
+-    Garden = 33,
++    Garden = 34,

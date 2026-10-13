@@ -1,0 +1,6 @@
+diff --git a/crates/base/src/time.rs b/crates/base/src/time.rs
+--- a/crates/base/src/time.rs
++++ b/crates/base/src/time.rs
+@@ -46,1 +46,1 @@
+-        if subminute_millis >= 60_000 {return Err("subminute milliseconds must be below 60000".into());}
++        if subminute_millis > 60_000 {return Err("subminute milliseconds must be below 60000".into());}

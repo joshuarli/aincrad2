@@ -469,10 +469,13 @@
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops plus-minutes, sim-day, sim-minute-of-day, instant-new, instant-decode, instant-add-millis, tick-instant",
+    "verification/corpus/foundation/hardening.jsonl: instant-new, instant-decode, instant-add-millis (u32/u16 maxima, 59999/60000 cutoff, raw 60000/60001 normalization)",
+    "verification/contracts/foundation-hardening.registry: Aincrad.Foundation.raw_horizon_rounding_boundary and canonical_horizon_positive_control",
     "E-time-fine-clock",
     "verification/corpus/foundation/requests.jsonl",
     "mutations: plus-minutes-saturates",
-    "tick-instant and horizon-tick: model-only (private functions, not driven)"
+    "tick-instant and horizon-tick: model-only (private functions, not driven)",
+    "mutation: instant-fraction-inclusive (detected on 3/3 cutoff cases; 0 clean mismatches)"
    ],
    "depends": [
     "Aincrad.Foundation.plusMinutes",
@@ -530,7 +533,9 @@
     "the struct-literal bypass (SimInstant { .. } with a public field) is a model-visible, not a prevented, state: production code constructs a literal only in tick_instant, from an anchor that is canonical by construction",
     "the sub-minute conversions at crates/sim/src/verbs.rs:570,600-601,760-761, life/nerve.rs:290 and crates/server/src/main.rs:78,95 are not individually modeled",
     "SimTime::day is checked at its end value only; intermediate days follow from div/mod by literals",
-    "conformance inconclusive: instant and clock operations agree on 1,255 vectors and 1,835,008 exhaustive cases, but tick_instant and horizon_tick are private and not driven"
+    "conformance inconclusive: instant and clock operations agree on 1,255 vectors and 1,835,008 exhaustive cases; hardening.jsonl adds 18 direct boundary cases, but tick_instant and horizon_tick are private and not driven",
+    "the raw horizon model distinguishes floor from truncation at anchor (0,60001), horizon (1,0): its -1ms difference refuses at 100ms/tick under floor but truncates to zero; production horizon_tick remains undriven, and raw-field literals remain outside the canonical horizon theorem",
+    "the public fraction field permits noncanonical values: adding zero normalizes 60000 to (1,0) and 60001 to (1,1); the constructor and deserializer still reject 60000"
    ],
    "history": [
     "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
@@ -794,10 +799,12 @@
    ],
    "cases": [
     "verification/corpus/foundation/rng-seeds.jsonl",
+    "verification/corpus/foundation/hardening.jsonl: stream-key, stream-draws, rng-tag-entry (u64 maximum controls and Garden discriminant 32/33/34)",
+    "verification/contracts/foundation-hardening.registry: WidthAdmission u64 boundary and tag-discriminant admission proofs",
     "E-range-spans",
     "E-key-single-coordinate",
     "verification/corpus/foundation/requests.jsonl",
-    "mutations: stream-key-no-rotation, range-no-rejection"
+    "mutations: stream-key-no-rotation, range-no-rejection, world-garden-renumbered (detected 1/1), stream-key-ignores-purpose (detected 7/7; 0 clean mismatches)"
    ],
    "depends": [
     "Aincrad.Foundation.splitmix64",
@@ -875,7 +882,8 @@
    ],
    "gaps": [
     "the 32-bit exactness of Lemire's method (every output reached by the same number of accepted raw draws) is checked exhaustively at width 6 only; the general proof is not in this tranche",
-    "the production RngTag enum and its test live in Rust: the Lean statement is about a given table, so a renumbering is detected only if the table is extracted from the build (drivers tranche)",
+    "the production RngTag enum and its test live in Rust: the Lean statement is about a given table, so arbitrary table extraction is not covered; the Garden renumbering mutant is detected by the live entry case",
+    "AppendOnly over Nat admits a fresh discriminant 2^64+1, which aliases 1 when converted to UInt64. WidthAdmission explicitly rejects that input before conversion, but no driver submits arbitrary tag tables to production; fixed-table conformance does not establish dynamic-extension admission",
     "the battle RngTag has no pin test and the effects.rs raw tag 0x686974 is in neither enum (findings)",
     "statistical quality of PCG32 and of the key mixing is out of scope"
    ],
@@ -900,7 +908,7 @@
    "statement": "The RNG matches the declared algorithm bit for bit (SplitMix64 finalizer, key construction with rotations 17 and 41, PCG32 seeding and XSH-RR output, one-draw roll, Lemire range with rejection), SplitMix64 and each rotation are bijections so a single stream coordinate determines the key one-to-one, distinct keys start distinct generator states, a bounded range is a value of lo..hi or inconclusive, and a tag table is append-only exactly when the earlier table is a prefix of the later one and the later one still gives every purpose its own discriminant and name (a duplicated discriminant or a changed earlier entry is refused). Not claimed: uniqueness across several coordinates (it is false: a seed absorbs a tag difference), long-sequence overlap, or statistical independence.",
    "status": {
     "bounded-exhaustive": "pass",
-    "conformance": "pass",
+    "conformance": "inconclusive",
     "instance-proof": "pass",
     "model-proof": "pass",
     "mutation-detection": "pass"
@@ -936,7 +944,9 @@
     "the recorder and instrumentation never call next_u32 (trace on versus off, checked by the conformance trace run, not by a theorem)"
    ],
    "cases": [
-    "verification/corpus/foundation/rng-seeds.jsonl ops stream-draws, battle-stream-draws, stream-key"
+    "verification/corpus/foundation/rng-seeds.jsonl ops stream-draws, battle-stream-draws, stream-key",
+    "verification/corpus/foundation/hardening.jsonl stream-key and stream-draws: same-seed purpose controls, repeated-key replay, u64-maximum coordinate control; stream-key-ignores-purpose detected on 7/7 expected cases with 0 clean mismatches",
+    "verification/contracts/foundation-hardening.registry: TransitionRng supplied-request reproducibility and neighbor-independence proofs"
    ],
    "depends": [
     "Aincrad.Foundation.openStream",
@@ -984,7 +994,8 @@
     "key distinctness across different (tag, a, b) tuples at one seed is not claimed (FND-09 gives single-coordinate injectivity only)",
     "the trace-transparency clause of the contract text is an assumption, not a theorem",
     "a range draw consumes one or more raw draws (rangeLoop_drawn), so a request count is not constant",
-    "conformance covers per-key stream outputs only; interleaving and recorder on/off are not driven"
+    "conformance covers per-key stream outputs only; interleaving and recorder on/off are not driven. The hardening request model proves neighbor independence for an explicitly supplied sequence; it does not choose a real transition's requests or establish recorder transparency",
+    "the purpose-removal mutant changes all seven selected nonzero-tag key/draw cases while their response classes remain applied; this local detector does not establish the full transition-level contract"
    ],
    "history": [
     "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
@@ -1006,7 +1017,7 @@
     "conformance": "inconclusive",
     "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run"
+    "mutation-detection": "inconclusive"
    },
    "symbols": [
     "a2_sim::rng::stream (crates/sim/src/rng.rs:7)",
