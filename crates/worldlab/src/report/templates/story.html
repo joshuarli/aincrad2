@@ -46,7 +46,7 @@
     {% if chapter.tags or chapter.more %}<p class="detail tags">{{ chapter.tags }}{% if chapter.more %}<span class="more-link">{{ chapter.more }}</span>{% endif %}</p>{% endif %}
     {% if chapter.beats %}
     <div class="beats">
-        {% for beat in chapter.beats %}<div class="labelled"><span class="k">{% if beat.day is not none %}Day {{ beat.day }}{% endif %}</span><p>{{ beat.said }}</p></div>{% endfor %}
+        {% for beat in chapter.beats %}<p>{% if beat.day is not none %}<span class="when">Day {{ beat.day }}</span>{% endif %}{{ beat.said }}</p>{% endfor %}
     </div>
     {% endif %}
     {% for section in chapter.sections %}
@@ -55,7 +55,7 @@
         {% for line in section.lines %}<p>{% if line.stress is not none %}<span class="meter stress" style="--share: {{ line.stress }}" role="img" aria-label="{{ line.stress }} of 100" data-reveal="{{ line.stress }} of 100" tabindex="0"></span> {% endif %}{{ line.said }}</p>{% endfor %}
     </section>
     {% endfor %}
-    {% if chapter.rest %}<p class="more">{{ chapter.rest }}</p>{% endif %}
+    {% if chapter.rest %}<span class="more">{{ chapter.rest }}</span>{% endif %}
 </section>
 {% elif chapter.form == "loss" %}
 {# A loss: who fell and how, then why, how, what it cost and who grieved, each a labelled line. #}
@@ -68,7 +68,7 @@
         <div class="labelled"><span class="k">{{ line.label }}</span><div>{% for part in line.block %}<p>{% if part.mourned is not none %}<span class="qbar" style="--share: {{ part.mourned }}" role="img" aria-label="{{ part.mourned }} of 100" data-reveal="{{ part.mourned }} of 100 people" tabindex="0"></span>{% endif %}{{ part.said }}{% if part.chips %} <span class="detail">{{ part.chips }}</span>{% endif %}</p>{% endfor %}</div></div>
         {% endfor %}
     </div>
-    {% if chapter.more %}<p class="more">{{ chapter.more }}</p>{% endif %}
+    {% if chapter.more %}<span class="more">{{ chapter.more }}</span>{% endif %}
 </section>
 {% elif chapter.form == "also" %}
 {# What else was told of the stretch, grouped by what each line is. #}
@@ -77,7 +77,7 @@
     {% for group in chapter.groups %}
     <section class="section">
         <h2>{{ group.title }}</h2>
-        {% if group.ways %}
+        {% if group.ways is defined %}
             {% for way in group.ways %}
                 <p class="detail way">{{ way.way }}</p>
                 <p class="run">{% for name in way.names %}{% if not loop.first %} <span class="sep">·</span> {% endif %}{{ name }}{% endfor %}</p>

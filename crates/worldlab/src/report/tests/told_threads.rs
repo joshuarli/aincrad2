@@ -198,7 +198,7 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     let sheet=bare(&sheet(&ctx,Ref::Death(PlayerId(1))));
     assert!(sheet.contains("five people mourned"),"{sheet}");
     let monument=bare(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
-    assert!(monument.contains("Mourned by 5 people by day 8"),"{monument}");
+    assert!(monument.contains("5 mourned"),"{monument}");
     let told=chaptered(&saved);
     let card=lines(&saved,card_of(&told,&saved,1));
     assert!(card.iter().any(|line|line.starts_with("Grief five people mourned")),"{card:?}");

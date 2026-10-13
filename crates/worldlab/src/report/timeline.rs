@@ -16,6 +16,8 @@ use super::sheets::{Ctx,Ref};
 use super::works::Shelf;
 use super::grouped;
 
+mod sheet;
+
 /// A plot's width in its own units: the page scales the world's to the reading column and
 /// a life's to its sheet.
 const WORLD_WIDTH:i64=580;

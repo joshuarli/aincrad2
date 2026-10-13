@@ -37,7 +37,7 @@ struct Panel {
 // A floor's places are drawn on its own tab; the world tab holds none of them.
 const PANELS:&[Panel]=&[
     Panel {goes_to:"records",anchor:"work-bouts",visible:|ctx,tab|ctx.saved.world.work.records.iter().any(|record|tab.tells(record.time)),render:|ctx,tab,anchor|ctx.work_bouts_section(anchor,tab.scope())},
-    Panel {goes_to:"timeline",anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_figure(anchor,false)},
+    Panel {goes_to:"timeline",anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_sheet(anchor)},
     Panel {goes_to:"places",anchor:"places",visible:|ctx,tab|tab.floor.is_some()&&!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},
     Panel {goes_to:"economy",anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {goes_to:"records",anchor:works::Shelf::Events.anchor(),visible:|ctx,tab|tab.floor.is_none()&&works::any(ctx,works::Shelf::Events,|time|tab.tells(time),|id|!tab.claimed(id)),render:|ctx,tab,anchor|works::section(ctx,works::Shelf::Events,|time|tab.tells(time),|id|!tab.claimed(id),anchor)},

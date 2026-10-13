@@ -24,7 +24,7 @@
 .rail .town .ref { color: var(--c-place); }
 
 /* Small wonders: a name, who stopped for it and where, then what it was like. */
-.read-wonders .rail .name .ref[data-kind="record"] { font-weight: 600; }
+.read-wonders .rail .name .ref[data-kind="record"] { color: inherit; font-weight: 600; }
 .read-wonders .rail .said { font-size: var(--t-small); }
 
 
@@ -46,12 +46,14 @@
 .lit i { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
 .lit i.on { background: var(--lore); box-shadow: none; }
 .read-knowledge > .more { margin-top: var(--s4); }
+.award p > .ref[data-kind="fact"] { color: inherit; }
 
 
 /* A chapter: its tags are quiet links under the lead, the pointer to the whole story follows its sentence. */
 .read-chapter .tags { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
-.read-chapter .tags .chip { display: inline; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
-.read-chapter .tags .chip::before { content: none; }
+.read-chapter :is(.tags, .detail, .row) .chip { display: inline; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.read-chapter :is(.tags, .detail, .row) .chip::before { content: none; }
+.read-chapter .row .chip { margin-left: var(--s1); font-size: var(--t-small); }
 .read-chapter .tags .chip + .chip::before { content: "·"; display: inline-block; margin: 0 var(--s1); text-decoration: none; }
 .read-chapter .tags .more-link::before { content: "·"; display: inline-block; margin: 0 var(--s1); }
 .read-chapter .tags .chip + .more-link::before { margin-left: var(--s1); }
@@ -61,11 +63,18 @@
 .read-chapter .row .tags, .read-chapter .labelled .tags { display: inline; margin: 0; }
 .read-chapter .section > p { margin-top: var(--s2); }
 .read-chapter > .section + .section, .read-story > .section { margin-top: var(--s4); }
-.read-story .beats { margin-top: var(--s3); }
-.read-story .beats .labelled:last-child { border-bottom: 0; }
+/* The dated lines of a story stand under its lead in the small size: they say what followed, and the lead has said what happened. */
+.read-story .beats { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); }
+.read-story .beats p + p { margin-top: var(--s1); }
+.read-story .beats .when { margin-right: var(--s2); font-weight: 600; color: var(--muted); }
 .read-chapter > .more, .read-chapter .more:not(.thread-link) { margin-top: var(--s3); }
 .read-loss > .lede + .tags, .read-story > .lede + .tags { margin-top: var(--s2); }
 .read-loss .section .labelled .ref[data-kind="death"] { color: inherit; font-weight: 600; }
+.read-loss > .more .ref { color: inherit; }
+/* The front page's tags are the outing each lead rests on, said in the size of the lead. */
+.read-front .tags { margin-top: var(--s2); font: 400 var(--t-body) / 1.55 var(--serif); color: var(--ink); }
+.read-front .tags .chip { color: inherit; }
+.read-front .more-link { font-size: var(--t-small); }
 .read-loss .labelled .qbar { margin-right: var(--s2); }
 /* A chapter of a loss is the dead's: its title is told by the name alone, quieter, with a dagger. */
 .modal:has(.read-loss) .modal-title h2 { color: var(--muted); }
@@ -74,3 +83,21 @@
 .read-also .way { margin-top: var(--s2); }
 .read-also .run { margin-top: var(--s1); line-height: 1.8; }
 .read-also .run .sep { color: var(--muted); }
+
+/* The timeline: marks placed by their share of the stretch's days, on lanes of one width. */
+.read-timeline .daylane { min-height: 36px; }
+.read-timeline .lanes.dates .daylane { min-height: var(--s3); }
+.read-timeline .track { height: var(--s4); }
+.read-timeline .lanes.dates .track { height: var(--s3); }
+.read-timeline .pin { white-space: nowrap; position: absolute; left: calc(var(--p) * 1%); top: 50%; transform: translate(-50%, -50%); display: block; text-decoration: none; line-height: 1; }
+.read-timeline .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--result, var(--muted)); display: block; }
+.read-timeline .ring { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-boss); display: block; }
+.read-timeline .dia { width: 8px; height: 8px; background: var(--good); transform: rotate(45deg); display: block; }
+.read-timeline .dia.work { background: var(--lore); }
+.read-timeline .dag { color: var(--bad); font-size: var(--t-small); line-height: 1; }
+.read-timeline svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.read-timeline svg path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.read-timeline svg path.calls { stroke: var(--rule); stroke-width: 1; }
+.read-timeline .floorbar { position: absolute; top: 10px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
+.read-timeline .floorbar.open { background: color-mix(in srgb, var(--c-place) 35%, var(--surface)); }
+.read-timeline .stage { position: relative; }

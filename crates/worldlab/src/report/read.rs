@@ -293,7 +293,7 @@ impl Ctx<'_> {
     /// What else was told of the stretch, grouped by what each line is: dealings, new ways of life, bands, and the rest.
     fn also_chapter(&self,anchor:String,chapter:&Chapter,link:&dyn Fn(usize)->Option<String>)->Value {
         let mut shown=Shown::default();
-        let mut groups:std::collections::BTreeMap<Kind,Vec<Value>>=std::collections::BTreeMap::new();
+        let mut groups:std::collections::BTreeMap<Kind,Vec<(Option<u32>,Value)>>=std::collections::BTreeMap::new();
         // Day 0's choices of a way of life: who chose each, in the order the ways were first met.
         let mut ways:Vec<(String,Vec<String>)>=Vec::new();
         for paragraph in &chapter.paragraphs {
@@ -303,15 +303,19 @@ impl Ctx<'_> {
             let (own_day,said)=said_day(&text);
             let day=own_day.or_else(||paragraph.evidence.iter().find_map(|id|self.event_of(*id)).map(|event|event.time.day()));
             if kind==Kind::NewWay {
-                if let (Some((subject,_)),Some((_,Some(way))))=(said.split_once(" took up a new way to survive, "),tokens_of(said,'C').next()) {
-                    let who=rich_in(self,subject,link);
-                    match ways.iter_mut().find(|(known,_)|known==way) {Some((_,names))=>names.push(who),None=>ways.push((way.to_owned(),vec![who]))}
-                    continue;
+                if let Some((subject,rest))=said.split_once(" took up a new way to survive, ") {
+                    // The way is what the sentence says it was, up to its end.
+                    let way=rest.split(['.',':']).next().unwrap_or(rest).trim();
+                    if !way.is_empty()&&!way.contains('\0') {
+                        let who=rich_in(self,subject,link);
+                        match ways.iter_mut().find(|(known,_)|known==way) {Some((_,names))=>names.push(who),None=>ways.push((way.to_owned(),vec![who]))}
+                        continue;
+                    }
                 }
             }
             let kind=if kind==Kind::NewWay {Kind::Other} else {kind};
             let chips=self.chips(&paragraph.evidence,&mut shown);
-            groups.entry(kind).or_default().push(context! {said=>html(rich_in(self,said,link)+&chips),day});
+            groups.entry(kind).or_default().push((day,context! {said=>html(rich_in(self,said,link)+&chips),day}));
         }
         let heads=[(Kind::Dealings,"Thefts, accusations and rescues"),(Kind::Bands,"Bands registered"),(Kind::Other,"Also told")];
         let mut out:Vec<Value>=Vec::new();
@@ -320,7 +324,11 @@ impl Ctx<'_> {
                 out.push(context! {title=>"Day 0, a new way to survive",ways=>ways.iter().map(|(way,names)|context! {way=>capital(way),names=>names.iter().cloned().map(html).collect::<Vec<_>>()}).collect::<Vec<_>>()});
                 ways.clear();
             }
-            if let Some(rows)=groups.remove(&kind) {out.push(context! {title=>head,rows});}
+            if let Some(mut rows)=groups.remove(&kind) {
+                // In the order the days came; a line with no day of its own last.
+                rows.sort_by_key(|(day,_)|day.unwrap_or(u32::MAX));
+                out.push(context! {title=>head,rows=>rows.into_iter().map(|(_,row)|row).collect::<Vec<_>>()});
+            }
         }
         if !ways.is_empty() {out.push(context! {title=>"Day 0, a new way to survive",ways=>ways.iter().map(|(way,names)|context! {way=>capital(way),names=>names.iter().cloned().map(html).collect::<Vec<_>>()}).collect::<Vec<_>>()});}
         context! {anchor,title=>chapter.title.clone(),form=>"also",groups=>out}
@@ -349,6 +357,34 @@ mod tests {
         let days=|most|axis.ticks(most).iter().map(|tick|tick.get_attr("day").expect("a tick has a day").to_string()).collect::<Vec<_>>();
         assert_eq!(days(3),["0","10","20","30"]);
         assert_eq!(days(6),["0","5","10","15","20","25","30"]);
+    }
+
+    #[test]
+    fn a_front_line_gives_up_the_chapter_it_points_to() {
+        let (said,more)=split_more("\0P1\0 took the floor. More: \0H3:Asuna's march\0.");
+        assert_eq!(said,"\0P1\0 took the floor.");
+        assert_eq!(more.as_deref(),Some("\0H3:Asuna's march\0"));
+        assert_eq!(split_more("A line with no pointer."),("A line with no pointer.".to_owned(),None));
+    }
+
+    #[test]
+    fn a_line_says_its_own_day_once() {
+        assert_eq!(said_day("Day 25: \0P1\0 left."),(Some(25),"\0P1\0 left."));
+        assert_eq!(said_day("Day 25, at night: \0P1\0 left."),(Some(25),"\0P1\0 left."));
+        assert_eq!(said_day("\0P1\0 left on day 25."),(None,"\0P1\0 left on day 25."));
+        assert_eq!(said_day("Day 0\0P1\0 left."),(None,"Day 0\0P1\0 left."));
+    }
+
+    #[test]
+    fn a_cards_header_line_is_where_when_and_who() {
+        let meta=meta_of("\0L9\0, floor 1 · days 5 to 18 · \0P2\0").expect("a header line");
+        assert_eq!((meta.place.as_str(),meta.floor.as_deref(),meta.when.as_str(),meta.cast.as_str()),("\0L9\0",Some("1"),"days 5 to 18","\0P2\0"));
+        assert!(meta_of("\0P1\0 took the floor · day 4 · nobody").is_none(),"a line that only holds the separator is not a header");
+    }
+
+    #[test]
+    fn a_why_is_not_carried_as_a_mark_of_its_own() {
+        assert_eq!(without_why("\0P1\0 took it.\0Y77\0"),"\0P1\0 took it.");
     }
 
     #[test]

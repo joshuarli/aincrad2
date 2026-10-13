@@ -5,12 +5,12 @@
         {% for award in awards %}
             <div class="award">
                 <div class="k">{{ award.title }}</div>
-                <div class="big">{{ award.figure }}{% if award.unit %} <span class="detail">{{ award.unit }}</span>{% endif %}</div>
-                {% if award.lit %}<div class="lit" role="img" aria-label="{{ award.figure }} of 100" data-reveal="{{ award.figure }} {{ award.unit }}" tabindex="0">{% for dot in award.lit %}<i{% if dot %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
-                {% if award.subject %}<p>{{ award.subject }}{% if award.by %} <span class="detail">· {{ award.by }}</span>{% endif %}</p>{% endif %}
-                {% if award.detail %}<p class="detail">{{ award.detail }}</p>{% endif %}
+                <div class="big">{{ award.figure }}{% if award.unit is defined and award.unit %} <span class="detail">{{ award.unit }}</span>{% endif %}</div>
+                {% if award.lit is defined and award.lit %}<div class="lit" role="img" aria-label="{{ award.figure }} of 100" data-reveal="{{ award.figure }} {{ award.unit }}" tabindex="0">{% for dot in award.lit %}<i{% if dot %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
+                {% if award.subject is defined and award.subject %}<p>{{ award.subject }}{% if award.by is defined and award.by %} <span class="detail">· {{ award.by }}</span>{% endif %}</p>{% endif %}
+                {% if award.detail is defined and award.detail %}<p class="detail">{{ award.detail }}</p>{% endif %}
             </div>
         {% endfor %}
     </div>
-    <p class="more">{{ more }}</p>
+    <span class="more">{{ more }}</span>
 </section>
