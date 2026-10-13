@@ -1,82 +1,19 @@
-/* Layout and small forms for the mechanics lane's proposals (bosses, gear, items, rules sheets).
-   Everything here beyond layout is a proposed addition to design.css, listed in each notes file. */
+/* Layout and the small forms that only one of the mechanics mocks uses (bosses, gear, items,
+   rules sheets). What more than one mock uses is in design.css. */
+/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
+   design.css does not set it. */
 .facts > div { min-width: 120px; }
-.facts .detail, .detail { color: var(--muted); font-size: var(--t-small); }
-.sheet .head .ic.lg { align-self: center; }
-
-/* Proposed: a day strip. One lane per event on the run's day axis; a mark sits at its day, its
-   words follow it. Ring = mustered, green diamond = went in, rust dotted line = the day that
-   mattered. Same vocabulary as the front page's Raids lane. */
-.strip { position: relative; margin-top: var(--s3); padding-left: var(--s5); }
-.strip .lane { position: relative; height: var(--s5); }
-.strip .lane.tall { height: 56px; }
-.strip .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 1px; background: var(--rule); }
-.strip .k { position: absolute; left: calc(var(--s5) * -1); top: 13px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.strip .k a { color: var(--muted); }
-.strip .dot { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: 20px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-boss); }
-.strip .dot.went { background: none; box-shadow: none; border-radius: 0; background: var(--good); width: 12px; height: 12px; transform: rotate(45deg) scale(.8); }
-.strip .txt { position: absolute; left: calc(var(--d) / var(--max, 30) * 100% + var(--s3)); top: 20px; transform: translateY(-50%); white-space: nowrap; font: 400 var(--t-body) / 1.3 var(--serif); }
-.strip .txt { background: var(--surface); padding: 0 var(--s1); }
-.strip .txt .detail { margin-left: var(--s1); }
-.strip .txt.detail { font-size: var(--t-small); line-height: 1.3; }
-.strip .txt + .txt { top: 42px; }
-.strip .fell { position: absolute; left: calc(var(--s5) + var(--d) / var(--max, 30) * (100% - var(--s5))); top: 0; bottom: 20px; border-left: 1px dotted var(--accent); }
-.strip .fell b { position: absolute; top: -18px; left: var(--s2); white-space: nowrap; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
-.strip .axis { position: relative; height: 20px; border-top: 1px solid var(--rule); }
-.strip .axis span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: var(--s1); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.strip .axis .k { left: calc(var(--s5) * -1); top: var(--s1); transform: none; }
-
-/* Proposed: the forms of a phased gauge get an icon row under the bar. */
-.phases { margin-top: var(--s3); }
-
-/* Proposed: pips. n filled of m, for a rank in a short ladder or a count of a small whole. */
-.pips { display: inline-flex; gap: var(--s1); vertical-align: middle; }
-.pips i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
-.pips i.on { background: var(--ink); box-shadow: none; }
-.pips.accent i { box-shadow: inset 0 0 0 1.5px var(--accent); } .pips.accent i.on { background: var(--accent); box-shadow: none; }
-
-/* Proposed: a ladder, one column per rung. */
-.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
-.ladder > div { border-top: 1px solid var(--rule); padding-top: var(--s2); }
-.ladder h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s2); }
-.ladder p { padding: var(--s1) 0; }
-.ladder p .detail { display: block; }
-
-/* Proposed: a quiet bar beside a number. Unbounded quantities are not gauges: the track is the
-   family's own maximum, ink at rest, so it reads as a comparison, never as health. */
-.qbar { display: inline-block; width: 64px; height: 4px; border-radius: 999px; flex: none; background: linear-gradient(to right, var(--muted) calc(var(--share) * 1%), var(--sunken) 0); vertical-align: middle; margin-right: var(--s2); }
-.qrows { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
-.qrows .row { align-items: center; padding: var(--s1) 0; }
-.qrows .row > :last-child { display: flex; align-items: center; }
-.qrows .n { min-width: 32px; text-align: right; }
-
-/* Proposed: a unit chart of a small whole; 100 dots, n filled. */
-.units { display: grid; grid-template-columns: repeat(20, 6px); gap: 2px; margin-top: var(--s1); }
-.units i { width: 6px; height: 6px; border-radius: 50%; background: var(--sunken); }
-.units i.on { background: var(--ink); }
-
-/* Proposed: a tick bar. Startup is ink, recovery is the rule color; widths are ticks. */
-.ticks { display: inline-flex; gap: 1px; height: 6px; vertical-align: middle; --u: 1.4px; }
-.ticks i { display: block; height: 6px; width: calc(var(--n) * var(--u)); background: var(--ink); border-radius: 999px 0 0 999px; }
-.ticks i + i { background: var(--rule); border-radius: 0 999px 999px 0; }
-.ticks i.act { background: var(--accent); border-radius: 0; }
-
-/* Proposed: a rules row, one technique to a line: name and effect, then its figures. */
-.tech { display: grid; grid-template-columns: 1fr 120px 100px 160px 76px; gap: var(--s3); align-items: baseline; white-space: nowrap; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.tech.hd { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); color: var(--muted); font: 600 var(--t-small) / 1 var(--serif); }
-.tech .num { text-align: right; font-variant-numeric: tabular-nums; }
-.tech .cost { color: var(--stamina); font-weight: 600; } .tech .cost .detail { font-weight: 400; margin-left: var(--s1); }
-.tech .rank { text-align: right; color: var(--muted); font-size: var(--t-small); }
-.tech > :first-child { white-space: normal; }
-.tech .effect { color: var(--muted); font-size: var(--t-small); margin-left: var(--s2); }
-
-/* Proposed: a dot plot on a measured axis. One dot per member of a family at its value, equal
+/* A dot plot on a measured axis. One dot per member of a family at its value, equal
    values stacked; dots take the rarity color of what they are. The one rust ring is the subject. */
 .dotplot { position: relative; margin-top: var(--s3); --max: 120; }
 .dotplot .field { position: relative; height: 56px; border-bottom: 1px solid var(--rule); }
 .dotplot .d { position: absolute; left: calc(var(--a) / var(--max) * 100%); bottom: calc(var(--i) * 11px + 2px); width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--rc); }
-.dotplot .d.poor { --rc: var(--rarity-poor); } .dotplot .d.common { --rc: var(--rarity-common); } .dotplot .d.uncommon { --rc: var(--rarity-uncommon); }
-.dotplot .d.rare { --rc: var(--rarity-rare); } .dotplot .d.epic { --rc: var(--rarity-epic); } .dotplot .d.legendary { --rc: var(--rarity-legendary); }
+.dotplot .d.poor { --rc: var(--rarity-poor); }
+.dotplot .d.common { --rc: var(--rarity-common); }
+.dotplot .d.uncommon { --rc: var(--rarity-uncommon); }
+.dotplot .d.rare { --rc: var(--rarity-rare); }
+.dotplot .d.epic { --rc: var(--rarity-epic); }
+.dotplot .d.legendary { --rc: var(--rarity-legendary); }
 .dotplot .d.me { background: var(--surface); box-shadow: 0 0 0 1.5px var(--accent); }
 .dotplot .reach { position: relative; height: 40px; }
 .dotplot .reach i { position: absolute; top: var(--s2); left: calc(var(--a) / var(--max) * 100%); width: calc(var(--w) / var(--max) * 100%); height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--accent) 0 2px, transparent 2px) 0 0 / calc(100% / 14) 100%, color-mix(in srgb, var(--accent) 30%, var(--surface)); }
@@ -84,35 +21,7 @@
 .dotplot .reach u { position: absolute; top: var(--s3); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-decoration: none; transform: translateX(-50%); white-space: nowrap; }
 .dotplot .ax { position: relative; height: var(--s3); }
 .dotplot .ax span { position: absolute; left: calc(var(--a) / var(--max) * 100%); top: var(--s1); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-
-/* Proposed: a strip text that sits left of its mark (late days, where the right side runs out), and mark kinds for an item's life. */
-.strip .txt.l { left: auto; right: calc(100% - var(--d) / var(--max, 30) * 100% + var(--s3)); }
-.strip .dot.won { box-shadow: none; background: var(--good); }
-.strip .dot.now { box-shadow: none; background: var(--ink); }
-.strip .dot.prize { box-shadow: none; background: var(--c-boss); }
-
-/* Proposed: a quantity ledger. A label, a quiet bar on a shared scale and the figure; for the few numbers an effect has. */
-.ledger { margin-top: var(--s3); display: grid; grid-template-columns: 220px 1fr; row-gap: var(--s2); align-items: center; }
-.ledger .bar { display: flex; align-items: center; gap: var(--s2); }
-.ledger .bar i { display: block; height: 8px; width: calc(var(--n) * var(--u, 4px)); border-radius: 999px; background: var(--fill, var(--hp-high)); }
-.ledger .bar b { font-weight: 600; }
-
-/* Proposed: a bar lane on a strip: startup in ink, recovery in the rule color, widths in ticks. */
-.strip .lane.bar::before { display: none; }
-.strip .seg { position: absolute; top: 14px; height: 12px; left: calc(var(--a) / var(--max, 30) * 100%); width: calc(var(--w) / var(--max, 30) * 100%); background: var(--ink); border-radius: 999px 0 0 999px; }
-.strip .seg.rec { background: var(--rule); border-radius: 0 999px 999px 0; }
-.strip .seg span { position: absolute; top: 18px; left: 0; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
-.strip .lane.bar { height: 56px; }
-
-/* Proposed: a matrix. Rows are an ordered axis (levels), columns are kinds; a cell lists names. */
-.matrix { display: grid; grid-template-columns: var(--s5) repeat(5, 1fr); margin-top: var(--s3); border-top: 1px solid var(--rule); }
-.matrix > * { padding: var(--s2) var(--s2) var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.matrix .h { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.matrix .lv { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
-.matrix .c a, .matrix .c span.ref { display: block; }
-.matrix .detail { margin-left: var(--s1); }
-
-/* Proposed: the floor guide's first screen. */
+/* The floor guide's first screen. */
 .guide { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--s4); margin-top: var(--s4); }
 .guide h2 { display: flex; justify-content: space-between; }
 .plist { list-style: none; padding: 0; }
@@ -121,22 +30,16 @@
 .plist .nm { flex: 1; }
 .plist .xp { color: var(--muted); font-size: var(--t-small); }
 .plist svg { width: 40px; height: 12px; flex: none; }
-.plist svg polyline { fill: none; stroke: var(--muted); stroke-width: 1.5; } .plist svg circle { fill: var(--ink); stroke: none; }
+.plist svg polyline { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.plist svg circle { fill: var(--ink); stroke: none; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
 .bosses { display: flex; gap: var(--s4); margin-top: var(--s3); }
 .bosses > div { flex: 1; padding: var(--s2) 0; border-top: 1px solid var(--rule); }
 .bosses .detail { display: block; }
-
-/* Proposed: ordered rules. */
-.rules { list-style: none; padding: 0; counter-reset: r; }
-.rules li { counter-increment: r; display: flex; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.rules li::before { content: counter(r); flex: 0 0 var(--s3); color: var(--muted); font-size: var(--t-small); padding-top: 2px; }
-.stack { display: flex; height: var(--s3); border-radius: 999px; overflow: hidden; margin-top: var(--s2); gap: 1px; }
-.stack i { display: block; flex: var(--w) 1 0px; background: var(--fill, var(--ink)); }
+/* The parts of a body as one bar, each as wide as its share; and a part table of figures. */
+.shares { display: flex; height: var(--s3); border-radius: 999px; overflow: hidden; margin: var(--s3) 0; gap: 1px; }
+.shares i { display: block; flex: var(--w) 1 0px; background: var(--fill, var(--ink)); }
 .parts .row .nm { padding-left: calc(var(--depth, 0) * var(--s3)); }
-.strip .dot.tell { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .prow { display: grid; grid-template-columns: 1fr 72px 72px 72px; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
 .prow > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .prow.hd { color: var(--muted); font: 600 var(--t-small) / 1 var(--serif); }
-.stack { margin-bottom: var(--s3); }
-.stack { margin-top: var(--s3); }

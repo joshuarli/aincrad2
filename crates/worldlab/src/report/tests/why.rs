@@ -145,6 +145,8 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         chained+=1;
         // The scoring is not on the death's sheet: the choice is one sentence, and the ledger is the sheet its link opens.
         let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&!decision.options.is_empty()).count();
+        // The one who died is named in the sentence of their last choice as the dead are everywhere: as a mention, not as plain text.
+        if weighed>0 {assert!(sheet.contains(&format!("{}</a> had ",escape(&ctx.label(Ref::Player(player.id))))),"{}",unlinked(sheet));}
         assert!(!sheet.contains("as they were scored")&&!sheet.contains("Close calls")&&!sheet.contains("The scores")&&!sheet.contains("<table"),"{sheet}");
         assert_eq!(sheet.contains("<span class=\"detail\">The choice</span>"),weighed>0||story.close.is_some(),"a death whose last decisions weighed something tells the choice in a sentence");
         assert!(sheet.matches("<g class=\"tick\"").count()==story.chain.len()&&sheet.contains("in the half day before the death."),"the half day before is one strip with a tick for each decision");
