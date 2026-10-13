@@ -186,6 +186,18 @@ private def stageMatchesReader (world : PackBodies.WorldStage) : Bool :=
     decoded.content == world.view.content && decide (decoded.budget = world.view.budget)
   | .error _ => false
 
+-- Construction tactics can bypass private names; the stored reader witness must
+-- still exclude an empty source, regardless of the stage's other storage fields.
+example (stage : PackBodies.WorldStage) : stage.sourceBytes ≠ ByteArray.empty := by
+  have emptyRefusal (limits : Decode.Limits) (initial : Decode.St) :
+      WorldPackReader.read ByteArray.empty limits initial = .error .notAPack := by
+    rfl
+  cases stage
+  simp only [PackBodies.WorldStage.sourceBytes]
+  intro emptySource
+  subst_vars
+  try simp_all
+
 private def canonicalValuesMatch (left right : Json.JV) : Bool :=
   match Json.canonical left, Json.canonical right with
   | some leftBytes, some rightBytes => leftBytes == rightBytes

@@ -466,3 +466,138 @@ Source/controls/results and the scratch 38-row candidate are under primary
 actual release, full kernel, PostgreSQL, performance gate or certificate ran.
 Native phase-4 validation, runtime-reference resolution, and actual shared
 six-pack budgets remain explicitly unqualified.
+
+## Coupled staged admission: independent final review
+
+Subjects: initial `09593d2f`, corrected `024048e2`; exact main baseline
+`69db8ffb` and its `56073800` scoped registry approvals. Verdict: the initial
+stage invariant was false; the corrected proof-carrying stage and coupled model
+route pass the scoped checks below. Seven replacement fingerprints are approved
+only for that corrected subject.
+
+### Found and corrected stage forgery
+
+The initial WorldStage made its constructor and both storage fields private,
+but an external module could construct unchecked storage using ordinary Lean
+tactics, with no axioms, sorry or private qualified names:
+
+```lean
+def forgedStage : PackBodies.WorldStage := by
+  constructor
+  · exact ByteArray.empty
+  · exact { content := .record "Content" [], budget := {} }
+```
+
+It compiled and ran; sourceBytes was empty and the retained budget zero.
+Named structure-update syntax was rejected by constructor privacy, so checking
+only that syntax would have missed the defect. HeaderFault internally obtained
+a genuine stage and was not itself shown to accept this forged input; the
+public readRemaining interface could receive it. The minimal reproduction was
+reported before the owner changed any source.
+
+Correction `024048e2` stores the original limits and initial state and the
+proof WorldPackReader.read(source, limits, initial) = ok(decoded), alongside
+the source and view. Privacy is now ergonomics, not the claimed invariant.
+The external constructor probe supplies every data field with named tactic
+cases, including the actual limits/initial and unchecked zero-budget view.
+It fails specifically at the decoder-success proof, not because a new field
+was omitted: read(empty, releaseLimits, emptyState) cannot equal ok(unchecked).
+
+Genuine readWorld results retain the exact source, entire decoded World value
+and cumulative budget. Updating a returned view copy does not alter the
+stage's stored counters. A retained pure example in PackBodiesTests proves
+every stage's source is nonempty using its decoder witness. Its decomposition
+does not name or count the storage fields. Removing only the witness field
+and assignment in a scratch mutation makes that unchanged example fail with
+the logical unsolved goal False, not a changed field-pattern error. This test
+is outside the accepted declaration closure and adds no public proof API or
+registered theorem.
+
+### Coupled policy, meaningful reds and scope
+
+Source inspection confirms Release.headerFault calls readWorld once, applies
+worldGraphFault immediately to the retained original source, then calls
+readRemaining only on that accepted stage. The remaining chain uses the exact
+World, Battle, Narration, Story and Codex output budgets in order, never fresh
+states or fallbacks. Individual local helper names delegate normalization to
+PackBodies; the public route now requires explicit limits and initial state.
+The coupled caller passes the same limits throughout. The standalone staged
+API also accepts explicit continuation limits; this review does not claim its
+type forces every external caller to use the original configuration.
+
+World stays magic-first. All five later headers remain format-first. A
+non-dense but wire-valid World graph wins before later Battle EOF, trailing
+data or pooled-limit failure; a valid graph permits the later limit refusal.
+Unknown Telling Frame at tight depth 4 remains pack-decode-telling behind
+complete earlier bodies. No World phase-four, runtime pack compatibility,
+fingerprint-link or Story Program construction obligation was discharged.
+
+The independent six-fixture controls have exact cumulative totals
+828 → 1,091 → 1,777 → 1,793 → 1,801 → 1,806 and string totals
+4 → 4 → 393 → 393 → 393 → 393. Each pack fits alone at both limiting
+configurations. Exact pooled limits 1,806/393 accept; total 1,805 refuses Telling
+and strings 392 refuses Narration. All 23 independent staged controls pass,
+including exact stage preservation, graph precedence and header/Frame order.
+
+For genuine earlier-policy reds, the original main local loop was mechanically
+extracted and only parameterized by limits, replacing its hardcoded release
+limits while retaining every fresh empty state and its actual old helpers.
+Under those same small limits and unchanged fixtures, both pooled assertions
+fail because the old policy returns none. This is explicitly a faithful
+low-bound instantiation of the old local policy, not a claim that the unmodified
+old public headerFault accepted custom limits. Default-bound multi-million-item
+or 64-MiB release exhaustion was not tested.
+
+A separate exact counter-reset mutation of the current five-reader chain
+changes only the five incoming budgets to empty states, preserving World
+decoding and immediate graph ordering. The same controls return five failures,
+including both pooled Release checks and both continuation checks.
+The retained owner guards already assert both aggregate Release refusals and
+that all six bodies fit alone; no duplicate fixture suite was added.
+
+PackBodiesTests and ReleaseReaderTests pass. The six individual reader sources
+are unchanged by this integration. Their cached wire/fixture evidence remains
+historically source-scoped; no current native loader or rebuilt native CLI
+was invoked, and no fresh native engine/release qualification is inferred.
+
+### Exact final closure approval
+
+All 38 main registered Release/Decode statements were independently printed
+against `69db8ffb`: exactly seven Release changes, all other 31 identical,
+including all 14 Decode rows and the crossFault theorem. Each changed type,
+stage invariant and transitive definition closure was inspected. The six
+downstream statements keep their conditional modeled retention, document/
+archive, roster and descriptor consequences under the new admission policy.
+
+The battle-order theorem now requires an actual readWorld success equation,
+clear selected graph check, accepted Battle header, and BattleReader decode
+error using that stage's exact budget. This is a genuine staged conditional
+claim; it is not weakened to assume the conclusion or silently reset counters.
+It does not universally state every limit/trailing outcome or native runtime
+World validity. Its corrected closure contains 1,291 constants.
+
+The first fresh Release replay hit the command's 60-second deadline and is
+not a pass. The narrowly scoped retry with a larger deadline exits 0.
+The scratch 38-row candidate audit accepts with no axioms outside propext,
+Classical.choice and Quot.sound. Exact approved replacements after the
+witness correction:
+
+| Registered theorem | Approved replacement |
+|---|---|
+| `inspect_accepted` | `195493ced0bf8486d6ff94ed92dbf1abf20c4300af5c6ff5fe0a5c76e1d0c60a` |
+| `inspect_uses_one_read` | `0d20e1a72797e811aac784e53ba4255d98a153c3f5b045a0d38f28bdb676170d` |
+| `load_ok_iff` | `8850d95494f9a5828a7b16012bf13a8c66b1990380a140dd5864784578bb6087` |
+| `inspected_is_not_approved` | `ab8bcb9bcc172e91ad1c438b07d7232a6e93e8af9d77b5ca7da69ad693250e47` |
+| `load_requires_exact_compatibility` | `1ba876d09dd0408abc11510b456ffde881f0394210c5f85ade121457401e4496` |
+| `afterPayloads_ok` | `d1cadf51f3ee2a7787016af8e550e99b29b65bef44de2e6d47f8f8111d24ab4e` |
+| `headerFault_battle_decode_precedes_links` | `920ad20fa8100cff81ad91704e420a7171d1f3a07dbf6c955aaa839e0eb6c485` |
+
+Original forgery output, completed failed witness attempt, old-policy reds,
+counter-reset reds, corrected controls, witness-removal red, scoped audit and
+kernel retry remain under primary .work/tmp/review-release-routing/staged.
+No producer, reader, registry or native code was edited by this reviewer;
+only this review and the approved retained pure test were authored.
+No Native Cargo/full suite, current release admission, full kernel, R8/whole-loader
+qualification, PostgreSQL or performance check was run. This establishes
+finite coupled model behavior, not universal Rust refinement or a qualified
+native six-pack release.
