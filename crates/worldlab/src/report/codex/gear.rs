@@ -382,7 +382,8 @@ impl Ctx<'_> {
         };
         let lede=said(&family_name);
         let tip=said(&readable(&def.name));
-        let mut sheet=Skeleton::new(format!("{}{}",lede,self.rules_link(Rule::Family(family),"The family: aptitude and proficiency")));
+        // The family is named in the lede and opened by the link under it, which stands in a card of its own.
+        let mut sheet=Skeleton::new(lede).section("family","",None,self.rules_link(Rule::Family(family),"The family: aptitude and proficiency"));
         if !opened.is_empty() {sheet=sheet.section("opened","Opened by proficiency",None,self.assets.render("gear.html",context! {view=>"techniques",header=>true,stamina=>stamina.clone(),lines=>lines(&opened)}));}
         if !open.is_empty() {sheet=sheet.section("open","Open to any wielder",None,self.assets.render("gear.html",context! {view=>"techniques",header=>opened.is_empty(),stamina=>stamina.clone(),lines=>lines(&open)}));}
 

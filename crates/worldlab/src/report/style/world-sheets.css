@@ -108,3 +108,5 @@ a.more > .ic { display: none; }
 .amounts > .amount { display: contents; }
 .amounts i[data-fill="green"] { --fill: var(--hp-high); } .amounts i[data-fill="amber"] { --fill: var(--stamina); }
 .amounts i[data-fill="blue"] { --fill: var(--nerve); } .amounts i[data-fill="red"] { --fill: var(--bad); } .amounts i[data-fill="grey"] { --fill: var(--muted); }
+/* The link to a weapon type's family stands close under the line that names it. */
+.section[data-section="family"] { margin-top: var(--s2); }
