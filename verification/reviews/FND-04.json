@@ -1,0 +1,102 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-04",
+  "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "dfb655f07231daa7fd374af7ba2068b840136083625ca6409a5cad87fe313fe9",
+    "formal": [
+      {
+        "registry_fingerprint": "b34e0d72c12e99b843c1b2dcc0378556219f3013fcf05f360ee5910c5274b354",
+        "theorem": "Aincrad.Foundation.permilleNew_range"
+      },
+      {
+        "registry_fingerprint": "447c341fc82189770514c38f23066b491e7c3639d18d7d820afa474fd50fd129",
+        "theorem": "Aincrad.Foundation.permilleNew_of_range"
+      },
+      {
+        "registry_fingerprint": "0320779f362ec2b6b7422322148c3e46dea39cf76c060f0cda4fddea74d19505",
+        "theorem": "Aincrad.Foundation.permilleNew_clamps"
+      },
+      {
+        "registry_fingerprint": "34f30dc5e6bc30bc39d8927784029d4607a9a3d7901c186e664279b8050aa5f5",
+        "theorem": "Aincrad.Foundation.signedNew_range"
+      },
+      {
+        "registry_fingerprint": "b0c3d3ecde1eac3b32ad6abbba60052eaca363ef5efe5ca0c0a38a970ce96292",
+        "theorem": "Aincrad.Foundation.signedNew_of_range"
+      },
+      {
+        "registry_fingerprint": "290c484e496d9fcf68a7fee10b70ac266a305d2139ce7b45cd455c09f6c7af3a",
+        "theorem": "Aincrad.Foundation.signedNew_clamps"
+      },
+      {
+        "registry_fingerprint": "869c303da85690b8584ee2a7d4c47fa869784f109e9b72a08b065f54d6cbc9da",
+        "theorem": "Aincrad.Foundation.permilleDecode_iff"
+      },
+      {
+        "registry_fingerprint": "4697900aec817b9251d86281a75ab168bf8c2c9ce781eecbcd3aca1bd4924c1e",
+        "theorem": "Aincrad.Foundation.permilleDecode_refuses"
+      },
+      {
+        "registry_fingerprint": "d80870bda1e906d464c0f8114322f2c84b9b1ab1aa5a0ed979e00c73849c9374",
+        "theorem": "Aincrad.Foundation.signedDecode_iff"
+      },
+      {
+        "registry_fingerprint": "77451b739f822b0c1dd6fafc466ecaaf565274f49d4273a4ee9e37ee6ae9c638",
+        "theorem": "Aincrad.Foundation.signedDecode_refuses"
+      },
+      {
+        "registry_fingerprint": "8ae2949691bb9203981f3118ecc33b3e75ac12fb8fbeab7090419b69578ab59c",
+        "theorem": "Aincrad.Foundation.permilleDecode_then_new"
+      },
+      {
+        "registry_fingerprint": "d7c8fd5234b4f1cde57affb4cc9ec33805129ac61cbfda26c7dfdaf6aa31996a",
+        "theorem": "Aincrad.Foundation.signedDecode_then_new"
+      },
+      {
+        "registry_fingerprint": "03ca787e10a21939ea8d110783e6375b1efad8a666841c948d412dd380293218",
+        "theorem": "Aincrad.Foundation.permille_clamp_versus_reject"
+      },
+      {
+        "registry_fingerprint": "723da358415bd8000dfba176fc5de66afd151eb945e6b304c075c87ed349f600",
+        "theorem": "Aincrad.Foundation.signed_clamp_versus_reject"
+      },
+      {
+        "registry_fingerprint": "97f15edf12550d93954f8726073379f56c97767f83a3fda404732fa83bca5c35",
+        "theorem": "Aincrad.Foundation.scoreAdd_fits"
+      },
+      {
+        "registry_fingerprint": "2fca48239cde7d7773cfbf10c088910af9045e23d806a9189ab17d496c5e1c4a",
+        "theorem": "Aincrad.Foundation.scoreAdd_exact"
+      },
+      {
+        "registry_fingerprint": "28e5c57ac741b786ceebbbd454923d6cf8e1dbbd05b346d2e6a03f598d3e75a5",
+        "theorem": "Aincrad.Foundation.scoreAdd_saturates"
+      },
+      {
+        "registry_fingerprint": "03b42f9c180fb6dbc648f1cb77267ec022d4c02c594fdac61be6c1a2344de4be",
+        "theorem": "Aincrad.Foundation.scoreAdd_comm"
+      },
+      {
+        "registry_fingerprint": "584fbf29ad4a83083faf09dc7529173dfaf2ef5064186d61ef8308a4187068a3",
+        "theorem": "Aincrad.Foundation.scoreAdd_mono"
+      },
+      {
+        "registry_fingerprint": "d6d6d055c679c2f7bfef674f25b508b2ed1dbba55a67b5e19635f2302874e13b",
+        "theorem": "Aincrad.Foundation.scoreDecode_accepts_every_i32"
+      },
+      {
+        "registry_fingerprint": "7f649b36fada3c64a2a30e4d2dd2346ae1d9e0821d52cd55b5eae5c7511a8e54",
+        "theorem": "Aincrad.Foundation.scoreDecode_refuses_wide"
+      },
+      {
+        "registry_fingerprint": "915dd420ad0b03cb1220a9ecaaf3cba95710fcc22b54bd1687ada51bb96274e7",
+        "theorem": "Aincrad.Foundation.scoreAdd_overflow_witness"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "b95896013fb5977f9792dfacb7604c6812cc31fa11e18bd78314d0ae0a0c3edd"
+  }
+}

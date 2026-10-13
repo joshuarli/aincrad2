@@ -1,0 +1,46 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-02",
+  "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "c84333b5c417a9681655af14b4e93822abf84c9afb9f8f1308d97b27d2cd755f",
+    "formal": [
+      {
+        "registry_fingerprint": "476e0b68eff194614d25127eb0b7e3ca24da3cbd2a2cdabb8888b9ad65b8afba",
+        "theorem": "Aincrad.Semantics.floorDiv_eq_ediv"
+      },
+      {
+        "registry_fingerprint": "03ac522a3c6da74d08d48324ddd9b0e70144214e5fcfc6dd6425ea2762f96759",
+        "theorem": "Aincrad.Semantics.floorDiv_ne_tdiv_neg_one_thousandth"
+      },
+      {
+        "registry_fingerprint": "8ece7dce893f66382084c448df4706f539cf7499047e01237e241d00a5734f83",
+        "theorem": "Aincrad.Foundation.floorDiv_fraction_between"
+      },
+      {
+        "registry_fingerprint": "0d2ac3ee9c2614da75d4b544a1977d6118ba90b23f740b4dec40a34bc7fbb1e1",
+        "theorem": "Aincrad.Foundation.mulPm_total"
+      },
+      {
+        "registry_fingerprint": "1adc944ba3df76350a2e12d246bd8e82428d3fdf10c3b81b7a2c92c4184a0962",
+        "theorem": "Aincrad.Foundation.lerp_total"
+      },
+      {
+        "registry_fingerprint": "591a95958ab5b2b9a08a7972c6de18d4ba54efc3f3f69f770eb560b78ca0acd4",
+        "theorem": "Aincrad.Foundation.mulPm_floor_witness"
+      },
+      {
+        "registry_fingerprint": "28c67705e25bfcad2e1aec3fc47a1a6bd013e27d5e653fc4328bd48c13ab66ff",
+        "theorem": "Aincrad.Foundation.mulDiv_eq_mulDivWide"
+      },
+      {
+        "registry_fingerprint": "b57fdd65c517c042b1f24175b444b66ccd9b35e9f1fc197931454c3aa79c2e1b",
+        "theorem": "Aincrad.Foundation.narrow_wide_differ"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "3021f451f2cbccf3e7fddc6574b838db96e92018d52e5d0a4d8ded33a87aa57b"
+  }
+}
