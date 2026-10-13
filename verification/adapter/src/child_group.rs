@@ -110,7 +110,7 @@ impl InvocationOwner {
     /// One bounded shutdown pass never restores configuration or launches groups.
     /// Unknown-policy and lost-wait-ownership children are observe-only. All
     /// unresolved handles remain in this owner, not detached on a timeout.
-    pub(crate) fn shutdown(&self) -> Result<(),String> {
+    pub(crate) fn shutdown(&mut self) -> Result<(),String> {
         let deadline = Instant::now()+self.cleanup_budget;
         let (mut children,mut workers,signal) = {
             let mut state = self.shared.lock().expect("child owner poisoned");
@@ -385,7 +385,7 @@ impl ReservedChildGroup<'_> {
         let group=anchor.id();
         let permitted={
             let mut state=self.shared.lock().expect("child owner poisoned");
-            if matches!(state.signal,SignalPermit::Available) {
+            if !matches!(state.policy,Policy::Closed) && matches!(state.signal,SignalPermit::Available) {
                 state.signal=SignalPermit::Running;
                 true
             } else { false }
@@ -465,31 +465,36 @@ mod tests {
 
     #[test]
     fn policy_collects_real_zero_and_rejects_nonzero() {
-        let invocation = owner();
+        let mut invocation = owner();
         let verified = guard(&invocation);
         let mut group = verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
         let mut member = group.spawn_member(&mut shell("exit 0")).unwrap();
         assert!(member.wait().unwrap().success());
         group.terminate().unwrap();
+        drop(group);
+        drop(verified);
         invocation.shutdown().unwrap();
 
-        let rejected = owner();
+        let mut rejected = owner();
         assert!(rejected.configure_test(shell("exit 7"),Duration::from_secs(1)).is_err());
         assert!(rejected.shutdown().is_err());
     }
 
     #[test]
-    fn shutdown_closes_a_still_borrowed_guard() {
-        let invocation=owner();
+    fn shutdown_requires_releasing_capabilities_and_stays_closed() {
+        let mut invocation=owner();
         let verified=guard(&invocation);
+        let group=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
+        drop(group);
+        drop(verified);
         invocation.shutdown().unwrap();
-        assert!(verified.spawn_test_anchor(shell("exit 0")).is_err());
-        assert!(verified.ensure_active().is_err());
+        assert!(invocation.ensure_active().is_err());
+        assert!(invocation.configure_test(shell("exit 0"),Duration::from_secs(1)).is_err());
     }
 
     #[test]
     fn policy_timeout_retains_unknown_child_without_signaling() {
-        let invocation = owner();
+        let mut invocation = owner();
         let mut probe = shell("IFS= read -r release; exit 0");
         probe.stdin(Stdio::piped());
         let error = invocation.configure_test(probe,Duration::from_millis(10)).unwrap_err();
@@ -503,7 +508,7 @@ mod tests {
 
     #[test]
     fn anchor_exit_still_reserves_group_until_member_cleanup() {
-        let invocation = owner();
+        let mut invocation = owner();
         let verified = guard(&invocation);
         let mut group = verified.spawn_test_anchor(shell("exit 0")).unwrap();
         // Do not poll/reap the exited anchor. Its zombie still reserves the ID.
@@ -511,12 +516,14 @@ mod tests {
         assert!(member.wait().unwrap().success());
         group.terminate().unwrap();
         group.terminate().unwrap();
+        drop(group);
+        drop(verified);
         invocation.shutdown().unwrap();
     }
 
     #[test]
     fn pending_helper_keeps_anchor_and_blocks_other_groups_and_drop() {
-        let invocation=owner();
+        let mut invocation=owner();
         let verified=guard(&invocation);
         let mut first=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
         let mut second=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
@@ -531,6 +538,7 @@ mod tests {
         assert!(second.terminate().unwrap_err().diagnostic().contains("permit unavailable"));
         drop(first);
         drop(second);
+        drop(verified);
         assert_eq!(invocation.pending_count(),2);
         assert!(invocation.shutdown().is_err());
         assert_eq!(invocation.pending_count(),0);
@@ -538,7 +546,7 @@ mod tests {
 
     #[test]
     fn retained_workers_are_joined_and_failure_is_not_erased_by_diagnostic() {
-        let invocation=owner();
+        let mut invocation=owner();
         let verified=guard(&invocation);
         let (release,wait)=std::sync::mpsc::channel();
         verified.retain_result_worker(std::thread::spawn(move || {
@@ -548,6 +556,7 @@ mod tests {
         assert!(invocation.ensure_active().is_err());
         assert_eq!(invocation.pending_count(),1);
         release.send(()).unwrap();
+        drop(verified);
         assert!(invocation.shutdown().unwrap_err().contains("actual retained worker failure"));
         assert_eq!(invocation.pending_count(),0);
     }
@@ -568,7 +577,7 @@ mod tests {
     #[test]
     #[ignore = "only launched by owned subprocess with inherited SIGCHLD ignore"]
     fn policy_autoreap_child() {
-        let invocation=owner();
+        let mut invocation=owner();
         let error=invocation.configure_test(shell("exit 0"),Duration::from_secs(1)).unwrap_err();
         assert!(error.diagnostic().contains("wait failed"));
         let state=invocation.shared.lock().unwrap();
@@ -581,7 +590,7 @@ mod tests {
     #[test]
     fn member_does_not_inherit_anchor_keepalive_descriptor() {
         use std::os::fd::AsRawFd;
-        let invocation=owner();
+        let mut invocation=owner();
         let verified=guard(&invocation);
         let mut group=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
         let GroupState::Reserved { input,.. }=&group.state else { unreachable!() };
@@ -593,27 +602,79 @@ mod tests {
         assert!(output.status.success());
         assert!(!String::from_utf8(output.stdout).unwrap().lines().any(|line| std::path::Path::new(line)==keepalive));
         group.terminate().unwrap();
+        drop(group);
+        drop(verified);
         invocation.shutdown().unwrap();
     }
 
     #[test]
     fn member_launch_failure_cleans_anchor_and_forbids_continuation() {
-        let invocation=owner();
+        let mut invocation=owner();
         let verified=guard(&invocation);
         let mut group=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
         assert!(group.spawn_member(&mut Command::new("/no-such-test-owned-executable")).is_err());
         group.terminate().unwrap();
         assert!(verified.spawn_test_anchor(shell("exit 0")).is_err());
+        drop(group);
+        drop(verified);
         assert!(invocation.shutdown().is_err());
         assert_eq!(invocation.pending_count(),0);
     }
 
     #[test]
     fn retained_unit_worker_panic_remains_a_cleanup_failure() {
-        let invocation=owner();
+        let mut invocation=owner();
         let verified=guard(&invocation);
         verified.retain_unit_worker(std::thread::spawn(||panic!("owned worker panic")),"stdout reader");
+        drop(verified);
         assert!(invocation.shutdown().unwrap_err().contains("pipe worker panicked"));
         assert_eq!(invocation.pending_count(),0);
+    }
+
+    #[test]
+    fn closed_state_defensively_consumes_group_without_launching_helper() {
+        let mut invocation=owner();
+        let verified=guard(&invocation);
+        let mut group=verified.spawn_test_anchor(shell("IFS= read -r blocked")).unwrap();
+        // Only this private effect test can force Closed with a live capability.
+        // Ordinary consumers cannot mutably shut down its borrowed owner.
+        invocation.shared.lock().unwrap().policy=Policy::Closed;
+        group.signal_test=Some(Command::new("/no-such-owned-test-helper"));
+        let failure=group.terminate().unwrap_err();
+        assert!(failure.diagnostic().contains("permit unavailable"));
+        assert!(!failure.diagnostic().contains("cannot launch"));
+        assert!(group.signal_test.is_some(),"the controlled launch effect was not consumed");
+        drop(group);
+        drop(verified);
+        assert!(invocation.shutdown().is_err());
+    }
+
+    #[test]
+    fn live_group_statically_prevents_invocation_shutdown() {
+        let compiler=std::env::var_os("A2_TEST_RUSTC").or_else(||option_env!("RUSTC").map(Into::into))
+            .expect("compile-negative control requires the actual compiler in A2_TEST_RUSTC");
+        let source=if let Some(manifest)=option_env!("CARGO_MANIFEST_DIR") {
+            std::path::PathBuf::from(manifest).join("src/child_group.rs")
+        } else { std::env::current_dir().unwrap().join(file!()) }.canonicalize().unwrap();
+        let root=source.parent().unwrap().parent().unwrap().parent().unwrap().parent().unwrap();
+        let directory=root.join(format!(".work/tmp/child-group-shutdown-ui-{}",std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        let input=directory.join("live_group.rs");
+        std::fs::write(&input,format!(r#"
+#[path={source:?}] mod child_group;
+fn main() {{
+    let mut owner=child_group::InvocationOwner::new(std::time::Duration::from_secs(1));
+    let guard=owner.configure_reaping(std::time::Duration::from_secs(1)).unwrap();
+    let mut group=guard.spawn_anchor().unwrap();
+    owner.shutdown().unwrap();
+    group.terminate().unwrap();
+}}
+"#,source=source.to_str().unwrap())).unwrap();
+        let output=Command::new(compiler).arg("--edition=2024").arg(&input)
+            .arg("--out-dir").arg(&directory).output().unwrap();
+        assert!(!output.status.success(),"live group must make shutdown unrepresentable");
+        assert!(String::from_utf8(output.stderr).unwrap().contains("E0502"));
+        std::fs::remove_file(&input).unwrap();
+        std::fs::remove_dir(&directory).unwrap();
     }
 }

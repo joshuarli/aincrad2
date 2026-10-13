@@ -70,7 +70,7 @@ InvocationOwner::new(cleanup_budget: Duration) -> InvocationOwner
 owner.configure_reaping(execution_budget: Duration)
     -> Result<ReapingGuard<'owner>, GroupFailure>
 owner.ensure_active() -> Result<(), String>
-owner.shutdown() -> Result<(), String>
+owner.shutdown(&mut self) -> Result<(), String>
 guard.spawn_anchor() -> Result<ReservedChildGroup<'owner>, GroupFailure>
 guard.ensure_active() -> Result<(), String>
 group.spawn_member(&mut Command) -> Result<Child, GroupFailure>
@@ -89,8 +89,11 @@ A42Error presentations cannot discard pending child or worker handles by formatt
 an error. The CLI must retain this owner through final presentation and shutdown;
 an explicit shutdown error prevents success and is appended without masking the
 primary error. Both capabilities borrow the owner; a guard cannot outlive it.
-Shutdown closes the invocation mechanically, so an otherwise-live guard cannot
-start another phase. Cloneable guards share that same lifetime and cleanup state.
+Mutable shutdown statically requires all live reservation consumers to be released
+first. The exact live-group/shutdown/later-terminate sequence is rejected by the
+borrow checker. Shutdown also closes the invocation mechanically, and group cleanup
+defensively refuses a new helper in Closed state. Cloneable guards share that same
+lifetime and cleanup state.
 
 The signal permit has Available, Running, and Pending states. Pending owns the
 actual helper, its still-unreaped anchor, and its private keepalive input. The
