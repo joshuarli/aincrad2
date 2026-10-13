@@ -1,6 +1,6 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **ready to run.** Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
+Status: **winding down** (2026-10-13: in-flight lanes finish and land, nothing new starts; a handoff replaces this line). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
 tree is the 2026-10-12 deep-simulation merge). Every `path:line` below was read at that commit and is a place to
 start, not a promise the line has not moved: function and type names are the stable anchor. Everything under
 `verification/`, every `make verification-*` target, every theorem and every `docs/VERIFICATION-*.md` named below
