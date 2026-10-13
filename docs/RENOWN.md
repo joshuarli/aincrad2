@@ -106,8 +106,8 @@ makes a song of it at a town's tavern (`make-song`; nobody sings their own; limi
 
 - The **Fame figure** (`World::fame`) is the world's tally of the name living people hold of each
   person: truth about what is believed, kept by the game layer as a boss's strength is. Resolvers
-  use it (guild prestige, the refusal threshold); no decision does. The report names levels
-  (`fame_level` in `report/renown.rs`); Established begins at `cost-threshold`.
+  use it (guild prestige, the refusal threshold); no decision does. The report shows it as a
+  figure with the person's place among everyone (`fame_figure` in `report/renown.rs`).
 - **The Registry** is every town's game office, run by the game and unbribable. Every
   `board-days` each town **posts** the `board-size` names most spoken of among people on its
   floor, each with their best-known deed and highest held count (`post_registries`). A person

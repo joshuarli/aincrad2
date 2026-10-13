@@ -2,7 +2,7 @@
 
 Tableland ranching. Plain country, crossed more than lived in.
 
-Built: content/floors/2/ (listed in content/pack.kdl). Words for every place, creature and item are in codex.kdl and the bestiary files; this book keeps what the content does not state.
+Built: `content/floors/2/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -74,30 +74,12 @@ look a long way off.
 
 ## The places
 
-**Urbus** is hollowed into the crown of a broad mesa. It is there for the spring,
-the only water on the floor that rises above the grass, and because a town cut into
-a rim can be held by a stair. Its dairy makes the floor's one luxury, cream, and its
-tavern, the Tremble Table, is built around it.
-
-**Taran** is a stockaded village at the foot of the northern road, nearest the
-tower. It is there for the count: the gap beside it is the one place every herd
-must pass coming down. The stockade is a windbreak before it is a wall. Its tavern
-is the Leek Hearth, and it has no coffee.
-
-**The open country** is six fields, none safe. The South Pasture, Windcut Shelf and
-Redstone Gully are reached from Urbus; the North Table is a walk past the gully.
-The Hornet Cave is a short walk from Taran, in the flank of the tower mesa, and the
-mouth of the Lapis Labyrinth is at its back. The Bullbous Den is hidden, off the
-gully, and the field boss who stands in it bars the labyrinth's first level. The
-gully is the bull-men's training ground (strikers come down to learn the narrows)
-and its spring pool is where the burrowers and the worm wait for whatever kneels
-to drink. Three waters: the Wind Tarn (South Pasture), the Redstone Spring Pool
-(gully) and the Bullbous Stone Basin (hidden, under the den).
-
-**The tower** is the inside of the largest mesa, cut by the bull-men into ramps
-wide enough for cattle, and climbed in three levels: the Lapis Labyrinth, the
-Horned Gallery and the Throne Approach, then the round hall of the Taurus Throne.
-Winders and vein tenders are met only in the gallery and the approach.
+Places are described in `codex.kdl`. Urbus is there for the spring, and its dairy makes the
+floor's one luxury, cream (its tavern, the Tremble Table, is built around it). Taran is there
+for the count and has no coffee (its tavern is the Leek Hearth). The six fields are none of
+them safe; the Bullbous Den is hidden, and the field boss who stands in it bars the
+labyrinth's first level. The tower is the inside of the largest mesa, cut by the bull-men
+into ramps wide enough for cattle: three levels, then the round hall of the Taurus Throne.
 
 **What the tower gives away.** Water. The upper levels sweat: the blue veins seep,
 juniper roots hang into the shaft looking for it, and a banded serpent lives in
@@ -120,15 +102,6 @@ the three look-alike pairs that harm a careless eater sits beside its harmless t
 Wake Leaf and Twitch Leaf on the shelf, Full Rye and Hollow Rye on the North Table,
 Kind Leek and Meadow Crocus on the pasture track (whimsy-larder.kdl).
 
-The grass is eaten by cattle, and there are a great many cattle. The rocky cow
-grazes the South Pasture in herds of forty. The trembling ox works the thinner
-grass of the shelf and the pasture's edge. The crag bull goes alone on the North
-Table and into the tower. The mesa goat takes what the cattle cannot get at:
-juniper, cress, the lichen on the ledges. The stalked game is small and shy: the
-Pasture Hare on the pasture, the Mesa Partridge on the North Table in the first
-light, and the Windcut Chamois, which comes down from the bare mesa tops to the
-shelf only in the cold months.
-
 What makes this floor unlike others is that nothing hunts the herds. There is no
 wolf on the mesas and never has been; the floor is too open for anything to stalk
 across. They are kept down only by the two peoples who claim them: the herders of
@@ -137,17 +110,6 @@ ringhurler, taurus ironguard and vein tender), who slaughter by count and season
 as herders do. So the cattle have grown numerous, half wild and unafraid of
 anything but sudden movement.
 
-Dung and death feed everything smaller. Flies breed in the dung by the million,
-and the windwasp hunts them in the lee of the moving herds and packs its nest with
-them for its grubs. When a beast dies on the North Table the storm hornet strips
-it to the bone inside two days and carries the meat back to the cave. Beetles work
-the dung into the ground, and the redstone burrower digs for the beetles and their
-grubs, swallowing red stones to grind them with. The jagged worm lies in the gully
-scree and takes burrower young, goat kids, and calves that come down to the spring
-pool to drink. Those two are the nearest thing the floor has to predators, and both
-wait at the one place water is. In the tower the lapis winder lives on the bats and
-pale crickets of the light shafts, and drinks from the stone.
-
 The water is small and cold. Tarn minnow and gully loach eat the midge and the dung
 fly's drowned young. Redfin rudd browse the weed on the tarn's sheltered side, and
 the pasture carp grazes flooded grass at the margin exactly as the cattle graze it
@@ -155,8 +117,7 @@ a yard away. Stone dace hold in the gully run; the spring chub waits under the
 drinking trough for what falls from a cow's mouth. Saddle char rise to insects
 blown off the grass, and redstone perch hunt minnow along the red ledges. In the
 hidden basin blue tarn trout and slate burbot eat each other's young, and in the
-open tarn the hookjaw lake trout eats char. Two fish are old: Broadback, a carp,
-and Copper Bell, a burbot.
+open tarn the hookjaw lake trout eats char.
 
 Nothing hunts Bullbous Bow, who is a herd bull grown beyond any herd, or Asterius
 The Taurus King, who is fed beef by his own people. People eat ox, goat, burrower,
@@ -165,44 +126,14 @@ nothing.
 
 ## What lives here
 
-**Cattle and goats.** The horn and the herd begin here. The cattle were somebody's
-once; the bull-men say theirs and the herders say theirs, and the animals have gone
-half wild between the two claims. The *rocky cow* is not hostile so much as
-immovable: nothing faces forty, so nothing hunts her, and she guards when hurt.
-The *trembling ox* is dangerous because it is afraid, and herders pay for a horn
-that was never stressed, which means leaving the animal its horns until the end.
-The *crag bull* goes alone, walks the blue ramps as though they were pasture and
-is let pass by the bull-men; the whole of dealing with it is not being on its one
-straight line. The *mesa goat* does not fight from level ground: it drops on
-someone from above, and the shelf's first rule is not to walk under anything a
-goat is standing on.
-
-**Wasps and hornets.** The *windwasp* is the thornback wasp of the first floor made
-small and quick by wind: where that one strips carcasses, this one hunts flies on
-the wing in the lee of a moving herd. Its grubs are the best bait on the floor. The
-*storm hornet* is the cave's guard, fed on carrion from the North Table; locked
-wings mean the drop is coming, beating wings mean it is only looking.
-
-**Burrowers and worms.** The *redstone burrower* is the first floor's warren burrower
-made a pack hunter, plated in red scale and never alone, working the gully after
-beetles. The
-*jagged worm* is the ambusher at the spring pool, with one strike and no second
-until it has rested.
-
-**Serpents.** The *lapis winder* does not belong on a dry floor. It lives on the
-damp of the tower's light shafts, takes one person at a time and lets go when it
-is cut.
-
-**Bull-men.** Bull-headed, broad, taller than a tall man, in herdsman's leather and
-their own dark iron. They keep rank and drill, they keep cattle, and they work the
-blue stone of their mesa. They do not come south of the first saddle; the signs of
-them on the northern road are hoof-scored rock, an iron ring lost in the dust, and
-pairs of horns set upright in the ground where their grazing begins. The *lesser
-taurus striker* is the young bull-man at the front, the charge that opens the
-narrows; the *taurus ringhurler* stands behind the strikers and throws iron rings
-at anyone drawing a bow, and runs if a blade reaches her; the *taurus ironguard*
-holds a stairhead, never fewer than two; the *vein tender* is old, works the blue
-veins of the deep ramps, and defends the stone, not itself.
+What each creature is, how it fights and what it eats is in `codex.kdl`. The country's
+mark on them: the cattle were somebody's once (the bull-men say theirs and the herders say
+theirs) and have gone half wild between the two claims; the windwasp is the first floor's
+thornback wasp made small and quick by wind; the redstone burrower is the first floor's warren
+burrower made a pack hunter; the lapis winder does not belong on a dry floor. The bull-men
+do not come south of the first saddle; the signs of them on the northern road are
+hoof-scored rock, an iron ring lost in the dust, and pairs of horns set upright in the
+ground where their grazing begins.
 
 **The field boss, Bullbous Bow.** A herd bull that has outlived the herd, twice the
 weight of any ox, in a hollow strewn with broken horn that is none of his. He
@@ -240,19 +171,9 @@ boundary post, a cairn. It is a tight green cushion no bigger than a fist with
 yellow flowers that shut a quarter of an hour before a dust wind. Herders who know
 it glance at the foot of a waystone before crossing the shelf. It has no name.
 
-**Fish of legend.** *Broadback* is an enormous pasture carp of the Wind Tarn with a
-pale saddle where old net cord once rubbed; someone netted him, long ago, and did
-not keep him, and he keeps to the deepest trough just beyond an easy cast. *Copper
-Bell* is a bronze burbot of the hidden basin with a lower jaw almost white; the basin
-gives a low note when he turns, and he is named for it.
-
 ## What people make of it
 
-Everything made or eaten here is in the content under content/floors/2/: items.kdl
-and codex.kdl (materials, keys, gear), larder.kdl and whimsy-larder.kdl (food and
-drink), making.kdl and workshop.kdl (recipes), library.kdl and shelf.kdl (books),
-dwellings.kdl and lodgings.kdl (rooms and houses), moments.kdl and whimsy-codex.kdl
-(small things and keepsakes).
+Everything made or eaten here is in `content/floors/2/`.
 
 The design reasons the content does not state:
 

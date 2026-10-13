@@ -82,16 +82,10 @@ content (rules/text, arsenal, floors)   --cardinal--> NarrationPack (phrasebook,
  world bridge (a2_sim::bridge): builds Setup + Dossier from World, applies Outcome
 ```
 
-| Crate | Role |
-|---|---|
-| `a2-battle` | Pack types, engine, rules, decision interface, doctrine AI. Production dependencies are held to a short list by the `dependencies` suite |
-| `a2-battle-text` | Phrasebook, storylets, beat composer, prose, HTML sheet fragments. Depends on `a2-battle` |
-| `a2-battlelab` (binary `battlelab`) | Scenarios, sweeps, explain, narrate, tournaments, bench, the `check` suites, `audit` |
-| `a2-cardinal` | Compiles the battle, narration and scenario packs from KDL, lints them, checks the world bridge |
-| world bridge | `a2_sim::bridge` (with `combat.rs`, `boss.rs`, `bridge/work.rs`): the only code that knows both sides |
-
-Engine modules are listed in `crates/battle/src/lib.rs`. The text crate may use strings;
-the engine may not (names are IDs and keys).
+The crates are listed in `AGENTS.md`. `a2-battle` production dependencies are held to a
+short list by the `dependencies` suite; `a2-battle-text` depends on `a2-battle`; the world
+bridge is `a2_sim::bridge` (§9). The text crate may use strings; the engine may not (names
+are IDs and keys).
 
 ## 4. Core model
 
@@ -280,11 +274,10 @@ vocabulary is closed (`Effect` in `crates/battle/src/pack.rs`; [battle/GRAMMAR.m
   undaunted, enraged-by-parts or sentinel nerve (`NerveProfile`). The `tempo-*` rows of
   `rules.kdl` tune all of it.
 - **Stress** persists after the fight through five authored levels and keyed break/hold
-  tables. The bridge passes armed levels, odds and opaque fight entries; the engine tests
-  crossings on its own stream (`RngTag::NerveTest`) and reports each once. Freezing,
-  flight, berserk and dropped weapons happen during the fight. Deeds, rallying, steady
-  words and winning ease stress; strain effects, pressure, dreadful creatures and terrible
-  sights raise it. The recorder choice changes none of it.
+  tables (§6). The bridge passes armed levels, odds and opaque fight entries; the engine
+  tests crossings on its own stream (`RngTag::NerveTest`) and reports each once, whatever
+  the recorder. Deeds, rallying, steady words and winning ease stress; strain effects,
+  pressure, dreadful creatures and terrible sights raise it.
 - **Status**: tags, stacking rule (refresh, add, replace, independent, caps), duration,
   modifiers, a periodic effect and **triggers** (apply, expire, tick, hit taken, hit dealt,
   part lost, kill, ally down, gauge threshold). Immunity and diminishing returns are data
@@ -312,7 +305,7 @@ smoke, oil).
   not a magic meter.
 - **Selectors** define lines, cones, chains, rows and zones over this topology, so area
   attacks and friendly fire are real; forced movement and collision work across bands and
-  slots. No shipped fight uses a zone feature yet (Appendix B).
+  slots.
 
 ### 4.10 Perception and knowledge
 
@@ -400,8 +393,8 @@ abilities (through the carried weapon of the `family` it asks for), stat modifie
 `tune` lines that change the holder's use of the techniques carrying a tag (`accuracy`,
 `power`, blow `startup`, `guard`, `evasion`, `toll`), once or `per-level`, under an
 optional `when`. The shipped nodes are the eight knacks in
-`content/rules/battle/knacks.kdl`; the world hands no node out yet, so a person is their
-weapon-family proficiencies.
+`content/rules/battle/knacks.kdl` and `first-aid`. The world grants them through traits
+(`content/rules/world/traits.kdl`) and cast members; none is earned or spent.
 
 ### 4.13 Ultimates and a technique's standing
 
@@ -417,20 +410,11 @@ truth about him. Doctrines reach for `tag:ultimate` only when their own last blo
 through recently, an enemy is busy, and they keep a share of vitality for the freeze
 (`doctrines.kdl`).
 
-A technique's **standing** is derived, never listed, by `NarrationPack::standing` from the
-battle pack (first match wins):
-
-| Standing | When |
-|---|---|
-| ultimate | tagged `ultimate` |
-| signature | tagged `heavy`, or `charges` set, or a cost in momentum |
-| basic | tagged `basic` |
-| skill | tagged `skill`, or a `cooldown`, or a `proficiency` |
-| basic | anything else: an aimed blow, an answering cut, a guard, a step |
-
-A technique above basic is named in the sentence of its blow; a basic one is told by its
-verb. The report marks every mention with `data-standing`, and the stylesheet sets the
-four apart by weight, rule and shape.
+A technique's **standing** (ultimate, signature, skill or basic) is derived from its tags,
+charges, cost, cooldown and proficiency, never listed: `NarrationPack::standing`
+(`crates/battle-text/src/pack.rs`). A technique above basic is named in the sentence of
+its blow; a basic one is told by its verb. The report marks every mention with
+`data-standing`.
 
 ### 4.14 Company, shared actions and work contests
 
@@ -481,23 +465,11 @@ weight plus an eighth of the others'. Per-kind weights and the two thresholds ar
 of its own) and `promote-threshold` (§5.6). A storylet's beat carries its authored
 `weight`, chosen by how much a reader would miss it.
 
-```kdl
-storylet "rescue-interposed" kind="observe" {
-    anchor on="intercepted"
-    role "rescuer" from="event-actor"
-    role "rescued" from="event-target"
-    role "threat"  from="event-other"
-    require "was-endangered" of="rescued"
-    before ticks=60 kind="wound-created" on="rescued" by="threat"
-    weight 700
-    present "rescue-interposed"
-}
-```
-
-A storylet starts from every event of its `anchor` kind, casts roles from it and checks
-requirements and temporal lines against the log. It holds no prose: `present` names a
-phrase whose people are its roles. The vocabulary is closed and lives in
-`a2_battle_text::storylet` (Cardinal rejects an unknown word):
+A storylet (an example is in [battle/AUTHORING.md](battle/AUTHORING.md)) starts from every
+event of its `anchor` kind, casts roles from it and checks requirements and temporal lines
+against the log. It holds no prose: `present` names a phrase whose people are its roles.
+The vocabulary is closed and lives in `a2_battle_text::storylet` (Cardinal rejects an
+unknown word):
 
 - *Role sources*: the anchor's `event-actor`, `event-target` and `event-other` (when an
   event names no agent, the blow is found up the causal chain), `ally-of` / `enemy-of`
@@ -523,10 +495,10 @@ phrase whose people are its roles. The vocabulary is closed and lives in
 
 A storylet fires at most once per cast. One anchor kind per storylet keeps casting bounded,
 so a shape with two ways of happening ships as two storylets (rescue by interposing or by
-tending, rout after a flight or after a fall). Thirty-three ship:
-`content/rules/text/storylets.kdl`, `tempo-storylets.kdl` (openings, tide turns, switches,
-cover, nerve) and the lord's five in `content/floors/1/boss.kdl`. Positive and near-miss
-fixtures are in `crates/battlelab/src/storylet_tests.rs`.
+tending, rout after a flight or after a fall). They are in `content/rules/text/storylets.kdl`,
+`tempo-storylets.kdl` (openings, tide turns, switches, cover, nerve) and the lord's in
+`content/floors/1/boss.kdl`. Positive and near-miss fixtures are in
+`crates/battlelab/src/storylet_tests.rs`.
 
 ### 5.3 Realization and voice
 
@@ -638,17 +610,13 @@ declared and provable.
   sentence tells, commonest sentence shape, distinct sentence skeletons per hundred
   sentences (variety; higher is better), gauge-only sentences, nerve chatter, verb share
   and the lint's findings (`--detail` names each with its phrase).
-- The lint (`a2_battle_text::lint`) finds a pronoun with no one or two people to stand for,
-  a sentence restating the one before, a gauge's figures or a gauge-only sentence, an
-  article or reflexive that reads as an error, two ordinals for one thing ("the third
-  windwasp's fourth eye"), a headline naming a party the telling never mentions, omitting
-  the outcome, opening with a label or counting someone twice in how it ended, a body told
-  unchanged, an object left as "something", and a part told destroyed after the blow that
-  killed its owner.
+- The lint (`crates/battle-text/src/lint.rs`) finds what a reader would call an error:
+  an unresolved or ambiguous pronoun, a restated sentence, gauge figures, a misplaced
+  article or ordinal, a headline that names the wrong party, omits the outcome or counts
+  someone twice, an unchanged body, and a part told destroyed after its owner died.
 - `coverage <scenario>`: what told each event kind, what stayed silent, which phrases and
   storylets never fired.
-- The narration suites (§10) assert coverage and structure, never exact strings; bounds are
-  in `crates/battlelab/src/bounds.rs`.
+- The narration suites (§10) assert coverage and structure, never exact strings.
 
 ### 5.8 Arrivals, scripted turns and recall
 
@@ -663,8 +631,8 @@ named) from before it. Phrase keys are tried in this order and the first that ap
 told: `recall-saved-by`, `recall-friend`, `recall-maker`, `recall-mender`, `recall-scarred`,
 `recall-survivor`. Each sentence carries a `Citation`, and `Dossier::bears_out` checks it
 against the dossier and the setup: a telling cannot recall what it was not given. A carried
-wound is told by the `entered-hurt` sentence, which cites the wound; the `recall-wound`
-phrase exists but the full tier does not request it.
+wound is told by the `entered-hurt` sentence, which cites the wound; the full tier never
+asks for `recall-wound` ([battle/STATUS.md](battle/STATUS.md)).
 
 ## 6. Persistence and consequences
 
@@ -722,12 +690,11 @@ narration cites.
 
 **Stress** is a 0-100 gauge with five authored levels (`nerve "rules"` in
 `content/rules/world/nerve.kdl`), shifted by steadiness. Armed crossings are tested inside
-the fight on the engine's own stream and reported once, so freezing, flight, berserk and
-dropped weapons happen during the fight; relief below the previous rung rearms the level.
-The bridge stores the graded marks and the causal strain without retesting. At level 3 a
-person enters a fight with shaken morale and breaks off earlier (`stress-shaken`); at level
-4 they cannot call a raid or fight a boss. `stress-gain` scales only what a fight adds;
-`stress-fade` and rest ease what remains.
+the fight (§4.8), so freezing, flight, berserk and dropped weapons happen during it; relief
+below the previous rung rearms the level. The bridge stores the graded marks and the causal
+strain without retesting. At level 3 a person enters a fight with shaken morale and breaks
+off earlier (`stress-shaken`); at level 4 they cannot call a raid or fight a boss.
+`stress-gain` scales only what a fight adds; `stress-fade` and rest ease what remains.
 
 **Reputation and loot.** Witnessed rescue, abandonment, friendly fire, mercy and the turns
 of a fight become chronicle events and relation effects through the rule-level social
@@ -752,19 +719,14 @@ carry no claim.
   does a test over fights a real world generated.
 - **Verification without pinned hashes.** The suites (§10) check two native processes
   agreeing on every scenario marked for it (beside the world seeds in `cargo xtask
-  determinism`), fuzzing of random loadouts and bodies, and invariants: gauge bounds, no
-  negative integrity, dead actors never ready, a severed hand cannot hold an item, damage
-  never repairs armor, time never regresses, the causal log is acyclic, consumables are
-  conserved, the trigger depth cap holds, input order does not matter, snapshot and resume
-  are identical, intent-log replay regenerates the log. `trace-diff` reports the first
-  semantic divergence between two engine versions on one fixture.
-- **Balance tooling** (`battlelab`): seed sweeps that count what happened per scenario
-  cell; tournaments of weapon against weapon (bare and in mail), doctrine against doctrine
-  and style against style by weapon, each pairing fought from both sides; an effect-budget
-  report of expected damage per tick that flags outliers (a detector, not an auto-balancer);
-  and a dominant-strategy search that flags anything winning `DOMINANT_WIN` or more against
-  `DOMINANT_SPREAD` of the field. Balance is judged on distributions, never on win rate
-  alone.
+  determinism`), fuzzing of random loadouts and bodies, and invariants (gauge bounds, a
+  severed hand cannot hold an item, the causal log is acyclic, consumables are conserved,
+  input order does not matter, snapshot and resume are identical, intent-log replay
+  regenerates the log). `trace-diff` reports the first semantic divergence between two
+  engine versions on one fixture.
+- **Balance tooling** (`battlelab`): seed sweeps per scenario cell; tournaments (§10); an
+  effect-budget report of expected damage per tick that flags outliers (a detector, not an
+  auto-balancer). Balance is judged on distributions, never on win rate alone.
 
 ## 8. Content and authoring
 
@@ -971,33 +933,27 @@ content, never to relax the bound.
 
 ### Gates
 
-```
-cargo build --workspace --all-targets --all-features
-cargo xtask lint-floats          # no f32/f64 in the deterministic crates
-cargo xtask lint-banned          # no hash-ordered collections, wall clock, unkeyed randomness
-cargo test --workspace
-cargo xtask determinism          # world seeds and battle scenarios, each run twice in separate processes
-cargo run --release -p a2-battlelab -- check [--full]
-cargo run --release -p a2-battlelab -- check --docs
-```
-
-`cargo test` also holds what the suites do not: behavior tests of statuses, items,
-telegraphs and speech, storylet fixtures, the engine never naming a kind of controller, the
-linter's rejection cases, `battlelab audit --check` and the authoring guide's examples.
-Judge a change to anything a world uses with `worldlab batch`, not one fight.
+`make ci` is the gate (`make help`; `AGENTS.md` lists what it runs). For the battle system
+alone, `make battle-check` runs `battlelab check` (`FULL=1` for the heavy suites) and
+`check --docs`. `cargo test` also holds what the suites do not: behavior tests of statuses,
+items, telegraphs and speech, storylet fixtures, the engine never naming a kind of
+controller, the linter's rejection cases, `battlelab audit --check` and the authoring
+guide's examples. Judge a change to anything a world uses with `worldlab batch`, not one
+fight.
 
 ### The suites
 
-`battlelab check` prints one line per suite with its measurement; the groups:
+`battlelab check` prints one line per suite with its measurement; the suites are listed in
+`suites()` in `crates/battlelab/src/check.rs`. The groups:
 
-- *Packs*: `content` (both packs compile and lint clean); `dependencies` (the production
-  graph stays inside its allowed sets: the battle crates never reach `a2-sim`, `a2-content`,
-  `a2-cardinal` or `kdl`, `a2-agent` and `a2-model` cannot reach the world, the runtime and
-  server stay out of authoring tools; needs the crates available offline).
+- *Packs*: `dependencies` (the production graph stays inside its allowed sets: the battle
+  crates never reach `a2-sim`, `a2-content`, `a2-cardinal` or `kdl`, `a2-agent` and
+  `a2-model` cannot reach the world, the runtime and server stay out of authoring tools;
+  needs the crates available offline).
 - *Engine properties*: `determinism`, `recorder-equivalence`, `scenario-equivalence`,
-  `order-independence`, `snapshot-resume`, `limits`, `invariants-random`,
-  `invariants-scenarios`, `view-leak` (twin duels differing only in what the viewer cannot
-  see give byte-identical views); `no-stalls` and `recorder-cost` under `--full`.
+  `order-independence`, `snapshot-resume`, `limits`, `invariants-*`, `view-leak` (twin
+  duels differing only in what the viewer cannot see give byte-identical views);
+  `no-stalls` and `recorder-cost` under `--full`.
 - *Duels*: `mirror-fairness`, `armor-monotonicity`, `channel-identity` (edged severs and
   blunt fractures more, blunt ablates plate, pierce gets through mail), `speed`,
   `doctrine-relations` (cautious flees more than bold, bold dies at least as often, nothing
@@ -1030,7 +986,7 @@ within the engine's primitives; re-run the sweep, then the suites, then a world 
 Never add an engine special case to hit a number. When a fight changed and nobody meant it,
 `battlelab trace-diff` names the first event at which two runs part
 ([AUTHORING.md](battle/AUTHORING.md), "When a fight changed and you did not mean it").
-Tune creatures with `battlelab sweep` on the `floor<n>-*` scenarios, then a world batch.
+Creatures are tuned on the `floor<n>-*` scenarios.
 
 ## 11. Decisions that still bind
 
@@ -1049,13 +1005,10 @@ might want to reopen, with what would reopen them.
 | Shipped floors use no magic (engine and test layer support it) | a floor gains a magic fiction |
 | No pinned hashes; self-consistency, invariants, trace diff, distributions | (not expected to change) |
 
-## 12. Open questions
+## 12. Pitfalls
 
-1. No shipped fight uses a zone feature (a doorway, a ledge in the boss room).
-2. Whether the injury ratio should be met more closely; the measured ratio is in
-   [battle/STATUS.md](battle/STATUS.md).
-
-Pitfalls this design already answers, so a change should not reintroduce them: tissue-level
+What is open is in [battle/STATUS.md](battle/STATUS.md) and Appendix B. The design already
+answers these, so a change should not reintroduce them: tissue-level
 anatomy, a second combat engine, statuses that change no decision, modifier soup, random
 crits deciding permadeath, stun-lock, speed runaway, healing that erases consequences, AI
 that cannot use the rules or sees the world, cosmetic telegraphs, boss immunity as design
@@ -1082,11 +1035,12 @@ Roughly in the order they would be taken:
   (`Carryover.broken` already says).
 - Raid roles and orders used by world raids once raids are large enough to need them.
 - Ground and weather in a fight (zones with environment states exist; no shipped fight
-  uses one), and a bespoke encounter topology for a specific boss.
+  uses a zone feature such as a doorway or a ledge in the boss room), and a bespoke
+  encounter topology for a specific boss.
 - A drawn interface for a human in a fight; the request and answer already travel through
   the protocol (§9).
-- Spec nodes a person can earn and spend in the world, and proficiency that shortens
-  startup and recovery instead of only gating skills.
+- Spec nodes a person can earn and spend in the world (traits grant them today), and
+  proficiency that shortens startup and recovery instead of only gating skills.
 - Inheritance (`extends`) between weapon families, species and roles, if authoring burden
   grows.
 - Narration: an observer viewpoint beside the chronicler and the participant; voice from
@@ -1102,22 +1056,11 @@ The source is the definition; long field lists live in one file and are not repe
 
 ### C.1 Engine API
 
-```rust
-// crates/battle/src/{engine,decide,setup}.rs
-pub fn resolve(pack: &BattlePack, setup: &Setup, deciders: &mut dyn Deciders,
-               recorder: Recorder) -> Outcome;
-pub trait Decider  { fn choose(&mut self, view: &CombatView) -> ActionIntent; }
-pub trait Deciders { fn decider(&mut self, actor: ActorId) -> &mut dyn Decider; }
-
-impl Battle {   // the resumable form of the same fight
-    pub fn advance(&mut self) -> Step;       // Need(ChoiceRequest) | Done(Box<Outcome>)
-    pub fn submit(&mut self, actor: ActorId, intent: ActionIntent) -> Result<(), Reject>;
-    pub fn run(&mut self, deciders: &mut dyn Deciders) -> Outcome;
-    pub fn snapshot(&self) -> Vec<u8>;
-    // also: new/try_new, restore/try_restore, advance_through(horizon, budget)
-}
-pub enum Recorder { Off, Log, Full }   // Off: no Log, no Trace; Log: Log only; Full: both
-```
+`resolve(pack, setup, deciders, recorder) -> Outcome` (`engine.rs`) is the whole fight.
+`Battle` is its resumable form: `advance` returns `Step::Need(ChoiceRequest)` or
+`Step::Done(Box<Outcome>)`, `submit` answers a request, `run` drives a `Deciders`,
+`snapshot`/`restore`, `try_new`/`try_restore` and `advance_through(horizon, budget)`.
+`Recorder` is `Off` (no Log, no Trace), `Log` or `Full` (both).
 
 A fight is reproduced from its pack, its `Setup` and the intents submitted. A snapshot
 carries everything later decisions read: the event queue, what each combatant knows, the
@@ -1158,23 +1101,10 @@ its own crate and never draws from these.
 
 ### C.4 CombatView
 
-```rust
-// crates/battle/src/perception.rs
-pub struct CombatView {
-    pub tide: i32, pub now: u32,
-    pub me: SelfState,                 // the decider's own exact state
-    pub allies: Vec<PerceivedAlly>,    // health band, visible injuries, posture, position
-    pub enemies: Vec<PerceivedEnemy>,  // visible equipment and injuries, estimated bands
-    pub intents: Vec<ObservedIntent>,  // cue + specificity at this viewer's perception
-    pub environment: Vec<ZoneTag>,
-    pub facts: Vec<KnowledgeFact>,     // recalled
-    pub patterns: Vec<Pattern>,        // what the viewer has watched each opponent do
-    pub legal: LegalChoices,           // factored: sources x target groups
-    pub anatomy: Vec<AnatomicalChoice>, // live part choices for aimed abilities
-}
-```
-
-`legal` and `anatomy` are factored and never truncated. An `ObservedIntent` names the
+`CombatView` is in `crates/battle/src/perception.rs`: the decider's own exact state,
+perceived allies and enemies, observed intents, recalled facts, watched patterns, and the
+`legal` and `anatomy` choices. Those two are factored and never truncated. An
+`ObservedIntent` names the
 `source` and the action `clock` the blow is on, the `cue` and `specificity`, the technique
 if the reading named it, whether it is coming `at_me`, and, when the reading could time
 it, the landing tick (`eta`) and the tick from which the watcher has believed that timing
@@ -1194,19 +1124,14 @@ the setup.
 
 Scenario files are in `tests/battle/scenarios/` (format: [battle/GRAMMAR.md](battle/GRAMMAR.md)). Families: `kernel-*`,
 `duel-*`, `party-*`, `flee-from-many`, `tempo-*`, `audit-*`, `boss-floor1` (with
-`-veterans` and `-tail`) and, for every built floor, `floor<n>-<creature>`,
-`field-floor<n>`, `boss-floor<n>` and `boss-floor<n>-prepared`; the creature sweeps are
-what creatures are tuned with.
+`-veterans`, `-tail` and `-prepared`) and, for floors 2 to 10, `field-floor<n>`,
+`boss-floor<n>` and `boss-floor<n>-prepared`; every built floor has `floor<n>-<creature>`.
 
 `battlelab --help` is the CLI reference; sources (`--content`, `--layer`, `--scenarios`,
 `--text`) go before or after the command. Cardinal's side is `a2-cardinal build-battle`,
 `build-battle-text`, `build-scenarios` and `check-bridge`; `make battle-content`, `make
-battle-check` (`FULL=1` for the heavy suites) and `make battle-dashboard` wrap the common
-ones.
+battle-check` and `make battle-dashboard` wrap the common ones.
 
 ## Appendix D. Scenario format, and Appendix E. Content grammar
 
-Both are in [battle/GRAMMAR.md](battle/GRAMMAR.md): the scenario format, the closed
-vocabulary of quantities, predicates, selectors and effects, bodies, abilities, statuses,
-gear, openings and orders, bosses and the bridge block, limits and formats, the narration
-grammar and the semantic review.
+Both are in [battle/GRAMMAR.md](battle/GRAMMAR.md).

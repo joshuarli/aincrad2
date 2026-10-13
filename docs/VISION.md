@@ -112,7 +112,7 @@ for those.
                    traces, tests)          ▼
                                 durable native realm server
                                            │
-                                browser / MCP (planned clients)
+                                browser (planned client)
 ```
 
 ## What "working" means
@@ -153,5 +153,5 @@ The live product executes immutable releases in a persistent realm with one
 authoritative writer. Missing external input uses an authorized standing policy;
 it does not pause unrelated inhabitants. A service outage freezes the realm at
 its last durable horizon. Offline laboratory runs and the lockstep text client
-(`worldlab play`) remain diagnostic modes. Browser and MCP clients will submit
-intentions and read subjective projections; they will not own simulation time.
+(`worldlab play`) remain diagnostic modes. A browser client will submit
+intentions and read subjective projections; it will not own simulation time.

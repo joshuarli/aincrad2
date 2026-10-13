@@ -124,22 +124,16 @@ an event category is not evidence that an uninstrumented metric is zero.
 
 `evaluation.json` and the pass thresholds (hard gates, emergence, the biography
 review, the ten-seed arithmetic) are specified in
-[ROADMAP.md](../docs/worldlab.md#success-criteria); the memory bound in
+[worldlab.md](../docs/worldlab.md#success-criteria); the memory bound in
 [architecture.md](../docs/architecture.md#11-memory-budget-per-player). The
 review samples come from `worldlab sample <run> --alive 5 --dead 5 --why` on ten
 seeds. The blind lineup with an externally played life is an optional experiment.
 
 `worldlab bench --players 100,1000 --day-cap 60` appends complete metric rows to
-`bench.json`; `--output` chooses another JSON file. Enable worldlab's default-off
+`experiments/bench.json`; `-o` chooses another JSON file. Enable worldlab's default-off
 `allocation-audit` feature for runtime and phase allocation counters and timings.
 
-Chronicle ranking adds the authored kind base, its optional signed magnitude
-curve, the first-event-of-kind rarity bonus, and participant weight times the
-number of incoming relationships with nonzero familiarity across distinct
-actors. A negative Memory reason adds the authored reversal bonus. Familiarity
-is read from the saved run’s current relationship graph. Value IDs receive no
-magnitude curve. Biographies collapse events below the median run score while
-keeping explicit causal links; summaries rank by descending score then event ID.
+How events are ranked for biographies and summaries is in [STORY.md](../docs/STORY.md#62-notability).
 
 After the final binary and content freeze, run paired release batches:
 
@@ -215,8 +209,8 @@ After a human fills all six grade columns in `biography-grades.csv` with `0`,
 `1` or `2`, compute the result with the saved-run reference used for the batch:
 
 ```sh
-python3 experiments/assess_review.py --review batches/mvp-complete-review \
-    --reference-run batches/mvp-complete/s1
+python3 experiments/assess_review.py --review experiments/final-review \
+    --reference-run batches/final-base/s1
 ```
 
 The scorer checks all 100 labels and their saved-run hashes against the current
@@ -285,4 +279,5 @@ guild `pool-capacity` (zero is no pool) and the quartermaster standard's `effect
 `experiments/deep-sim/off.kdl` switches every capability of that work off at once (so far incidents, by
 `incident-limit 0`, and incidents in tavern talk, by `gossip-incidents 0`). `experiments/deep-sim/no-incidents.kdl`
 switches off incidents alone and `experiments/deep-sim/no-incident-talk.kdl` only their passing in tavern talk. Each is
-compared with the shipped pack on the same executable.
+compared with the shipped pack on the same executable. The other single-capability overlays in that directory and
+the plan that runs them (`matrix.json`) are described in [worldlab.md](../docs/worldlab.md#notable-episodes-motive-and-the-other-readers).

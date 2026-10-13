@@ -6,13 +6,9 @@ prints the same text); this document says what each does and what the saved arti
 Sources are in `crates/worldlab/src/`; the chronicle and story readers are in `crates/analysis`
 and `crates/story` ([STORY.md](STORY.md)).
 
-Build and loop: `cargo build --profile iteration -p a2-worldlab` writes
-`target/iteration/worldlab`. `make quick` is the two-minute subset of the tests, `make test` the
-full set in the optimized `iteration-test` profile (debug assertions and overflow checks on) and
-`make ci` the gate; `make refs` (`scripts/refs.sh`) writes three reference runs under
-`runs/refN/` with the program that made them, and `make clean-incremental` reclaims worktree disk.
-The tiers and disk notes are in [OPERATIONS.md](OPERATIONS.md#development-loop); Makefile targets
-in [STRUCTURE.md](STRUCTURE.md#6-makefile).
+Build and loop: `cargo build --profile iteration -p a2-worldlab` writes `target/iteration/worldlab`. The tiers,
+reference runs (`make refs`) and disk notes are in [OPERATIONS.md](OPERATIONS.md#development-loop); Makefile targets in
+[STRUCTURE.md](STRUCTURE.md#6-makefile).
 
 A simulation run is serial. The native tools use scoped standard-library workers for independent
 work: `batch` runs its seeds and its replay and duplicate-run checks concurrently, and
@@ -156,21 +152,14 @@ consequences such as `deed` and `karma`) is a `chronicle "<kind>"` declaration i
 (`content/rules/telling/`), outside the world fingerprint ([STORY.md §4 and
 §6](STORY.md#4-the-notation)). `World::record` checks every event against its schema.
 
-About three hundred kinds exist; `worldlab chronicle RUN --kind K` filters by one. The areas: life
-and death, goals, travel and expeditions (with traps, hidden rooms, chance events), knowledge (facts
-learned and sold, guides, lies, misinformation harm, rumours and songs), promises (`commitment-*`,
-`fair-trade`, `storylet-offer`), company (friends, parties, bands, guilds), the economy and made
-things (`buy`, `sell`, `item-transferred`, repairs, upgrades, books, `made` and its notable forms,
-and the `lot-*` events that follow a counted lot of food, drink, remedy or fish), fights and their
-aftermath, nerve, bosses and raids, homes, medicine, romance, leisure, crime and duels, and
-`run-ended`. A plain meal is no event; a count of food, drink or a remedy is recorded only when it
-is better than a tavern serves or of a rare kind, and such a lot is then followed by the world.
+More than four hundred kinds exist; `worldlab chronicle RUN --kind K` filters by one. A plain meal is no event; a
+count of food, drink or a remedy is recorded only when it is better than a tavern serves or of a rare kind, and such
+a lot (`lot-*` events) is then followed by the world.
 
-**Significance.** A kind's authored `significance` and optional magnitude curve are its weight.
-`a2_analysis::notability` reckons from it how much an event is worth telling (rarity in this world,
-consequence, stakes, novelty, closure; [STORY.md §6.2](STORY.md#62-notability)). It is recomputed
-for inspection and never affects decisions; it orders biography lines of equally rare kinds, ranks
-the events `summary` lists and the history page's threads, and is what `notable` prints.
+**Significance.** A kind's authored `significance` and optional magnitude curve are its weight;
+`a2_analysis::notability` reckons from it how much an event is worth telling
+([STORY.md §6.2](STORY.md#62-notability)). It is recomputed for inspection, never affects decisions, and is what
+`summary`, `notable`, biographies and the page's threads rank by.
 
 **Kept fights.** A world keeps the fights worth keeping and every attempt on the boss. A kept fight
 is the `Setup`, the choices made in it and the digest of its final state: resolving the setup again
@@ -624,13 +613,12 @@ identifies the catalogue (a rename or change in meaning needs a bump); within it
 without the metadata establishes no zero. `instrumentation.state_bytes` counts the tally tables' state, shared by the run.
 Reading the funnel is worked through in [INSTRUMENTATION.md](INSTRUMENTATION.md).
 
-**Society counters.** Some of what a society does is already counted, and the new rows add only what was missing.
-Already present: raid calls, sign-ups, musters, attempts and their failures by reason (`funnel.boss-called`,
-`boss-signup`, `boss-muster`, `boss-attempt`, `boss-win`, with `climb.floor<N>.boss.raids_announced/raids_mustered/attempts`);
-boss surprises, guild meetings, votes, orders given, standards used and pool contributions and consults
-(`events.boss-surprise`, `events.guild-meeting-called`, `events.guild-vote-cast`, `events.guild-order-given`,
-`events.guild-standard-used`, `events.guild-fact-pooled`, `events.guild-pool-consulted`); and every duty's end by kind
-(`funnel.commitment-outcome`, which files a no-show and a leaving-early under one reason). The added gates, each read as
+**Society counters.** Raid calls, sign-ups, musters, attempts and their failures by reason are
+`funnel.boss-called`, `boss-signup`, `boss-muster`, `boss-attempt` and `boss-win` (with
+`climb.floor<N>.boss.raids_announced/raids_mustered/attempts`); boss surprises and guild acts are
+`events.boss-surprise`, `events.guild-meeting-called`, `events.guild-vote-cast`, `events.guild-order-given`,
+`events.guild-standard-used`, `events.guild-fact-pooled` and `events.guild-pool-consulted`; every duty's end by kind
+is `funnel.commitment-outcome` (a no-show and a leaving-early under one reason). These gates are read as
 `funnel.<stage>.attempts/.passed/.refused.<reason>`:
 
 | Stage | Counts | Passed / refused |
@@ -774,23 +762,16 @@ performance gate.
 
 **Profile.** `make run` is an `allocation-audit` build and writes `profile-phases.txt` and `profile-samples.txt` into the run directory; see [PERF.md](PERF.md#profiling-a-run).
 
-**Layout contract.** The report is a desktop page. It has no dropdowns except one: a fight's move
-sentence opens its calculation on a click (`report/tests/no_dropdowns.rs` fails on any other disclosure in a
-fight, death, outing, decision ledger, craft record or crime ledger); a page that runs long is summarised,
-never folded away. It is styled for viewports of 1200 px and wider only; there is no mobile or narrow-screen
-styling and no notice below that width. Printing sets out the chapters of the tab in view, or the
-open sheet, without sidebar, pager, tooltips and search. The page is light only (there is no dark scheme and no
-`prefers-color-scheme` rule), set in serif only, honors the reader's reduced-motion preference and uses no external
-assets. Its look is one system, described in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+**Layout contract.** The report is a desktop page for viewports of 1200 px and wider, light and serif only,
+offline, with no dropdown but a fight move's calculation (`report/tests/no_dropdowns.rs` fails on any other
+disclosure); a page that runs long is summarised, never folded away. Printing sets out the chapters of the tab in
+view, or the open sheet. Its look is one system, described in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
 **Source and re-rendering.** The stylesheet, scripts (`minisearch.js`, `search.js`, `deferred-ref.js`, `app.js`,
 joined into one module in that order) and templates (`templates/*.html`) live in `crates/worldlab/src/report/` and are
-compiled into the executable. The stylesheet is one file in the page and ten partials in `style/`, joined in the one
-ordered list `STYLE_PARTS` in `report/assets.rs`: `tokens` (every size, space, radius and color), `base`, `components`
-(the sheet shell, rows, tags, figures, gauges, mentions, tooltips, dialogs, controls), then the surface families `tabs`
-(the page, guide, front page and destinations), `person`, `battle`, `expedition-places`, `world-sheets` and `records`, and
-last `preferences` (reduced motion and print), so that media rules override every family. A new partial is one file and
-one entry in that list; the cascade order is written nowhere else.
+compiled into the executable. The stylesheet is one file in the page and the partials of `style/`, joined in the one ordered list `STYLE_PARTS` in
+`report/assets.rs` (the cascade order is written nowhere else; the partials are listed in
+[DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)). A new partial is one file and one entry in that list.
 
 `worldlab history RUN --assets crates/worldlab/src/report` reads the whole set from that directory instead, so an edit to
 a partial, script or template is seen by rendering again with no rebuild; the directory must hold the whole set (each
@@ -894,13 +875,10 @@ more on the Monument"), and, drawn once, the floor map on a floor's tab and the 
 world's. A floor's tab tells how its floor fell and lists its places instead of the claim's wider facts. Every "and N
 more" is a link to the destination that holds the rest.
 
-**The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then the
-destinations in lists: "This floor" (Places, on a floor's tab only), "Read" (Stories, Gazette, Timeline, Small wonders)
-and "Look up" (People, the Floor guide's directory, then the Monument, Bands and guilds, Economy, Records, Fame and karma,
-What was known); `report/panels.rs` is the one table of destinations, each with its panels, anchors and visibility rule
-(a destination a tab has nothing for is left out), then Search. Records holds the kitchen and the line (`#work-bouts`),
-notable events, works, expeditions and things; Bands and guilds holds companies and households (`#groups`) and bands
-(`#bands`). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
+**The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then
+the destinations in the groups "This floor", "Read" and "Look up", then Search. `report/panels.rs` is the one table
+of destinations, each with its panels, anchors and visibility rule (a destination a tab has nothing for is left
+out). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
 
 The Floor guide (`w`, or People in the guide) is a four-column directory (Players, Bestiary, Places, Floor bosses); the
 player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by fighting,
@@ -908,17 +886,12 @@ every recorded field and the three nerve measures (a row is the place, the name 
 rank course across the floor snapshots; equal ranks go to the lower player id). A destination, a story and every sheet
 below are opened the same way and look the same.
 
-**The sheet shell** (`report/skeleton.rs`, `templates/skeleton.html`, one shape for every kind of sheet): the dialog's head
-draws a kind label (small, muted) and the title; under it a **lede** (one sentence, the one claim), a strip of **facts**
-(at most four label and value pairs; more is a list), then **sections**, each headed by a small muted heading and of at
-most five rows, one line each (a name with its muted detail and a figure at the right, or a day and what was told of
-it), and where more exist one link, "and 37 more", that opens the entry which holds them (where there is nothing to open, the
-count is plain text, `span.detail.caption.count-more`). A sheet has at most one figure (a drawing and the one line that
-says what it shows). A section with nothing in it is not written, a long sheet is summarised and never folded away, and
-two lists of equal weight go in two columns (a person's and a group's sheet are the width of every other sheet, 880 px).
-The macros are in `templates/ui.html` (`facts`, `row`, `dated_row`, `more`, `tag`, `figure`, `meter`, `scale`; the two columns are `skeleton.html`'s own),
-so a new sheet is its renderer with these and a registry entry, and the shell refuses a strip of more than four
-facts (`MAX_HIGHLIGHTS`) and cuts a list to five rows (`MAX_ROWS`).
+**The sheet shell** (`report/skeleton.rs`, `templates/skeleton.html`) is one shape for every kind of sheet: a kind
+label and title, a lede, a strip of facts, then sections, with the shape and budgets in
+[DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). The shell refuses a strip of more than four facts (`MAX_HIGHLIGHTS`) and cuts
+a list to five rows (`MAX_ROWS`), and a section with nothing in it is not written. The macros are in
+`templates/ui.html`, so a new sheet is its renderer with these and a registry entry. Where there is nothing to open,
+a count is plain text, `span.detail.caption.count-more`.
 
 **Sheet keys** are unchanged: a destination's body or a story's is `section-{destination or chapter}`, and every other
 key is the scheme in "Mentions, tooltips and sheets" below. The address `#world/KEY` names a tab and what is open.
@@ -933,10 +906,11 @@ only fills their tokens, and a counting template has a `many` wording.
 opens the death's sheet, with who mourned them. A death names the spouse it left widowed and counts as mourners only those
 who did not die within the hour; past three mourners the card says how many and names the closest, the widow first.
 
-**Stories.** Events are joined into scenes and folded into stories before they are told (`analysis::episodes`; the edges,
-folds and told-once ledger are in [STORY.md §6.4](STORY.md#64-the-tellers)). A boss's fall is told from the fight, never
-from the list of those who went in, and a floor's first fall comes before any other lord's. A raid list is one line per
-boss: how many marches mustered, over which days, how many broke up before going in, which one decided it.
+**Stories.** Events are joined into scenes and folded into stories before they are told (`analysis::episodes`; the
+edges, folds and told-once ledger are in [STORY.md §6.4](STORY.md#64-the-tellers)). A boss's fall is told from the
+fight, never from the list of those who went in, and a floor's first fall comes before any other lord's. A raid list
+is one line per boss: how many marches mustered, over which days, how many broke up before going in, which one
+decided it.
 
 ### A tab per floor
 
@@ -970,8 +944,7 @@ applied to the finished markup and measured by `prose`):
   tooltip is offered on its first mention in a card only.
 - A **chip** (the small label that opens a fight, an outing or a notable work) is shown once to a section and once to a
   sheet, and is left out when its target is already linked in its card or its label repeats words of the line or heading
-  above. A row of a sheet's facts that restates the opening line or an earlier row is left out. A list of more than six
-  rows shows six and says how many it left out (`Ctx::capped`).
+  above. A row of a sheet's facts that restates the opening line or an earlier row is left out.
 
 **Tooltips.** Hovering briefly (120 ms) or focusing a mention shows what kind of thing it is, its name and one thing it
 adds (the entry's own tip or its opening line as plain words). A tooltip is one level deep: a mention inside one links to
@@ -995,13 +968,13 @@ or `#e12` (kept fight 12) opens that sheet directly. Keys (`Ref::key` in `report
 | `e` | a kept fight |
 | `w` | a notable work, by the chronicle event it is told at |
 | `x` | an expedition |
+| `o` | a small wonder |
 | `u`, `n{P}` | a band; every band one person has been of |
 | `c`, `h`, `r` | a hunting company, a household, a raid's company |
 | `y` | the why of a chronicle event |
 | `d` | a death, by the player |
 | `f{kind}x{a}x{b}` | a fact of note |
 | `q{P}x{S}` | one person's work record in a craft |
-| `a{P}x{T}` | one person's history with a way of life |
 | `t{counted}x{rarity}` | the followed things of one rarity |
 
 Terms of the rules, the glossary and the Floor guide have keys of their own; an address may name a tab before the key
@@ -1064,7 +1037,7 @@ back with nothing to show is a retreat.
 An expedition's sheet is built like a fight's: a summary (how it ended, who set out from where and how far they got,
 when, how long, led by whom, how many went, came back and were lost, its fights by outcome with how many the run kept,
 what it cost and what it took and found; the test
-`every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log` holds the log to the tally); for a raid
+`every_told_outing_of_a_real_run_has_a_sheet_whose_rows_agree_with_its_record` holds the log to the tally); for a raid
 the call, signers and what became of each promise, the muster, who left, the plan phase by phase and the company sheet's
 battle list (`r`); a nerve row per member; the route (`templates/place-routes.html`: safe ground, the field, then each labyrinth
 level, a stop per place in the order walked, fights, finds, traps, deaths and a boss's fall marked where they happened
@@ -1209,9 +1182,7 @@ habits, acquaintance counts, last seen, map, injuries, the kinds of fact they ho
 block, the people who mattered, the lifeline, the life story, the things of note they made and carried, equipment and
 pack. **Figures** gives rank, total XP, wallet, place, fame level, hidden karma as a bar and the bands they have been of
 (`n{P}`); **Standing** opens on health, fatigue and stress, each a bar beside its word with the figures in its tooltip
-(there is no separate nerve, renown or bands section). **A way of life someone came by** links to their own history with
-it (`person/way.rs`, key `aPxT`): the grade, what each nerve test that left it came of, every chronicle line that gave,
-deepened or took it away. **The life story** is the biography of `bio` as paragraphs (opening, one paragraph per chapter
+(there is no separate nerve, renown or bands section). **The life story** is the biography of `bio` as paragraphs (opening, one paragraph per chapter
 headed by the days it spans, a closing, nerve lines apart); an outing among its lines is told by its verdict sentence
 with the chip that opens it, once. The **work block** (`report/livelihood.rs`) gives the trade, a row per field with their
 place in it ("2nd of 8"), best made things and catches, and what they have to work with; the **living block** meals,
@@ -1274,12 +1245,6 @@ red where it stands). A kind with nothing in it is not shown, and a history with
 wonders** are cards in the order first seen. A person's sheet has no journal of firsts: a discovery is rare (the pack's
 `whimsy` rules) and told as a line of the life story.
 
-**Presentation.** Nerve and tide charts use the report's paper, ink, typography and panel roles. Good
-and ill are tinted lightly: a trait by the sign of its `weight`, a way of life a nerve test left by whether the test was
-held or broke, strains, reliefs, judgments, fortunes and deeds by their `regard`, a figure on a scale that says which end is
-`better` where it reads in the good or bad third. Facts that take a line to say are ruled rows; only the few figures a
-sheet opens with are boxed.
-
 ### Size and scaling
 
 The export is one self-contained file whose bytes are mostly sheets. A sheet is stored once however many tabs open it, so
@@ -1329,12 +1294,9 @@ serialized costs, not resident allocation.
 
 ## Nerve inspection
 
-A person's sheet shows stress as a bar under Standing and a course on the lifeline; the marks nerve tests left are ways of
-life under Character, each with a sheet that says what test left it. The life story keeps its nerve lines apart, fight
-rosters show entry and returned stress, expedition pages have a row per member, and the Floor guide's player column can sort
-by the three nerve measures (most stress carried, tests held through strain, marks left after reaching all five levels).
-Metrics expose current levels, per-level tests, retests, deepened marks, source strain and relief totals and deaths within
-one day of a break ([STRESS.md](STRESS.md)).
+Stress is a bar under Standing and a course on the lifeline of a person's sheet, the marks nerve tests left are ways
+of life under Character, and the Floor guide's player column sorts by the three nerve measures. The metrics and what
+they expose are in [STRESS.md](STRESS.md).
 
 ## Saved-run validation
 

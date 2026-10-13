@@ -2,9 +2,9 @@
 
 The reference behind [AUTHORING.md](AUTHORING.md): the scenario format, the closed
 vocabulary of content, the narration grammar, and what the compiler and validator refuse.
-The model these rules serve is in [../BATTLE.md](../BATTLE.md). Everything here was checked
-against the parser (`crates/cardinal/src/battle.rs`, `battle/text.rs`) and the validators
-(`crates/battle/src/pack_validation.rs`, `crates/battle-text/src/pack.rs`); when a list
+The model these rules serve is in [../BATTLE.md](../BATTLE.md). The parser is
+`crates/cardinal/src/battle.rs` and `battle/text.rs`, the validators are
+`crates/battle/src/pack_validation.rs` and `crates/battle-text/src/pack.rs`; when a list
 here and the code differ, the code is right.
 
 ## Scenario format
@@ -43,10 +43,9 @@ cells by name.
 
 ## Content grammar
 
-The authoring guide teaches by compiled example; this is the reference behind it: the
-closed vocabulary, and what the compiler (`crates/cardinal/src/battle.rs`, `battle/lint.rs`)
-and the pack validator (`crates/battle/src/pack_validation.rs`) refuse. Adding a quantity,
-predicate, selector or effect is an engine change. Units: **ticks** (time), **permille**
+The closed vocabulary, and what the compiler (`crates/cardinal/src/battle.rs`,
+`battle/lint.rs`) and the pack validator refuse. Adding a quantity, predicate, selector or
+effect is an engine change. Units: **ticks** (time), **permille**
 (shares, coverage, scaling, thresholds), **integrity points** (parts, armor), plain
 integers elsewhere.
 
@@ -199,18 +198,11 @@ encounter importance and `commander=#true` command role (neither is inferred). A
 death emits `BossDefeated` once, even without a credited killer or a witness, and surges
 the opposing side's tide. Phase knowledge comes from the `PhaseEntered` observers.
 
-```kdl
-// phases are the world's own thresholds (permille of vitality)
-boss mirrors-boss="Illfang the Kobold Lord" species="illfang" sentinel="ruin-kobold-sentinel" {
-    phase below=1000 doctrine="lord-axe"                                   // the first phase is always 1000
-    phase below=500 doctrine="lord-guarded" adds=1 per=3 status="lord-wary"
-    phase below=250 doctrine="lord-nodachi" status="lord-enraged" draw="lord-nodachi"
-    pattern "Nodachi" tag="nodachi"       // a world pattern name is the techniques carrying this tag
-    drop part="tail" item="Lord's Tail Spine"                              // a part broken off yields a world item
-}
-```
-
-Refused: phases that do not start at 1000 and fall strictly; `adds` without a named
+A `boss mirrors-boss="<world boss>" species= sentinel=` entry holds `phase below=<permille
+of vitality> doctrine= [adds= per=] [status=] [draw=]` lines (the world's own thresholds),
+`pattern "<world pattern>" tag=<tag>` (the techniques carrying the tag) and `drop part=
+item=` (a part broken off yields a world item); `content/floors/1/boss.kdl` is the
+example. Refused: phases that do not start at 1000 and fall strictly; `adds` without a named
 `sentinel`; `per` without `adds`; a boss with no phase; `draw` of anything but a carried
 weapon. The `boss` entry may sit in the `bridge { }` block or beside its species. The
 bridge block also carries the person's attributes, retention weights, repair qualities,
@@ -272,24 +264,22 @@ elsewhere, a storylet's own role names) with a form (`{actor.they}`, `.them`, `.
 Some are worded by the narrator from the log and agree in number (`{winners} {losers}
 {first-side} {second-side} {the-fallen} {outcome} {took-heart} {lost-heart} {rivals}
 {wounds} ...`): a template says `{winners} was left standing` and a group makes it *were*.
-`{losers}` is those of the losing side who lived, except where the whole side died, so
-"`{losers}` broke and ran, and `{the-fallen}` fell" never counts anyone twice; `{wounds}`
-reads "all" when every blow of a run drew blood.
+`{losers}` is defined in BATTLE.md §5.4; `{wounds}` reads "all" when every blow of a run
+drew blood.
 Anatomy holes (`{live-heads} {working-heads} {live-eyes} {working-eyes}`) fill only from
 recorded, known counts.
 
 **What every pack owes.**
 
 - Every event kind and composed key has a phrase with no `when` that uses only holes the
-  moment always fills, so no event is silent. For keys in `BARE_KEYS` (deed, status, gauge,
-  tide, speech and morale-state moments) the telling never uses that bare phrase: they are
-  told only where a conditioned phrase fits.
+  moment always fills, so no event is silent. Keys in `BARE_KEYS` (`crates/battle-text/src/pack.rs`)
+  still need one, but the telling never uses it (BATTLE.md §5.3).
 - A strike is worded exactly: `{damage}` is in a wording exactly when the blow took
   vitality, `{ability}` exactly when its technique stands above basic (BATTLE.md §4.13). Each clause
   key (`dealt left spent sweep outcome`) needs an unconditional wording for every
   combination of the holes it owes. Cardinal checks all of it.
-- A blow's sentence quotes the damage it took (`dealt`); other gauge figures belong to the sheet's ledger. `battlelab measure
-  --detail` names what a telling gets wrong, with the phrase behind it.
+- A blow's sentence quotes the damage it took (`dealt`); other gauge figures belong to the
+  sheet's ledger.
 
 **Functional wording.** A wording that asserts a loss must declare it and the moment must
 prove it. The compiler scans every literal variant (phrase text, term `text`/`known`/
@@ -349,4 +339,4 @@ a claim, a field-specific reason, a disposition, evidence pointers into the cont
 a fixture that names a real `#[test]`. It fails on a missing or stale row or digest, a
 `missing` disposition and an impossible reference; it does not run the fixtures. Run it
 after any mechanical content edit, update the mechanism or its wording, review the changed
-fields, then update the digest. It also runs as a battlelab test. 
+fields, then update the digest. It also runs as a battlelab test.

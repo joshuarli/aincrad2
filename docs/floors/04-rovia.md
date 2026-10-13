@@ -2,7 +2,7 @@
 
 Marsh and canal town. Plain country, and nearly all of it water.
 
-Built: content/floors/4/ (listed in content/pack.kdl). Words for every place, creature and item are in codex.kdl and the bestiary files; this book keeps what the content does not state.
+Built: `content/floors/4/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -74,33 +74,15 @@ to the door, for those who know where the chapel is.
 
 ## The places
 
-**Rovia** is where the three long canals meet above the old lock, so every boat
-on the floor must pass it. It has no streets: houses open onto quays and a
-room's best window is at water level. Its tavern, the Third Boat Step, is named
-for the step where gondoliers tie up; the first two are kept clear for
-passengers. It has the floor's smith and armorer, and a cook
-who is trying to remake a sauce from home.
-
-**Usco** is a reed-cutters' village on piles, there for both the reed (cut,
-dried and bundled for every roof on the floor) and the orchard boats that unload
-pears at the Pear Landing's back door. Its boatwright works from salvaged root
-and pearwood because the floor has almost no wood (the content marks wood
-scarce), and gives a peg to no apprentice until it is earned.
-
-**The open country** is one place for each water: Canal Reach (narrow, bright,
-fish-men and marsh serpents), Caldera Lake (open, no cover, serpents, crabs and
-leeches), Reed Marsh (no sight and no footing, serpents, turtles, herons),
-Drowned Orchard (iron crabs, turtles, leeches in rooted green water) and
-Crab-Pot Grotto (dark shelves where the tide leaves pools; it is also the door
-to the labyrinth). The Sunken Chapel is the field boss's, and the way to the
-tower lies behind it. The Gondola Turn and the Drowned Pear Row are the floor's
-two views, and there are three fishing waters: Caldera Mooring Water, Canal
-Reed Bend and the hidden Chapel Step Pool.
-
-**The Floodgate Labyrinth** is a water-work before it is a tower, climbed in
-three levels from the grotto to the Hippocampus Basin. Each level has its own
-trap work and side stair; the fish-men's gate watch room sits behind the west
-gate.
+Places are described in `codex.kdl`. Rovia is where the three long canals meet above the old
+lock, so every boat on the floor must pass it; its tavern, the Third Boat Step, is named for
+the step where gondoliers tie up. Usco's boatwright works from salvaged root and pearwood
+because the floor has almost no wood (the content marks wood scarce), and gives a peg to no
+apprentice until it is earned. The Sunken Chapel is the field boss's, and the way to the
+tower lies behind it; the Crab-Pot Grotto, where the tide leaves pools, is also the door to
+the labyrinth. The Floodgate Labyrinth is a water-work before it is a tower, climbed in three
+levels from the grotto to the Hippocampus Basin; the fish-men's gate watch room sits behind
+the west gate.
 
 **What the tower gives away.** Dust. The top level has dry aisles and limestone
 grit underfoot, as though the water had been taken out of the stone from above.
@@ -112,17 +94,12 @@ are honourable.
 
 ## Who eats whom
 
-Clear, still water in strong light grows weed, and weed is the bottom of
-everything on this floor. It films the quay stones green below the water
-line, hangs in beds through the lake's bright margin, and feeds snails,
-freshwater shrimp and the small things that hatch into midges. Above the
-water stand the plants people use: reed over the whole marsh, with its white
-**Reed Hearts**; **River Rice** on the shallow canal shelves; **Canal
-Watercress** at the mouths of the clear side channels and **Canal Watermint**
-against the warm stone; **Lake Water Chestnut** in floating mats; and the
-**Drowned Orchard Pear**, still fruiting on trees that have stood in water
-for longer than anyone can say and dropping most of its crop where no hand
-will pick it. Duckweed covers whatever keeps still.
+Clear, still water in strong light grows weed, and weed is the bottom of everything on this
+floor: it feeds snails, shrimp and the small things that hatch into midges. Above the water
+stand the plants people use (reed over the whole marsh, river rice, watercress, water
+chestnut, and the drowned orchard's pears, still fruiting on trees that have stood in water
+longer than anyone can say). What each creature eats is in `codex.kdl`.
+
 
 The gathered plants come in pairs, a good one and a double that looks the same
 from a boat: Cattail Shoot and Flag Shoot in the marsh mud, Cradle Rush and
@@ -145,40 +122,11 @@ dark. Two fish are older than the rest. **Caldera Grandfather**, a bream,
 eats water chestnut and fallen pear and has the teeth for it; the **Chapel
 Bride**, a white tench, eats nobody knows what.
 
-The fallen pears are a harvest of their own. The **Iron-Shell Crab** of
-the orchard lives on them and on the rusty mud they rot into. The **Mud
-Turtle** eats them too, with frogs, cattail shoots and anything that steps
-over it. On the lake shelf and in the grotto the **Reed Crab** clears up
-snails, dead fish and whatever a boat's wake stirs out of the weed.
-
-Frogs breed in the marsh in great numbers, and three things live on them.
-The **Marsh Serpent** takes frogs and gobies from under the reed mat.
-The **Reed Heron** takes frogs, gobies, crabs and marsh serpents, and is
-hunted only by the lake serpent. The **Lake Serpent** eats mullet, pike and
-herons, when one stands too deep.
-
-The **Canal Leech** feeds on blood: fish, turtles, herons' legs, waders,
-and the fish-men, who carry its oil against it.
-
 The fish-men (**Reed Fishman**, **Fishman Netter**, **Fishman Spearman**,
 **Fishman Captain**) are the floor's other fishers. They net and spear the same
 mullet and bream the towns do, take crab, gather water chestnut and twist their
 cord from something that grows in the lake deep. They and Rovia are after the
 same catch in the same water, and that is the whole of the quarrel between them.
-
-The game is small and stalked, not fought: Canal Mallard on the reach, Water
-Deer in the marsh, and Caldera Goose, which roosts on the lake only in winter.
-
-In the tower the water is thin and what lives in it is pale. Blind seep shrimp
-come down from water nobody has seen; the **Stone Drip Eel** eats them from its
-groove, and the **Sluice Gear Crab** eats the film that grows where grit stays
-wet and what the eel leaves.
-
-The **Great Shellback** in the sunk chapel eats tench, crab and anything
-that falls into the nave, and is too large for anything to trouble.
-**Wythege the Hippocampus** eats lake serpents and whatever the sluice
-brings into its basin, and the fish-men who share its tower keep well to
-the sides.
 
 People eat crab, serpent, heron, every fish and all that the water grows.
 On this floor a person is in more danger of being pulled in than of being
@@ -186,42 +134,18 @@ eaten.
 
 ## What lives here
 
-**Fish-men** are scaled, gilled, a little shorter than a man, and never far
-from water deep enough to stand in. They keep narrow boats of their own, which
-pass Rovia's under the bridges at night without a word. Here the water is fresh
-and still and there is always enough of it, and they are patient: they will wait
-in a channel half a day for a boat to come to them. Four ranks, each with one
-job at a narrows or a quay. The **Reed Fishman** is the smallest and commonest:
-a hook across the path to hold the front, a blade from the canal for the back
-of the file. The **Fishman Netter** stays back and takes whoever turns to
-leave; alone it is nearly harmless. The **Fishman Spearman** holds the
-labyrinth, comes on until it is dead, and carries an ash spear that must have
-been traded for. The **Fishman Captain** keeps the chapel and the upper tower,
-under a red cord the fish-men tie at the limit of what they claim, and goes for
-whoever hurt it last. The quarrel with Rovia is over the catch (see above), and
-Rovia leaves their drying fish alone.
+The fish-men are scaled, gilled, a little shorter than a man, and never far from water deep
+enough to stand in. They keep narrow boats of their own, which pass Rovia's under the bridges
+at night without a word. Here the water is fresh and still and there is always enough of it,
+and they are patient: they will wait in a channel half a day for a boat to come to them.
+Four ranks, each with one job at a narrows or a quay; the captain keeps the chapel and the
+upper tower under a red cord the fish-men tie at the limit of what they claim. The quarrel
+with Rovia is over the catch (see above), and Rovia leaves their drying fish alone.
 
-**Crabs and turtles.** The shell begins here, in still water, where nothing
-has ever needed to be quick. What breaks these shells is patience. The **Reed
-Crab** is the everyday one, bold, eaten at every size, and shoves at whatever is
-wading. The **Iron-Shell Crab** takes up the orchard's iron until it is half
-metal; nothing eats a grown one, and it is beaten by stopping and waiting for a
-leg. The **Mud Turtle** is the soft-shelled ambusher of the marsh and orchard,
-which bites the boot that steps over it and rolls into the narrowest channel.
-
-**Serpents.** Water snakes, the first of the serpent family. On this floor they
-bite and do not coil. The **Marsh Serpent** bites the leading leg and leaves,
-and the reed cutters let it leave. The **Lake Serpent** is much larger, carries
-its neck high and can sweep a platform; it is the lake's guardian and the
-hippocampus's kin.
-
-**Other things of the water.** The **Canal Leech** hunts in packs and twists a
-caught leg; people who must wade there do not go last. The **Reed Heron** is the
-only large bird on the floor, not hostile but always hungry, and strikes at
-movement. In the tower, the **Sluice Gear Crab** behaves like something set to
-keep a floor, backs away from the fallen and waits for a long swing; the **Stone
-Drip Eel** lies in a barely wet groove and snaps at a hand lowered near the
-floor.
+The shell begins on this floor, in still water, where nothing has ever needed to be quick;
+what breaks these shells is patience. The water snakes are the first of the serpent family,
+and here they bite and do not coil. In the tower the sluice gear crab behaves like something
+set to keep a floor and backs away from the fallen. Creatures are described in `codex.kdl`.
 
 ### The field boss
 
@@ -265,15 +189,6 @@ when a wake touches it. Its dried seed pod floats upright, and a few old anglers
 use one for a line float in place of cork. It has no name. It moves up and down a
 course of stone each year with nobody deciding it.
 
-### Fish of legend
-
-**Caldera Grandfather**, a huge bream of the mooring water; the oldest stone
-mooring is said to stand where he first broke a line. **Chapel Bride**, a white
-tench that circles the drowned chapel step without ever touching it; those who
-have seen a pale shape at the sunk doorway disagree whether it was going in or
-coming out. Both need the Chapel Scale Rod and rice paste on the hook, at a set hour
-in a set weather (waters.kdl).
-
 ## What people make of it
 
 The trade of the floor lives on shell, plate and oil. Reed Crab Shell is worked
@@ -284,17 +199,8 @@ so every yard on the floor was taken from the fish-men. Wood is the scarce
 material. The Canal Soy Sauce one person in Rovia kept trying until a jar came
 out right is traded to the floors above.
 
-Keys are the broken parts and the legends: the Shellback Keel, the Wythege Fin
-Spine, a lake serpent's throat plate (only from one that kept its neck sound),
-a captain's net ring (only with the hand), a tooth of the Grandfather and a scale
-of the Bride; the rest are hidden finds (the Chapel Bronze Staple, the Floodgate
-Hinge Leaf) or earned (the Usco Boatwright's Peg).
-
-Where each lives: items.kdl, making.kdl, workshop.kdl (gear, keys, recipes),
-larder.kdl and whimsy-larder.kdl (meat, forage, dishes, drinks), waters.kdl
-(fish and waters), library.kdl and shelf.kdl (books and chests), lodgings.kdl and
-dwellings.kdl (rooms and houses), moments.kdl (small things and keepsakes),
-town.kdl (taverns, shops, errands) and quests.kdl.
+Keys are the broken parts and the legends, hidden finds and earned things; everything made or
+eaten here is in `content/floors/4/`.
 
 ## The First Company
 

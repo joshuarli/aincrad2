@@ -1,12 +1,20 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **paused 2026-10-13** (handoff below). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
+Status: **running 2026-10-13** (resumed from Claude session `2260ac50-5f0a-4186-ae44-ade07bf8b9e3`). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
 tree is the 2026-10-12 deep-simulation merge). Every `path:line` below was read at that commit and is a place to
 start, not a promise the line has not moved: function and type names are the stable anchor. Everything under
 `verification/`, every `make verification-*` target, every theorem and every `docs/VERIFICATION-*.md` named below
 is a deliverable and does not exist yet.
 
-## Handoff (paused 2026-10-13, at the owner's request)
+## Current execution
+
+The owner resumed the campaign on 2026-10-13. The integration branch `lean` now includes `main` at
+`3baf248a`; the intervening owner changes affect documentation and the profiling script, not causal crates
+or engine identity inputs. Four lanes are active: the parked battle and harness branches, the remaining
+session obligations, and release extraction/instance proofs. Branches are merged without rewriting their
+existing history. The previous handoff below remains the starting-state record until integration completes.
+
+## Previous handoff (paused 2026-10-13, at the owner's request)
 
 **Resume.** Prompt: *Resume `docs/CAMPAIGN-LEAN-VERIFICATION.md` at its handoff: rebase `lean-battle` onto `lean`,
 verify, then continue the sequence from P4 as the charter says.* First command:
@@ -55,8 +63,11 @@ verify, then continue the sequence from P4 as the charter says.* First command:
   lean` (shared files conflict: use the per-theorem registry merge, union the append-style files, take `lean`'s
   `mutation.rs`), then `make verification-check`, `-negative`, `-smoke`, then run the fight corpus and
   mutations through the harness. B-F04, F06, F07, F09, F11, F12, F14, F15 have final rows in the debt register.
-- One lane's two uncommitted files were lost when its merged worktree was removed (`conformance`, scratch);
-  nothing recorded in a report depended on them.
+- `lean-harness` (no worktree; recreate at `.work/wt/conformance`), `wip` commit on top of `lean`: two
+  unverified edits to `verification/adapter/src/{main,mutation}.rs` from the `conformance` worker that was
+  stopped during winddown (the likely `command conform` support the world and battle mutations need). Next:
+  review the diff, rebase, `make verification-smoke`, then `mutation-check` the world and battle mutations.
+  (An earlier removal of a merged `conformance` worktree lost two uncommitted files; they may be these.)
 
 **Not started, in order.** (1) Session domain over `GameSession` for TIM-06, 08, 09, 10, 11 and the retained-
 battle TIM-12 (A09, A10, A13 to A16); (2) release R7 and R8: the showcase body and Illfang instance proofs,
@@ -1000,6 +1011,8 @@ inventory review; a format change triggers the independent reader and wrong-vers
 measured by proof lines, case counts or one coverage percentage.
 
 ## 11. Decision log (append only: one line per judgment call)
+
+- 2026-10-13 resume: advanced `lean` to owner `main` at `3baf248a`; preserve parked branch history with merges instead of rebases; resume battle, harness, session and release as four independent lanes. No new production change or identity rebinding is introduced by this synchronization.
 
 - 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
 

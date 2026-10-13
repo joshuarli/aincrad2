@@ -131,11 +131,11 @@ A surface's own rules live in the partial for its family and use components firs
 - **Group, expedition, location.** Who, when, what they did and how it ended; a location is
   who is there and what happened there.
 
-## Kept from the old page
+## Icons and graphs
 
 Icons (items, creatures, equipment; cut to what they draw) and hover tooltips stay on every
-surface that has them. The page keeps its graphs, drawn compactly: the timeline of the period,
-the floor map and the economy charts. Cutting means fewer words and rows, not fewer pictures.
+surface that has them, and so do the graphs, drawn compactly: the timeline of the period, the
+floor map and the economy charts. Cutting means fewer words and rows, not fewer pictures.
 
 ## Form follows the kind of data
 

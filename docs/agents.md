@@ -231,7 +231,7 @@ any timed choice.
 
 | Concern | Module | What a person does |
 |---|---|---|
-| **Food** | `life/larder.rs`, `larder/feast.rs`, `making.rs` | Three tiers of food (`fare` rules, [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)); a meal cooked to be eaten at once belongs to its sitting. Whoever's meal has worn off eats from the pantry or a shop, else cooks the cheapest plain fare they can follow (no craft needed; comfort and remembered dishes first, [STRESS.md §6.2](STRESS.md#62-relief), [RELATIONSHIPS.md §6](RELATIONSHIPS.md#6-family-recipes)), before resting. Setting out, they eat if under `departure-margin` of the last meal remains and pack to `reserve-meals`. Raw food is a last resort, and nobody eats, cooks or passes on a look-alike they hold an `ingredient-harm` belief for. Servings they will not eat are offered to the table with a `meal` proposal: whoever they owe a meal first, then housemates, company, then by affinity and ascending ID |
+| **Food** | `life/larder.rs`, `larder/feast.rs`, `making.rs` | Three tiers of food (`fare` rules, [COOKING.md](COOKING.md)); a meal cooked to be eaten at once belongs to its sitting. Whoever's meal has worn off eats from the pantry or a shop, else cooks the cheapest plain fare they can follow (no craft needed; comfort and remembered dishes first, [STRESS.md §6.2](STRESS.md#62-relief), [RELATIONSHIPS.md §6](RELATIONSHIPS.md#6-family-recipes)), before resting. Setting out, they eat if under `departure-margin` of the last meal remains and pack to `reserve-meals`. Raw food is a last resort, and nobody eats, cooks or passes on a look-alike they hold an `ingredient-harm` belief for. Servings they will not eat are offered to the table with a `meal` proposal: whoever they owe a meal first, then housemates, company, then by affinity and ascending ID |
 | **Game** | `life/game.rs`, `stalking.kdl` | The Stalker walks to the field most worth stalking (expected col an hour against the walk), stalks until `game-bag-full`, then goes to town; smokes the take and sells meat and hide. Someone hard up whose plan earns nothing stalks for their keep |
 | **Gardens** | `life/garden.rs` | Bring in a ripe crop, tend one neglected or blighted, else sow the crop that bears most for what they make; surplus goes to a cook or mixer here, most trusted first |
 | **Counters** | `life/counter.rs`, `bar.rs` | A serving at a counter kept where the person stands is one of the meals on offer. A cook with the working day ahead and nothing that outweighs earning (`work-urge`) opens a house or a street stall serving the cooked meal cheapest to make here at cost plus `markup`; the hard up with a plan that earns nothing may pitch a plain-fare stall; a mixer opens the town's bar of an evening. Prices follow the garden calendar, so menus follow the seasons with no rule of their own. A keeper not grasping (greed under `leaning`) gives away the evening's leftovers to the hard up |
@@ -511,8 +511,7 @@ proposal's class is under `approach-floor` (200), and the keys that rank whom to
 (200, per mille) of its distance from 500: `best_smith`, `material_seller`, the band's first recruit and the
 `party-candidates` selector. The pause after a remembered refusal is unchanged and the counts outlast it, so a
 person refused often enough in a class stops asking that person in it. These are three uncalibrated `tuning`
-fields; `expect-weight 0` with `approach-floor 0` turns the expectation off, which is
-`experiments/deep-sim/no-expected-answer.kdl` and part of `off.kdl`. A proposal made to someone the proposer had
+fields; `expect-weight 0` with `approach-floor 0` turns the expectation off. A proposal made to someone the proposer had
 an expectation of records it as the `commitment-proposed` event's `expected-answer` (per mille, absent with none)
 and, where it weighed (a switch on and an expectation held), as a `ReasonRef::ExpectedAnswer` term whose weight is
 what it added to the key.
@@ -589,11 +588,10 @@ the Clear Boss priority. Weights: `obligation-*` in `tuning.kdl`.
 
 ### What the proposer expects
 
-The proposer's side of a proposal is §10's expected answer: it leaves a reply's scoring alone. A recipient never
-sees the proposer's expectation or counts (`answers` on a relationship are the holder's own), so nothing in
-replying to a proposal reads it. After the reply, the proposer counts it against the class
+A recipient never sees the proposer's expectation or counts (`answers` on a relationship are the holder's own),
+so replying reads neither. After the reply, the proposer counts it against the class
 (`Answer::{Accepted,Refused,Unanswered}`, noted only if the proposer is alive and has a relationship with the
-answerer), and the forecast on `commitment-proposed` is read against the outcome by `worldlab health`.
+answerer), and `worldlab health` reads the forecast on `commitment-proposed` against the outcome.
 
 ### Reliability in proposals
 

@@ -331,46 +331,26 @@ skill, fee, began, ends, at, lessons, last_lesson_day }`.
 
 ## 12. How agents decide about food
 
-Native decision code reads only the view; the detail is [agents.md](agents.md) §5.
+Native decision code reads only the view, in `crates/agent/src/agent/life/` (`larder.rs`,
+`counter`, `wants`, `critics`, `garden`, `game`, `tavern`, `bar`) and `agent/guild_food.rs`.
+What a person eats, cooks and hands on, in order, is the Food row of the goal table in
+[agents.md](agents.md) §5. Two constraints belong here:
 
-- **Eating** (`crates/agent/src/agent/life/larder.rs`). A person eats when the meal has worn
-  off, will before a planned fight (`fed-margin`), or when about to leave a safe place
-  (`departure-margin`). From the pantry, the shelves and counters here, a cooked meal ranks
-  before food that keeps, then: a dish that soothes a mark held, a live remembered dish, the dish
-  of home for the homesick or a regular's usual, what draws them to a counter (a cook's named
-  dish, a house they know), a dish not eaten lately, then grade (a counter's reviews move it a
-  grade). Counters left after a bad meal and keepers of ill name are shunned.
-- **Cooking.** With no meal to be had and a fire (not in a labyrinth or boss room), a hungry
-  person lays in the makings and cooks the meal they can follow and pay for that ranks first by:
-  soothes a mark held, live remembered dish, a dish family handed down when the teacher is here,
-  not eaten lately, a pot that covers those they would seat, then lowest cost. It goes before
-  rest. Before setting out they eat a cooked meal and cook food that keeps up to `reserve-meals`
-  (`pack_rations`). Members cook the hall's table before the mess.
-- **Hosting and keeping house.** Spare servings go one at a time to whoever fed them, then
-  housemates, company, then by affinity and id. Counters, orders, critics, gardens, game,
-  taverns and bars (`agent/life/{counter,wants,critics,garden,game,tavern,bar}.rs`) are
-  daily-life candidates weighed against the plan with `outweighs`. A hard-up non-cook whose plan
-  earns nothing may keep a stall. Careers: Cook (slot Cooking), Brewer (Mixing), Stalker
-  (Stalking).
+- A cooked meal ranks before food that keeps; a dish that soothes a mark held, a live
+  remembered dish and the dish of home come first among cooked meals. Counters left after a
+  bad meal and keepers of ill name are shunned.
 - Harm in a view comes from the `ingredient-harm` belief. No decision reads truth.
 
 ## 13. Where it lives
 
-| Thing | Where |
-|---|---|
-| Rules | `content/rules/world/` `.kdl`: `fare`, `conditions`, `crafting`, `rules-materials`, `counters`, `bar`, `patronage`, `brewing`, `garden`, `stalking`, `calendar` (feasts), `guilds` (mess, soup kitchen), `tables` (names, regulars, bad meals) |
-| Dishes, drinks, ingredients, crops | `content/larder/`, `content/garden/`; per floor `floors/<n>/{larder,whimsy-larder,game,gardens,cookshops,town}.kdl` |
-| Words and stories | codex files, `content/rules/telling/`, `rules/story/{cooks,trades}.kdl` |
-| Work bouts; ingredient judgement | `content/rules/battle/work-bouts.kdl`, `work-stalking.kdl`; `docs/ingredient-judgement.tsv` |
-| Tier, plain fare, kitchen cap, hazard and soothing tests; cook-offs; remembered meals | `life/larder/{provisions,hazards,comfort,feast,remember}.rs` |
-| Sittings, hosting; hall pot and store | `life/sitting.rs`; `guild_works.rs` |
-| Eating, buying; making, grade, kitchens, batches | `life/larder.rs`; `life/crafting.rs`, `life/making.rs` |
-| Counters and what they leave | `life/{counter,served,houses,bad_servings,patronage,songs}.rs` |
-| Doubles, harm belief, named foods | `life/countryside.rs` |
-| Taverns, game, gardens; apprenticeship, family recipes | `life/{tavern,game,garden}.rs`; `life/making/{apprenticeship,family}.rs` |
-| Content queries; compile-time checks | `crates/content/src/making.rs`; `crates/cardinal/src/{origins,life}.rs`, `crates/release/src/links.rs` |
-| Agent decisions | `crates/agent/src/agent/life/`, `agent/guild_food.rs`; `crates/model/src/{craft,reckon}.rs` |
-| Memory size notes | `docs/architecture.md` |
+Rules are in `content/rules/world/` (`fare`, `conditions`, `crafting`, `rules-materials`,
+`counters`, `bar`, `patronage`, `brewing`, `garden`, `stalking`, `calendar`, `guilds`,
+`tables`); dishes, drinks, ingredients and crops in `content/larder/`, `content/garden/` and
+each floor's `larder`, `whimsy-larder`, `game`, `gardens`, `cookshops` and `town` files;
+work bouts in `content/rules/battle/work-bouts.kdl` and `work-stalking.kdl`; the simulation
+in `crates/sim/src/life/` and `guild_works.rs`; content queries in
+`crates/content/src/making.rs`; compile-time checks in `crates/cardinal/src/{origins,life}.rs`
+and `crates/release/src/links.rs`. Memory size notes are in [architecture.md](architecture.md).
 
 Files headed `Maintained by hand` (for example `calendar.kdl`, `town.kdl`, `larder/dishes.kdl`)
 are not rewritten by the card importer.
@@ -391,12 +371,10 @@ are not rewritten by the card importer.
 ## 15. Measuring
 
 The headline is the **fresh-meal share**: of every serving of food eaten, the share that was a
-dish a person cooked for a sitting. Food that keeps (whoever made it), raw ingredients and found
-favourites are in the denominator only; drinks are in neither. Cooked-by-the-eater is split from
-cooked-by-another, and venues are read. The instrument records a source at the moment of eating
-(category and cook) in the passive trace; it does not keep provenance on lots, which exist for
-the telling. Bands, the ramp and the other cooking rows are in
-[BALANCE-MARKERS.md](BALANCE-MARKERS.md); the reader is the `meals` section of `worldlab health`
-(`crates/worldlab/src/meal_share.rs`). The normal run ends when the highest floor's boss falls,
-so a reading dated beyond it is unobserved, never met; judge long-horizon gates on a run with
-`experiments/longevity.kdl`.
+dish a person cooked for a sitting. Food that keeps, raw ingredients and found favourites are in
+the denominator only; drinks are in neither. The instrument records a source at the moment of
+eating in the passive trace; it keeps no provenance on lots, which exist for the telling. Bands
+and the other cooking rows are in [BALANCE-MARKERS.md](BALANCE-MARKERS.md); the reader is the
+`meals` section of `worldlab health` (`crates/worldlab/src/meal_share.rs`). The normal run ends
+when the highest floor's boss falls, so a reading dated beyond it is unobserved, never met;
+judge long-horizon gates on a run with `experiments/longevity.kdl`.

@@ -1,163 +1,89 @@
 # Working in aincrad2
 
-Read `docs/VISION.md` and `docs/ROADMAP.md` before changing anything
-non-trivial. The design docs are the spec; if code and docs disagree, fix one
-of them in the same change and say which.
+A deterministic simulation of a game world's people: a Rust monorepo of native tools.
+Read `docs/VISION.md` and `docs/ROADMAP.md` before changing anything non-trivial. The
+design docs are the spec; if code and docs disagree, fix one of them in the same change
+and say which. This file routes; the detail is in `docs/`.
 
-## Hard invariants (the simulation is worthless if any of these break)
+## Hard invariants
 
-1. **Determinism.** `code version + content fingerprint + seed + input log`
-   must reproduce a run bit-for-bit. `make determinism` (part of `make ci`) checks
-   this by running each case twice in separate native processes and requiring
-   identical hashes.
-   - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,runtime,analysis,battle,battle-text}`
-     (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
-     `a2_base::fixed`.
-   - No `HashMap`/`HashSet` in simulation state or causal iteration. `make lint-banned`
-     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime` and `battle`.
-     Use `Vec` indexed by ID, `BTreeMap`, or sorted `Vec`. Read-side analysis,
-     narration, story recognition and tools may use `hashbrown` for lookup-only
-     indexes; explicitly sort any iteration that contributes observable output.
-   - No wall clock, no `std::time`, no `thread_rng`, no `rand::SmallRng`.
-     All randomness comes from `a2_sim::rng::stream(seed, RngTag, a, b)`;
-     `RngTag` discriminants are append-only.
-   - Native threads may evaluate independent work against frozen inputs. Apply
-     causal mutations and scheduler events in their existing total order; collect
-     parallel results in input order with explicit ties.
-   - Integer division rounds via the helpers in `a2_base::fixed` (floor
-     semantics), never ad hoc. Overflow checks are on in every profile; overflow
-     is a bug, not wraparound.
-   - Tie-breaks are explicit and end in ascending ID order.
-2. **Agents cannot see the world.** Native decision code lives in `a2-agent`,
-   receives a borrowed `AgentView` and returns a `Turn`. Its production
-   dependency graph cannot reach `a2-sim`; `battlelab check` checks the graph,
-   excluding dev-dependencies. `a2-model` cannot reach `a2-agent` or `a2-sim`.
-   A file in `a2-agent` that imports `World` in normal library code therefore
-   does not compile.
-   External controllers receive an owned `a2_protocol::Observation` with the same
-   subjective fields. It must not import `World` or call `truth()`. If you need
-   information in a decision, it must come from a belief, a perception, or the
-   agent's own state. Only resolvers and observation code read truth.
-3. **Decision and mutation are separate.** `a2_agent::decide_view(&AgentView, &Content) -> Turn`;
-   `a2_sim::World::apply(player, turn)` validates against truth and mutates.
-4. **One verb, one definition.** A verb is defined once in content plus one
-   resolver in `sim::verbs`. Heuristic agents and the human client both go
-   through the same `Turn`/`Act` types. Never add a code path that only one
-   controller kind can use.
-5. **No protagonist exceptions.** The human is a `Controller::External`. No rule
-   checks whether a player is human.
-6. **Content IDs are dense within one pack.** Cardinal regenerates
-   `content/ids.lock` (and the battle and narration locks beside it) from
-   deterministic source order; commit them. Authored
-   definitions may be deleted without tombstones. IDs can change across packs,
-   so never load histories or snapshots with a different content fingerprint.
-   The legacy append-only enforcement remains disabled outside its tests.
+The simulation is worthless if any of these break.
+
+1. **Determinism.** `code version + content fingerprint + seed + input log` reproduce a
+   run bit for bit (`make determinism`). In the causal crates: no floats, no
+   hash-ordered collections, no wall clock or unkeyed randomness. Every draw comes from
+   `a2_sim::rng::stream(seed, RngTag, a, b)` and `RngTag` is append-only. Integer
+   division goes through the `a2_base::fixed` helpers, overflow is a bug, and ties end in
+   ascending ID. [architecture.md](docs/architecture.md) §5, §8, §9;
+   [STRUCTURE.md](docs/STRUCTURE.md) §3.
+2. **Agents cannot see the world.** `a2-agent` receives a borrowed `AgentView` and returns
+   a `Turn`; its production dependency graph cannot reach `a2-sim`, and `a2-model` reaches
+   neither. Information in a decision comes from a belief, a perception or the agent's own
+   state; only resolvers and observation code read truth. External controllers get an
+   owned `a2_protocol::Observation` with the same subjective fields.
+   [architecture.md](docs/architecture.md) §6.
+3. **Decision and mutation are separate.** `a2_agent::decide_view(&AgentView, &Content)
+   -> Turn`; `a2_sim::World::apply(player, turn)` validates against truth and mutates.
+4. **One verb, one definition.** A verb is content plus one resolver in `sim::verbs`.
+   Heuristic agents and the human client go through the same `Turn`/`Act` types; never
+   add a code path only one controller kind can use.
+5. **No protagonist exceptions.** The human is a `Controller::External`; no rule checks
+   whether a player is human. [protocol.md](docs/protocol.md).
+6. **Content IDs are dense within one pack.** Cardinal regenerates the `*.lock` files;
+   commit them. Never load a history or snapshot with a different content fingerprint.
+   [architecture.md](docs/architecture.md) §4; [content-cardinal.md](docs/content-cardinal.md) §1.
 
 ## Conventions
 
-- Typed newtype IDs for everything persistent (`PlayerId(u32)`, `LocationId(u16)`…).
-  No string identity at runtime.
-- Runtime players and items retain their `Vec` slots after death or destruction
-  so history can reference them within a run. This does not require retaining
-  removed authored content definitions.
-- Every new verb ships with: content definition, resolver, resolver unit tests,
-  chronicle template(s).
-- Every new chronicle kind ships with a sentence in the telling pack
-  (`content/rules/telling/`), a significance weight and a schema: its roles and typed
-  fields, which its sentence names and `World::record` checks. The compiler refuses a
-  kind with no sentence and a sentence that names what its kind does not record.
-- Every new story pattern (`content/rules/story/`) ships with a `fixture` that expects a
-  match and names what a near miss lacked; the story pack does not compile without one.
-  Its words are its own `told` and `history` lines, so adding one touches no Rust.
-- New per-agent state needs a size note in `docs/architecture.md`
-  (memory budget table).
-- Keep individual creature, item and floor values in content. Application-wide
-  balance controls, multipliers and runtime policy defaults belong only in
-  `crates/base/src/calibration.rs`; compilation stores their effective values in
-  the packs. Do not add scattered gameplay tuning literals or runtime globals.
-  Structural limits and unit conversions remain code contracts.
-  Complete producer profiles use the Rust-owned `CalibrationProfile`; the
-  checked-in baseline, example grid and parameter catalogue live in `calibration/`.
-  Regenerate those artifacts when their owner changes. Runtime consumers use
-  compiled pack values, never a mutable profile or the producer's defaults.
-- Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
-  world and the engine. Every world monster, weapon, armor and draught needs one
-  battle counterpart (`mirrors-monster` / `mirrors-item`), written in the same file;
-  `a2-cardinal check-bridge content content` enforces it. Tune fights with
-  `battlelab sweep` on the `floor1-*` scenarios, then judge with a world batch.
+- Typed newtype IDs for everything persistent; no string identity at runtime.
+- Individual creature, item and floor values live in content. Application-wide balance
+  controls and runtime policy defaults live only in `crates/base/src/calibration.rs`;
+  runtime reads compiled pack values, never a profile ([TUNING.md](docs/TUNING.md) §1).
+- Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the world
+  and the engine ([BATTLE.md](docs/BATTLE.md)).
+- A new verb, chronicle kind, story pattern, piece of per-agent state, protocol type or
+  crate has a checklist: [STRUCTURE.md](docs/STRUCTURE.md) §8.
+- One thing is one file in `content/`; bump `PROTOCOL_VERSION` or `PACK_FORMAT` on any
+  change that makes an old file misread ([STRUCTURE.md](docs/STRUCTURE.md) §4).
+- No formatter anywhere: add no rustfmt config, `cargo fmt` or format targets. Clippy is
+  not a gate and nobody is asked to clear its warnings.
 
-## Content tree
-
-`content/` feeds the world pack, the battle pack, the narration pack, the story pack, the codex pack and the telling pack. A file says
-which pack its declarations are for in one of two ways:
-
-- `pack "world"` (or `"battle"`, `"text"`, `"story"`) as its first line, when the whole file is one
-  pack's. Everything under `rules/` is written this way.
-- `world { }`, `battle { }` and `text { }` blocks, when a thing's world side, fighting
-  side and words belong together. A bestiary entry holds the creature's `monster`
-  (level, drops), its `species` with natural weapons and techniques, and its `term`s
-  and `verbs`. Put a new creature in `floors/<n>/bestiary/<creature>.kdl`, a new
-  weapon type in `arsenal/<type>.kdl`, and never split one thing across directories.
-  Story declarations stay in their own `rules/story/` files because their source
-  must not affect the world pack fingerprint.
-- `pack "codex"` files (`floors/<n>/codex.kdl`) hold what is said of items, places and
-  creatures and what each creature eats. They are files of their own for the same
-  reason; nothing in the simulation reads them. An item is described nowhere else:
-  the world pack refuses a `describe` on anything a person can hold. `a2-cardinal codex-gaps content` lists
-  what is still unsaid.
-- `pack "telling"` files (`rules/telling/`) hold the words the world is told in: a
-  `sentence` for each chronicle kind, and the named `template`s that life stories,
-  chapters and offers are built from. The simulation may say them (a journal entry, an
-  offer's description) but nothing decides on them and nothing hashes them, so rewording
-  never changes a world's fingerprint and a saved run can be told again with
-  `worldlab history RUN --telling content`. The world pack holds no sentence and no template.
-
-Source order is ID order: files are read by path, declarations in file order. The
-world, battle and text packs have root locks (`ids.lock`, `battle.ids.lock`,
-`text.ids.lock`); commit all three. Story pattern indices are part of the fingerprinted
-story pack and are saved with it. `pack.kdl` lists the floors that are built; a floor not listed may
-sit in the tree unbuilt. Test fixtures that need one pack alone take it with
-`a2_cardinal::export_facet`.
-
-Large packs arrive as content cards (`content/cards/`, checked by
-`a2-cards check-cards`); the request for one is printed by
-`a2-cards pack-prompt --world content --battle content --template
-docs/content/pack-prompt.template.md --examples tests/cards/sample`.
-
-## Contracts (docs/STRUCTURE.md)
-
-Protocol types live in `crates/protocol` as plain Rust and are the only boundary
-between the simulation and its controllers. Enums are externally tagged with
-kebab-case variants, fields are snake_case, and there are no 64-bit integers.
-Bump `PROTOCOL_VERSION` / `PACK_FORMAT` on breaking changes. There is no generated
-TypeScript or JSON Schema (see D53 in `docs/DECISIONS.md`).
-
-## Commands
+## Commands and verification
 
 `make help` lists everything. There is no CI service: `make ci` (`check`, `test`,
-`determinism` and the battle suites) is the gate a change must pass.
-Determinism stores no pinned hashes, so intentional behavior changes need no
-acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
-(see Testing). Clippy is not a gate: a change that compiles and passes `make ci` is
-done, and nobody is asked to run clippy or clear its warnings. There is no formatter anywhere: do not add rustfmt config,
-`cargo fmt` or format targets.
+`determinism` and the battle suites) is the gate. `make quick` (about two minutes) is the
+cheap subset of `make test`. Run one test as [OPERATIONS.md](docs/OPERATIONS.md)
+("Development loop") says: a `-p` selection rebuilds every dependency.
 
-## Testing
+Verify changed behavior with focused tests and reuse existing artifacts. Run
+workspace-wide tests or `make ci` only for an explicit request or a specific integration
+risk that focused checks leave uncovered, and state the reason first. The complete gate
+is required before claiming full gate success.
 
-During implementation, verify changed behavior with focused tests and reuse existing
-artifacts. Run workspace-wide tests or `make ci` only for an explicit request for
-that wider run or a specific integration risk left uncovered by focused checks;
-state the reason first. Generic verification checklists use targeted repository
-equivalents. The complete gate remains required before claiming full gate success.
+Determinism stores no pinned hashes, so an intentional behavior change needs no
+acknowledgement step. Judge it with `worldlab batch` over three seeds (its default) and
+`worldlab compare`; one seed smoke-tests a merge and judges nothing.
 
-- `cargo test` runs unit + property tests (money conservation, item ownership
-  uniqueness, commitment lifecycle validity, no player in two places).
-- `cargo xtask determinism` runs each determinism seed, and each battle scenario
-  marked for it, twice in separate native processes and requires identical
-  hashes. No hash is stored, so a failure always means real nondeterminism.
-- Behavior changes are judged with `worldlab batch` over three seeds (its default)
-  and `worldlab compare`, not from a pinned hash. One seed is enough to smoke-test
-  a merge; it judges nothing.
+## Where to look
+
+| Topic | Read |
+|---|---|
+| Thesis and principles; what is left; the decision log | [VISION](docs/VISION.md), [ROADMAP](docs/ROADMAP.md), [DECISIONS](docs/DECISIONS.md) |
+| Crate layout, dependency boundaries, formats and versions, Makefile, checklists | [STRUCTURE](docs/STRUCTURE.md) |
+| Simulation core: time, scheduler, state, IDs, numbers, RNG, determinism, storage, memory budget | [architecture](docs/architecture.md) |
+| Controllers, wire format, lockstep, the text client | [protocol](docs/protocol.md) |
+| Releases, bounded pack decoding, the local realm server, the development loop | [RELEASE-FORMAT](docs/RELEASE-FORMAT.md), [RELEASE-PRODUCER](docs/RELEASE-PRODUCER.md), [RELEASE-WORLDLAB](docs/RELEASE-WORLDLAB.md), [PACK-DECODING](docs/PACK-DECODING.md), [OPERATIONS](docs/OPERATIONS.md) |
+| What a port must preserve; the arithmetic envelope (hashed into the engine identity: edit only deliberately) | [PORTABILITY](docs/PORTABILITY.md), [NUMERIC-ENVELOPE](docs/NUMERIC-ENVELOPE.md) |
+| Agent cognition; facts, beliefs, gossip, commitments, parties | [agents](docs/agents.md), [knowledge-and-social](docs/knowledge-and-social.md) |
+| Courtship and marriage; guilds; deeds, fame and crime; nerve; fight tempo; moments and the journal | [RELATIONSHIPS](docs/RELATIONSHIPS.md), [GUILDS](docs/GUILDS.md), [RENOWN](docs/RENOWN.md), [STRESS](docs/STRESS.md), [TEMPO](docs/TEMPO.md), [WHIMSY](docs/WHIMSY.md) |
+| The battle system, its status, authoring, grammar and narration | [BATTLE](docs/BATTLE.md), [STATUS](docs/battle/STATUS.md), [AUTHORING](docs/battle/AUTHORING.md), [GRAMMAR](docs/battle/GRAMMAR.md), [NARRATION-EXAMPLES](docs/battle/NARRATION-EXAMPLES.md) |
+| Story recognition and the telling; offer storylets; house style | [STORY](docs/STORY.md), [STORYLETS](docs/STORYLETS.md), [STORY-STYLE](docs/STORY-STYLE.md) |
+| Inspecting runs: chronicle, biographies, causal tracing, experiments, the history page | [worldlab](docs/worldlab.md), [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md), [experiments/README](experiments/README.md) |
+| The content compiler, KDL, the content tree, content cards | [content-cardinal](docs/content-cardinal.md), [card-format](docs/content/card-format.md), [pack-prompt.template](docs/content/pack-prompt.template.md) |
+| The floors as built, the castle's rules, cooking; a book per floor | [CONTENT](docs/CONTENT.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floors/](docs/floors/) |
+| Tuning, current balance settings, what a working world looks like as numbers | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md) |
+| Performance budgets; inspecting a stalled world | [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md) |
+| Dated records: campaigns and reader reports | `docs/CAMPAIGN-*.md`, [story-reading/](docs/story-reading/reader-1.md) |
 
 ## Layout
 
@@ -182,18 +108,12 @@ crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
 xtask/            determinism, lint-floats, lint-banned, ci
 calibration/      baseline calibration profile, an example grid and the parameter catalogue
-tools/            build-time engine identity source, release acceptance script
-content/          one tree for every pack (KDL); see "Content tree" below
-  pack.kdl        the packs' name and the floors they are built from
-  rules/          world/, battle/, text/, story/, codex/, telling/: shared rules per pack and authored observer patterns
-  arsenal/        one file per weapon type: techniques, tells, the plain weapon, its words
-  floors/<n>/     everything of a floor: world.kdl, items.kdl, boss.kdl, bestiary/<creature>.kdl
-  apothecary/ cast/ garden/ larder/ whimsy/   floor-independent definitions
-  icons/          <slug>.webp static pictures of items and creatures
-  cards/          content-card packs as received (JSON); not compiled
+tools/            build-time engine identity source, release acceptance script, slow-tests.txt (tests `make quick` skips)
+scripts/          refs.sh (reference runs), sample-run.sh (profiler wrapper of `make run`), visual/ (history-page harness)
+content/          one KDL tree for every pack; layout in docs/content-cardinal.md §1
+experiments/      content overlays, batch configs and report scripts
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use
 tests/conformance protocol wire fixtures the protocol tests round-trip
-docs/             design (README.md indexes it)
-experiments/      content overlays + batch configs for A/B runs
+docs/             design docs; "Where to look" above routes to them
 ```

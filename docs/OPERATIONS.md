@@ -173,18 +173,14 @@ window, and no zero-loss guarantee is made.
 
 ## Development loop
 
-Three tiers, cheapest first. Each is a subset of the next; only the last is the gate.
+Cheapest first; each is a subset of the next, and only `make ci` is the gate.
 
-- `make quick` (about two minutes on a warm build: the check, then about 75 s of tests; three to
-  four times that while other lanes are compiling): `cargo check --workspace --all-features
-  --tests` so every test target compiles, then the tests of `a2-base`,
-  `a2-content`, `a2-protocol`, `a2-model`, `a2-battle`, `a2-battle-text`, `a2-story`,
-  `a2-cardinal`, `a2-cards`, `a2-analysis`, `a2-worldlab` and `a2-server` without the tests
-  listed in `tools/slow-tests.txt`. `a2-sim`, `a2-agent`, `a2-runtime`, `a2-release` and
-  `a2-battlelab` are left out (long to build and run; `make ci` covers them). Nothing is
-  weakened: the list names a filter and a reason per line, and `make test` runs them all.
-  The crates are excluded rather than selected with `-p` because cargo resolves features
-  over the selected set, and a different set than `make test` rebuilds every dependency.
+- `make quick` (about two minutes on a warm build; three to four times that while other
+  lanes compile): every test target compiles, then the core crates' tests run without the
+  ones listed in `tools/slow-tests.txt`. The crates it leaves out and why are named beside
+  `QUICK_EXCLUDE` in the `Makefile`; nothing is weakened, `make test` runs everything.
+  Crates are excluded rather than selected with `-p` because cargo resolves features over
+  the selected set, and a different set than `make test` rebuilds every dependency.
 - one test: `cargo test --profile iteration-test --workspace --all-features <name>`; keep
   `--workspace --all-features` (a `-p` selection resolves other features and rebuilds the
   dependencies, minutes each way). Add `-- -Zunstable-options --report-time --test-threads=1`
@@ -205,7 +201,7 @@ side by side with `std::thread::scope` (as `crate::tests::each_in_parallel` does
 kept, an interrupted one is made again, and `runs/refN/DONE` is written last; the script prints
 one `REFS ...` line with the paths and the commit. After a record-format change make a new N.
 Re-render a ref with its own program: `runs/refN/worldlab history runs/refN/r3 --assets
-crates/worldlab/src/report -o /tmp/lane/h.html`.
+crates/worldlab/src/report -o runs/refN/h.html`.
 
 ### Worktree disk
 

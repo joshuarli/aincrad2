@@ -211,8 +211,8 @@ levels reached; the codex explains levels, marks and reliefs.
 
 ## 8. The telling
 
-Each biography has a nerve chapter. Six story patterns, each with a fixture
-(`content/rules/story/nerve-tempo.kdl`):
+Each biography has a nerve chapter. Six story patterns, each with a fixture, open
+`content/rules/story/nerve-tempo.kdl` (the file's other four are [TEMPO.md](TEMPO.md)'s):
 `broke-in-the-boss-room`, `held-where-the-others-ran`, `drank-to-sleep`,
 `never-went-down-again`, `pushed-past-then-broke` and `the-one-they-confide-in`.
 

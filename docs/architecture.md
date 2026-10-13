@@ -122,13 +122,10 @@ run end.
 
 **Legacy laboratory lockstep.** An external controller is not called by the world.
 `run_until` returns with `pending` set; the harness reads the observation, calls
-`submit_external(player, turn)`, and runs the world on again. Each submitted turn is
-appended to the input log with `(time, seq, player, attempt)`. A rejected action leaves
-the decision pending with `attempt + 1`; the third rejection makes the player wait 30
-minutes (or, inside a fight, lets habit choose). The loop is single-threaded and strictly
-ordered, so at most one external decision is ever pending. [protocol.md](protocol.md)
-specifies the exchange. In this mode a fight by hand can also owe a choice inside an
-episode: the world tries the episode on a copy first; if a fight stops for want of a
+`submit_external(player, turn)`, and runs the world on again. The loop is
+single-threaded and strictly ordered, so at most one external decision is ever pending
+([protocol.md](protocol.md) specifies the exchange, input log and rejection rule). In
+this mode a fight by hand can also owe a choice inside an episode: the world tries the episode on a copy first; if a fight stops for want of a
 choice, the question is put to the controller and the episode is ended again from its
 start once it is answered, with every earlier choice replayed. How an encounter becomes a
 fight is in [BATTLE.md](BATTLE.md) section 9.
@@ -140,12 +137,6 @@ pending normalized inputs, control generations, bounded plans and decision
 opportunities. Hosts submit ordered normalized inputs and a permitted simulation
 horizon.
 
-- Advancement has a work budget and can yield without advancing past due work. Inputs
-  admitted at a cutoff settle before the opportunity at that instant; inputs submitted
-  after settlement cannot replace the completed slot. The host records authoritative
-  input order, never client timestamps.
-- Missing intentions use standing behavior and block nobody. Takeover and revocation are
-  ordered causal inputs; commands recheck the active control generation when used.
 - Pacing is one real minute per world minute and `battle_tick_millis` (calibration,
   1,000) per battle tick. CPU time and renderer speed never determine those conversions.
   The server paces with a monotonic clock outside the causal crates; an outage resumes
@@ -160,15 +151,8 @@ horizon.
   replay is only the laboratory mode. On a hostile interruption, safe rest earns only its
   elapsed recovery; unfinished atomic work is cancelled, its paid costs stay spent and
   its old wake is invalidated.
-- Participant ownership stays indexed while an encounter frame is removed for stepping.
-  Native trauma, relief and condition callbacks reach that owner through typed boundary
-  inputs, and their instant cannot precede the owner's frontier. Terminal stress
-  publication finishes before native death and aftermath callbacks, so carryover neither
-  erases nor repeats grief received in combat.
-- `GameSession::checkpoint` has its own magic and `SESSION_FORMAT`; its BLAKE3 digest
-  covers the world and every future-causal session field, so equal world hashes alone do
-  not prove live replay equivalence. Transport counts, wall timing and diagnostics stay
-  outside it. Restoring validates the exact world and battle pack bindings.
+
+Inputs, plans, checkpoints and encounter ownership are in [protocol.md](protocol.md) section 9.
 
 ### Why event-driven
 
@@ -337,12 +321,14 @@ Every ID is a `#[repr(transparent)]` newtype with `Ord` and no arithmetic, defin
   that file. Assigned by Cardinal and regenerated in `ids.lock` in deterministic source
   order. They are dense within one fingerprinted pack; deleting authored content leaves no
   tombstone. A changed pack may renumber IDs, and snapshots reject a mismatched content
-  fingerprint.
+  fingerprint. The legacy append-only enforcement is disabled outside its own tests.
 - **Runtime IDs** (`u32`): `PlayerId`, `ItemId`, `GroupId`, `PartyId`, `RaidId`,
   `CommitmentId`, `MarriageId`, `MessageId`, `EpisodeId`, `EventId` (chronicle),
   `FightId`, `WorkBoutId`, `ExpeditionId`, `LotId`, `PostingId`. Allocated from monotonic
   counters and never reused. Most are the index of their table; records dropped when they
-  stop mattering (ended expeditions, unkept fights) are found by id.
+  stop mattering (ended expeditions, unkept fights) are found by id. Players and items
+  keep their `Vec` slot after death or destruction, so history can reference them within
+  a run; removed authored content definitions need not be retained.
 
 Behaviour that is code is a Rust enum, not an ID: the proposal kinds
 (`a2_protocol::Proposal`), duties and `ReasonRef`. Content supplies their numbers by name.
@@ -362,13 +348,10 @@ No floats in the deterministic crates (`make lint-floats` bans the tokens `f32` 
 Fights use the battle engine's own integer quantities ([BATTLE.md](BATTLE.md)); a world
 fact such as a zone's danger or a boss's level is an `i32`.
 
-Helpers (all floor-rounding, `i64` intermediates, panic on overflow): `mul_pm(x, p)` =
-floor(x·p/1000); `mul_div(a, b, c)` = floor(a·b/c) for `c > 0` with `a·b` fitting `i64`;
-`ceil_div(a, b)` for durations, so positive work never rounds to zero time; `lerp(a, b,
-t)`. Composed relief, utility, recovery, Gini and lifetime reporting use local wide
-calculations where their input types need them, preserving the successive floors and
-checked conversions; the shared helper has no wide fallback. Supported domains and
-enforced ingress rules are in [PORTABILITY.md](PORTABILITY.md).
+Helpers are floor-rounding and panic on overflow: `mul_pm(x, p)` = floor(x·p/1000),
+`mul_div`, `ceil_div` (so positive work never rounds to zero time), `lerp(a, b, t)`. Their
+exact contracts, the wide variants and supported domains are in
+[PORTABILITY.md](PORTABILITY.md).
 
 **Curves.** A `Curve` is 2 to 8 `(x: i32, y: i32)` points with x strictly ascending,
 evaluated by linear interpolation with `mul_div` and clamped at the ends. Construction
@@ -539,10 +522,8 @@ checkpoint holds them. A daily, final or floor checkpoint (`A2C2`) is a head (th
 `SAVE_FORMAT`; for each history, its length at that moment and the BLAKE3 digest of its
 items' postcard encodings, one after another; the BLAKE3 digest of the body) followed by
 the body, the postcard `World` with both histories empty. Its size follows the live
-state, not the run's past: at 200 people over 60 days the 64 checkpoints take 295 MB
-where whole worlds took 1.7 GB. What still grows in them is live state that changes in
-place: the commitments and messages (`standing`, 3.8 MB on day 60) and the people
-(3.7 MB). The run's writer feeds each history's digest only what
+state, not the run's past; what still grows in it is live state that changes in place
+(commitments and messages in `standing`, and the people). The run's writer feeds each history's digest only what
 was appended since its previous checkpoint and hashes only the body, so writing one costs
 the day's growth plus the live state (the final checkpoint is written by that same writer, and a
 floor's by a writer that starts from the digest of the day it was replayed from); nothing hashes the complete world while the run
@@ -621,7 +602,7 @@ measured separately. This section lists each piece of per-agent state and its bo
 is capacity × element size plus nested owned allocations. Bounds named in `kebab-case` are
 authored in content; capital names are code constants.
 
-### Inline in `Player` (4,208 B total, T)
+### Inline in `Player` (4,232 B total, T)
 
 `Player` vector capacity × `size_of::<Player>()` counts this storage once, including
 retained slots of the dead. Nested collection capacities are separate backing, listed in
@@ -689,7 +670,7 @@ the next table.
 | Opt-in tuning trace | one optional boxed buffer (8 B), off by default, skipped by serialization; buffer capacity, nested vectors and a conservative map-node bound count toward `instrumentation_state_bytes` and the bound but are observer allocations: excluded from causal allocation counts and phase clocks, never in views, snapshots or hashes |
 | Kept fights | ≤ `retained-fights` (`rules/battle/bridge.kdl`, 64) ordinary records plus every boss attempt, each 408 B inline plus backing for setup, choices, players, events, rewards and per-entrant bonds, frozen nerve levels and a scoped command list (24 B handle + 16 B per command). Passive, hashed with the world, never in views. A boss attempt's setup carries the script that brings the boss through its phases |
 | Expeditions | bounded by the `expeditions` block (`kept`, `told`, `log-entries`), whatever the run length. A kept record is 168 B (T) with 4 B per member and per lost, 16 B nerve tally per member (T); an outing out or told adds an 80 B `Detail` (T), 8 B per place (T) and 36 B per log line (T), 12 B per nerve stage. Every other ended outing is in the one 88 B `OutingCounts` (T). Passive, hashed |
-| Bands and guilds | `Group` 488 B inline (bound ≤ 768, T), retained after dissolution; guild and band membership are bounded in `guilds.rs` (members, offices, works, standards, squads, claims, stances, commands, visitor grants), ledger entries 40 B each (T) ≤ `LEDGER_ENTRIES` 16, carried-loot refs 4 B, household `Lot` 20 B. Every nested capacity counts in `state_allocation_bound`. Dissolution releases the backing |
+| Bands and guilds | `Group` inline (bound ≤ 768 B, T), retained after dissolution; guild and band membership are bounded in `guilds.rs` (members, offices, works, standards, squads, claims, stances, commands, visitor grants), ledger entries 40 B each (T) ≤ `LEDGER_ENTRIES` 16, carried-loot refs 4 B, household `Lot` 20 B. Every nested capacity counts in `state_allocation_bound`. Dissolution releases the backing |
 | Traps and rooms | `TrapState` 12 B, `RoomState` 16 B per pack entry (T) |
 | Combat and misinformation metrics | two ordered maps (encounter bands, victories by level); three inline `u32` counters. Passive |
 | Propagation records | 32 B each (T) |
@@ -811,12 +792,7 @@ expressions and missing fields fail loudly, and every path uses `sheet::escape_i
 
 ## 12. Modules
 
-The crate graph is in [STRUCTURE.md](STRUCTURE.md). `a2-model` owns shared state, subjective
-views and pure reckonings; `a2-agent` owns decision code; `a2-sim` owns the world,
-scheduler and resolvers; `a2-sim::bridge` is the only code that knows both the world and
-the battle engine.
-
-A crate exists where it separates a dependency set or a contract. Decision code is its
+The crate graph and what each crate owns are in [STRUCTURE.md](STRUCTURE.md). A crate exists where it separates a dependency set or a contract. Decision code is its
 own crate so that invariant 2 is a compile error rather than a convention: `a2-agent`
 cannot name `World`. The plain state a view borrows and the reckonings decisions and
 resolvers share live below both, in `a2-model`. `Player` and world-owned scheduler and

@@ -2,7 +2,7 @@
 
 Stone canyons and quarries. Plain country, cut and measured.
 
-Built: content/floors/6/ (listed in content/pack.kdl). Words for every place, creature and item are in codex.kdl and the bestiary files; this book keeps what the content does not state.
+Built: `content/floors/6/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -30,29 +30,21 @@ The sixth floor is a cut landscape. Water made the first cuts, a river that is g
 
 ## The places
 
-**Stachion** is a planned stone city of square courts and numbered streets, laid out before it was built; every court is the same size and no street has a name. It stands on the one broad shelf of sound rock between the rim quarries and the canyon, so that the rim quarries' stone comes to it and goes out to every floor that builds. It buys all of its wood, which the floor does not have. The tavern is the Split Stone.
+Places are described in `codex.kdl`.
 
-**Gosukai** is the quarry's own village, cut into an amphitheatre of worked rock. It is where it is because the stone was good and the lowest bench holds a spring. Its tavern is the Cool Wall. Gosukai reaches the Red Canyon and the Mason Vault directly.
+**Stachion** is a planned stone city of square courts and numbered streets, laid out before it was built; every court is the same size and no street has a name. It stands on the one broad shelf of sound rock between the rim quarries and the canyon, so that the rim quarries' stone comes to it and goes out to every floor that builds. It buys all of its wood, which the floor does not have. **Gosukai** is the quarry's own village, where it is because the stone was good and the lowest bench holds a spring; it reaches the Red Canyon and the Mason Vault directly.
 
-**Open country.** The Sun Quarry, Split Ravine, Red Canyon, Cliff Road, Mason Vault and Gale Cleft are in world.kdl, each with its encounter table, ground and weather; their words are in codex.kdl. The Gale Cleft is the field boss's lair, and the first stair of the tower stays barred until the old lizard under its slab falls. The Gale Cleft Underpool is a hidden water. Hidden rooms (crew-hut, slab-ledge, blind-gully, vault-annex) are in dungeon.kdl.
-
-**The tower.** The Pentagonal Labyrinth has five sides and no ornament. It was built by people who measured everything, is entered from the Mason Vault, and is climbed in three levels to the Cube Court. Its traps, chests and the masons' books are in dungeon.kdl and library.kdl.
+The Gale Cleft is the field boss's lair, and the first stair of the tower stays barred until the old lizard under its slab falls. The tower, the Pentagonal Labyrinth, has five sides and no ornament, was built by people who measured everything, is entered from the Mason Vault, and is climbed in three levels to the Cube Court. Hidden rooms are in `dungeon.kdl`.
 
 **What the tower gives away.** Warmth. The top level is warm underfoot, which nothing else on the floor is after dark, and a pale salamander lives under the red shelves there, sliding along cracks. The masked mason with a mallet and a wedge works the grooves of the upper levels and will not be interrupted. The true thing a scout learns is that the floor above is hot and its creatures cold-blooded. The half-true thing is the mason: people take it to mean that someone above is still building.
 
 ## Who eats whom
 
-Stone grows nothing, and this floor is nearly all stone. What does grow has found a crack with a little water behind it or a ledge that somebody once dug. **Canyon chickpeas** hold to the sheltered ledges of the Red Canyon, with **ledge garlic**, **ledge pepper** and the look-alike **ledge bell**; **canyon thyme** is in its warm cracks. **Wild cumin seed**, **quarry fennel** and its poisonous double **spike hemlock**, **quarry sorrel** and wild bees' **drill-hole honey** (with the wasps' comb beside it) belong to the Sun Quarry's abandoned edge plots and faces. **Mountain spinach**, **ravine mustard** and its look-alike **ravine rocket**, **ravine currant**, **ravine borage** and **sweet violet** grow in the cool cracks of the Split Ravine below the sun line. **Cliff apricot** and **wall hyssop** (with **dead hyssop** beside it) root in the Cliff Road's old retaining wall. The one **rock melon** ripens on vines behind a fallen block. **Lantern lichen** grows in the Mason Vault, **cleft millet** in the Gale Cleft's grit, and plain grey lichen covers every face left uncut a few years. That makes four look-alike pairs, each with one harmful twin.
-
-Small things live on that and on each other: the **lichen moths** and the **quarry beetles**, and two creatures that matter. The **scree centipede** hunts them under the shifting rock. The **stone tick** needs blood, and gets it from lizards, bats and quarrymen alike.
-
-The lizards are the floor's middle. The **quarry lizard** lies on the white benches and eats centipedes, ticks and beetles. The **stoneback gecko** hunts moths and centipedes on the red walls after dark. The **redscale lizard**, which is larger, eats the young of both, eggs, and fallen apricots. All three are cold-blooded, and this is why the sunlit quarry at the rim is thick with them and the shaded ravines have few.
-
-The birds live on the lizards. The **razor kite** hunts at first light, when a lizard is too cold to run, and takes bats at dusk. The **cliff vulture** waits on the ledges above the road for whatever falls: a lizard dropped by a kite, a mule that missed the wheel track, a man. The **canyon bat** roosts in the ravine by day and hunts moths over the flooded cut and the seep at night, and takes fallen apricots. In the tower's warm top the **red scree salamander** eats ticks and is the only soft-skinned thing on the floor. Two animals are stalked rather than fought: the **rock dove** of the Cliff Road ledges, and the **canyon ibex**, which browse the canyon-floor brush only from autumn to spring and in summer go up out of the heat to ledges no stalker can climb.
+Stone grows nothing, and this floor is nearly all stone. What does grow has found a crack with a little water behind it or a ledge that somebody once dug. There are four look-alike pairs, each with one harmful twin (ledge bell, spike hemlock, ravine rocket, dead hyssop). What each creature eats is in `codex.kdl`; the lizards are cold-blooded, which is why the sunlit quarry at the rim is thick with them and the shaded ravines have few.
 
 The golems eat nothing, and yet a good half of what lives on this floor lives off them. The **chisel golem**, the **quarry golem**, the **block warden** and the **quarry seam mason** are stone that was cut and never finished, and what they do all day is go on with the work. That work makes the ground the rest stand on. A chisel golem's dust washes down into the flooded cut, where the carp root in it. A quarry golem breaks the edge off every bench it walks, and the scree at the foot of each worked face, where the centipedes nest, is mostly their doing. The wardens stack loose offcuts into squared piles in the vault, and each pile is a warren of ticks within the season. A golem is stone that has stood in the sun, and at dusk quarry lizards climb onto any golem that has stopped moving and lie on it until the warmth is gone. Geckos lay their eggs in the chest sockets of quarry golems, where nothing can reach them. And kites follow a walking golem for a whole morning, taking the lizards it flushes. Nothing hunts a golem but people: Stachion breaks them for the tool steel in their working arms and the iron pins at their joints. The city that calls them a plague could not make a chisel without them.
 
-The floor's three small waters hold more than anyone expects. **Quarry pool minnow** and **seep loach** are the small fry; **ochre carp** and **splitfin bream** root in the dust washed into the flooded cut; **shadow dace** and **pebble chub** work the ravine seep. The **cold step trout** (also in the underpool), the **ravine barbel** and the **cleft char** hunt them. The **slatejaw catfish** scrapes the dressed stone and the **long quarry eel** hunts between the blocks. Two fish are legends: the **Quarry Sleeper**, a catfish of the flooded steps that quarry hands once measured, and **Pale Mouth**, an eel of the underpool of which only the mouth is ever seen.
+Two fish are legends: the **Quarry Sleeper**, a catfish of the flooded steps that quarry hands once measured, and **Pale Mouth**, an eel of the underpool of which only the mouth is ever seen.
 
 The **Great Stoneback** eats the redscales and geckos that come into its cleft, and has grown too heavy for anything to trouble. **The Irrational Cube** eats nothing.
 
@@ -64,35 +56,9 @@ People eat lizard, vulture, centipede, ibex, dove, every fish and the little tha
 
 Made of the floor's own rock, and here the rock is what was quarried and left unfinished. Stachion's account is that stone cut for a purpose and given none gets up to look for it. Nobody has seen one made, and nobody has seen one where the rock has never been worked. They are not the carved keepers of the dry ruins below, each of whom was made by a hand for a duty and stands where it was put. These made themselves, out of work abandoned, and they will not stand anywhere: they want to finish it. A quarry hand who sees a statue wearing a coat of lizards at dusk walks round it, quietly, and tells the next shift where it is.
 
-- **Chisel Golem.** Bores rows of holes along faces no crew is working and never takes the block; the rows stand for years and flower. A steady file fighter that sets a knee down and closes the path when badly cracked. The crews who break it for steel watch the pin in its shoulder.
-- **Quarry Golem.** Squared blocks and an empty chest socket where something was to be fitted. It has no craft, only the work of dressing a block, and people are in the way of the hammer. It keeps the vault and the tower's first level and comes up onto the benches when a face has been freshly split.
-- **Block Warden.** The vault's foreman, and cleverer than the rest of its kind: it feints high, jabs low, and leaves a lane open for someone to run down. Its joint pins are all of one gauge, and Stachion's own tools were made to fit them. It is the Cube's sentinel.
-- **Quarry Seam Mason.** In the shape of a stonecutter, no face under the mask. It strikes true chalk lines along the floor grooves of the tower and sets its wedge to them, as if the tower were a block it meant to split, and does not leave its work to pursue.
+### Other lineages
 
-### Lizards
-
-Cold-blooded, the first of a line that goes on up through the lizard-men of the coast. At dawn any of them can be stepped over; by the heat of the day none can be outrun.
-
-- **Quarry Lizard.** The colour of the benches it lives on, and not brave: it bites a boot and runs along the wall.
-- **Redscale Lizard.** Twice the size, holds the ravine shelves and the cliff road, gives no ground; only the old one in the cleft eats it.
-- **Stoneback Gecko.** A low wall-hunter of the Red Canyon and the cleft after dark, which keeps its belly to the stone and bites a hand held low. It is the sentinel of the field boss, which is its own kind grown great.
-- **Red Scree Salamander.** The tower's soft-skinned one, living as near as it can get to the warmth of the floor above; it slides along a crack, burns a braced hand with its tongue, and is gone.
-
-### Birds of prey and carrion
-
-The stoop begins here, over cliffs that give a bird height without the trouble of climbing.
-
-- **Cliff Vulture.** Eats what falls, does not wait for the dying to finish, and comes in numbers; it pecks at the guarding hand or beats grit down on climbers.
-- **Razor Kite.** Hunts the Split Ravine in threes and never meets a party head on; it takes the last of a file and leaves when hurt. Quarry crews put their best shield at the back.
-
-### Bats
-
-- **Canyon Bat.** The dusk bat of the lineage that began in floor 3's fog, here a sound-fighter; it bites toward the scrape of a drawn blade. People who know the ravine draw before they go in, and go in quietly.
-
-### Things under the stones
-
-- **Scree Centipede.** Kin of floor 5's ash scorpion, here living under shifting rock; it bites a heel and rolls away downhill, and is not worth following.
-- **Stone Tick.** With no cousin on the floors below: a hand-sized tick of the vault and tower ceilings that never hunts alone, so that while one person looks down at an ankle another drops on the person beside them.
+The lizards are cold-blooded, the first of a line that goes on up through the lizard-men of the coast: at dawn any of them can be stepped over, and by the heat of the day none can be outrun. The stoop begins here, over cliffs that give a bird height without the trouble of climbing. The canyon bat is the dusk bat of the lineage that began in floor 3's fog, here a sound-fighter. The scree centipede is kin of floor 5's ash scorpion, living under shifting rock; the stone tick has no cousin on the floors below. Fighting identities are in the bestiary files.
 
 ### The field boss
 
@@ -112,7 +78,7 @@ It grows only in drill holes. Where a row of holes was bored along a face to spl
 
 ## What people make of it
 
-Everything a person can hold, make, eat, drink, wear or live in is in the content under content/floors/6/: items.kdl, workshop.kdl, making.kdl, shelf.kdl, larder.kdl and whimsy-larder.kdl (materials, keys, food, drink, remedies), library.kdl (books and chests), dwellings.kdl and lodgings.kdl (rooms and houses), moments.kdl (small things and keepsakes), and codex.kdl and whimsy-codex.kdl for the words. The design reasons are these.
+Everything made or eaten here is in `content/floors/6/`. The design reasons are these.
 
 - **The trade runs on golem steel.** Chiselstone and joint pins are what Stachion's smiths and gauge makers work from, which is why the city that fears golems breaks them. Quills are the floor's cord, for want of any plant that gives one.
 - **What the floor lacks is bought in.** Wood is scarce (featherwood is burned, cedar is a relic in a chest), grain and rice are bought, linen is dear, and Gosukai's grocer has no cream. Stone, scale and steel go out.

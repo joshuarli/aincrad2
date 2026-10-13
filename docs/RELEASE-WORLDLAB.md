@@ -6,7 +6,7 @@ before a world is created. The source path calls Cardinal's `compile_release`
 verified bytes. Session and experiment commands that take releases are described in
 [worldlab.md](worldlab.md).
 
-`run`, `world`, `batch` and `play` accept `--release PATH`. It conflicts with `--content`,
+`run`, `world`, `batch`, `play` and `session` accept `--release PATH`. It conflicts with `--content`,
 `--battle-content`, `--battle-text`, `--overlay`, `--profile`, `--players` and `--floors` (even when a
 value equals its default) and with every source authoring command (`exercise`, `probe`, `ablate`,
 `sweep`, `matrix`, `bench`). Seeds, output, horizon and instrumentation remain run options; population

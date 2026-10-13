@@ -123,12 +123,9 @@ Rules that bind every consumer:
 
 ### What a person can see
 
-Native and external controllers share local attention. Visible living companions in
-active groups, friends, current commitment and obligation peers, and unread-message
-senders always stay in view. Other visible people are sampled up to the
-`local-attention-strangers` curve (`content/rules/world/tuning.kdl`) by a keyed
-observer/day draw that consumes no causal random state and is returned in ascending
-player id. Membership alone does not make anyone visible.
+Native and external controllers share one local attention limit on strangers
+([architecture.md](architecture.md#6-the-decideapply-boundary)). Membership alone does
+not make anyone visible.
 
 A visible person shows level, age, gender, equipped weapon, parts plainly gone, the
 state of their wounds, party, raid and band or guild ids with any guild rank, a spouse,
@@ -364,7 +361,8 @@ the code and content fingerprints and the final hash.
 
 ## 9. Live deterministic sessions
 
-`a2_runtime::GameSession` is the transport-free live controller boundary. A session
+`a2_runtime::GameSession` is the transport-free live controller boundary; its input,
+plan and outcome types are in `crates/protocol/src/session.rs`. A session
 settles each decision immediately from the latest admitted intention or standing
 behavior, so a disconnected controller cannot stop other actors, and actors keep
 independent opportunities. Hosting, pacing and persistence are outside it
@@ -373,10 +371,10 @@ independent opportunities. Hosting, pacing and persistence are outside it
 **Time.** Hosts call `advance_through(SimInstant, work_budget)` with a permitted
 simulation horizon. A work unit is an input, world event, world decision, encounter
 admission, occurrence or decision. Yielding never consumes simulation time, and wall
-clock or process outages grant no permission to advance. `SimInstant` is
-`{minute: u32, subminute_millis: u16}` (fraction below 60,000; addition rejects
-overflow); world calendars and activity durations stay in integer minutes, and a
-retained encounter runs at the calibrated `battle_tick_millis`.
+clock or process outages grant no permission to advance. `SimInstant`
+is the fine instant of [architecture.md](architecture.md#1-time); world calendars and
+activity durations stay in integer minutes, and a retained encounter runs at the
+calibrated `battle_tick_millis`.
 
 **Inputs.** A `NormalizedInput` records `at`, a strictly increasing ingress `order`, and
 `after`, the session's cumulative causal work ordinal assigned by authoritative ingress
