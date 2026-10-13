@@ -917,8 +917,9 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     let sheet=sheet_in(&html,"p2");
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
-    // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
-    assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
+    // The fallen player stands first and their sheet is a living person's: the same labels over the figures they had the day they fell.
+    assert!(sheet.contains("<dt>Level</dt>")&&!sheet.contains("Level at death")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
+    assert!(html.contains("data-sheet=\"p2\" data-eyebrow=\"Player · #1 of 6 in fighting\""),"a fallen person's place is the label over their name");
     let living=unlinked(sheet_in(&html,"p1"));
     assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6 in fighting\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
@@ -2267,7 +2268,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);
-    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains("<dt>Level at death</dt>")&&!unlinked(later).contains("died on day")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
+    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains("<dt>Level</dt>")&&!unlinked(later).contains("died on day")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|page.matches("rought down ").count();
@@ -2439,7 +2440,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
     let life=ctx.person_lifeline(subject,None);
     assert!(life.contains("<b>Fame</b>")&&life.contains("class=\"line s-tier"),"{life}");
     let figures=ctx.person_highlights(subject);
-    assert!(figures.iter().any(|(label,_)|*label=="Fame"||*label=="Fame at death"),"{figures:?}");
+    assert!(figures.iter().any(|(label,_)|*label=="Fame"),"{figures:?}");
     let page=sheet(&ctx,Ref::Player(subject));
     assert!(!page.contains("Known for")&&!page.contains("Karma changes")&&!page.contains("Fortunes")&&!page.contains("Reputed luck"),"{page}");
 
