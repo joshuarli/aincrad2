@@ -1440,6 +1440,89 @@
     "subject": 0,
     "comparable": true
    }
+  },
+  {
+   "name": "overlay-search",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "search",
+    "query": "sword"
+   },
+   "mock_html": "experiments/visual/after/overlay-search.html",
+   "mock_png": "experiments/visual/after/overlay-search.png",
+   "mock_element": {
+    "selector": ".search"
+   },
+   "baseline_odiff_percent": 100.0,
+   "budget_odiff_percent": 100.0
+  },
+  {
+   "name": "overlay-tip-player",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "player",
+    "gone": false,
+    "like": "#33 \u00b7 level 5 \u00b7 smith"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 0,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 100.0,
+   "budget_odiff_percent": 100.0
+  },
+  {
+   "name": "overlay-tip-item",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "item",
+    "like": "Uncommon book Buy 180 \u00b7 sell 45 col"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 1,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 100.0,
+   "budget_odiff_percent": 100.0
+  },
+  {
+   "name": "overlay-tip-fallen",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "player",
+    "gone": true,
+    "like": "#63 \u00b7 fell day 18 \u00b7 frontliner"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 2,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 100.0,
+   "budget_odiff_percent": 100.0
   }
  ],
  "unmocked": [
