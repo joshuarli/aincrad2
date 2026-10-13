@@ -20,6 +20,7 @@ pub mod foundation;
 pub mod info;
 pub mod info_coverage;
 pub mod info_fields;
+pub mod info_table;
 pub mod release;
 pub mod release_corpus;
 pub mod release_decode;
