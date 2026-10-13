@@ -25,7 +25,7 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-The new producer review has one confirmed open finding, R3 below. R2 is closed by the independently
+The new producer review has three confirmed open findings, R3–R5 below. R2 is closed by the independently
 rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
 by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
@@ -34,7 +34,7 @@ not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
 
-### R3 · P2 · Producer descriptors certify an empty clean report
+### R3 · P2 · Producer descriptors certify empty, incomplete and ambiguous reports
 
 - **Area:** Verification evidence
 - **Where:** `verification/adapter/src/mutation.rs:1359`,
@@ -60,6 +60,15 @@ claims, or the separately planned mutation-certificate export integration.
   refusal exits 101. This is a producer-boundary reproduction, not a full fresh
   engine mutation or a dossier-admission reproduction. The successful fixture
   subprocess used for build-log retention represents no Rust build proof.
+  The extended control supplies a two-case canonical nominated corpus (`a`,
+  `b`) and complete compare report fields (`id`, `request`, `oracle`,
+  `production`, `detector`, and top-level `oracle_exit`). Five negative forms
+  remain accepted: empty clean; clean `a` marked `status:"not-executed"` without
+  compare fields; clean only `a` with no execution fields; clean only `a` with
+  duplicate `detector:"result-mismatch",detector:null`; and a mutant report
+  naming only negative `a`, omitting surviving `b`. The aggregate refusal
+  assertion reports five acceptances and exits 101. These fixtures are emitted
+  by bounded shell processes, not represented as real engine comparison output.
 - **Recommendation:** validate command-specific complete report shapes and the
   exact nominated executed roster before deriving either clean or mutant
   outcomes; reject empty, missing, ambiguous and unexecuted cases. Keep a
@@ -73,6 +82,64 @@ bytes, executable mode or recorded byte length rejects the descriptor; restoring
 each input restores the nonempty positive. The owner's three focused artifact
 collision/ancestry and descriptor-role regressions also pass. No complete
 certificate envelope or runtime consumer approval is inferred from those tests.
+
+### R4 · P2 · Self-test descriptors credit signal-terminated runs
+
+- **Area:** Verification evidence
+- **Where:** `verification/adapter/src/mutation.rs:996`,
+  `verification/adapter/src/mutation.rs:1561` at `f5ca3ff2`.
+- **Problem:** the retained self-test verdict requires a named `FAILED` line
+  but equates any nonzero or absent process code with a completed test failure.
+  It does not reject a signal-terminated process. The fresh self-test runner
+  likewise returns `passed=false` after such a log, rather than distinguishing
+  interruption from normal completion.
+- **Evidence:** independent
+  `mutation::tests::reviewer_producer_rejects_signaled_selftest` retains real
+  clean stdout `running 1 test\ntest one_named_test ... ok\n`, exit zero. A
+  bounded `/bin/sh` child prints
+  `running 1 test\ntest one_named_test ... FAILED\n`, then executes
+  `kill -TERM $$`. Its actual captured exit is `None`. Matching source
+  expectation, named case and `detected=true` still yield a self-test descriptor:
+  `selftest signal exit=None: accepted=true`. The refusal assertion exits 101.
+  The same log with a normal completed exit 101 is an accepted positive control.
+  No real Cargo test crash or complete mutation campaign is asserted here.
+- **Recommendation:** require a normal completed Cargo test failure and its
+  command-specific completion verdict; reject signal, cancellation and other
+  infrastructure outcomes before crediting mutation detection.
+- **Fix with:** `lifecycle-concurrency`, `error-model`, `root-cause`
+- **Effort:** S
+
+### R5 · P2 · Clean baseline retention writes through rejected ancestor aliases
+
+- **Area:** Data
+- **Where:** `verification/adapter/src/mutation.rs:1044`,
+  `verification/adapter/src/mutation.rs:1660` at `f5ca3ff2`.
+- **Problem:** clean executable retention still uses its older unchecked
+  `create_dir_all`/`create_new` path before the new regular-beneath authority
+  validation. An existing alias at `evidence/mutations` sends baseline bytes
+  outside the selected evidence root. The later check rejects the descriptor
+  but cannot undo that write.
+- **Evidence:** actual
+  `mutation::tests::reviewer_producer_baseline_refuses_symlink_before_write`
+  retains a tiny executable shell through a real sibling evidence root and
+  verifies exact bytes/digest. For a second owned evidence root, make only
+  `mutations -> <owned outside directory>`. The actual caller sequence
+  `retain_clean_baseline` then `retained_existing_artifact` returns an error,
+  yet `<outside>/baselines/<actual binary BLAKE3>.a2-verification` exists:
+  `baseline returned error=true, outside_baseline_exists=true`. The pre-write
+  refusal assertion exits 101. Neither the source nor target is shared data.
+- **Recommendation:** route the baseline role through the same ancestry-checked
+  create-only retention authority as other producer artifacts, before any
+  directory or file creation. Keep the positive control and refused alias
+  source-preservation assertion.
+- **Fix with:** `os-boundaries`, `root-cause`
+- **Effort:** S
+
+The new general `retained_artifact` helper passes an independent counterpart:
+linked ancestors and parent traversal reject without outside writes; differing
+collision bytes leave the original untouched; successful retention and refused
+collisions leave no temporary file. This finding is specific to the older clean
+baseline role, not a blanket claim that the new helper follows aliases.
 
 ### R2 · resolved · Archival copies wrote into their own source before rejecting overlap
 
