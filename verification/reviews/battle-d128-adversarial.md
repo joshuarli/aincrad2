@@ -212,3 +212,51 @@ Aincrad.Battle.FightTheorems Aincrad.Battle.two_standing_sides_keep_conclusion_o
 Aincrad.Battle.FightTheorems Aincrad.Battle.fall_cancels_due_released_startup 7ff1820166cee2a4f5a376e1d2c70b2c6adefe2ab61e35f08ececdc214b30834
 Aincrad.Battle.FightTheorems Aincrad.Battle.fall_preserves_and_resolves_launched_projectile ce3c489ca2bcfbcb76e2bd6c4dc09b35ff66e200e5e693a4bc245a409f665428
 ```
+
+## Final contract metadata and two additional registered closures
+
+Owner metadata commits `0b00b77f` and `88b9441b` were consumed as
+`46a3e8c5` and `53814be6`. BTL-12 now names `FS.fDie` and
+`FS.removeFromFight` as dependencies and explicitly limits the empty-effects
+projectile instance to dispatch/retirement, excluding damage, frozen-payload and
+production-reachability claims. BTL-12 and BTL-18 now mark conformance `not-run`
+with retained pre-D128 history. These close the remaining contract-metadata and
+stale-evidence findings. They do not promote full model-proof, conformance,
+mutation, settlement or profile qualification.
+
+The initial 22-row hardening registry review did not inventory the whole main
+registry. The parent subsequently identified two additional registered
+FightTheorems rows. Both were independently inspected and recomputed here:
+their types, hypotheses and proof text are unchanged; their statement dependency
+closures include the repaired removal transition. Approve exactly these additional
+main-registry replacements:
+
+| Declaration | Previous fingerprint | Approved current fingerprint |
+|---|---|---|
+| `resolve_with_a_stale_generation_is_ignored` | `68573d78c6ef24b0cb07b6868a84850e1ee8aba3e63017d7a8b3ac011c0f6509` | `14d9784b59c0470f92a8d9c748b503f4a971101ba30fe8c1da5271e6b606f222` |
+| `fDie_dead_is_noop` | `45a2748d78ab115be2972372e91abc4f4f0ee69bce9bd69ac12f00b08e7d317b` | `cc36a57cb254ee0adf8c637e385974950961f5a0bf409362c490fc48b28936e7` |
+
+The stale-resolve lemma quantifies over any model state/pack and clock with a
+successful clock lookup and generation unequal to the queued generation; its exact
+conclusion is `s.resolveAction fp a c gen = .ok s`. The early generation check
+still proves it. Its 675-constant type closure includes the complete
+`resolveAction` definition, whose delivery/wound/settlement branch reaches
+`FS.fDie` and `FS.removeFromFight`, even though that branch cannot run under
+the lemma's stale-generation hypothesis.
+
+The dead-noop lemma requires successful fighter/FX lookups and `f.life = .dead`;
+its exact conclusion is `s.fDie fp a = s`. The unchanged dead early-return proves
+it. Its 374-constant closure still serializes the other branch of `FS.fDie`,
+including removal, so that definition change legitimately moves the digest.
+This is a model helper about an already-dead fighter, not full native settlement
+idempotency or a proof that every death pathway is covered.
+
+Both old rows independently reject as stale and only those two reject in the
+expanded scratch scope. Updating only their scratch hashes passes the 26-declaration
+axiom/closure audit. Axioms are `[propext, Quot.sound]` for stale resolve and
+`[propext]` for dead noop. All 24 previously audited row fingerprints remain
+identical. An additional concrete dead-noop check passes with `rfl`, alongside
+the prior nine controls. The affected Lean source is unchanged since the earlier
+successful fresh FightTheorems kernel replay; the metadata-only commits need no
+broader build. No main/hardening registry, native build, executable, Telling proof
+or unrelated theorem was edited or approved by this follow-up.
