@@ -188,12 +188,13 @@ fn subjects_optional_report_is_canonical_and_refuses_existing_files() {
     fs::write(&report_path, sentinel).expect("write sentinel to test-owned scratch file");
     let collision = run_subjects(&root, Some(&report_path));
     assert!(!collision.status.success(), "an existing report path must be refused");
+    assert!(collision.stdout.is_empty(), "an existing report path must not emit report JSON");
     assert_eq!(fs::read(&report_path).expect("preserved existing report"), sentinel);
 }
 
 #[test]
 fn subject_failures_do_not_print_or_write_partial_reports() {
-    let (scratch, root, domain, contract) = fixture();
+    let (scratch, root, _, _) = fixture();
     fs::write(
         root.join("verification/contracts/zz-malformed.json"),
         r#"{"domain":"zz-malformed","entries":[}"#,
@@ -203,12 +204,26 @@ fn subject_failures_do_not_print_or_write_partial_reports() {
     let malformed = run_subjects(&root, Some(&malformed_report));
     assert!(!malformed.status.success());
     assert!(malformed.stdout.is_empty(), "malformed input must not emit a partial report");
+    assert!(
+        String::from_utf8_lossy(&malformed.stderr).contains("zz-malformed.json"),
+        "malformed input refusal should identify its register path: {}",
+        String::from_utf8_lossy(&malformed.stderr)
+    );
     assert!(!malformed_report.exists(), "malformed input must not create a report");
 
-    for (name, bad_formal) in [
-        ("missing-formal", json!([])),
-        ("unknown-theorem", json!(["Aincrad.Unregistered.review_subject_export"])),
+    for (name, bad_formal, guard_context) in [
+        (
+            "missing-formal",
+            json!([]),
+            "formal pass needs a non-empty set of registered formal statements",
+        ),
+        (
+            "unknown-theorem",
+            json!(["Aincrad.Unregistered.review_subject_export"]),
+            "names unregistered theorem Aincrad.Unregistered.review_subject_export",
+        ),
     ] {
+        let (scratch, root, domain, contract) = fixture();
         let mut bad = contract.clone();
         bad["id"] = json!(format!("{}-{name}", contract["id"].as_str().unwrap()));
         bad["formal"] = bad_formal;
@@ -217,6 +232,11 @@ fn subject_failures_do_not_print_or_write_partial_reports() {
         let report_path = scratch.0.join(format!("{name}.json"));
         let output = run_subjects(&root, Some(&report_path));
         assert!(!output.status.success(), "{name} must fail");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(guard_context),
+            "{name} should reach its intended refusal guard: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         assert!(output.stdout.is_empty(), "{name} must not emit a partial report");
         assert!(!report_path.exists(), "{name} must not create a partial report");
     }
