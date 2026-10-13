@@ -132,8 +132,8 @@ private def readFrame : Parser Frame := withCall do
   | 3 => pure .reacted
   | 4 => pure .befell
   | 5 => pure .settled
-  -- The Serde unit-enum visitor takes two nested bounded calls before refusing an unknown tag.
-  | _ => withCall (withCall (throw .decode))
+  -- The identifier visitor has already read the tag; an unknown closed variant is refused here.
+  | _ => throw .decode
 
 private def readTemplate : Parser TemplateDef := withContainer do
   charge .item

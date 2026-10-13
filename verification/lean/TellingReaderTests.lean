@@ -56,6 +56,21 @@ private def framesOnly : ByteArray := ByteArray.mk #[
   0x03, 0x04, 0x05
 ]
 
+private def tellingHeader : Array UInt8 :=
+  #[0x41, 0x32, 0x54, 0x4c, 0x05, 0x00, 0x00, 0x00] ++ Array.replicate 32 0
+
+private def unknownFrameMinimal : ByteArray :=
+  ByteArray.mk (tellingHeader ++ #[0x00, 0x00, 0x00, 0x00, 0x01, 0x06])
+
+private def knownFrameMinimal : ByteArray :=
+  ByteArray.mk (tellingHeader ++ #[0x00, 0x00, 0x00, 0x00, 0x01, 0x00])
+
+private def unknownFrameU32Max : ByteArray :=
+  ByteArray.mk (tellingHeader ++ #[0x00, 0x00, 0x00, 0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0x0f])
+
+private def malformedFrameU32 : ByteArray :=
+  ByteArray.mk (tellingHeader ++ #[0x00, 0x00, 0x00, 0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0x10])
+
 private def mutate (bytes : ByteArray) (index value : Nat) : ByteArray :=
   bytes.set! index value.toUInt8
 
@@ -104,9 +119,16 @@ private def fingerprint : ByteArray := ByteArray.mk (Array.replicate 32 0x20)
     templates := [], sentences := [], stakes := [], families := [],
     frames := [.chose, .acted, .answered, .reacted, .befell, .settled]
   }, 11, 0, 0, [])
+#guard successIs (Telling.read knownFrameMinimal (limits 6 6 0 4) {})
+  (ByteArray.mk (Array.replicate 32 0), {
+    templates := [], sentences := [], stakes := [], families := [], frames := [.chose]
+  }, 6, 0, 0, [])
 #guard errorIs (Telling.read framesOnly (limits 6 11 0 3) {}) (.limit .depth 3)
-#guard errorIs (Telling.read (mutate framesOnly 45 6) (limits 6 11 0 4) {}) (.limit .depth 4)
+#guard errorIs (Telling.read (mutate framesOnly 45 6) (limits 6 11 0 4) {}) .decode
 #guard errorIs (Telling.read (mutate framesOnly 45 6) (limits 6 11 0 5) {}) .decode
+#guard errorIs (Telling.read unknownFrameMinimal (limits 6 100 100 4) {}) .decode
+#guard errorIs (Telling.read unknownFrameU32Max (limits 6 100 100 4) {}) .decode
+#guard errorIs (Telling.read malformedFrameU32 (limits 6 100 100 3) {}) .decode
 #guard errorIs (Telling.read (replaceRange framesOnly 45 46 (ByteArray.mk #[0x80, 0x80, 0x80, 0x80, 0x10]))
   (limits 6 11 0 4) {}) .decode
 
