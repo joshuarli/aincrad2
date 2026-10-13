@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::compare::CaseReport;
 
 pub const SCHEMA: &str = "a2-verification-evidence/2";
-pub const MUTATION_DETECTION_SCHEMA: &str = "a2-verification-mutation-detection/2";
+pub const MUTATION_DETECTION_SCHEMA: &str = "a2-verification-mutation-detection/3";
 
 #[derive(Serialize)]
 pub struct Binary {
@@ -96,6 +96,18 @@ pub enum DetectionSubject {
         profile_blake3: String,
         corpus_blake3: String,
     },
+    ReleaseCorpus {
+        engine_blake3: String,
+        engine_inputs_blake3: String,
+        adapter_blake3: String,
+        adapter_source_blake3: String,
+        launcher_blake3: String,
+        oracle_blake3: String,
+        profile_id: String,
+        profile_blake3: String,
+        corpus_blake3: String,
+        release_blake3: String,
+    },
     HarnessSelfTest {
         engine_inputs_blake3: String,
         adapter_source_blake3: String,
@@ -142,7 +154,7 @@ mod tests {
 
         assert!(serde_json::from_str::<DetectionRecord>(old).is_err());
         let unknown_kind = r#"{
-            "schema":"a2-verification-mutation-detection/2",
+            "schema":"a2-verification-mutation-detection/3",
             "id":"example",
             "class":"semantic",
             "detector":"result-mismatch",

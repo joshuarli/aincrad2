@@ -48,6 +48,22 @@ pub(crate) fn expected_cases(text: &str) -> Result<Vec<String>, String> {
     Ok(cases)
 }
 
+pub(crate) fn requires_release_workload(text: &str) -> Result<bool, String> {
+    Ok(parse_expect(text)?.command == CheckCommand::ReleaseCorpus)
+}
+
+/// Selects the typed workload for one registered mutation; non-release expectations resolve
+/// to `None` even when a retained release is available to the batch.
+pub(crate) fn workload_for_expect<'a>(text: &str, shipped_release: Option<&'a Path>) -> Result<DetectionWorkload<'a>, String> {
+    if requires_release_workload(text)? {
+        Ok(DetectionWorkload::ReleaseCorpus {
+            shipped_release: shipped_release.ok_or("release-corpus mutation requires an explicitly selected shipped release")?,
+        })
+    } else {
+        Ok(DetectionWorkload::None)
+    }
+}
+
 /// Which checker judges the mutated adapter.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CheckCommand {
@@ -62,6 +78,14 @@ enum CheckCommand {
     /// `conform` over a state-bearing case file; a case is detected by
     /// `divergence:<field>` of its first divergence.
     Conform,
+}
+
+/// The exact existing release consumed by a release-corpus detector. That command
+/// otherwise selects an ambient path and can build a replacement if it is absent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DetectionWorkload<'a> {
+    None,
+    ReleaseCorpus { shipped_release: &'a Path },
 }
 
 struct Expect {
@@ -98,6 +122,12 @@ pub(crate) struct ExpectedDetection {
 pub(crate) struct SourceSubject {
     pub engine_inputs_blake3: String,
     pub adapter_source_blake3: String,
+}
+
+struct ResolvedReleaseWorkload {
+    shipped_release: PathBuf,
+    evidence_root: PathBuf,
+    release_blake3: String,
 }
 
 #[derive(serde::Deserialize)]
@@ -375,6 +405,7 @@ pub(crate) fn expected_detection(
     cases: &Path,
     baseline_adapter: Option<&Path>,
     launcher: &Path,
+    workload: DetectionWorkload<'_>,
 ) -> Result<ExpectedDetection, String> {
     crate::dossier::safe_name(id)?;
     let dir = root.join("verification/corpus/mutations").join(id);
@@ -382,6 +413,16 @@ pub(crate) fn expected_detection(
     let expect_path = dir.join("expect");
     let expect_text = std::fs::read_to_string(&expect_path).map_err(|e| format!("{}: {e}", expect_path.display()))?;
     let expect = parse_expect(&expect_text)?;
+    match (expect.command, workload) {
+        (CheckCommand::ReleaseCorpus, DetectionWorkload::None) => {
+            return Err("release-corpus mutation requires an explicitly selected shipped release".into());
+        }
+        (CheckCommand::ReleaseCorpus, DetectionWorkload::ReleaseCorpus { .. }) => {}
+        (_, DetectionWorkload::ReleaseCorpus { .. }) => {
+            return Err("a shipped release workload is valid only for release-corpus mutations".into());
+        }
+        (_, DetectionWorkload::None) => {}
+    }
     let patch_blake3 = evidence::digest_file(&patch)?;
     let expect_blake3 = evidence::digest_file(&expect_path)?;
     let source = source_subject(root)?;
@@ -404,8 +445,8 @@ pub(crate) fn expected_detection(
             let profile_id = crate::profiles::Profile::ReferenceV1.id().to_string();
             let profile_blake3 = crate::dossier::digest(&root.join("verification/contracts/profiles"))?;
             let corpus_blake3 = corpus_digest(root, &expect, cases)?;
-            if expect.command == CheckCommand::ChoicePrivacy {
-                DetectionSubject::NativeChoicePrivacy {
+            match expect.command {
+                CheckCommand::ChoicePrivacy => DetectionSubject::NativeChoicePrivacy {
                     engine_blake3,
                     engine_inputs_blake3: source.engine_inputs_blake3,
                     adapter_blake3,
@@ -414,9 +455,23 @@ pub(crate) fn expected_detection(
                     profile_id,
                     profile_blake3,
                     corpus_blake3,
+                },
+                CheckCommand::ReleaseCorpus => {
+                    let release = resolve_release_workload(root, workload)?;
+                    DetectionSubject::ReleaseCorpus {
+                        engine_blake3,
+                        engine_inputs_blake3: source.engine_inputs_blake3,
+                        adapter_blake3,
+                        adapter_source_blake3: source.adapter_source_blake3,
+                        launcher_blake3,
+                        oracle_blake3: evidence::digest_file(oracle)?,
+                        profile_id,
+                        profile_blake3,
+                        corpus_blake3,
+                        release_blake3: release.release_blake3,
+                    }
                 }
-            } else {
-                DetectionSubject::OracleCompared {
+                _ => DetectionSubject::OracleCompared {
                     engine_blake3,
                     engine_inputs_blake3: source.engine_inputs_blake3,
                     adapter_blake3,
@@ -426,7 +481,7 @@ pub(crate) fn expected_detection(
                     profile_id,
                     profile_blake3,
                     corpus_blake3,
-                }
+                },
             }
         }
     };
@@ -441,6 +496,51 @@ pub(crate) fn expected_detection(
         expect_blake3,
         expected_failing_cases,
     })
+}
+
+fn resolve_release_workload(root: &Path, workload: DetectionWorkload<'_>) -> Result<ResolvedReleaseWorkload, String> {
+    let DetectionWorkload::ReleaseCorpus { shipped_release } = workload else {
+        return Err("release-corpus mutation requires an explicitly selected shipped release".into());
+    };
+    let selected = if shipped_release.is_absolute() {
+        shipped_release.to_path_buf()
+    } else {
+        root.join(shipped_release)
+    };
+    let metadata = std::fs::symlink_metadata(&selected).map_err(|error| format!("{}: {error}", selected.display()))?;
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
+        return Err(format!("shipped release must be an ordinary directory: {}", selected.display()));
+    }
+    let shipped_release = selected.canonicalize().map_err(|error| format!("{}: {error}", selected.display()))?;
+    if shipped_release.file_name() != Some(OsStr::new("shipped"))
+        || shipped_release.parent().and_then(Path::file_name) != Some(OsStr::new("release"))
+    {
+        return Err(format!(
+            "release-corpus workload must be named release/shipped: {}",
+            shipped_release.display()
+        ));
+    }
+    let evidence_root = shipped_release
+        .parent()
+        .and_then(Path::parent)
+        .ok_or("release-corpus workload has no evidence root")?
+        .canonicalize()
+        .map_err(|error| format!("cannot resolve release evidence root: {error}"))?;
+    let before = crate::dossier::digest(&shipped_release)?;
+    a2_release::inspect(&shipped_release).map_err(|error| format!("invalid shipped release: {error}"))?;
+    let after = crate::dossier::digest(&shipped_release)?;
+    if before != after {
+        return Err("shipped release changed while it was being inspected".into());
+    }
+    Ok(ResolvedReleaseWorkload { shipped_release, evidence_root, release_blake3: after })
+}
+
+/// Rejects a missing or invalid selected release even when no detection record exists yet.
+pub(crate) fn validate_workload(root: &Path, workload: DetectionWorkload<'_>) -> Result<(), String> {
+    if let DetectionWorkload::ReleaseCorpus { .. } = workload {
+        resolve_release_workload(root, workload)?;
+    }
+    Ok(())
 }
 
 pub(crate) fn subject_differences(observed: &DetectionSubject, expected: &DetectionSubject) -> Vec<String> {
@@ -515,6 +615,43 @@ pub(crate) fn subject_differences(observed: &DetectionSubject, expected: &Detect
             differs(&mut problems, "profile_id", observed_profile, expected_profile);
             differs(&mut problems, "profile_blake3", observed_profile_digest, expected_profile_digest);
             differs(&mut problems, "corpus_blake3", observed_corpus, expected_corpus);
+        }
+        (
+            DetectionSubject::ReleaseCorpus {
+                engine_blake3: observed_engine,
+                engine_inputs_blake3: observed_inputs,
+                adapter_blake3: observed_adapter,
+                adapter_source_blake3: observed_adapter_source,
+                launcher_blake3: observed_launcher,
+                oracle_blake3: observed_oracle,
+                profile_id: observed_profile,
+                profile_blake3: observed_profile_digest,
+                corpus_blake3: observed_corpus,
+                release_blake3: observed_release,
+            },
+            DetectionSubject::ReleaseCorpus {
+                engine_blake3: expected_engine,
+                engine_inputs_blake3: expected_inputs,
+                adapter_blake3: expected_adapter,
+                adapter_source_blake3: expected_adapter_source,
+                launcher_blake3: expected_launcher,
+                oracle_blake3: expected_oracle,
+                profile_id: expected_profile,
+                profile_blake3: expected_profile_digest,
+                corpus_blake3: expected_corpus,
+                release_blake3: expected_release,
+            },
+        ) => {
+            differs(&mut problems, "engine_blake3", observed_engine, expected_engine);
+            differs(&mut problems, "engine_inputs_blake3", observed_inputs, expected_inputs);
+            differs(&mut problems, "adapter_blake3", observed_adapter, expected_adapter);
+            differs(&mut problems, "adapter_source_blake3", observed_adapter_source, expected_adapter_source);
+            differs(&mut problems, "launcher_blake3", observed_launcher, expected_launcher);
+            differs(&mut problems, "oracle_blake3", observed_oracle, expected_oracle);
+            differs(&mut problems, "profile_id", observed_profile, expected_profile);
+            differs(&mut problems, "profile_blake3", observed_profile_digest, expected_profile_digest);
+            differs(&mut problems, "corpus_blake3", observed_corpus, expected_corpus);
+            differs(&mut problems, "release_blake3", observed_release, expected_release);
         }
         (
             DetectionSubject::HarnessSelfTest {
@@ -967,6 +1104,9 @@ pub fn check(
     let expect_path = mutation_dir.join("expect");
     let expect_text = std::fs::read_to_string(&expect_path).map_err(|e| format!("{}: {e}", expect_path.display()))?;
     let expect = parse_expect(&expect_text)?;
+    let selected_release = evidence.join("release/shipped");
+    let workload = workload_for_expect(&expect_text, Some(&selected_release))?;
+    validate_workload(root, workload)?;
     let patch_text = std::fs::read_to_string(&patch).map_err(|e| format!("{}: {e}", patch.display()))?;
     let files = patched_files(&patch_text);
     let paths = match expect.paths.clone() {
@@ -1018,7 +1158,19 @@ pub fn check(
         None => None,
     };
     let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
-    let expected_detection = expected_detection(root, &id, oracle, &cases_path, baseline_adapter.as_deref(), &launcher)?;
+    let expected_detection = expected_detection(
+        root,
+        &id,
+        oracle,
+        &cases_path,
+        baseline_adapter.as_deref(),
+        &launcher,
+        workload,
+    )?;
+    let expected_release_blake3 = match &expected_detection.subject {
+        DetectionSubject::ReleaseCorpus { release_blake3, .. } => Some(release_blake3.clone()),
+        _ => None,
+    };
 
     // The unpatched adapter, built from the same sources, must agree before the mutated one
     // is allowed to disagree. It is the tree's own build, not the running binary, so the
@@ -1026,20 +1178,40 @@ pub fn check(
     let unmutated_mismatches = if let Some(clean) = &clean_adapter {
         let report = evidence.join("scratch").join(format!("{id}.clean.json"));
         std::fs::create_dir_all(report.parent().expect("has a parent")).map_err(|e| e.to_string())?;
-        let (failing, _, exit) = run_report(clean, &expect, root, oracle, &cases_path, &report)?;
+        let (failing, _, exit) = run_report(
+            clean,
+            &expect,
+            root,
+            oracle,
+            &cases_path,
+            &report,
+            workload,
+            expected_release_blake3.as_deref(),
+        )?;
         failing.len().max(usize::from(exit != Some(0)))
     } else {
         0
     };
 
     // Whatever happens from here, the patched files are restored from the repository.
-    let outcome = run_patched(&tree, &patch, &expect, root, oracle, &cases_path, unmutated_mismatches);
+    let outcome = run_patched(
+        &tree,
+        &patch,
+        &expect,
+        root,
+        oracle,
+        &cases_path,
+        unmutated_mismatches,
+        workload,
+        expected_release_blake3.as_deref(),
+    );
     for f in &files {
         if f.starts_with("crates/") || f.starts_with("verification/adapter/") {
             let _ = sync_file(root, &tree, f);
         }
     }
     let (failing, shaped, binary_digest) = outcome?;
+    verify_release_workload_unchanged(root, workload, expected_release_blake3.as_deref())?;
 
     let mut expected = expect.cases.clone();
     expected.sort();
@@ -1074,6 +1246,7 @@ pub fn check(
     };
     let mut text = serde_json::to_string_pretty(&det).map_err(|e| e.to_string())?;
     text.push('\n');
+    verify_release_workload_unchanged(root, workload, expected_release_blake3.as_deref())?;
     std::fs::write(dir.join(format!("{}.json", det.id)), text).map_err(|e| e.to_string())?;
     Ok(record)
 }
@@ -1088,6 +1261,8 @@ fn run_patched(
     oracle: &Path,
     cases_path: &Path,
     unmutated_mismatches: usize,
+    workload: DetectionWorkload<'_>,
+    expected_release_blake3: Option<&str>,
 ) -> Result<(Vec<String>, bool, String), String> {
     if let Some(test) = &expect.selftest {
         if !run_selftest(tree, test)? {
@@ -1111,7 +1286,16 @@ fn run_patched(
         .map_err(|_| "the mutated adapter did not build; a build failure is not a detection".to_string())?;
     let report_path = tree.join("report.json");
     let _ = std::fs::remove_file(&report_path);
-    let (failing, detectors, exit) = run_report(&binary, expect, root, oracle, cases_path, &report_path)?;
+    let (failing, detectors, exit) = run_report(
+        &binary,
+        expect,
+        root,
+        oracle,
+        cases_path,
+        &report_path,
+        workload,
+        expected_release_blake3,
+    )?;
     let shaped = unmutated_mismatches == 0
         && exit == Some(1)
         && !failing.is_empty()
@@ -1120,7 +1304,25 @@ fn run_patched(
 }
 
 /// The recipes a `release-corpus` run reports as answered otherwise than written.
-fn wrong_recipes(binary: &Path, root: &Path, oracle: &Path) -> Result<Vec<String>, String> {
+fn wrong_recipes(
+    binary: &Path,
+    root: &Path,
+    oracle: &Path,
+    workload: DetectionWorkload<'_>,
+    expected_release_blake3: Option<&str>,
+) -> Result<Vec<String>, String> {
+    let selected = resolve_release_workload(root, workload)?;
+    if Some(selected.release_blake3.as_str()) != expected_release_blake3 {
+        return Err("selected shipped release differs from the detection subject".into());
+    }
+    let command_release = selected
+        .evidence_root
+        .join("release/shipped")
+        .canonicalize()
+        .map_err(|error| format!("cannot resolve release-corpus input: {error}"))?;
+    if command_release != selected.shipped_release {
+        return Err("release-corpus command path differs from the selected shipped release".into());
+    }
     let out = Command::new(binary)
         .arg("release-corpus")
         .arg("--oracle")
@@ -1128,8 +1330,11 @@ fn wrong_recipes(binary: &Path, root: &Path, oracle: &Path) -> Result<Vec<String
         .arg("--root")
         .arg(root)
         .current_dir(root)
+        .env("A2_EVIDENCE_ROOT", &selected.evidence_root)
+        .env_remove("A2_CARDINAL")
         .output()
         .map_err(|e| format!("cannot run {}: {e}", binary.display()))?;
+    verify_release_workload_unchanged(root, workload, expected_release_blake3)?;
     let text = String::from_utf8_lossy(&out.stdout);
     if !text.contains("release-corpus:") {
         return Err(format!("release-corpus produced no verdict: {}", String::from_utf8_lossy(&out.stderr)));
@@ -1152,11 +1357,13 @@ fn run_report(
     oracle: &Path,
     cases_path: &Path,
     report_path: &Path,
+    workload: DetectionWorkload<'_>,
+    expected_release_blake3: Option<&str>,
 ) -> Result<(Vec<String>, Vec<String>, Option<i32>), String> {
     if expect.command == CheckCommand::ReleaseCorpus {
         // The recipes are derived from the release under test, which the mutated binary
         // cannot rebuild: it is run from the real root.
-        let failing = wrong_recipes(binary, root, oracle)?;
+        let failing = wrong_recipes(binary, root, oracle, workload, expected_release_blake3)?;
         let detectors = failing.iter().map(|_| "recipe-class-mismatch".to_string()).collect();
         let exit = if failing.is_empty() { Some(0) } else { Some(1) };
         return Ok((failing, detectors, exit));
@@ -1202,6 +1409,25 @@ fn run_report(
         }
     }
     Ok((failing, detectors, ran.status.code()))
+}
+
+fn verify_release_workload_unchanged(
+    root: &Path,
+    workload: DetectionWorkload<'_>,
+    expected_release_blake3: Option<&str>,
+) -> Result<(), String> {
+    match (workload, expected_release_blake3) {
+        (DetectionWorkload::None, None) => Ok(()),
+        (DetectionWorkload::ReleaseCorpus { .. }, Some(expected)) => {
+            let selected = resolve_release_workload(root, workload)?;
+            if selected.release_blake3 == expected {
+                Ok(())
+            } else {
+                Err("shipped release changed during the mutation detector run".into())
+            }
+        }
+        _ => Err("release-corpus detector has no pinned shipped release identity".into()),
+    }
 }
 
 #[cfg(test)]
@@ -1268,6 +1494,135 @@ mod tests {
         TestTree(path)
     }
 
+    fn write_valid_release(shipped: &Path, players: u16) {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content").canonicalize().unwrap();
+        let release = a2_cardinal::release::compile_release(
+            a2_cardinal::release::BuildOptions {
+                world: source.clone(),
+                battle: source.clone(),
+                narration: source,
+                overlays: Vec::new(),
+                players: Some(players),
+                floors: Some(1),
+                calibration: None,
+            },
+            &a2_release::EngineDescriptor::current(),
+        )
+        .expect("checked-in source produces a valid release");
+        std::fs::create_dir_all(shipped.parent().unwrap()).unwrap();
+        release.write_to(shipped).unwrap();
+    }
+
+    #[cfg(unix)]
+    fn write_executable(path: &Path, contents: &str) {
+        use std::os::unix::fs::PermissionsExt;
+        write(path, contents);
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[test]
+    fn release_workload_is_explicit_inspected_and_pinned_across_detector_runs() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let shipped = root.join(".work/evidence-a/release/shipped");
+        write_valid_release(&shipped, 6);
+        let relative_shipped = Path::new(".work/evidence-a/release/shipped");
+        let workload = DetectionWorkload::ReleaseCorpus { shipped_release: relative_shipped };
+        let original = resolve_release_workload(root, workload).expect("valid release workload");
+        verify_release_workload_unchanged(root, workload, Some(&original.release_blake3)).unwrap();
+
+        let other = root.join(".work/evidence-b/release/shipped");
+        write_valid_release(&other, 7);
+        let different = resolve_release_workload(root, DetectionWorkload::ReleaseCorpus { shipped_release: &other })
+            .expect("second valid release workload");
+        assert_ne!(original.release_blake3, different.release_blake3);
+        let make_subject = |release_blake3: String| DetectionSubject::ReleaseCorpus {
+            engine_blake3: "1".repeat(64),
+            engine_inputs_blake3: "2".repeat(64),
+            adapter_blake3: "3".repeat(64),
+            adapter_source_blake3: "4".repeat(64),
+            launcher_blake3: "5".repeat(64),
+            oracle_blake3: "6".repeat(64),
+            profile_id: "reference-v1".into(),
+            profile_blake3: "7".repeat(64),
+            corpus_blake3: "8".repeat(64),
+            release_blake3,
+        };
+        let stale = make_subject(original.release_blake3.clone());
+        let current = make_subject(different.release_blake3.clone());
+        let differences = subject_differences(&stale, &current);
+        assert_eq!(differences, ["release_blake3 differs from current inputs"]);
+
+        let script = root.join(".work/check-release-workload.sh");
+        let expected_root = original.evidence_root.display().to_string();
+        let expected_cwd = root.display().to_string();
+        write_executable(
+            &script,
+            &format!(
+                "#!/bin/sh\ntest \"$PWD\" = {expected_cwd:?} || exit 41\ntest \"$A2_EVIDENCE_ROOT\" = {expected_root:?} || exit 42\ntest -z \"${{A2_CARDINAL+x}}\" || exit 43\ntest -f \"$A2_EVIDENCE_ROOT/release/shipped/release.json\" || exit 44\nprintf 'release-corpus: 0 recipes, 0 answered otherwise than written\\n'\n",
+            ),
+        );
+        assert!(wrong_recipes(&script, root, Path::new("unused-oracle"), workload, Some(&original.release_blake3))
+            .unwrap()
+            .is_empty());
+
+        let prior_a = std::fs::read_dir(&shipped)
+            .unwrap()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), std::fs::read(entry.path()).unwrap())
+            })
+            .collect::<Vec<_>>();
+        std::fs::remove_dir_all(&shipped).unwrap();
+        crate::dossier::copy_input(&other, &shipped).unwrap();
+        assert!(verify_release_workload_unchanged(root, workload, Some(&original.release_blake3)).is_err());
+        std::fs::remove_dir_all(&shipped).unwrap();
+        std::fs::create_dir_all(&shipped).unwrap();
+        for (name, bytes) in prior_a {
+            std::fs::write(shipped.join(name), bytes).unwrap();
+        }
+        verify_release_workload_unchanged(root, workload, Some(&original.release_blake3)).unwrap();
+
+        let corrupting_script = root.join(".work/corrupt-release-workload.sh");
+        write_executable(
+            &corrupting_script,
+            "#!/bin/sh\nprintf corrupted > \"$A2_EVIDENCE_ROOT/release/shipped/content.pack\"\nprintf 'release-corpus: 0 recipes, 0 answered otherwise than written\\n'\n",
+        );
+        assert!(wrong_recipes(
+            &corrupting_script,
+            root,
+            Path::new("unused-oracle"),
+            workload,
+            Some(&original.release_blake3),
+        )
+        .is_err());
+        assert!(resolve_release_workload(root, workload).is_err(), "a corrupted materialized release is rejected");
+    }
+
+    #[test]
+    fn release_corpus_detection_requires_an_explicit_workload() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let dir = root.join("verification/corpus/mutations/release");
+        write(&dir.join("mutation.patch"), "patch bytes\n");
+        write(
+            &dir.join("expect"),
+            "class semantic\npaths crates/base\ndetector recipe-class-mismatch\ncommand release-corpus\ncases roster-extra-file\n",
+        );
+
+        let error = expected_detection(
+            root,
+            "release",
+            Path::new("missing-oracle"),
+            Path::new("unused-cases"),
+            None,
+            Path::new("missing-launcher"),
+            DetectionWorkload::None,
+        )
+        .unwrap_err();
+        assert!(error.contains("explicitly selected shipped release"));
+    }
+
     #[test]
     fn expectations_name_their_class_paths_and_detector() {
         let ok = parse_expect("class semantic\npaths crates/base crates/sim\ndetector result-mismatch\ncases a b\n").unwrap();
@@ -1288,6 +1643,20 @@ mod tests {
         assert_eq!(expect.detector, "recipe-class-mismatch");
         assert!(expect.command == CheckCommand::ReleaseCorpus);
         assert_eq!(expect.cases, ["roster-extra-directory", "roster-extra-file", "roster-extra-hidden-file"]);
+    }
+
+    #[test]
+    fn workload_selection_is_typed_per_expectation() {
+        let release_expect = "class semantic\npaths crates/base\ndetector recipe-class-mismatch\ncommand release-corpus\ncases roster-extra-file\n";
+        let shipped = Path::new(".work/evidence/release/shipped");
+        assert!(matches!(workload_for_expect(release_expect, None), Err(error) if error.contains("explicitly selected shipped release")));
+        assert_eq!(
+            workload_for_expect(release_expect, Some(shipped)).unwrap(),
+            DetectionWorkload::ReleaseCorpus { shipped_release: shipped },
+        );
+
+        let ordinary_expect = "class semantic\npaths crates/base\ndetector result-mismatch\ncases one\n";
+        assert_eq!(workload_for_expect(ordinary_expect, Some(shipped)).unwrap(), DetectionWorkload::None);
     }
 
     #[test]

@@ -773,6 +773,9 @@ pub fn matrix(root: &Path) -> Result<Vec<Requirement>, String> {
         .collect())
 }
 
+/// Recomputes retained mutation subjects. The evidence root selects `release/shipped`;
+/// each row derives its typed workload from its registered expectation, so non-release
+/// mutations are always checked with no release workload.
 pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, String> {
     use std::os::unix::fs::PermissionsExt;
     let required = load_required(root)?;
@@ -787,6 +790,7 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
     }
     let oracle = root.join("verification/lean/.lake/build/bin/oracle");
     let cases = root.join("verification/corpus/hand-authored/arith-slice.jsonl");
+    let selected_release = evidence.join("release/shipped");
     let mut reqs = Vec::new();
     for id in &required.mutations {
         let name = format!("mutations/{id}");
@@ -812,6 +816,17 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
             reqs.push(Requirement::new(name, Status::Fail, vec![e]));
             continue;
         }
+        let row_workload = match crate::mutation::workload_for_expect(&text, Some(&selected_release)) {
+            Ok(workload) => workload,
+            Err(error) => {
+                reqs.push(Requirement::new(name, Status::Fail, vec![error]));
+                continue;
+            }
+        };
+        if let Err(error) = crate::mutation::validate_workload(root, row_workload) {
+            reqs.push(Requirement::new(name, Status::Fail, vec![error]));
+            continue;
+        }
         let record_path = evidence.join("mutations").join(format!("{id}.json"));
         if !record_path.is_file() {
             reqs.push(Requirement::new(name, Status::NotRun, vec![format!("no detection record at {}", record_path.display())]));
@@ -823,7 +838,8 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
         .map_err(|e| format!("{}: {e}", record_path.display()))?;
         let baseline_digest = match (&record.subject, expected_class) {
             (crate::evidence::DetectionSubject::OracleCompared { adapter_blake3, .. }, "semantic")
-            | (crate::evidence::DetectionSubject::NativeChoicePrivacy { adapter_blake3, .. }, "semantic") => Some(adapter_blake3),
+            | (crate::evidence::DetectionSubject::NativeChoicePrivacy { adapter_blake3, .. }, "semantic")
+            | (crate::evidence::DetectionSubject::ReleaseCorpus { adapter_blake3, .. }, "semantic") => Some(adapter_blake3),
             (crate::evidence::DetectionSubject::HarnessSelfTest { .. }, "harness") => None,
             _ => {
                 reqs.push(Requirement::new(name, Status::Fail, vec!["record subject kind differs from the registered mutation class".into()]));
@@ -854,14 +870,21 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
         } else {
             None
         };
-        let expected = crate::mutation::expected_detection(
+        let expected = match crate::mutation::expected_detection(
             root,
             id,
             &oracle,
             &cases,
             baseline_path.as_deref(),
             &launcher,
-        )?;
+            row_workload,
+        ) {
+            Ok(expected) => expected,
+            Err(error) => {
+                reqs.push(Requirement::new(name, Status::Fail, vec![error]));
+                continue;
+            }
+        };
         let mut problems = Vec::new();
         if record.schema != crate::evidence::MUTATION_DETECTION_SCHEMA {
             problems.push(format!("unknown detection record schema {}", record.schema));
@@ -967,6 +990,7 @@ mod tests {
             Path::new("unused-cases"),
             None,
             &std::env::current_exe().unwrap(),
+            crate::mutation::DetectionWorkload::None,
         )
         .unwrap();
         DetectionRecord {
@@ -1593,12 +1617,35 @@ mod tests {
             write_detection(&ev, &record);
         };
         let digest = digest_file(&md.join("mutation.patch")).unwrap();
+        fs::create_dir_all(ev.join("release/shipped")).unwrap();
         rec(true, &digest);
-        assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Pass);
+        assert_eq!(
+            status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"),
+            Status::Pass,
+            "non-release rows ignore the batch's invalid release workload"
+        );
         rec(false, &digest);
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
         rec(true, "stale");
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
+    }
+
+    #[test]
+    fn release_corpus_mutation_without_a_materialized_release_fails() {
+        let d = tree("release-workload-required");
+        let mutation = d.join("verification/corpus/mutations/m1");
+        fs::create_dir_all(&mutation).unwrap();
+        fs::write(mutation.join("mutation.patch"), "patch bytes\n").unwrap();
+        fs::write(
+            mutation.join("expect"),
+            "class semantic\npaths crates/base\ndetector recipe-class-mismatch\ncommand release-corpus\ncases roster-extra-file\n",
+        )
+        .unwrap();
+
+        let reqs = mutations(&d, &d.join("ev")).unwrap();
+        let requirement = reqs.iter().find(|requirement| requirement.name == "mutations/m1").unwrap();
+        assert_eq!(requirement.status, Status::Fail);
+        assert!(requirement.details.iter().any(|detail| detail.contains("release/shipped")));
     }
 
     #[test]
