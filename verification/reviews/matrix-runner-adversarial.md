@@ -20,6 +20,8 @@ or the typed semantic collection invariants in A05.
 Three defects were reproduced in these exact commits. No evidence status or
 approval certificate is changed by this review. Fixes belong to the matrix and
 foundation owners; the review does not edit their implementation or corpus.
+The independent correction rechecks below close MR-01 at `28862ef4` and MR-02/03
+at `782a99cc` within this review's development-build scope.
 
 ## Reproduced defects
 
@@ -238,4 +240,94 @@ bash .work/tmp/compile-probe.sh .work/tmp/probe.rs .work/tmp/probe
 
 An initial substring filter also selected the unchanged foundation probes and
 therefore exited 101 for their original findings. The exact matrix-only reruns
-above all exit 0. Foundation corrections remain pending independent recheck.
+above all exit 0. The foundation correction is independently rechecked below.
+
+### Foundation identity, input and lifecycle correction
+
+`782a99cc8afc56cacf26b14c5e0dba781ccc2510`, atop `faa1d55d`, was consumed into
+an exact disposable producer source copy. Permanent module wiring was separately
+identified at `2f1e9c0856db1301e54d72eeffd21666dbcd0343`; the review uses the same
+scratch operation imports as before and does not rebuild that adapter workspace.
+MR-02 and MR-03 are corrected in the reviewed scope.
+
+The original empty-descriptor wrapper now rejects with `InvalidIdentity`. A
+second real executable fixture returns the complete real engine descriptor but
+replaces the executable digest with 64 zeroes. Its `call` branch would create a
+forwarding marker before executing the real adapter. Actual `run` rejects with
+`IdentityDigestMismatch`, and the marker remains absent, so rejection occurs
+before any case execution. Its independently computed actual executable digest
+is `73e8dc003ab6de4264bc7f5b83331d317a7a3010767b1f8faa21360bc1dbca68`.
+
+Strict parsing rejects duplicate top-level schema and nested descriptor fields,
+unknown outer and nested fields, empty or zero semantics identities, empty time
+contracts, changed contract versions, unsorted features and duplicate features.
+The descriptor is deliberately required to equal the current compiled reference
+descriptor. This is a same-source development-build constraint, not release
+nomination or cross-build parity.
+
+The unequal array `["1"]` versus `["2","3"]`, scalar/object, array/object, and
+nested null/object pairs all return `PairShapeChanged`, with paths `$.args` or
+`$.args[0]`. A scalar operation-name contrast remains valid, as does one scalar
+change inside a nested array. The test does not impose a same-operation invariant.
+
+`run` captures canonical adapter, oracle and input file paths and hashes their
+actual bytes, compares the adapter's reported digest to that captured digest,
+rechecks the selected files during the run, and sends retained input bytes over
+stdin. A direct actual adapter call was given the captured request for `-7 / 2`
+after the selected scratch input file had been changed to `7 / 2`: it returned
+`-4`, proving that the captured bytes drove that call. The associated snapshot
+then rejected the altered file with `ChangedDuringRun { resource: "input file" }`.
+This probes captured-byte execution plus snapshot rejection; it does not inject
+a concurrent file swap into an entire `run` or claim confinement against mutable
+parents. Canonicalization follows symlinks once, as the new file-snapshot comment
+explicitly states.
+
+The unchanged 16-record corpus again returns exact production/oracle agreement,
+with the real adapter digest matched and A04/A05 unsupported scope preserved.
+The independently compared identities for this actual run were:
+
+| Subject | BLAKE3 or compiled source identity |
+| --- | --- |
+| Selected adapter file | `0b2899c8179cdc52f2568b3d361ee29c055e50b15cb17bd27a7f2ec65277e964` |
+| Selected Lean oracle file | `36d26c0e633d6e9192492882e90677d4d79335964dd4d60d4d30b00981eb0987` |
+| Selected input file bytes | `bf81b493872989c8693dd76f765f42944b3e47f00dfbd647160fad5e8e9a92a8` |
+| Adapter and scratch-linked reference semantics source | `c4c8824ba7f9d8cf848e356c9fce4c4854b3715a75cb365bbf5cf262a6d57d13` |
+
+The result type still returns adapter identity and cases, rather than oracle and
+input digest fields. Its local snapshots establish in-run stability; they are
+not a retained dossier binding. These explicit review identities must not be
+mistaken for an R7 dossier or release nomination. The reference source identity
+was compared against the current compiled `EngineDescriptor`; this recheck did
+not independently recompute the complete causal-source closure from disk.
+
+The new `call_adapter` owns its direct process in `ChildGuard` and scopes the
+stdin writer and stdout/stderr readers. Narrow real-process probes confirmed:
+
+- A child that closes stdin and exits successfully produces `InputDelivery` for
+  a 1 MiB input; incomplete delivery cannot become an agreeing result.
+- A child that closes stdin and exits 7 retains exit code 7 and its exact stderr;
+  the write failure does not mask the child's primary failure.
+- Dropping an unreaped `ChildGuard` terminates and reaps its directly owned sleep
+  child; the Linux `/proc/<pid>` entry is absent when drop returns.
+
+These probes use scratch executables and real pipes. No wait-system-call failure,
+thread-spawn failure, worker panic, external process cancellation, descendant
+process tree or hung-oracle experiment was injected. The public runner has no
+cancellation handle or deadline, and this review does not claim one. Best-effort
+kill/reap cleanup on error was also checked by source inspection.
+
+Commands, all exiting 0 with six independent and nine owner tests:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/probe.rs .work/tmp/probe
+.work/tmp/probe foundation_matrix::adversarial_recheck --nocapture
+.work/tmp/probe foundation_matrix::tests --nocapture
+```
+
+The compile script's matching release library for this recheck is the cached
+`a2-release/72febf0ea7883506/out` build. Two earlier cached libraries had different
+compiled source descriptors: `fd705f409b5718fa` gave `c16fe810...`, and
+`e3d8880421ef8a65` gave `b4690fbd...`. Real16 correctly failed the current-descriptor
+check with those libraries. Printing both actual descriptors identified the cache
+mismatch; selecting the matching library resolved it without weakening the check
+or rebuilding the engine. The original adapter/Lean comparison is unchanged.
