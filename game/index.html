@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="report-style/tokens.css">
 <link rel="stylesheet" href="report-style/base.css">
 <link rel="stylesheet" href="report-style/components.css">
+<link rel="stylesheet" href="report-style/battle.css">
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="frame.css">
@@ -14,6 +15,8 @@
 <link rel="stylesheet" href="app-self.css">
 <link rel="stylesheet" href="app-people.css">
 <link rel="stylesheet" href="app-world.css">
+<link rel="stylesheet" href="app-tutorial.css">
+<link rel="stylesheet" href="app-battle.css">
 </head><body>
 <header id="strip"></header>
 <div id="app"></div>
@@ -22,6 +25,7 @@
 <script src="app/data.js"></script>
 <script src="app/data-self.js"></script>
 <script src="app/data-people.js"></script>
+<script src="app/data-battle.js"></script>
 <script src="app/data-world.js"></script>
 <script src="app/icons.js"></script>
 <script src="app/ui.js"></script>
@@ -42,5 +46,7 @@
 <script src="app/views/world.js"></script>
 <!-- journal.js comes after world.js: it is the Journal the rail opens -->
 <script src="app/views/journal.js"></script>
+<!-- the first-time guide wraps G.act, G.render and G.reset, so it loads last; test.html does not load it -->
+<script src="app/tutorial.js"></script>
 <script>G.start();</script>
 </body></html>

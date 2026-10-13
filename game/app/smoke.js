@@ -127,7 +127,7 @@
     routes.forEach((name) => { location.hash = '#/' + name; G.render(); const stage = document.getElementById('stage') || app; check(`screen "${name}" draws without error`, stage.textContent.length > 40 && !/This screen broke/.test(stage.textContent), stage.textContent.slice(0, 120)); });
     check('a stub says it is not built yet', G.stubs && G.stubs.pack && /not built/i.test(String(G.stubs.pack.view(G.state).main)));
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
-    check('the fight screen draws the moves as five group tiles', document.querySelectorAll('#stage .moves .mtile').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
+    check('the fight screen draws the moves as a menu of five groups', document.querySelectorAll('#stage .moves .cgroup').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
     check('the result screen draws the take as a facts strip', document.querySelectorAll('#stage .facts li').length === 4 && /\+\d+/.test(document.querySelector('#stage .facts').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
@@ -142,7 +142,7 @@
     check('the hunt screen starts a fight by a click', click('#app [data-act="hunt"]') && !!S().fight);
     location.hash = '#/fight'; G.render();
     check('a fight is answered by clicking a move', click('#app .moves [data-act="battle-move"]') && S().fight.rounds.length === 1);
-    check('Aimed cut opens its aims by a click without spending a move', (click('#app .moves [data-ui]'), document.querySelectorAll('#app .aims .tag').length > 0 && S().fight.rounds.length === 1));
+    check('Aimed cut opens its aims by a click without spending a move', (click('#app .moves .copt[data-ui*="aimOpen"]'), document.querySelectorAll('#app .aims .tag').length > 0 && S().fight.rounds.length === 1));
     G.ui.state.aimOpen = false;
     check('the strip shows the one decision clock', !!document.querySelector('#strip [data-clockbar]') && !document.querySelector('#app [data-clockbar]'));
     check('the rail has seven places and counts what is waiting', document.querySelectorAll('#app nav.side a').length === 7 && /Messages/.test(document.querySelector('#app nav.side').textContent));
@@ -171,7 +171,7 @@
         check('every screen has the day log in the right column, with the latest entry highlighted', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4 && !!log().querySelector('.dstrip .needle'));
         check('a fight entry opens a sheet of the fight', !!log().querySelector('.le.opens'));
         log().querySelector('.le.opens').click();
-        check('the fight sheet lists the moves that were made', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && document.querySelectorAll('.modal .tbl.rounds tbody tr').length === G.state.lastFight.rounds.length);
+        check('the fight sheet lists the moves that were made', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && document.querySelectorAll('.modal .bt-log .round > h3').length - 1 === G.state.lastFight.rounds.length);
         G.ui.closeSheets();
         act('set-policy', { fights: 'habit' }); act('hunt', { hours: 1 }); history.replaceState(null, '', '#/result'); G.render();
         check('a wound is told in the accent, after the fight that caused it', !!log().querySelector('.le.hurt') && /wounded/.test(log().querySelector('.le.hurt').textContent));

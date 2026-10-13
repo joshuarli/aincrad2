@@ -8,7 +8,7 @@
    PRIMITIVES (an instrument: real art and numbers first, small labels, hairline tables; every class is styled in app.css; all return safe HTML)
      ui.glyph(name, cls)                         a line icon for state and verbs where there is no art (here map people pack you journal messages travel hunt
                                                  rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate
-                                                 shield strike pace help leave search reset hold pause more minus plus info check bed body prev next)
+                                                 shield strike pace help leave search reset hold pause more minus plus info check bed body prev next lock)
      ui.verb(label, {glyph|icon, detail, cost, tip, act+args | hash | set, primary, off, on, cls})
                                                  .vtile   a compact tile: glyph, name, a SHORT detail (six words), cost chips at the right (cost: '10 col' |
                                                  ['10 col','1 h'] | {text, tone}). act+args calls G.act; hash is a link; set is a ui.state patch; tip is the card.
@@ -132,6 +132,7 @@
         pace: '<path d="M4 12h14M13 7l5 5-5 5"/>',
         help: '<path d="M12 5v14M5 12h14"/>',
         leave: '<path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/>',
+        lock: '<rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/>',
         prev: '<path d="M15 6l-6 6 6 6"/>',
         next: '<path d="M9 6l6 6-6 6"/>',
         search: '<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',
@@ -323,7 +324,8 @@
                 eyebrow: `${fmt.stamp(e.t)} · ${f.place}`,
                 lede: f.outcome === 'won' ? `Brought down ${f.name}.` : f.outcome === 'left' ? `You left the fight with ${f.name}.` : 'Nothing came of the hour.',
                 facts: [['Outcome', outcome], rounds.length && ['Rounds', rounds.length], ['Damage taken', f.dmg || 0], f.bands != null && ['Its bands left', `${f.foeHp} of ${f.bands}`]].filter(Boolean).slice(0, 4),
-                sections: rounds.length ? [{ title: 'The moves', body: [ui.table(['', 'Move', 'It', 'You'], rounds.slice(0, 10).map((r, i) => [i + 1, fmt.cap(fmt.words(r[0])) + (r[1] ? ` at the ${fmt.words(r[1])}` : ''), r[2] ? `hurt${r[3].length ? ': ' + r[3].map(fmt.words).join(', ') : ''}` : r[4] ? `+${r[4]} to you` : 'missed', r[5] ? `−${r[5]}${r[6].length ? ', ' + r[6].map(fmt.words).join(', ') : ''}` : '']), { align: 'lll', cls: 'rounds' }), rounds.length > 10 ? html`<p class="detail">and ${rounds.length - 10} more rounds</p>` : ''] }] : [],
+                // The fighters as cards and the moves in the report's log: drawn by the fight screen (views/fight.js), so a fight in the game and on the history page read alike.
+                sections: rounds.length && G.fightSections ? G.fightSections(f) : [],
             }),
         };
     };
@@ -515,6 +517,7 @@
         if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
         else if (el.dataset.ui) { e.preventDefault(); Object.assign(ui.state, JSON.parse(el.dataset.ui)); G.render(); }
         else if (el.dataset.open === 'search') { e.preventDefault(); ui.openSearch(); }
+        else if (el.dataset.open === 'menu') { e.preventDefault(); if (G.menu) G.menu.toggle(el); }
         else if (el.dataset.ref) { e.preventDefault(); openSheet(el.dataset.ref, el); }
         else if (inSheet) closeSheets();
     });

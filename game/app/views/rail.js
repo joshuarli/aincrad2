@@ -18,7 +18,7 @@
             <span class="sp"></span>
             <button type="button" class="ibtn" data-open="search" data-tip="Find\nA person, place or thing you know. Press /." aria-label="Find">${ui.glyph('search')}</button>
             <button type="button" class="ibtn" data-do="reset" data-tip="Start over\nDeal the person again." aria-label="Reset">${ui.glyph('reset')}</button>
-            <span class="ibtn help" tabindex="0" data-tip="${HELP}" aria-label="Help">?</span>`;
+            <button type="button" class="ibtn help" data-open="menu" data-tip="${HELP}" aria-label="Help and tutorial" aria-haspopup="menu">?</button>`;
     };
 
     // ---- the left rail -----------------------------------------------------------------------------------------
@@ -37,6 +37,8 @@
         const here = G.navFor[route.name] || route.name;
         const item = (n) => {
             const count = n.count ? n.count(s) : 0;
+            // While the tutorial is on, a place the person has not been introduced to is dimmed with a lock (tutorial.js decides; the shell only draws it).
+            if (G.tutorial && G.tutorial.locked(n.id)) return html`<a href="${n.hash}" class="nv locked" tabindex="-1" aria-disabled="true" data-tip="Locked\nYou will meet this later."><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span><span class="lk">${ui.glyph('lock')}</span></a>`;
             return html`<a href="${n.hash}" class="nv${n.id === here ? ' here' : ''}"${s.fight && n.id !== 'here' ? ' tabindex="-1"' : ''}><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span>${count ? html`<span class="count">${count}</span>` : ''}</a>`;
         };
         const conditions = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
@@ -46,7 +48,7 @@
             ${ui.meter('xp', !D().levels[s.level + 1] ? 100 : (100 * s.xp) / s.xpNext, `${fmt.n(s.xp)} XP · ${G.xpToText(s)}`)}
             <div class="dials">${ui.dial({ label: 'Health', glyph: 'heart', value: s.hp, max: s.hpMax, kind: 'hp', show: s.hp, tip: `Health\n${s.hp} / ${s.hpMax}` })}${ui.dial({ label: 'Fatigue', glyph: 'fatigue', value: s.fatigue, max: 1000, kind: 'fatigue', show: s.fatigue, tip: `Fatigue\n${s.fatigue} / 1,000` })}${ui.dial({ label: 'Stress', glyph: 'stress', value: s.stress, max: 100, kind: 'stress', show: s.stress, tip: `Stress\n${s.stress} / 100` })}</div>
             <div class="purse">${ui.badge(`${fmt.n(s.col)} col`, { tone: 'col', tip: 'Your purse' })}${conditions.map((c) => raw(`<button type="button" class="cdot" data-ref="condition:${ui.esc(c.key)}" data-kind="status" aria-label="${ui.esc(D().conditions[c.key].title)}">${ui.glyph('check')}</button>`))}</div>
-            <div class="gearbox">${doll(s)}</div>
+            ${G.tutorial && G.tutorial.hides('gear') ? '' : html`<div class="gearbox">${doll(s)}</div>`}
         </section>`;
     };
 
@@ -116,8 +118,9 @@
         return out.map((e) => (e.n > 1 ? { ...e, text: `${e.minor === 'wait' ? 'Waited' : 'Rested'} ${fmt.span(e.minutes)}.` } : e));
     }
     G.dayLog = (s) => {
+        const quiet = !!(G.tutorial && G.tutorial.hides('strip')); // the beginner view: today only, no strip, until the tour has shown it
         const today = fmt.day(s.t), first = s.feed.length ? Math.min(...s.feed.map((e) => fmt.day(e.t))) : today;
-        const d = Math.max(first, Math.min(today, ui.state.logDay === null || ui.state.logDay === undefined ? today : ui.state.logDay));
+        const d = quiet ? today : Math.max(first, Math.min(today, ui.state.logDay === null || ui.state.logDay === undefined ? today : ui.state.logDay));
         const start = d * 1440, ix = ui.mentionIndex();
         const all = s.feed.map((e, i) => ({ ...e, i })).filter((e) => fmt.day(e.t) === d).sort((a, b) => a.t - b.t || (a.after ? 1 : 0) - (b.after ? 1 : 0) || a.i - b.i);
         const entries = foldDay(all);
@@ -134,12 +137,12 @@
             const cls = `le k-${cat}${hurt ? ' hurt' : ''}${last && e === last ? ' latest' : ''}${e.fight ? ' opens' : ''}`;
             return e.fight ? html`<div class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}">${body}</div>` : html`<div class="${cls}">${body}</div>`;
         };
-        return html`<section class="daylog" aria-label="The day's log">
-            <header class="dhead"><button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>
-                <h2>Day ${d}${d === today ? '' : html` <button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}</h2>
-                <button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button></header>
-            <div class="dstrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
-            <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        return html`<section class="daylog${quiet ? ' quiet' : ''}" aria-label="The day's log">
+            <header class="dhead">${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>`}
+                <h2>Day ${d}${d === today || quiet ? '' : html` <button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}</h2>
+                ${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button>`}</header>
+            ${quiet ? '' : html`<div class="dstrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
+            <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
             <div class="entries">${entries.length ? entries.map(row) : html`<p class="unheard">Nothing yet this day.</p>`}</div>
         </section>`;
     };
