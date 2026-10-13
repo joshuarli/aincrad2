@@ -13,6 +13,7 @@ mod effects;
 mod expedition;
 mod economy;
 mod injuries;
+mod people;
 mod livelihood;
 mod no_dropdowns;
 mod knowledge;
