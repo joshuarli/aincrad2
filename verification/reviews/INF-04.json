@@ -1,0 +1,38 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "INF-04",
+  "reviewer": "formal-info-current",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "2b84ed0f416261b9db5ea911e571d536be68de1caa549a4ae70489daeba78c9a",
+    "formal": [
+      {
+        "registry_fingerprint": "d4cc379951ac99b8304e3090cca1f74dce5f85f227fbd52e850d4e3eb630cb93",
+        "theorem": "Aincrad.Information.projectBelief_faithful"
+      },
+      {
+        "registry_fingerprint": "14f9145b046e75fe30f81d579fa1ab39bfec1009ef3280215174c3eaf568a11e",
+        "theorem": "Aincrad.Information.belief_event_independent_of_truth"
+      },
+      {
+        "registry_fingerprint": "7cc680f98f60e4e13662a4f4256e824e19e9eeed20debe6593ac1a6c92f33f4c",
+        "theorem": "Aincrad.Information.belief_value_preserved"
+      },
+      {
+        "registry_fingerprint": "2f55eee6ad23dde3985b9b0e9fdee94caa86eef097c945519c1927026f456317",
+        "theorem": "Aincrad.Information.belief_confidence_scaled"
+      },
+      {
+        "registry_fingerprint": "3b2aad1b9e35c0fecfada7873204489f49da306a96e944feacf1f36ea27c6c89",
+        "theorem": "Aincrad.Information.belief_independent_of_truth"
+      },
+      {
+        "registry_fingerprint": "d4c5aae43e440e2372bfa949fdbd421090a869ddd53e8b06826fce4a291d2e58",
+        "theorem": "Aincrad.Information.false_belief_stays_false"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "465bd7bd1414ec5d2a62793672b0fd275fcffedb620fcefd093bdc7d7dfeda4c"
+  }
+}

@@ -213,3 +213,24 @@ surface classification or implementation was changed. Approved certificates, whe
 issued, must use only the exact tool-exported current ReviewSubject for INF-02, INF-04
 and INF-13. INF-05 and INF-06 receive no approved certificate.
 
+## Exact current certificate subjects
+
+The current root claim at `6e89d148` adds four required evidence classes to INF-02:
+`bounded-exhaustive`, `checker-run`, `instance-proof` and `recovery-drill`. A direct
+comparison of INF-02, INF-04 and INF-13 confirms their statements, profiles, formal
+lists, dependencies, assumptions, witnesses, negatives, cases and gaps equal the
+reviewed versions. Their information/durability model sources and profile fragments
+are also unchanged. The additional requirements do not weaken the claim or its
+formal obligations, so the model approval remains valid. Their results are separate
+requirements; this review does not assert that those evidence classes pass.
+
+Issued `INF-02.json`, `INF-04.json` and `INF-13.json` with reviewer
+`formal-info-current` and the exact subjects exported in the
+`a2-verification-review-subjects/1` artifact at
+`.work/evidence/review-subjects-current/subjects.json`. Certificate subjects were
+selected directly with `jaq`, then compared with the same export. No hashes were
+reconstructed and no previous certificates were reused. These approvals retain all
+model assumptions, exclusions and unresolved policy questions above; they do not
+approve Native behavior or completion of the profile. INF-05 and INF-06 remain
+rejected, with no certificate issued.
+
