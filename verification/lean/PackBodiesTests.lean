@@ -116,7 +116,7 @@ private def succeeds {α ε : Type} (result : Except ε α) : Bool :=
   | .ok _ => true
   | .error _ => false
 
-private def errorIs (result : Except Err PackBodies.Views) (expected : Err) : Bool :=
+private def errorIs {α : Type} (result : Except Err α) (expected : Err) : Bool :=
   match result with
   | .error actual => actual == expected
   | .ok _ => false
@@ -176,6 +176,10 @@ private def prefixFixtureViews : Option FixtureViews := do
   let telling ← asOption (Telling.read (preservationBytesOf .telling) packLimits codex.budget)
   return (world, battle, narration, story, codex, telling)
 
+private def stagedRemaining (limits : Decode.Limits) (initial : Decode.St) : Except Err PackBodies.RemainingViews := do
+  let world ← PackBodies.readWorld worldPack limits initial
+  PackBodies.readRemaining bytesOf limits world
+
 private def canonicalValuesMatch (left right : Json.JV) : Bool :=
   match Json.canonical left, Json.canonical right with
   | some leftBytes, some rightBytes => leftBytes == rightBytes
@@ -227,7 +231,7 @@ private def prefixBudget (role : Role) (views : PackBodies.Views) : Decode.St :=
 private def releaseParity (role : Role) (replacement : ByteArray) (expected : Err) : Bool :=
   let completePrefix := withPack role replacement
   errorIs (PackBodies.read completePrefix Decode.releaseLimits {}) expected &&
-    decide (headerFault completePrefix = some expected)
+    decide (headerFault completePrefix Decode.releaseLimits {} = some expected)
 
 private def truncatedPack (role : Role) : ByteArray :=
   (bytesOf role).extract 0 (Pack.headerLen role - 1)
@@ -265,6 +269,20 @@ private def invalidPriorMapsToRole (role : Role) : Bool :=
 #guard succeeds (Codex.read codexPack packLimits {})
 #guard succeeds (Telling.read tellingPack packLimits {})
 
+#guard match PackBodies.readWorld worldPack packLimits {} with
+  | .ok world => world.sourceBytes == worldPack &&
+      world.view.budget.total == 828 && world.view.budget.strings == 4
+  | .error _ => false
+
+#guard match stagedRemaining packLimits {} with
+  | .ok remaining =>
+    remaining.battle.budget.total == 1091 && remaining.battle.budget.strings == 4 &&
+    remaining.narration.budget.total == 1777 && remaining.narration.budget.strings == 393 &&
+    remaining.story.budget.total == 1793 && remaining.story.budget.strings == 393 &&
+    remaining.codex.budget.total == 1801 && remaining.codex.budget.strings == 393 &&
+    remaining.telling.budget.total == 1806 && remaining.telling.budget.strings == 393
+  | .error _ => false
+
 #guard match PackBodies.read bytesOf packLimits {} with
   | .error _ => false
   | .ok views =>
@@ -294,6 +312,9 @@ private def invalidPriorMapsToRole (role : Role) : Bool :=
 #guard succeeds (Telling.read tellingPack (limits 1805 392) {})
 #guard errorIs (PackBodies.read bytesOf (limits 1805 393) {}) (.decodeLimitExceeded .telling)
 #guard errorIs (PackBodies.read bytesOf (limits 1806 392) {}) (.decodeLimitExceeded .narration)
+#guard headerFault bytesOf (limits 1805 393) {} == some (.decodeLimitExceeded .telling)
+#guard headerFault bytesOf (limits 1806 392) {} == some (.decodeLimitExceeded .narration)
+#guard headerFault bytesOf (limits 1817 406) { total := 11, strings := 13 } == none
 
 #guard match PackBodies.read bytesOf (limits 1817 406) { total := 11, strings := 13 } with
   | .error _ => false

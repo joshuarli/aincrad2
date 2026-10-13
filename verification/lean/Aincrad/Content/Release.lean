@@ -8,6 +8,7 @@ import Aincrad.Content.Story
 import Aincrad.Content.Telling
 import Aincrad.Content.WorldPackReader
 import Aincrad.Content.WorldSave
+import Aincrad.Content.PackBodies
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
@@ -399,118 +400,66 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
-/-- Map one Narration pack in native order: release-level format/header checks first, then
-the body reader. `headerFault` starts this with an empty budget, so shared accounting with
-earlier packs is not modeled. -/
+/-- Convert the normalized body-read result to the release route's first-fault shape. -/
+private def bodyFault {α : Type} : Except Err α → Option Err
+  | .ok _ => none
+  | .error error => some error
+
+/-- Local release checks delegate all body error normalization to PackBodies. -/
 def narrationPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
-  match Pack.headerError .narration bytes with
-  | some fault => some fault
-  | none =>
-    match Narration.read bytes limits initial with
-    | .ok _ => none
-    | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .narration)
-    | .error .decode => some (.packDecode .narration)
-    | .error (.trailing _) => some (.trailingPackData .narration)
-    | .error (.limit _ _) => some (.decodeLimitExceeded .narration)
-    | .error .invalidBudget => some (.packDecode .narration)
+  bodyFault (PackBodies.readNarration bytes limits initial)
 
-/-- Map one Story pack in native order: release-level format/header checks first, then
-the body reader. `headerFault` starts this with an empty budget, so shared accounting with
-earlier packs is not modeled. -/
+/-- Local release checks delegate all body error normalization to PackBodies. -/
 def storyPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
-  match Pack.headerError .story bytes with
-  | some fault => some fault
-  | none =>
-    match Story.read bytes limits initial with
-    | .ok _ => none
-    | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .story)
-    | .error .decode => some (.packDecode .story)
-    | .error (.trailing _) => some (.trailingPackData .story)
-    | .error (.limit _ _) => some (.decodeLimitExceeded .story)
-    | .error .invalidBudget => some (.packDecode .story)
+  bodyFault (PackBodies.readStory bytes limits initial)
 
-/-- Map one Telling pack in native order: release-level format/header checks first, then
-the body reader. `headerFault` starts this with an empty budget, so shared accounting with
-earlier packs is not modeled. -/
+/-- Local release checks delegate all body error normalization to PackBodies. -/
 def tellingPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
-  match Pack.headerError .telling bytes with
-  | some fault => some fault
-  | none =>
-    match Telling.read bytes limits initial with
-    | .ok _ => none
-    | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .telling)
-    | .error .decode => some (.packDecode .telling)
-    | .error (.trailing _) => some (.trailingPackData .telling)
-    | .error (.limit _ _) => some (.decodeLimitExceeded .telling)
-    | .error .invalidBudget => some (.packDecode .telling)
+  bodyFault (PackBodies.readTelling bytes limits initial)
 
-/-- Map one Battle pack in native order: release-level format/header checks first, then
-the complete format-17 body reader. This is a data projection, not runtime validation.
-The release route passes a fresh local budget; shared six-pack accounting is not modeled. -/
+/-- Local release checks delegate all body error normalization to PackBodies. -/
 def battlePackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
-  match Pack.headerError .battle bytes with
-  | some fault => some fault
-  | none =>
-    match BattlePackReader.read bytes limits initial with
-    | .ok _ => none
-    | .error .magic => some (.packDecode .battle)
-    | .error (.format _ _) => some (.unsupportedPackFormat .battle)
-    | .error .decode => some (.packDecode .battle)
-    | .error (.trailing _) => some (.trailingPackData .battle)
-    | .error (.limit _ _) => some (.decodeLimitExceeded .battle)
-    | .error .invalidBudget => some (.packDecode .battle)
+  bodyFault (PackBodies.readBattle bytes limits initial)
 
-/-- World framing follows the native magic-first order, decodes the complete bounded
-body and exact end, then checks embedded metadata format. On success, retain the selected
-graph checks from the layout reader. A retired World can leave that semantic graph
-projection opaque only after its complete wire body has decoded. `headerFault` supplies
-a fresh local budget here; shared six-pack accounting is not modeled. -/
+/-- Apply selected graph semantics only after the complete World body has decoded. -/
+def worldGraphFault (world : PackBodies.WorldStage) : Option Err :=
+  match Body.read world.sourceBytes (Pack.headerLen .world) with
+  | .fault => some (.packDecode .world)
+  | .opaque => none
+  | .graph graph => (Body.graphFault graph).map fun _ => .invalidRuntimeContent .world
+
+/-- Decode World in native magic-first order, then retain the selected graph checks.
+A retired World can leave that semantic graph projection opaque only after its complete
+wire body has decoded. -/
 def worldPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
-  match WorldPackReader.read bytes limits initial with
-  | .error .notAPack => some (.packDecode .world)
-  | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .world)
-  | .error .decode => some (.packDecode .world)
-  | .error (.trailing _) => some (.trailingPackData .world)
-  | .error (.embeddedFormat _) => some (.unsupportedPackFormat .world)
-  | .error (.limit _ _) => some (.decodeLimitExceeded .world)
-  | .error .invalidBudget => some (.packDecode .world)
-  | .ok _ =>
-    match Body.read bytes (Pack.headerLen .world) with
-    | .fault => some (.packDecode .world)
-    | .opaque => none
-    | .graph graph => (Body.graphFault graph).map fun _ => .invalidRuntimeContent .world
+  match PackBodies.readWorld bytes limits initial with
+  | .error error => some error
+  | .ok world => worldGraphFault world
 
-/-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-complete body-reader fault for World, Battle, Narration, Story, Codex or Telling.
-Body-reader budgets start locally for each pack. -/
-def headerFault (bytesOf : Role → ByteArray) : Option Err :=
-  Role.packs.findSome? fun r =>
-    if r == .world then worldPackFault (bytesOf r) Decode.releaseLimits {}
-    else if r == .battle then battlePackFault (bytesOf r) Decode.releaseLimits {}
-    else if r == .narration then narrationPackFault (bytesOf r) Decode.releaseLimits {}
-    else if r == .story then storyPackFault (bytesOf r) Decode.releaseLimits {}
-    else if r == .telling then tellingPackFault (bytesOf r) Decode.releaseLimits {}
-    else match Pack.headerError r (bytesOf r) with
-    | some e => some e
-    | none =>
-      if r == .codex then
-        match Codex.read (bytesOf r) Decode.releaseLimits {} with
-        | .ok _ => none
-        | .error (.unsupportedFormat _) => some (.unsupportedPackFormat r)
-        | .error .decode => some (.packDecode r)
-        | .error (.trailing _) => some (.trailingPackData r)
-        | .error (.limit _ _) => some (.decodeLimitExceeded r)
-        | .error .invalidBudget => some (.packDecode r)
-      else none
+/-- The first body refusal in native order. World is decoded once; its selected graph
+check runs before the remaining five share its exact accumulated budget. -/
+def headerFault (bytesOf : Role → ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match PackBodies.readWorld (bytesOf .world) limits initial with
+  | .error error => some error
+  | .ok world =>
+    match worldGraphFault world with
+    | some fault => some fault
+    | none => bodyFault (PackBodies.readRemaining bytesOf limits world)
 
-/-- A full BattlePack body decode refusal is reported before later pack-link checks.
-The accepted World route excludes the only earlier pack refusal. -/
+/-- A full BattlePack decode refusal is reported before later pack-link checks. The
+premises retain the successfully decoded World stage and its graph acceptance; Battle's
+reader starts from that stage's actual accumulated budget. -/
 theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
-    (worldAccepted : worldPackFault (bytesOf .world) Decode.releaseLimits {} = none)
+    (limits : Decode.Limits) (initial : Decode.St) (world : PackBodies.WorldStage)
+    (worldDecoded : PackBodies.readWorld (bytesOf .world) limits initial = .ok world)
+    (worldAccepted : worldGraphFault world = none)
     (battleHeader : Pack.headerError .battle (bytesOf .battle) = none)
-    (battleDecode : BattlePackReader.read (bytesOf .battle) Decode.releaseLimits {} = .error .decode) :
-    headerFault bytesOf = some (.packDecode .battle) := by
-  simp [headerFault, Role.packs, worldAccepted, battlePackFault, battleHeader, battleDecode]
+    (battleDecode : BattlePackReader.read (bytesOf .battle) limits world.view.budget = .error .decode) :
+    headerFault bytesOf limits initial = some (.packDecode .battle) := by
+  have battleRefusal := PackBodies.readBattle_decode_error
+    (bytesOf .battle) limits world.view.budget battleHeader battleDecode
+  simp [headerFault, bodyFault, worldDecoded, worldAccepted, PackBodies.readRemaining,
+    battleRefusal, bind, Except.bind]
 
 /-- After every pack is decoded: the battle pack's own validity, then the links between
 the world and battle packs (calibration stamps, then mirrors). -/
@@ -626,7 +575,7 @@ def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (R
   | .ok recipe =>
   if recipe != m.recipe then .error (invalid "recipe-digest")
   else
-    match headerFault bytesOf with
+    match headerFault bytesOf Decode.releaseLimits {} with
     | some e => .error e
     | none =>
       let frames := framesOf bytesOf

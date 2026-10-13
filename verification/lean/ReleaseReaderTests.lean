@@ -2,6 +2,7 @@ import Aincrad.Content.Release
 
 open Aincrad.Content
 open Aincrad.Content.Json
+open Aincrad.Content.Layout
 
 namespace ReleaseReaderTests
 
@@ -180,6 +181,60 @@ private def goodWorldMagicWrongFormat : ByteArray := ByteArray.mk #[
   0x41, 0x32, 0x50, 0x4b, 0x56, 0x00, 0x00, 0x00
 ]
 
+private def admissionFault (bytesOf : Role → ByteArray) : Option Err :=
+  headerFault bytesOf Decode.releaseLimits {}
+
+private def worldGraphCountOffsets (bytes : ByteArray) : Option (Nat × Nat) := do
+  let (retired, p) ← Pack.varint bytes (Pack.headerLen .world) 64
+  if retired != 0 then none
+  let p ← Ty.skip Body.env bytes .str p
+  let (_, p) ← Pack.varint bytes p 32
+  let (sourceCount, p) ← Pack.varint bytes p 64
+  if sourceCount > bytes.size then none
+  let (_, p) ← Body.readMany Body.readSource bytes sourceCount p []
+  let p ← Ty.skip Body.env bytes TuningDef p
+  let p ← Ty.skip Body.env bytes AgentScoring p
+  let p ← Ty.skip Body.env bytes WorldPhysics p
+  let p ← Ty.skip Body.env bytes (.var 32) p
+  let p ← Ty.skip Body.env bytes (.var 16) p
+  let p ← Ty.skip Body.env bytes PopulationDef p
+  let locationOffset := p
+  let (locationCount, p) ← Pack.varint bytes p 64
+  if locationCount != 0 then none
+  let edgeOffset := p
+  let (edgeCount, _) ← Pack.varint bytes p 64
+  if edgeCount != 0 then none
+  return (locationOffset, edgeOffset)
+
+private def invalidLocationEntry : ByteArray := ByteArray.mk #[
+  1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
+]
+
+private def invalidGraphWorld : ByteArray := Id.run do
+  let some (locationOffset, _) := worldGraphCountOffsets emptyWorldFrame
+    | return ByteArray.empty
+  let withOneLocation := mutate emptyWorldFrame locationOffset 1
+  return (withOneLocation.extract 0 (locationOffset + 1)) ++ invalidLocationEntry ++
+    (withOneLocation.extract (locationOffset + 1) withOneLocation.size)
+
+private def nonemptyRetiredPrefix : ByteArray :=
+  mutate (emptyWorldFrame.extract 0 9) 8 1
+
+private def completeRetiredWorld : ByteArray := Id.run do
+  let withOneRetired := mutate emptyWorldFrame 8 1
+  return (withOneRetired.extract 0 9) ++ ByteArray.mk #[0, 0] ++
+    (withOneRetired.extract 9 withOneRetired.size)
+
+private def bodyIsOpaque (bytes : ByteArray) : Bool :=
+  match Body.read bytes (Pack.headerLen .world) with
+  | .opaque => true
+  | _ => false
+
+private def graphWorldLimit : Decode.Limits :=
+  match PackBodies.readWorld invalidGraphWorld Decode.releaseLimits {} with
+  | .ok world => { Decode.releaseLimits with total := world.view.budget.total, strings := 393 }
+  | .error _ => { Decode.releaseLimits with total := 0, strings := 0 }
+
 /- Native World loading checks magic before the frame format, unlike the other
 release pack routes. Complete body decoding then checks EOF before meta.format. -/
 #guard worldPackFault badWorldMagicWrongFormat Decode.releaseLimits {} == some (.packDecode .world)
@@ -216,13 +271,39 @@ prior counters. -/
 
 /- A complete World body is routed before Battle; malformed World bytes win
 over a simultaneous Battle refusal, while a valid World lets that refusal through. -/
-#guard headerFault (withWorldAndBattle badWorldMagicWrongFormat battleFrame) == some (.packDecode .world)
-#guard headerFault (withWorldAndBattle (emptyWorldFrame.extract 0 (emptyWorldFrame.size - 1)) battleFrame) ==
+#guard admissionFault (withWorldAndBattle badWorldMagicWrongFormat battleFrame) == some (.packDecode .world)
+#guard admissionFault (withWorldAndBattle (emptyWorldFrame.extract 0 (emptyWorldFrame.size - 1)) battleFrame) ==
   some (.packDecode .world)
-#guard headerFault (withWorldAndBattle (emptyWorldFrame.push 0) battleFrame) ==
+#guard admissionFault (withWorldAndBattle (emptyWorldFrame.push 0) battleFrame) ==
   some (.trailingPackData .world)
-#guard headerFault (withWorldAndBattle emptyWorldFrame battleFrame) == some (.packDecode .battle)
-#guard headerFault (withWorldAndBattle populatedWorldFrame battleFrame) == some (.packDecode .battle)
+#guard admissionFault (withWorldAndBattle emptyWorldFrame battleFrame) == some (.packDecode .battle)
+#guard admissionFault (withWorldAndBattle populatedWorldFrame battleFrame) == some (.packDecode .battle)
+
+/- A valid full wire body with one non-dense location reaches the selected graph
+check. Its refusal precedes a later body EOF, trailing byte, or pooled budget limit. -/
+#guard match Body.read invalidGraphWorld (Pack.headerLen .world) with
+  | .graph graph => Body.graphFault graph == some "location-ids-not-dense"
+  | _ => false
+#guard worldPackFault invalidGraphWorld Decode.releaseLimits {} ==
+  some (.invalidRuntimeContent .world)
+#guard admissionFault (withWorldAndBattle invalidGraphWorld battleFrame) ==
+  some (.invalidRuntimeContent .world)
+#guard admissionFault (withWorldAndBattle invalidGraphWorld (fullBattleFrame.push 0)) ==
+  some (.invalidRuntimeContent .world)
+#guard headerFault (withWorldAndBattle emptyWorldFrame fullBattleFrame) graphWorldLimit {} ==
+  some (.decodeLimitExceeded .battle)
+#guard headerFault (withWorldAndBattle invalidGraphWorld fullBattleFrame) graphWorldLimit {} ==
+  some (.invalidRuntimeContent .world)
+
+/- A retired World is opaque to the selected graph reader only after its complete
+wire body decodes; the same nonempty prefix cannot bypass a full-reader refusal. -/
+#guard bodyIsOpaque nonemptyRetiredPrefix
+#guard worldPackFault nonemptyRetiredPrefix Decode.releaseLimits {} == some (.packDecode .world)
+#guard admissionFault (withWorldAndBattle nonemptyRetiredPrefix battleFrame) == some (.packDecode .world)
+#guard (match PackBodies.readWorld completeRetiredWorld Decode.releaseLimits {} with
+  | .ok world => bodyIsOpaque world.sourceBytes
+  | .error _ => false)
+#guard admissionFault (withWorldAndBattle completeRetiredWorld battleFrame) == some (.packDecode .battle)
 
 /- The frozen controls retain both a small body and a nonempty body. The decoded
 projection checks UTF-8, vectors, nested ability fields, work data, and body parts. -/
@@ -240,15 +321,15 @@ projection checks UTF-8, vectors, nested ability fields, work data, and body par
 route then reaches the next listed pack, whose empty bytes are a known refusal. -/
 #guard battlePackFault emptyBattleFrame Decode.releaseLimits {} == none
 #guard battlePackFault fullBattleFrame Decode.releaseLimits {} == none
-#guard headerFault (withBattle emptyBattleFrame) == some (.packDecode .narration)
-#guard headerFault (withBattle fullBattleFrame) == some (.packDecode .narration)
+#guard admissionFault (withBattle emptyBattleFrame) == some (.packDecode .narration)
+#guard admissionFault (withBattle fullBattleFrame) == some (.packDecode .narration)
 
 /- Every one-byte tail value retained by the trailing control remains a Battle
 body refusal, ahead of a malformed later narration pack. -/
-#guard headerFault (withTrailingBattle 0) == some (.trailingPackData .battle)
-#guard headerFault (withTrailingBattle 128) == some (.trailingPackData .battle)
-#guard headerFault (withTrailingBattle 255) == some (.trailingPackData .battle)
-#guard headerFault withTrailingControl == some (.trailingPackData .battle)
+#guard admissionFault (withTrailingBattle 0) == some (.trailingPackData .battle)
+#guard admissionFault (withTrailingBattle 128) == some (.trailingPackData .battle)
+#guard admissionFault (withTrailingBattle 255) == some (.trailingPackData .battle)
+#guard admissionFault withTrailingControl == some (.trailingPackData .battle)
 
 /- The wrapper preserves release format-first precedence before the standalone
 BattlePack reader checks magic and parses the full body. -/
@@ -270,8 +351,8 @@ release boundary. -/
 #guard (match Body.read emptyWorldFrame (Pack.headerLen .world) with
   | .graph graph => Body.graphFault graph == none
   | _ => false)
-#guard headerFault (withBattle battleFrame) == some (.packDecode .battle)
-#guard headerFault (withBattle badFormatBadMagic) ==
+#guard admissionFault (withBattle battleFrame) == some (.packDecode .battle)
+#guard admissionFault (withBattle badFormatBadMagic) ==
   some (.unsupportedPackFormat .battle)
 
 end ReleaseReaderTests

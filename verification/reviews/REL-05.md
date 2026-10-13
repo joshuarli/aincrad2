@@ -21,11 +21,13 @@ Earlier verdict `weaker-than-the-contract`, 4 findings (2 medium).
    `buildMembers`, no format theorem for `validateInputs`, `validateCalibration`, `Pack.headerError`.
 3. Two-pass equivalence by inspection (low). **Addressed as a labelled conformance claim**: the register gap says
    production's two-pass order is "reproduced for the faults of the corpus".
-4. Pack-body and trailing-pack faults (low). **Partially addressed**: all six body decode, trailing-byte
-   and limit refusals are modeled from per-pack empty budgets. World decodes its complete bounded wire
-   body, then retains only its selected graph checks; Release routing does not thread one shared
-   six-pack budget. Complete body decoding adds no runtime-validity or whole-release claim. The corpus
-   was not rerun in this tranche.
+4. Pack-body and trailing-pack faults (low). **Partially addressed**: Release admission now decodes
+   World once, applies its selected graph checks, and carries the resulting budget through the other
+   five readers. Retained real-pack guards show pooled total refusals at Telling and string-byte
+   refusals at Narration even though each pack succeeds under the same limits on its own; a wire-valid
+   invalid World graph precedes later Battle EOF, trailing, and budget refusals. This is model-route
+   evidence only: the corpus and native loader were not rerun here, and World phase-four/runtime
+   validation remains outside the slice.
 
 ## Contract
 
