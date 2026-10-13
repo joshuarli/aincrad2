@@ -57,19 +57,3 @@ The forwarding and non-unwinding obligations follow the standard
 [GlobalAlloc contract](https://doc.rust-lang.org/std/alloc/trait.GlobalAlloc.html).
 Optional call-stack capture is not included in the allocator: safe Rust
 backtrace capture may allocate and requires a separate reviewed design.
-
-## Isolated verification
-
-No workspace linking or Cargo mutation is needed:
-
-```sh
-rustc --edition=2024 --test src/lib.rs -o /tmp/a2-allocation-audit-tests
-/tmp/a2-allocation-audit-tests
-```
-
-The fourteen tests cover memory forwarding, alignment, retained bytes during resizing,
-zero initialization, request/deallocation counts, nested gross/exclusive phases,
-all named subphases, scheduler phases nesting around applied turns, sequential reset, panic restoration, independent threads,
-exclusion of tool work, balanced nested timings, and abort rather than unwind
-when allocator counters overflow. Tests call the allocator directly so parallel
-test-harness traffic cannot affect their counts.

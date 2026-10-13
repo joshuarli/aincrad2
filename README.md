@@ -26,10 +26,6 @@ Each run output path must be a new directory. `play` lets you control one charac
 inside a separate offline run; it does not join a live shared realm. `worldlab --help`
 lists commands and options.
 
-Source checkout setup and realm operation are documented in [OPERATIONS](docs/OPERATIONS.md).
-The current design and development status are in [VISION](docs/VISION.md) and
-[ROADMAP](docs/ROADMAP.md).
-
 ## License
 
 The repository has no top-level license file or workspace license declaration.
