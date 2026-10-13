@@ -58,12 +58,12 @@ fn projection_paths() -> Vec<ProjectionObservation> {
                     .iter()
                     .map(|component| ProjectionObservation {
                         path: component.path.to_owned(),
-                        shape: component.shape,
+                        shape: Some(component.shape),
                     })
                     .collect::<Vec<_>>()
             } else if let (Some(path), Some(shape)) = (field.claim.path, field.projected_shape) {
                 path.split(',')
-                    .map(|path| ProjectionObservation { path: path.to_owned(), shape })
+                    .map(|path| ProjectionObservation { path: path.to_owned(), shape: Some(shape) })
                     .collect()
             } else {
                 Vec::new()
@@ -88,7 +88,7 @@ fn enum_evidence() -> Vec<EnumEvidence> {
 }
 
 fn report() -> extraction_audit::CheckReport {
-    extraction_audit::check(&census(), &claims(), &projection_paths(), &enum_evidence())
+    extraction_audit::check(&census(), &claims(), Some(&projection_paths()), Some(&enum_evidence()))
 }
 
 fn fixture(name: &str) -> Value {
@@ -119,6 +119,9 @@ fn census_and_declared_profile_are_complete() {
     assert_eq!(result.safety_parsed_unmodeled_rows, 2_747);
     assert_eq!(result.safety_omitted_rows, 1);
     assert_eq!(result.examples.len(), 63);
+
+    let unobserved = extraction_audit::check(&census(), &claims(), None, None);
+    assert!(!unobserved.findings.iter().any(|finding| matches!(finding, Finding::MissingProjection { .. })));
 }
 
 #[test]
@@ -129,7 +132,7 @@ fn missing_modeled_projection_is_reported() {
     let observed = claims.iter_mut().find(|(name, _)| name == field).expect("projection exists");
     observed.1 = None;
 
-    let result = extraction_audit::check(&census(), &claims, &projection_paths(), &enum_evidence());
+    let result = extraction_audit::check(&census(), &claims, Some(&projection_paths()), Some(&enum_evidence()));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::MissingProjection { field: found } if found == field)));
 }
 
@@ -139,7 +142,7 @@ fn duplicated_census_fields_are_reported_even_when_row_counts_match() {
     let duplicated_name = census[0].production.clone();
     census.last_mut().expect("census is nonempty").production = duplicated_name.clone();
 
-    let result = extraction_audit::check(&census, &claims(), &projection_paths(), &enum_evidence());
+    let result = extraction_audit::check(&census, &claims(), Some(&projection_paths()), Some(&enum_evidence()));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::DuplicateCensusField { field } if field == &duplicated_name)));
 }
 
@@ -154,9 +157,9 @@ fn wrong_units_are_not_accepted_as_summary_shapes() {
     };
     let mut paths = projection_paths();
     let observation = paths.iter_mut().find(|observation| observation.path == path).expect("projection path exists");
-    observation.shape = observation.shape.with_unit(unit);
+    observation.shape = Some(observation.shape.expect("declared observation shape").with_unit(unit));
 
-    let result = extraction_audit::check(&census(), &claims(), &paths, &enum_evidence());
+    let result = extraction_audit::check(&census(), &claims(), Some(&paths), Some(&enum_evidence()));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::MismatchedSummary { field: found, .. } if found == field)));
 }
 
@@ -185,7 +188,7 @@ fn added_enum_variants_fail_coverage() {
     let variant = fixture["variant"].as_str().expect("fixture variant").to_owned();
     role.reader_variants.push(variant.clone());
 
-    let result = extraction_audit::check(&census(), &claims(), &projection_paths(), &evidence);
+    let result = extraction_audit::check(&census(), &claims(), Some(&projection_paths()), Some(&evidence));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::VariantSetMismatch { set: VariantSet::PayloadRole, extra_reader, .. } if extra_reader.contains(&variant))));
 }
 
@@ -200,7 +203,7 @@ fn payload_role_order_is_preserved() {
     let second_at = roles.reader_variants.iter().position(|role| role == second).expect("second role position");
     roles.reader_variants.swap(first_at, second_at);
 
-    let result = extraction_audit::check(&census(), &claims(), &projection_paths(), &evidence);
+    let result = extraction_audit::check(&census(), &claims(), Some(&projection_paths()), Some(&evidence));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::VariantOrderMismatch { set: VariantSet::PayloadRole, side: "reader", .. })));
     assert!(!result.findings.iter().any(|finding| matches!(finding, Finding::VariantSetMismatch { set: VariantSet::PayloadRole, .. })));
 }
@@ -235,6 +238,6 @@ fn summary_cannot_be_relabelled_exact() {
     claim.class = ProjectionClass::Exact;
     observed.1 = Some(claim);
 
-    let result = extraction_audit::check(&census(), &claims, &projection_paths(), &enum_evidence());
+    let result = extraction_audit::check(&census(), &claims, Some(&projection_paths()), Some(&enum_evidence()));
     assert!(result.findings.iter().any(|finding| matches!(finding, Finding::FalseProjectionClaim { field: found, expected: ProjectionClass::Summary, observed: ProjectionClass::Exact } if found == field)));
 }
