@@ -112,11 +112,12 @@ fn audit_area_70_targets_have_distinct_rng_keys() {
     let mut battle=Battle::new(&lab.pack,&setup,Recorder::Full);wait_to(&mut battle,ActorId(0));battle.submit(ActorId(0),ActionIntent {generation:a2_battle::SourceGeneration(0),instance:crate::tests::intent(&battle,ActorId(0),id,None).instance,ability:id,targets:TargetSpec::Actors(vec![ActorId(1)]),aim:None,stance:None}).unwrap();let outcome=battle.run(&mut Doctrine::new(&lab.pack));let mut keys:Vec<_>=outcome.trace.unwrap().records.iter().filter_map(|entry|if let a2_battle::record::Detail::Margin {stream,..}=entry.detail {Some(stream.2)} else {None}).collect();let count=keys.len();assert_eq!(count,70);keys.sort();keys.dedup();assert_eq!(keys.len(),count);
 }
 #[test]
-fn audit_lethal_same_tick_trade_releases_both_sources() {
+fn audit_lethal_same_tick_trade_drops_the_fallen_sources_blow() {
     let mut lab=lab();let id=controlled(&mut lab);let Effect::Damage(spec)=&mut lab.pack.abilities[id.index()].effects[0] else {panic!("damage")};spec.power=a2_battle::pack::Power::Fixed(10000);
     let mut actors=vec![human(&lab,0,0),human(&lab,1,1)];for actor in &mut actors {actor.build.abilities.push(id);}let setup=setup(actors,5);let mut battle=Battle::new(&lab.pack,&setup,Recorder::Full);
     for who in [0u16,1] {wait_to(&mut battle,ActorId(who));battle.submit(ActorId(who),ActionIntent {generation:a2_battle::SourceGeneration(0),instance:crate::tests::intent(&battle,ActorId(who),id,None).instance,ability:id,targets:TargetSpec::Part {actor:ActorId(1-who),part:part(&lab,&setup.combatants[usize::from(1-who)],"torso")},aim:None,stance:None}).unwrap();}
-    let outcome=battle.run(&mut Doctrine::new(&lab.pack));assert!(outcome.carryover.iter().all(|actor|!actor.alive));assert_eq!(outcome.impacts.len(),2);
+    // The blow that resolves first kills; the fallen fighter's own due blow is dropped, not landed.
+    let outcome=battle.run(&mut Doctrine::new(&lab.pack));assert_eq!(outcome.carryover.iter().filter(|actor|!actor.alive).count(),1);assert_eq!(outcome.impacts.len(),1);assert!(outcome.carryover[0].alive&&!outcome.carryover[1].alive);
 }
 #[test]
 fn audit_tail_lost_during_startup_cancels_without_stagger() {
