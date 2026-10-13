@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 global.MiniSearch = require('./minisearch.js');
-const { createReportSearch } = require('./search.js');
+const { createReportSearch, searchHitWhat } = require('./search.js');
 
 const entry = (title, kind, text, tip = '') => ({
     dataset: { title, eyebrow: kind, tip },
@@ -130,4 +130,17 @@ test('results can be narrowed to one group, and the counts say what each group h
     assert.deepEqual(search.search('Tolbana', 'person').map(result => result.id).sort(), ['p1', 'p2']);
     assert.deepEqual(search.search('Tolbana', 'reason').map(result => result.id), ['w1']);
     assert.deepEqual(search.search('Tolbana', 'story'), []);
+});
+
+test('a hit says its kind and one figure, never the sentence a tooltip tells', () => {
+    // A weapon is chosen for its attack, not the durability that comes first in its tooltip.
+    assert.equal(searchHitWhat('Rare weapon', 'Durability 192 · Attack 54 · +4 per upgrade · Buy 384 · sell 128 col'), 'Rare weapon · Attack 54');
+    assert.equal(searchHitWhat('Common armor', 'Durability 90 / 90\nDefense 12\nBuy 40 · sell 10 col'), 'Common armor · Defense 12');
+    assert.equal(searchHitWhat('Uncommon book', 'Buy 180 · sell 45 col'), 'Uncommon book · Buy 180');
+    // A person is told by their eyebrow's kind alone, so the rank in it is not said twice.
+    assert.equal(searchHitWhat('Player · #1 of 100 in fighting', '#1 in fighting · level 7 · frontliner'), 'Player · #1 in fighting');
+    // A sentence, or a tooltip with no figure, leaves the kind alone.
+    assert.equal(searchHitWhat('Rare book', 'Given to Haruto Yamazaki for a quest on day 5, now Haruto Yamazaki’s'), 'Rare book');
+    assert.equal(searchHitWhat('Chapter', ''), 'Chapter');
+    assert.equal(searchHitWhat('Weapon family', undefined), 'Weapon family');
 });

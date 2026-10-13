@@ -98,4 +98,13 @@ async function createReportSearch(entries) {
         },
     };
 }
-if (typeof module !== 'undefined') module.exports = { createReportSearch, reportSearchText, searchGroups };
+// What a hit says of itself at its right: the kind of entry and one figure of it ("Rare weapon · Attack 54"). The figure is the
+// stat a piece is chosen for (its attack or defense) where it has one, else the first short figure a tooltip gives. A tooltip
+// that is a sentence has no figure to take, and the sentence is for the tooltip, so such a hit gives its kind alone.
+function searchHitWhat(eyebrow, tip) {
+    const kind = eyebrow.split(' · ')[0];
+    const figures = (tip ?? '').split(/\n| · /).map(part => part.trim()).filter(part => part.length <= 24 && /\d/.test(part));
+    const figure = figures.find(part => /^(Attack|Defense) \d/.test(part)) ?? figures[0];
+    return figure ? `${kind} · ${figure}` : kind;
+}
+if (typeof module !== 'undefined') module.exports = { createReportSearch, reportSearchText, searchGroups, searchHitWhat };
