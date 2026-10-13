@@ -432,8 +432,10 @@ impl<'a> Ctx<'a> {
             let ended=match expedition.ending {a2_sim::expedition::Ending::BossFell(fallen)=>escape(&ended_plain).replace(&escape(&self.label(Ref::Boss(fallen))),&self.mention(Ref::Boss(fallen))),_=>escape(&ended_plain)};
             let went=self.outings.chronicled().went(world,expedition).len();
             let label=self.label(Ref::Expedition(expedition.id));
+            // A company that went out more than once has marches that are named alike and tell alike; when each set out is what
+            // tells them apart.
             // How it ended is the end of the march's name where its name says it, and is not said again beside it.
-            let mut counted=format!("{} · {}",plural(i64::try_from(went).expect("people fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"));
+            let mut counted=format!("day {} {:02}:{:02} · {} · {}",expedition.started.day(),expedition.started.minute_of_day()/60,expedition.started.minute_of_day()%60,plural(i64::try_from(went).expect("people fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"));
             if !label.ends_with(&ended_plain) {counted.push_str(&format!(" · {ended}"));}
             context! {link=>html(self.plain_link(Ref::Expedition(expedition.id),"expedition",&label).unwrap_or_else(||escape(&label))),said=>html(counted)}
         }).collect();
