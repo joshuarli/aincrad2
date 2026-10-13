@@ -1065,6 +1065,7 @@ struct SupervisedChild<'invocation> {
     action: String,
     guard: ReapingGuard<'invocation>,
     group: ReservedChildGroup<'invocation>,
+    terminal_cleanup_failure: Option<(String, String)>,
     child: Option<Child>,
     cleanup_timeout: Duration,
     input: Option<ChildStdin>,
@@ -1124,6 +1125,7 @@ impl<'invocation> SupervisedChild<'invocation> {
             action: action.into(),
             guard: guard.clone(),
             group,
+            terminal_cleanup_failure: None,
             child: Some(child),
             cleanup_timeout,
             input: None,
@@ -1292,13 +1294,28 @@ impl<'invocation> SupervisedChild<'invocation> {
     }
 
     fn child_exited(&mut self) -> Result<Option<ExitStatus>, A42Error> {
-        let Some(child) = self.child.as_mut() else {
-            return Ok(None);
+        let observation = match self.child.as_mut() {
+            Some(child) => child.try_wait(),
+            None => return Ok(None),
         };
-        child.try_wait().map_err(|error| A42Error::Protocol {
-            action: self.action.clone(),
-            reason: format!("cannot observe child exit: {error}"),
-        })
+        self.handle_child_exit_observation(observation)
+    }
+
+    fn handle_child_exit_observation(
+        &mut self,
+        observation: io::Result<Option<ExitStatus>>,
+    ) -> Result<Option<ExitStatus>, A42Error> {
+        match observation {
+            Ok(status) => Ok(status),
+            Err(error) => {
+                let child = self.child.take().expect("failed wait observation retains its child");
+                self.guard.retain_unwaitable_member(child, "A42 server child");
+                Err(A42Error::Protocol {
+                    action: self.action.clone(),
+                    reason: format!("cannot observe child exit: {error}"),
+                })
+            }
+        }
     }
 
     fn receive_event(&mut self, timeout: Duration, action: &str) -> Result<(), A42Error> {
@@ -1367,6 +1384,9 @@ impl<'invocation> SupervisedChild<'invocation> {
     }
 
     fn terminate(&mut self, action: &str) -> Result<(), A42Error> {
+        if let Some((action, reason)) = &self.terminal_cleanup_failure {
+            return Err(A42Error::Cleanup { action: action.clone(), reason: reason.clone() });
+        }
         self.input.take();
         let mut failures = Vec::new();
         if let Err(error) = self.group.terminate() {
@@ -1414,10 +1434,10 @@ impl<'invocation> SupervisedChild<'invocation> {
         if failures.is_empty() {
             Ok(())
         } else {
-            Err(A42Error::Cleanup {
-                action: action.into(),
-                reason: failures.join("; "),
-            })
+            let reason = failures.join("; ");
+            self.guard.record_cleanup_failure(&format!("{action}: {reason}"));
+            self.terminal_cleanup_failure = Some((action.into(), reason.clone()));
+            Err(A42Error::Cleanup { action: action.into(), reason })
         }
     }
 
@@ -1426,9 +1446,11 @@ impl<'invocation> SupervisedChild<'invocation> {
         if failures.is_empty() {
             Ok(())
         } else {
+            let reason = failures.join("; ");
+            self.guard.record_cleanup_failure(&format!("{action}: {reason}"));
             Err(A42Error::Cleanup {
                 action: action.into(),
-                reason: failures.join("; "),
+                reason,
             })
         }
     }
@@ -1942,6 +1964,78 @@ esac
         drop(finished);
         drop(guard);
         assert!(invocation.shutdown().is_err(), "pending cleanup remains visible at shutdown");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn lost_wait_ownership_transfers_child_and_fences_next_phase() {
+        const ECHILD_ERRNO: i32 = 10;
+
+        let scratch = Scratch::new();
+        let mut invocation = InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut child = SupervisedChild::spawn(
+            &guard,
+            &scratch.repo(),
+            Path::new("/bin/cat"),
+            &ProcessLaunch::default(),
+            "wait ownership control",
+            [],
+            true,
+            Duration::from_secs(1),
+        )
+        .expect("spawn scratch-owned child");
+
+        let error = child
+            .handle_child_exit_observation(Err(io::Error::from_raw_os_error(ECHILD_ERRNO)))
+            .expect_err("lost wait ownership is reported");
+        assert!(matches!(error, A42Error::Protocol { action, .. } if action == "wait ownership control"));
+        assert!(child.child.is_none(), "the member must leave local ownership before error presentation");
+        assert!(guard.ensure_active().is_err(), "lost wait ownership forbids another phase");
+
+        child.send_line("still-live-after-wait-error").expect("existing child remains usable for drain");
+        child.input.take();
+        child
+            .collect_until_closed(Instant::now() + Duration::from_secs(1), "wait ownership control")
+            .expect("scratch child exits after its input is released");
+        assert_eq!(child.stdout, "still-live-after-wait-error\n");
+        child.terminate("wait ownership cleanup").expect("reserved group cleanup completes");
+        drop(child);
+        drop(guard);
+        assert!(invocation.shutdown().is_err(), "the transferred member remains reported at shutdown");
+    }
+
+    #[test]
+    fn joined_reader_panics_fence_cleanup_and_keep_its_terminal_error() {
+        let scratch = Scratch::new();
+        let mut invocation = InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut finished = finished_supervised_child(&scratch, &guard);
+
+        finished.readers.push(thread::spawn(|| panic!("test-owned joined reader failure")));
+        let joined = finished
+            .join_readers("reader join control")
+            .expect_err("joined reader panic is a cleanup failure");
+        assert!(matches!(joined, A42Error::Cleanup { .. }));
+        assert!(guard.ensure_active().is_err(), "a joined worker failure fences the invocation");
+
+        finished.readers.push(thread::spawn(|| panic!("test-owned termination reader failure")));
+        let terminated = finished
+            .terminate("reader termination control")
+            .expect_err("termination must retain fully observed cleanup failure");
+        assert!(matches!(terminated, A42Error::Cleanup { .. }));
+        let repeated = finished
+            .terminate("reader termination retry")
+            .expect_err("repeated cleanup must preserve the terminal failure");
+        assert!(matches!(
+            repeated,
+            A42Error::Cleanup { action, reason }
+                if action == "reader termination control" && reason.contains("output reader panicked")
+        ));
+
+        drop(finished);
+        drop(guard);
+        assert!(invocation.shutdown().unwrap_err().contains("output reader panicked"));
     }
 
     #[test]
