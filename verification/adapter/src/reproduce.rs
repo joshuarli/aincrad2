@@ -345,6 +345,60 @@ pub(crate) fn mutation_certificate_status(report: &serde_json::Value, command: &
     Ok((crate::status::aggregate(statuses), !records.is_empty() && records.len() == command.expected_cases))
 }
 
+fn retained_reference(root: &Path, reference: &evidence::MutationArtifactReference) -> Result<evidence::RetainedArtifact, String> {
+    let path = dossier::relative(&reference.path)?;
+    let normalized = path.components().map(|component| component.as_os_str().to_str().ok_or("artifact path is not UTF-8")).collect::<Result<Vec<_>, _>>()?.join("/");
+    if normalized != reference.path || reference.path.contains('\\') { return Err("mutation artifact path must be a normalized relative name".into()); }
+    a2_release::Digest::parse(&reference.blake3)?;
+    if reference.mode > 0o777 { return Err("mutation artifact mode contains unsupported bits".into()); }
+    let artifact = evidence::RetainedArtifact { evidence_root: root.to_path_buf(), path: root.join(path), blake3: reference.blake3.clone(), byte_len: reference.byte_len, mode: reference.mode };
+    artifact.verify()?; Ok(artifact)
+}
+
+fn retained_process(root: &Path, output: &evidence::MutationProcessReferences) -> Result<evidence::RetainedProcessOutput, String> {
+    Ok(evidence::RetainedProcessOutput { stdout: retained_reference(root, &output.stdout)?, stderr: retained_reference(root, &output.stderr)?, exit_code: output.exit_code })
+}
+
+fn retained_report_run(root: &Path, run: &evidence::MutationReportRunReferences) -> Result<evidence::RetainedDetectorRun, String> {
+    Ok(evidence::RetainedDetectorRun::Report { report: retained_reference(root, &run.report)?, output: retained_process(root, &run.output)? })
+}
+
+/// The descriptor supplies file roles, never outcome authority. Reconstruct the
+/// core's retained evidence and require its real logs/reports to substantiate the
+/// certificate, including the claimed zero clean mismatches, through that reader.
+fn validate_certificate_artifacts(certificate: &evidence::MutationCertificate, source_root: &Path, evidence_root: &Path) -> Result<(), String> {
+    use evidence::{MutationArtifactDescriptor as D, DetectionSubject as S, RetainedMutationArtifacts as A};
+    let record = &certificate.detection;
+    let source = match &certificate.artifacts { D::Report { source, .. } | D::ReleaseCorpus { source, .. } | D::SelfTest { source, .. } => source };
+    for (name, reference, expected) in [("mutation.patch", &source.patch, &record.patch_blake3), ("expect", &source.expect, &record.expect_blake3)] {
+        if reference.path != format!("verification/corpus/mutations/{}/{name}", record.id) || &reference.blake3 != expected { return Err(format!("mutation source reference differs from named certificate pin: {} {name}", record.id)); }
+        retained_reference(source_root, reference)?;
+    }
+    let patch = source_root.join(&source.patch.path); let expect = source_root.join(&source.expect.path);
+    let mut mutant_digest = String::new();
+    let artifacts = match (&record.subject, &certificate.artifacts) {
+        (S::HarnessSelfTest { .. }, D::SelfTest { clean_test, mutant_test, .. }) => A::HarnessSelfTest { source_root: source_root.to_path_buf(), patch, expect, clean_test: retained_process(evidence_root, clean_test)?, mutant_test: retained_process(evidence_root, mutant_test)? },
+        (S::OracleCompared { adapter_blake3, .. } | S::NativeChoicePrivacy { adapter_blake3, .. }, D::Report { clean_build, mutant_build, clean_run, mutant_run, clean_adapter, mutated_adapter, .. }) => {
+            if &clean_adapter.blake3 != adapter_blake3 { return Err("clean artifact differs from nominated baseline detector".into()); }
+            mutant_digest = mutated_adapter.blake3.clone();
+            A::Semantic { source_root: source_root.to_path_buf(), patch, expect, clean_build: retained_process(evidence_root, clean_build)?, mutant_build: retained_process(evidence_root, mutant_build)?, clean_run: retained_report_run(evidence_root, clean_run)?, mutant_run: retained_report_run(evidence_root, mutant_run)?, clean_adapter: retained_reference(evidence_root, clean_adapter)?, mutated_adapter: retained_reference(evidence_root, mutated_adapter)? }
+        },
+        (S::ReleaseCorpus { adapter_blake3, .. }, D::ReleaseCorpus { clean_build, mutant_build, clean_run, mutant_run, clean_adapter, mutated_adapter, .. }) => {
+            if &clean_adapter.blake3 != adapter_blake3 { return Err("clean artifact differs from nominated baseline detector".into()); }
+            mutant_digest = mutated_adapter.blake3.clone();
+            A::Semantic { source_root: source_root.to_path_buf(), patch, expect, clean_build: retained_process(evidence_root, clean_build)?, mutant_build: retained_process(evidence_root, mutant_build)?, clean_run: evidence::RetainedDetectorRun::ReleaseCorpus { output: retained_process(evidence_root, clean_run)? }, mutant_run: evidence::RetainedDetectorRun::ReleaseCorpus { output: retained_process(evidence_root, mutant_run)? }, clean_adapter: retained_reference(evidence_root, clean_adapter)?, mutated_adapter: retained_reference(evidence_root, mutated_adapter)? }
+        },
+        _ => return Err("mutation artifact variant differs from the detector subject".into()),
+    };
+    if let A::Semantic { clean_adapter, mutated_adapter, .. } = &artifacts {
+        if record.detected && clean_adapter.blake3 == mutated_adapter.blake3 { return Err("detected semantic mutation cannot reuse the clean detector bytes".into()); }
+    }
+    let claimed = evidence::MutationEvidence { id: record.id.clone(), class: record.class.clone(), patch_blake3: record.patch_blake3.clone(), expect_blake3: record.expect_blake3.clone(), mutated_adapter_blake3: mutant_digest, detector: record.detector.clone(), expected_failing_cases: record.expected_failing_cases.clone(), failing_cases: record.failing_cases.clone(), unmutated_mismatches: 0, detected: record.detected, artifacts };
+    let checked = claimed.artifact_descriptor()?;
+    if serde_json::to_value(&checked).map_err(|e| e.to_string())? != serde_json::to_value(&certificate.artifacts).map_err(|e| e.to_string())? { return Err("mutation artifact roles differ after core revalidation".into()); }
+    Ok(())
+}
+
 pub(crate) fn qualified_report_status(path: &Path, command: &dossier::Command, request: &Request, directory: &Path) -> Result<(Status, bool), String> {
     if command.report_kind == ReportKind::MutationDetection {
         let expected = dossier::mutation_expected_records(request, directory, command)?;
@@ -574,6 +628,51 @@ mod tests {
         assert!(!stage.path.exists()); assert!(output.join("mutation-evidence/mutations/harness-mutation.json").is_file());
         assert!(output.join("mutation-evidence/scratch/control.log").is_file());
         assert_eq!(dossier::input_digest(&request.inputs["mutation-root"], &scratch.0.join("inputs/mutation-root")).unwrap(), request.inputs["mutation-root"].blake3);
+    }
+    #[test]
+    fn dossier_typed_selftest_artifacts_recheck_core_verdicts_and_two_roots() {
+        let (scratch, request, certificate, source, evidence_root) = selftest_certificate_fixture();
+        validate_certificate_artifacts(&certificate, &source, &evidence_root).unwrap();
+        assert!(validate_certificate_artifacts(&certificate, &evidence_root, &source).is_err());
+        let value = serde_json::to_value(&certificate).unwrap(); assert_eq!(value["artifacts"]["kind"], "self-test"); assert!(value["artifacts"].get("mutated_adapter").is_none());
+        let mut wrong = certificate; wrong.detection.detected = false; wrong.detection.failing_cases.clear();
+        assert!(validate_certificate_artifacts(&wrong, &source, &evidence_root).unwrap_err().contains("recorded result"));
+        assert_eq!(dossier::input_digest(&request.inputs["mutation-root"], &scratch.0.join("inputs/mutation-root")).unwrap(), request.inputs["mutation-root"].blake3);
+    }
+
+    fn selftest_certificate_fixture() -> (dossier::tests::Scratch, Request, evidence::MutationCertificate, std::path::PathBuf, std::path::PathBuf) {
+        let (scratch, request) = dossier::tests::mutation_fixture(); let source = scratch.0.join("inputs/mutation-root").canonicalize().unwrap();
+        let root = scratch.0.join("retained-evidence"); std::fs::create_dir(&root).unwrap(); let root = root.canonicalize().unwrap();
+        let artifact = |name: &str, bytes: &str| {
+            let path = root.join(name); std::fs::write(&path, bytes).unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            evidence::RetainedArtifact { evidence_root: root.clone(), path: path.clone(), blake3: evidence::digest_file(&path).unwrap(), byte_len: std::fs::metadata(&path).unwrap().len(), mode: std::fs::metadata(path).unwrap().permissions().mode() & 0o777 }
+        };
+        let expected = dossier::mutation_expected_records(&request, &scratch.0, request.commands.last().unwrap()).unwrap();
+        let record: evidence::DetectionRecord = serde_json::from_value(expected["harness-mutation"].clone()).unwrap();
+        let producer = evidence::MutationEvidence { id: record.id.clone(), class: record.class.clone(), patch_blake3: record.patch_blake3.clone(), expect_blake3: record.expect_blake3.clone(), mutated_adapter_blake3: String::new(), detector: record.detector.clone(), expected_failing_cases: record.expected_failing_cases.clone(), failing_cases: record.failing_cases.clone(), unmutated_mismatches: 0, detected: true, artifacts: evidence::RetainedMutationArtifacts::HarnessSelfTest { source_root: source.clone(), patch: source.join("verification/corpus/mutations/harness-mutation/mutation.patch"), expect: source.join("verification/corpus/mutations/harness-mutation/expect"), clean_test: evidence::RetainedProcessOutput { stdout: artifact("clean.stdout", "test comparison-boundary ... ok\n"), stderr: artifact("clean.stderr", ""), exit_code: Some(0) }, mutant_test: evidence::RetainedProcessOutput { stdout: artifact("mutant.stdout", "test comparison-boundary ... FAILED\n"), stderr: artifact("mutant.stderr", ""), exit_code: Some(101) } } };
+        let certificate = evidence::MutationCertificate { detection: record, artifacts: producer.artifact_descriptor().unwrap() };
+        (scratch, request, certificate, source, root)
+    }
+    #[test]
+    fn dossier_typed_artifact_reader_refuses_missing_tampered_modes_and_aliases() {
+        use std::os::unix::{fs::PermissionsExt, fs::symlink};
+        for kind in ["missing", "bytes", "mode", "alias", "absolute", "dot", "outside"] {
+            let (_scratch, _, mut certificate, source, root) = selftest_certificate_fixture();
+            let reference = match &mut certificate.artifacts { evidence::MutationArtifactDescriptor::SelfTest { mutant_test, .. } => &mut mutant_test.stdout, _ => unreachable!() };
+            let path = root.join(&reference.path);
+            match kind {
+                "missing" => std::fs::remove_file(&path).unwrap(),
+                "bytes" => std::fs::write(&path, "test comparison-boundary ... ok\n").unwrap(),
+                "mode" => std::fs::set_permissions(&path, std::fs::Permissions::from_mode(reference.mode ^ 0o100)).unwrap(),
+                "alias" => { std::fs::remove_file(&path).unwrap(); symlink("clean.stdout", &path).unwrap(); },
+                "absolute" => reference.path = path.to_str().unwrap().into(),
+                "dot" => reference.path = format!("./{}", reference.path),
+                "outside" => reference.path = format!("../{}", reference.path),
+                _ => unreachable!(),
+            }
+            assert!(validate_certificate_artifacts(&certificate, &source, &root).is_err(), "{kind}");
+        }
     }
     #[test]
     fn dossier_mutation_export_paths_require_an_in_stage_ordinary_file() {
