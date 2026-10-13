@@ -117,3 +117,36 @@ statement, profile, formal theorem names, dependencies, symbols, assumptions, wi
 evidence classes, cases and gaps. Statuses, owner, priority, reviewer and history are deliberately outside the
 reviewed claim. Missing certificates are `not-run`; malformed, rejected or stale certificates fail. The JSON
 certificate supplements rather than replaces the Markdown review document.
+
+## Actual-executable A42 matrix pair
+
+`a2-verification matrix-a42 --file REQUEST --root REPO` runs the bounded A42
+stale-writer case and its current-owner control through the named server executable.
+The strict request has exactly these fields:
+
+```json
+{
+  "schema": "a2-matrix-a42-inputs/1",
+  "release_directory": "/absolute/path/to/retained-release",
+  "server_executable": "/absolute/path/to/a2-server",
+  "database_url": "postgres://a2@127.0.0.1:5432/a2_a42_disposable"
+}
+```
+
+The request file is limited to 64 KiB; duplicate keys, missing fields, and unknown
+fields are rejected. Both paths must be absolute. The release is inspected from that
+directory, and the adapter driver identity comes from the running `a2-verification`
+executable. On success, the command prints the report's actual path and BLAKE3
+binding.
+
+Use a dedicated disposable PostgreSQL database bound to `127.0.0.1`; do not put a
+password in the URL. The producer runs the server's schema migration and creates one
+fresh realm record.
+The server CLI has no realm-delete operation, so that record remains after a successful
+pair; if a later step fails, a partially created realm may remain too. The command does
+not clean up that database.
+
+The result is developmental evidence for this manually stated A42 boundary pair. It
+does not qualify any of the 50 R8 rows, establish Lean conformance, nominate a closing
+release, or report full runtime build metadata. It does not update the matrix inventory
+or qualify the verification profile.
