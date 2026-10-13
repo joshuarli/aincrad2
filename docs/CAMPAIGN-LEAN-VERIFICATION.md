@@ -57,15 +57,17 @@ it. The standard-library-only actual `consumer_graph` check passed 1/1.
 All 50 R8 rows remain `not-run`; paired A38/A42 inputs with labels `1632` are integrated. The A42 actual
 producer `478` and fix `11c093cb` are integrated; independent review closed four original findings and
 confirmed five guards, while review `2c9` records 12 owner-focused tests. Strict CLI wrapper `46` is drafted
-and integrated on `lean` but not wired on `main`. No PostgreSQL run, nomination or run metadata is claimed. The
-pair writer does not attest that caller-supplied observations came from the named execution.
+and integrated on `lean` but not yet dispatched by `adapter/main.rs`. No PostgreSQL run, nomination or run
+metadata is claimed. The pair writer does not attest that caller-supplied observations came from the named
+execution.
 
-A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Cached `0b` and new `09f` oracle runs each passed
-two cases with nine steps per case, comparing an intercept actor with two arms against an expired actor with
-one head. This remains developmental evidence only. The full `reference-v1` profile remains nonpassing.
-Workflow correction `e2` is ready but not integrated; independent recheck is running. WF1 and WF4 are closed;
-WF2 still has a zero-step issue, and WF5/WF6/WF7 plus empty arithmetic coverage remain active. Full workflow
-execution, final nomination, independent dossier reproduction, full CI and determinism checks, PostgreSQL
+A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Adapter/old CLI `0b` and oracle `09f` agree on two
+cases total, with nine steps per case: an active 12-tick ward hits protector actor 2/part 0 (arm), and an
+expired 3-tick ward hits original actor 1/part 1 (head). No anatomy count changes. This remains developmental
+evidence only. The full `reference-v1` profile remains nonpassing. Workflow correction `e2` is ready but not
+integrated; independent recheck closed the prior zero-step, small-state, root, shard and empty-arithmetic
+findings. A new WF8 release false-pass finding remains open (0/2 agreed); its owner fix is running. Full
+workflow execution, final nomination, independent dossier reproduction, full CI and determinism checks, PostgreSQL
 closing drills, three-seed release/build comparison, O1 checks, performance gates and the campaign close are
 not claimed.
 

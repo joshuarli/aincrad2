@@ -54,13 +54,15 @@ case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.jso
 Paired A38/A42 inputs with labels `1632` are integrated. The A42 actual producer
 `478` and fix `11c093cb` are integrated; independent review closed four original
 findings, confirmed five guards, and records 12 owner-focused tests in review
-`2c9`. Strict CLI wrapper `46` is integrated on `lean` but not wired on `main`.
+`2c9`. Strict CLI wrapper `46` is integrated on `lean` but not yet dispatched by
+`adapter/main.rs`.
 No PostgreSQL run, nomination or run metadata is claimed.
 
-A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Cached `0b` and new
-`09f` oracle runs each passed two cases with nine steps per case, comparing an
-intercept actor with two arms against an expired actor with one head. This is
-developmental evidence only; all 50 R8 rows remain `not-run`.
+A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Adapter/old CLI `0b`
+and oracle `09f` agree on two cases total, with nine steps per case: an active
+12-tick ward hits protector actor 2/part 0 (arm), and an expired 3-tick ward hits
+original actor 1/part 1 (head). No anatomy count changes. This is developmental
+evidence only; all 50 R8 rows remain `not-run`.
 
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
@@ -113,9 +115,9 @@ structural-contrast false pass is fixed and independently rechecked. These
 verification updates changed no production simulation code. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
 `984a`. Workflow correction `e2` is ready but not integrated; independent recheck
-is running. WF1 and WF4 are closed; WF2 still has a zero-step issue, and
-WF5/WF6/WF7 plus empty arithmetic coverage remain active. No full workflow run has
-qualified the profile.
+closed the prior zero-step, small-state, root, shard and empty-arithmetic findings.
+A new WF8 release false-pass finding remains open (0/2 agreed); its owner fix is
+running. No full workflow run has qualified the profile.
 
 ## Closing work still required
 
