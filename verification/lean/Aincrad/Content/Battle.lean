@@ -6,10 +6,10 @@ the calibration stamp.
 
 Decoded: every body plan with its parts (parent, tissues, survival group, name tag, tags,
 integrity, capacity contributions) and the plan's totals; the count of tags and capacities;
-every species' name, body plan and `mirrors` link; the stamp among the pack's sources.
-Skipped by layout (framing checked, meaning not stated): everything else of the pack,
-by the generated layouts of `Aincrad.Content.Layout`. Opaque: the bridge block, which is
-the last field and is not read.
+every species' name, body plan and `mirrors` link; the stamp among the pack's sources; and
+all world-boss bridge records, including their phase, pattern and drop references.
+Skipped by layout (framing checked, meaning not stated): everything else of the pack and
+the bridge's non-boss fields, by the generated layouts of `Aincrad.Content.Layout`.
 -/
 
 namespace Aincrad.Content.Battle
@@ -39,11 +39,33 @@ structure Species where
   mirrors : Option String
   deriving Repr, DecidableEq
 
+structure BossPhase where
+  draw : Option Nat
+  below : Int
+  doctrine : Nat
+  adds : Nat
+  addsPer : Nat
+  status : Option Nat
+  deriving Repr, DecidableEq
+
+structure BossBridge where
+  mirrors : String
+  species : Nat
+  sentinel : Option Nat
+  phases : List BossPhase
+  patterns : List (String × Nat)
+  drops : List (Nat × String)
+  deriving Repr, DecidableEq
+
 structure View where
   tagCount : Nat
   capacityCount : Nat
+  equipmentCount : Nat
+  statusCount : Nat
+  doctrineCount : Nat
   bodies : List Plan
   species : List Species
+  bridgeBosses : Option (List BossBridge)
   /-- The calibration stamp (digest in hex) among the pack's sources, if any. -/
   stamp : Option String
   deriving Repr
@@ -145,6 +167,57 @@ private def readSpecies (d : ByteArray) (p : Nat) : Option (Species × Nat) := d
 where
   _unused : Unit := ()
 
+private def readText (d : ByteArray) (p : Nat) : Option (String × Nat) := do
+  let (_, a, b) ← Pack.string d p
+  let value ← String.fromUTF8? (d.extract a b)
+  pure (value, b)
+
+private def readBossPhase (d : ByteArray) (p : Nat) : Option (BossPhase × Nat) := do
+  let (draw, p) ← optV d p 16
+  let (below, p) ← vi d p 32
+  let (doctrine, p) ← vi d p 16
+  let (adds, p) ← vi d p 16
+  let (addsPer, p) ← vi d p 16
+  let (status, p) ← optV d p 16
+  pure ({ draw, below := zigzag below, doctrine, adds, addsPer, status }, p)
+
+private def readBossBridge (d : ByteArray) (p : Nat) : Option (BossBridge × Nat) := do
+  let (mirrors, p) ← readText d p
+  let (species, p) ← vi d p 16
+  let (sentinel, p) ← optV d p 16
+  let (phaseCount, p) ← vi d p 64
+  if phaseCount > d.size then none
+  let (phases, p) ← Body.readMany readBossPhase d phaseCount p []
+  let (patternCount, p) ← vi d p 64
+  if patternCount > d.size then none
+  let (patterns, p) ← Body.readMany (fun d p => do
+    let (name, p) ← readText d p
+    let (tag, p) ← vi d p 16
+    pure ((name, tag), p)) d patternCount p []
+  let (dropCount, p) ← vi d p 64
+  if dropCount > d.size then none
+  let (drops, p) ← Body.readMany (fun d p => do
+    let (tag, p) ← vi d p 16
+    let (item, p) ← readText d p
+    pure ((tag, item), p)) d dropCount p []
+  pure ({ mirrors, species, sentinel, phases, patterns, drops }, p)
+
+/-- The boss records at the tail of the optional bridge. Other bridge fields are framed
+and skipped according to `BridgeDef`; each Illfang field used here is decoded explicitly. -/
+private def readBridgeBosses (d : ByteArray) (p : Nat) : Option (Option (List BossBridge) × Nat) := do
+  if p ≥ d.size then none
+  match d.get! p with
+  | 0 => some (none, p + 1)
+  | 1 => do
+    let bridge ← env "BridgeDef"
+    let .record fields := bridge | none
+    let bossesAt ← Ty.skip env d (.record (fields.take 21)) (p + 1)
+    let (n, p) ← vi d bossesAt 64
+    if n > d.size then none
+    let (bosses, p) ← Body.readMany readBossBridge d n p []
+    pure (some bosses, p)
+  | _ => none
+
 /-- Read the pack from the byte after its header. `none` is a framing fault of the part
 read. -/
 def read (d : ByteArray) (at_ : Nat) : Option View := do
@@ -157,6 +230,8 @@ def read (d : ByteArray) (at_ : Nat) : Option View := do
     | t :: rest => do
       let q ← Ty.skip env d t p
       starts rest q (acc.push p)
+  let (_, bodyEnd) ← starts fields at_ #[]
+  if bodyEnd != d.size then none
   let bodiesAt := 14
   let speciesAt := 27
   let (pre, _) ← starts (fields.take bodiesAt) at_ #[]
@@ -164,6 +239,9 @@ def read (d : ByteArray) (at_ : Nat) : Option View := do
   let (pre2, speciesStart) ← starts ((fields.drop bodiesAt).take (speciesAt - bodiesAt)) beforeBodies #[]
   let (tagCount, _) ← vi d pre[7]! 64
   let (capCount, _) ← vi d pre[9]! 64
+  let (equipmentCount, _) ← vi d pre2[5]! 64
+  let (statusCount, _) ← vi d pre2[8]! 64
+  let (doctrineCount, _) ← vi d pre2[12]! 64
   let (srcN, sp) ← vi d pre[4]! 64
   if srcN > d.size then none
   let (srcs, _) ← Body.readMany Body.readSource d srcN sp []
@@ -175,7 +253,9 @@ def read (d : ByteArray) (at_ : Nat) : Option View := do
   let (ns, sp) ← vi d speciesStart 64
   if ns > d.size then none
   let (species, _) ← Body.readMany readSpecies d ns sp []
-  pure { tagCount, capacityCount := capCount, bodies, species, stamp }
+  let bridgeAt ← Ty.skip env d (.record (fields.take (fields.length - 1))) at_
+  let (bridgeBosses, _) ← readBridgeBosses d bridgeAt
+  pure (View.mk tagCount capCount equipmentCount statusCount doctrineCount bodies species bridgeBosses stamp)
 
 /-- The names of the world pack's monsters, which follow the edge list directly. -/
 def worldMonsters (d : ByteArray) (at_ : Nat) : Option (List String) := do
@@ -284,11 +364,81 @@ theorem planFault_none (v : View) (h : planFault v = none) :
   · intro s hsm
     simpa using List.all_eq_true.1 hs s hsm
 
+/-- The seven-part showcase body has two independent head branches with one eye each and
+matching capacity totals. This closed instance makes `planOk` check that shape, not only a
+minimal witness. -/
+def showcasePlanInstance : Plan :=
+  { parts := [
+      ⟨none, [2, 3, 5], none, 26, 150, [0, 1, 26], [(7, 1000), (1, 1000), (6, 1000)]⟩,
+      ⟨some 0, [2, 3, 5, 6], none, 68, 40, [10, 24, 68], []⟩,
+      ⟨some 1, [2, 3, 5, 9], some 70, 69, 60, [7, 69], []⟩,
+      ⟨some 0, [2, 3, 5, 6], none, 71, 40, [10, 24, 71], []⟩,
+      ⟨some 3, [2, 3, 5, 9], some 70, 72, 60, [7, 72], []⟩,
+      ⟨some 2, [2, 3, 21], none, 22, 15, [8, 21, 22], [(5, 500)]⟩,
+      ⟨some 4, [2, 3, 21], none, 23, 15, [8, 21, 23], [(5, 500)]⟩],
+    capacityFull := [0, 1000, 0, 0, 0, 1000, 1000, 1000, 0],
+    stumpBleed := 4,
+    stumpTreat := some 25 }
+
+theorem showcase_plan_instance_valid : planOk 302 9 showcasePlanInstance = true := by
+  decide
+
+def bossBridgeOk (tagCount speciesCount doctrineCount statusCount equipmentCount : Nat)
+    (boss : BossBridge) : Bool :=
+  decide (boss.species < speciesCount) &&
+  boss.sentinel.all (fun id => decide (id < speciesCount)) &&
+  (match boss.phases with
+   | [] => false
+   | first :: rest => decide (first.below = 1000) &&
+       rest.all (fun phase => decide (1 ≤ phase.below ∧ phase.below < 1000)) &&
+       (boss.phases.zip (boss.phases.drop 1)).all (fun (a, b) => decide (a.below > b.below))) &&
+  boss.phases.all (fun phase =>
+    decide (phase.doctrine < doctrineCount) && phase.status.all (fun id => decide (id < statusCount)) &&
+      phase.draw.all (fun id => decide (id < equipmentCount)) &&
+      decide (phase.adds > 0 ∨ phase.addsPer = 0) &&
+      decide (phase.adds = 0 ∨ boss.sentinel.isSome)) &&
+  boss.patterns.all (fun (_, tag) => decide (tag < tagCount)) &&
+  boss.drops.all (fun (tag, _) => decide (tag < tagCount))
+
+/-- This predicate checks the boss bridge's decoded ID bounds and phase ordering. It does
+not claim the world-side mirror, pattern, drop or carried-weapon relations. -/
+def illfangBridgeInstance : BossBridge :=
+  { mirrors := "Illfang the Kobold Lord",
+    species := 12,
+    sentinel := some 7,
+    phases := [
+      ⟨none, 1000, 6, 0, 0, none⟩,
+      ⟨none, 500, 7, 1, 3, some 1⟩,
+      ⟨some 33, 250, 8, 0, 0, some 2⟩],
+    patterns := [("Axe and Buckler", 101), ("Sentinels", 102), ("Nodachi", 103), ("Talwar", 104)],
+    drops := [(20, "Lord's Tail Spine")] }
+
+theorem illfang_bridge_instance_valid :
+    bossBridgeOk 302 184 71 166 675 illfangBridgeInstance = true := by
+  decide
+
+def bridgeBossFault (v : View) : Option String :=
+  match v.bridgeBosses with
+  | none => some "bridge-absent"
+  | some bosses =>
+    if bosses.all (bossBridgeOk v.tagCount v.species.length v.doctrineCount v.statusCount v.equipmentCount)
+    then none else some "boss-bridge"
+
+theorem bridgeBossFault_none (v : View) (h : bridgeBossFault v = none) :
+    ∀ boss ∈ v.bridgeBosses.getD [],
+      bossBridgeOk v.tagCount v.species.length v.doctrineCount v.statusCount v.equipmentCount boss = true := by
+  cases hb : v.bridgeBosses with
+  | none => simp [bridgeBossFault, hb] at h
+  | some bosses =>
+    simp [bridgeBossFault, hb] at h
+    intro boss hmem
+    exact h boss hmem
+
 /-- Satisfiable: a single-part body with one capacity and one tag. -/
 theorem plan_witness :
     let part : Part := ⟨none, [], none, 0, 5, [0], [(0, 3)]⟩
     let plan : Plan := ⟨[part], [3], 0, none⟩
-    planFault ⟨1, 1, [plan], [⟨"x", 0, none⟩], none⟩ = none := by
+    planFault (View.mk 1 1 0 0 0 [plan] [⟨"x", 0, none⟩] none none) = none := by
   decide
 
 /-! ### Cross-pack links: mirrors and the calibration stamp -/

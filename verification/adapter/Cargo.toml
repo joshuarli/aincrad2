@@ -16,6 +16,10 @@ publish = false
 name = "a2-verification"
 path = "src/main.rs"
 
+[[bin]]
+name = "a2-layout"
+path = "../corpus/releases/gen/layout.rs"
+
 [dependencies]
 a2-base = { path = "../../crates/base" }
 # The information domain drives the real controller surfaces: the world, the

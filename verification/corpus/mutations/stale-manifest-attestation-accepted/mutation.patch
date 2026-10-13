@@ -1,0 +1,12 @@
+diff --git a/verification/adapter/src/ops/release.rs b/verification/adapter/src/ops/release.rs
+index 11111111..22222222 100644
+--- a/verification/adapter/src/ops/release.rs
++++ b/verification/adapter/src/ops/release.rs
+@@ -782,7 +782,7 @@ impl Driver for ReleaseDomain {
+                 let result = if state_id.as_deref() != Some(id.as_str()) {
+                     ResultClass::Refused("stale-release-id".to_string())
+-                } else if state_digest.as_deref() != Some(digest.as_str()) {
++                } else if false && state_digest.as_deref() != Some(digest.as_str()) {
+                     ResultClass::Refused("stale-manifest-digest".to_string())
+                 } else {
+                     ok()

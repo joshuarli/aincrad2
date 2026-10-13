@@ -1,0 +1,13 @@
+diff --git a/crates/release/src/loader.rs b/crates/release/src/loader.rs
+index 0638cec6..4e469256 100644
+--- a/crates/release/src/loader.rs
++++ b/crates/release/src/loader.rs
+@@ -157,7 +157,7 @@ pub(crate) fn check_roster(root: &Path) -> Result<(), ReleaseError> {
+     for entry in fs::read_dir(root).map_err(|error| crate::error::io(root, error))? {
+         let entry = entry.map_err(|error| error.to_string())?;
+         let name = entry.file_name().into_string().map_err(|_| ReleaseError::UnsafePath { path: "non-UTF-8 artifact entry".into() })?;
+-        if !expected.contains(name.as_str()) { return Err(ReleaseError::UnexpectedPayload { path: name }); }
++        if !expected.contains(name.as_str()) { continue; }
+         let kind = entry.file_type().map_err(|error| crate::error::io(&entry.path(), error))?;
+         if !kind.is_file() { return Err(ReleaseError::UnsafePath { path: name }); }
+         seen.insert(name);
