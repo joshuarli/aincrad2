@@ -2663,6 +2663,25 @@ fn rows_that_read_alike_on_one_day_are_one_row_with_how_many() {
     let told:Vec<(&str,&str)>=folded.iter().map(|(day,told,())|(day.as_str(),told.as_str())).collect();
     assert_eq!(told,[("Day 4","kept ×3"),("Day 4","sold"),("Day 5","kept")]);
 }
+/// A wound's sheet says what part it is left on with the article of the part's name: an eye part, a head part.
+#[test]
+fn a_wound_sheet_gives_the_part_it_is_left_on_the_article_of_its_name() {
+    let saved=fixture();let ctx=context(&saved);
+    let wounds=u8::try_from(saved.battle.wounds.len()).expect("wounds fit");
+    for wound in 0..wounds {ctx.mention(a2_analysis::told::Rule::Wound(a2_battle::WoundId(wound)));}
+    let library=ctx.library();
+    let mut deep=0;
+    for wound in 0..wounds {
+        let said=entry_text(&library,&Ref::Term(Term::Rule(a2_analysis::told::Rule::Wound(a2_battle::WoundId(wound)))).key());
+        for after in said.split("deep into a").skip(1) {
+            deep+=1;
+            let word=after.trim_start_matches([' ']).split_whitespace().next().unwrap_or("");
+            assert!(!a2_base::prose::takes_an(word),"\"a {word}\" in {said}");
+        }
+        assert!(!said.contains("deep into an ")||a2_base::prose::takes_an(said.split("deep into an ").nth(1).and_then(|rest|rest.split_whitespace().next()).unwrap_or("")),"{said}");
+    }
+    assert!(deep>0,"some wound is left on a named kind of part");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();

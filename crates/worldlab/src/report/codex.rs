@@ -640,7 +640,7 @@ impl<'a> Ctx<'a> {
                 let def=&pack.wounds[id.index()];
                 let channels=Prose::join(def.channels.iter().map(|channel|self.rule(Rule::Channel(*channel)))," or ");
                 let derived=Prose::new(self.say_plain("codex-rule-severity-wound",&[("{severity}",(def.severity).to_string())])).say(if channels.is_empty() {""} else {" from "}).then(channels).say(".");
-                let part=if def.part_tags.is_empty() {"a part".to_owned()} else {format!("a {} part",self.tags(&def.part_tags))};
+                let part=if def.part_tags.is_empty() {"a part".to_owned()} else {let tags=self.tags(&def.part_tags);format!("{}{tags} part",a2_base::prose::agree_trailing("a ",&super::works::spoken(&tags)))};
                 let bleeding=if def.bleed==0 {String::new()} else if def.clots==0 {self.say_plain("codex-rule-blood-per-upkeep-until-treated",&[("{bleed}",(def.bleed).to_string())])} else {self.say_plain("codex-rule-blood-per-upkeep-for",&[("{bleed}",(def.bleed).to_string()),("{upkeep}",(self.count(def.clots,"upkeep")).to_string())])};
                 let healing=if def.permanent {"never".to_owned()} else {format!("{}{}",self.count(def.heal_days,"day"),if def.needs_treatment {format!(" once treated; {} as long untreated",times(i64::from(pack.bridge.as_ref().map_or(1000,|bridge|bridge.untreated_heal))))} else {String::new()})};
                 Explained::new("Wound",title,self.authored(TermKind::Wound,u16::from(id.0)).unwrap_or(derived)).fact("Told as",self.told_as(TermKind::Wound,u16::from(id.0),&def.name))
