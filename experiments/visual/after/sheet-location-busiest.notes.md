@@ -16,7 +16,7 @@ Day bars `--c-place`; the dead muted with dagger and hollow dot; pack strip `--c
 
 ## Token proposals
 
-`.days`/`.axis` (the day strip), `.hist` (dots by count), `.trail` (places in order). All in `places.css`.
+`.daybars`/`.dayaxis` (the day strip, drawn first as `.days`/`.axis`), `.hist` (dots by count), `.trail` (places in order). All in design.css.
 
 ## Owner review (round 3, item 35)
 

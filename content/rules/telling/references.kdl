@@ -125,4 +125,4 @@ template "duel-terms-2" { text "a duel to the death" }
 
 // Knowledge traded in a bundle: one matter named, or the first named and the rest counted.
 template "bundle-fact" { text "what they knew of {fact}" }
-template "bundle-facts" { text "what they knew of {fact} and {more} other matters" }
+template "bundle-facts" { text "what they knew of {fact} and {more} other matter"; many "what they knew of {fact} and {more} other matters" }

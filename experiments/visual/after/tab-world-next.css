@@ -1,36 +1,19 @@
-/* Layout and figure styles for the world front page mock. Everything here beyond layout is a
-   proposed addition to design.css, listed in tab-world.notes.md. */
-
-/* Proposed: nav.side brand line, group labels and the small line under a floor's name. */
-nav.side .brand { font: 600 var(--t-body) / 1.2 var(--serif); color: var(--ink); margin-bottom: var(--s4); }
-nav.side .group { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
-nav.side small { display: block; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+/* Layout and figure marks of the world front page mock that no other mock uses. The navigation,
+   row columns, minis and the figure marks it shares with the economy are in design.css. */
+/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
+   design.css does not set it. */
+.facts > div { min-width: 120px; }
 nav.side a.here small { font-weight: 400; }
 
-main { min-width: 0; padding-top: var(--s2); }
-
-/* Proposed for design.css: a dated row leads with a small day column and wraps its sentence; its
-   trailing detail is the place, which no sentence of the row says. */
-.row .when { flex: 0 0 48px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.row .what { flex: 1; }
-.facts > div { min-width: 120px; }
-
-/* Proposed: the lead story of a front page. */
+/* The lead story of a front page. */
 .lead { margin-top: var(--s4); }
 .lead .title { margin-top: var(--s2); }
 .lead p { margin-top: var(--s2); max-width: 72ch; }
 
-/* Proposed: figure marks. One 1.5 px stroke for every mark; hairlines are the 1 px rule. Each mark
-   takes the colour of what it says: floors in the place green, the boss red where one fell, a
-   fight green if won and red if lost, the dead a red dagger, things found in lore green, col in
-   amber. The one rust accent is the day the floor fell: a dotted line through every lane. */
-.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* The marks of the 30-day figure. Each takes the colour of what it says: floors in the place green,
+   the boss red where one fell, a fight green if won and red if lost, the dead a red dagger, things
+   found in lore green. */
 .figure.days { margin-top: var(--s4); }
-.figure .hair { stroke: var(--rule); stroke-width: 1; fill: none; }
-.figure .fell { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
-.figure .fell-day { fill: var(--accent); font-weight: 600; }
-.figure .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
-.figure .lab.muted { fill: var(--muted); }
 .figure .floor { fill: color-mix(in srgb, var(--c-place) 38%, var(--ground)); stroke: none; }
 .figure .floor.open { fill: none; stroke: color-mix(in srgb, var(--c-place) 60%, var(--ground)); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .figure .boss { fill: var(--c-boss); stroke: var(--surface); stroke-width: 1.5; }
@@ -40,25 +23,10 @@ main { min-width: 0; padding-top: var(--s2); }
 .figure .fight.won { fill: var(--good); } .figure .fight.lost { fill: var(--bad); }
 .figure .dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); stroke: none; }
 .figure .find { fill: var(--lore); stroke: var(--surface); stroke-width: 1; }
-.figure .col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
-.figure .col-end { fill: var(--col); stroke: var(--surface); stroke-width: 1.5; }
 
-/* Round 3: two columns under the story; each dated row's day is a position on the same 30-day axis
-   as the picture above (a hairline with a dot), and the place is a muted second line. */
+/* Two columns under the story. */
 .front-cols { gap: var(--s4); margin-top: var(--s4); }
 .front-cols .section { margin-top: 0; }
 .front-cols .section + .section { margin-top: var(--s4); }
-.row .when { flex: 0 0 56px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.row .what small { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .row .what small .ref[data-kind="place"], .row .what small .ref[data-kind="monster"], .row .what small .ref[data-kind="boss"] { font-size: var(--t-small); }
-.row .what .tag { margin-left: var(--s1); }
-.mini { display: block; width: 56px; height: 28px; overflow: visible; }
-.mini .hair { stroke: var(--rule); stroke-width: 1; }
-.mini .span { stroke: var(--ink); stroke-width: 2; }
-.mini .find { fill: var(--lore); }
-.mini .story { fill: var(--ink); }
-.mini .dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); }
-.mini .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
-/* The memorial is quiet: no rules between its rows. */
-.memorial .row { border-bottom: 0; padding: var(--s2) 0; }
 .end { height: var(--s5); }

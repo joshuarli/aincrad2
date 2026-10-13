@@ -1,10 +1,10 @@
 /* Fame and karma proposal; additions beyond layout are listed in tab-renown.notes.md. */
-.sheet { margin-top: 0; }
+/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
+   design.css does not set it. */
 .facts > div { min-width: 120px; }
 .facts dd.bad { color: var(--bad); } .facts dd.col { color: var(--col); }
 .facts { margin-top: var(--s2); }
-.row .when { flex: 0 0 56px; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
-.row .what { flex: 1; }
+.row .when { line-height: 1.55; }
 .row .tag { margin-left: var(--s1); }
 
 table.fame { width: 100%; border-collapse: collapse; margin-top: var(--s2); font-variant-numeric: tabular-nums; }
