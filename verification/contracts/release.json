@@ -334,7 +334,7 @@
    "gaps": [
     "the JSON reader is a partial function and its refusals are shown by the corpus, not proved; its two-pass behavior of the production reader (duplicate pre-pass then typed pass) is reproduced for the faults of the corpus",
     "the typed interior of the effective profile (controls) is a JSON tree to this reader: an unknown or out-of-range control is not refused by it (production refuses with invalid-json)",
-    "trailing pack bytes and pack-body decode faults are refused by production only (recipes pack-trailing-telling, pack-body-truncated-codex answer reader=applied)",
+    "Codex body decode and trailing-byte refusals are modeled; other pack bodies remain outside the reader slice (for example, pack-trailing-telling answers reader=applied)",
     "the partial reader is not verified by proof: a refusal rests on the recipes"
    ],
    "history": [
