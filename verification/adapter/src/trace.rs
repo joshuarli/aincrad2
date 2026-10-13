@@ -20,7 +20,7 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::driver::{Driver, ErasedDriver, init_record, step_record, validate_record};
 use crate::profiles::Profile;
@@ -42,7 +42,7 @@ pub enum ModelError {
     Io(String),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
     Transition,
@@ -114,29 +114,49 @@ pub fn parse_case(line: &str) -> Result<Case, ErrorCode> {
 }
 
 /// The first place two sides stated different things.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Divergence {
     /// 0 is the initialization; step `n` is the nth input.
     pub step: usize,
-    pub call: &'static str,
-    pub field: &'static str,
+    pub call: String,
+    pub field: String,
     pub model: String,
     pub production: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum InitializationEvidence {
+    NotObserved,
+    Observed { record: String },
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CaseReport {
     pub id: String,
     pub mode: Mode,
     pub status: Status,
     /// A diagnostic report never counts toward a pass.
     pub diagnostic: bool,
+    /// The exact comparable initialization record, captured before it is judged.
+    pub initialization: InitializationEvidence,
     pub steps_requested: usize,
     pub steps_agreed: usize,
     /// The agreed records, in the form both sides stated them.
     pub prefix: Vec<String>,
     pub divergences: Vec<Divergence>,
+    #[serde(deserialize_with = "deserialize_required_option")]
     pub note: Option<String>,
+}
+
+fn deserialize_required_option<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(deserializer)
 }
 
 impl CaseReport {
@@ -146,6 +166,7 @@ impl CaseReport {
             mode,
             status: Status::NotRun,
             diagnostic: mode == Mode::DiagnosticResync,
+            initialization: InitializationEvidence::NotObserved,
             steps_requested: case.steps.len(),
             steps_agreed: 0,
             prefix: Vec::new(),
@@ -217,8 +238,8 @@ fn first_difference(step: usize, m: &Record, p: &Record) -> Option<Divergence> {
     ];
     fields.into_iter().find(|(_, a, b)| a != b).map(|(field, model, production)| Divergence {
         step,
-        call: m.kind.id(),
-        field,
+        call: m.kind.id().to_string(),
+        field: field.to_string(),
         model,
         production,
     })
@@ -319,6 +340,7 @@ fn drive<D: Driver>(
     let m0 = ask(model, &request(case, "init", Body::Init { params: case.params.clone() }))?;
     let (p0, state) = init_record(d, &format!("{}.init", case.id), case.profile, &case.params)
         .map_err(|c| halt(Status::Fail, format!("production rejected the parameters: {c}")))?;
+    report.initialization = InitializationEvidence::Observed { record: wire2::comparable(&p0) };
     if !judge(report, 0, &m0, &p0)? {
         return Ok(Status::Fail);
     }
@@ -421,10 +443,122 @@ fn check_validity<D: Driver>(
     }
 }
 
-#[derive(Debug, Serialize)]
+pub const CONFORM_REPORT_SCHEMA: &str = "a2-verification-conform/2";
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SuiteReport {
+    pub schema: String,
     pub status: Status,
     pub cases: Vec<CaseReport>,
+}
+
+/// Validates the observed initialization record and its relationship to the agreed prefix.
+/// Callers with the registered corpus can additionally bind it to nominal input fields.
+pub(crate) fn validate_initialization_prefix(case: &CaseReport) -> Result<(), String> {
+    let InitializationEvidence::Observed { record: raw_record } = &case.initialization else {
+        if !case.prefix.is_empty() || case.steps_agreed != 0 || case.status == Status::Pass {
+            return Err(format!("case {} has no initialization observation for its result", case.id));
+        }
+        if !case.divergences.is_empty() {
+            return Err(format!("case {} has divergences without an initialization observation", case.id));
+        }
+        return Ok(());
+    };
+
+    let parsed = crate::wire::parse_record_with(raw_record, crate::wire::V2_LIMITS)
+        .map_err(|error| format!("case {} has an invalid initialization record: {error}", case.id))?;
+    if crate::wire::encode_json(&parsed) != *raw_record {
+        return Err(format!("case {} initialization record is not canonical", case.id));
+    }
+    let crate::wire::Json::Obj(fields) = parsed else {
+        return Err(format!("case {} has a non-object initialization record", case.id));
+    };
+    crate::wire::keys_exact(
+        &fields,
+        &["v", "kind", "id", "profile", "impl", "domain", "pre", "input", "result", "events", "random", "post"],
+    )
+    .map_err(|error| format!("case {} has an invalid initialization record: {error}", case.id))?;
+
+    let string = |index: usize| match &fields[index].1 {
+        crate::wire::Json::Str(value) => Ok(value.clone()),
+        _ => Err(format!("case {} has an invalid initialization record field", case.id)),
+    };
+    let domain = string(5)?;
+    if !crate::wire::valid_id(&case.id)
+        || !matches!(&fields[0].1, crate::wire::Json::Num(version) if version == "2")
+        || string(1)? != "init"
+        || string(2)? != format!("{}.init", case.id)
+        || Profile::of_id(&string(3)?).is_none()
+        || !string(4)?.is_empty()
+        || domain.is_empty()
+        || domain.len() > 64
+        || !domain.starts_with(|c: char| c.is_ascii_lowercase())
+        || !domain.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || !matches!(&fields[6].1, crate::wire::Json::Null)
+    {
+        return Err(format!("case {} has a malformed comparable initialization record", case.id));
+    }
+    crate::wire2::check_projection(&fields[7].1)
+        .map_err(|error| format!("case {} initialization parameters are invalid: {error}", case.id))?;
+    if !matches!(&fields[9].1, crate::wire::Json::Arr(items) if items.is_empty())
+        || !matches!(&fields[10].1, crate::wire::Json::Arr(items) if items.is_empty())
+    {
+        return Err(format!("case {} initialization record carries events or random draws", case.id));
+    }
+
+    let valid_text_payload = |payload: &[(String, crate::wire::Json)], expected: &str| {
+        payload.len() == 1
+            && payload[0].0 == expected
+            && matches!(&payload[0].1, crate::wire::Json::Str(value) if !value.is_empty())
+    };
+    let applied = match &fields[8].1 {
+        crate::wire::Json::Obj(result) => match result.as_slice() {
+            [(variant, crate::wire::Json::Obj(payload))] if variant == "applied" && payload.is_empty() => true,
+            [(variant, crate::wire::Json::Obj(payload))]
+                if variant == "refused" && valid_text_payload(payload, "class") => false,
+            [(variant, crate::wire::Json::Obj(payload))]
+                if variant == "unsupported" && valid_text_payload(payload, "feature") => false,
+            [(variant, crate::wire::Json::Obj(payload))]
+                if variant == "integrity-failure" && valid_text_payload(payload, "class") => false,
+            _ => return Err(format!("case {} has an invalid initialization result", case.id)),
+        },
+        _ => return Err(format!("case {} has an invalid initialization result", case.id)),
+    };
+    let has_state = !matches!(&fields[11].1, crate::wire::Json::Null);
+    if applied != has_state {
+        return Err(format!("case {} initialization result disagrees with its post-state", case.id));
+    }
+    if has_state {
+        crate::wire2::check_projection(&fields[11].1)
+            .map_err(|error| format!("case {} initialization post-state is invalid: {error}", case.id))?;
+    }
+
+    let init_diverged = case.divergences.iter().any(|divergence| divergence.step == 0);
+    if init_diverged {
+        if case.status != Status::Fail || case.steps_agreed != 0 || !case.prefix.is_empty() {
+            return Err(format!("case {} has an inconsistent initialization divergence", case.id));
+        }
+        return Ok(());
+    }
+    if has_state {
+        if case.prefix.first() != Some(raw_record)
+            || case.prefix.len() != case.steps_agreed.saturating_add(1)
+        {
+            return Err(format!("case {} initialization record disagrees with its prefix", case.id));
+        }
+        if case.status == Status::Pass && case.steps_agreed != case.steps_requested {
+            return Err(format!("case {} passes without completing its requested steps", case.id));
+        }
+    } else {
+        if !case.prefix.is_empty() || case.steps_agreed != 0 {
+            return Err(format!("case {} has a prefix after initialization produced no state", case.id));
+        }
+        if case.status == Status::Pass && case.steps_requested != 0 {
+            return Err(format!("case {} passes nonempty work without an initialized state", case.id));
+        }
+    }
+    Ok(())
 }
 
 /// Runs every case, in parallel when `workers > 1`. Cases are sorted by identity and the
@@ -485,7 +619,7 @@ pub fn run_suite(
     } else {
         aggregate(reports.iter().map(|r| r.status))
     };
-    Ok(SuiteReport { status, cases: reports })
+    Ok(SuiteReport { schema: CONFORM_REPORT_SCHEMA.to_string(), status, cases: reports })
 }
 
 fn failed(case: &Case, mode: Mode, note: String) -> CaseReport {
