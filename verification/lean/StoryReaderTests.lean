@@ -210,6 +210,31 @@ private def expectedDefinition : ProgramDef := {
 private def emptyPack : ByteArray := fromHex
   "41325354090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
 
+private def emptyGlue : Glue := {
+  sameDay := "", oneDay := "", days := "", dayAfter := "", daysAfter := "",
+  more := "", separator := "", lastSeparator := "", dayParts := [], alsoThisStretch := ""
+}
+
+private def zeroFingerprint : ByteArray := ByteArray.mk (Array.replicate 32 0)
+
+private def eventBody (payload : ByteArray) : ByteArray :=
+  emptyPack.extract 0 43 ++ ByteArray.mk #[1, 0, 1, 3] ++ payload
+
+private def eventPack (payload : ByteArray) : ByteArray :=
+  eventBody payload ++ ByteArray.mk (Array.replicate 11 0)
+
+private def eventZero : ByteArray := eventPack (ByteArray.mk #[0])
+private def eventMaximum : ByteArray := eventPack (ByteArray.mk #[255, 255, 255, 255, 15])
+private def eventMissingPayload : ByteArray := eventBody (ByteArray.mk #[])
+private def eventOverflowPayload : ByteArray :=
+  eventPack (ByteArray.mk #[128, 128, 128, 128, 16])
+
+private def eventDefinition (id : Nat) : ProgramDef := {
+  domains := [], constants := [], schemas := [],
+  tables := [{ name := "", values := [.event id] }],
+  patterns := [], glue := emptyGlue
+}
+
 private def mutate (bytes : ByteArray) (index value : Nat) : ByteArray := bytes.set! index value.toUInt8
 
 private def replaceRange (bytes : ByteArray) (start stop : Nat) (replacement : ByteArray) : ByteArray :=
@@ -252,11 +277,21 @@ private def successIs (result : Except Story.ReadError Story.View)
 #guard successIs (Story.read emptyPack (limits 17 16 0 11) {})
   (ByteArray.mk (Array.replicate 32 0), {
     domains := [], constants := [], schemas := [], tables := [], patterns := [],
-    glue := {
-      sameDay := "", oneDay := "", days := "", dayAfter := "", daysAfter := "",
-      more := "", separator := "", lastSeparator := "", dayParts := [], alsoThisStretch := ""
-    }
+    glue := emptyGlue
   }, 16, 0, 0, [])
+
+#guard successIs (Story.read eventZero (limits 10 20 0 6) {})
+  (zeroFingerprint, eventDefinition 0, 20, 0, 0, [])
+#guard successIs (Story.read eventMaximum (limits 10 20 0 6) {})
+  (zeroFingerprint, eventDefinition maximum, 20, 0, 0, [])
+#guard successIs (Story.read eventZero (limits 10 20 0 7) {})
+  (zeroFingerprint, eventDefinition 0, 20, 0, 0, [])
+#guard successIs (Story.read eventMaximum (limits 10 20 0 7) {})
+  (zeroFingerprint, eventDefinition maximum, 20, 0, 0, [])
+#guard errorIs (Story.read eventZero (limits 10 20 0 5) {}) (.limit .depth 5)
+#guard errorIs (Story.read eventMaximum (limits 10 20 0 5) {}) (.limit .depth 5)
+#guard errorIs (Story.read eventMissingPayload (limits 10 20 0 6) {}) .decode
+#guard errorIs (Story.read eventOverflowPayload (limits 10 20 0 6) {}) .decode
 
 #guard errorIs (Story.read sample (limits 17 1000 1000 128) { depth := 1 }) .invalidBudget
 #guard errorIs (Story.read sample (limits 17 1000 1000 128) { counts := [0] }) .invalidBudget
