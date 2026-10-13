@@ -364,6 +364,21 @@ fn sync_engine_tree(root: &Path, tree: &Path, crates: &[String], present: &[Stri
     for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
         sync_file(root, tree, rel)?;
     }
+    // The adapter's own tests read the registers, fixtures and surfaces beside it; the Lean
+    // package and the adapter's build output are the only parts that are not needed.
+    for entry in std::fs::read_dir(root.join("verification")).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        if name == "lean" || name == "adapter" {
+            continue;
+        }
+        let rel = format!("verification/{}", name.to_string_lossy());
+        if entry.path().is_dir() {
+            sync_tree(&entry.path(), &tree.join(&rel))?;
+        } else {
+            sync_file(root, tree, &rel)?;
+        }
+    }
     sync_tree(&root.join("verification/adapter/src"), &tree.join("verification/adapter/src"))
 }
 
@@ -450,12 +465,11 @@ pub fn check(
     mutation_dir: &Path,
     oracle: &Path,
     cases_path: &Path,
-    cases_text: &str,
     evidence: &Path,
 ) -> Result<MutationEvidence, String> {
     let id = mutation_dir.file_name().and_then(|n| n.to_str()).ok_or("bad mutation dir")?.to_string();
     let patch = mutation_dir.join("mutation.patch");
-    let mut expect = parse_expect(
+    let expect = parse_expect(
         &std::fs::read_to_string(mutation_dir.join("expect")).map_err(|e| format!("expect: {e}"))?,
     )?;
     let patch_text = std::fs::read_to_string(&patch).map_err(|e| format!("{}: {e}", patch.display()))?;
@@ -486,15 +500,10 @@ pub fn check(
         }
     }
     // The case file the compare command runs over.
-    let (cases_path, cases_text) = match &expect.cases_file {
-        Some(rel) => {
-            let p = root.join(rel);
-            let t = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-            (p, t)
-        }
-        None => (cases_path.to_path_buf(), cases_text.to_string()),
+    let cases_path = match &expect.cases_file {
+        Some(rel) => root.join(rel),
+        None => cases_path.to_path_buf(),
     };
-    expect.cases_file = None;
 
     let tree = evidence.join(tree_name(root));
     let _lock = TreeLock::take(&tree)?;
