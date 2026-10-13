@@ -8,17 +8,29 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The owner resumed the campaign on 2026-10-13. The integration branch `lean` now includes `main` at
-`3baf248a`; the intervening owner changes affect documentation and the profiling script, not causal crates
-or engine identity inputs. Four lanes are active: the parked battle and harness branches, the remaining
-session obligations, and release extraction/instance proofs. Branches are merged without rewriting their
-existing history. The previous handoff below remains the starting-state record until integration completes.
+The integration branch `lean` includes the resumed owner baseline `3baf248a` and the documentation refresh
+published separately on `main` through `8e610c37`. Branch histories are preserved through Conventional Commit
+merges. The previous handoff below is a dated starting-state record, not the current task list.
 
-Resume integrations: fresh foundation and world reviews, the repaired mutation harness, and battle B1/B2
-are merged. Battle's focused checks passed; its fresh independent review is underway. The reviews keep full
-obligations distinct from narrower proved slices. The new session oracle is parked after three target build
-failures; compiled Rust/model pieces are being separated from it. World corrections, battle information,
-release instance/extraction work and the independent battle review continue. No close or release gate is claimed.
+At the owner's request the rolling tranche widened from four to ten implementation/execution lanes: battle,
+world frames, time boundaries, release semantics, content-access inventory, durability, dossier, matrix,
+harness and mutation execution. Independent formal reviews run separately. Coherent commits are reviewed and
+merged as they finish; the mutation runner uses four disjoint engine caches with four Cargo jobs each.
+
+Merged: foundation/world/battle/information/release reviews; battle B1/B2; corrected world bounds/nonbalance
+frames; strict review and mutation-evidence binding; source and case inventories; controlled R8 checker;
+connected durability model; fine session boundaries; snapshot-header and decoded bridge checks; retained-byte
+release checks; and dossier primitives. Dossier hardening and battle/world follow-ups continue. The full session
+oracle, fine-input sorting proof and entrywise transfer-balance proof are parked after their three recorded
+failed approaches, outside the accepted Lean source glob.
+
+Last integrated proof gate at `8f6c45ea`: 631 registered theorems, 48 modules, zero non-allow-listed axioms and
+fresh kernel replay passed. Later time/release closures have fresh review approvals awaiting registry integration.
+The actual development server/release passed 13 narrowly scoped recovery records twice; native/hybrid and
+diagnostic boundaries are retained, and both disposable PostgreSQL containers/data were removed. Mutation
+execution continues after 156 battle and 108 world/time baseline conformance cases passed. All R8 rows still
+remain nonpassing pending complete, closing-subject case/control evidence. Full coverage, final nomination,
+independent dossier reproduction, performance gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 
