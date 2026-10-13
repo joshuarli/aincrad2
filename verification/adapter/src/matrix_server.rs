@@ -1,0 +1,1591 @@
+//! Actual-executable producer for the bounded A42 stale-writer pair.
+//!
+//! This records the manual fencing contract only: a current owner can commit one
+//! advance, while a stale owner cannot move the durable head. Successful `init`
+//! commands also prove that the selected server executable accepted this inspected
+//! release's engine requirement. They do not expose or attest full runtime build
+//! metadata, which remains a separate closing-release qualification.
+
+use std::error::Error;
+use std::ffi::OsString;
+use std::fmt;
+use std::fs::{self, File, Metadata};
+use std::io::{self, Read, Write};
+use std::path::{Component, Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use crate::matrix::runner::{BaselineObservation, PairEvidence, PairReportBinding};
+use crate::matrix::PinnedRelease;
+
+const CASE_ID: &str = "A42";
+const CONTROL_ID: &str = "A42-current-owner";
+const CONTRAST_FIELD: &str = "advance_target";
+const SEED: u64 = 17;
+const DEFAULT_COMMAND_TIMEOUT: Duration = Duration::from_secs(30);
+const DEFAULT_WRITER_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_LINE_BYTES: usize = 16 * 1024;
+const MAX_CAPTURE_BYTES: usize = 64 * 1024;
+const OUTPUT_CHANNEL_CAPACITY: usize = 32;
+static NEXT_REALM_ID: AtomicUsize = AtomicUsize::new(0);
+
+/// A database URL whose caller explicitly promises the target database is disposable.
+/// The parsed host must be IPv4 loopback; this producer leaves its two realm records in
+/// that database because the server CLI intentionally has no realm-delete operation.
+pub(crate) struct DisposableLoopbackDatabaseUrl(String);
+
+impl DisposableLoopbackDatabaseUrl {
+    pub(crate) fn new(value: &str) -> Result<Self, A42Error> {
+        let parsed = a2_server::pg::Config::parse(value).map_err(|_| A42Error::InvalidInput {
+            field: "database_url",
+            reason: "expected a valid PostgreSQL TCP URL".into(),
+        })?;
+        if parsed.host != "127.0.0.1" {
+            return Err(A42Error::InvalidInput {
+                field: "database_url",
+                reason: "A42 requires a disposable database on 127.0.0.1".into(),
+            });
+        }
+        let authority = value
+            .split_once("://")
+            .map(|(_, rest)| rest.split(['/', '?']).next().unwrap_or_default())
+            .unwrap_or_default();
+        if authority
+            .rsplit_once('@')
+            .is_some_and(|(userinfo, _)| userinfo.contains(':'))
+        {
+            return Err(A42Error::InvalidInput {
+                field: "database_url",
+                reason: "passwords are not accepted in process arguments".into(),
+            });
+        }
+        Ok(Self(value.to_owned()))
+    }
+}
+
+/// All external subjects are explicit. The release object must have come from
+/// `a2_release::inspect` and is checked against this exact artifact directory before
+/// and after both CLI runs.
+pub(crate) struct A42PairInputs<'a> {
+    repository_root: PathBuf,
+    release_directory: PathBuf,
+    inspected_release: &'a a2_release::InspectedRelease,
+    server_executable: PathBuf,
+    adapter_executable: PathBuf,
+    pub(crate) database: DisposableLoopbackDatabaseUrl,
+}
+
+impl<'a> A42PairInputs<'a> {
+    pub(crate) fn new(
+        repository_root: &Path,
+        release_directory: &Path,
+        inspected_release: &'a a2_release::InspectedRelease,
+        server_executable: &Path,
+        adapter_executable: &Path,
+        database_url: &str,
+    ) -> Result<Self, A42Error> {
+        let database = DisposableLoopbackDatabaseUrl::new(database_url)?;
+        Ok(Self {
+            repository_root: repository_root.to_owned(),
+            release_directory: release_directory.to_owned(),
+            inspected_release,
+            server_executable: server_executable.to_owned(),
+            adapter_executable: adapter_executable.to_owned(),
+            database,
+        })
+    }
+}
+
+/// The producer writes no evidence unless both actual server CLI runs satisfy the
+/// manually stated fencing expectation and all selected file identities stay unchanged.
+pub(crate) fn produce_a42_pair(inputs: A42PairInputs<'_>) -> Result<PairReportBinding, A42Error> {
+    produce_a42_pair_with(inputs, ProcessLaunch::actual(), ProcessTimeouts::default())
+}
+
+#[derive(Debug)]
+pub(crate) enum A42Error {
+    InvalidInput { field: &'static str, reason: String },
+    Path { path: PathBuf, reason: String },
+    Release(String),
+    Spawn { action: String, reason: String },
+    Timeout { action: String, limit_millis: u128 },
+    ChildFailed { action: String, status: String, stdout: String, stderr: String },
+    Protocol { action: String, reason: String },
+    Contract(String),
+    Cleanup { action: String, reason: String },
+    PairReport(String),
+}
+
+impl fmt::Display for A42Error {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidInput { field, reason } => write!(formatter, "invalid {field}: {reason}"),
+            Self::Path { path, reason } => write!(formatter, "{}: {reason}", path.display()),
+            Self::Release(reason) => write!(formatter, "release validation failed: {reason}"),
+            Self::Spawn { action, reason } => write!(formatter, "cannot start server CLI for {action}: {reason}"),
+            Self::Timeout { action, limit_millis } => write!(formatter, "server CLI timed out during {action} after {limit_millis} ms"),
+            Self::ChildFailed { action, status, stdout, stderr } => write!(
+                formatter,
+                "server CLI {action} exited {status}; stdout={stdout:?}; stderr={stderr:?}"
+            ),
+            Self::Protocol { action, reason } => write!(formatter, "invalid server CLI response during {action}: {reason}"),
+            Self::Contract(reason) => write!(formatter, "A42 fencing contract failed: {reason}"),
+            Self::Cleanup { action, reason } => write!(formatter, "could not clean up server CLI for {action}: {reason}"),
+            Self::PairReport(reason) => write!(formatter, "cannot write A42 pair report: {reason}"),
+        }
+    }
+}
+
+impl Error for A42Error {}
+
+#[derive(Clone, Copy)]
+struct ProcessTimeouts {
+    command: Duration,
+    writer_response: Duration,
+    process_exit: Duration,
+}
+
+impl Default for ProcessTimeouts {
+    fn default() -> Self {
+        Self {
+            command: DEFAULT_COMMAND_TIMEOUT,
+            writer_response: DEFAULT_WRITER_TIMEOUT,
+            process_exit: DEFAULT_WRITER_TIMEOUT,
+        }
+    }
+}
+
+/// Production launches inherit no ambient environment. Tests may add only their fake
+/// child protocol settings; command arguments remain separate `OsString` values.
+#[derive(Default)]
+struct ProcessLaunch {
+    environment: Vec<(OsString, OsString)>,
+}
+
+impl ProcessLaunch {
+    fn actual() -> Self {
+        Self::default()
+    }
+}
+
+fn produce_a42_pair_with(
+    inputs: A42PairInputs<'_>,
+    launch: ProcessLaunch,
+    timeouts: ProcessTimeouts,
+) -> Result<PairReportBinding, A42Error> {
+    let root = absolute_directory(&inputs.repository_root, "repository_root")?;
+    let release_directory = absolute_directory(&inputs.release_directory, "release_directory")?;
+    let server_executable = absolute_executable(&inputs.server_executable, "server_executable")?;
+    let adapter_executable = absolute_executable(&inputs.adapter_executable, "adapter_executable")?;
+
+    let pinned_release = PinnedRelease::from_inspected(inputs.inspected_release);
+    let release_before = inspect_same_release(&release_directory, inputs.inspected_release)?;
+    let server_digest_before = executable_digest(&server_executable)?;
+    let adapter_digest_before = executable_digest(&adapter_executable)?;
+
+    let database_url = inputs.database.0.as_str();
+    run_server_command(
+        &root,
+        &server_executable,
+        &launch,
+        timeouts.command,
+        "schema migration",
+        ["migrate", database_url],
+    )?;
+
+    let (case, control) = run_fencing_pair(
+        &root,
+        &release_directory,
+        &server_executable,
+        database_url,
+        &launch,
+        timeouts,
+    )?;
+
+    let release_after = inspect_same_release(&release_directory, inputs.inspected_release)?;
+    let server_digest_after = executable_digest(&server_executable)?;
+    let adapter_digest_after = executable_digest(&adapter_executable)?;
+    if release_before != release_after
+        || server_digest_before != server_digest_after
+        || adapter_digest_before != adapter_digest_after
+    {
+        return Err(A42Error::Contract(
+            "release or selected executable changed during the producer run".into(),
+        ));
+    }
+
+    let evidence = PairEvidence::Boundary {
+        case: BaselineObservation {
+            input: pair_input(inputs.inspected_release, &case["realm"], AdvanceTarget::Old),
+            expected_from_oracle: manual_expected(&case["realm"], AdvanceTarget::Old),
+            observed_from_baseline: case,
+        },
+        control: BaselineObservation {
+            input: pair_input(inputs.inspected_release, &control["realm"], AdvanceTarget::Current),
+            expected_from_oracle: manual_expected(&control["realm"], AdvanceTarget::Current),
+            observed_from_baseline: control,
+        },
+    };
+    let binding = crate::matrix::runner::write_pair_report(
+        &root,
+        &pinned_release,
+        &server_executable,
+        &adapter_executable,
+        CASE_ID,
+        CASE_ID,
+        CONTROL_ID,
+        CONTRAST_FIELD,
+        evidence,
+    )
+    .map_err(A42Error::PairReport)?;
+
+    verify_written_pair(
+        &root,
+        &binding,
+        inputs.inspected_release,
+        &server_digest_before,
+        &adapter_digest_before,
+    )?;
+    if executable_digest(&server_executable)? != server_digest_before
+        || executable_digest(&adapter_executable)? != adapter_digest_before
+        || inspect_same_release(&release_directory, inputs.inspected_release)? != release_before
+    {
+        return Err(A42Error::Contract(
+            "release or selected executable changed while the pair report was written".into(),
+        ));
+    }
+    Ok(binding)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ReleaseIdentity {
+    release_id: a2_release::Digest,
+    manifest_digest: a2_release::Digest,
+}
+
+fn inspect_same_release(
+    directory: &Path,
+    nominated: &a2_release::InspectedRelease,
+) -> Result<ReleaseIdentity, A42Error> {
+    let inspected = a2_release::inspect(directory).map_err(|error| A42Error::Release(error.to_string()))?;
+    let identity = ReleaseIdentity {
+        release_id: inspected.id(),
+        manifest_digest: inspected.manifest_digest(),
+    };
+    if identity.release_id != nominated.id() || identity.manifest_digest != nominated.manifest_digest() {
+        return Err(A42Error::Release(
+            "the CLI artifact directory differs from the nominated inspected release".into(),
+        ));
+    }
+    Ok(identity)
+}
+
+fn absolute_directory(path: &Path, field: &'static str) -> Result<PathBuf, A42Error> {
+    validate_absolute_path(path, field)?;
+    let metadata = fs::symlink_metadata(path).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    if !metadata.is_dir() || metadata.file_type().is_symlink() {
+        return Err(A42Error::InvalidInput {
+            field,
+            reason: "expected a real directory".into(),
+        });
+    }
+    Ok(path.to_owned())
+}
+
+fn absolute_executable(path: &Path, field: &'static str) -> Result<PathBuf, A42Error> {
+    validate_absolute_path(path, field)?;
+    let metadata = fs::symlink_metadata(path).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
+        return Err(A42Error::InvalidInput {
+            field,
+            reason: "expected a regular executable file".into(),
+        });
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(A42Error::InvalidInput {
+                field,
+                reason: "file is not executable".into(),
+            });
+        }
+    }
+    Ok(path.to_owned())
+}
+
+fn validate_absolute_path(path: &Path, field: &'static str) -> Result<(), A42Error> {
+    if !path.is_absolute() {
+        return Err(A42Error::InvalidInput {
+            field,
+            reason: "path must be absolute".into(),
+        });
+    }
+    let mut current = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::Prefix(prefix) => current.push(prefix.as_os_str()),
+            Component::RootDir => current.push(component.as_os_str()),
+            Component::Normal(name) => {
+                current.push(name);
+                let metadata = fs::symlink_metadata(&current).map_err(|error| A42Error::Path {
+                    path: current.clone(),
+                    reason: error.to_string(),
+                })?;
+                if metadata.file_type().is_symlink() {
+                    return Err(A42Error::Path {
+                        path: current,
+                        reason: "path traverses a symbolic link".into(),
+                    });
+                }
+                if current != path && !metadata.is_dir() {
+                    return Err(A42Error::Path {
+                        path: current,
+                        reason: "path component is not a directory".into(),
+                    });
+                }
+            }
+            Component::CurDir | Component::ParentDir => {
+                return Err(A42Error::InvalidInput {
+                    field,
+                    reason: "path must not contain `.` or `..` components".into(),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
+fn executable_digest(path: &Path) -> Result<String, A42Error> {
+    let (bytes, metadata) = read_regular_file(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(A42Error::InvalidInput {
+                field: "executable",
+                reason: format!("{} is not executable", path.display()),
+            });
+        }
+    }
+    Ok(blake3::hash(&bytes).to_hex().to_string())
+}
+
+fn read_regular_file(path: &Path) -> Result<(Vec<u8>, Metadata), A42Error> {
+    validate_absolute_path(path, "file")?;
+    let mut file = File::open(path).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    let opened = file.metadata().map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    let named = fs::symlink_metadata(path).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    if !opened.is_file() || !same_file(&opened, &named) || named.file_type().is_symlink() {
+        return Err(A42Error::Path {
+            path: path.to_owned(),
+            reason: "file changed or is not a regular file".into(),
+        });
+    }
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    let after = file.metadata().map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    let named_after = fs::symlink_metadata(path).map_err(|error| A42Error::Path {
+        path: path.to_owned(),
+        reason: error.to_string(),
+    })?;
+    if bytes.len() as u64 != opened.len()
+        || after.len() != opened.len()
+        || !same_file(&after, &named_after)
+        || named_after.file_type().is_symlink()
+    {
+        return Err(A42Error::Path {
+            path: path.to_owned(),
+            reason: "file changed while it was read".into(),
+        });
+    }
+    Ok((bytes, opened))
+}
+
+fn same_file(opened: &Metadata, named: &Metadata) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        opened.dev() == named.dev() && opened.ino() == named.ino()
+    }
+    #[cfg(not(unix))]
+    {
+        opened.is_file() && named.is_file() && opened.len() == named.len()
+    }
+}
+
+#[derive(Deserialize)]
+struct HealthObservation {
+    realm: String,
+    epoch: String,
+    position: String,
+}
+
+#[derive(Deserialize)]
+struct ReadyObservation {
+    ready: bool,
+    epoch: String,
+}
+
+#[derive(Deserialize)]
+struct WriterOk {
+    ok: bool,
+}
+
+#[derive(Deserialize)]
+struct WriterError {
+    error: String,
+}
+
+fn run_fencing_pair(
+    root: &Path,
+    release_directory: &Path,
+    server_executable: &Path,
+    database_url: &str,
+    launch: &ProcessLaunch,
+    timeouts: ProcessTimeouts,
+) -> Result<(Value, Value), A42Error> {
+    let invocation = NEXT_REALM_ID.fetch_add(1, Ordering::Relaxed);
+    let realm = format!("a2-a42-{}-{invocation}", std::process::id());
+    run_server_command_owned(
+        root,
+        server_executable,
+        launch,
+        timeouts.command,
+        "release initialization",
+        vec![
+            "init".into(),
+            database_url.into(),
+            realm.clone().into(),
+            release_directory.as_os_str().to_owned(),
+            SEED.to_string().into(),
+        ],
+    )?;
+
+    let initialized = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+    if initialized.realm != realm || initialized.epoch != "1" || initialized.position != "0" {
+        return Err(A42Error::Contract(format!(
+            "fresh realm health reported realm {} epoch {} position {}, expected realm {} epoch 1 position 0",
+            initialized.realm, initialized.epoch, initialized.position, realm
+        )));
+    }
+
+    let mut old = Some(start_writer(
+        root,
+        server_executable,
+        database_url,
+        &realm,
+        launch,
+        timeouts.writer_response,
+    )?);
+    let mut current: Option<ServerChild> = None;
+    let scenario_result = (|| {
+        let old_epoch = old.as_mut().expect("old writer started").ready_epoch()?;
+        current = Some(start_writer(
+            root,
+            server_executable,
+            database_url,
+            &realm,
+            launch,
+            timeouts.writer_response,
+        )?);
+        let current_epoch = current.as_mut().expect("current writer started").ready_epoch()?;
+        if old_epoch != "2" || current_epoch != "3" {
+            return Err(A42Error::Contract(format!(
+                "fresh ownership sequence produced epochs {old_epoch} then {current_epoch}, expected 2 then 3"
+            )));
+        }
+
+        let before = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        if before.realm != realm || before.epoch != current_epoch || before.position != "0" {
+            return Err(A42Error::Contract(format!(
+                "takeover health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
+                before.realm, before.epoch, before.position, realm, current_epoch
+            )));
+        }
+
+        old.as_mut().expect("old writer started").send_line("advance 1")?;
+        let stale_line = old
+            .as_mut()
+            .expect("old writer started")
+            .read_stdout_line(timeouts.writer_response, "stale-writer advance response")?;
+        let stale: WriterError = serde_json::from_str(&stale_line).map_err(|error| A42Error::Protocol {
+            action: "stale-writer advance".into(),
+            reason: format!("expected an error response: {error}"),
+        })?;
+        if !stale.error.to_ascii_lowercase().contains("fenced") {
+            return Err(A42Error::Contract(format!(
+                "old writer returned an unexpected rejection: {}",
+                stale.error
+            )));
+        }
+        let stale_exit = old
+            .as_mut()
+            .expect("old writer started")
+            .wait_for_exit(timeouts.process_exit, "fenced old writer exit")?;
+        if stale_exit.success() {
+            return Err(A42Error::Contract(
+                "fenced old writer reported success to the process boundary".into(),
+            ));
+        }
+
+        let after_stale = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        if after_stale.realm != realm || after_stale.epoch != current_epoch || after_stale.position != "0" {
+            return Err(A42Error::Contract(format!(
+                "stale-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
+                after_stale.realm, after_stale.epoch, after_stale.position, realm, current_epoch
+            )));
+        }
+
+        let case = json!({
+            "realm": realm,
+            "engine_compatibility": "accepted-by-server-init",
+            "owner_epochs": { "old": old_epoch, "current": current_epoch },
+            "advance": "fenced",
+            "head_before": { "epoch": current_epoch, "position": "0" },
+            "head": { "epoch": after_stale.epoch, "position": after_stale.position },
+        });
+
+        let before_current = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        if before_current.realm != realm || before_current.epoch != current_epoch || before_current.position != "0" {
+            return Err(A42Error::Contract(format!(
+                "current-writer control began at realm {} epoch {} position {}, expected realm {} epoch {} position 0",
+                before_current.realm, before_current.epoch, before_current.position, realm, current_epoch
+            )));
+        }
+        current.as_mut().expect("current writer started").send_line("advance 1")?;
+        let current_line = current
+            .as_mut()
+            .expect("current writer started")
+            .read_stdout_line(timeouts.writer_response, "current-writer advance response")?;
+        let current_response: WriterOk = serde_json::from_str(&current_line).map_err(|error| A42Error::Protocol {
+            action: "current-writer advance".into(),
+            reason: format!("expected an ok response: {error}"),
+        })?;
+        if !current_response.ok {
+            return Err(A42Error::Contract(
+                "current writer returned ok=false for a valid advance".into(),
+            ));
+        }
+        let after_current = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        if after_current.realm != realm || after_current.epoch != current_epoch || after_current.position != "1" {
+            return Err(A42Error::Contract(format!(
+                "current-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 1",
+                after_current.realm, after_current.epoch, after_current.position, realm, current_epoch
+            )));
+        }
+        let control = json!({
+            "realm": realm,
+            "engine_compatibility": "accepted-by-server-init",
+            "owner_epochs": { "old": old_epoch, "current": current_epoch },
+            "advance": "committed",
+            "head_before": { "epoch": before_current.epoch, "position": before_current.position },
+            "head": { "epoch": after_current.epoch, "position": after_current.position },
+        });
+        Ok((case, control))
+    })();
+
+    let mut cleanup_failures = Vec::new();
+    if let Some(writer) = current.as_mut() {
+        if let Err(error) = writer.terminate("current writer") {
+            cleanup_failures.push(error.to_string());
+        }
+    }
+    if let Some(writer) = old.as_mut() {
+        if let Err(error) = writer.terminate("old writer") {
+            cleanup_failures.push(error.to_string());
+        }
+    }
+    match (scenario_result, cleanup_failures.is_empty()) {
+        (Ok(observations), true) => Ok(observations),
+        (Err(primary), true) => Err(primary),
+        (Ok(_), false) => Err(A42Error::Cleanup {
+            action: "A42 ownership pair".into(),
+            reason: cleanup_failures.join("; "),
+        }),
+        (Err(primary), false) => Err(A42Error::Cleanup {
+            action: "A42 ownership pair".into(),
+            reason: format!("primary failure: {primary}; cleanup: {}", cleanup_failures.join("; ")),
+        }),
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AdvanceTarget {
+    Old,
+    Current,
+}
+
+impl AdvanceTarget {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Old => "old",
+            Self::Current => "current",
+        }
+    }
+}
+
+fn pair_input(
+    release: &a2_release::InspectedRelease,
+    realm: &Value,
+    advance_target: AdvanceTarget,
+) -> Value {
+    json!({
+        "release_id": release.id().hex(),
+        "realm": realm,
+        "seed": SEED,
+        "owners": ["old", "current"],
+        "advance_target": advance_target.name(),
+    })
+}
+
+fn manual_expected(realm: &Value, advance_target: AdvanceTarget) -> Value {
+    let (advance, position) = match advance_target {
+        AdvanceTarget::Old => ("fenced", "0"),
+        AdvanceTarget::Current => ("committed", "1"),
+    };
+    json!({
+        "realm": realm,
+        "engine_compatibility": "accepted-by-server-init",
+        "owner_epochs": { "old": "2", "current": "3" },
+        "advance": advance,
+        "head_before": { "epoch": "3", "position": "0" },
+        "head": { "epoch": "3", "position": position },
+    })
+}
+
+fn read_health(
+    root: &Path,
+    server_executable: &Path,
+    database_url: &str,
+    realm: &str,
+    launch: &ProcessLaunch,
+    timeout: Duration,
+) -> Result<HealthObservation, A42Error> {
+    let output = run_server_command(
+        root,
+        server_executable,
+        launch,
+        timeout,
+        "committed-head health query",
+        ["health", database_url, realm],
+    )?;
+    let mut lines = output.lines();
+    let line = lines.next().ok_or_else(|| A42Error::Protocol {
+        action: "committed-head health query".into(),
+        reason: "CLI returned no health JSON".into(),
+    })?;
+    if lines.next().is_some() {
+        return Err(A42Error::Protocol {
+            action: "committed-head health query".into(),
+            reason: "CLI returned multiple health records".into(),
+        });
+    }
+    serde_json::from_str(line).map_err(|error| A42Error::Protocol {
+        action: "committed-head health query".into(),
+        reason: error.to_string(),
+    })
+}
+
+fn start_writer(
+    root: &Path,
+    server_executable: &Path,
+    database_url: &str,
+    realm: &str,
+    launch: &ProcessLaunch,
+    timeout: Duration,
+) -> Result<ServerChild, A42Error> {
+    let mut process = SupervisedChild::spawn(
+        root,
+        server_executable,
+        launch,
+        "writer startup",
+        ["writer", database_url, realm].into_iter().map(OsString::from),
+        true,
+    )?;
+    let line = match process.read_stdout_line(timeout, "writer readiness") {
+        Ok(line) => line,
+        Err(primary) => return Err(process.finish_error(primary, "writer readiness")),
+    };
+    let ready: ReadyObservation = match serde_json::from_str(&line) {
+        Ok(ready) => ready,
+        Err(error) => {
+            return Err(process.finish_error(
+                A42Error::Protocol {
+                    action: "writer readiness".into(),
+                    reason: error.to_string(),
+                },
+                "writer readiness",
+            ));
+        }
+    };
+    if !ready.ready {
+        return Err(process.finish_error(
+            A42Error::Protocol {
+                action: "writer readiness".into(),
+                reason: "ready field was false".into(),
+            },
+            "writer readiness",
+        ));
+    }
+    Ok(ServerChild { process, epoch: ready.epoch })
+}
+
+struct ServerChild {
+    process: SupervisedChild,
+    epoch: String,
+}
+
+impl ServerChild {
+    fn ready_epoch(&self) -> Result<String, A42Error> {
+        Ok(self.epoch.clone())
+    }
+
+    fn send_line(&mut self, line: &str) -> Result<(), A42Error> {
+        self.process.send_line(line)
+    }
+
+    fn read_stdout_line(&mut self, timeout: Duration, action: &str) -> Result<String, A42Error> {
+        self.process.read_stdout_line(timeout, action)
+    }
+
+    fn wait_for_exit(&mut self, timeout: Duration, action: &str) -> Result<ExitStatus, A42Error> {
+        self.process.wait_for_exit(timeout, action)
+    }
+
+    fn terminate(&mut self, action: &str) -> Result<(), A42Error> {
+        self.process.terminate(action)
+    }
+}
+
+fn run_server_command<const N: usize>(
+    root: &Path,
+    server_executable: &Path,
+    launch: &ProcessLaunch,
+    timeout: Duration,
+    action: &str,
+    arguments: [&str; N],
+) -> Result<String, A42Error> {
+    run_server_command_owned(
+        root,
+        server_executable,
+        launch,
+        timeout,
+        action,
+        arguments.into_iter().map(OsString::from).collect(),
+    )
+}
+
+fn run_server_command_owned(
+    root: &Path,
+    server_executable: &Path,
+    launch: &ProcessLaunch,
+    timeout: Duration,
+    action: &str,
+    arguments: Vec<OsString>,
+) -> Result<String, A42Error> {
+    let mut process = SupervisedChild::spawn(
+        root,
+        server_executable,
+        launch,
+        action,
+        arguments,
+        false,
+    )?;
+    let status = match process.wait_for_exit(timeout, action) {
+        Ok(status) => status,
+        Err(primary) => return Err(process.finish_error(primary, action)),
+    };
+    let stdout = process.stdout.clone();
+    if !status.success() {
+        return Err(process.finish_error(
+            A42Error::ChildFailed {
+                action: action.into(),
+                status: status.to_string(),
+                stdout,
+                stderr: process.stderr.clone(),
+            },
+            action,
+        ));
+    }
+    Ok(stdout)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OutputStream {
+    Stdout,
+    Stderr,
+}
+
+enum OutputEvent {
+    Line(OutputStream, Vec<u8>),
+    Closed(OutputStream),
+    Failed(OutputStream, String),
+}
+
+struct SupervisedChild {
+    action: String,
+    child: Option<Child>,
+    input: Option<ChildStdin>,
+    output: Option<Receiver<OutputEvent>>,
+    readers: Vec<JoinHandle<()>>,
+    stdout_closed: bool,
+    stderr_closed: bool,
+    stdout: String,
+    stderr: String,
+}
+
+impl SupervisedChild {
+    fn spawn(
+        root: &Path,
+        executable: &Path,
+        launch: &ProcessLaunch,
+        action: &str,
+        arguments: impl IntoIterator<Item = OsString>,
+        interactive: bool,
+    ) -> Result<Self, A42Error> {
+        let mut command = Command::new(executable);
+        command
+            .current_dir(root)
+            .env_clear()
+            .envs(launch.environment.iter().cloned())
+            .args(arguments)
+            .stdin(if interactive { Stdio::piped() } else { Stdio::null() })
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let mut child = command.spawn().map_err(|error| A42Error::Spawn {
+            action: action.into(),
+            reason: error.to_string(),
+        })?;
+        let input = child.stdin.take();
+        let stdout = match child.stdout.take() {
+            Some(stdout) => stdout,
+            None => {
+                let cleanup = stop_child(&mut child);
+                return Err(A42Error::Spawn {
+                    action: action.into(),
+                    reason: combine_reason("stdout pipe was not created".into(), cleanup),
+                });
+            }
+        };
+        let stderr = match child.stderr.take() {
+            Some(stderr) => stderr,
+            None => {
+                let cleanup = stop_child(&mut child);
+                return Err(A42Error::Spawn {
+                    action: action.into(),
+                    reason: combine_reason("stderr pipe was not created".into(), cleanup),
+                });
+            }
+        };
+        let (sender, receiver) = mpsc::sync_channel(OUTPUT_CHANNEL_CAPACITY);
+        let stdout_reader = match spawn_reader(OutputStream::Stdout, stdout, sender.clone()) {
+            Ok(reader) => reader,
+            Err(error) => {
+                let cleanup = stop_child(&mut child);
+                return Err(A42Error::Spawn {
+                    action: action.into(),
+                    reason: combine_reason(error.to_string(), cleanup),
+                });
+            }
+        };
+        let stderr_reader = match spawn_reader(OutputStream::Stderr, stderr, sender) {
+            Ok(reader) => reader,
+            Err(error) => {
+                let cleanup = stop_child(&mut child);
+                drop(receiver);
+                let join = stdout_reader.join().err().map(|_| "stdout reader panicked".to_owned());
+                return Err(A42Error::Spawn {
+                    action: action.into(),
+                    reason: combine_reason(error.to_string(), cleanup.or(join)),
+                });
+            }
+        };
+        Ok(Self {
+            action: action.into(),
+            child: Some(child),
+            input,
+            output: Some(receiver),
+            readers: vec![stdout_reader, stderr_reader],
+            stdout_closed: false,
+            stderr_closed: false,
+            stdout: String::new(),
+            stderr: String::new(),
+        })
+    }
+
+    fn send_line(&mut self, line: &str) -> Result<(), A42Error> {
+        let input = self.input.as_mut().ok_or_else(|| A42Error::Protocol {
+            action: self.action.clone(),
+            reason: "interactive stdin is closed".into(),
+        })?;
+        writeln!(input, "{line}")
+            .and_then(|()| input.flush())
+            .map_err(|error| A42Error::Protocol {
+                action: self.action.clone(),
+                reason: format!("cannot send command: {error}"),
+            })
+    }
+
+    fn read_stdout_line(&mut self, timeout: Duration, action: &str) -> Result<String, A42Error> {
+        let deadline = Instant::now() + timeout;
+        loop {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(A42Error::Timeout {
+                    action: action.into(),
+                    limit_millis: timeout.as_millis(),
+                });
+            }
+            let receiver = self.output.as_ref().ok_or_else(|| A42Error::Protocol {
+                action: action.into(),
+                reason: "child output reader is closed".into(),
+            })?;
+            match receiver.recv_timeout(remaining) {
+                Ok(OutputEvent::Line(OutputStream::Stdout, bytes)) => {
+                    let line = String::from_utf8(bytes).map_err(|error| A42Error::Protocol {
+                        action: action.into(),
+                        reason: format!("stdout is not UTF-8: {error}"),
+                    })?;
+                    self.capture(OutputStream::Stdout, &line, action)?;
+                    return Ok(line);
+                }
+                Ok(OutputEvent::Line(OutputStream::Stderr, bytes)) => {
+                    let line = String::from_utf8(bytes).map_err(|error| A42Error::Protocol {
+                        action: action.into(),
+                        reason: format!("stderr is not UTF-8: {error}"),
+                    })?;
+                    self.capture(OutputStream::Stderr, &line, action)?;
+                }
+                Ok(OutputEvent::Closed(stream)) => self.mark_closed(stream),
+                Ok(OutputEvent::Failed(stream, reason)) => {
+                    return Err(A42Error::Protocol {
+                        action: action.into(),
+                        reason: format!("{stream:?} reader failed: {reason}"),
+                    });
+                }
+                Err(RecvTimeoutError::Timeout) => {
+                    return Err(A42Error::Timeout {
+                        action: action.into(),
+                        limit_millis: timeout.as_millis(),
+                    });
+                }
+                Err(RecvTimeoutError::Disconnected) => {
+                    if self.child_exited()?.is_some() {
+                        return Err(A42Error::Protocol {
+                            action: action.into(),
+                            reason: "child exited without the required stdout record".into(),
+                        });
+                    }
+                    thread::park_timeout(remaining.min(Duration::from_millis(5)));
+                }
+            }
+        }
+    }
+
+    fn wait_for_exit(&mut self, timeout: Duration, action: &str) -> Result<ExitStatus, A42Error> {
+        let deadline = Instant::now() + timeout;
+        let status = loop {
+            match self.child_exited()? {
+                Some(status) => break status,
+                None => {}
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                let cleanup = self.terminate(action);
+                return Err(match cleanup {
+                    Ok(()) => A42Error::Timeout {
+                        action: action.into(),
+                        limit_millis: timeout.as_millis(),
+                    },
+                    Err(error) => A42Error::Cleanup {
+                        action: action.into(),
+                        reason: format!("timed out after {} ms; {error}", timeout.as_millis()),
+                    },
+                });
+            }
+            self.receive_event(remaining.min(Duration::from_millis(5)), action)?;
+        };
+        self.collect_until_closed(deadline, action)?;
+        Ok(status)
+    }
+
+    fn finish_error(&mut self, primary: A42Error, action: &str) -> A42Error {
+        match self.terminate(action) {
+            Ok(()) => primary,
+            Err(cleanup) => A42Error::Cleanup {
+                action: action.into(),
+                reason: format!("primary failure: {primary}; cleanup: {cleanup}"),
+            },
+        }
+    }
+
+    fn child_exited(&mut self) -> Result<Option<ExitStatus>, A42Error> {
+        let Some(child) = self.child.as_mut() else {
+            return Ok(None);
+        };
+        child.try_wait().map_err(|error| A42Error::Protocol {
+            action: self.action.clone(),
+            reason: format!("cannot observe child exit: {error}"),
+        })
+    }
+
+    fn receive_event(&mut self, timeout: Duration, action: &str) -> Result<(), A42Error> {
+        let Some(receiver) = self.output.as_ref() else {
+            return Ok(());
+        };
+        match receiver.recv_timeout(timeout) {
+            Ok(OutputEvent::Line(stream, bytes)) => {
+                let line = String::from_utf8(bytes).map_err(|error| A42Error::Protocol {
+                    action: action.into(),
+                    reason: format!("{stream:?} is not UTF-8: {error}"),
+                })?;
+                self.capture(stream, &line, action)
+            }
+            Ok(OutputEvent::Closed(stream)) => {
+                self.mark_closed(stream);
+                Ok(())
+            }
+            Ok(OutputEvent::Failed(stream, reason)) => Err(A42Error::Protocol {
+                action: action.into(),
+                reason: format!("{stream:?} reader failed: {reason}"),
+            }),
+            Err(RecvTimeoutError::Timeout) => Ok(()),
+            Err(RecvTimeoutError::Disconnected) => {
+                thread::park_timeout(timeout.min(Duration::from_millis(5)));
+                Ok(())
+            }
+        }
+    }
+
+    fn collect_until_closed(&mut self, deadline: Instant, action: &str) -> Result<(), A42Error> {
+        while !self.stdout_closed || !self.stderr_closed {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(A42Error::Timeout {
+                    action: format!("{action} output drain"),
+                    limit_millis: DEFAULT_COMMAND_TIMEOUT.as_millis(),
+                });
+            }
+            self.receive_event(remaining.min(Duration::from_millis(5)), action)?;
+        }
+        self.join_readers(action)
+    }
+
+    fn capture(&mut self, stream: OutputStream, line: &str, action: &str) -> Result<(), A42Error> {
+        let target = match stream {
+            OutputStream::Stdout => &mut self.stdout,
+            OutputStream::Stderr => &mut self.stderr,
+        };
+        if target.len().saturating_add(line.len()).saturating_add(1) > MAX_CAPTURE_BYTES {
+            return Err(A42Error::Protocol {
+                action: action.into(),
+                reason: format!("{stream:?} exceeded the bounded capture limit"),
+            });
+        }
+        target.push_str(line);
+        target.push('\n');
+        Ok(())
+    }
+
+    fn mark_closed(&mut self, stream: OutputStream) {
+        match stream {
+            OutputStream::Stdout => self.stdout_closed = true,
+            OutputStream::Stderr => self.stderr_closed = true,
+        }
+    }
+
+    fn terminate(&mut self, action: &str) -> Result<(), A42Error> {
+        self.input.take();
+        let mut failures = Vec::new();
+        if let Some(mut child) = self.child.take() {
+            match child.try_wait() {
+                Ok(Some(_)) => {}
+                Ok(None) => {
+                    if let Err(error) = child.kill() {
+                        failures.push(format!("kill child: {error}"));
+                    }
+                }
+                Err(error) => {
+                    failures.push(format!("check child before shutdown: {error}"));
+                    if let Err(error) = child.kill() {
+                        failures.push(format!("kill child after failed check: {error}"));
+                    }
+                }
+            }
+            if let Err(error) = child.wait() {
+                failures.push(format!("wait for child: {error}"));
+            }
+        }
+        let drain_deadline = Instant::now() + DEFAULT_COMMAND_TIMEOUT;
+        while !self.stdout_closed || !self.stderr_closed {
+            let remaining = drain_deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                failures.push("reader pipes did not close after child termination".into());
+                break;
+            }
+            if let Err(error) = self.receive_event(remaining.min(Duration::from_millis(5)), action) {
+                failures.push(error.to_string());
+                break;
+            }
+        }
+        self.output.take();
+        failures.extend(self.join_readers_collect(action));
+        if failures.is_empty() {
+            Ok(())
+        } else {
+            Err(A42Error::Cleanup {
+                action: action.into(),
+                reason: failures.join("; "),
+            })
+        }
+    }
+
+    fn join_readers(&mut self, action: &str) -> Result<(), A42Error> {
+        let failures = self.join_readers_collect(action);
+        if failures.is_empty() {
+            Ok(())
+        } else {
+            Err(A42Error::Cleanup {
+                action: action.into(),
+                reason: failures.join("; "),
+            })
+        }
+    }
+
+    fn join_readers_collect(&mut self, _action: &str) -> Vec<String> {
+        self.readers
+            .drain(..)
+            .filter_map(|reader| reader.join().err().map(|_| "output reader panicked".to_owned()))
+            .collect()
+    }
+}
+
+impl Drop for SupervisedChild {
+    fn drop(&mut self) {
+        if self.child.is_some() || self.output.is_some() || !self.readers.is_empty() {
+            let _ = self.terminate("last-resort child cleanup");
+        }
+    }
+}
+
+fn stop_child(child: &mut Child) -> Option<String> {
+    let mut failures = Vec::new();
+    match child.try_wait() {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            if let Err(error) = child.kill() {
+                failures.push(format!("kill child: {error}"));
+            }
+        }
+        Err(error) => {
+            failures.push(format!("check child: {error}"));
+            if let Err(error) = child.kill() {
+                failures.push(format!("kill child: {error}"));
+            }
+        }
+    }
+    if let Err(error) = child.wait() {
+        failures.push(format!("wait for child: {error}"));
+    }
+    (!failures.is_empty()).then(|| failures.join("; "))
+}
+
+fn combine_reason(primary: String, cleanup: Option<String>) -> String {
+    match cleanup {
+        Some(cleanup) => format!("{primary}; cleanup also failed: {cleanup}"),
+        None => primary,
+    }
+}
+
+fn spawn_reader<R>(
+    stream: OutputStream,
+    mut reader: R,
+    sender: SyncSender<OutputEvent>,
+) -> io::Result<JoinHandle<()>>
+where
+    R: Read + Send + 'static,
+{
+    thread::Builder::new()
+        .name(match stream {
+            OutputStream::Stdout => "a42-server-stdout".into(),
+            OutputStream::Stderr => "a42-server-stderr".into(),
+        })
+        .spawn(move || {
+            let mut buffer = [0_u8; 1024];
+            let mut line = Vec::with_capacity(128);
+            loop {
+                match reader.read(&mut buffer) {
+                    Ok(0) => {
+                        if !line.is_empty() && sender.send(OutputEvent::Line(stream, line)).is_err() {
+                            return;
+                        }
+                        let _ = sender.send(OutputEvent::Closed(stream));
+                        return;
+                    }
+                    Ok(count) => {
+                        for byte in buffer[..count].iter().copied() {
+                            if byte == b'\n' {
+                                if line.last() == Some(&b'\r') {
+                                    line.pop();
+                                }
+                                if sender.send(OutputEvent::Line(stream, std::mem::take(&mut line))).is_err() {
+                                    return;
+                                }
+                            } else {
+                                if line.len() >= MAX_LINE_BYTES {
+                                    let _ = sender.send(OutputEvent::Failed(
+                                        stream,
+                                        format!("line exceeded {MAX_LINE_BYTES} bytes"),
+                                    ));
+                                    let _ = sender.send(OutputEvent::Closed(stream));
+                                    return;
+                                }
+                                line.push(byte);
+                            }
+                        }
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) => {
+                        let _ = sender.send(OutputEvent::Failed(stream, error.to_string()));
+                        let _ = sender.send(OutputEvent::Closed(stream));
+                        return;
+                    }
+                }
+            }
+        })
+}
+
+fn verify_written_pair(
+    root: &Path,
+    binding: &PairReportBinding,
+    release: &a2_release::InspectedRelease,
+    server_digest: &str,
+    adapter_digest: &str,
+) -> Result<(), A42Error> {
+    let path = root.join(".work/evidence").join(&binding.path);
+    let (bytes, _) = read_regular_file(&path)?;
+    if blake3::hash(&bytes).to_hex().as_str() != binding.blake3 {
+        return Err(A42Error::PairReport("written report digest differs from its binding".into()));
+    }
+    let release_id = release.id().hex();
+    let release_manifest_digest = release.manifest_digest().hex();
+    let report: Vec<Value> = serde_json::from_slice(&bytes).map_err(|error| A42Error::PairReport(error.to_string()))?;
+    let header = report.first().and_then(Value::as_object).ok_or_else(|| {
+        A42Error::PairReport("written report has no header".into())
+    })?;
+    if header.get("schema").and_then(Value::as_str) != Some("a2-matrix-pair/3")
+        || header.get("evidence_type").and_then(Value::as_str) != Some("boundary")
+        || header.get("release_id").and_then(Value::as_str) != Some(release_id.as_str())
+        || header.get("release_manifest_digest").and_then(Value::as_str) != Some(release_manifest_digest.as_str())
+        || header.get("baseline_server_digest").and_then(Value::as_str) != Some(server_digest)
+        || header.get("mutated_server_digest").and_then(Value::as_str) != Some(server_digest)
+        || header.get("driver_digest").and_then(Value::as_str) != Some(adapter_digest)
+        || header.get("contrast_field").and_then(Value::as_str) != Some(CONTRAST_FIELD)
+    {
+        return Err(A42Error::PairReport(
+            "written report header does not match the inspected release and executable snapshots".into(),
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::OnceLock;
+
+    static NEXT_SCRATCH: AtomicUsize = AtomicUsize::new(0);
+    static FIXTURE_RELEASE: OnceLock<a2_release::LoadedRelease> = OnceLock::new();
+
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new() -> Self {
+            let repository = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .canonicalize()
+                .expect("repository root");
+            let parent = repository.join(".work/tmp");
+            fs::create_dir_all(&parent).expect("ignored scratch parent");
+            let path = parent.join(format!(
+                "matrix-server-a42-{}-{}",
+                std::process::id(),
+                NEXT_SCRATCH.fetch_add(1, Ordering::Relaxed),
+            ));
+            fs::create_dir(&path).expect("exclusive A42 scratch directory");
+            fs::create_dir(path.join("repo")).expect("test repository");
+            fs::create_dir(path.join("repo/.work")).expect("test evidence root");
+            fs::create_dir(path.join("repo/.work/tmp")).expect("test temp root");
+            fs::create_dir(path.join("state")).expect("fake server state");
+            Self(path)
+        }
+
+        fn repo(&self) -> PathBuf {
+            self.0.join("repo")
+        }
+
+        fn state(&self) -> PathBuf {
+            self.0.join("state")
+        }
+
+        fn release(&self) -> a2_release::InspectedRelease {
+            static RELEASE_TREE: OnceLock<PathBuf> = OnceLock::new();
+            let loaded = FIXTURE_RELEASE.get_or_init(|| {
+                let tree = RELEASE_TREE.get_or_init(|| {
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")
+                });
+                a2_cardinal::release::compile_release(
+                    a2_cardinal::release::BuildOptions {
+                        world: tree.clone(),
+                        battle: tree.clone(),
+                        narration: tree.clone(),
+                        overlays: Vec::new(),
+                        players: Some(3),
+                        floors: Some(1),
+                        calibration: None,
+                    },
+                    &a2_release::EngineDescriptor::current(),
+                )
+                .expect("synthetic release fixture")
+            });
+            let path = self.repo().join("release");
+            loaded.write_to(&path).expect("write synthetic release fixture");
+            a2_release::inspect(&path).expect("inspect synthetic release fixture")
+        }
+
+        fn fake_server(&self) -> PathBuf {
+            let path = self.0.join("fake-a2-server.sh");
+            let script = r##"#!/bin/sh
+state="$A2_A42_FAKE_STATE"
+mode="$A2_A42_FAKE_MODE"
+case "$1" in
+  migrate) exit 0 ;;
+  init)
+    if [ "$mode" = init-failure ]; then printf 'refused\n' >&2; exit 7; fi
+    if [ "$mode" = init-timeout ]; then exec /bin/sleep 5; fi
+    realm="$3"
+    [ "$5" = 17 ] || exit 8
+    printf '0\n' > "$state/$realm.position"
+    printf '0\n' > "$state/$realm.writers"
+    exit 0
+    ;;
+  health)
+    realm="$3"
+    IFS= read -r position < "$state/$realm.position"
+    IFS= read -r writers < "$state/$realm.writers"
+    epoch=$((writers + 1))
+    printf '{"realm":"%s","epoch":"%s","position":"%s","horizon":{"minute":0,"subminute_millis":0},"mode":"running","pending":0,"unpublished":0}\n' "$realm" "$epoch" "$position"
+    exit 0
+    ;;
+  writer)
+    realm="$3"
+    IFS= read -r writers < "$state/$realm.writers"
+    writers=$((writers + 1))
+    printf '%s\n' "$writers" > "$state/$realm.writers"
+    epoch=$((writers + 1))
+    if [ "$mode" = no-ready ]; then exec /bin/sleep 5; fi
+    printf '{"ready":true,"epoch":"%s"}\n' "$epoch"
+    IFS= read -r command || exit 0
+    [ "$command" = 'advance 1' ] || { printf 'unexpected writer command\n' >&2; exit 10; }
+    if [ "$writers" = 1 ]; then
+      if [ "$mode" = contradictory ]; then
+        printf '{"ok":true}\n'
+        printf '1\n' > "$state/$realm.position"
+        while IFS= read -r command; do :; done
+      else
+        printf '{"error":"writer fenced or committed position changed"}\n'
+        exit 1
+      fi
+    else
+      if [ "$mode" = control-failure ]; then
+        printf '{"error":"writer fenced or committed position changed"}\n'
+        exit 1
+      fi
+      printf '{"ok":true}\n'
+      printf '1\n' > "$state/$realm.position"
+      while IFS= read -r command; do :; done
+    fi
+    ;;
+  *) printf 'unknown command\n' >&2; exit 9 ;;
+esac
+"##;
+            fs::write(&path, script).expect("write fake server executable");
+            let mut permissions = fs::metadata(&path).expect("fake server metadata").permissions();
+            permissions.set_mode(0o755);
+            fs::set_permissions(&path, permissions).expect("make fake server executable");
+            path
+        }
+
+        fn launch(&self, mode: &str) -> ProcessLaunch {
+            ProcessLaunch {
+                environment: vec![
+                    ("A2_A42_FAKE_STATE".into(), self.state().into_os_string()),
+                    ("A2_A42_FAKE_MODE".into(), mode.into()),
+                ],
+            }
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            fs::remove_dir_all(&self.0).expect("remove owned A42 scratch directory");
+        }
+    }
+
+    fn inputs<'a>(
+        scratch: &Scratch,
+        release: &'a a2_release::InspectedRelease,
+        server: &Path,
+    ) -> A42PairInputs<'a> {
+        let adapter = std::env::current_exe().expect("adapter test executable");
+        A42PairInputs::new(
+            &scratch.repo(),
+            &scratch.repo().join("release"),
+            release,
+            server,
+            &adapter,
+            "postgres://tester@127.0.0.1:55432/a42",
+        )
+        .expect("explicit disposable loopback database input")
+    }
+
+    fn timeouts(timeout: Duration) -> ProcessTimeouts {
+        ProcessTimeouts {
+            command: timeout,
+            writer_response: timeout,
+            process_exit: timeout,
+        }
+    }
+
+    fn pair_report_exists(root: &Path) -> bool {
+        root.join(".work/evidence/matrix/A42/A42--A42-current-owner.json")
+            .exists()
+    }
+
+    #[test]
+    fn actual_cli_dispatch_writes_a_manual_contract_boundary_pair() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        let binding = produce_a42_pair_with(
+            inputs,
+            scratch.launch("success"),
+            timeouts(Duration::from_secs(2)),
+        )
+        .expect("complete actual-CLI-shaped pair");
+        assert_eq!(binding.path, "matrix/A42/A42--A42-current-owner.json");
+        let report_path = scratch.repo().join(".work/evidence").join(binding.path);
+        let records: Vec<Value> = serde_json::from_slice(&fs::read(report_path).unwrap()).unwrap();
+        assert_eq!(records[0]["evidence_type"], "boundary");
+        assert_eq!(records[1]["input"]["advance_target"], "old");
+        assert_eq!(records[2]["input"]["advance_target"], "current");
+        assert_eq!(records[1]["baseline_expected"], records[1]["baseline_observed"]);
+        assert_eq!(records[2]["baseline_expected"], records[2]["baseline_observed"]);
+        assert_eq!(records[1]["baseline_observed"]["head"]["position"], "0");
+        assert_eq!(records[2]["baseline_observed"]["head"]["position"], "1");
+    }
+
+    #[test]
+    fn a_contradictory_stale_writer_result_never_writes_a_pair() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("contradictory"), timeouts(Duration::from_secs(2))),
+            Err(A42Error::Protocol { .. }) | Err(A42Error::Contract(_))
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn a_failed_server_init_cannot_be_reported_as_engine_compatibility() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("init-failure"), timeouts(Duration::from_secs(2))),
+            Err(A42Error::ChildFailed { action, .. }) if action == "release initialization"
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn a_failed_current_owner_control_cannot_write_a_pair() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("control-failure"), timeouts(Duration::from_secs(2))),
+            Err(A42Error::Protocol { action, .. }) if action == "current-writer advance"
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn startup_without_a_ready_record_times_out_and_is_reaped_without_evidence() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("no-ready"), timeouts(Duration::from_millis(80))),
+            Err(A42Error::Timeout { action, .. }) if action == "writer readiness"
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn a_hung_server_cli_times_out_and_is_reaped_without_evidence() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("init-timeout"), timeouts(Duration::from_millis(80))),
+            Err(A42Error::Timeout { action, .. }) if action == "release initialization"
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn wrong_loopback_scope_is_rejected_before_any_cli_dispatch() {
+        assert!(DisposableLoopbackDatabaseUrl::new("postgres://u@remote.test/db").is_err());
+        assert!(DisposableLoopbackDatabaseUrl::new("postgres://u@localhost/db").is_err());
+        assert!(DisposableLoopbackDatabaseUrl::new("postgres://u:secret@127.0.0.1:55432/db").is_err());
+        assert!(DisposableLoopbackDatabaseUrl::new("postgres://u@127.0.0.1:55432/db").is_ok());
+    }
+}
