@@ -135,3 +135,28 @@ refinement, extraction of every field in all packs, Program construction,
 full six-pack budget coupling, or shipped-release validity. Whole kernel,
 whole corpus, actual release, production builds, PostgreSQL and performance
 checks were neither requested nor run.
+
+## Source-epoch follow-up
+
+After upstream `c3940348` was integrated as parent `5c1b2577`, direct
+`git diff 359dbe47 c3940348` checks find no changes to the selected native
+loader, release limits, base decode/IDs, Story loader/model, Narration
+pack/storylet, battle pack/IDs/record/state/tempo, battle-text tempo, content
+definitions/Codex, or release presentation source files. Cached outcomes
+therefore remain finite evidence for these unchanged selected wire sources;
+this source comparison is not a new native execution or whole-engine check.
+
+The only telling.rs difference removes `codex-rule-of-damage-to-it-also` from
+REQUIRED_TEMPLATES. Its consumer is the later validate_telling presentation
+check, not TellingPack serialization or bounded decoding. Native full-release
+acceptance is thus a changed contract even though this wire reader is unchanged.
+Five authored KDL files also change: biographies-fare, chronicle-fare,
+references, sheets and ties. They change text/plural values and remove that
+template. Newly compiled content bytes and their identity must not be assumed
+equal to prior content; no current content/release fingerprint was computed.
+
+Parent `5c1b2577` retains the pre-route Lean sources of `b552614f`.
+The seven approvals above remain for the exact combined `ea9b280d` routing
+subject, whose additions are still pending integration at that parent
+checkpoint, not for a newly qualified release. No cached cases, native builds,
+corpus, certificate, or kernel replay were rerun for this source-only follow-up.
