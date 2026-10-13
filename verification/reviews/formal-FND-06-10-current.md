@@ -199,3 +199,16 @@ explicitly assumes fresh opening at call sites and excludes recorder behavior
 from the theorem claim. Under those named boundaries, the complete registered
 mathematical claim is approved. Real-transition request selection and
 recorder/instrumentation transparency remain outside this approval.
+
+## Subject binding
+
+The approved FND-07 and FND-10 verdicts are now bound in `FND-07.json` and
+`FND-10.json` under reviewer `formal-foundation-state-current`. Their subjects
+were copied exactly from the coordinator-supplied
+`a2-verification-review-subjects/1` export; none of the subject digests were
+reconstructed. The exported formal lists match all 19 and 18 declarations
+respectively reviewed above, and the profile remains `reference-v1`.
+The public semantic claims are unchanged; reviewer assignment is metadata.
+Exact exported-subject equality was checked with `jaq`. No approval certificate
+is issued here for FND-06, FND-08, or FND-09, and the FND-08 verdict remains about
+the original reviewed registration pending a fresh review of any new statements.
