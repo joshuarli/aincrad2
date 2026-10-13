@@ -284,7 +284,7 @@
                 <div class="mrow"><span>Vitality</span><span class="meter hp" data-state="${share(v1, vmax) < 30 ? 'low' : share(v1, vmax) < 60 ? 'mid' : 'high'}" style="--share:${share(v1, vmax)}"></span><span class="mv">${v1} / ${vmax}</span></div>
                 <p class="line"><span class="k">Went in with</span>${v0} of ${vmax}</p></div></div>
             <div class="stack"><div class="card foe"${rec.outcome === 'won' ? raw(' data-gone') : ''}><div class="who"><span class="name">${ui.foe(rec.foe)}</span></div>
-                <p class="line"><span class="k">Health</span>${rec.foeHp} of ${rec.bands} bands left</p></div></div></div>`;
+                <p class="line"><span class="k">Health</span>${rec.foeHp === 0 ? 'Down' : `${rec.foeHp} of ${rec.bands} bands left`}</p></div></div></div>`;
         return [{ title: 'The fighters', body: [cards] }, { title: 'The moves', body: [logHtml(ctx, rounds, endOf(rec, rounds))] }];
     };
 
@@ -309,7 +309,7 @@
             <div class="info">
                 <div class="who"><span class="name">${ui.foe(f.kind, { noIcon: true })}</span></div>
                 ${c.aiming ? html`<div class="aimplate">${bodyPlate(f, c)}<p class="line muted">From above, its head to the top. Choose where the cut goes.</p></div>` : html`
-                <div class="mrow"><span>Health</span>${pips(f)}<span class="mv">${f.foeHp} of ${f.bands} bands</span></div>
+                <div class="mrow"><span>Health</span>${pips(f)}<span class="mv">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span></div>
                 <p class="line"><span class="k">Hurt</span><span class="v">${hurtLine}</span></p>
                 <p class="line"><span class="k">It shows</span><span class="v">${reading}</span></p>`}
             </div></div>`;

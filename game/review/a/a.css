@@ -1,0 +1,213 @@
+/* Candidate A, The Chronicle: the client is a living book you act in.
+   One paper leaf holds the day as prose; the left margin is the ledger (the numbers), the right margin is
+   the marginalia (what you know of the names on the leaf). No panels: hairlines, small caps, tabular figures.
+   Type is the report's four sizes only (28, 20, 15, 12). The leaf's left gutter holds the clock time of a line,
+   or the head of a section. Color keeps its meanings (rarity, tier, kind, gauge, outcome); the one rust accent
+   marks the one thing that needs the person now. */
+
+html { scrollbar-gutter: auto; }
+body { margin: 0; height: 900px; overflow: hidden; background: var(--ground); }
+
+/* ---- the frame: masthead, ledger | leaf | marginalia ---------------------------------------------------------- */
+.book {
+    width: 1440px; height: 900px; overflow: hidden;
+    display: grid;
+    grid-template-columns: 48px 216px 24px 776px 24px 304px 48px;
+    grid-template-rows: 48px 24px 828px;
+    grid-template-areas: "mast mast mast mast mast mast mast" ". . . . . . ." ". ledger . leaf . marg .";
+}
+.mast { grid-area: mast; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; border-bottom: 1px solid var(--rule); }
+.mast .name { font: 600 var(--t-body) / 1 var(--serif); letter-spacing: .02em; }
+.mast .name .of { margin-left: var(--s3); font-weight: 400; color: var(--muted); }
+.mast .name .of .ref { font-weight: 400; }
+.leaves { display: flex; gap: var(--s4); align-items: baseline; }
+.leaves a, .leaves span { font: 400 var(--t-body) / 1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--muted); text-decoration: none; padding-bottom: var(--s1); }
+.leaves a[aria-current] { color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+.leaves .shut { color: var(--rule); }
+.leaves .n { margin-left: var(--s1); font-variant-caps: normal; letter-spacing: 0; font-size: var(--t-small); color: var(--ink); }
+.leaves .find { margin-left: var(--s3); padding-left: var(--s4); border-left: 1px solid var(--rule); }
+
+/* ---- the leaf --------------------------------------------------------------------------------------------------- */
+.leaf { grid-area: leaf; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--rule); border-bottom: 0; padding: var(--s5) var(--s5) 0; }
+/* A line of the day: the gutter holds its time (or the head of a section), the text is prose. */
+.ent { display: grid; grid-template-columns: 96px 1fr; position: relative; }
+.ent > .g { padding-right: var(--s3); text-align: right; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); padding-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.ent > .g.sc, .sc { font-family: var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; font-size: var(--t-body); color: var(--muted); font-weight: 400; }
+.ent > .g.sc { padding-top: 3px; line-height: 1.3; }
+.ent > .t { min-width: 0; }
+.past { font-size: var(--t-body); line-height: 1.5; color: var(--muted); padding-bottom: var(--s2); }
+.past .ref, .past a { opacity: .92; }
+.say { font-size: var(--t-title); line-height: 1.45; }
+.small { font-size: var(--t-body); line-height: 1.5; }
+.fine { font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.muted { color: var(--muted); }
+.accent { color: var(--accent); }
+/* The present: a rust hairline stands where the gutter meets the text, the way a bookmark marks the page you are on. */
+.ent.now::before { content: ""; position: absolute; left: 88px; top: 7px; bottom: 7px; width: 1px; background: var(--accent); }
+.ent.now > .g { color: var(--accent); font-weight: 600; }
+.ent.now > .t { padding-left: 0; }
+
+.kd { display: block; font: 400 var(--t-body) / 1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--muted); }
+.ttl { font: 600 var(--t-display) / 1.15 var(--serif); margin: var(--s1) 0 var(--s2); text-wrap: balance; }
+.ttl .ic { width: 32px; height: 32px; vertical-align: -6px; margin-right: var(--s2); }
+.ttl .dagger { color: var(--bad); font-size: var(--t-title); vertical-align: .35em; margin-left: var(--s1); font-weight: 400; }
+.ld { font: 400 var(--t-title) / 1.45 var(--serif); max-width: none; margin: 0; }
+.hd { padding-left: 96px; margin-bottom: var(--s3); }
+
+/* A choice is a line you tap: ink, underlined; its price follows after a leader. */
+.pick { display: grid; grid-template-columns: 96px 1fr; position: relative; }
+.pick > .g { padding: 8px var(--s3) 0 0; text-align: right; color: var(--muted); font: 400 var(--t-body) / 1 var(--serif); }
+.pick > .t { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; padding: 2px 0; }
+a.go { color: var(--ink); font-size: var(--t-title); line-height: 1.4; text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.pick.sm a.go { font-size: var(--t-body); line-height: 1.5; }
+a.go.first { font-weight: 600; text-decoration-thickness: 2px; }
+.pick .lead { flex: 1; align-self: flex-end; height: 1px; margin-bottom: 7px; border-bottom: 1px dotted var(--rule); min-width: 16px; }
+.pick .cost { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); white-space: nowrap; }
+.col { color: var(--col); }
+.pick:hover > .g, .pick.cur > .g { color: var(--ink); }
+.pick.cur > .t { background: linear-gradient(var(--sunken), var(--sunken)) no-repeat; background-size: 100% 100%; }
+
+/* ---- the ledger: the numbers, in the left margin ----------------------------------------------------------------- */
+.ledger { grid-area: ledger; padding-top: var(--s5); position: relative; }
+.ledger .stamp { font: 600 var(--t-display) / 1 var(--serif); letter-spacing: .01em; }
+.ledger .dy { margin-top: var(--s2); display: flex; justify-content: space-between; align-items: baseline; }
+.ledger .dy span { color: var(--muted); }
+.ledger .dy em { font-style: normal; color: var(--muted); font-size: var(--t-small); letter-spacing: .04em; }
+.ruler { position: relative; height: 22px; margin-top: var(--s3); border-bottom: 1px solid var(--ink); }
+.ruler .win { position: absolute; top: 6px; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ruler .tk { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--ink); }
+.ruler .tk.q { height: 9px; }
+.ruler .mk { position: absolute; bottom: 1px; width: 3px; height: 3px; margin-left: -1px; background: var(--muted); }
+.ruler .ndl { position: absolute; top: 0; bottom: -4px; width: 1px; background: var(--accent); }
+.ruler .ndl::before { content: ""; position: absolute; top: -2px; left: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.ruler.idle .ndl { background: var(--muted); } .ruler.idle .ndl::before { background: var(--muted); }
+.rl { display: flex; justify-content: space-between; margin-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.ledger h3 { margin: var(--s4) 0 var(--s2); font: 400 var(--t-body) / 1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--muted); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); }
+.g1 { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--s2); font: 400 var(--t-body) / 1.2 var(--serif); }
+.g1 .k { color: var(--muted); }
+.g1 .v { font-variant-numeric: tabular-nums; }
+.g1 .v b { font-weight: 600; }
+.g1 .v i { font-style: normal; color: var(--muted); }
+.ledger .meter { display: block; width: 100%; height: 4px; margin-top: var(--s1); box-shadow: none; background: linear-gradient(to right, var(--fill, var(--muted)) calc(var(--share) * 1%), var(--sunken) 0); border-radius: 0; }
+.meter.focus { --fill: var(--muted); }
+.ledger .fig { margin-top: var(--s2); font: 400 var(--t-body) / 1.4 var(--serif); color: var(--muted); }
+.ledger .fig b { color: var(--ink); font-weight: 600; }
+.pips { display: inline-flex; gap: 3px; vertical-align: middle; }
+.pips i { width: 14px; height: 6px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.pips i.on { background: var(--hp-high); box-shadow: none; }
+.slots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.slots i { width: 9px; height: 9px; box-shadow: inset 0 0 0 1px var(--muted); }
+.slots i.on { background: var(--ink); box-shadow: none; }
+
+/* ---- the marginalia: what you know of the names on the leaf, set beside the line that names them ---------------- */
+.marg { grid-area: marg; position: relative; }
+.mn { position: absolute; left: 0; right: 0; padding-top: var(--s2); border-top: 1px solid var(--rule); font: 400 var(--t-body) / 1.5 var(--serif); }
+.mn .nk { font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--muted); display: block; line-height: 1.3; }
+.mn .nk b { font-weight: 600; letter-spacing: .06em; }
+.mn p { margin-top: var(--s1); }
+.mn .dim { color: var(--muted); }
+.mn dl { margin: var(--s2) 0 0; display: grid; grid-template-columns: 88px 1fr; gap: 2px var(--s2); font-size: var(--t-small); line-height: 1.5; }
+.mn dt { color: var(--muted); } .mn dd { margin: 0; }
+.mn[data-edge] { border-top-color: var(--edge); border-top-width: 2px; }
+.mn .ic { width: 20px; height: 20px; }
+.ref.open { background: var(--sunken); box-shadow: 0 0 0 2px var(--sunken); }
+
+/* The report's hover card, shown open where it teaches: dark, edged by what it is about. */
+.tipcard { display: none; position: fixed; z-index: 5; width: 304px; padding: var(--s2) var(--s3) var(--s3); background: var(--tip-bg); color: var(--tip-text); border-left: var(--edge-width) solid var(--edge, var(--rarity-common)); border-radius: var(--radius); box-shadow: var(--shadow); font: 400 var(--t-small) / 1.5 var(--serif); white-space: normal; font-weight: 400; text-align: left; text-decoration: none; }
+.open > .tipcard { display: block; }
+.tipcard b { display: block; font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.tipcard .tg { color: color-mix(in srgb, var(--tip-text) 62%, transparent); }
+.tipcard p { margin-top: var(--s1); }
+.tipcard dl { margin: var(--s2) 0 0; display: grid; grid-template-columns: 64px 1fr; gap: 3px var(--s2); }
+.tipcard dt { color: color-mix(in srgb, var(--tip-text) 62%, transparent); }
+.tipcard dd { margin: 0; }
+.tipcard .hot { color: var(--tip-bad); }
+.tipcard .hold { color: var(--tip-good); }
+.tipcard .says { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid rgb(255 253 248 / .22); font-style: italic; }
+
+/* ---- the fight: the report's log made interactive, and the foot of the page is your choices ----------------------- */
+.log .ent { }
+.rd { display: grid; grid-template-columns: 96px 1fr; }
+.rd > .g { padding: 4px var(--s3) 0 0; text-align: right; }
+.mvl { display: grid; grid-template-columns: 24px 1fr; font-size: var(--t-body); line-height: 1.5; padding: 1px 0; border-bottom: 1px solid var(--rule); }
+.mvl:last-child { border-bottom: 0; }
+.mvl .n { font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+.mvl.them .n { color: var(--accent); }
+.mvl .wound { color: var(--bad); }
+.opts { position: relative; margin-top: var(--s3); }
+.axis { display: grid; grid-template-columns: 96px 126px 108px 240px 1fr; align-items: end; height: 22px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.axis .ax { position: relative; height: 14px; border-bottom: 1px solid var(--rule); }
+.axis .ax b { position: absolute; bottom: -1px; width: 1px; height: 5px; background: var(--muted); font-weight: 400; }
+.axis .ax span { position: absolute; bottom: 7px; transform: translateX(-50%); }
+.axis .ax .blowl { color: var(--accent); font-weight: 600; transform: translateX(-100%); padding-right: 5px; white-space: nowrap; }
+.axis .tk { padding-left: var(--s2); }
+.opt { display: grid; grid-template-columns: 96px 126px 108px 240px 1fr; align-items: center; height: 22px; position: relative; }
+.opt.grp { margin-top: var(--s2); }
+.opt.grp.first { margin-top: 0; }
+.opt > .g { padding-right: var(--s3); text-align: right; }
+.opt > .g.sc { font-size: var(--t-body); line-height: 22px; }
+.opt a.go { font-size: var(--t-body); line-height: 22px; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.opt a.go:hover { text-decoration-color: var(--ink); }
+.opt.alone a.go { color: var(--muted); }
+.opt .cost { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
+.opt .cost .s { color: var(--stamina); }
+.opt .tl { position: relative; height: 14px; }
+.opt .tl i { position: absolute; display: block; }
+.opt .tl .su { top: 6px; height: 1px; background: var(--muted); }
+.opt .tl .rc { top: 6px; height: 1px; background: var(--rule); }
+.opt .tl .ef { top: 3px; height: 7px; background: var(--ink); }
+.opt .tl .cap { top: 2px; height: 9px; width: 1px; background: var(--ink); }
+.opt .tk { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); padding-left: var(--s2); white-space: nowrap; }
+.opt .tk .w { margin-left: var(--s2); font-style: italic; }
+.opt.alone .tl .ef { background: var(--muted); }
+.opt .note1 { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+/* Its blow: one rust line down the whole list of choices, at the tick the foe's cue gives. */
+.blow { position: absolute; width: 1px; background: var(--accent); }
+.opt.cur { background: var(--sunken); }
+
+/* ---- places, plates, notes of the page ---------------------------------------------------------------------------- */
+.plate { margin: var(--s3) 0 0 96px; }
+.plate svg { display: block; }
+.plate svg text { font: 400 var(--t-body) var(--serif); fill: var(--ink); }
+.plate svg text.sm { font-size: var(--t-small); fill: var(--muted); }
+.plate svg line, .plate svg path { stroke: var(--ink); fill: none; stroke-width: 1; }
+.plate svg circle { fill: none; stroke: var(--ink); }
+.plate svg .dash { stroke-dasharray: 3 4; stroke: var(--muted); }
+.plate .caption { margin-top: var(--s1); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.gl { white-space: nowrap; }
+.list2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
+.ln { display: flex; align-items: baseline; gap: var(--s2); min-height: 26px; font-size: var(--t-body); line-height: 26px; }
+.ln .lead { flex: 1; height: 1px; border-bottom: 1px dotted var(--rule); align-self: flex-end; margin-bottom: 8px; min-width: 8px; }
+.ln .st { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
+.ln .pr { color: var(--col); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ln .ic { width: 22px; height: 22px; margin-right: var(--s1); vertical-align: -6px; }
+.grp-h { margin: var(--s3) 0 var(--s1); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); }
+.chips .ref { white-space: nowrap; }
+.hr { height: 1px; background: var(--rule); margin: var(--s3) 0; }
+.leaf .ic { width: 22px; height: 22px; vertical-align: -6px; margin-right: var(--s1); }
+.say .ic { width: 24px; height: 24px; vertical-align: -6px; }
+.fall { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(to bottom, transparent, var(--surface)); pointer-events: none; }
+.btn1 { display: inline-block; font: 600 var(--t-body) / 1 var(--serif); padding: var(--s2) var(--s3); background: var(--ink); color: var(--surface); border-radius: var(--radius); text-decoration: none; }
+.slot { display: inline-block; min-width: 44px; border-bottom: 1px solid var(--ink); height: 20px; vertical-align: baseline; margin: 0 var(--s1); }
+.sel { border-bottom: 1px solid var(--ink); }
+.seg { display: inline-flex; gap: var(--s3); }
+.seg .on { font-weight: 600; box-shadow: 0 2px 0 var(--ink); }
+.seg .off { color: var(--muted); }
+.doll { display: block; margin: 0; }
+.doll path, .doll circle, .doll rect, .doll line { stroke: var(--muted); fill: none; stroke-width: 1; }
+.dead .ledger, .dead .leaves { opacity: .9; }
+
+/* names, traits and small things */
+.ref { position: relative; }
+.ref.tr { color: var(--lore); }
+.ref.tr.flaw { color: var(--bad); }
+.ref sup, .tr sup { font-size: var(--t-small); color: var(--muted); vertical-align: baseline; margin-left: 2px; position: static; }
+.entry-gap { height: var(--s3); }
+.vig { display: block; margin-top: var(--s2); }
+.vig text { font: 400 var(--t-body) var(--serif); fill: var(--ink); }
+.vig text.sm { font-size: var(--t-small); fill: var(--muted); }
+.vig path, .vig circle { stroke: var(--ink); fill: none; stroke-width: 1; }
+
+.step { white-space: nowrap; }
+.step i { font-style: normal; color: var(--muted); padding: 0 var(--s2); }
+.step i.off { color: var(--rule); }
