@@ -1173,6 +1173,9 @@ Shutdown requires a mutable owner borrow: a live guard or reserved group makes t
 old shutdown-then-signal sequence a compiler error. Independent helper review and
 the exact compiler-negative regression close that module's finding; consumer and
 CLI adoption are separate obligations. Initial configuration supports Linux only;
-macOS is refused until descriptor-spawn ordering is audited. No unsafe code, new
+macOS is refused until descriptor-spawn ordering is audited. Linux requires a
+trusted kernel proc mount; helpers launch the executing inode through
+`/proc/self/exe`, including after a nested build replaces its pathname.
+No unsafe code, new
 dependency or production contract changes. *Reversed by* an independently reviewed
 reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.

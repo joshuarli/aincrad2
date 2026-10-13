@@ -207,6 +207,9 @@ invocation owner, and exclusive shutdown requires all live guards/groups to be
 released first. This assumes no foreign child reaper or later signal-policy change;
 it is not universal process supervision. Configuration currently supports Linux
 only and explicitly refuses macOS pending descriptor-spawn ordering review.
+Linux also requires a trusted, accessible kernel proc mount: probes and anchors
+execute through `/proc/self/exe` so replacing the driver pathname does not select
+a different executable or leave a deleted pathname as the launch target.
 
 Fixture directories must already exist under private, trusted, unreplaced parents.
 Capture does not inspect, repair or materialize a malformed fixture. It records a
@@ -313,8 +316,9 @@ Reports publish atomically into new immutable evidence files.
 allocation, and flushes each reply before reading the next record. CRLF and partial
 EOF records are rejected; protocol errors remain nonpassing at EOF. EOF after
 complete records closes the conversation cleanly. Child processes run in owned
-process groups on Linux and macOS; descendants that deliberately detach are outside
-that supervision boundary. Harness IPC tests do not qualify native semantics.
+process groups on the audited Linux target; macOS group workflows are refused.
+Descendants that deliberately detach are outside that supervision boundary.
+Harness IPC tests do not qualify native semantics.
 
 `a2-verification matrix-a42 --file REQUEST --root REPO` runs the bounded A42
 stale-writer case and its current-owner control through the named server executable.
