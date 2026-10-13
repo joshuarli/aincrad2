@@ -1,0 +1,74 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-03",
+  "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "c5acca3f6c062f8ede73a4d4571dd356a34f396f0faa8dea83916cc3c680e07d",
+    "formal": [
+      {
+        "registry_fingerprint": "6181c1c3eabce9fd234de8c66340381da1ec9c81e40e855c63a45404078633f7",
+        "theorem": "Aincrad.Foundation.ceilQuot_spec"
+      },
+      {
+        "registry_fingerprint": "6c731ed2c155f2c7b89b08c2939ecea5017f36d61f53bfb8b45b2a6fc96a8ade",
+        "theorem": "Aincrad.Foundation.ceilQuot_between"
+      },
+      {
+        "registry_fingerprint": "7288f369c9590ec80717999c0959235b02a3d040f2a7358e438c7b80c3598084",
+        "theorem": "Aincrad.Foundation.ceilDiv_spec"
+      },
+      {
+        "registry_fingerprint": "70519103cb90d661c1343342fec4e617a07c89e25bf5a4f3a7e07485eeef310b",
+        "theorem": "Aincrad.Foundation.ceilDiv_positive"
+      },
+      {
+        "registry_fingerprint": "04053dea9f28553807b43bc71376efeda44869bc8bdd999599a924e219b9cd9e",
+        "theorem": "Aincrad.Foundation.ceilDiv_zero_work"
+      },
+      {
+        "registry_fingerprint": "c4fc6364c5ce859a050537514052e857edb0efdd018c809e6031f1a6aa9c9820",
+        "theorem": "Aincrad.Foundation.ceilDiv_fits_i64"
+      },
+      {
+        "registry_fingerprint": "7660743773b74dc3357fb551df3e14f51eded1a05483fe4e943899f61146fac8",
+        "theorem": "Aincrad.Foundation.ceilDivU64_fits_u64"
+      },
+      {
+        "registry_fingerprint": "cf7604b29c81eaa483833ea4a51ed13c59d82a8968dcc1c128e6ab7a38d9ddae",
+        "theorem": "Aincrad.Foundation.ceilDiv_domain"
+      },
+      {
+        "registry_fingerprint": "9de95ae2e0ab61f7f867b1324c967a830fbdda47dd22987e6100a7c2aa3f8ee3",
+        "theorem": "Aincrad.Foundation.ceilDivU64_zero_divisor"
+      },
+      {
+        "registry_fingerprint": "c845f0c67f248663025815cd68002eb30c464bba2c31f7bed1764b9795febc2b",
+        "theorem": "Aincrad.Foundation.ceilDivU64_without_sum"
+      },
+      {
+        "registry_fingerprint": "8fe4cd6c14b75e94e35285572b744ef9251ab3c95e18440e9ea3cf30a1616165",
+        "theorem": "Aincrad.Foundation.ceilDivU64_max_by_one"
+      },
+      {
+        "registry_fingerprint": "66836032f6312bb3d1c93b2e21122e920b5521e713bbab839f26b5e4af0afe8d",
+        "theorem": "Aincrad.Foundation.ceilDiv_max_by_one"
+      },
+      {
+        "registry_fingerprint": "527a87154e6235e3c202736337b1ba602271c9c563874818f50a5a796e61da27",
+        "theorem": "Aincrad.Foundation.ceilDiv_exact"
+      },
+      {
+        "registry_fingerprint": "d4d2942f48f060940b3ecb69f9b28d7722274866fbc15042d53ab0af5c2f2493",
+        "theorem": "Aincrad.Foundation.scaled_contract"
+      },
+      {
+        "registry_fingerprint": "a4802519bd9d59cd12d4dbee1634e0e7f0219a11550f4713f952f70fe242f7ca",
+        "theorem": "Aincrad.Foundation.scaled_u32_edges"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "0575b3e478774d213005522b4df9cf3196fb4e0699eb233ce4f39c91650f0c1b"
+  }
+}
