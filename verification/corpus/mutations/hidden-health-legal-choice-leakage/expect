@@ -1,0 +1,7 @@
+# The real legal-choice builder leaks exact opponent health into target membership.
+# The own-health positive control remains allowed and must stay unchanged.
+detector legal-choice-hidden-health-changed-offer
+class semantic
+paths crates/battle
+command choice-privacy
+cases hidden-health-legal-choice-leakage

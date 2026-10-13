@@ -507,17 +507,18 @@
   {
    "area": "information",
     "assumptions": [
-      "The Lean policy models offered-target equality and blind part rejection, not every engine action, pack rule or detail in a serialized external request.",
-      "Production cases use actual legal choices and `Battle::submit` rejects for two blind anatomy worlds; a visible-health control confirms authorized detail moves."
+      "The Lean model takes the complete permitted request as input and proves full modeled offer equality for equal requests; it does not establish that production derives that request without hidden reads.",
+      "Conformance compares native legal choices, source metadata, target groups, anatomical detail and exact `Battle::submit` refusals in the listed fixtures; it does not cover every action or serialized external request."
     ],
-    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target"],
-    "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart"],
-    "evidence": ["model-proof", "conformance"],
-    "formal": ["Aincrad.Information.BattlePolicy.legal_target_noninterference", "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection"],
-    "gaps": ["Membership/count and part targeting are checked in focused fixtures; other choice dimensions and the external projection have not been exhaustively paired."],
+    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target", "hidden-health-legal-choice-leakage", "hidden-anatomy-choice-detail", "hidden-clock-choice-source", "hidden-source-choice-instance", "own-health-choice-control", "visible-anatomy-choice-control", "hearing-loss-choice-control"],
+    "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart", "Aincrad.Information.Choices.legalOffer", "Aincrad.Information.Choices.offerOf"],
+    "evidence": ["model-proof", "conformance", "mutation-detection"],
+    "formal": ["Aincrad.Information.BattlePolicy.legal_target_noninterference", "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection", "Aincrad.Information.Choices.full_offer_noninterference", "Aincrad.Information.Choices.offer_count_noninterference", "Aincrad.Information.Choices.authorized_self_health_can_change_offer", "Aincrad.Information.Choices.hidden_health_leak_changes_offer"],
+    "gaps": ["Conformance covers only the listed fixtures. Other target/source variants (including Zone), multi-source ordering, generation changes and external protocol serialization remain inconclusive. Model list equality covers modeled Choice records; production compares LegalIntent membership/order, LegalChoices source/group metadata and CombatView anatomy only in named fixtures. Species/threat remain observed per the recorded policy and are not adjudicated here. The hidden-health mutation demonstrates detection of a target-health read only, not all possible leaks."],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit"
+    "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit",
+    "2026-10-13 added native legal-choice membership, order, source/group, anatomy and refusal pairs with authorized controls"
    ],
    "id": "INF-06",
    "negatives": [],
@@ -528,13 +529,18 @@
    "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
    "status": {
     "model-proof": "pass",
-    "conformance": "pass"
+    "conformance": "pass",
+    "mutation-detection": "not-run"
    },
    "symbols": [
     "a2_battle::Battle::advance",
-    "a2_battle::Battle::submit"
+    "a2_battle::Battle::submit",
+    "a2_battle::Battle::legal",
+    "a2_battle::Battle::build_view",
+    "a2_battle::Battle::sensed_targetable",
+    "a2_battle::Battle::sensed_part_reason"
    ],
-   "witnesses": []
+   "witnesses": ["Aincrad.Information.Choices.hidden_health_leak_changes_offer"]
   },
   {
    "area": "information",
