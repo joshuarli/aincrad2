@@ -112,6 +112,7 @@
 {% call lane("Day", "", days.width, 16, "Days " ~ days.first ~ " to " ~ days.last, "tl-axis") %}
     <path class="tl-rule" d="M0 .5H{{ days.width }}{{ days.ticks }}"/>
     {% for label in days.labels %}<text x="{{ label.x }}" y="14" text-anchor="{{ label.anchor }}">{{ label.day }}</text>{% endfor %}
+    {% for fell in days.fells %}<text class="tl-fell" x="{{ fell.x }}" y="14" text-anchor="middle">{{ fell.day }}</text>{% endfor %}
 {% endcall %}
 {% endmacro %}
 

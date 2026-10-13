@@ -730,15 +730,9 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),headline,paragraphs,rows=>rows.map(|rows|rows.into_iter().map(|row|row.0).collect::<Vec<_>>())}
     }).collect();
     let reach=reach(&ctx,tab,chapters,&told,&directory,assets);
-    // Where the stretch ended short of its end, the page says so under its title: it is the one thing the run's claim leaves out.
-    let ending=chapters.iter().find(|chapter|chapter.title=="Ending").filter(|_|match (tab.state,tab.floor) {
-        (FloorState::Cleared {..},_)=>false,
-        (FloorState::Unfinished,Some(_))=>true,
-        (FloorState::Unfinished,None)=>floors::frontier(&saved.content,&floors::clears(world,&saved.content)).is_some()||matches!(world.ended,Some(EndReason::AllDead|EndReason::Stalled)),
-    }).and_then(|chapter|chapter.paragraphs.first()).map(|paragraph|rich_in(&ctx,&paragraph.text,&link));
     let front=match tab.floor {
-        None=>front::world(&ctx,tab,chapters,&link,ending,ctx.timeline_figure("",true),ctx.economy_flow()),
-        Some(_)=>front::floor(&ctx,tab,&link,ending,tab.definition().map_or_else(String::new,|floor|ctx.floor_map(floor))),
+        None=>front::world(&ctx,tab,chapters,&link,ctx.timeline_figure("",true)),
+        Some(_)=>front::floor(&ctx,tab,&link,tab.definition().map_or_else(String::new,|floor|ctx.tab_floor_map(floor))),
     };
     let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
