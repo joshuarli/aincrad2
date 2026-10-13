@@ -285,7 +285,7 @@ pub(crate) struct MutationArtifactRoots<'a> { pub(crate) source: &'a Path, pub(c
 
 pub(crate) fn mutation_certificate_status(report: &serde_json::Value, command: &dossier::Command, expected: &std::collections::BTreeMap<String, serde_json::Value>, roots: MutationArtifactRoots<'_>) -> Result<(Status, bool), String> {
     let envelope: evidence::MutationCertificateEnvelope = serde_json::from_value(report.clone()).map_err(|e| format!("typed mutation certificate: {e}"))?;
-    if envelope.schema != "a2-mutation-certificates/2" { return Err("unknown mutation certificate envelope".into()); }
+    if envelope.schema != evidence::MUTATION_CERTIFICATES_SCHEMA { return Err("unknown mutation certificate envelope".into()); }
     let records = envelope.records.iter().map(|certificate| serde_json::to_value(&certificate.detection).map_err(|e| e.to_string())).collect::<Result<Vec<_>, _>>()?;
     let result = mutation_detection_status(&records, command, expected)?;
     for certificate in &envelope.records { validate_certificate_artifacts(certificate, roots.source, roots.evidence)?; validate_certificate_record(certificate, roots.evidence)?; }
@@ -633,6 +633,59 @@ mod tests {
     use super::*;
     fn detection_status(report: &serde_json::Value, command: &dossier::Command, expected: &std::collections::BTreeMap<String, serde_json::Value>) -> Result<(Status, bool), String> {
         mutation_detection_status(report["records"].as_array().ok_or("records missing")?, command, expected)
+    }
+    /// This is an explicitly provisioned harness-only IPC witness, not a closing
+    /// nomination. It executes one registered self-test mutation and never invents
+    /// release, theorem, semantic-engine or full-profile qualification evidence.
+    #[test]
+    #[ignore = "requires approved frozen source and native CLI witness inputs"]
+    fn dossier_genuine_harness_cli_ipc_exports_and_rechecks_retained_artifacts() {
+        use dossier::{Input, RetentionKind};
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Pins { frozen_git_commit: String, source_snapshot_blake3: String, engine_inputs_blake3: String, adapter_source_blake3: String, launcher_blake3: String, launcher_identity_blake3: String }
+        let supplied = std::path::PathBuf::from(std::env::var_os("A2_DOSSIER_IPC_WITNESS_ROOT").expect("explicit approved witness root"));
+        assert!(supplied.is_absolute()); assert!(std::fs::symlink_metadata(&supplied).unwrap().is_dir());
+        let root = supplied.canonicalize().unwrap();
+        let evidence_parent = Path::new("/home/josh/d/aincrad2/.work/evidence").canonicalize().unwrap();
+        assert_eq!(root.parent(), Some(evidence_parent.as_path())); assert!(root.file_name().unwrap().to_str().unwrap().starts_with("dossier-harness-ipc-"));
+        let pins: Pins = dossier::load(&root.join("witness-inputs.json")).unwrap();
+        assert_eq!(pins.frozen_git_commit.len(), 40); assert!(pins.frozen_git_commit.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        let source = root.join("inputs/mutation-root"); let launcher = root.join("inputs/adapter");
+        assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), pins.source_snapshot_blake3);
+        let subjects = crate::mutation::source_subject(&source).unwrap(); assert_eq!(subjects.engine_inputs_blake3, pins.engine_inputs_blake3); assert_eq!(subjects.adapter_source_blake3, pins.adapter_source_blake3);
+        assert_eq!(evidence::digest_file(&launcher).unwrap(), pins.launcher_blake3);
+        let native = std::fs::read(&launcher).unwrap();
+        #[cfg(target_os = "linux")]
+        assert_eq!(&native[..4], b"\x7fELF", "the witness launcher must be the real compiled CLI, not a script");
+        #[cfg(target_os = "macos")]
+        assert!([[0xcf,0xfa,0xed,0xfe], [0xfe,0xed,0xfa,0xcf]].contains(&native[..4].try_into().unwrap()));
+        let identity = Command::new(&launcher).arg("identity").output().unwrap(); assert!(identity.status.success());
+        assert_eq!(evidence::digest_bytes(&identity.stdout), pins.launcher_identity_blake3);
+        std::fs::write(root.join("identity.stdout"), identity.stdout).unwrap(); std::fs::write(root.join("identity.stderr"), identity.stderr).unwrap();
+        let command = dossier::Command { id: "harness-ipc".into(), program: "adapter".into(), args: vec!["mutation-check".into(), "--mutation".into(), "harness-mutation".into(), "--root".into(), "{output}/mutation-root".into(), "--report".into(), "{output}/certificate.json".into()], env: std::collections::BTreeMap::from([("A2_EVIDENCE".into(), "{output}/mutation-root/.work/evidence".into())]), timeout_ms: 900_000, report: "certificate.json".into(), observations: vec![], expected_cases: 1, report_kind: ReportKind::MutationDetection, expected_ids: vec!["harness-mutation".into()], case_contracts: std::collections::BTreeMap::from([("harness-mutation".into(), vec!["CMP-06".into()])]) };
+        let mut inputs = std::collections::BTreeMap::new(); let mut bindings = std::collections::BTreeMap::new();
+        for (name, path, kind) in [("mutation-root", source.clone(), RetentionKind::SourceSnapshot), ("mutation-plan", root.join("inputs/mutation-plan"), RetentionKind::Ordinary), ("adapter", launcher.clone(), RetentionKind::Ordinary)] {
+            let mut input = Input { path, blake3: String::new(), retention: kind }; input.blake3 = dossier::input_digest(&input, &input.path).unwrap(); bindings.insert(name.into(), input.blake3.clone()); inputs.insert(name.into(), input);
+        }
+        let request = Request { schema: dossier::SCHEMA.into(), release: Input { path: std::path::PathBuf::new(), blake3: String::new(), retention: RetentionKind::Ordinary }, inputs, bindings, requirements: vec![], commands: vec![command], assumptions: vec!["harness-only IPC witness; not submitted for policy qualification".into()], known_failures: vec!["no closing executable/release or complete profile nomination".into()] };
+        let output = root.join("run"); std::fs::create_dir(&output).unwrap(); let stage = MutationStage::prepare(&request, &root, &output).unwrap();
+        let expected = dossier::mutation_expected_records(&request, &root, &request.commands[0]).unwrap();
+        let stdout = std::fs::File::create(output.join("stdout")).unwrap(); let stderr = std::fs::File::create(output.join("stderr")).unwrap();
+        let mut process = Command::new(&launcher); process.args(["mutation-check", "--mutation", "harness-mutation", "--root"]).arg(&stage.path).arg("--report").arg(output.join("certificate.json")).env("A2_EVIDENCE", stage.path.join(".work/evidence")).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
+        #[cfg(unix)]
+        process.process_group(0);
+        let mut owner = ExecutionOwner { child: process.spawn().unwrap(), cleaned: false }; let deadline = Instant::now() + Duration::from_millis(request.commands[0].timeout_ms);
+        let exit = loop { match owner.child.try_wait().unwrap() { Some(exit) => break exit, None if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)), None => { let cleanup = owner.cleanup(); panic!("witness timed out; stage preserved; cleanup={cleanup:?}"); } } };
+        let cleanup = owner.cleanup(); std::fs::write(output.join("cli-exit.txt"), format!("{exit}; cleanup={cleanup:?}\n")).unwrap();
+        assert!(cleanup.is_ok(), "actual CLI exit {exit}; cleanup {cleanup:?}; stage preserved");
+        assert!(exit.success(), "setup/execution failure is not a mutation detection; actual stdout/stderr and stage remain retained");
+        assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), pins.source_snapshot_blake3);
+        stage.export_and_remove(&output.join("certificate.json"), &request.commands[0], &expected, &source).unwrap();
+        let report: serde_json::Value = dossier::load(&output.join("certificate.json")).unwrap();
+        let retained = output.join("mutation-evidence"); assert_eq!(mutation_certificate_status(&report, &request.commands[0], &expected, MutationArtifactRoots { source: &source, evidence: &retained }).unwrap(), (Status::Pass, true));
+        assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), pins.source_snapshot_blake3); assert!(!stage.path.exists());
+        dossier::write(&root.join("witness-result.json"), &serde_json::json!({"scope":"harness-mutation-only","policy_qualified":false,"frozen_git_commit":pins.frozen_git_commit,"source_snapshot_blake3":pins.source_snapshot_blake3,"source_subject": {"engine_inputs_blake3":pins.engine_inputs_blake3,"adapter_source_blake3":pins.adapter_source_blake3},"launcher_blake3":pins.launcher_blake3,"cli_exit":exit.code(),"certificate_blake3":evidence::digest_file(&output.join("certificate.json")).unwrap(),"retained_reader":"pass","stage_removed":true})).unwrap();
     }
     fn report_command(count: usize, ids: &[&str]) -> dossier::Command {
         dossier::Command { id: "report".into(), program: "adapter".into(), args: vec![], env: Default::default(), timeout_ms: 100, report: "report.json".into(), observations: vec![], expected_cases: count, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: ids.iter().map(|s| s.to_string()).collect() }
