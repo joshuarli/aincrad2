@@ -8,7 +8,7 @@
     <line x1="{{ left }}" y1="{{ base }}" x2="{{ right }}" y2="{{ base }}"/>
     <path d="{{ path }}"/>
     <circle class="point" cx="{{ left }}" cy="{{ start.y }}" r="4"/>
-    <text x="{{ left + 10 }}" y="{{ start.y + 20 }}" text-anchor="start">{{ start.held }} by day {{ start.day }}</text>
+    <text x="{{ start.said_x }}" y="{{ start.said_y }}" text-anchor="start">{{ start.held }} by day {{ start.day }}</text>
     {% if end %}<text x="{{ right }}" y="12" text-anchor="end">{{ end.held }} by day {{ end.day }}</text>{% endif %}
     {% for tick in ticks %}<text x="{{ tick.x }}" y="{{ base + 16 }}" text-anchor="{{ tick.anchor }}">{{ tick.day }}</text>{% endfor %}
 </svg>

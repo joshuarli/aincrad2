@@ -5,6 +5,7 @@
   kind and grade, a row each: the kind, its grade and the pieces that open, and how many of them.
   What is above the lowest grade first, then the lowest grade.
 #}
+<div class="ledger">
 {% if standing %}
     {{ facts(standing.facts, "") }}
     <div class="rankline" role="img" aria-label="{{ standing.said }}" style="--of: {{ standing.of }}; --before: {{ standing.before }}">{% if standing.before %}<b></b>{% endif %}<i></i></div>
@@ -26,3 +27,4 @@
     </section>
 {% endif %}
 {% if not good and not poor and unexplained %}<p class="note">The run holds none of it piece by piece: what was made was used up, or was never followed.</p>{% endif %}
+</div>

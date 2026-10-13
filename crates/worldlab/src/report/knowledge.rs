@@ -19,6 +19,8 @@ const STEP_LEFT:i64=16;
 const STEP_RIGHT:i64=544;
 const STEP_BASE:i64=98;
 const STEP_TALL:i64=80;
+/// How far above the baseline a line's first dot must be for its words to fit under it.
+const STEP_LABEL:i64=24;
 /// How many of anything a list tells before it says how many more there are.
 const LISTED:usize=5;
 /// How many rows of first sales a fact's sheet lists.
@@ -86,7 +88,12 @@ impl<'a> Ctx<'a> {
         let said=format!("How many held it, by day: {seen} by their own eyes, {told} told.");
         self.assets.render("travel-tree.html",context! {
             width=>STEP_RIGHT+STEP_LEFT,base=>STEP_BASE,left=>STEP_LEFT,right=>STEP_RIGHT,path,said,
-            start=>context! {y=>start.expect("a fact was heard"),held=>first_held,day=>first},
+            // The first day's words sit under its dot, or at the top of the drawing where the dot is so low they would run into the days.
+            start=>{
+                let y=start.expect("a fact was heard");
+                let low=y>STEP_BASE-STEP_LABEL;
+                context! {y,held=>first_held,day=>first,said_x=>if low {STEP_LEFT} else {STEP_LEFT+10},said_y=>if low {12} else {y+20}}
+            },
             end=>(last>first).then(||context! {held=>total,day=>last}),
             ticks=>ticks.iter().map(|day|context! {x=>x(*day),day,anchor=>if *day==first {"start"} else if *day==last {"end"} else {"middle"}}).collect::<Vec<_>>(),
         })

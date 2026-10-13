@@ -120,36 +120,9 @@
 .modal[data-kind="work"] .rarity-key.near-start { transform: none; }
 
 /* The head of these sheets sits as the accepted drawings set it: the title a little lower under its kind, and the body beginning at once
-   under it, so that the first strip of facts or the lede lands where they put it. */
-.modal:is([data-kind="record"], [data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"]) .modal-title h2 { margin-top: var(--s2); }
-.modal:is([data-kind="record"], [data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"]) .modal-body { padding-top: 0; }
-
-/* A work record's standing as a place on a line: a dot for each person ranked, the best at the left. Those ahead of them are darker
-   and they are the one dot in the accent. The dots are one gradient tiled across the line, so a hundred of them are no markup. */
-.modal[data-kind="record"] .rankline {
-    --cell: calc((100% - 5px) / (var(--of) - 1));
-    position: relative;
-    height: var(--s3);
-    margin-top: var(--s3);
-    background: radial-gradient(circle at 2.5px 50%, var(--rule) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
-}
-.modal[data-kind="record"] .rankline > b {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 2.5px 50%, var(--muted) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
-    clip-path: inset(0 calc(100% - 5px - (var(--before) - 1) * (100% - 5px) / (var(--of) - 1)) 0 0);
-}
-.modal[data-kind="record"] .rankline > i {
-    position: absolute;
-    top: 50%;
-    left: calc(2.5px + var(--before) * (100% - 5px) / (var(--of) - 1));
-    width: 11px;
-    height: 11px;
-    margin: -5.5px 0 0 -5.5px;
-    border-radius: 50%;
-    background: var(--accent);
-}
-.modal[data-kind="record"] .rankcap { display: flex; justify-content: space-between; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.modal[data-kind="record"] .rankrest { margin-top: var(--s3); }
+   under it, so that the first strip of facts or the lede lands where they put it. A record is one of these where it is a ledger or one of its
+   records; the other records (an economy line, a small wonder) are the page's own. */
+.modal:is([data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"], [data-kind="record"]:has(.modal-body > .ledger)) .modal-title h2 { margin-top: var(--s2); }
+.modal:is([data-kind="work"], [data-kind="why"], [data-kind="death"], [data-kind="fact"], [data-kind="record"]:has(.modal-body > .ledger)) .modal-body { padding-top: 0; }
 /* The facts of note run on as one paragraph: an item may break across lines, and its leading mark stays with it. */
 .modal[data-kind="record"] .index > span { white-space: normal; }

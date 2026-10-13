@@ -5,6 +5,7 @@
   that proved wrong and what they sold, and the one link that opens what the chronicle tells of them in their bands line by line.
   The same file writes that list (`view` "lines"): a day and what happened on it.
 #}
+<div class="ledger">
 {% if view == "lines" %}
     <section class="section" data-section="history">
         {% for line in lines %}{{ dated_row(line.day, line.told) }}{% endfor %}
@@ -56,3 +57,4 @@
     {% if knowledge.unsold %}<p class="detail caption">{{ knowledge.unsold }}</p>{% endif %}
     {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
 {% endif %}
+</div>
