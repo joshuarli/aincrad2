@@ -7,7 +7,7 @@
 {% for block in blocks %}
     {% if block.is == "lede" %}<p class="lede">{{ block.said }}</p>
     {% elif block.is == "facts" %}{{ facts(block.rows, block.class) }}
-    {% elif block.is == "phases" %}<div class="phases">{% for phase in block.phases %}<div class="phase" style="--w: {{ phase.width }}; --fill: var(--{{ phase.fill }})"><p class="at">{{ phase.at }}</p><p>{{ phase.said }}</p></div>{% endfor %}</div>
+    {% elif block.is == "phases" %}<div class="phases">{% for phase in block.phases %}<div class="phase" style="--w: {{ phase.width }}; --fill: var(--{{ phase.fill }})">{% if phase.at %}<p class="at">{{ phase.at }}</p>{% endif %}<p>{{ phase.said }}</p></div>{% endfor %}</div>
     {% elif block.is == "meter" %}{{ meter(block.kind, block.share, block.said, block.reveal) }}
     {% endif %}
 {% endfor %}

@@ -17,6 +17,7 @@ mod people;
 mod livelihood;
 mod no_dropdowns;
 mod knowledge;
+mod ledger;
 mod places;
 mod redundancy;
 mod sheet_text;
@@ -281,6 +282,11 @@ fn unlinked(html:&str)->String {
 }
 /// The parts of a fight sheet: the blow by blow, which is the whole sheet, and the
 /// calculations opened inside it.
+/// A link as a fighter's card carries it: the name kept inside the link, set apart from the picture the page draws.
+fn pictured(link:&str)->String {
+    let open=link.find('>').expect("a link has an opening tag")+1;let close=link.rfind("</a>").expect("a link closes");
+    format!("{}<span class=\"name\">{}</span>{}",&link[..open],&link[open..close],&link[close..])
+}
 fn panels(sheet:&str)->(String,String) {
     let calculations=sheet.split("<dl class=\"calc\">").skip(1).map(|calc|calc.split("</dl>").next().unwrap()).collect::<String>();
     // The telling is what follows the summary and the fighters' cards, which add up the same blows in their own way.
@@ -724,6 +730,22 @@ fn a_fight_roster_omits_a_planned_summon_that_never_entered() {
     assert!(std::panic::catch_unwind(||super::fight::tally(&saved.battle,fight,&incomplete)).is_err(),"missing statistics for an actual entrant remain an integrity failure");
 }
 
+/// The figure of a fight draws each move the log numbers once, and the caption under a line that told the tide is gone.
+#[test]
+fn a_fights_moves_are_drawn_once_as_a_figure_numbered_as_the_log_numbers_them() {
+    let mut saved=fixture();let death=event(&mut saved,"death",vec![PlayerId(0)],100);
+    let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
+    let sheet=fight_sheet(&saved);
+    let figure=sheet.split("<figure class=\"figure fight-overview\">").nth(1).expect("the fight is drawn as a figure").split("</figure>").next().unwrap();
+    let (told,_)=panels(&sheet);
+    let moves=told.matches("<span class=\"n us\">").count()+told.matches("<span class=\"n them\">").count();
+    assert!(moves>0,"the fight has moves: {told}");
+    assert_eq!(figure.matches("<rect class=\"bar").count()+figure.matches("<circle").count(),moves,"a column for each move, a bar or a hollow dot for a miss");
+    assert!(figure.contains("Damage of each move, the party up and the"));
+    assert!(!told.contains("The tide turned")&&!told.contains("class=\"tide\""),"the tide is the figure's, not a line under a move");
+    assert!(!told.contains("Opening"),"what they carried in is on the card: {told}");
+}
+
 #[test]
 fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     let mut saved=fixture();won_boss_fight(&mut saved);
@@ -1157,7 +1179,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         let mut trial=saved.clone();let pushed_fight=kept_fight_of(&trial,vec![death],episode);trial.world.fights.push(pushed_fight);
         let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
         let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
-        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
+        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))||sheet.contains(&pictured(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))));
         named.then_some((trial,sheet))
     }).expect("some seeded episode's telling names the blade");
     let monster=saved.world.fights[0].monster;
@@ -1170,6 +1192,8 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     let creature=ctx.mention_as(Ref::Monster(monster),"hill wolf");
     let blades:Vec<_>=saved.world.players[..2].iter().filter_map(|player|player.weapon)
         .filter(|item|saved.world.items[item.index()].kind==kind).map(|item|ctx.mention_as(Ref::Gear(item),"<old & blade>")).collect();
+    // A card carries the piece as its picture, the name kept inside the link.
+    let carried:Vec<String>=blades.iter().map(|blade|pictured(blade)).collect();
     assert!(creature.contains("data-kind=\"monster\"")&&creature.contains(">hill wolf</a>"));
     let (full,calculations)=panels(&sheet);
     for (panel,label) in [(&full,"blow by blow"),(&calculations,"calculation")] {
@@ -1183,7 +1207,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
     }
     // The strike lines name the technique, not the weapon; the fighter's card names and links the piece they carried.
-    assert!(blades.iter().any(|blade|sheet.contains(blade)),"the sheet names and links a carried piece");
+    assert!(blades.iter().chain(&carried).any(|blade|sheet.contains(blade.as_str())),"the sheet names and links a carried piece");
     // The headline links its names: it is the one line that says who fought whom.
     if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
         assert!(headline.contains("data-ref="));
@@ -1270,8 +1294,8 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
     let body=sheet.split_once('>').unwrap().1;
     assert!(body.starts_with("<p class=\"lede\">"),"the sentence of what happened is the first thing in the sheet");
     let summary=body.split("</dl>").next().unwrap();
-    // What the party earned is on the fighter who earned it, with the loot named as a link.
-    assert!(sheet.contains("<div class=\"v\" data-col=\"41\">+41 col</div>")&&sheet.contains("data-ref=\"k0\""),"the party's cards name exact currency and loot");
+    // What the party earned is a fact of the fight, and the loot is on the fighter who carried it home, named as a link.
+    assert!(sheet.contains("<span class=\"col-n\">41 col</span>")&&sheet.contains("data-ref=\"k0\""),"the facts name exact currency and the cards the loot");
     assert!(body.find("data-battle-sheet").unwrap()>summary.len(),"the telling comes after it");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;")&&!sheet.contains("<fighter")&&!sheet.contains("&amp;lt;")&&!sheet.contains("&amp;amp;"),"a hostile name is escaped once in the sheet");
     // One row for everyone who was ever in it, the guard who arrived included.
@@ -1290,9 +1314,11 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
         let side:i64=rows.iter().filter(|other|other.side==row.side).map(|other|other.dealt).sum();
         assert_eq!(if side>0 {row.dealt*1000/side} else {0},i64::from(share.damage_share),"actor {}",row.actor.0);
         let line=roster.split(&format!("data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("data-actor=\"").next().unwrap();
-        assert!(line.contains(&format!("{} of {} vitality left",carry.vitality,carry.vitality_max)),"most vitality and what is left: {line}");
+        // A creature that fell is told by its name alone; everyone else shows what they have left.
+        let fallen_foe=fight.player(row.actor).is_none()&&carry.status==LifeState::Dead;
+        assert_eq!(line.contains(&format!("{} of {} vitality left",carry.vitality,carry.vitality_max)),!fallen_foe,"most vitality and what is left: {line}");
         // What a fighter dealt is on their card; what they took is the gauge's to show, and a figure that is nothing is left out.
-        assert!(row.dealt==0||line.contains(&format!("<div class=\"v\">{}</div>",row.dealt)),"damage dealt is a figure on the card: {line}");
+        assert!(row.dealt==0||line.contains(&format!("</a></span>{}",super::works::figure(row.dealt))),"damage dealt is a figure on the card: {line}");
         let state=match carry.status {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"};
         assert!(line.contains(&format!("data-outcome=\"{state}\"")));
         assert!(line.contains("data-ref=\""),"every combatant is a link: {line}");
@@ -1878,9 +1904,10 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let (status_key,condition_key)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),Ref::Term(Term::Condition(condition.id)).key());
     let roster=sheet_in(&library,"e0").split("data-roster").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
     let entries:Vec<&str>=roster.split("<div class=\"card").skip(1).collect();
-    assert!(!entries[0].contains("Entered with"),"the one who carried nothing enters as they are: {}",entries[0]);
+    assert!(!entries[0].contains("Came in"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
-    assert!(entries[1].contains(&format!("<span class=\"k\">Entered with</span><a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade}, from {}.</p>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(entries[1].contains("<span class=\"k\">Came in</span>")&&entries[1].contains(&format!("<a data-term=\"{status_key}\"")),"the condition they carried in is the status it enters a fight as: {}",entries[1]);
+    assert!(unlinked(entries[1]).contains(&format!("{grade}</p>")),"a graded condition says its grade: {}",entries[1]);
     assert!(!entries[1].contains("meta carried"),"what was carried is a fact row, not a status line under the name: {}",entries[1]);
     // The way of fighting each went in with is a term of the engine, not of the story: the cards leave it out.
     assert!(!roster.contains("Fights as"),"{roster}");
@@ -2649,7 +2676,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert!(format!("{:?}",ctx.band_listing(Scope::WHOLE).rows).replace("\\\"","\"").contains("data-ref=\"u0\""));
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
-    assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"value\">member</span>"),"{}",bands.body);
+    assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"bar now\""),"{}",bands.body);
     assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"more\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
     assert_eq!(saved.world.hash(),before);
 }
@@ -2942,7 +2969,14 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         assert!(attempts.len()>=3);
         // A list is five rows: where there are more, the first are kept, then a line that counts the rest, and the last row is the last attempt.
         let came=section_of(&body,"came").expect("a boss tells who came for it");
-        assert!(lead_of(&body,"came")==Some("Who came for it, march by march")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
+        assert!(lead_of(&body,"came")==Some("Who came for it")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
+        // Everyone who came is on the days of the run: a lane for each where there are few, one strip where there are many.
+        let marches=ctx.groups().raids.iter().filter(|company|company.boss==boss).count();
+        if marches+attempts.len()<=5 {
+            assert!(came.contains("<div class=\"strip\"")&&came.contains("<div class=\"axis\">"),"{boss:?} sets each on the days: {came}");
+        } else {
+            assert!(came.contains("<div class=\"dstrip\"")&&came.contains("<div class=\"dtick\""),"{boss:?} sets them on one strip of days: {came}");
+        }
         let last=attempts.last().unwrap();
         assert!(came.contains(&format!("data-ref=\"{}\"",Ref::Fight(*last).key())),"{boss:?} links its last attempt {last:?}: {came}");
         for words in ["victory"] {assert!(came.contains(words),"{boss:?} says how its last attempt ended: {words}");}

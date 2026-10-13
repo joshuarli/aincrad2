@@ -1,0 +1,20 @@
+{#
+  A fight in one figure: a column for each move, numbered as the log numbers them, the party's blows
+  rising above the line (miss is a hollow dot, a dagger marks a fall) and the opponents' falling below
+  it, and under them which side had the tide. Every position is already worked out; this only writes it.
+#}
+<figure class="figure fight-overview"><svg viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ label }}">
+<line x1="{{ gutter }}" y1="{{ axis }}" x2="{{ width }}" y2="{{ axis }}"/>
+{% for round in rounds %}{% if round.divided %}<line class="brk" x1="{{ round.x }}" y1="4" x2="{{ round.x }}" y2="{{ bottom_rule }}"/>{% endif %}{% if round.named %}<text x="{{ round.label_x }}" y="12">{{ round.name }}</text>{% endif %}{% endfor %}
+<text class="who us" x="0" y="{{ party_y }}">Party</text><text class="who them" x="0" y="{{ foes_y }}">{{ foes_label }}</text>
+{% for bar in bars %}<rect class="bar {{ bar.side }}" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}"><title>{{ bar.title }}</title></rect>{% endfor %}
+{% for miss in misses %}<circle cx="{{ miss.x }}" cy="{{ miss.y }}" r="3"><title>{{ miss.title }}</title></circle>{% endfor %}
+{% for fall in falls %}<text class="point fall" x="{{ fall.x }}" y="{{ fall.y }}" text-anchor="middle">†</text>{% endfor %}
+{% for number in numbers %}<text x="{{ number.x }}" y="{{ numbers_y }}" text-anchor="middle">{{ number.n }}</text>{% endfor %}
+{% if tide %}
+{% for block in blocks %}<rect class="tide {{ block.side }}" x="{{ block.x }}" y="{{ block.y }}" width="{{ block.width }}" height="{{ block.height }}"><title>{{ block.title }}</title></rect>{% endfor %}
+<line x1="{{ gutter }}" y1="{{ tide_y }}" x2="{{ width }}" y2="{{ tide_y }}"/>
+<text x="0" y="{{ tide_label_y }}">Tide</text><text class="even" x="0" y="{{ tide_even_y }}">even</text>
+{% for block in blocks %}{% if block.said %}<text x="{{ block.said_x }}" y="{{ block.said_y }}"{% if block.said_end %} text-anchor="end"{% endif %}>{{ block.said }}</text>{% endif %}{% endfor %}
+{% endif %}
+</svg><figcaption class="caption">{{ caption }}</figcaption></figure>

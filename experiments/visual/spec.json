@@ -121,16 +121,8 @@
    "subject": "Against Storm Hornet \u00d74",
    "waivers": [
     {
-     "gate": "height",
-     "reason": "owner decision: the battle sheet keeps the full move-by-move log"
-    },
-    {
-     "gate": "parity",
-     "reason": "the full move-by-move log carries every move's numbers and names, which the mock's condensed log does not"
-    },
-    {
      "gate": "odiff-target",
-     "reason": "the full log makes the sheet far taller than the mock, so the 8% final target cannot be reached"
+     "reason": "the pinned fight is one person against four creatures over eight rounds where the mock drew two against three over five: its picture differs in structure, not in style"
     }
    ],
    "subject_match": {
@@ -144,20 +136,18 @@
     "comparable": true
    },
    "label_words_waived": {
-    "more": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "moves": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "rounds": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "afraid": "a term of the previous world that the mock links by name",
-    "staggered": "a term of the previous world that the mock links by name",
-    "fled": "a term of the previous world that the mock links by name",
-    "punch": "a term of the previous world that the mock links by name",
-    "nerve": "a term of the previous world that the mock links by name"
+    "five": "a count the mock's fight had and this world's has differently (the log's rounds)",
+    "hard": "the kind of battle the pinned fight is: a fight someone fell in is a fatal one",
+    "earned": "the mock's fight paid its party; the pinned fight, a loss, paid no one, and the fact is left out where nothing was earned",
+    "windwasp": "the creature the mock's fight was against",
+    "windwasps": "the creature the mock's fight was against",
+    "slash": "a technique of the previous world that the mock links by name",
+    "curved": "a technique of the previous world that the mock links by name",
+    "sword": "a technique of the previous world that the mock links by name",
+    "heartened": "a status of the previous world's fight that the mock links by name",
+    "exultant": "a status of the previous world's fight that the mock links by name",
+    "grieving": "a condition the mock's fighter carried in that the pinned fighter did not",
+    "reeling": "a status of the previous world's fight that the mock links by name"
    }
   },
   {
@@ -184,23 +174,26 @@
     "comparable": true
    },
    "label_words_waived": {
-    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "broken": "a term of the previous world that the mock links by name",
-    "cleave": "a term of the previous world that the mock links by name",
-    "crushing": "a term of the previous world that the mock links by name",
-    "gash": "a term of the previous world that the mock links by name",
-    "lord": "a term of the previous world that the mock links by name",
-    "nodachi": "a term of the previous world that the mock links by name",
-    "plate": "a term of the previous world that the mock links by name",
-    "poleaxe": "a term of the previous world that the mock links by name",
-    "sentinel": "a term of the previous world that the mock links by name",
-    "shaken": "a term of the previous world that the mock links by name",
-    "skull": "a term of the previous world that the mock links by name",
-    "slash": "a term of the previous world that the mock links by name"
+    "five": "a count the mock's fight had and this world's has differently (the log's rounds)",
+    "hard": "the kind of battle the pinned fight is: a fight someone fell in is a fatal one",
+    "earned": "the mock's fight paid its party; the pinned fight, a loss, paid no one, and the fact is left out where nothing was earned",
+    "windwasp": "the creature the mock's fight was against",
+    "windwasps": "the creature the mock's fight was against",
+    "slash": "a technique of the previous world that the mock links by name",
+    "curved": "a technique of the previous world that the mock links by name",
+    "sword": "a technique of the previous world that the mock links by name",
+    "heartened": "a status of the previous world's fight that the mock links by name",
+    "exultant": "a status of the previous world's fight that the mock links by name",
+    "grieving": "a condition the mock's fighter carried in that the pinned fighter did not",
+    "reeling": "a status of the previous world's fight that the mock links by name"
    },
-   "budget_note": "raised from 17.76 to 17.8 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression"
+   "budget_note": "raised from 17.76 to 17.8 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression",
+   "waivers": [
+    {
+     "gate": "odiff-target",
+     "reason": "the pinned fight is one person against four creatures over eight rounds where the mock drew two against three over five: its picture differs in structure, not in style"
+    }
+   ]
   },
   {
    "name": "sheet-group-busiest",
@@ -368,13 +361,13 @@
     "subject": 0,
     "comparable": true
    },
-   "label_words_waived": {
-    "first": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "second": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "third": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "fourth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "fifth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)"
-   }
+   "label_words_waived": null,
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the mock drew three marches and this world's boss has five (two more lanes, 80 px), the last blow's name is longer and wraps the lede, and the guard's clause is worded longer than the mock's"
+    }
+   ]
   },
   {
    "name": "sheet-gear-busiest",
@@ -859,6 +852,12 @@
     "mock": 12,
     "subject": 0,
     "comparable": false
+   },
+   "label_words_waived": {
+    "before": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "marches": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "more": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "n": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link"
    }
   },
   {

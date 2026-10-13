@@ -93,22 +93,72 @@ impl Ctx<'_> {
         });
         of[who.index()].iter().map(|at|&histories[*at]).collect()
     }
-    /// One person's ledger as a sheet: the bands they have been of, each with whether they are still of it, what they knew and what
-    /// became of it, where they stand in each kind of work they did, and what the chronicle tells of them in their bands.
+    /// The chronicle's lines of one person's part in their bands, told one by one, and the sentence counting the rest.
+    fn part_in_bands(&self,who:PlayerId)->(Vec<Value>,String) {
+        let world=&self.saved.world;
+        let mut told:Vec<&ChronicleEvent>=self.band_memberships(who).iter().flat_map(|history|history.events.iter()).map(|event|&world.chronicle[event.index()]).filter(|event|event.actors.contains(&who)&&!self.is_promise_to_self(event)).collect();
+        told.sort_by_key(|event|event.id);told.dedup_by_key(|event|event.id);
+        self.band_log(told)
+    }
+    /// Each band someone was a member of, with the stretches of days they were: from the event that joined them (or founded the band) to the one
+    /// that left them, or to the moment told where they were still of it, or to their death. A band they were only invited to is no lane.
+    fn membership_lanes(&self,who:PlayerId)->Vec<Value> {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let died=match world.players[who.index()].life {a2_sim::state::Life::Dead {at,..}=>Some(at.day()),a2_sim::state::Life::Alive=>None};
+        let now=world.time.day();
+        let named=|event:&ChronicleEvent|content.runtime.chronicle_name(event.kind);
+        let mut lanes:Vec<(u32,Value)>=Vec::new();
+        for history in self.band_memberships(who) {
+            let (mut stretches,mut open):(Vec<(u32,u32,bool)>,Option<u32>)=(Vec::new(),None);
+            let mut officer=None;
+            for event in history.events.iter().map(|event|&world.chronicle[event.index()]) {
+                let day=event.time.day();
+                match named(event) {
+                    Some(ChronicleName::BandFounded|ChronicleName::GroupJoined) if event.actors.first()==Some(&who)=>{open.get_or_insert(day);},
+                    Some(ChronicleName::GroupLeft|ChronicleName::GroupDissolved) if event.actors.first()==Some(&who)=>if let Some(from)=open.take() {stretches.push((from,day,false));},
+                    Some(ChronicleName::GuildAppointed) if event.actors.get(1)==Some(&who)=>{officer.get_or_insert(day);},
+                    _=>{},
+                }
+            }
+            // A stretch still open is theirs to the moment told, or to their death; one closed on the day of their death is how it ended.
+            let fell=died.is_some_and(|death|open.is_some()||stretches.last().is_some_and(|(_,to,_)|*to>=death));
+            if let Some(from)=open {stretches.push((from,died.unwrap_or(now),true));}
+            let Some(first)=stretches.first().map(|(from,..)|*from) else {continue;};
+            let mut notes=Vec::new();
+            if let Some(day)=officer {notes.push(format!("officer from day {day}"));}
+            if fell {notes.push(format!("died on day {}",died.expect("someone who fell died")));}
+            let bars:Vec<Value>=stretches.iter().map(|(from,to,open)|context! {from,to,now=>*open&&!fell}).collect();
+            lanes.push((first,context! {name=>html(self.mention(Ref::Group(history.group))),note=>notes.join(", "),bars,fell,end=>stretches.last().map(|(_,to,_)|*to)}));
+        }
+        lanes.sort_by_key(|(first,_)|*first);
+        lanes.into_iter().map(|(_,lane)|lane).collect()
+    }
+    /// One person's ledger as a sheet: the bands they were of as lanes on the run's days, what they knew and what became of it, where they stand
+    /// in each kind of work they did, and a link to what the chronicle tells of them in their bands, line by line.
     pub(super) fn bands_sheet(&self,who:PlayerId)->Entry {
         let world=&self.saved.world;let groups=self.band_memberships(who);
         let member=|group:GroupId|world.players[who.index()].group.is_some_and(|member|member.group==group);
-        let mut told:Vec<&ChronicleEvent>=groups.iter().flat_map(|history|history.events.iter()).map(|event|&world.chronicle[event.index()]).filter(|event|event.actors.contains(&who)&&!self.is_promise_to_self(event)).collect();
-        told.sort_by_key(|event|event.id);told.dedup_by_key(|event|event.id);
-        let (history,ledger)=self.band_log(told);
-        let knowledge=self.knowledge_section_of(who).map(|(lead,_,body)|context! {lead=>html(lead),body=>html(body)});
+        let (lines,ledger)=self.part_in_bands(who);
+        let reach=world.time.day().max(1);
+        // The days along the foot: a few evenly spaced marks, a multiple of five apart, ending on the last day told.
+        let step=(reach.div_ceil(6)).div_ceil(5)*5;
+        let ticks:Vec<u32>=(0..=reach).step_by(usize::try_from(step).expect("a step fits")).chain((reach%step!=0).then_some(reach)).collect();
         let body=self.assets.render("bands-sheet.html",context! {
-            bands=>groups.iter().map(|history|context! {name=>html(self.mention(Ref::Group(history.group))),slot=>if member(history.group) {"member"} else {"formerly"}}).collect::<Vec<_>>(),
-            knowledge,rankings=>html(self.person_rankings(who)),
-            history,ledger=>html(ledger),
+            view=>"ledger",
+            knowledge=>self.ledger_knowledge(who),lanes=>self.membership_lanes(who),reach,ticks,
+            rankings=>self.ranking_rows(who),lines=>lines.len(),lines_key=>self.key(Ref::BandLines(who)),
+            ledger=>html(ledger),
         });
         let tip=self.say_counted(if groups.iter().any(|history|member(history.group)) {"bands-tip-in-one"} else {"bands-tip"},groups.len(),&[]);
-        Entry {kind:"record",eyebrow:"Ledger".into(),title:format!("{}: the ledger",self.label(Ref::Player(who))),tip,body,attrs:String::new()}
+        let gone=!world.players[who.index()].is_alive();
+        Entry {kind:"record",eyebrow:"Ledger".into(),title:format!("{}: the ledger",self.label(Ref::Player(who))),tip,body,attrs:if gone {self.data("gone","true")} else {String::new()}}
+    }
+    /// The same person's part in their bands as the ledger links to it: every line told one by one, in the order they happened.
+    pub(super) fn band_lines_sheet(&self,who:PlayerId)->Entry {
+        let (lines,_)=self.part_in_bands(who);
+        let body=self.assets.render("bands-sheet.html",context! {view=>"lines",lines=>lines.clone()});
+        let gone=!self.saved.world.players[who.index()].is_alive();
+        Entry {kind:"record",eyebrow:"Ledger".into(),title:self.label(Ref::BandLines(who)),tip:plural(i64::try_from(lines.len()).expect("a count fits"),"line","lines"),body,attrs:if gone {self.data("gone","true")} else {String::new()}}
     }
     /// Whether a promise was sworn to the one who swore it. A company's leader owes their own
     /// dues to its purse and records the promise like anyone's; it is no promise to tell.
