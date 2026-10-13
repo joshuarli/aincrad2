@@ -194,6 +194,15 @@ with ordinary pairs. One timeout of 1 to 60,000 milliseconds covers launch,
 identity, all four Init answers and successful peer completion. Owned process
 groups, reap and pipe-worker cleanup use separate bounded termination budgets;
 cleanup failures are reported alongside the primary execution failure.
+Numeric group-signaling authority is consumed by the termination attempt. Completed
+cleanup retains its result; repeated abort or Drop does not signal that group again,
+including after a worker failure. An unreaped child may still need a later bounded
+cleanup attempt, without regaining numeric group authority. This does not establish
+universal process-group identity safety: existing supervision uses `try_wait` to
+reap a child before its first numeric group signal, leaving an unreserved
+identifier-reuse window across syscall and process-launch scheduling boundaries.
+Elapsed time does not bound that ownership risk. It has no anchored-group or pidfd
+identity mechanism.
 
 Fixture directories must already exist under private, trusted, unreplaced parents.
 Capture does not inspect, repair or materialize a malformed fixture. It records a

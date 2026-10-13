@@ -579,6 +579,15 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
     super::runner::write_boundary_report(&root, &completed)
 }
 
+/// Numeric group identifiers cannot retain signaling authority after cleanup.
+/// Keep termination and worker failures for repeated cleanup without keeping a
+/// stale group number; only an unreaped Child may still need a later reap attempt.
+enum PeerCleanup {
+    OwnsGroup { process_group: u32 },
+    GroupSignalConsumed { outcome: Result<(),String> },
+    Cleaned { outcome: Result<(),String> },
+}
+
 /// One owner terminates the child before joining its bounded pipe workers. Blocking
 /// writes happen in the worker so a peer that stops reading cannot defeat the deadline.
 struct Peer {
@@ -589,7 +598,7 @@ struct Peer {
     reader: Option<JoinHandle<Result<(), String>>>,
     timeout: Duration,
     cleanup_timeout: Duration,
-    process_group: u32,
+    cleanup: PeerCleanup,
 }
 
 impl Peer {
@@ -651,7 +660,8 @@ impl Peer {
         });
         let process_group = child.id();
         Ok(Self { child, requests: Some(requests), replies, writer: Some(writer), reader: Some(reader),
-            timeout,cleanup_timeout:if evidence_root.is_some() { Duration::from_secs(2) } else { timeout },process_group })
+            timeout,cleanup_timeout:if evidence_root.is_some() { Duration::from_secs(2) } else { timeout },
+            cleanup:PeerCleanup::OwnsGroup { process_group } })
     }
 
     fn read(&self) -> Result<String, String> {
@@ -668,21 +678,31 @@ impl Peer {
     }
 
     fn finish(&mut self) -> Result<(), String> {
+        if matches!(self.cleanup,PeerCleanup::Cleaned { .. }) { return Err("peer was already cleaned".into()); }
         self.requests.take();
         let deadline = Instant::now() + self.timeout;
         loop {
-            if let Some(status) = self.child.try_wait().map_err(|error| format!("peer wait: {error}"))? {
-                if !status.success() { return Err(format!("peer exited with {status}")); }
+            let status = match self.child.try_wait() {
+                Ok(status) => status,
+                Err(error) => return Err(append_cleanup(format!("peer wait: {error}"),&mut [&mut *self])),
+            };
+            if let Some(status) = status {
                 // A wrapper may exit while its descendant still owns a pipe. Stop
-                // the owned process group before joining either pipe worker.
-                self.stop_group()?;
-                self.join_workers()?;
+                // the owned group and observe workers even on a nonzero exit.
+                let cleanup = self.abort();
+                if !status.success() {
+                    let primary = format!("peer exited with {status}");
+                    return Err(match cleanup { Ok(()) => primary,Err(error) => format!("{primary}; cleanup: {error}") });
+                }
+                cleanup?;
                 return match self.replies.try_recv() {
                     Err(mpsc::TryRecvError::Disconnected) => Ok(()),
                     _ => Err("peer produced an unsolicited extra reply".into()),
                 };
             }
-            if Instant::now() >= deadline { return Err("peer did not exit before the deadline".into()); }
+            if Instant::now() >= deadline {
+                return Err(append_cleanup("peer did not exit before the deadline".into(),&mut [&mut *self]));
+            }
             std::thread::sleep(Duration::from_millis(1));
         }
     }
@@ -710,6 +730,14 @@ impl Peer {
     }
 
     fn stop_group(&mut self) -> Result<(), String> {
+        let process_group = match &self.cleanup {
+            PeerCleanup::OwnsGroup { process_group } => *process_group,
+            PeerCleanup::GroupSignalConsumed { outcome } | PeerCleanup::Cleaned { outcome } => return outcome.clone(),
+        };
+        // Group numbers may be reused after reap. Consume numeric signaling
+        // authority before the attempt; an error is retained, not retried against
+        // a potentially unrelated group. The unreaped Child remains separately owned.
+        self.cleanup = PeerCleanup::GroupSignalConsumed { outcome:Err("group termination attempt did not complete".into()) };
         fn signal_group(signal: &str, group: &str, timeout: Duration) -> Result<bool, String> {
             let mut command = Command::new("/bin/kill").args([signal, group])
                 .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
@@ -727,36 +755,43 @@ impl Peer {
                 }
             }
         }
-        let group = format!("-{}", self.process_group);
-        if signal_group("-KILL", &group, self.cleanup_timeout)? || !signal_group("-0", &group, self.cleanup_timeout)? {
-            Ok(())
-        } else {
-            Err("peer process group survived termination".into())
-        }
+        let group = format!("-{process_group}");
+        let outcome = (|| {
+            if signal_group("-KILL", &group, self.cleanup_timeout)? || !signal_group("-0", &group, self.cleanup_timeout)? {
+                Ok(())
+            } else { Err("peer process group survived termination".into()) }
+        })();
+        self.cleanup = PeerCleanup::GroupSignalConsumed { outcome:outcome.clone() };
+        outcome
     }
 
     fn abort(&mut self) -> Result<(),String> {
+        if let PeerCleanup::Cleaned { outcome } = &self.cleanup { return outcome.clone(); }
         self.requests.take();
         let mut failures = Vec::new();
         if let Err(error) = self.stop_group() { failures.push(error); }
-        match self.child.try_wait() {
-            Ok(Some(_)) => {},
+        let reaped = match self.child.try_wait() {
+            Ok(Some(_)) => Ok(()),
             Ok(None) => {
                 if let Err(error) = self.child.kill() { failures.push(format!("peer termination: {error}")); }
                 let deadline = Instant::now() + self.cleanup_timeout;
                 loop {
                     match self.child.try_wait() {
-                        Ok(Some(_)) => break,
+                        Ok(Some(_)) => break Ok(()),
                         Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
-                        Ok(None) => { failures.push("peer was not reaped before the cleanup deadline".into()); break; },
-                        Err(error) => { failures.push(format!("peer reap: {error}")); break; },
+                        Ok(None) => break Err("peer was not reaped before the cleanup deadline".into()),
+                        Err(error) => break Err(format!("peer reap: {error}")),
                     }
                 }
             }
-            Err(error) => failures.push(format!("peer wait during cleanup: {error}")),
-        }
+            Err(error) => Err(format!("peer wait during cleanup: {error}")),
+        };
+        if let Err(error) = &reaped { failures.push(error.clone()); }
         if let Err(error) = self.join_workers() { failures.push(error); }
-        if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
+        let outcome = if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) };
+        self.cleanup = if reaped.is_ok() { PeerCleanup::Cleaned { outcome:outcome.clone() } }
+            else { PeerCleanup::GroupSignalConsumed { outcome:outcome.clone() } };
+        outcome
     }
 }
 
@@ -1392,6 +1427,65 @@ mod tests {
         assert!(!peer.child.wait().unwrap().success());
         peer.requests.take();
         peer.join_workers().unwrap();
+    }
+
+    fn assert_surrogate_survives_completed_peer(mut completed: Peer) {
+        let mut surrogate = Peer::open(Path::new("/bin/sh"),
+            &["-c","IFS= read -r probe; printf '%s\\n' still-owned; IFS= read -r eof"],Duration::from_secs(1)).unwrap();
+        // Rebind only a test-owned numeric group to model identifier reuse. No
+        // unrelated processes or host PID allocation are involved in this witness.
+        if let PeerCleanup::OwnsGroup { process_group } = &mut completed.cleanup {
+            *process_group = surrogate.child.id();
+        }
+        drop(completed);
+        surrogate.requests.as_ref().unwrap().send("probe".into()).unwrap();
+        let reply = surrogate.read();
+        assert_eq!(reply.unwrap(),"still-owned","completed peer must not signal a later owned group");
+        surrogate.abort().unwrap();
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_finished_identity_cannot_signal_a_reused_test_group_on_drop() {
+        let mut identity = Peer::open(Path::new("/bin/sh"),&["-c","printf '%s\\n' identity"],Duration::from_secs(1)).unwrap();
+        assert_eq!(identity.read().unwrap(),"identity");
+        identity.finish().unwrap();
+        assert_surrogate_survives_completed_peer(identity);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_explicit_abort_cannot_signal_a_reused_test_group_on_drop() {
+        let mut stopped = Peer::open(Path::new("/bin/sh"),&["-c","IFS= read -r blocked"],Duration::from_secs(1)).unwrap();
+        stopped.abort().unwrap();
+        stopped.abort().unwrap();
+        assert_surrogate_survives_completed_peer(stopped);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_worker_failure_keeps_its_error_without_a_second_group_signal() {
+        let mut failed = Peer::open(Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
+        assert!(failed.read().is_err());
+        let failure = failed.abort().unwrap_err();
+        assert_eq!(failed.abort().unwrap_err(),failure,"repeated cleanup must retain the observed worker error");
+        assert_surrogate_survives_completed_peer(failed);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_nonzero_finish_cleans_up_without_retaining_group_authority() {
+        let mut failed = Peer::open(Path::new("/bin/sh"),&["-c","printf '%s\\n' reply; exit 7"],Duration::from_secs(1)).unwrap();
+        assert_eq!(failed.read().unwrap(),"reply");
+        assert!(failed.finish().unwrap_err().contains("peer exited with"));
+        assert_eq!(failed.child.try_wait().unwrap().unwrap().code(),Some(7));
+        failed.abort().unwrap();
+        assert_surrogate_survives_completed_peer(failed);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_finish_timeout_terminates_and_reaps_without_a_second_group_signal() {
+        let mut stalled = Peer::open(Path::new("/bin/sh"),&["-c","while :; do :; done"],Duration::from_millis(25)).unwrap();
+        assert!(stalled.finish().unwrap_err().contains("before the deadline"));
+        assert!(!stalled.child.try_wait().unwrap().unwrap().success());
+        stalled.abort().unwrap();
+        assert_surrogate_survives_completed_peer(stalled);
     }
 
     fn surplus_stdout_cannot_complete(request: Request, result: ResultClass, suffix: &str) {
