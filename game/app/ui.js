@@ -743,13 +743,20 @@
     ui.tab = (key, first) => ui.state[`tab:${key}`] || first;
     ui.tabs = (tabs, key) => { const on = ui.tab(key, tabs[0] && tabs[0].id); return html`<nav class="cats" aria-label="Categories">${tabs.map((t) => html`<button type="button" class="${t.id === on ? 'on' : ''}" data-key="tab-${key}-${t.id}" data-ui='${JSON.stringify({ [`tab:${key}`]: t.id })}'>${t.label}${t.count != null ? html` <small>${t.count}</small>` : ''}</button>`)}</nav>`; };
 
-    // Show the items that fit; if some do not, show the button that opens all of them.
+    // Show the items that fit; if some do not, show the button that opens all of them. The button takes its room before the items are counted, or it would push
+    // the last line out of its region once it appeared.
     function fitPage(root) {
         const body = root.querySelector(':scope > .pbody'), bar = root.querySelector(':scope > .allbar');
         if (!body) return;
         const items = Array.from(body.querySelectorAll('[data-pi]'));
-        if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) { items.forEach((i) => { i.hidden = false; }); if (bar) bar.hidden = true; return; }
-        const cap = Math.max(body.clientHeight, parseFloat(getComputedStyle(body).maxHeight) || 0) || body.clientHeight;
+        if (bar) bar.hidden = true;
+        items.forEach((i) => { i.hidden = false; });
+        if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) return;
+        const capOf = () => Math.max(body.clientHeight, parseFloat(getComputedStyle(body).maxHeight) || 0) || body.clientHeight;
+        root.dataset.hidden = '0';
+        if (body.scrollHeight <= capOf() + 0.5) return;
+        if (bar) bar.hidden = false;
+        const cap = capOf();
         items.forEach((i) => { i.hidden = true; });
         let shown = 0;
         while (shown < items.length) { items[shown].hidden = false; if (shown > 0 && body.scrollHeight > cap + 0.5) { items[shown].hidden = true; break; } shown++; }
@@ -761,8 +768,12 @@
         if (!body) return;
         const kids = Array.from(body.children);
         kids.forEach((k) => { k.hidden = false; });
+        if (bar) bar.hidden = true;
         let hidden = 0;
-        while (hidden < kids.length - 1 && body.scrollHeight > body.clientHeight + 0.5) { kids[hidden].hidden = true; hidden++; }
+        if (body.scrollHeight > body.clientHeight + 0.5) {
+            if (bar) bar.hidden = false;
+            while (hidden < kids.length - 1 && body.scrollHeight > body.clientHeight + 0.5) { kids[hidden].hidden = true; hidden++; }
+        }
         root.dataset.hidden = String(hidden);
         if (bar) bar.hidden = hidden === 0;
     }

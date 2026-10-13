@@ -827,7 +827,8 @@ body { background-attachment: fixed; }
 .lbody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .lbody > .diary { flex: 1 1 0; min-height: 0; }
 .lbody > .flowed { flex: 1 1 0; min-height: 0; display: flex; flex-direction: row; gap: var(--s3); overflow: hidden; }
-.lbody > .flowed > * { flex: 1 1 0; min-width: 0; }
+.sbody > .diary { margin: 0; height: 100%; }
+.lbody > .flowed > * { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .lbody > .flowed > * { min-height: 0; }
 /* the right leaf: kind line, title, ornament, then the present; a flex column bounded by the foot */
 .stage { min-width: 0; min-height: 0; margin: 0; overflow: hidden; }
@@ -906,8 +907,10 @@ html.resizing .sundial .dial * { transition: none !important; }
 .day .le.fresh { animation: le-in .7s var(--ease) both; }
 .day .le.latest .pt::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--dot, var(--ink)) 45%, transparent); }
 .day li.sep { display: block; }
+.tailbody > [hidden], .pitem[hidden] { display: none !important; } /* an item the region has no room for is not drawn, whatever the item's own display */
 .allcol.day li { display: grid; }
 .allcol.day li.sep { display: block; }
+.tailbody > [hidden], .pitem[hidden] { display: none !important; } /* an item the region has no room for is not drawn, whatever the item's own display */
 .diary .unheard { margin: 6px 0 0; }
 
 /* the all-things button, and the window it opens */

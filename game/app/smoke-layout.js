@@ -1,9 +1,9 @@
-/* smoke-layout.js: the page must not jerk. It measures the landmarks (the strip, the rail, the You card, the stage and its children, the controls, the day log) before and
+/* smoke-layout.js: the page must not jerk. It measures the landmarks (the ribbons, the leaves, the sundial, the feet, the stage and its children, the controls) before and
    after an act, a click, a hover and a route change, with the page really laid out (test-layout.html links the stylesheets), and fails when something moves that should not.
 
    What must hold after an act on the same screen (the screen's own content may change; the frame may not):
-     - the strip, the rail, the You card, the day log's frame and the stage's left edge and width move by no more than 1 px; the window does not scroll;
-     - the day log keeps the reader's place (scrolled up stays up; at the bottom stays at the bottom with the newest entry in view);
+     - the ribbons, the leaves, the sundial, the feet and the stage's left edge and width move by no more than 1 px; the window does not scroll;
+     - the diary keeps the newest entry in view when a line arrives;
      - a focused control is still focused (found again by its key) and a tooltip opens without moving anything;
      - nothing that breathes or pulses (an infinite animation) starts over because the page was drawn again.
    On the Fight screen the scene, the command window and the clock are strict too: they do not change size or position when the cursor moves, a move resolves or the log grows.
@@ -19,7 +19,7 @@
     const r1 = (n) => Math.round(n * 10) / 10;
 
     // ---- measuring -----------------------------------------------------------------------------------------------------------------------
-    const FRAME = ['#strip', '.rail', '.rail .you', '.ctx', '.daylog', '.daylog .dhead'];
+    const FRAME = ['.ribs', '.verso', '.recto', '.sundial', '.verso .foot', '.recto .foot', '#runfoot'];
     const viewRect = (el) => { const b = el.getBoundingClientRect(); return { x: r1(b.left), y: r1(b.top), w: r1(b.width), h: r1(b.height) }; };
     const docRect = (el) => { const b = el.getBoundingClientRect(); return { x: r1(b.left + scrollX), y: r1(b.top + scrollY), w: r1(b.width), h: r1(b.height) }; };
     const keyOf = (el) => (el.dataset && (el.dataset.key || (el.dataset.act && el.dataset.act + el.dataset.args) || el.dataset.ui || el.dataset.ref || el.dataset.hover)) || el.id || el.getAttribute('href') || `${el.tagName}.${String(el.className).split(' ')[0]}:${(el.textContent || '').trim().slice(0, 18)}`;
@@ -29,8 +29,8 @@
         const stage = q('.stage');
         const kids = stage ? [...stage.children].map((c, i) => ({ k: `${i}:${c.tagName}.${String(c.className).split(' ')[0]}`, r: docRect(c) })) : [];
         const controls = {};
-        all('#stage [data-act], #stage [data-ui], #stage .vtile, #stage .itile').forEach((el) => { if (el.getClientRects().length) controls[keyOf(el)] = docRect(el); });
-        const entries = q('.daylog .entries');
+        all('#stage [data-act], #stage [data-ui], #stage .go, #stage .itile').forEach((el) => { if (el.getClientRects().length) controls[keyOf(el)] = docRect(el); });
+        const entries = q('.daylog .tailbody');
         const active = document.activeElement && document.activeElement.closest && document.activeElement.closest('#app') ? keyOf(document.activeElement) : null;
         return {
             frame, stage: stage ? viewRect(stage) : null, kids, controls, active, scrollY: scrollY, scrollX: scrollX,
@@ -72,6 +72,8 @@
     const act = (n, a) => G.act(n, a);
     const go = (route) => { history.replaceState(null, '', '#/' + route); G.render(); };
     const newLife = () => { try { sessionStorage.removeItem('aincrad-prototype-v1'); } catch (e) { /* none */ } G.state = G.fresh(); G.boot(G.state); G.paused = true; G.ui.logSeen = undefined; go('arrival'); act('take-seat', {}); go('here'); };
+    // forget which spread was drawn last, so the next route change counts as a change
+    const ui_lastSpread = () => { G.ui.lastSpread = 'ported'; };
     const FIGHT_STRICT = ['.bt-scene', '.bt-cmd', '.bt-time'];
 
     async function run() {
@@ -87,12 +89,12 @@
         scrollTo(0, 0);
 
         // a tooltip opens
-        r = await measure('hover a tile (its card opens)', async () => { const t = q('.vtile'); t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })); });
+        r = await measure('hover a tile (its card opens)', async () => { const t = q('#stage .go'); t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })); });
         check('opening a card moves nothing', frameOk(r) && r.score === 0, r);
 
         // a route change keeps the frame
         r = await measure('Here -> Travel (a route change)', async () => { go('travel'); });
-        check('a route change leaves the strip, the rail and the log where they were', r.moves.filter((m) => m.what !== 'window scroll').length === 0, r.moves);
+        check('a route change leaves the ribbons, the leaves, the sundial and the feet where they were', r.moves.filter((m) => m.what !== 'window scroll').length === 0, r.moves);
         r = await measure('walk to West Field and back to Here', async () => { act('travel', { to: 1 }); go('hunt'); });
         check('walking and changing screen keeps the frame', r.moves.filter((m) => m.what !== 'window scroll').length === 0, r.moves);
 
@@ -101,23 +103,20 @@
         r = await measure('Hunt stepper + (focused button clicked)', async () => { q('.stepper .step:last-child').click(); });
         check('a click on a stepper keeps the focus on it and moves nothing', r.b.active === r.a.active && frameOk(r) && r.score === 0, [r.a.active, r.b.active, r.moves, r.score]);
 
-        // the day log keeps the reader's place
+        // the diary keeps the newest line in view, and a new line moves nothing else
         newLife();
-        for (let i = 0; i < 14; i++) act('wait', { minutes: 5 });
+        act('set-policy', { fights: 'habit' });
+        for (let i = 0; i < 8; i++) { act('travel', { to: 1 }); act('travel', { to: 0 }); }
         go('here');
         await sleep(700);
-        const ent = q('.daylog .entries'); ent.scrollTop = 0;
-        r = await measure('a redraw with the day log scrolled to its top (a stepper-like data-ui click)', async () => { G.ui.state.logDay = null; G.render(); }, { settle: 500 });
-        check('a redraw leaves a log scrolled up where it was', q('.daylog .entries').scrollTop === 0, q('.daylog .entries').scrollTop);
-        q('.daylog .entries').scrollTop = q('.daylog .entries').scrollHeight; await sleep(100);
-        r = await measure('a new entry arrives while the log is at its bottom', async () => { act('wait', { minutes: 5 }); }, { settle: 600 });
-        check('a new entry leaves the reader at the newest line, and moves nothing else', r.b.log.bottom <= 2 && r.moves.length === 0, [r.b.log, r.moves]);
-        const lastRow = all('.daylog .le').pop();
-        check('the newest entry is inside the log pane (in view)', (() => { const e = q('.daylog .entries').getBoundingClientRect(), l = lastRow.getBoundingClientRect(); return l.bottom <= e.bottom + 1 && l.top >= e.top - 1; })());
+        const inView = () => { const body = q('.daylog .tailbody'), last = all('.daylog .tailbody > .le').pop(); if (!body || !last) return false; const e = body.getBoundingClientRect(), l = last.getBoundingClientRect(); return l.bottom <= e.bottom + 1 && l.top >= e.top - 1 && !last.hidden; };
+        check('the diary shows the newest entry after a long run of lines (the oldest give way to the whole-day button)', inView() && !q('.daylog .allbar').hidden);
+        r = await measure('a new entry arrives in the diary', async () => { act('travel', { to: 1 }); }, { settle: 600 });
+        check('a new entry leaves the newest line in view, and moves nothing in the frame', inView() && r.moves.length === 0, r.moves);
 
         // NO RESIZE ANIMATIONS: no layout property of the shell has a CSS transition or animation, and a resize (or a change of layout at a route change) starts none.
         const LAYOUT_PROPS = /^(all|width|height|min-width|max-width|min-height|max-height|margin.*|padding.*|gap|row-gap|column-gap|grid-template.*|flex|flex-basis|font-size|top|left|right|bottom|inset.*|translate)$/;
-        const shell = ['#strip', '#app', '.rail', '.lcol', '.stage', '.ctx', '.banner', '.vtile', '.dial', '.daylog', '.tbl td', '.sidepanel', '.pbody', '.tailbody', '.allbar'];
+        const shell = ['#runfoot', '#app', '.ribs', '.rib a', '.page', '.lbody', '.stage', '.sundial', '.plate', '.go', '.diary', '.tbl td', '.sidepanel', '.pbody', '.tailbody', '.allbar'];
         const animating = [];
         for (const sel of shell) for (const el of all(sel).slice(0, 3)) {
             const cs = getComputedStyle(el);
@@ -132,8 +131,8 @@
         await sleep(420);
         check('and the guard comes off a moment after the last resize', !root.classList.contains('resizing'));
         newLife(); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); await sleep(450);
-        document.getElementById('app').dataset.layout = 'normal'; root.classList.remove('resizing'); go('fight');
-        check('a change of layout at a route change (the page to the fight) starts the guard, so the columns do not slide', root.classList.contains('resizing') && document.getAnimations().length === 0);
+        ui_lastSpread(); root.classList.remove('resizing'); go('fight');
+        check('a change of spread at a route change (a ported page to the fight) starts the guard, so the leaves do not slide', root.classList.contains('resizing') && document.getAnimations().length === 0);
         newLife();
 
         // the fight

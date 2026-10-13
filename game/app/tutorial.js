@@ -14,8 +14,8 @@
      rest at the inn       a rest entry is in the day log                      open the Pack   a 'use' or 'equip' act succeeded (seen through G.act)
    The current step is the one after the furthest done or skipped step, so doing a later step early jumps ahead.
 
-   BEGINNER VIEW (G.tutorial.locked / hides / quiet, read by rail.js while active): rail places not yet introduced are dimmed with a lock; the day log shows
-   today only, without its strip, until the tour has shown it; the paper-doll is hidden until the Pack step. All of it lifts when the tutorial ends.
+   BEGINNER VIEW (G.tutorial.locked / hides / quiet, read by the shell while active): ribbons for places not yet introduced are dimmed with a lock; the diary
+   shows today only, without its day arrows, until the tour has shown it. All of it lifts when the tutorial ends.
 
    OFF: ?tutorial=0, any ?play=..., and test.html (which does not load this file). Esc pauses (a 'Tutorial' pill resumes); 'Turn the tutorial off' is on every card. */
 (function () {
@@ -46,19 +46,19 @@
     const stage = (sel) => q('#stage ' + sel);
 
     const TOUR = [
-        { find: () => q('#strip .stripclock'), text: () => 'This bar is the realm’s clock. The realm does not wait: when it runs out, your standing policy answers for you. We hold it while you learn.' },
-        { find: () => q('nav.side'), text: () => 'These are the places of your life. Some are dimmed for now; each one opens when you need it.' },
-        { find: () => q('.rail .you'), text: (s) => `That is Mio: rings for health (${s.hp} of ${s.hpMax}), tiredness and strain, and ${s.col} col in the purse. Keep the green ring above zero.` },
-        { find: () => stage('.now') || stage('h1'), text: (s) => (stage('.now') ? `The one thing that needs you wears a rust rule. Right now it is ${who(s)}’s proposal.` : 'Your choices are tiles, each with what it costs. The one thing that needs you wears a rust rule.') },
-        { find: () => q('.daylog'), text: () => 'Everything that happens is written here, in time order. The bar above is the day; the marked line is the newest.' },
-        { find: () => stage('.now .ref[data-ref]') || stage('.ref[data-ref]') || q('.daylog .ref[data-ref]'), text: (s) => `Hover any name for a card, and click it for its sheet. Try it on ${who(s)}.`, button: 'Start the first day' },
+        { find: () => q('#app .sundial'), text: () => 'This is the sundial, and the ring about its sun is the realm’s clock. The realm does not wait: when it runs out, your standing policy answers for you. We hold it while you learn; click the dial to hold or release it.' },
+        { find: () => q('#app nav.ribs'), text: () => 'These ribbons are the places of your life. Some are dimmed for now; each one opens when you need it.' },
+        { find: () => q('#app .verso .foot'), text: (s) => `That is Mio: bars for health (${s.hp} of ${s.hpMax}), tiredness and strain. Across the dial stand experience, the blade and ${s.col} col in the purse. Keep the green bar above zero.` },
+        { find: () => stage('.letter') || stage('.now') || stage('.title'), text: (s) => (stage('.letter') || stage('.now') ? `The one thing that needs you wears a rust rule and a wax seal. Right now it is ${who(s)}’s proposal.` : 'Your choices are lines, each with what it costs. The one thing that needs you wears a rust rule.') },
+        { find: () => q('.daylog'), text: () => 'Everything that happens is written here, on the left leaf, in time order. What is still ahead today stands apart, dashed; the latest line is at the foot.' },
+        { find: () => stage('.letter .ref[data-ref]') || stage('.now .ref[data-ref]') || stage('.ref[data-ref]') || q('.daylog .ref[data-ref]'), text: (s) => `Hover any name for a card, and click it for its sheet. Try it on ${who(s)}.`, button: 'Start the first day' },
     ];
 
-    const tile = (href) => stage(`a.vtile[href="${href}"]`);
+    const tile = (href) => stage(`a.go[href="${href}"]`) || stage(`a.vtile[href="${href}"]`);
     const atTown = (s) => s.loc === 0;
     const TASKS = [
         { label: (s) => `Answer ${who(s)}`, done: (s) => { const m = s.messages[0]; return !!m && m.state !== 'proposed'; },
-          find: () => [...document.querySelectorAll('#stage .now [data-act="reply"]')], back: '#/here',
+          find: () => [...document.querySelectorAll('#stage .letter [data-act="reply"], #stage .now [data-act="reply"]')], back: '#/here',
           text: (s) => `${who(s)} asks you to join a band. Accept or refuse: nothing is lost by refusing. The window closes at ${closes(proposal(s))}.` },
         { label: () => 'Open Travel', done: (s, p) => !!p.seen.travelOpen || s.stood.includes(1),
           find: () => tile('#/travel'), back: '#/here',
@@ -72,20 +72,20 @@
         { label: () => 'Win the fight', done: (s) => s.feed.some((e) => e.fight) || (!s.fight && !!s.result && s.result.kind === 'hunt'),
           find: () => stage('.moves [data-act="battle-move"][data-args*="slash"]') || stage('.moves'), back: '#/fight',
           text: (s) => `The ${s.fight ? ((D().foes[s.fight.kind] || {}).name || 'creature').toLowerCase() : 'creature'} comes at you. Pick Slash. Moves come in five groups: Strike, Pace, Defend, Help and Leave; you make one a turn.` },
-        { label: () => 'Find it in the day log', done: (s, p) => !!p.seen.logOpened,
+        { label: () => 'Find it in the diary', done: (s, p) => !!p.seen.logOpened,
           find: () => { const l = document.querySelectorAll('.daylog .le.opens'); return l[l.length - 1] || q('.daylog'); }, back: '#/here', manual: 'Got it',
-          text: () => 'That fight is written in the day log at the right. Click its line to see each move, or press Got it.' },
+          text: () => 'That fight is written in the diary on the left leaf. Click its line to see each move, or press Got it.' },
         { label: () => 'Rest at the inn', done: (s) => s.feed.some((e) => e.kind === 'rest'),
           find: (s, route) => {
               if (!atTown(s)) return stage('[data-act="travel"][data-args=\'{"to":0}\']') || (route === 'here' ? tile('#/travel') : null);
-              return route === 'rest' ? stage('.setup .btn:not(.quiet)') : tile('#/rest');
+              return route === 'rest' ? stage('[data-act="rest"]:not([data-args*="heal"])') : tile('#/rest');
           }, back: '#/here',
           text: (s) => (atTown(s) ? `Sleep at the inn: a bunk is ${(D().places[0].beds.find((b) => b.bed === 'bunk') || {}).col} col, and a night takes tiredness and wounds with it.` : `Walk back to town, ${minutes(1, 0)} minutes, then sleep at the inn. Rest mends what the fight did.`) },
         { label: () => 'Open the Pack', done: (s, p) => !!p.seen.packActed,
-          find: (s, route) => (route === 'pack' ? stage('[data-act="use"]') || stage('[data-act="equip"]') || [...document.querySelectorAll('#stage .cats button')].find((b) => /Carried/.test(b.textContent)) || stage('h1') : q('nav.side a[href="#/pack"]')), back: '#/here',
+          find: (s, route) => (route === 'pack' ? stage('[data-act="use"]') || stage('[data-act="equip"]') || [...document.querySelectorAll('#stage .cats button')].find((b) => /Carried/.test(b.textContent)) || stage('h1') : q('#app nav.ribs a[href="#/pack"]')), back: '#/here',
           text: () => `Open Pack to see what you carry. Drink a Herbal Draught or wield something; the pack holds ${D().start.packPlaces} places.` },
-        { label: () => 'On your own', done: () => false, find: () => q('#strip .help'), back: '#/here', last: true,
-          text: () => 'That was a first day. You are on your own now; the day log keeps the record. The question mark opens this guide again.' },
+        { label: () => 'On your own', done: () => false, find: () => q('#runfoot .help'), back: '#/here', last: true,
+          text: () => 'That was a first day. You are on your own now; the diary keeps the record. Help, at the foot of the book, opens this guide again.' },
     ];
 
     // ---- where the person is in it ---------------------------------------------------------------------------------
@@ -105,8 +105,7 @@
     G.tutorial.hides = (what) => {
         if (!active()) return false;
         const c = stepNow(); if (!c) return false;
-        if (what === 'strip') return c.tour && c.i < 4;                       // the day log's strip is shown at tour step five
-        if (what === 'gear') return c.tour || c.i < 7;                         // the paper-doll appears at the Pack step
+        if (what === 'strip') return c.tour && c.i < 4;                       // the diary's day arrows are shown at tour step five
         return false;
     };
     G.tutorial.quiet = () => active();
@@ -123,7 +122,8 @@
         if (want && !G.paused) { G.paused = true; heldByTutorial = true; redrawStrip(); }
         else if (!want && heldByTutorial) { G.paused = false; heldByTutorial = false; redrawStrip(); }
     }
-    const redrawStrip = () => { const el = document.getElementById('strip'); if (el && G.state) el.innerHTML = String(G.strip(G.state)); };
+    // The sundial says whether the clock is held: it is drawn again (in place) when the hold changes.
+    const redrawStrip = () => { if (G.state) G.render(); };
 
     // ---- the drawing -----------------------------------------------------------------------------------------------
     let rootEl = null;
@@ -264,7 +264,7 @@
         else if (a === 'resume') resume();
         else if (a === 'restart') restart();
         else if (a === 'list') { listOpen = !listOpen; draw(); }
-        else if (a === 'menu') toggleMenu(q('#strip .help'));
+        else if (a === 'menu') toggleMenu(q('#runfoot .help'));
         closeMenuIfAction(a);
     }
     const closeMenuIfAction = (a) => { if (['off', 'restart', 'resume', 'finish'].includes(a)) closeMenu(); };
@@ -281,8 +281,9 @@
         const m = $('tut-menu');
         if (!m.hidden) { closeMenu(); return; }
         m.innerHTML = menuHtml(); m.hidden = false;
-        const r = (button || q('#strip .help')).getBoundingClientRect();
-        m.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)))}px, ${Math.round(r.bottom + 8)}px)`;
+        const r = (button || q('#runfoot .help')).getBoundingClientRect();
+        // the menu stands above the footer line it opens from
+        m.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)))}px, ${Math.round(Math.max(8, r.top - m.offsetHeight - 8))}px)`;
     }
     function closeMenu() { const m = root().querySelector('#tut-menu'); if (m) m.hidden = true; }
     G.menu = { toggle: toggleMenu, close: closeMenu };

@@ -126,6 +126,10 @@
         const phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
         document.body.dataset.phase = phase;
         document.body.className = `t-${phase} k-${tone}`;
+        // The leaves change proportion between a ported view and one that is not (a wide right leaf): nothing slides when they do.
+        const spread = folio.ported ? 'ported' : folio.wide ? 'wide' : 'plain';
+        if (ui.lastSpread !== undefined && ui.lastSpread !== spread) ui.calm(300);
+        ui.lastSpread = spread;
         ui.morph(app, String(folio.markup));
         ui.morph(document.getElementById('runfoot'), String(G.runfoot(s, folio.shut)));
         ui.closeTipIfGone();

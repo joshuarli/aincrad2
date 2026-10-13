@@ -172,7 +172,8 @@
         } else {
             // A view that has not been ported: its centre fills the right leaf, its `left` and `right` panels become the left leaf (a place plate and the diary when it gives none).
             const side = [out.left, out.right].filter(Boolean);
-            if (side.length) { left = html`<div class="flowed">${side}</div>`; }
+            // The two old panels keep their old names (.lpanel and .ctx) so the lanes' own tests and styles still find them until the views are ported.
+            if (side.length) { left = html`<div class="flowed">${out.left ? html`<div class="lpanel">${out.left}</div>` : ''}${out.right ? html`<div class="ctx">${ui.sideTabs([{ id: 'view', label: out.rightTitle || 'Log', body: out.right }, { id: 'day', label: 'Day', body: ui.diary(s) }], 'side')}</div>` : ''}</div>`; }
             else { plate = ui.plate({ place: s.loc, ph: 150, phc: 100 }); left = ui.diary(s); wide = true; }
         }
         const head = ported && out.heading !== undefined ? html`${out.kind ? html`<span class="kind">${out.kind}</span>` : ''}<h1 class="title">${out.heading}</h1><div class="orn"><i class="s"></i><i></i><i class="s"></i></div>` : '';
