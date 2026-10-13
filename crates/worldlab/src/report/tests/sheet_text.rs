@@ -25,6 +25,11 @@ fn a_place_sheet_says_its_level_band_and_its_meetings_without_jargon_or_a_wrong_
     let mut met=0;
     for place in &saved.content.locations {
         let sheet=unlinked(&sheet(&ctx,Ref::Location(place.id)));
+        // A place nobody has been to is its description, and its level band is the line over its name.
+        if ctx.unvisited(place.id) {
+            if place.level_max>0 {assert!(sheet.contains(&format!("hunted at {}",super::super::sheets::level_band(place).to_lowercase())),"{sheet}");}
+            continue;
+        }
         match (place.level_min==place.level_max,place.level_max>0) {
             (true,true)=>assert!(sheet.contains(&format!("Level {}<",place.level_max))&&!sheet.contains(&format!("Levels {0}–{0}",place.level_max)),"{sheet}"),
             (false,true)=>assert!(sheet.contains(&format!("Levels {}–{}",place.level_min,place.level_max)),"{sheet}"),

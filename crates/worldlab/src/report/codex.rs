@@ -306,9 +306,12 @@ impl<'a> Ctx<'a> {
     /// many hold it. `tip` is the term's opening line, which is the note of any other.
     pub(super) fn glossary_row(&self,term:Term,tip:&str)->(String,String) {
         let (pack,content,saved)=(self.pack(),&self.saved.content,self.saved);
+        // The first sentence of the opening line, or the second where the first only says what a trait is for.
         let note=|text:&str|{
-            let first=text.split_once(". ").map_or(text,|(first,_)|first);
-            first.trim_end_matches('.').to_owned()
+            let mut sentences=text.split(". ");
+            let first=sentences.next().unwrap_or(text);
+            let said=if first.starts_with("For ") {sentences.next().unwrap_or(first)} else {first};
+            said.trim_end_matches('.').to_owned()
         };
         match term {
             Term::Rule(Rule::Part {body,part})=>{
@@ -318,7 +321,9 @@ impl<'a> Ctx<'a> {
                 let mut said=vec![self.term_label(Term::Body(body))];
                 if def.severable {said.push("severable".to_owned());}
                 if let Some(parent)=def.parent {said.push(format!("attached to the {}",self.term_label(Term::Rule(Rule::Part {body,part:parent})).to_lowercase()));}
-                if !def.capacities.is_empty() {said.push(format!("gives {}",def.capacities.iter().map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect::<Vec<_>>().join(", ")));}
+                // A part that gives the whole of a function is the usual part; one that gives a share of it is told by the share.
+                let gives:Vec<String>=def.capacities.iter().filter(|(_,amount)|*amount<1000).map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect();
+                if !gives.is_empty() {said.push(format!("gives {}",gives.join(", ")));}
                 (said.join(", "),format!("integrity {} · {} of blows · vital {}",def.integrity,percent(i64::from(struck)),percent(i64::from(def.vital_share))))
             },
             Term::Rule(Rule::Ability(id))=>{
@@ -327,7 +332,13 @@ impl<'a> Ctx<'a> {
                 if def.cooldown>0 {figures.push(def.cooldown.to_string());}
                 let mut said=format!("{} ticks",figures.join(" · "));
                 for (gauge,amount) in &def.costs {said.push_str(&format!(" · {amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge)))));}
-                (note(tip),said)
+                // A technique's effect as the rules word it runs long: its damage and what it does on a hit are said in the few words
+                // a first screen has room for ("170% slash; bleeding 42 ticks").
+                let mut effect=note(tip);
+                if let Some(first)=effect.get(..1).map(str::to_lowercase) {effect.replace_range(..1,&first);}
+                for (long,short) in [(" weapon "," "),(" damage;",";"),("; on hit: applies ","; "),("; on hit: ","; "),("on hit: ",""),("the target ",""),(" for "," ")] {effect=effect.replace(long,short);}
+                if let Some(trimmed)=effect.strip_suffix(" damage") {effect=trimmed.to_owned();}
+                (effect,said)
             },
             Term::Trait(id) if content.traits[id.index()].family!=TraitFamily::Temperament=>{
                 let def=&content.traits[id.index()];

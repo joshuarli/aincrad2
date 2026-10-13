@@ -4,6 +4,8 @@ use super::*;
 #[test]
 fn the_guide_names_every_field_people_are_ranked_by_and_the_directory_says_how_many() {
     let mut saved=fixture();
+    // Someone has earned experience, so that fighting ranks them.
+    saved.world.players[0].body.xp=50;
     let html=render(&saved);
     let tab=tabs(&saved).last().unwrap().key.clone();
     let guide=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();

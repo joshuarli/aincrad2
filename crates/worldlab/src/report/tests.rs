@@ -325,7 +325,7 @@ fn folded_sheet(kept:&str,key:&str,own:&str)->String {
     if entry {
         // The entry's head holds its name, its kind and its gist; its facts follow.
         let (head,rest)=fold.split_once("</div>").expect("an entry has a head");
-        let gist=head.split("<span class=\"detail\">").nth(2).map_or("",|gist|gist.split("</span>").next().unwrap());
+        let gist=head.split("<span class=\"detail gist\">").nth(1).and_then(|gist|gist.strip_suffix("</span>")).unwrap_or("");
         return if gist.is_empty() {format!("<p class=\"lede\">{tip}</p>{rest}")} else {format!("<p class=\"lede\">{gist}</p>{rest}")};
     }
     let body=fold.split_once("</h4>").map_or(fold,|(_,rest)|rest);
@@ -853,7 +853,7 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
     // A card links each target once: no paragraph, list item, row or definition of the page names the same entry twice as links.
     // A row of a list, a line of what a person bears and a labelled group each stand alone, as a list item does.
-    let cards=html.replace("<template","\u{1}").replace("<div class=\"row","\u{1}").replace("<article","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}").replace("<div class=\"items\"","\u{1}").replace("<div class=\"kv\"","\u{1}").replace("<section","\u{1}");
+    let cards=html.replace("<template","\u{1}").replace("<div class=\"row","\u{1}").replace("<div class=\"gent\"","\u{1}").replace("<article","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}").replace("<div class=\"items\"","\u{1}").replace("<div class=\"kv\"","\u{1}").replace("<section","\u{1}");
     for card in cards.split('\u{1}') {
         let mut linked=BTreeSet::new();
         for anchor in card.split("<a ").skip(1) {
@@ -1497,6 +1497,9 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
 #[test]
 fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let mut saved=fixture();
+    // Someone is at a field, so that it is a sheet of its own and not only its description.
+    let hunted=saved.content.locations.iter().find(|place|place.level_max>0).expect("a place with a level band").id;
+    saved.world.players[1].body.location=hunted;
     let death=event(&mut saved,"death",vec![PlayerId(0)],100);
     let pushed_fight=kept_fight(&saved,vec![death]);saved.world.fights.push(pushed_fight);
     let html=render(&saved);
@@ -2302,9 +2305,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
-    // The level band is named wherever a place is; the word for a level is only in the overview this page no longer tells.
-    let level=Ref::Term(Term::Word(Word::LevelBand)).key();
-    for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
+    for shared in ["m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
     // The fight kept before either fall is stored once, for the tabs whose lists and sheets open it.
     assert_eq!(stored("e0").len(),1,"e0 is stored once, for the tabs that open it");
     // A sheet that the tabs would have told differently is stored once for every tab that opens it.

@@ -31,8 +31,8 @@ a.more > .ic { display: none; }
 
 /* ── The guide ───────────────────────────────────────────────────────────── */
 /* Its first screen: the bosses as a band, then people, creatures and places side by side. */
-.bosses { display: flex; gap: var(--s4); margin-top: var(--s3); }
-.bosses > div { flex: 1; padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+.bosses { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); margin-top: var(--s3); }
+.bosses > div { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
 .bosses .detail { display: block; color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
 .guide { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--s4); margin-top: var(--s4); }
 .guide > .section { margin-top: 0; }
@@ -80,8 +80,17 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 /* ── The places no one has been to ───────────────────────────────────────── */
 /* The matrix is wider where there are most names to a cell: fields, then labyrinths. A name stands with its span of levels and
    the deeper levels of the same place, each a small name of its own. */
-.places-matrix { grid-template-columns: var(--s5) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1fr); }
+.places-matrix { grid-template-columns: var(--s5) minmax(0, .9fr) minmax(0, .9fr) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.3fr); }
 .places-matrix .place { display: inline-block; margin-right: var(--s3); }
-.places-matrix .c > .place > a { display: inline; }
+.places-matrix .c a { display: inline; }
 .places-matrix .place .detail { margin-left: var(--s1); color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
 .places-matrix .place .also { margin-left: var(--s2); }
+
+/* ── Names of a glossary's first screen ──────────────────────────────────── */
+/* An entry's name there is a bold word of the sheet's ink: the heading over it says what kind it is. */
+.glossary-group .row strong a { color: inherit; text-decoration: none; }
+.glossary-group .row strong a:hover { text-decoration: underline; }
+/* The guide and the directory name people by their tier, in order of rank already: no medal and no heavier weight. */
+:is(.guide, .people) .ref[data-rank] { font-weight: 400; }
+:is(.guide, .people) .ref[data-medal] { --dot: var(--tier); }
+:is(.guide, .people) .ref[data-medal]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: var(--s1); border-radius: 50%; background: var(--dot); vertical-align: .08em; }

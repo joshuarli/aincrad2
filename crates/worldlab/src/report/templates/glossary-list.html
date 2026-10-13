@@ -6,7 +6,7 @@
 <div class="glossary-list">
     {% for entry in entries %}
         <div class="gent" data-fold="{{ entry.key }}"{% if entry.tone %} data-tone="{{ entry.tone }}"{% endif %}>
-            <div class="gh"><strong>{{ entry.title }}</strong><span class="detail">{{ entry.kind }}</span>{% if entry.gist %}<span class="detail">{{ entry.gist }}</span>{% endif %}</div>
+            <div class="gh"><strong>{{ entry.title }}</strong>{% if entry.kind %}<span class="detail kind">{{ entry.kind }}</span>{% endif %}{% if entry.gist %}<span class="detail gist">{{ entry.gist }}</span>{% endif %}</div>
             {{ entry.body }}
         </div>
     {% endfor %}

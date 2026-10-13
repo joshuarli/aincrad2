@@ -6,6 +6,6 @@
 {% if rule %}<p class="detail glossary-rule">{{ rule }}</p>{% endif %}
 <p class="glossary-kinds">{% for kind in kinds %}{% if not loop.first %} {% endif %}{{ kind.link }}{% endfor %}</p>
 {% for group in groups %}
-    <section class="section"><h2>{{ group.eyebrow }}</h2>{% for row in group.rows %}<div class="row"><span><strong>{{ row.name }}</strong>{% if row.note %} <span class="detail">{{ row.note }}</span>{% endif %}</span>{% if row.figures %}<span class="detail nowrap">{{ row.figures }}</span>{% endif %}</div>{% endfor %}</section>
+    <section class="section glossary-group"><h2>{{ group.eyebrow }}</h2>{% for row in group.rows %}<div class="row"><span><strong>{{ row.name }}</strong>{% if row.note %} <span class="detail">{{ row.note }}</span>{% endif %}</span>{% if row.figures %}<span class="detail nowrap">{{ row.figures }}</span>{% endif %}</div>{% endfor %}</section>
 {% endfor %}
 {% if rest %}{{ more(rest.said, rest.key, "glossary") }}{% endif %}

@@ -133,7 +133,7 @@ fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_a_name_in_the_in
     assert!(away.contains(" data-only=\"tip\"")&&!away.contains(" data-parent="),"{away}");
     assert!(!tip_of(&library,&away_key).is_empty(),"its tooltip is what it is like");
     let index=sheet_in(&library,"index-places");
-    assert!(index.contains("class=\"matrix\"")&&index.contains(&format!("data-ref=\"{away_key}\"")),"{index}");
+    assert!(index.contains("class=\"matrix places-matrix\"")&&index.contains(&format!("data-ref=\"{away_key}\"")),"{index}");
     assert!(!index.contains(&format!("data-ref=\"{}\"",Ref::Location(visited).key())),"a place someone has been to is not in it");
     let visited_sheet=sheet_in(&library,&Ref::Location(visited).key());
     assert!(!visited_sheet.contains(" data-parent=")&&!visited_sheet.contains(" data-only="));

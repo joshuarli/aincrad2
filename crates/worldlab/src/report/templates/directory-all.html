@@ -10,7 +10,7 @@
     {% for boss in bosses %}<div class="row"><span>{{ boss.name }} <span class="detail">{{ boss.place }}</span></span><span class="detail">{{ boss.status }}</span></div>{% endfor %}
 </section>
 {% endif %}
-<section class="section">
+<section class="section people">
     <h2>People <span class="detail">{{ people_said }}</span></h2>
     {% for person in rows %}<div class="row directory-player"><span><span class="detail rank-no">{{ person.rank }}</span>{{ person.name }}</span><span class="nowrap"><span class="xp-n">{{ person.xp }}</span> <span class="detail">level {{ person.level }}</span></span></div>{% endfor %}
     {% if levels %}<div class="sub">The rest, by level</div>{% endif %}
