@@ -18,7 +18,16 @@ impl Ctx<'_> {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let content=&saved.content;let sheet=&player.sheet;
         let mut rows=Vec::new();
-        let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
+        // Two axes can name a band with the same word (Curiosity and Longing both have a "Settled"); the sheet then says which axis each
+        // is, so one word is never listed twice with nothing to tell the two apart.
+        let words:Vec<(a2_base::ids::TraitId,&str)>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|(*axis,word))).collect();
+        let leanings:Vec<String>=words.iter().map(|&(axis,word)|{
+            if words.iter().filter(|(_,other)|*other==word).count()>1 {
+                self.mention_as(Term::Trait(axis),&format!("{word} ({})",content.traits[axis.index()].title.to_lowercase()))
+            } else {
+                self.mention_as(Term::Trait(axis),word)
+            }
+        }).collect();
         let labelled=|word:Word,label:&str|html(self.mention_as(word,label));
         if !leanings.is_empty() {rows.push(context! {label=>labelled(Word::Temperament,"Temperament"),value=>html(leanings.join(" · "))});}
         // One trait can be held from more than one source (a gift they came with and the same name earned as a mark of nerve): it is
