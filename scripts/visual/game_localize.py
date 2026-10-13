@@ -31,8 +31,14 @@ def main():
             path.write_text(text, encoding="utf8")
     missing = sorted({m for p in GAME.glob("*.html") for m in re.findall(r'src="icons/([^"]+)"', p.read_text(encoding="utf8")) if not (GAME / "icons" / m).exists()})
     # Nothing in the folder, mocks or the playable prototype (html, css, js), may reach outside it or out to the network.
-    reach = re.compile(r"\.\./|https?://|url\(\s*['\"]?/|\bfetch\(|\bimport\s*\(|\bXMLHttpRequest\b")
-    outside = sorted({str(p.relative_to(GAME)) for ext in ("*.html", "*.css", "*.js") for p in GAME.rglob(ext) if reach.search(p.read_text(encoding="utf8"))})
+    reach = re.compile(r"https?://|url\(\s*['\"]?/|\bfetch\(|\bimport\s*\(|\bXMLHttpRequest\b")
+    up = re.compile(r"[\"'(]((?:\.\./)+[^\"')\s]*)")
+
+    def leaves(p, text):
+        # a relative path that climbs out of game/ (a mock under review/a may climb to game/ itself)
+        return any(not (p.parent / ref).resolve().is_relative_to(GAME.resolve()) for ref in up.findall(text))
+    outside = sorted({str(p.relative_to(GAME)) for ext in ("*.html", "*.css", "*.js") for p in GAME.rglob(ext)
+                      if reach.search(p.read_text(encoding="utf8")) or leaves(p, p.read_text(encoding="utf8"))})
     print(f"icons copied: {copied}; missing: {missing}; still reaching outside: {outside}")
 
 
