@@ -82,9 +82,8 @@ fn read_value(path: &Path) -> Result<Value, String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Applies the manifest digest case mutation to the actual first role entry. The recipe's
-/// one-nibble find/with pair names the transform; its historical nibble is not a property
-/// of every release artifact.
+/// Applies the manifest digest case mutation to the selected role entry. The emitted JSON
+/// remains canonical, while strict manifest decoding rejects the uppercase digest.
 fn uppercase_manifest_entry_digest(path: &Path, role: a2_release::PayloadRole) -> Result<(), String> {
     let bytes = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let manifest: a2_release::ReleaseManifest = a2_release::decode_json(&bytes, "release.json").map_err(|error| error.to_string())?;
@@ -116,15 +115,6 @@ fn uppercase_manifest_entry_digest(path: &Path, role: a2_release::PayloadRole) -
         .ok_or("manifest entry is not an object")?
         .insert("blake3".to_string(), Value::String(digest));
     std::fs::write(path, canonical(&value)?).map_err(|error| error.to_string())
-}
-
-fn is_digest_nibble_uppercase(find: &str, with: &str) -> bool {
-    let Some(find_nibble) = find.strip_prefix("\"blake3\":\"") else { return false };
-    let Some(with_nibble) = with.strip_prefix("\"blake3\":\"") else { return false };
-    find_nibble.len() == 1
-        && with_nibble.len() == 1
-        && matches!(find_nibble.as_bytes()[0], b'a'..=b'f')
-        && with_nibble.as_bytes()[0] == find_nibble.as_bytes()[0].to_ascii_uppercase()
 }
 
 fn path_mut<'a>(v: &'a mut Value, steps: &[Value]) -> Result<&'a mut Value, String> {
@@ -214,6 +204,15 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
             std::fs::remove_dir_all(dir).map_err(|e| e.to_string())?;
             std::os::unix::fs::symlink(str_of(op, "target")?, dir).map_err(|e| e.to_string())
         }
+        "uppercase-manifest-digest" => {
+            let p = file("file")?;
+            if p.file_name() != Some(std::ffi::OsStr::new("release.json")) {
+                return Err("uppercase-manifest-digest requires release.json".to_string());
+            }
+            let role = serde_json::from_value::<a2_release::PayloadRole>(Value::String(str_of(op, "role")?.to_string()))
+                .map_err(|error| format!("unsupported manifest digest role: {error}"))?;
+            uppercase_manifest_entry_digest(&p, role)
+        }
         "splice-repeat" => {
             let p = file("file")?;
             let b = std::fs::read(&p).map_err(|e| e.to_string())?;
@@ -240,9 +239,6 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
             let p = file("file")?;
             let find = str_of(op, "find")?;
             let with = str_of(op, "with")?;
-            if p.file_name() == Some(std::ffi::OsStr::new("release.json")) && is_digest_nibble_uppercase(find, with) {
-                return uppercase_manifest_entry_digest(&p, a2_release::PayloadRole::BuildInputs);
-            }
             let text = String::from_utf8(std::fs::read(&p).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
             if !text.contains(find) {
                 return Err(format!("{find:?} not found in {}", p.display()));
@@ -614,11 +610,12 @@ mod tests {
 
     fn manifest_with_non_c_prefixed_build_digest() -> ReleaseManifest {
         let build_digest = Digest::parse(&format!("ee9c{}", "0".repeat(60))).expect("fixture digest");
+        let other_digest = Digest::parse(&"1".repeat(64)).expect("fixture digest");
         let entries = PayloadRole::ALL.into_iter().map(|role| PayloadEntry {
             role,
             path: role.filename().to_string(),
             length_decimal: "0".to_string(),
-            blake3: if role == PayloadRole::BuildInputs { build_digest } else { Digest::of(role.filename().as_bytes()) },
+            blake3: if role == PayloadRole::BuildInputs { build_digest } else { other_digest },
             format_version: role.format_version(),
         }).collect();
         ReleaseManifest::new(ReleaseCore {
@@ -629,12 +626,12 @@ mod tests {
     }
 
     #[test]
-    fn manifest_digest_uppercase_uses_actual_role_digest_and_stays_canonical() {
+    fn replace_operation_remains_literal_for_release_manifest() {
         let dir = scratch_dir();
         let path = dir.join("release.json");
         let manifest = manifest_with_non_c_prefixed_build_digest();
         let original = a2_release::canonical_json(&manifest).expect("encode fixture manifest");
-        std::fs::write(&path, original).expect("write fixture manifest");
+        std::fs::write(&path, &original).expect("write fixture manifest");
 
         let operation = serde_json::json!({
             "op": "replace",
@@ -642,15 +639,48 @@ mod tests {
             "find": "\"blake3\":\"c",
             "with": "\"blake3\":\"C"
         });
-        apply(&dir, &operation).expect("mutate the parsed role digest");
+        assert!(apply(&dir, &operation).is_err(), "literal replacement should fail when its text is absent");
+        assert_eq!(std::fs::read(&path).expect("read untouched manifest"), original);
+        std::fs::remove_dir_all(&dir).expect("remove test scratch directory");
+    }
+
+    #[test]
+    fn manifest_digest_uppercase_uses_explicit_role_and_stays_canonical() {
+        let dir = scratch_dir();
+        let path = dir.join("release.json");
+        let manifest = manifest_with_non_c_prefixed_build_digest();
+        let original = a2_release::canonical_json(&manifest).expect("encode fixture manifest");
+        std::fs::write(&path, original).expect("write fixture manifest");
+
+        let operation = serde_json::json!({
+            "op": "uppercase-manifest-digest",
+            "file": "release.json",
+            "role": "build-inputs"
+        });
+        apply(&dir, &operation).expect("mutate the explicitly selected role digest");
 
         let bytes = std::fs::read(&path).expect("read mutated manifest");
         let value: Value = serde_json::from_slice(&bytes).expect("mutated JSON remains valid");
         let entries = value["core"]["entries"].as_array().expect("manifest entries");
         let build_entry = entries.iter().find(|entry| entry["role"] == "build-inputs").expect("build-inputs entry");
         assert_eq!(build_entry["blake3"], format!("Ee9c{}", "0".repeat(60)));
+        for (expected, actual) in manifest.core.entries.iter().zip(entries) {
+            let digest = if expected.role == PayloadRole::BuildInputs {
+                format!("Ee9c{}", "0".repeat(60))
+            } else {
+                expected.blake3.hex()
+            };
+            assert_eq!(actual["blake3"], digest, "only the selected role digest changes");
+        }
         assert_eq!(bytes, canonical(&value).expect("canonical mutated JSON"));
         assert!(a2_release::decode_json::<ReleaseManifest>(&bytes, "release.json").is_err(), "uppercase digest must remain a strict-schema refusal");
+        let unsupported_role = serde_json::json!({
+            "op": "uppercase-manifest-digest",
+            "file": "release.json",
+            "role": "unrecognized"
+        });
+        assert!(apply(&dir, &unsupported_role).is_err(), "unknown roles must be rejected");
+        assert_eq!(std::fs::read(&path).expect("read manifest after rejected role"), bytes);
         std::fs::remove_dir_all(&dir).expect("remove test scratch directory");
     }
 }
