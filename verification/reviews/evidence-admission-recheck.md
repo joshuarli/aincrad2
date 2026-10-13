@@ -25,7 +25,7 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-No open finding remains in this bounded review. R2 is closed by the independently
+The new producer review has one confirmed open finding, R3 below. R2 is closed by the independently
 rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
 by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
@@ -33,6 +33,46 @@ subject within E4. The additional `/4` overlap check concerns source preservatio
 not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
+
+### R3 · P2 · Producer descriptors certify an empty clean report
+
+- **Area:** Verification evidence
+- **Where:** `verification/adapter/src/mutation.rs:1359`,
+  `verification/adapter/src/mutation.rs:1480`,
+  `verification/adapter/src/mutation.rs:1944` at `f5ca3ff2`.
+- **Problem:** both the fresh report reader and retained-artifact revalidation
+  infer a successful clean run from an exit-zero report with no detector-bearing
+  cases. Neither requires a nonempty executed case roster. The descriptor's
+  verified bytes and digests consequently preserve an unexecuted baseline as
+  if it established that the expected negative passed without mutation.
+- **Evidence:** independent scratch test
+  `mutation::tests::reviewer_producer_rejects_vacuous_or_incomplete_reports`
+  invokes actual `run_report`, `retained_detector_run`, `retain_mutant_adapter`
+  and `MutationEvidence::artifact_descriptor`. Tiny executable shell fixtures
+  write the report selected by `--report`, emit a real stdout line, and exit
+  zero for clean / one for mutant. The nonempty clean control is
+  `{"cases":[{"id":"a","detector":null}]}`; mutant is
+  `{"cases":[{"id":"a","detector":"result-mismatch"}]}`.
+  Source patch/expectation paths and digests, executable bytes/modes, retained
+  logs, expected/failing case `a` and `detected=true` are bound by the actual
+  producer helpers. Changing only clean to `{"cases":[]}` still returns a
+  descriptor: `clean={"cases":[]}: accepted=true`. The assertion requiring
+  refusal exits 101. This is a producer-boundary reproduction, not a full fresh
+  engine mutation or a dossier-admission reproduction. The successful fixture
+  subprocess used for build-log retention represents no Rust build proof.
+- **Recommendation:** validate command-specific complete report shapes and the
+  exact nominated executed roster before deriving either clean or mutant
+  outcomes; reject empty, missing, ambiguous and unexecuted cases. Keep a
+  nonempty full-shape control and these negative fixtures at the production
+  reader and retained revalidation boundary.
+- **Fix with:** `durable-state`, `root-cause`, `test-audit`
+- **Effort:** M
+
+The adjacent independent identity probe passes: changing retained executable
+bytes, executable mode or recorded byte length rejects the descriptor; restoring
+each input restores the nonempty positive. The owner's three focused artifact
+collision/ancestry and descriptor-role regressions also pass. No complete
+certificate envelope or runtime consumer approval is inferred from those tests.
 
 ### R2 · resolved · Archival copies wrote into their own source before rejecting overlap
 
