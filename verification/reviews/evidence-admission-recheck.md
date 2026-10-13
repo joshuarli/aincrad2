@@ -13,6 +13,12 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
+Follow-up: release-corpus binding fix `65386ea5` is under independent recheck.
+Its `/3` detection records have a separate `release-corpus` subject variant and
+an explicit selected workload. The following R1 reproduction describes the
+pre-fix commits; its final verdict will be updated after the same admission
+probe and alternate-valid-release controls run against the fix.
+
 Verdict at the reviewed commits: fix R1 before release-corpus mutation credit is
 called current. The original seven minimized defect classes have direct
 replacement guards; the materialized release remains an uncovered execution
