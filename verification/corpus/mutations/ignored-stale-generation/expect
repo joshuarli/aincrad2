@@ -2,8 +2,8 @@
 # Detector: the world answers with a request or an ended episode the model does not state.
 class semantic
 paths crates/sim
-detector divergence:post
 command conform
-corpus verification/corpus/time/literal.jsonl
 mode trace
-cases PLACEHOLDER
+detector divergence:result
+corpus verification/corpus/time/mutation.jsonl
+cases mt-stale

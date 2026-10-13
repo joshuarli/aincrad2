@@ -2,8 +2,8 @@
 # Detector: the count the world reports after a yield differs from the model's.
 class semantic
 paths crates/sim
-detector divergence:post
 command conform
-corpus verification/corpus/time/literal.jsonl
 mode trace
-cases PLACEHOLDER
+detector divergence:post
+corpus verification/corpus/time/mutation.jsonl
+cases mt-guard-yield

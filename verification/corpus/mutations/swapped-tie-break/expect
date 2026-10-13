@@ -2,8 +2,8 @@
 # Detector: the first request the world makes names the wrong person.
 class semantic
 paths crates/sim
-detector divergence:result
 command conform
-corpus verification/corpus/time/literal.jsonl
 mode trace
-cases PLACEHOLDER
+detector divergence:result
+corpus verification/corpus/time/mutation.jsonl
+cases mt-ask-order mt-restore-request mt-stale
