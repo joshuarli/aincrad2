@@ -1,5 +1,5 @@
-//! Verification wire v1: strict JSON Lines. The rules are in `verification/protocol/SPEC.md`;
-//! the Lean oracle implements the same grammar independently.
+//! Verification wire v1 uses strict JSON Lines. The Lean oracle implements the same
+//! grammar independently.
 //!
 //! Nothing here decides what an operation means. This module parses and encodes
 //! records and nothing more.
