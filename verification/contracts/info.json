@@ -132,7 +132,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-02.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current",
    "statement": "Authorized-state equivalence, written from the classification and not from the projector, implies an equal observation, rows included.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -251,7 +251,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-04.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current",
    "statement": "Belief projection preserves belief: a held claim is shown as held, never replaced by the truth, and changing the truth moves no belief.",
    "status": {
     "conformance": "pass",
@@ -463,7 +463,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-13.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current",
    "statement": "A told incident, an impression and a presumed entry are the holder's claim and never reveal the act's truth or another's real knowledge; copies of one root are one piece of evidence.",
    "status": {
     "conformance": "pass",

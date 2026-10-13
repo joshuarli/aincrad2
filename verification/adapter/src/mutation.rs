@@ -1018,7 +1018,6 @@ struct BuiltAdapter {
     output: CapturedProcessOutput,
 }
 
-/// Builds the adapter in the tree, retaining the exact build output alongside the binary.
 fn adapter_build_args(manifest: &Path) -> Vec<OsString> {
     let mut args = ["build", "--locked", "--profile", "verif", "--manifest-path"]
         .map(OsString::from)
@@ -1028,6 +1027,7 @@ fn adapter_build_args(manifest: &Path) -> Vec<OsString> {
     args
 }
 
+/// Builds the adapter in the tree, retaining the exact build output alongside the binary.
 fn build_adapter(tree: &Path) -> Result<BuiltAdapter, String> {
     let built = Command::new("cargo")
         .args(adapter_build_args(&tree.join("verification/adapter/Cargo.toml")))

@@ -64,6 +64,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            expand a corpus recipe and run every shard; exit 0 only when all finish and pass
   contracts|coverage|matrix|mutations check [--root DIR]
                                            check the registers; exit 0 only when every requirement passes
+  contracts subjects [--root DIR] [--report FILE]
+                                           export current formal review inputs; no approval or proof execution
   info --oracle PATH [--report PATH] [--mutation CASE] [--mode small-state]
                                            paired-world information-boundary cases against the policy;
                                            `info-coverage` checks the surface register against the sources;
@@ -347,6 +349,21 @@ fn main() -> ExitCode {
             if all_detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
         }
         "smoke" => smoke(&root, &oracle),
+        "contracts" if args.sub == "subjects" => {
+            let report = match checks::review_subjects(&root) {
+                Ok(report) => report,
+                Err(error) => return fail(error),
+            };
+            let json = match serde_json::to_string(&report) {
+                Ok(json) => json,
+                Err(error) => return fail(error),
+            };
+            if let Some(path) = &args.report {
+                if let Err(error) = dossier::write(path, &report) { return fail(error); }
+            }
+            println!("{json}");
+            ExitCode::SUCCESS
+        }
         "contracts" | "coverage" | "matrix" | "mutations" => {
             if args.sub != "check" {
                 return fail(format!("usage: {} check", args.command));
