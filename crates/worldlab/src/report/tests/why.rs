@@ -97,7 +97,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             assert!(why.contains(&format!("<span class=\"lab\">{other}</span>")),"{}",unlinked(why));
             assert_eq!(why.matches("<span class=\"lab\">").count(),decision.options.len());
         }
-        assert_eq!(why.matches("data-section=\"beliefs\"").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+        assert_eq!(why.matches("class=\"beliefs\"").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
     }
     // A person's sheet tells a life in rows with no why link beside them, so every why here is one the tab speaks of.
     assert!(decided>0&&scored>0&&scored*10>=decided*8,"the {decided} decided whys of {whys} opened from stories and the kept decisions: {scored} scored");

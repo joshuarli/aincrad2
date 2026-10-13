@@ -330,7 +330,7 @@ impl<'a> Ctx<'a> {
         });
         let eyebrow=format!("{} · {}",self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),if worked_out {"worked out again"} else {"recorded"});
         let subject=event.actors.first().filter(|actor|!saved.world.players[actor.index()].is_alive());
-        Entry {kind:"why",eyebrow,title:escape(&claim),tip,body,attrs:subject.map_or_else(String::new,|_|self.data("gone","true"))}
+        Entry {kind:"why",eyebrow,title:claim,tip,body,attrs:subject.map_or_else(String::new,|_|self.data("gone","true"))}
     }
 
     pub(super) fn death_sheet(&self,id:PlayerId)->Entry {
