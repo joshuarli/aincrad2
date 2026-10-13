@@ -78,7 +78,7 @@ pub(super) fn spoken(markup:&str)->String {
 }
 /// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
 /// A recorded whole number as a figure of the page: thousands set apart, a minus sign where negative.
-pub(super) fn figure(raw:i32)->String {format!("{}{}",if raw<0 {"−"} else {""},grouped(u64::from(raw.unsigned_abs())))}
+pub(super) fn figure(raw:impl Into<i64>)->String {let raw=raw.into();format!("{}{}",if raw<0 {"−"} else {""},grouped(raw.unsigned_abs()))}
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
     let count=count.into();
     format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})

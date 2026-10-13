@@ -968,7 +968,7 @@ impl<'a> Ctx<'a> {
             },
         };
         let lede=match mirrored {Some(mirrored)=>format!("{lede}{}",self.rules_link(Rule::Species(mirrored.species),"How it fights, by the rules of the fight")),None=>lede};
-        let mut sheet=Skeleton::new(lede).highlight("Advised power",boss.recommended_power);
+        let mut sheet=Skeleton::new(lede).highlight("Advised power",super::grouped(u64::from(boss.recommended_power)));
         if let Some(mirrored)=mirrored {
             let engage=self.pack().bodies[self.pack().species[mirrored.species.index()].body.index()].engage;
             sheet=sheet.highlight("Engages",format!("{engage} at once"));

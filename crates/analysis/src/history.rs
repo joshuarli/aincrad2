@@ -567,6 +567,8 @@ mod tests {
         bought.item = None;
         let told = sentence(&world, &bought, &[]);
         assert!(told.contains("paid 1,203 col for"), "{told}");
+        let pay = world.promise_terms(&a2_protocol::Proposal::Pay { amount: 2056, at: content.population.start, window: a2_protocol::Window { start: SimTime(0), end: SimTime(1440) } });
+        assert!(pay.1.contains(&("amount", "2,056".to_owned())), "{pay:?}");
     }
 
     #[test]

@@ -114,14 +114,14 @@ impl World {
                 let terms = self.told_word(match terms { a2_protocol::DuelTerms::FirstBlood => "duel-terms-first-blood", a2_protocol::DuelTerms::Half => "duel-terms-half", a2_protocol::DuelTerms::Death => "duel-terms-death" }).unwrap_or("a duel").to_owned();
                 ("duel", vec![("terms", terms), ("at", place(at)), ("by", by(window))])
             }
-            Proposal::Bribe { amount, at, window, .. } => ("bribe", vec![("amount", amount.to_string()), ("at", place(at)), ("by", by(window))]),
+            Proposal::Bribe { amount, at, window, .. } => ("bribe", vec![("amount", a2_base::prose::grouped(i64::from(*amount))), ("at", place(at)), ("by", by(window))]),
             Proposal::Exchange { give, want, at, window } => ("exchange", vec![("give", self.bundle_words(give)), ("want", self.bundle_words(want)), ("at", place(at)), ("by", by(window))]),
             Proposal::Commission { recipe, materials, payment, at, window, .. } => ("commission", vec![("made", made(recipe)), ("materials", self.bundle_words(materials)), ("payment", self.bundle_words(payment)), ("at", place(at)), ("by", by(window))]),
-            Proposal::Pay { amount, at, window } => ("pay", vec![("amount", amount.to_string()), ("at", place(at)), ("by", by(window))]),
+            Proposal::Pay { amount, at, window } => ("pay", vec![("amount", a2_base::prose::grouped(i64::from(*amount))), ("at", place(at)), ("by", by(window))]),
             Proposal::Meet { at, window } => ("meet", vec![("at", place(at)), ("by", by(window))]),
             Proposal::Escort { to, payment, window } => ("escort", vec![("to", place(to)), ("payment", self.bundle_words(payment)), ("by", by(window))]),
             Proposal::GuildAttackOrder { target } => ("guild-attack-order", vec![("target", self.player_name(*target).to_owned())]),
-            Proposal::GuildBacking { challenger, bribe } => ("guild-backing", vec![("challenger", self.player_name(*challenger).to_owned()), ("bribe", bribe.to_string())]),
+            Proposal::GuildBacking { challenger, bribe } => ("guild-backing", vec![("challenger", self.player_name(*challenger).to_owned()), ("bribe", a2_base::prose::grouped(i64::from(*bribe)))]),
             Proposal::GuildPact { group, until } => ("guild-pact", vec![("group", self.groups[group.index()].title(&content.bands)), ("until", until.day().to_string())]),
             Proposal::GuildMerger { group } => ("guild-merger", vec![("group", self.groups[group.index()].title(&content.bands))]),
             Proposal::GuildOrder { at, window } => ("guild-order", vec![("at", place(at)), ("by", by(window))]),
@@ -129,8 +129,8 @@ impl World {
             Proposal::PartyInvite => ("party-invite", Vec::new()),
             Proposal::Friend => ("friend", Vec::new()),
             Proposal::RaidSignup { boss } => ("raid-signup", vec![("boss", content.bosses[boss.index()].name.clone())]),
-            Proposal::Lesson { recipe, fee, at, window } => ("lesson", vec![("made", made(recipe)), ("fee", fee.to_string()), ("at", place(at)), ("by", by(window))]),
-            Proposal::Apprenticeship { skill, fee, days, at, window } => ("apprenticeship", vec![("skill", content.skills[skill.index()].name.clone()), ("fee", fee.to_string()), ("days", days.to_string()), ("at", place(at)), ("by", by(window))]),
+            Proposal::Lesson { recipe, fee, at, window } => ("lesson", vec![("made", made(recipe)), ("fee", a2_base::prose::grouped(i64::from(*fee))), ("at", place(at)), ("by", by(window))]),
+            Proposal::Apprenticeship { skill, fee, days, at, window } => ("apprenticeship", vec![("skill", content.skills[skill.index()].name.clone()), ("fee", a2_base::prose::grouped(i64::from(*fee))), ("days", days.to_string()), ("at", place(at)), ("by", by(window))]),
             Proposal::Outing { pastime, at, window } => ("outing", vec![("pastime", content.pastimes[pastime.index()].title.to_lowercase()), ("at", place(at)), ("by", by(window))]),
             Proposal::Spar { at, window } => ("spar", vec![("at", place(at)), ("by", by(window))]),
             Proposal::Tenancy { dwelling } => ("tenancy", vec![("dwelling", content.dwellings[dwelling.index()].name.clone())]),

@@ -22,7 +22,7 @@
                     {% if fighter.nerve %}<div class="mrow"><span>{{ words.nerve }}</span>{{ meter("nerve", fighter.nerve.share, fighter.nerve.label) }}<span class="mv">{{ fighter.nerve.said }}</span></div>{% endif %}
                     {# A figure that is nothing is left out, except the kills of someone who went in to fight: no kills is a figure for them. #}
                     <div class="tally">
-                        {% if fighter.dealt or not fighter.foe %}<div><div class="k">{{ words.dealt }}</div><div class="v">{{ fighter.dealt }}</div></div>{% endif %}
+                        {% if fighter.dealt or not fighter.foe %}<div><div class="k">{{ words.dealt }}</div><div class="v">{{ fighter.dealt_said }}</div></div>{% endif %}
                         {% if fighter.kills or not fighter.foe %}<div><div class="k">{{ words.kills }}</div><div class="v">{{ fighter.kills }}</div></div>{% endif %}
                         {% if fighter.earned %}<div><div class="k">Earned</div><div class="v" data-col="{{ fighter.earned.col }}">+{{ fighter.earned.col }} col</div></div>{% endif %}
                     </div>

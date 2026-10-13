@@ -604,6 +604,7 @@ fn a_boss_power_and_a_condition_length_set_their_thousands_apart() {
     let boss=saved.content.bosses[0].id;
     let said=sheet(&context(&saved),Ref::Boss(boss));
     assert!(said.contains("advised power 3,000")&&!said.contains("advised power 3000"),"{said}");
+    assert!(said.contains("<dt>Advised power</dt><dd>3,000</dd>"),"the sheet's own figure is grouped too: {said}");
     let remedy=saved.content.remedies.iter().find(|remedy|remedy.condition.is_some()).expect("the shipped shelf has a remedy that leaves a condition").clone();
     let condition=remedy.condition.expect("it leaves one");
     saved.content.conditions[condition.index()].lasts_minutes=1440;
