@@ -25,7 +25,8 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-The new producer review has three confirmed open findings, R3–R5 below. R2 is closed by the independently
+The follow-up closes the original producer findings R3–R5 at `3622303f`; the
+additional conform boundary finding R6 remains open. R2 is closed by the independently
 rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
 by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
@@ -34,7 +35,48 @@ not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
 
-### R3 · P2 · Producer descriptors certify empty, incomplete and ambiguous reports
+### R6 · P2 · Conform completion is not bound to nominal step boundaries
+
+- **Area:** Verification evidence
+- **Where:** `verification/adapter/src/mutation.rs:1470`,
+  `verification/adapter/src/mutation.rs:1539`,
+  `verification/adapter/src/mutation.rs:1589` at `3622303f`.
+- **Problem:** the new census pins case identities but not the case's step
+  count. A report can claim zero requested/agreed steps for a nominated case
+  containing an input step and still be accepted. The zero-step pass branch
+  also exempts initialization-prefix completeness even for valid applied
+  initialization, where the real serializer retains one initialization record.
+- **Evidence:** independent
+  `mutation::tests::reviewer_conform_zero_step_requires_initial_prefix_and_nominal_steps`
+  copies a normal cached adapter into owned scratch and runs real `call` and
+  `conform` for `zero`, synthetic-counter parameters `limit=5,start=0`, trace
+  mode and `steps:[]`. A diagnostic fixture oracle returns the actual typed
+  production initialization/validation replies; this is explicitly a
+  same-implementation control, not an independent semantic proof. The real
+  serialized report passes the current reader with zero requested/agreed steps
+  and one prefix record. Replacing only that prefix with `[]` still passes
+  `actual_detector_report`. Separately, change the canonical nominated input
+  to one `add(n=1)` step, retaining the genuine original zero-step report:
+  that report also passes. Both lines print `accepted=true`; the combined
+  refusal assertion exits 101.
+- **Recommendation:** bind command-specific completion to the nominated
+  case's actual step count and witnessed initialization boundary, not only its
+  identity. Handle intentionally refused initialization explicitly rather than
+  using a blanket zero-step prefix exemption.
+- **Fix with:** `root-cause`, `durable-state`, `test-audit`
+- **Effort:** S
+
+This is not a claim that every genuine empty-prefix zero-step report is invalid:
+`trace.rs` deliberately returns `Pass` before appending a prefix when both sides
+refuse initialization and there are no steps. The reproduced input instead
+initializes a real state successfully. No complete mutation certificate or
+dossier qualification pass is asserted by the direct-reader reproduction.
+
+### R3 · resolved · Producer descriptors certified empty, incomplete and ambiguous reports
+
+Originally P2 at `f5ca3ff2`; independently rechecked closed at `3622303f`.
+The original evidence below is preserved; the follow-up resolution is recorded
+after R5.
 
 - **Area:** Verification evidence
 - **Where:** `verification/adapter/src/mutation.rs:1359`,
@@ -83,7 +125,9 @@ each input restores the nonempty positive. The owner's three focused artifact
 collision/ancestry and descriptor-role regressions also pass. No complete
 certificate envelope or runtime consumer approval is inferred from those tests.
 
-### R4 · P2 · Self-test descriptors credit signal-terminated runs
+### R4 · resolved · Self-test descriptors credited signal-terminated runs
+
+Originally P2 at `f5ca3ff2`; independently rechecked closed at `3622303f`.
 
 - **Area:** Verification evidence
 - **Where:** `verification/adapter/src/mutation.rs:996`,
@@ -109,7 +153,9 @@ certificate envelope or runtime consumer approval is inferred from those tests.
 - **Fix with:** `lifecycle-concurrency`, `error-model`, `root-cause`
 - **Effort:** S
 
-### R5 · P2 · Clean baseline retention writes through rejected ancestor aliases
+### R5 · resolved · Clean baseline retention wrote through rejected ancestor aliases
+
+Originally P2 at `f5ca3ff2`; independently rechecked closed at `3622303f`.
 
 - **Area:** Data
 - **Where:** `verification/adapter/src/mutation.rs:1044`,
@@ -140,6 +186,65 @@ linked ancestors and parent traversal reject without outside writes; differing
 collision bytes leave the original untouched; successful retention and refused
 collisions leave no temporary file. This finding is specific to the older clean
 baseline role, not a blanket claim that the new helper follows aliases.
+
+#### Independent resolution of R3–R5 and archive `/2` recheck
+
+The follow-up consumes `27ca5d94`, `3622303f`, the necessary archive context
+`a66d6ff4`, and `d28ead7b`/`ebe2a3ce` in this review worktree. Original red
+probe sources/binaries remain separate; the new scratch copies contain only
+bounded private test exposures, required fixture-location adjustments and
+independent tests.
+
+All six original producer controls/refusal tests pass. Each of the five R3
+negative forms is tested twice: the actual fresh `run_report` rejects, and
+the actual retained `artifact_descriptor` rejects after the shell still emits
+those same invalid report bytes into retained files. Nonempty complete reports
+remain accepted. For R4, a real SIGTERM with exit `None` now rejects; a real
+completed exit 101 with the full one-test Cargo summary passes. R5 now uses a
+clean executable beneath the selected evidence authority, as the production
+caller does. Its real sibling control passes; an alias at `mutations` rejects
+before creating even an outside baseline directory, and the clean source
+bytes remain unchanged. Collision, exact byte-length/mode/hash and temporary
+file controls remain passing. The cached normal CLI control is diagnostic only,
+and is copied before execution to give the probe one stable physical subject;
+the follow-up observed digest
+`6e686d0cb3a9dedb75c38752d87f9ab1481e57f91c9db44e668f0a8a8e283931`.
+
+Two independent archive fixture-boundary tests pass using complete stdout/stderr
+captured from bounded real shell children, normal clean exit zero and completed
+named failure exit 101. A nonempty `/2` self-test certificate is accepted with
+explicit separate source and evidence roots; swapped roots reject. Legacy
+envelopes, extra/inapplicable binary roles, wrong variants, absent artifacts,
+absent/null exits and absolute/dot/parent-traversing paths reject. A detection
+sidecar contradicting its certificate rejects; restoring it restores the
+positive. Successful fixture export retains the referenced logs and removes
+only the restored owned stage. The mismatching-sidecar export refuses without
+creating its destination, preserves the owned stage, and leaves the original
+source digest unchanged. These are actual reader/export helper tests, not fresh
+mutation execution or complete dossier qualification.
+
+The owner's existing archive positive fixture does not yet pass this integrated
+reader: its abbreviated `test ... ok/FAILED` logs omit the newly mandatory
+`running 1 test` and final Cargo summary. The focused owner regression exits
+101 at fixture construction with `self-test output must contain exactly one
+running test`. The independent complete-log fixtures establish reader behavior
+without weakening that core check or editing the owner's fixture. This test
+migration remains separate from the closed original defects.
+
+The strict compare reader's verified scope is full shape, exact nonempty
+nominated identity roster and process/outcome consistency. It does not independently
+recompute the oracle answer or prove correspondence/equality of embedded reply
+strings; this review does not turn that implementation reader into a semantic
+proof or enable runtime mutation qualification.
+
+Focused recheck commands:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/evidence-probe-fixedproducer.rs .work/tmp/evidence-probe-fixedproducer
+.work/tmp/evidence-probe-fixedproducer mutation::tests::reviewer_producer --nocapture --test-threads=1
+.work/tmp/evidence-probe-fixedproducer reproduce::tests::reviewer_archive --nocapture --test-threads=1
+.work/tmp/evidence-probe-fixedproducer mutation::tests::reviewer_conform_zero_step_requires_initial_prefix_and_nominal_steps --exact --nocapture
+```
 
 #### Producer controls and limits
 
