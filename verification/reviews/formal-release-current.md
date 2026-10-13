@@ -247,3 +247,18 @@ as a full `inspect` witness. I did not run a private Lake build, a kernel
 suite, Cargo, NativeRust, actual release inspection, conformance or full
 profile qualification. The coordinator owns the already-completed frozen
 axiom/kernel gates and the exact subject export.
+
+## Exact certificate binding
+
+The current review certificates for REL-04, REL-06 and REL-07 use reviewer
+`formal-release-current` and decision `approved`. Each `subject` is copied
+unchanged from the coordinator's successful current
+`a2-verification-review-subjects/1` export at commit `6e89d148`; no subject
+digest was reconstructed and no earlier certificate was reused. Direct
+JSON comparison with that commit confirms that the reviewed statement,
+profile, formal names, dependencies, assumptions, witnesses, negatives and
+gaps of all three claims are unchanged, and the complete release profile
+is unchanged. Direct JSON equality checks confirm each certificate's
+subject equals its corresponding exported object and that its reviewer
+equals the exported reviewer. The four rejected whole claims receive no
+certificate; the registration-only approval remains separate.

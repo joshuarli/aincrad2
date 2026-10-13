@@ -1,0 +1,70 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "REL-04",
+  "reviewer": "formal-release-current",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "95c4535b16b2de231bdc78caf99e0c458ea280ad98c140b5a05e1938a5d8f20a",
+    "formal": [
+      {
+        "registry_fingerprint": "81e16cea1a3a242855f66b61d34acbf003277b40ff4ef8421a6aa8e5ed783b7e",
+        "theorem": "Aincrad.Content.Decode.run_exact"
+      },
+      {
+        "registry_fingerprint": "e4fbf3edc31d313d2c6043722a9691be3fe223efd71eb635bc9729d0bd7fc0d3",
+        "theorem": "Aincrad.Content.Decode.accepted_within_limits"
+      },
+      {
+        "registry_fingerprint": "bf69b34bc72ed87e8d46307ce84b0a5ee1e53ffd99500a660722100346f78207",
+        "theorem": "Aincrad.Content.Decode.run_failure_is_final"
+      },
+      {
+        "registry_fingerprint": "3a1848315b5c4ab791ba74869b49db767550628696cead3cc43a583829d6c7bf",
+        "theorem": "Aincrad.Content.Decode.zeroSeq_run"
+      },
+      {
+        "registry_fingerprint": "bcf8bc15df71481def1fe24e28d059a244e4426619999dd194ecd7ed6f5f6333",
+        "theorem": "Aincrad.Content.Decode.zero_size_sequence_refused"
+      },
+      {
+        "registry_fingerprint": "dfefb4ce8dea88a5252b5c15d52d6b2740aacc77f05e81edfc4af00e9ae45aaa",
+        "theorem": "Aincrad.Content.Decode.zero_size_sequence_total_refused"
+      },
+      {
+        "registry_fingerprint": "7d8ec9da21fa16f429dc71ceacafba4a2bbf5e7919c1dea9f856ec0b10fc3d93",
+        "theorem": "Aincrad.Content.Decode.zero_size_sequence_accounting"
+      },
+      {
+        "registry_fingerprint": "581204281bd0527f2656e20ad45ebb414b5661fcc33885804f8f0be2c052cd43",
+        "theorem": "Aincrad.Content.Decode.seqEvents_hint_irrelevant"
+      },
+      {
+        "registry_fingerprint": "c967902d2963ef9cf536b51304549445b1226e34974d630cc68a8a3e7adc68ee",
+        "theorem": "Aincrad.Content.Decode.wrap_costs_depth_only"
+      },
+      {
+        "registry_fingerprint": "b48d8afcb4a9a15d201b40745a0bcd7161a0acaa005053a7dc0704230aa914f7",
+        "theorem": "Aincrad.Content.Decode.depth_128_allowed_129_refused"
+      },
+      {
+        "registry_fingerprint": "c758ffe9e63a3954b5c61f0ad68e453644bce6c39d611a1944d5ca5af97e8429",
+        "theorem": "Aincrad.Content.Decode.shared_budget_sum_bounded"
+      },
+      {
+        "registry_fingerprint": "85f4be5a12578d5dbc3709065ed6815568e8d6a11a3a14235ca81d463f560f45",
+        "theorem": "Aincrad.Content.Decode.shared_budget_is_shared"
+      },
+      {
+        "registry_fingerprint": "548ea7458b772c5267b959611be41af514106d80e72a1aa50516fb0f59b22dae",
+        "theorem": "Aincrad.Content.Decode.variant_chain_depth"
+      },
+      {
+        "registry_fingerprint": "ac89f9559dd47a0f88ccad8302d1dfab4ca6bd4dc1c4789ada7e52096faed7fe",
+        "theorem": "Aincrad.Content.Decode.variant_chain_126_allowed_127_refused"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "237afe476ac49d0274428a234a118770e0cc526940be6dd8a7b899967e596d34"
+  }
+}
