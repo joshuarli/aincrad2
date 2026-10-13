@@ -35,17 +35,21 @@ kernel replay of Aincrad and every imported module. The retained log is
 `.work/evidence/fresh-clone-proof-23ba2a27.log`. The targeted negative-gate
 equivalent also rejected all ten proof fixtures for their intended reasons.
 CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and
-fresh-clone Lean oracle source
-`d11187191261c86e20e9af3e0247259822ec5024b8d975581d9c40456360f25e` agreed on
-11 valid sets and 107 invalid wire records. This diagnostic is not the exact
-`make verification-negative` build-wrapper run; see
+fresh-clone oracle BLAKE3 digest
+`d11187191261c86e20e9af3e0247259822ec5024b8d975581d9c40456360f25e` from
+clone `23ba2a27` agreed on 11 valid sets and 107 invalid wire records. This
+diagnostic is not the exact `make verification-negative` build-wrapper run; see
 `.work/evidence/fresh-clone-negative-23ba2a27.log`.
 
 ## Source-scoped native observations
 
-The current actual CLI was built from adapter source `2e2537b6` (BLAKE3
+The CLI used for these direct observations was built from adapter source
+`2e2537b6` (BLAKE3
 `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953`) and
 engine source `2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`.
+This producer identity predates the presentation-main merge; the diagnostic
+consumed release/content from root `d929126a` and is not a current-main producer
+qualification.
 The focused subject-export CLI checks passed 4/4; the log is
 `.work/evidence/subject-export-cli-current.log`. The actual exported subjects
 and contracts report are retained in `.work/evidence/formal-decisions-current/`.
@@ -87,16 +91,17 @@ from compiled provenance. The reviewed producer passed 11/11 peer checks, 2/2
 bounded-capture checks and 1/1 A42 cleanup recheck, but there is no actual
 captured producer-authored production pair report yet. Commit `882f45ce` adds
 one A39 pair definition
-with two literal initialization records. A direct diagnostic built the
-`d929126a` control release `b39d679ba9fdd44b3e52688874572b46c898ec86f898d06b6fcac8060ca7399e`
-with the current compiler; the extra-file case adds only four bytes (`A39\n`).
+with two literal initialization records. A direct diagnostic used the
+`d929126a` control release
+`b39d679ba9fdd44b3e52688874572b46c898ec86f898d06b6fcac8060ca7399e`; the
+extra-file case adds four bytes: ASCII `A39` followed by LF.
 CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and the
 fresh-clone oracle above agree on both Init records: the control is applied and
 the extra-file case is refused as `unexpected-payload`. Observations are
 retained in `.work/evidence/a39-current/`; build evidence is in
 `.work/evidence/a39-current-build-current-compiler.log`. An older cached
-Cardinal check used a stale artifact missing a template; the matching current
-compiler passes, so no current Native defect is claimed. This direct diagnostic
+Cardinal check used a stale artifact missing a template; the matching compiler
+passes, so no current Native defect is claimed. This direct diagnostic
 is not a captured `/5` producer report, and A39 remains `not-run` for R8.
 
 The proposed `/5` producer change is unmerged, and whole-producer approval is
@@ -104,11 +109,12 @@ withheld. The review reproduced a completed peer retaining numeric process-group
 authority and later killing a controlled surrogate. Its narrow terminal
 disarming fix is approved, but the first-signal identity gap remains; the group
 anchor design requires a supported reaping-policy guard before implementation
-and overall approval. A separate P2 proof-credit check also remains open: a
-reproduced negative returned `leanchecker` exit 0 while the `sorryAx`/custom-
-axiom audit exited 1. The `/5` proof-credit path is still red and unmerged while
-the owner adds a regression and correction. These results do not promote any
-R8 row; the matrix register remains `not-run`. A38 and A40 remain open.
+and overall approval. The `/5` proof-credit fix's focused tests now pass per the
+owner, but the change remains unmerged and under verification and independent
+review. Separately, a current `/4` raw proof-credit flaw remains: a reproduced
+negative returned `leanchecker` exit 0 while the `sorryAx`/custom-axiom audit
+exited 1. These results do not promote any R8 row; the matrix register remains
+`not-run`. A38 and A40 remain open.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
 paired inputs do not compare every token-role class; Telling's 267 independent
@@ -139,8 +145,9 @@ mutation admission is a separate boundary and remains disabled. See the
 [current formal release review](reviews/formal-release-current.md).
 
 The focused compiler-free consumer-graph check passed 1/1 against artifact
-`f5f982e8d2da66ee`; see `.work/evidence/consumer-graph-native586.log`. The
-merged main adds 133 presentation-crate files and two Telling-content changes,
+`f5f982e8d2da66ee`; see `.work/evidence/consumer-graph-native586.log`. Its
+Cargo manifest/lock graph inputs are identical on the merged main. The merged
+main changes 133 presentation-crate files and two Telling-content changes,
 with no causal-crate, root-manifest, configuration or toolchain changes. The
 narrow graph result retains its prior scope. Producer source and release inputs
 did change, so the campaign's literal D7 baseline restriction is unmet by these
@@ -150,13 +157,19 @@ authorized upstream user-main changes, not by campaign-native simulation edits.
 
 The full `reference-v1` profile remains nonpassing. No closing release or
 release-profile executable has been nominated, and there is no passing full
-profile, completed dossier reproduction, current full workflow, current CI
-result, determinism result, PostgreSQL closing drill, broader consumer-graph
-qualification, battlelab check, or O1 three-seed comparison. No qualified
-performance, time, memory,
+profile, completed dossier reproduction, current full workflow, current-main CI
+or determinism result, PostgreSQL closing drill, battlelab check, or O1
+three-seed comparison. No qualified performance, time, memory,
 or binary-size baseline is established; **perf gate deferred: host busy**. The
-coordinator's in-progress `make ci` run at root `58665236` has no result yet; its
-log is `.work/evidence/native-closing-ci-58665236.log`.
+coordinator's in-progress `make ci` run at root `58665236` (before the
+presentation-main merge) has no overall result yet; its log is
+`.work/evidence/native-closing-ci-58665236.log`. The captured run reports
+`morale-cascade` at 54.7% against its threshold and three unresolved pronoun
+findings in `narration-reads-well` for floor1-frenzy-boar, seeds 1–10 (phrase
+247, variant 3). The battle-check stage reported 143.18 seconds as operational
+duration, not a qualified performance measurement; its determinism stage
+reproduced 3,630 fights. These are observations from that pre-merge run, not a
+current-main CI result.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
 their recorded subjects and are not promoted to current-main qualification.
