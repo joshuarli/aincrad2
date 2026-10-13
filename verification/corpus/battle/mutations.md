@@ -14,6 +14,7 @@ A mutated build that does not compile is not a detection.
 | `subtree-loss-skipped` | a lost part does not take the parts hanging from it | `events` of the step | nonvital-parent / vital-child survival error |
 | `tissue-mismatch-wound-accepted` | a bone wound lands on a vine | `events` of the step | wound accepted on mismatched tissue |
 | `grouped-vital-shortcut` | a grouped vital part is judged by its tag as well as its group | `events` of the step | head/vital-tag survival shortcut |
+| `body-dangling-slot-accepted` | a body part accepts a slot ID outside the slot table | `result` at admission | dangling body-slot reference |
 
 Fight-domain mutations (conformance over `fight.trace.jsonl`):
 

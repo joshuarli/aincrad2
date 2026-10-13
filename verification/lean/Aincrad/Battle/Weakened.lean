@@ -11,6 +11,14 @@ production mutation (`verification/corpus/mutations`) and detected by conformanc
 
 namespace Aincrad.Battle
 
+/-- The old forest-only admission rule ignored references into pack tables. -/
+def weakAdmitForestOnly (pk : Pack) : Bool := pk.body.wellFormed
+
+/-- A dangling slot is admitted by the forest-only rule and refused by the hardened rule. -/
+theorem weak_admission_accepts_dangling_slot :
+    weakAdmitForestOnly danglingSlotPack = true ∧
+    admit danglingSlotPack [] = some (.body .invalidSlotReference) := by decide
+
 /-- Survival by the vital-tag shortcut: any gone part carrying the vital tag ends the body.
 It ignores survival groups. -/
 def weakSurvivalLost (b : BodyDef) (vital : Option Nat) (c : Conds) : Bool :=
