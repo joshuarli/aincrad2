@@ -60,6 +60,10 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            `info-table [check]` generates or checks the Lean policy table
   info-content [--root DIR] [--report PATH]
                                            audit selected content-read paths; unmapped paths remain inconclusive
+  choice-privacy [--root DIR] [--report PATH]
+                                           compare native legal-choice lists and authorized controls
+  session-restore --release PATH [--report PATH]
+                                           run same-implementation checkpoint suffix checks, not Lean conformance
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -327,6 +331,20 @@ fn main() -> ExitCode {
             }
         }
         "info-coverage" => ops::info::run_coverage(&root),
+        "choice-privacy" => ops::choice_privacy::run_choice_privacy(&root, args.report.as_deref()),
+        "session-restore" => {
+            let Some(release) = args.release.as_deref() else { return fail("session-restore needs --release") };
+            match ops::session_restore::run_accepted_release_corpus(release) {
+                Ok(report) => {
+                    if let Some(path) = &args.report {
+                        if let Err(error) = dossier::write(path, &report) { return fail(error) }
+                    }
+                    println!("session restore: {} same-implementation checker cases passed; Lean comparison not performed", report.cases.len());
+                    ExitCode::SUCCESS
+                },
+                Err(error) => fail(error),
+            }
+        }
         "info-content" => {
             let run = || -> Result<u8, String> {
                 let report = ops::info_content::check(&root)?;
