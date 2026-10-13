@@ -1493,18 +1493,60 @@ fn validate_conform_input_binding(
     let crate::trace::InitializationEvidence::Observed { record } = &report.initialization else {
         return Err(format!("conform report has no observed initialization for {}", registered.id));
     };
-    let value: serde_json::Value = serde_json::from_str(record)
-        .map_err(|error| format!("conform initialization record is invalid for {}: {error}", registered.id))?;
-    let expected_params: serde_json::Value = serde_json::from_str(&crate::wire::encode_json(&registered.params))
-        .map_err(|error| format!("registered initialization parameters are invalid for {}: {error}", registered.id))?;
-    if value["id"] != format!("{}.init", registered.id)
-        || value["profile"] != registered.profile.id()
-        || value["domain"] != registered.domain
-        || value["input"] != expected_params
+    let init = parse_conform_record(record, "initialization", &registered.id)?;
+    if init.kind != crate::wire2::Kind::Init
+        || init.id != format!("{}.init", registered.id)
+        || init.profile != registered.profile
+        || init.domain != registered.domain
+        || init.input != registered.params
     {
         return Err(format!("conform initialization record differs from registered case {}", registered.id));
     }
+    for (step_index, raw_record) in report.prefix.iter().skip(1).enumerate() {
+        let step = registered.steps.get(step_index).ok_or_else(|| {
+            format!("conform report has an unregistered transition for case {}", registered.id)
+        })?;
+        let transition = parse_conform_record(raw_record, "transition", &registered.id)?;
+        if transition.kind != crate::wire2::Kind::Transition
+            || transition.id != format!("{}.s{}", registered.id, step_index + 1)
+            || transition.profile != registered.profile
+            || transition.domain != registered.domain
+            || transition.input != step.input
+        {
+            return Err(format!(
+                "conform transition {} differs from registered case {}",
+                step_index + 1,
+                registered.id
+            ));
+        }
+        if transition.random.len() > step.random.len()
+            || transition
+                .random
+                .iter()
+                .zip(&step.random)
+                .any(|(draw, supplied)| draw.value != *supplied)
+        {
+            return Err(format!(
+                "conform transition {} random draws differ from registered case {}",
+                step_index + 1,
+                registered.id
+            ));
+        }
+    }
     Ok(())
+}
+
+fn parse_conform_record(
+    raw_record: &str,
+    kind: &'static str,
+    case_id: &str,
+) -> Result<crate::wire2::Record, String> {
+    match crate::wire2::parse_reply(raw_record)
+        .map_err(|error| format!("conform {kind} record is invalid for {case_id}: {error}"))?
+    {
+        crate::wire2::Reply::Record(record) => Ok(*record),
+        crate::wire2::Reply::Error { .. } => Err(format!("conform {kind} record is not a record for {case_id}")),
+    }
 }
 
 fn require_exact_case_census(actual: &[String], expected: &[String]) -> Result<(), String> {
@@ -1530,11 +1572,46 @@ fn report_detector(value: serde_json::Value, case_id: &str) -> Result<Option<Str
     }
 }
 
+fn matched_integrity_failure(case: &crate::trace::CaseReport) -> Result<Option<String>, String> {
+    if !case.divergences.is_empty() {
+        return Ok(None);
+    }
+    let initialization = match &case.initialization {
+        crate::trace::InitializationEvidence::Observed { record } => {
+            let reply = crate::wire2::parse_reply(record)
+                .map_err(|error| format!("case {} has invalid initialization evidence: {error}", case.id))?;
+            let crate::wire2::Reply::Record(record) = reply else {
+                return Err(format!("case {} initialization evidence is not a record", case.id));
+            };
+            match &record.result {
+                crate::wire::ResultClass::IntegrityFailure(class) => Some(class.clone()),
+                _ => None,
+            }
+        }
+        crate::trace::InitializationEvidence::NotObserved => None,
+    };
+    if initialization.is_some() {
+        return Ok(initialization);
+    }
+    for raw_record in case.prefix.iter().skip(1) {
+        let reply = crate::wire2::parse_reply(raw_record)
+            .map_err(|error| format!("case {} has invalid transition evidence: {error}", case.id))?;
+        let crate::wire2::Reply::Record(record) = reply else {
+            return Err(format!("case {} transition evidence is not a record", case.id));
+        };
+        if let crate::wire::ResultClass::IntegrityFailure(class) = &record.result {
+            return Ok(Some(class.clone()));
+        }
+    }
+    Ok(None)
+}
+
 /// Parses one command's actual report format, verifies its complete pinned input census,
 /// and checks that its reported result agrees with the child process status.
 fn actual_detector_report(root: &Path, expect: &Expect, bytes: &[u8], exit_code: Option<i32>) -> Result<ActualDetectorReport, String> {
     let expected_ids = expected_report_case_ids(root, expect)?;
     let mut report = ActualDetectorReport { failing: Vec::new(), detectors: Vec::new() };
+    let mut integrity_diagnostics = 0;
     let expected_exit = match expect.command {
         CheckCommand::Compare => {
             let parsed: CompareReport = serde_json::from_slice(bytes).map_err(|error| format!("invalid compare report: {error}"))?;
@@ -1589,6 +1666,10 @@ fn actual_detector_report(root: &Path, expect: &Expect, bytes: &[u8], exit_code:
                         if case.divergences.is_empty()
                             && case.steps_agreed == case.steps_requested => {}
                     crate::status::Status::Fail => {
+                        if matched_integrity_failure(case)?.is_some() {
+                            integrity_diagnostics += 1;
+                            continue;
+                        }
                         let detector = case.divergences.first().map_or_else(
                             || "case-failure".to_string(),
                             |divergence| format!("divergence:{}", divergence.field),
@@ -1606,7 +1687,10 @@ fn actual_detector_report(root: &Path, expect: &Expect, bytes: &[u8], exit_code:
             if aggregate != parsed.status || !matches!(parsed.status, crate::status::Status::Pass | crate::status::Status::Fail) {
                 return Err("conform report aggregate status is inconsistent or incomplete".into());
             }
-            if (parsed.status == crate::status::Status::Pass) != report.failing.is_empty() {
+            let has_failure = !report.failing.is_empty() || integrity_diagnostics > 0;
+            if (parsed.status == crate::status::Status::Pass && has_failure)
+                || (parsed.status == crate::status::Status::Fail && !has_failure)
+            {
                 return Err("conform report status disagrees with its case results".into());
             }
             u8::from(parsed.status != crate::status::Status::Pass) as i32
@@ -2623,6 +2707,61 @@ mod tests {
     }
 
     #[test]
+    fn matched_integrity_initialization_failure_is_not_a_semantic_detection() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let case = synthetic_counter_case("r6-case", "");
+        let expect = register_conform_case(root, &case);
+        let mut report: serde_json::Value =
+            serde_json::from_slice(&synthetic_counter_suite(&case)).unwrap();
+        let record_line = report["cases"][0]["initialization"]["record"]
+            .as_str()
+            .unwrap();
+        let crate::wire2::Reply::Record(mut record) = crate::wire2::parse_reply(record_line).unwrap() else {
+            panic!("suite writer returned non-record initialization evidence")
+        };
+        record.result = crate::wire::ResultClass::IntegrityFailure(crate::ops::UNCLASSIFIED.to_string());
+        record.post = crate::wire::Json::Null;
+        report["cases"][0]["initialization"]["record"] = serde_json::Value::String(crate::wire2::comparable(&record));
+        report["status"] = serde_json::json!("fail");
+        report["cases"][0]["status"] = serde_json::json!("fail");
+        report["cases"][0]["prefix"] = serde_json::json!([]);
+        report["cases"][0]["note"] = serde_json::json!("matched initialization integrity failure: unclassified");
+
+        let actual = actual_detector_report(root, &expect, &serde_json::to_vec(&report).unwrap(), Some(1)).unwrap();
+        assert!(actual.failing.is_empty());
+        assert!(actual.detectors.is_empty());
+    }
+
+    #[test]
+    fn matched_integrity_transition_failure_is_not_a_semantic_detection() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]},\
+             {\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]}",
+        );
+        let expect = register_conform_case(root, &case);
+        let mut report: serde_json::Value =
+            serde_json::from_slice(&synthetic_counter_suite(&case)).unwrap();
+        let record_line = report["cases"][0]["prefix"][2].as_str().unwrap();
+        let crate::wire2::Reply::Record(mut record) = crate::wire2::parse_reply(record_line).unwrap() else {
+            panic!("suite writer returned non-record transition evidence")
+        };
+        record.result = crate::wire::ResultClass::IntegrityFailure(crate::ops::UNCLASSIFIED.to_string());
+        record.post = crate::wire::Json::Null;
+        report["cases"][0]["prefix"][2] = serde_json::Value::String(crate::wire2::comparable(&record));
+        report["status"] = serde_json::json!("fail");
+        report["cases"][0]["status"] = serde_json::json!("fail");
+        report["cases"][0]["note"] = serde_json::json!("matched step 2 integrity failure: unclassified");
+
+        let actual = actual_detector_report(root, &expect, &serde_json::to_vec(&report).unwrap(), Some(1)).unwrap();
+        assert!(actual.failing.is_empty());
+        assert!(actual.detectors.is_empty());
+    }
+
+    #[test]
     fn conform_report_step_count_must_match_the_registered_case() {
         let tree = source_subject_tree();
         let root = &tree.0;
@@ -3267,6 +3406,78 @@ mod tests {
         assert!(self_test_json.contains("self-test-sample.mutant.test.stdout"));
         assert!(!self_test_json.contains("\"mutated_adapter\""));
         assert!(!self_test_json.contains("\"report\""));
+    }
+
+    #[test]
+    fn conform_transition_input_must_match_the_registered_case() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let registered_case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]}",
+        );
+        let altered_case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"2\"}},\"random\":[]}",
+        );
+        let expect = register_conform_case(root, &registered_case);
+        let report = synthetic_counter_suite(&altered_case);
+        assert!(
+            actual_detector_report(root, &expect, &report, Some(0)).is_err(),
+            "same identity and step count cannot substitute a different registered input"
+        );
+    }
+
+    #[test]
+    fn conform_transition_draws_must_match_the_registered_random_supply() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let registered_case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"roll\":{\"bound\":\"3\"}},\"random\":[\"4\"]}",
+        );
+        let altered_case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"roll\":{\"bound\":\"3\"}},\"random\":[\"5\"]}",
+        );
+        let expect = register_conform_case(root, &registered_case);
+        let report = synthetic_counter_suite(&altered_case);
+        assert!(
+            actual_detector_report(root, &expect, &report, Some(0)).is_err(),
+            "a report cannot substitute a different value for a registered random supply"
+        );
+    }
+
+    #[test]
+    fn conform_partial_failure_binds_only_its_retained_prefix() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]},\
+             {\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]}",
+        );
+        let expect = register_conform_case(root, &case);
+        let mut report: serde_json::Value =
+            serde_json::from_slice(&synthetic_counter_suite(&case)).unwrap();
+        report["status"] = serde_json::json!("fail");
+        report["cases"][0]["status"] = serde_json::json!("fail");
+        report["cases"][0]["steps_agreed"] = serde_json::json!(1);
+        report["cases"][0]["prefix"]
+            .as_array_mut()
+            .unwrap()
+            .truncate(2);
+        report["cases"][0]["divergences"] = serde_json::json!([{
+            "step": 2,
+            "call": "transition",
+            "field": "input",
+            "model": "registered input",
+            "production": "different input"
+        }]);
+
+        let actual = actual_detector_report(root, &expect, &serde_json::to_vec(&report).unwrap(), Some(1)).unwrap();
+        assert_eq!(actual.failing, ["r6-case"]);
+        assert_eq!(actual.detectors, ["divergence:input"]);
     }
 
     #[test]

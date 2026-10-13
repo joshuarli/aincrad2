@@ -345,6 +345,9 @@ fn drive<D: Driver>(
         return Ok(Status::Fail);
     }
     let Some(mut state) = state else {
+        if let ResultClass::IntegrityFailure(class) = &p0.result {
+            return Err(halt(Status::Fail, format!("matched initialization integrity failure: {class}")));
+        }
         return Ok(if case.steps.is_empty() && !diagnostic {
             Status::Pass
         } else {
@@ -380,6 +383,9 @@ fn drive<D: Driver>(
         if judge(report, n, &m, &p)? {
             report.steps_agreed = n;
             report.prefix.push(wire2::comparable(&p));
+            if let ResultClass::IntegrityFailure(class) = &p.result {
+                return Err(halt(Status::Fail, format!("matched step {n} integrity failure: {class}")));
+            }
         } else if diagnostic {
             if p.post == Json::Null {
                 break;
@@ -518,6 +524,55 @@ pub(crate) fn validate_initialization_prefix(case: &CaseReport) -> Result<(), St
         {
             return Err(format!("case {} initialization record disagrees with its prefix", case.id));
         }
+        let mut previous_post = record.post.clone();
+        for (step, raw_record) in case.prefix.iter().enumerate().skip(1) {
+            let parsed = crate::wire2::parse_reply(raw_record)
+                .map_err(|error| format!("case {} has an invalid transition record: {error}", case.id))?;
+            let crate::wire2::Reply::Record(transition) = parsed else {
+                return Err(format!("case {} transition evidence is not a record", case.id));
+            };
+            if crate::wire2::comparable(&transition) != *raw_record {
+                return Err(format!("case {} transition record is not canonical", case.id));
+            }
+            if transition.kind != crate::wire2::Kind::Transition
+                || transition.id != format!("{}.s{step}", case.id)
+                || transition.profile != record.profile
+                || transition.domain != record.domain
+            {
+                return Err(format!("case {} has a malformed transition record", case.id));
+            }
+            if previous_post == crate::wire::Json::Null || transition.pre != previous_post {
+                return Err(format!("case {} transition pre-state disagrees with its preceding post-state", case.id));
+            }
+            crate::wire2::check_input(&transition.input)
+                .map_err(|error| format!("case {} transition input is invalid: {error}", case.id))?;
+            let no_state = matches!(
+                &transition.result,
+                crate::wire::ResultClass::Unsupported(_) | crate::wire::ResultClass::IntegrityFailure(_)
+            );
+            if no_state != matches!(&transition.post, crate::wire::Json::Null) {
+                return Err(format!("case {} transition result disagrees with its post-state", case.id));
+            }
+            if case.status == Status::Pass && no_state {
+                return Err(format!("case {} passes with an unsupported or integrity-failed transition", case.id));
+            }
+            if let crate::wire::ResultClass::IntegrityFailure(class) = &transition.result {
+                let expected_note = format!("matched step {step} integrity failure: {class}");
+                if case.status != Status::Fail || case.note.as_deref() != Some(expected_note.as_str()) {
+                    return Err(format!("case {} has an inconsistent transition integrity failure", case.id));
+                }
+            }
+            if matches!(&transition.result, crate::wire::ResultClass::Refused(_)) && transition.post != transition.pre {
+                return Err(format!("case {} refusal changed its state", case.id));
+            }
+            if !matches!(&transition.post, crate::wire::Json::Null) {
+                crate::wire2::check_projection(&transition.post)
+                    .map_err(|error| format!("case {} transition post-state is invalid: {error}", case.id))?;
+            } else if step != case.prefix.len() - 1 {
+                return Err(format!("case {} continues after a transition produced no state", case.id));
+            }
+            previous_post = transition.post.clone();
+        }
         if case.status == Status::Pass && case.steps_agreed != case.steps_requested {
             return Err(format!("case {} passes without completing its requested steps", case.id));
         }
@@ -525,8 +580,17 @@ pub(crate) fn validate_initialization_prefix(case: &CaseReport) -> Result<(), St
         if !case.prefix.is_empty() || case.steps_agreed != 0 {
             return Err(format!("case {} has a prefix after initialization produced no state", case.id));
         }
-        if case.status == Status::Pass && matches!(&record.result, crate::wire::ResultClass::Unsupported(_)) {
-            return Err(format!("case {} passes after unsupported initialization", case.id));
+        match &record.result {
+            crate::wire::ResultClass::IntegrityFailure(class) => {
+                let expected_note = format!("matched initialization integrity failure: {class}");
+                if case.status != Status::Fail || case.note.as_deref() != Some(expected_note.as_str()) {
+                    return Err(format!("case {} has an inconsistent initialization integrity failure", case.id));
+                }
+            }
+            crate::wire::ResultClass::Unsupported(_) if case.status == Status::Pass => {
+                return Err(format!("case {} passes after unsupported initialization", case.id));
+            }
+            _ => {}
         }
         if case.status == Status::Pass && case.steps_requested != 0 {
             return Err(format!("case {} passes nonempty work without an initialized state", case.id));

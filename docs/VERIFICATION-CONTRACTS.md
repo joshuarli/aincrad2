@@ -87,8 +87,9 @@ Conformance reports use the closed `a2-verification-conform/2` SuiteReport schem
 Each case carries required `status: not-observed | observed` initialization evidence;
 an observed value retains the exact comparable initialization record before judgment.
 Readers validate it against the agreed prefix, and a conform consumer additionally binds
-its domain, profile, parameters and requested step count to the registered corpus. The
-schema-less earlier conform report is rejected. Mutation conformance additionally
+its domain, profile, parameters and requested step count to the registered corpus. Each
+retained transition input and its recorded draw-value prefix must also match that case.
+Schema-less earlier conform reports are rejected. Mutation conformance additionally
 requires an observed initialization record for every expected case; setup/startup failures
 without one remain diagnostic and are not semantic detections. Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
@@ -99,6 +100,14 @@ checker result. Neither can establish conformance, exhaustive coverage, mutation
 or recovery drills. Build parity supports the nominated-build coupling claim only.
 Register-check reports are checker runs, not implementation-conformance or mutation
 certificates. The mutation report handler remains unqualified and fails closed.
+
+Unsupported initialization remains Unsupported; a matched initialization refusal may
+pass only for a zero-step case. Refused transitions remain valid agreements when state
+is preserved. A matched integrity failure is a diagnostic Fail that retains the observed
+initialization or transition record and names its failure class, never a semantic
+mutation detection. Every retained transition is wire-validated and chained to the
+previous state; passing prefixes cannot contain unsupported or integrity-failed
+transitions.
 
 Mutation certificates use `a2-mutation-certificates/2` envelopes containing
 `a2-verification-mutation-detection/3` detections and a closed, typed artifact
