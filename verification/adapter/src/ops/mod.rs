@@ -18,6 +18,7 @@ use crate::wire::{ErrorCode, Json, ResultClass};
 pub mod arith;
 pub mod foundation;
 pub mod info;
+pub mod observation_traces;
 pub mod choice_privacy;
 pub mod info_coverage;
 pub mod info_content;

@@ -24,6 +24,10 @@ mod reproduce;
 mod fixtures;
 mod mutation;
 mod matrix;
+mod extraction_audit;
+mod extraction_cli;
+mod workflow;
+mod workflow_cli;
 mod oracle;
 mod wire;
 
@@ -32,6 +36,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: a2-verification <command> [options]
+  workflow <full|drills|release|reproduce|help>
+                                           run qualification workflows with explicit nominations
   dossier --file NOMINATION --report NEWDIR
                                            archive pinned subject inputs and run required evidence recipes
   policy --file MANIFEST --cases NOMINATION
@@ -64,6 +70,10 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            compare native legal-choice lists and authorized controls
   session-restore --release PATH [--report PATH]
                                            run same-implementation checkpoint suffix checks, not Lean conformance
+  observation-traces [--root DIR] [--report PATH]
+                                           run bounded native disclosure traces, not Lean conformance
+  extraction-audit [--root DIR] [--release REFERENCE] [--report NEWFILE]
+                                           inspect live field classifications; missing reader evidence stays inconclusive
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -151,6 +161,10 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("workflow")) {
+        ops::install_quiet_panic_hook();
+        return workflow_cli::run();
+    }
     let args = match parse_args() {
         Ok(a) => a,
         Err(e) => {
@@ -332,6 +346,29 @@ fn main() -> ExitCode {
         }
         "info-coverage" => ops::info::run_coverage(&root),
         "choice-privacy" => ops::choice_privacy::run_choice_privacy(&root, args.report.as_deref()),
+        "extraction-audit" => {
+            let options = extraction_cli::RunOptions {
+                release_reference: args.release.as_deref(),
+                report_path: args.report.as_deref(),
+            };
+            match extraction_cli::run(&root, options) {
+                Ok(report) => {
+                    println!("release extraction: {}", report.status.id());
+                    ExitCode::from(status::exit_code(report.status))
+                },
+                Err(error) => fail(error),
+            }
+        }
+        "observation-traces" => {
+            let run = || -> Result<u8, String> {
+                let report = ops::observation_traces::check_observation_traces(&root)?;
+                if let Some(path) = &args.report { dossier::write(path, &report)?; }
+                let outcome: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
+                println!("observation traces: {} (same-implementation checker only)", outcome.id());
+                Ok(status::exit_code(outcome))
+            };
+            match run() { Ok(code) => ExitCode::from(code), Err(error) => fail(error) }
+        }
         "session-restore" => {
             let Some(release) = args.release.as_deref() else { return fail("session-restore needs --release") };
             match ops::session_restore::run_accepted_release_corpus(release) {
