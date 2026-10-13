@@ -804,6 +804,17 @@ theorem readPayloads_ok (s : Snapshot) (es : List Entry) (ps : List (Role × Byt
             hne (List.mem_map.2 ⟨e, he, heq⟩)
           exact ⟨b', size, by simp only [List.lookup]; rw [beq_false_of_ne hne']; exact hl, h1, h2, h3⟩
 
+/-- The directory model has no alternate source for a declared payload. If any listed
+role is absent from the snapshot, reading the complete payload list cannot succeed. -/
+theorem readPayloads_missing_file_refuses (s : Snapshot) (es : List Entry) (ps : List (Role × ByteArray))
+    (en : Entry) (hnd : (es.map (·.role)).Nodup) (hmem : en ∈ es)
+    (hmissing : s.obs en.role.filename = .missing) :
+    readPayloads s es ≠ .ok ps := by
+  intro hread
+  obtain ⟨_, _, _, hfile, _, _⟩ := readPayloads_ok s es ps hnd hread en hmem
+  rw [hmissing] at hfile
+  cases hfile
+
 end Payloads
 
 

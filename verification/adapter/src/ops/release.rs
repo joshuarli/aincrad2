@@ -1142,7 +1142,15 @@ mod relocated {
     fn a_relocated_release_loads_with_no_authoring_tree() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let source = root.join(evidence_root()).join("release/shipped");
-        let elsewhere = std::env::temp_dir().join(format!("a2-relocated-{}", std::process::id()));
+        let scratch_root = root.join(".work/tmp");
+        std::fs::create_dir_all(&scratch_root).expect("create ignored test scratch root");
+        static NEXT_RELOCATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let elsewhere = scratch_root.join(format!(
+            "a2-relocated-{}-{}",
+            std::process::id(),
+            NEXT_RELOCATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&elsewhere).expect("create isolated relocation directory");
         let copy = elsewhere.join("moved-release");
         std::fs::create_dir_all(&copy).expect("create copy");
         for entry in std::fs::read_dir(&source).expect("built release") {

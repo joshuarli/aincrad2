@@ -6,7 +6,8 @@
    "assumptions": [],
    "cases": [
     "recipes body-location-id-not-dense, body-edge-id-not-dense, body-edge-to-missing-location, body-level-range-inverted: production and reader both answer invalid-runtime-content-world",
-    "control-shipped: the reader and production agree on location_count, edge_count and the digest of the edge endpoints"
+    "control-shipped: the reader and production agree on location_count, edge_count and the digest of the edge endpoints",
+    "ShowcaseEvidence runner: the selected decoded body-plan instance is matched to nonempty battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b"
    ],
    "depends": [
     "Aincrad.Content.Body.Loc",
@@ -48,9 +49,6 @@
     "R1 continuation: the exact-byte runner checks the selected plan and modeled battle/world cross-links against digested nonempty pack bytes; this remains historical-instance evidence, not release closure"
    ],
    "id": "REL-01",
-   "cases": [
-    "ShowcaseEvidence runner: the selected decoded body-plan instance is matched to nonempty battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b"
-   ],
    "negatives": [
     "Aincrad.Content.Weakened.no_endpoint_check_accepts_dangling_edge",
     "Aincrad.Content.Weakened.no_density_check_accepts_sparse_ids"
@@ -641,22 +639,6 @@
   },
   {
    "area": "release",
-   "assumptions": [],
-   "cases": [
-    "recipe retain-after-change (source directory moved after verification: no recompilation, no fallback)"
-   ],
-   "depends": [],
-   "evidence": [
-    "model-proof",
-    "conformance"
-   ],
-   "formal": [],
-   "gaps": [
-    "the compiler-free consumer graph (crates/worldlab/tests/consumer_graph.rs) is production's own test; no model statement yet (next tranche)"
-   ],
-   "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
-   ],
    "id": "REL-10",
    "negatives": [],
    "owner": "release",
@@ -666,7 +648,7 @@
    "statement": "Loading introduces no calibration change, RNG use, scheduling or hidden source fallback.",
    "status": {
     "conformance": "inconclusive",
-    "model-proof": "not-run"
+    "model-proof": "inconclusive"
    },
    "assumptions": [
     "inspection is a synchronous local read; this case does not measure host-global calibration, RNG or scheduler state"
@@ -674,16 +656,19 @@
    "cases": [
     "release_consumer_normal_and_build_graph_excludes_cardinal: the consumer graph does not compile or link the content compiler",
     "source-tree-cannot-replace-missing-battle: with authoring sources present in the checkout, production and Lean both refuse a release missing battle.pack on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
-    "recipe retain-after-change: production and Lean pass all six steps, including relocation and archive, on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e"
+    "recipe retain-after-change: the source directory moves after verification without recompilation or fallback; production and Lean pass all six steps, including relocation and archive, on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "Aincrad.Content.readPayloads_missing_file_refuses: the model cannot read a declared role from another source when it is missing from the supplied Snapshot"
    ],
    "evidence": [
-    "conformance"
+    "conformance",
+    "model-proof"
    ],
    "gaps": [
-    "the source-free boundary is supported by the compiler-free consumer graph and missing-payload refusal, but calibration non-mutation, RNG non-use and scheduling non-use have not been instrumented or formally modeled",
+    "the compiler-free consumer graph is a production test, not a modeled statement; the model theorem covers only Snapshot.files and does not refine the production filesystem; calibration non-mutation, RNG non-use and scheduling non-use have not been instrumented or formally modeled",
     "relocation/archive evidence concerns retained bytes and does not prove every loader call is free of other host effects"
    ],
    "history": [
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
     "R1 continuation: source fallback has a targeted missing-payload negative, compiler-free dependency-graph evidence, and relocated retained-byte conformance on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e; REL-10 remains inconclusive outside that scope"
    ],
    "symbols": [
@@ -692,13 +677,16 @@
    ],
    "depends": [
     "Aincrad.Content.inspect",
-    "Aincrad.Content.inspect_uses_one_read"
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_ok"
    ],
    "formal": [
-    "Aincrad.Content.inspect_uses_one_read"
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_missing_file_refuses"
    ],
    "witnesses": [
-    "Aincrad.Content.inspect_uses_one_read"
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_missing_file_refuses"
    ]
   },
   {

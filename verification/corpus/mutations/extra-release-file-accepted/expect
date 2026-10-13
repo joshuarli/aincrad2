@@ -4,4 +4,4 @@ paths crates/release
 # Detector: the extra-file recipe is answered `applied` instead of `unexpected-payload`.
 detector recipe-class-mismatch
 command release-corpus
-cases roster-extra-file
+cases roster-extra-directory roster-extra-file roster-extra-hidden-file
