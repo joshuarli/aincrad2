@@ -1,0 +1,4 @@
+Changed from A: the dealt hand is a frontispiece. A plate (the person against the dusk) and the three things you carry as picture plates sit on the left leaf; the rubric of gifts, aptitudes, flaw, temper and friends sits on the right, in large type, with no marginal column.
+Bet: you meet the person before you read them; "Take the seat." is the one bold line at the foot, and the sundial at its head says 18:00, not begun.
+Cut: A's four hand-placed marginal notes (one stays, as the open hover card on the flaw, anchored inside its own row) and the "what you accept" paragraph (a system explanation, so a card's job).
+Added: sundial, plate, carry plates, a ledger of the starting four figures. Not honest: the portrait is a generic silhouette (art is a TODO); "Not this life" has no protocol act behind it.

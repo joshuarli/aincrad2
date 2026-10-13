@@ -2169,7 +2169,11 @@ def cmd_pdf(args):
     if args.triptych:
         # Before | A | B for every view: DIR/before/NN-name.png (the page now), DIR/a and DIR/b (mocks, shot with `vis mocks --dir DIR/a`).
         base = mock_folder(args.triptych)
-        shots_a, shots_b = work("mock-shots-" + (args.triptych + "/a").replace("/", "-")), work("mock-shots-" + (args.triptych + "/b").replace("/", "-"))
+        # labels.json ({"before": ..., "first": {"dir", "label"}, "second": {...}}) renames the three columns and their folders
+        labels = json.loads((base / "labels.json").read_text(encoding="utf8")) if (base / "labels.json").exists() else {}
+        first, second = labels.get("first", {"dir": "a", "label": "A · The Chronicle"}), labels.get("second", {"dir": "b", "label": "B · The Console"})
+        before_label = labels.get("before", "Before (the app now)")
+        shots_a, shots_b = work("mock-shots-" + (args.triptych + "/" + first["dir"]).replace("/", "-")), work("mock-shots-" + (args.triptych + "/" + second["dir"]).replace("/", "-"))
         thesis = notes_html(base / "philosophy.md")
         pages.append(f'<section class="pair"><h2>Two directions <span>read this first</span></h2><div class="notes" style="columns:2">{thesis}</div></section>')
         for png in sorted((base / "before").glob("[0-9][0-9]-*.png")):
@@ -2177,15 +2181,15 @@ def cmd_pdf(args):
             a, b = shots_a / f"{name}.png", shots_b / f"{name}.png"
             surface_count += 1
             names.append(name)
-            na, nb = notes_html(base / "a" / f"{name}.notes.md"), notes_html(base / "b" / f"{name}.notes.md")
+            na, nb = notes_html(base / first["dir"] / f"{name}.notes.md"), notes_html(base / second["dir"] / f"{name}.notes.md")
             # the two candidates large on the first row, the page as it is now under them beside both sets of notes
             pages.append(f'<section class="pair"><h2>{surface_count}. {htmllib.escape(name)}</h2><div class="shots" style="gap:24px">'
-                         f'{figure("A · The Chronicle", a, 848)}{figure("B · The Console", b, 848)}</div>'
-                         f'<div class="shots" style="gap:24px;margin-top:16px">{figure("Before (the app now)", png, 848)}'
-                         f'<div style="width:848px;display:flex;gap:24px"><div class="notes" style="columns:1;width:412px"><h3>A</h3>{na}</div>'
-                         f'<div class="notes" style="columns:1;width:412px"><h3>B</h3>{nb}</div></div></div></section>')
+                         f'{figure(first["label"], a, 848)}{figure(second["label"], b, 848)}</div>'
+                         f'<div class="shots" style="gap:24px;margin-top:16px">{figure(before_label, png, 848)}'
+                         f'<div style="width:848px;display:flex;gap:24px"><div class="notes" style="columns:1;width:412px"><h3>{htmllib.escape(first["label"][:1])}</h3>{na}</div>'
+                         f'<div class="notes" style="columns:1;width:412px"><h3>{htmllib.escape(second["label"][:1])}</h3>{nb}</div></div></div></section>')
         contents = "".join(f"<li value={i}>{htmllib.escape(n)}</li>" for i, n in enumerate(names, 1))
-        pages.insert(0, f'<section class="pair"><h2>Contents <span>{len(names)} views, numbered; each page: before, A, B</span></h2><ol class="toc" style="columns:2">{contents}</ol></section>')
+        pages.insert(0, f'<section class="pair"><h2>Contents <span>{len(names)} views, numbered; each page: reference, then the two candidates</span></h2><ol class="toc" style="columns:2">{contents}</ol></section>')
     elif args.sheet:
         outdir = work("mock-shots-" + args.sheet.replace("/", "-"))
         for html in mock_files(args.sheet):
