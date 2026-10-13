@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
 
-use crate::evidence::{DetectionRecord, digest_file};
+use crate::evidence::DetectionRecord;
 use crate::ops;
 use crate::registers::*;
 use crate::status::{Status, aggregate, exit_code};
@@ -576,7 +576,19 @@ pub fn matrix(root: &Path) -> Result<Vec<Requirement>, String> {
 }
 
 pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, String> {
+    use std::os::unix::fs::PermissionsExt;
     let required = load_required(root)?;
+    let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    let launcher_metadata = std::fs::symlink_metadata(&launcher).map_err(|e| format!("{}: {e}", launcher.display()))?;
+    if !launcher_metadata.file_type().is_file() {
+        return Err(format!("adapter launcher is not a regular file: {}", launcher.display()));
+    }
+    let launcher_execute_bits = launcher_metadata.permissions().mode() & 0o111;
+    if launcher_execute_bits == 0 {
+        return Err(format!("adapter launcher has no execute permission: {}", launcher.display()));
+    }
+    let oracle = root.join("verification/lean/.lake/build/bin/oracle");
+    let cases = root.join("verification/corpus/hand-authored/arith-slice.jsonl");
     let mut reqs = Vec::new();
     for id in &required.mutations {
         let name = format!("mutations/{id}");
@@ -587,7 +599,7 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
             continue;
         }
         let text = std::fs::read_to_string(&expect).map_err(|e| format!("{}: {e}", expect.display()))?;
-        let Some(detector) = crate::mutation::expected_detector(&text) else {
+        let Some(_) = crate::mutation::expected_detector(&text) else {
             reqs.push(Requirement::new(name, Status::Fail, vec!["expect names no detector".into()]));
             continue;
         };
@@ -598,13 +610,10 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
                 continue;
             }
         };
-        let expected_cases = match crate::mutation::expected_cases(&text) {
-            Ok(cases) => cases,
-            Err(e) => {
-                reqs.push(Requirement::new(name, Status::Fail, vec![e]));
-                continue;
-            }
-        };
+        if let Err(e) = crate::mutation::expected_cases(&text) {
+            reqs.push(Requirement::new(name, Status::Fail, vec![e]));
+            continue;
+        }
         let record_path = evidence.join("mutations").join(format!("{id}.json"));
         if !record_path.is_file() {
             reqs.push(Requirement::new(name, Status::NotRun, vec![format!("no detection record at {}", record_path.display())]));
@@ -614,29 +623,76 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
             &std::fs::read_to_string(&record_path).map_err(|e| format!("{}: {e}", record_path.display()))?,
         )
         .map_err(|e| format!("{}: {e}", record_path.display()))?;
+        let baseline_digest = match (&record.subject, expected_class) {
+            (crate::evidence::DetectionSubject::OracleCompared { adapter_blake3, .. }, "semantic")
+            | (crate::evidence::DetectionSubject::NativeChoicePrivacy { adapter_blake3, .. }, "semantic") => Some(adapter_blake3),
+            (crate::evidence::DetectionSubject::HarnessSelfTest { .. }, "harness") => None,
+            _ => {
+                reqs.push(Requirement::new(name, Status::Fail, vec!["record subject kind differs from the registered mutation class".into()]));
+                continue;
+            }
+        };
+        let baseline_path = if let Some(digest) = baseline_digest {
+            a2_release::Digest::parse(digest).map_err(|e| format!("{}: {e}", record_path.display()))?;
+            let path = evidence.join("mutations/baselines").join(format!("{digest}.a2-verification"));
+            match std::fs::symlink_metadata(&path) {
+                Ok(metadata) if metadata.file_type().is_file() => {
+                    if let Err(error) = crate::mutation::verify_retained_baseline(&path, digest, launcher_execute_bits) {
+                        reqs.push(Requirement::new(name, Status::Fail, vec![error]));
+                        continue;
+                    }
+                    Some(path)
+                }
+                Ok(_) => {
+                    reqs.push(Requirement::new(name, Status::Fail, vec![format!("clean baseline is not a regular file: {}", path.display())]));
+                    continue;
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    reqs.push(Requirement::new(name, Status::NotRun, vec![format!("no retained clean baseline at {}", path.display())]));
+                    continue;
+                }
+                Err(error) => return Err(format!("{}: {error}", path.display())),
+            }
+        } else {
+            None
+        };
+        let expected = crate::mutation::expected_detection(
+            root,
+            id,
+            &oracle,
+            &cases,
+            baseline_path.as_deref(),
+            &launcher,
+        )?;
         let mut problems = Vec::new();
+        if record.schema != crate::evidence::MUTATION_DETECTION_SCHEMA {
+            problems.push(format!("unknown detection record schema {}", record.schema));
+        }
         if record.id != *id {
             problems.push(format!("record is for {}", record.id));
         }
-        if record.patch_blake3 != digest_file(&patch)? {
+        if record.patch_blake3 != expected.patch_blake3 {
             problems.push("record was made for a different patch".into());
         }
-        if record.expect_blake3 != digest_file(&expect)? {
+        if record.expect_blake3 != expected.expect_blake3 {
             problems.push("record was made for a different expectation".into());
         }
-        if record.class != expected_class {
-            problems.push(format!("record is class {}, expected {expected_class}", record.class));
+        if record.class != expected.class {
+            problems.push(format!("record is class {}, expected {}", record.class, expected.class));
         }
-        if record.detector != detector {
-            problems.push(format!("detected by {}, expected {detector}", record.detector));
+        if record.detector != expected.detector {
+            problems.push(format!("detected by {}, expected {}", record.detector, expected.detector));
+        }
+        if record.subject != expected.subject {
+            problems.extend(crate::mutation::subject_differences(&record.subject, &expected.subject));
         }
         if !record.detected {
             problems.push("not detected".into());
         }
-        if record.expected_failing_cases != expected_cases {
+        if record.expected_failing_cases != expected.expected_failing_cases {
             problems.push("record has a different expected case set".into());
         }
-        if record.failing_cases != expected_cases {
+        if record.failing_cases != expected.expected_failing_cases {
             problems.push("failing cases differ from the expectation".into());
         }
         reqs.push(from_problems(name, problems));
@@ -647,6 +703,7 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::evidence::digest_file;
     use std::fs;
 
     fn tree(tag: &str) -> std::path::PathBuf {
@@ -656,6 +713,16 @@ mod tests {
         fs::create_dir_all(dir.join("verification/corpus/mutations")).unwrap();
         fs::create_dir_all(dir.join("verification/contracts/profiles")).unwrap();
         fs::create_dir_all(dir.join("verification/transitions")).unwrap();
+        for relative in [
+            ".cargo",
+            "docs",
+            "tools",
+            "content",
+            "crates/base/src",
+            "verification/adapter/src",
+        ] {
+            fs::create_dir_all(dir.join(relative)).unwrap();
+        }
         fs::write(
             dir.join("verification/corpus/required.json"),
             r#"{"matrix":["A01","A02"],"mutations":["m1"],
@@ -667,7 +734,68 @@ mod tests {
             "# c\nAincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec ab\n",
         )
         .unwrap();
+        fs::write(
+            dir.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/base\"]\n[workspace.dependencies]\na2-base = { path = \"crates/base\" }\n",
+        )
+        .unwrap();
+        fs::write(dir.join("Cargo.lock"), "version = 4\n").unwrap();
+        fs::write(dir.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n").unwrap();
+        fs::write(dir.join(".cargo/config.toml"), "[build]\n").unwrap();
+        fs::write(dir.join("docs/NUMERIC-ENVELOPE.md"), "numeric envelope\n").unwrap();
+        fs::write(
+            dir.join("tools/engine_identity.rs"),
+            "const IDENTITY_CRATES: &[&str] = &[\"base\"];\n",
+        )
+        .unwrap();
+        fs::write(dir.join("content/pack.kdl"), "pack\n").unwrap();
+        fs::write(dir.join("crates/base/Cargo.toml"), "[package]\nname = \"a2-base\"\n").unwrap();
+        fs::write(dir.join("crates/base/src/lib.rs"), "pub fn source() -> u8 { 1 }\n").unwrap();
+        fs::write(
+            dir.join("verification/adapter/Cargo.toml"),
+            "[dependencies]\na2-base = { path = \"../../crates/base\" }\n",
+        )
+        .unwrap();
+        fs::write(dir.join("verification/adapter/Cargo.lock"), "version = 4\n").unwrap();
+        fs::write(dir.join("verification/adapter/src/main.rs"), "fn main() {}\n").unwrap();
         dir
+    }
+
+    fn expected_harness_record(root: &Path, id: &str, detected: bool) -> DetectionRecord {
+        let expected = crate::mutation::expected_detection(
+            root,
+            id,
+            Path::new("unused-oracle"),
+            Path::new("unused-cases"),
+            None,
+            &std::env::current_exe().unwrap(),
+        )
+        .unwrap();
+        DetectionRecord {
+            schema: crate::evidence::MUTATION_DETECTION_SCHEMA.to_string(),
+            id: expected.id,
+            class: expected.class,
+            detector: expected.detector,
+            detected,
+            subject: expected.subject,
+            patch_blake3: expected.patch_blake3,
+            expect_blake3: expected.expect_blake3,
+            expected_failing_cases: expected.expected_failing_cases.clone(),
+            failing_cases: expected.expected_failing_cases,
+        }
+    }
+
+    fn write_detection(evidence: &Path, record: &DetectionRecord) {
+        write_detection_as(evidence, &record.id, record);
+    }
+
+    fn write_detection_as(evidence: &Path, filename: &str, record: &DetectionRecord) {
+        fs::create_dir_all(evidence.join("mutations")).unwrap();
+        fs::write(
+            evidence.join(format!("mutations/{filename}.json")),
+            serde_json::to_vec(record).unwrap(),
+        )
+        .unwrap();
     }
 
     fn contract(id: &str, formal: &str, reviewer: &str, conf: &str) -> String {
@@ -1131,18 +1259,12 @@ mod tests {
         let md = d.join("verification/corpus/mutations/m1");
         fs::create_dir_all(&md).unwrap();
         fs::write(md.join("mutation.patch"), "p").unwrap();
-        fs::write(md.join("expect"), "detector result-mismatch\ncases c1\n").unwrap();
+        fs::write(md.join("expect"), "class harness\npaths verification/adapter/src\nselftest c1\n").unwrap();
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::NotRun);
         let rec = |detected: bool, patch: &str| {
-            fs::create_dir_all(d.join("ev/mutations")).unwrap();
-            let expect_blake3 = digest_file(&md.join("expect")).unwrap();
-            fs::write(
-                d.join("ev/mutations/m1.json"),
-                format!(
-                    r#"{{"id":"m1","class":"semantic","detector":"result-mismatch","detected":{detected},"patch_blake3":"{patch}","expect_blake3":"{expect_blake3}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#
-                ),
-            )
-            .unwrap();
+            let mut record = expected_harness_record(&d, "m1", detected);
+            record.patch_blake3 = patch.to_string();
+            write_detection(&ev, &record);
         };
         let digest = digest_file(&md.join("mutation.patch")).unwrap();
         rec(true, &digest);
@@ -1181,19 +1303,11 @@ mod tests {
         let md = d.join("verification/corpus/mutations/m1");
         fs::create_dir_all(&md).unwrap();
         fs::write(md.join("mutation.patch"), "patch bytes\n").unwrap();
-        fs::write(md.join("expect"), "detector result-mismatch\ncases c1\n").unwrap();
+        fs::write(md.join("expect"), "class harness\npaths verification/adapter/src\nselftest c1\n").unwrap();
         let ev = d.join("ev");
-        fs::create_dir_all(ev.join("mutations")).unwrap();
-        let patch = digest_file(&md.join("mutation.patch")).unwrap();
-        let expect = digest_file(&md.join("expect")).unwrap();
-        fs::write(
-            ev.join("mutations/m1.json"),
-            format!(
-                r#"{{"id":"m1","class":"semantic","detector":"result-mismatch","detected":true,"patch_blake3":"{patch}","expect_blake3":"{expect}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#
-            ),
-        )
-        .unwrap();
-        fs::write(md.join("expect"), "detector result-mismatch\ncases c2\n").unwrap();
+        let record = expected_harness_record(&d, "m1", true);
+        write_detection(&ev, &record);
+        fs::write(md.join("expect"), "class harness\npaths verification/adapter/src\nselftest c2\n").unwrap();
 
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
     }
@@ -1204,23 +1318,41 @@ mod tests {
         let md = d.join("verification/corpus/mutations/m1");
         fs::create_dir_all(&md).unwrap();
         fs::write(md.join("mutation.patch"), "patch bytes\n").unwrap();
-        fs::write(md.join("expect"), "detector result-mismatch\ncases c1\n").unwrap();
+        fs::write(md.join("expect"), "class harness\npaths verification/adapter/src\nselftest c1\n").unwrap();
         let ev = d.join("ev");
-        fs::create_dir_all(ev.join("mutations")).unwrap();
-        fs::write(
-            ev.join("mutations/m1.json"),
-            format!(
-                r#"{{"id":"wrong-id","class":"harness","detector":"result-mismatch","detected":true,"patch_blake3":"{}","expect_blake3":"{}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#,
-                digest_file(&md.join("mutation.patch")).unwrap(),
-                digest_file(&md.join("expect")).unwrap(),
-            ),
-        )
-        .unwrap();
+        let mut record = expected_harness_record(&d, "m1", true);
+        record.id = "wrong-id".into();
+        write_detection_as(&ev, "m1", &record);
 
         let reqs = mutations(&d, &ev).unwrap();
         assert_eq!(status_of(&reqs, "mutations/m1"), Status::Fail);
         let details = &reqs.iter().find(|r| r.name == "mutations/m1").unwrap().details;
         assert!(details.iter().any(|detail| detail.contains("record is for wrong-id")));
-        assert!(details.iter().any(|detail| detail.contains("record is class harness")));
+
+        let mut record = expected_harness_record(&d, "m1", true);
+        record.subject = crate::evidence::DetectionSubject::OracleCompared {
+            engine_blake3: "1".repeat(64),
+            engine_inputs_blake3: "2".repeat(64),
+            adapter_blake3: "3".repeat(64),
+            adapter_source_blake3: "4".repeat(64),
+            launcher_blake3: "5".repeat(64),
+            oracle_blake3: "6".repeat(64),
+            profile_id: "reference-v1".into(),
+            profile_blake3: "7".repeat(64),
+            corpus_blake3: "8".repeat(64),
+        };
+        write_detection(&ev, &record);
+        let reqs = mutations(&d, &ev).unwrap();
+        assert_eq!(status_of(&reqs, "mutations/m1"), Status::Fail);
+        let details = &reqs.iter().find(|r| r.name == "mutations/m1").unwrap().details;
+        assert!(details.iter().any(|detail| detail.contains("subject kind differs")));
+
+        let mut record = expected_harness_record(&d, "m1", true);
+        record.class = "semantic".into();
+        write_detection(&ev, &record);
+        let reqs = mutations(&d, &ev).unwrap();
+        assert_eq!(status_of(&reqs, "mutations/m1"), Status::Fail);
+        let details = &reqs.iter().find(|r| r.name == "mutations/m1").unwrap().details;
+        assert!(details.iter().any(|detail| detail.contains("record is class semantic")));
     }
 }

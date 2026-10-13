@@ -13,12 +13,12 @@
 //! repository) changed. After a run the patched files are restored from the repository
 //! whatever the outcome, so the next mutation starts from the clean tree.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::evidence::{self, DetectionRecord, MutationEvidence};
+use crate::evidence::{self, DetectionRecord, DetectionSubject, MutationEvidence};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Class {
@@ -57,6 +57,8 @@ enum CheckCommand {
     Info,
     /// `release-corpus`: the recipes derived from the release under test.
     ReleaseCorpus,
+    /// Native legal-choice privacy cases and their authorized controls.
+    ChoicePrivacy,
     /// `conform` over a state-bearing case file; a case is detected by
     /// `divergence:<field>` of its first divergence.
     Conform,
@@ -77,6 +79,33 @@ struct Expect {
     mode: String,
     /// `compare`: the case file (repository relative); the command line's otherwise.
     cases_file: Option<String>,
+}
+
+/// The current expected meaning and exact inputs for one retained detection record.
+#[derive(Clone, Debug)]
+pub(crate) struct ExpectedDetection {
+    pub id: String,
+    pub class: String,
+    pub detector: String,
+    pub subject: DetectionSubject,
+    pub patch_blake3: String,
+    pub expect_blake3: String,
+    pub expected_failing_cases: Vec<String>,
+}
+
+/// Fresh source identities for the engine inputs and verification adapter in `root`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SourceSubject {
+    pub engine_inputs_blake3: String,
+    pub adapter_source_blake3: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AdapterIdentity {
+    schema: String,
+    executable_blake3: String,
+    engine: a2_release::EngineDescriptor,
 }
 
 /// The detector a mutation is judged by, in its canonical spelling: a `conform` detector is
@@ -133,6 +162,7 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
                     Some("compare") => CheckCommand::Compare,
                     Some("info") => CheckCommand::Info,
                     Some("release-corpus") => CheckCommand::ReleaseCorpus,
+                    Some("choice-privacy") => CheckCommand::ChoicePrivacy,
                     Some("conform") => CheckCommand::Conform,
                     other => return Err(format!("unknown command {other:?}")),
                 };
@@ -160,10 +190,16 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
     if command == CheckCommand::Conform && corpus.is_none() {
         return Err("a `conform` mutation names its `corpus`".to_string());
     }
+    if command == CheckCommand::ChoicePrivacy && corpus.is_some() {
+        return Err("`choice-privacy` uses its registered legal-choice corpus".to_string());
+    }
     if !matches!(mode.as_str(), "trace" | "transition") {
         return Err(format!("mode {mode} is not `trace` or `transition`"));
     }
     if let Some(paths) = &paths {
+        if paths.is_empty() {
+            return Err("an expectation names at least one patch path".to_string());
+        }
         for p in paths {
             let ok = match class {
                 Class::Semantic => p.starts_with("crates/"),
@@ -175,6 +211,15 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
         }
     } else if class == Class::Harness {
         return Err("expect file has no `paths`".to_string());
+    }
+    if let Some(cases) = &cases {
+        if cases.is_empty() {
+            return Err("an expectation names at least one case".to_string());
+        }
+        let unique: BTreeSet<_> = cases.iter().collect();
+        if unique.len() != cases.len() {
+            return Err("an expectation does not repeat case ids".to_string());
+        }
     }
     let detector = expected_detector(text);
     match class {
@@ -279,6 +324,339 @@ fn identity_crates(root: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// Hashes the source roster the mutation builder consumes, separating engine semantics
+/// inputs from the verification runner that interprets its result.
+pub(crate) fn source_subject(root: &Path) -> Result<SourceSubject, String> {
+    let mut engine = BTreeMap::new();
+    for rel in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        ".cargo/config.toml",
+        "docs/NUMERIC-ENVELOPE.md",
+        "tools/engine_identity.rs",
+    ] {
+        collect_source_entry(root, &root.join(rel), &mut engine)?;
+    }
+    collect_source_entry(root, &root.join("content"), &mut engine)?;
+    let mut crates = linked_crates(root)?;
+    crates.extend(identity_crates(root)?);
+    crates.sort();
+    crates.dedup();
+    for crate_path in crates {
+        collect_source_entry(root, &root.join(crate_path), &mut engine)?;
+    }
+
+    let mut adapter = BTreeMap::new();
+    for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
+        collect_source_entry(root, &root.join(rel), &mut adapter)?;
+    }
+    collect_source_entry(root, &root.join("verification/adapter/src"), &mut adapter)?;
+    for rel in ["verification/adapter/build.rs", "verification/adapter/tests"] {
+        let path = root.join(rel);
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => collect_source_entry(root, &path, &mut adapter)?,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("{}: {error}", path.display())),
+        }
+    }
+    Ok(SourceSubject {
+        engine_inputs_blake3: source_digest(&engine, b"a2-verification-engine-inputs-v1\0")?,
+        adapter_source_blake3: source_digest(&adapter, b"a2-verification-adapter-source-v1\0")?,
+    })
+}
+
+/// Resolves the complete expected subject once for mutation execution, register checking,
+/// and dossier retention so each path uses identical corpus and profile semantics.
+pub(crate) fn expected_detection(
+    root: &Path,
+    id: &str,
+    oracle: &Path,
+    cases: &Path,
+    baseline_adapter: Option<&Path>,
+    launcher: &Path,
+) -> Result<ExpectedDetection, String> {
+    crate::dossier::safe_name(id)?;
+    let dir = root.join("verification/corpus/mutations").join(id);
+    let patch = dir.join("mutation.patch");
+    let expect_path = dir.join("expect");
+    let expect_text = std::fs::read_to_string(&expect_path).map_err(|e| format!("{}: {e}", expect_path.display()))?;
+    let expect = parse_expect(&expect_text)?;
+    let patch_blake3 = evidence::digest_file(&patch)?;
+    let expect_blake3 = evidence::digest_file(&expect_path)?;
+    let source = source_subject(root)?;
+    let launcher_blake3 = evidence::digest_file(launcher)?;
+    let subject = match expect.class {
+        Class::Harness => {
+            if baseline_adapter.is_some() {
+                return Err("harness self-tests do not have a detector executable".into());
+            }
+            DetectionSubject::HarnessSelfTest {
+                engine_inputs_blake3: source.engine_inputs_blake3,
+                adapter_source_blake3: source.adapter_source_blake3,
+                launcher_blake3,
+                test: expect.selftest.clone().ok_or("harness mutation has no self-test")?,
+            }
+        }
+        Class::Semantic => {
+            let baseline_adapter = baseline_adapter.ok_or("semantic mutation has no clean detector binary")?;
+            let (adapter_blake3, engine_blake3) = inspect_adapter_identity(baseline_adapter)?;
+            let profile_id = crate::profiles::Profile::ReferenceV1.id().to_string();
+            let profile_blake3 = crate::dossier::digest(&root.join("verification/contracts/profiles"))?;
+            let corpus_blake3 = corpus_digest(root, &expect, cases)?;
+            if expect.command == CheckCommand::ChoicePrivacy {
+                DetectionSubject::NativeChoicePrivacy {
+                    engine_blake3,
+                    engine_inputs_blake3: source.engine_inputs_blake3,
+                    adapter_blake3,
+                    adapter_source_blake3: source.adapter_source_blake3,
+                    launcher_blake3,
+                    profile_id,
+                    profile_blake3,
+                    corpus_blake3,
+                }
+            } else {
+                DetectionSubject::OracleCompared {
+                    engine_blake3,
+                    engine_inputs_blake3: source.engine_inputs_blake3,
+                    adapter_blake3,
+                    adapter_source_blake3: source.adapter_source_blake3,
+                    launcher_blake3,
+                    oracle_blake3: evidence::digest_file(oracle)?,
+                    profile_id,
+                    profile_blake3,
+                    corpus_blake3,
+                }
+            }
+        }
+    };
+    let mut expected_failing_cases = expect.cases;
+    expected_failing_cases.sort();
+    Ok(ExpectedDetection {
+        id: id.to_string(),
+        class: expect.class.id().to_string(),
+        detector: expect.detector,
+        subject,
+        patch_blake3,
+        expect_blake3,
+        expected_failing_cases,
+    })
+}
+
+pub(crate) fn subject_differences(observed: &DetectionSubject, expected: &DetectionSubject) -> Vec<String> {
+    fn differs(problems: &mut Vec<String>, name: &str, observed: &str, expected: &str) {
+        if observed != expected {
+            problems.push(format!("{name} differs from current inputs"));
+        }
+    }
+    let mut problems = Vec::new();
+    match (observed, expected) {
+        (
+            DetectionSubject::OracleCompared {
+                engine_blake3: observed_engine,
+                engine_inputs_blake3: observed_inputs,
+                adapter_blake3: observed_adapter,
+                adapter_source_blake3: observed_adapter_source,
+                launcher_blake3: observed_launcher,
+                oracle_blake3: observed_oracle,
+                profile_id: observed_profile,
+                profile_blake3: observed_profile_digest,
+                corpus_blake3: observed_corpus,
+            },
+            DetectionSubject::OracleCompared {
+                engine_blake3: expected_engine,
+                engine_inputs_blake3: expected_inputs,
+                adapter_blake3: expected_adapter,
+                adapter_source_blake3: expected_adapter_source,
+                launcher_blake3: expected_launcher,
+                oracle_blake3: expected_oracle,
+                profile_id: expected_profile,
+                profile_blake3: expected_profile_digest,
+                corpus_blake3: expected_corpus,
+            },
+        ) => {
+            differs(&mut problems, "engine_blake3", observed_engine, expected_engine);
+            differs(&mut problems, "engine_inputs_blake3", observed_inputs, expected_inputs);
+            differs(&mut problems, "adapter_blake3", observed_adapter, expected_adapter);
+            differs(&mut problems, "adapter_source_blake3", observed_adapter_source, expected_adapter_source);
+            differs(&mut problems, "launcher_blake3", observed_launcher, expected_launcher);
+            differs(&mut problems, "oracle_blake3", observed_oracle, expected_oracle);
+            differs(&mut problems, "profile_id", observed_profile, expected_profile);
+            differs(&mut problems, "profile_blake3", observed_profile_digest, expected_profile_digest);
+            differs(&mut problems, "corpus_blake3", observed_corpus, expected_corpus);
+        }
+        (
+            DetectionSubject::NativeChoicePrivacy {
+                engine_blake3: observed_engine,
+                engine_inputs_blake3: observed_inputs,
+                adapter_blake3: observed_adapter,
+                adapter_source_blake3: observed_adapter_source,
+                launcher_blake3: observed_launcher,
+                profile_id: observed_profile,
+                profile_blake3: observed_profile_digest,
+                corpus_blake3: observed_corpus,
+            },
+            DetectionSubject::NativeChoicePrivacy {
+                engine_blake3: expected_engine,
+                engine_inputs_blake3: expected_inputs,
+                adapter_blake3: expected_adapter,
+                adapter_source_blake3: expected_adapter_source,
+                launcher_blake3: expected_launcher,
+                profile_id: expected_profile,
+                profile_blake3: expected_profile_digest,
+                corpus_blake3: expected_corpus,
+            },
+        ) => {
+            differs(&mut problems, "engine_blake3", observed_engine, expected_engine);
+            differs(&mut problems, "engine_inputs_blake3", observed_inputs, expected_inputs);
+            differs(&mut problems, "adapter_blake3", observed_adapter, expected_adapter);
+            differs(&mut problems, "adapter_source_blake3", observed_adapter_source, expected_adapter_source);
+            differs(&mut problems, "launcher_blake3", observed_launcher, expected_launcher);
+            differs(&mut problems, "profile_id", observed_profile, expected_profile);
+            differs(&mut problems, "profile_blake3", observed_profile_digest, expected_profile_digest);
+            differs(&mut problems, "corpus_blake3", observed_corpus, expected_corpus);
+        }
+        (
+            DetectionSubject::HarnessSelfTest {
+                engine_inputs_blake3: observed_inputs,
+                adapter_source_blake3: observed_adapter_source,
+                launcher_blake3: observed_launcher,
+                test: observed_test,
+            },
+            DetectionSubject::HarnessSelfTest {
+                engine_inputs_blake3: expected_inputs,
+                adapter_source_blake3: expected_adapter_source,
+                launcher_blake3: expected_launcher,
+                test: expected_test,
+            },
+        ) => {
+            differs(&mut problems, "engine_inputs_blake3", observed_inputs, expected_inputs);
+            differs(&mut problems, "adapter_source_blake3", observed_adapter_source, expected_adapter_source);
+            differs(&mut problems, "launcher_blake3", observed_launcher, expected_launcher);
+            differs(&mut problems, "test", observed_test, expected_test);
+        }
+        _ => problems.push("record subject kind differs from the current detector".into()),
+    }
+    problems
+}
+
+fn inspect_adapter_identity(adapter: &Path) -> Result<(String, String), String> {
+    let digest = evidence::digest_file(adapter)?;
+    let output = Command::new(adapter)
+        .arg("identity")
+        .output()
+        .map_err(|e| format!("cannot inspect clean adapter {}: {e}", adapter.display()))?;
+    if !output.status.success() {
+        return Err(format!("clean adapter identity command failed: {}", String::from_utf8_lossy(&output.stderr)));
+    }
+    let report: AdapterIdentity = serde_json::from_slice(&output.stdout).map_err(|e| format!("invalid clean adapter identity: {e}"))?;
+    if report.schema != "a2-verification-identity/1" {
+        return Err(format!("unknown clean adapter identity schema {}", report.schema));
+    }
+    if report.executable_blake3 != digest {
+        return Err("clean adapter identity digest differs from its executable bytes".into());
+    }
+    Ok((digest, report.engine.semantics_source_id.hex()))
+}
+
+fn corpus_digest(root: &Path, expect: &Expect, cases: &Path) -> Result<String, String> {
+    let named_paths: Vec<(&str, PathBuf)> = match expect.command {
+        CheckCommand::Compare => vec![("cases", match &expect.cases_file {
+            Some(rel) => root.join(rel),
+            None => cases.to_path_buf(),
+        })],
+        CheckCommand::Conform => vec![("cases", root.join(expect.corpus.as_deref().ok_or("conform has no corpus")?))],
+        CheckCommand::Info => vec![
+            ("small-state", root.join("verification/corpus/paired/small-state.json")),
+            ("scenarios", root.join("verification/corpus/paired/scenarios.json")),
+            ("surfaces", root.join("verification/surfaces.json")),
+        ],
+        CheckCommand::ReleaseCorpus => vec![("release-corpus", root.join("verification/corpus/releases"))],
+        CheckCommand::ChoicePrivacy => vec![("legal-choice", root.join("verification/corpus/legal-choice/cases.jsonl"))],
+    };
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(b"a2-verification-mutation-corpus-v1\0");
+    for (name, path) in named_paths {
+        let digest = crate::dossier::digest(&path)?;
+        hasher.update(&(name.len() as u64).to_le_bytes());
+        hasher.update(name.as_bytes());
+        hasher.update(digest.as_bytes());
+    }
+    Ok(hasher.finalize().to_hex().to_string())
+}
+
+#[derive(Debug)]
+struct SourceEntry {
+    kind: u8,
+    bytes: Vec<u8>,
+}
+
+fn collect_source_entry(root: &Path, path: &Path, entries: &mut BTreeMap<String, SourceEntry>) -> Result<(), String> {
+    let metadata = std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let relative = path.strip_prefix(root).map_err(|e| format!("{}: {e}", path.display()))?;
+    let logical = relative.to_str().ok_or("non-UTF-8 source path")?.replace('\\', "/");
+    let insert = |entries: &mut BTreeMap<String, SourceEntry>, kind, bytes| {
+        if entries.insert(logical.clone(), SourceEntry { kind, bytes }).is_some() {
+            Err(format!("duplicate source path {logical}"))
+        } else {
+            Ok(())
+        }
+    };
+    let file_type = metadata.file_type();
+    if file_type.is_file() {
+        return insert(entries, 1, std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?);
+    }
+    if file_type.is_dir() {
+        insert(entries, 2, Vec::new())?;
+        let mut children = std::fs::read_dir(path)
+            .map_err(|e| format!("{}: {e}", path.display()))?
+            .map(|entry| entry.map(|entry| entry.path()).map_err(|e| e.to_string()))
+            .collect::<Result<Vec<_>, _>>()?;
+        children.sort();
+        for child in children {
+            let name = child.file_name().and_then(|value| value.to_str()).ok_or("non-UTF-8 source name")?;
+            if matches!(name, ".git" | "target" | ".work") {
+                continue;
+            }
+            collect_source_entry(root, &child, entries)?;
+        }
+        return Ok(());
+    }
+    if file_type.is_symlink() {
+        const LINK: &str = "crates/worldlab/src/report/templates/battle";
+        const TARGET: &str = "../../../../battle-text/src/templates";
+        if logical != LINK {
+            return Err(format!("unexpected source symlink: {logical}"));
+        }
+        let target = std::fs::read_link(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if target != Path::new(TARGET) {
+            return Err(format!("presentation source symlink changed target: {logical}"));
+        }
+        let resolved = path.parent().ok_or("source symlink has no parent")?.join(&target).canonicalize()
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let allowed = root.join("crates/battle-text/src/templates").canonicalize()
+            .map_err(|e| format!("approved presentation source directory: {e}"))?;
+        if resolved != allowed || !resolved.is_dir() {
+            return Err(format!("presentation source symlink leaves its approved target: {logical}"));
+        }
+        return insert(entries, 3, TARGET.as_bytes().to_vec());
+    }
+    Err(format!("source input is not a regular file, directory, or approved symlink: {}", path.display()))
+}
+
+fn source_digest(entries: &BTreeMap<String, SourceEntry>, domain: &[u8]) -> Result<String, String> {
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(domain);
+    for (path, entry) in entries {
+        hasher.update(&u64::try_from(path.len()).map_err(|e| e.to_string())?.to_le_bytes());
+        hasher.update(path.as_bytes());
+        hasher.update(&[entry.kind]);
+        hasher.update(&u64::try_from(entry.bytes.len()).map_err(|e| e.to_string())?.to_le_bytes());
+        hasher.update(&entry.bytes);
+    }
+    Ok(hasher.finalize().to_hex().to_string())
+}
+
 fn quoted_after(s: &str, marker: &str) -> Option<String> {
     let rest = &s[s.find(marker)? + marker.len()..];
     Some(rest[..rest.find('"')?].to_string())
@@ -358,6 +736,17 @@ fn sync_file(root: &Path, tree: &Path, rel: &str) -> Result<(), String> {
     write_if_changed(&tree.join(rel), &bytes)
 }
 
+fn remove_tree_entry(path: &Path) -> Result<(), String> {
+    match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_dir() => {
+            std::fs::remove_dir_all(path).map_err(|e| format!("remove {}: {e}", path.display()))
+        }
+        Ok(_) => std::fs::remove_file(path).map_err(|e| format!("remove {}: {e}", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
 /// The persistent engine tree for one repository checkout, synchronized from it. Only the
 /// crates the adapter links are workspace members; the crates the identity script reads
 /// are present beside them.
@@ -399,7 +788,29 @@ fn sync_engine_tree(root: &Path, tree: &Path, crates: &[String], present: &[Stri
     for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
         sync_file(root, tree, rel)?;
     }
-    sync_tree(&root.join("verification/adapter/src"), &tree.join("verification/adapter/src"))
+    sync_tree(&root.join("verification/adapter/src"), &tree.join("verification/adapter/src"))?;
+    let adapter_root = tree.join("verification/adapter");
+    let source_build_script = root.join("verification/adapter/build.rs");
+    match std::fs::symlink_metadata(&source_build_script) {
+        Ok(metadata) if metadata.file_type().is_file() => sync_file(root, tree, "verification/adapter/build.rs")?,
+        Ok(_) => return Err(format!("adapter build script is not a regular file: {}", source_build_script.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            remove_tree_entry(&adapter_root.join("build.rs"))?;
+        }
+        Err(error) => return Err(format!("{}: {error}", source_build_script.display())),
+    }
+    let source_tests = root.join("verification/adapter/tests");
+    match std::fs::symlink_metadata(&source_tests) {
+        Ok(metadata) if metadata.file_type().is_dir() => {
+            sync_tree(&source_tests, &adapter_root.join("tests"))?;
+        }
+        Ok(_) => return Err(format!("adapter tests are not a directory: {}", source_tests.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            remove_tree_entry(&adapter_root.join("tests"))?;
+        }
+        Err(error) => return Err(format!("{}: {error}", source_tests.display())),
+    }
+    Ok(())
 }
 
 /// Holds the tree for one run; a second run on the same tree is refused, not interleaved.
@@ -472,6 +883,67 @@ fn build_adapter(tree: &Path) -> Result<PathBuf, String> {
     Ok(tree.join("target/verif/a2-verification"))
 }
 
+/// Keeps one immutable clean detector executable per exact content digest so later
+/// register checks can rehash and inspect the baseline after the mutation build replaces it.
+fn retain_clean_baseline(clean: &Path, evidence_root: &Path) -> Result<PathBuf, String> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::io::Write;
+    let source_metadata = std::fs::symlink_metadata(clean).map_err(|e| format!("{}: {e}", clean.display()))?;
+    if !source_metadata.file_type().is_file() {
+        return Err(format!("clean adapter is not a regular file: {}", clean.display()));
+    }
+    let source_mode = source_metadata.permissions().mode() & 0o777;
+    let source_execute_bits = source_mode & 0o111;
+    if source_execute_bits == 0 {
+        return Err(format!("clean adapter has no execute permission: {}", clean.display()));
+    }
+    let bytes = std::fs::read(clean).map_err(|e| format!("{}: {e}", clean.display()))?;
+    let digest = evidence::digest_bytes(&bytes);
+    let directory = evidence_root.join("mutations/baselines");
+    std::fs::create_dir_all(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
+    let destination = directory.join(format!("{digest}.a2-verification"));
+    match std::fs::symlink_metadata(&destination) {
+        Ok(_) => {
+            verify_retained_baseline(&destination, &digest, source_execute_bits)?;
+            return Ok(destination);
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(format!("{}: {error}", destination.display())),
+    }
+    let mut file = match std::fs::OpenOptions::new().write(true).create_new(true).open(&destination) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            verify_retained_baseline(&destination, &digest, source_execute_bits)?;
+            return Ok(destination);
+        }
+        Err(error) => return Err(format!("create {}: {error}", destination.display())),
+    };
+    if let Err(error) = file
+        .write_all(&bytes)
+        .and_then(|()| file.set_permissions(std::fs::Permissions::from_mode(source_mode)))
+        .and_then(|()| file.sync_all())
+    {
+        let _ = std::fs::remove_file(&destination);
+        return Err(format!("write {}: {error}", destination.display()));
+    }
+    Ok(destination)
+}
+
+pub(crate) fn verify_retained_baseline(path: &Path, digest: &str, execute_bits: u32) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let metadata = std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if !metadata.file_type().is_file() {
+        return Err(format!("retained clean adapter is not a regular file: {}", path.display()));
+    }
+    if metadata.permissions().mode() & 0o111 != execute_bits {
+        return Err(format!("retained clean adapter execute permissions differ from its source: {}", path.display()));
+    }
+    if evidence::digest_file(path)? != digest {
+        return Err(format!("retained clean adapter differs from its digest name: {}", path.display()));
+    }
+    Ok(())
+}
+
 /// A short, stable directory name for a checkout.
 fn tree_name(root: &Path) -> String {
     let base = root.file_name().and_then(|n| n.to_str()).unwrap_or("repo");
@@ -490,6 +962,7 @@ pub fn check(
     evidence: &Path,
 ) -> Result<MutationEvidence, String> {
     let id = mutation_dir.file_name().and_then(|n| n.to_str()).ok_or("bad mutation dir")?.to_string();
+    crate::dossier::safe_name(&id)?;
     let patch = mutation_dir.join("mutation.patch");
     let expect_path = mutation_dir.join("expect");
     let expect_text = std::fs::read_to_string(&expect_path).map_err(|e| format!("{}: {e}", expect_path.display()))?;
@@ -535,17 +1008,28 @@ pub fn check(
     present.dedup();
     sync_engine_tree(root, &tree, &crates, &present)?;
 
+    let clean_adapter = if expect.class == Class::Harness {
+        None
+    } else {
+        Some(build_adapter(&tree)?)
+    };
+    let baseline_adapter = match &clean_adapter {
+        Some(clean) => Some(retain_clean_baseline(clean, evidence)?),
+        None => None,
+    };
+    let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    let expected_detection = expected_detection(root, &id, oracle, &cases_path, baseline_adapter.as_deref(), &launcher)?;
+
     // The unpatched adapter, built from the same sources, must agree before the mutated one
     // is allowed to disagree. It is the tree's own build, not the running binary, so the
     // check holds for whichever checkout `root` names.
-    let unmutated_mismatches = if expect.class == Class::Harness {
-        0
-    } else {
-        let clean = build_adapter(&tree)?;
+    let unmutated_mismatches = if let Some(clean) = &clean_adapter {
         let report = evidence.join("scratch").join(format!("{id}.clean.json"));
         std::fs::create_dir_all(report.parent().expect("has a parent")).map_err(|e| e.to_string())?;
-        let (failing, _, exit) = run_report(&clean, &expect, root, oracle, &cases_path, &report)?;
+        let (failing, _, exit) = run_report(clean, &expect, root, oracle, &cases_path, &report)?;
         failing.len().max(usize::from(exit != Some(0)))
+    } else {
+        0
     };
 
     // Whatever happens from here, the patched files are restored from the repository.
@@ -565,8 +1049,8 @@ pub fn check(
     let record = MutationEvidence {
         id: id.clone(),
         class: expect.class.id().to_string(),
-        patch_blake3: evidence::digest_file(&patch)?,
-        expect_blake3: evidence::digest_file(&expect_path)?,
+        patch_blake3: expected_detection.patch_blake3.clone(),
+        expect_blake3: expected_detection.expect_blake3.clone(),
         mutated_adapter_blake3: binary_digest,
         detector: expect.detector.clone(),
         expected_failing_cases: expected.clone(),
@@ -577,13 +1061,15 @@ pub fn check(
     let dir = evidence.join("mutations");
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let det = DetectionRecord {
-        id,
-        class: expect.class.id().to_string(),
-        detector: expect.detector,
+        schema: evidence::MUTATION_DETECTION_SCHEMA.to_string(),
+        id: expected_detection.id,
+        class: expected_detection.class,
+        detector: expected_detection.detector,
         detected,
-        patch_blake3: record.patch_blake3.clone(),
-        expect_blake3: record.expect_blake3.clone(),
-        expected_failing_cases: expected,
+        subject: expected_detection.subject,
+        patch_blake3: expected_detection.patch_blake3,
+        expect_blake3: expected_detection.expect_blake3,
+        expected_failing_cases: expected_detection.expected_failing_cases,
         failing_cases: sorted_failing,
     };
     let mut text = serde_json::to_string_pretty(&det).map_err(|e| e.to_string())?;
@@ -657,8 +1143,8 @@ fn wrong_recipes(binary: &Path, root: &Path, oracle: &Path) -> Result<Vec<String
 }
 
 /// Runs `binary <command>` and returns the cases it names as failing, the detector of
-/// each and the exit code. `info` and `release-corpus` read the real checkout: the
-/// mutation is in the engine, not in the content or the corpus.
+/// each and the exit code. `info`, `choice-privacy`, and `release-corpus` read the real
+/// checkout: the mutation is in the engine, not in the content or the corpus.
 fn run_report(
     binary: &Path,
     expect: &Expect,
@@ -680,6 +1166,9 @@ fn run_report(
         CheckCommand::Info => {
             run.arg("info").arg("--root").arg(root);
         }
+        CheckCommand::ChoicePrivacy => {
+            run.arg("choice-privacy").arg("--root").arg(root);
+        }
         CheckCommand::Conform => {
             let corpus = root.join(expect.corpus.as_deref().expect("validated"));
             run.args(["conform", "--mode", &expect.mode, "--workers", "8", "--cases"]).arg(corpus);
@@ -688,7 +1177,10 @@ fn run_report(
             run.arg("compare").arg("--cases").arg(cases_path);
         }
     }
-    run.arg("--oracle").arg(oracle).arg("--report").arg(report_path);
+    if expect.command != CheckCommand::ChoicePrivacy {
+        run.arg("--oracle").arg(oracle);
+    }
+    run.arg("--report").arg(report_path);
     let ran = run.output().map_err(|e| format!("cannot run {}: {e}", binary.display()))?;
     let report: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(report_path).map_err(|e| format!("the run left no report: {e}"))?,
@@ -715,6 +1207,57 @@ fn run_report(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct TestTree(PathBuf);
+
+    impl Drop for TestTree {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn write(path: &Path, contents: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, contents).unwrap();
+    }
+
+    fn source_subject_tree() -> TestTree {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let path = checkout
+            .join(".work/tmp/harness")
+            .join(format!("source-subject-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).unwrap();
+        write(
+            &path.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/base\"]\n[workspace.dependencies]\na2-base = { path = \"crates/base\" }\n",
+        );
+        write(&path.join("Cargo.lock"), "version = 4\n");
+        write(&path.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
+        write(&path.join(".cargo/config.toml"), "[build]\n");
+        write(&path.join("docs/NUMERIC-ENVELOPE.md"), "numeric envelope\n");
+        write(
+            &path.join("tools/engine_identity.rs"),
+            "const IDENTITY_CRATES: &[&str] = &[\"base\", \"battle-text\", \"worldlab\"];\n",
+        );
+        write(&path.join("content/pack.kdl"), "pack\n");
+        write(&path.join("crates/base/Cargo.toml"), "[package]\nname = \"a2-base\"\n");
+        write(&path.join("crates/base/src/lib.rs"), "pub fn source() -> u8 { 1 }\n");
+        write(&path.join("crates/battle-text/Cargo.toml"), "[package]\nname = \"a2-battle-text\"\n");
+        write(&path.join("crates/battle-text/src/templates/template.txt"), "presentation\n");
+        write(&path.join("crates/worldlab/Cargo.toml"), "[package]\nname = \"a2-worldlab\"\n");
+        let template_link = path.join("crates/worldlab/src/report/templates/battle");
+        std::fs::create_dir_all(template_link.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink("../../../../battle-text/src/templates", template_link).unwrap();
+        write(
+            &path.join("verification/adapter/Cargo.toml"),
+            "[dependencies]\na2-base = { path = \"../../crates/base\" }\n",
+        );
+        write(&path.join("verification/adapter/Cargo.lock"), "version = 4\n");
+        write(&path.join("verification/adapter/src/main.rs"), "fn main() {}\n");
+        write(&path.join("verification/corpus/legal-choice/cases.jsonl"), "{\"id\":\"first\"}\n");
+        TestTree(path)
+    }
 
     #[test]
     fn expectations_name_their_class_paths_and_detector() {
@@ -757,17 +1300,123 @@ mod tests {
     }
 
     #[test]
+    fn stale_binary_identity_does_not_hide_changed_sources_or_corpus() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let original_source = source_subject(root).unwrap();
+        let expect = Expect {
+            class: Class::Semantic,
+            paths: Some(vec!["crates/base".into()]),
+            detector: "choice-privacy:leak".into(),
+            cases: vec!["hidden-health-legal-choice-leakage".into()],
+            selftest: None,
+            command: CheckCommand::ChoicePrivacy,
+            corpus: None,
+            mode: "trace".into(),
+            cases_file: None,
+        };
+        let first_corpus = corpus_digest(root, &expect, Path::new("unused" )).unwrap();
+        let stale = DetectionSubject::NativeChoicePrivacy {
+            engine_blake3: "1".repeat(64),
+            engine_inputs_blake3: original_source.engine_inputs_blake3,
+            adapter_blake3: "2".repeat(64),
+            adapter_source_blake3: original_source.adapter_source_blake3,
+            launcher_blake3: "3".repeat(64),
+            profile_id: "reference-v1".into(),
+            profile_blake3: "4".repeat(64),
+            corpus_blake3: first_corpus,
+        };
+
+        write(&root.join("crates/base/src/lib.rs"), "pub fn source() -> u8 { 2 }\n");
+        write(&root.join("verification/adapter/src/main.rs"), "fn main() { let _ = 2; }\n");
+        write(&root.join("verification/corpus/legal-choice/cases.jsonl"), "{\"id\":\"second\"}\n");
+
+        let current_source = source_subject(root).unwrap();
+        let current = DetectionSubject::NativeChoicePrivacy {
+            engine_blake3: "1".repeat(64),
+            engine_inputs_blake3: current_source.engine_inputs_blake3,
+            adapter_blake3: "2".repeat(64),
+            adapter_source_blake3: current_source.adapter_source_blake3,
+            launcher_blake3: "3".repeat(64),
+            profile_id: "reference-v1".into(),
+            profile_blake3: "4".repeat(64),
+            corpus_blake3: corpus_digest(root, &expect, Path::new("unused" )).unwrap(),
+        };
+        let differences = subject_differences(&stale, &current);
+        assert!(differences.iter().any(|difference| difference.contains("engine_inputs_blake3")));
+        assert!(differences.iter().any(|difference| difference.contains("adapter_source_blake3")));
+        assert!(differences.iter().any(|difference| difference.contains("corpus_blake3")));
+        assert!(differences.iter().all(|difference| !difference.contains("adapter_blake3")));
+        assert!(differences.iter().all(|difference| !difference.contains("engine_blake3")));
+    }
+
+    #[test]
+    fn source_snapshot_accepts_only_the_exact_presentation_symlink() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        source_subject(root).unwrap();
+
+        let link = root.join("crates/worldlab/src/report/templates/battle");
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink("../../../../battle-text/src/other", &link).unwrap();
+        assert!(source_subject(root)
+            .unwrap_err()
+            .contains("presentation source symlink changed target"));
+
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink("../../../../battle-text/src/templates", &link).unwrap();
+        let unexpected = root.join("crates/base/src/presentation");
+        std::os::unix::fs::symlink("lib.rs", &unexpected).unwrap();
+        assert!(source_subject(root)
+            .unwrap_err()
+            .contains("unexpected source symlink"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn retained_clean_binary_keeps_execute_bits_and_rejects_tampered_dedup_entries() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let tree = source_subject_tree();
+        let clean = tree.0.join("clean-adapter");
+        write(&clean, "clean executable bytes\n");
+        std::fs::set_permissions(&clean, std::fs::Permissions::from_mode(0o751)).unwrap();
+        let evidence = tree.0.join("evidence");
+
+        let retained = retain_clean_baseline(&clean, &evidence).unwrap();
+        let mode = std::fs::symlink_metadata(&retained).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o751);
+
+        std::fs::set_permissions(&retained, std::fs::Permissions::from_mode(0o640)).unwrap();
+        assert!(retain_clean_baseline(&clean, &evidence)
+            .unwrap_err()
+            .contains("execute permissions differ"));
+
+        std::fs::set_permissions(&retained, std::fs::Permissions::from_mode(0o751)).unwrap();
+        std::fs::write(&retained, "tampered executable bytes\n").unwrap();
+        assert!(retain_clean_baseline(&clean, &evidence)
+            .unwrap_err()
+            .contains("differs from its digest name"));
+    }
+
+    #[test]
     fn the_linked_crates_come_from_the_adapter_manifest() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let crates = linked_crates(&root).unwrap();
         assert!(crates.contains(&"crates/base".to_string()));
         // `a2-release` depends on `a2-battle`, `a2-story` and others through the workspace.
         assert!(crates.contains(&"crates/story".to_string()), "{crates:?}");
+        let subject = source_subject(&root).expect("current source roster, including the approved presentation link");
+        assert_eq!(subject.engine_inputs_blake3.len(), 64);
+        assert_eq!(subject.adapter_source_blake3.len(), 64);
     }
 
     #[test]
     fn syncing_rewrites_only_changed_files_and_removes_stale_ones() {
-        let base = std::env::temp_dir().join(format!("a2v-sync-{}", std::process::id()));
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let base = checkout
+            .join(".work/tmp/harness")
+            .join(format!("sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (from, to) = (base.join("from"), base.join("to"));
         std::fs::create_dir_all(from.join("d")).unwrap();
@@ -787,7 +1436,10 @@ mod tests {
 
     #[test]
     fn syncing_engine_tree_includes_test_fixtures_and_preserves_links() {
-        let base = std::env::temp_dir().join(format!("a2v-engine-sync-{}", std::process::id()));
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let base = checkout
+            .join(".work/tmp/harness")
+            .join(format!("engine-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let root = base.join("root");
         let tree = base.join("tree");
@@ -809,7 +1461,9 @@ mod tests {
         write(&root.join("verification/lean/.lake/build/ignored"), "lean output\n");
         write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
         write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
+        write(&root.join("verification/adapter/build.rs"), "fn main() {}\n");
         write(&root.join("verification/adapter/src/main.rs"), "fn main() {}\n");
+        write(&root.join("verification/adapter/tests/subject.rs"), "#[test] fn subject() {}\n");
         write(&root.join("verification/adapter/target/ignored"), "build output\n");
         let external = base.join("external");
         write(&external.join("fixture.jsonl"), "external fixture\n");
@@ -822,7 +1476,9 @@ mod tests {
         let copied_surface = tree.join("verification/surfaces.json").is_file();
         let copied_protocol_fixture = tree.join("verification/protocol/fixtures/valid.jsonl").is_file();
         let copied_corpus_case = tree.join("verification/corpus/hand-authored/selftest.jsonl").is_file();
+        let copied_adapter_build_script = tree.join("verification/adapter/build.rs").is_file();
         let copied_adapter_source = tree.join("verification/adapter/src/main.rs").is_file();
+        let copied_adapter_test = tree.join("verification/adapter/tests/subject.rs").is_file();
         let omitted_lean_package = !tree.join("verification/lean").exists();
         let adapter_cache_survives = std::fs::read_to_string(
             tree.join("verification/adapter/target/persistent-marker"),
@@ -836,7 +1492,9 @@ mod tests {
         assert!(copied_surface, "surface register was not synced for adapter tests");
         assert!(copied_protocol_fixture, "protocol fixtures were not synced for adapter tests");
         assert!(copied_corpus_case, "corpus fixtures were not synced for adapter tests");
+        assert!(copied_adapter_build_script, "adapter build script was not synced for mutation builds");
         assert!(copied_adapter_source, "adapter source was not synced for self-tests");
+        assert!(copied_adapter_test, "adapter tests were not synced for harness self-tests");
         assert!(omitted_lean_package, "the Lean package should not be synced into the engine tree");
         assert!(adapter_cache_survives, "the persistent adapter build cache was removed");
         assert!(root_build_output_not_copied, "the source adapter target should not be copied");
