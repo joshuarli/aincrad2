@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A24",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a24-sustained-source-loss.jsonl",
+  "case": "a24-sustained-source-lost",
+  "control": "a24-sustained-opponent-source-loss-control",
+  "contrast_field": "/steps/9/input/destroy/actor",
+  "scope": "Sustained effect source loss versus opponent-source loss in this beam sequence; no other persistent effects are covered."
+}

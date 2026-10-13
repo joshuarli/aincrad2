@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A20",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a20-redundant-heads.jsonl",
+  "case": "a20-shared-head-survival",
+  "control": "a20-single-head-survival-control",
+  "contrast_field": "/params/body/parts/1/survival",
+  "scope": "Repeated head-sever script with one head moved out of the shared survival group; bounded to this two-head anatomy."
+}

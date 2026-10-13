@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A31",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a31-friendly-kill.jsonl",
+  "case": "a31-friendly-fire-kill",
+  "control": "a31-opposing-target-control",
+  "contrast_field": "/params/anatomy/actors/2/side",
+  "scope": "Same ally-only killing blow with target on attacker side versus opposing side; the opposite-side control is refused before damage, so enemy-strike credit and boss rewards are not covered."
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A29",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a29-boss-tide-bound.jsonl",
+  "case": "a29-boss-falls-at-bound",
+  "control": "a29-boss-falls-at-higher-bound-control",
+  "contrast_field": "/params/fight/tide/bound",
+  "scope": "Same authored guard fight with tide bound 100 versus 1000; this is not encounter settlement."
+}

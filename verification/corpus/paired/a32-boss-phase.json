@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A32",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a32-boss-phase.jsonl",
+  "case": "a32-boss-phase-skipped",
+  "control": "a32-boss-phase-continues-control",
+  "contrast_field": "/params/fight/abilities/5/effects/0/strike/power",
+  "scope": "Same boss phase event with lethal versus nonlethal strike power; phase observation and subjective beliefs are not represented."
+}

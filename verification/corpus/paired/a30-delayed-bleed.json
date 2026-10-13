@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A30",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a30-delayed-bleed.jsonl",
+  "case": "a30-delayed-bleed-credit",
+  "control": "a30-no-bleed-control",
+  "contrast_field": "/params/anatomy/wounds/0/bleed",
+  "scope": "Same recorded attacker with bleed enabled versus disabled through tick 60; only this delayed-death attribution path is covered."
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A22",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a22-flesh-on-made-part.jsonl",
+  "case": "a22-flesh-on-prosthetic",
+  "control": "a22-no-flesh-tissue-control",
+  "contrast_field": "/params/body/parts/3/tissues",
+  "scope": "Existing prosthetic part with flesh tissue versus the same part with that tissue removed; no fabrication transition is represented."
+}
