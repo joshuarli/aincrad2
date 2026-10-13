@@ -482,8 +482,8 @@ fn fight_event(kind: &EventKind) -> Option<Json> {
     })
 }
 
-fn build_fight(p: &Params, f: &FightP) -> (BattlePack, a2_battle::Setup) {
-    let (mut pack, mut setup) = crate::ops::battle::build(p);
+fn build_fight(p: &Params, f: &FightP) -> Result<(BattlePack, a2_battle::Setup), StartError> {
+    let (mut pack, mut setup) = crate::ops::battle::build(p)?;
     pack.abilities = f
         .abilities
         .iter()
@@ -563,7 +563,7 @@ fn build_fight(p: &Params, f: &FightP) -> (BattlePack, a2_battle::Setup) {
             },
         })
         .collect();
-    (pack, setup)
+    Ok((pack, setup))
 }
 
 impl FightDomain {
@@ -698,7 +698,7 @@ impl Driver for FightDomain {
             return Err(StartError::Unsupported("wide-body".into()));
         }
         let _ = EffectP::Rearm;
-        let (pack, setup) = build_fight(&p, &f);
+        let (pack, setup) = build_fight(&p, &f)?;
         let pack: &'static BattlePack = Box::leak(Box::new(pack));
         pack.validate_runtime()
             .map_err(|m| StartError::Refused(refusal_class(&m).to_string()))?;

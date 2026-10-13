@@ -427,8 +427,12 @@ pub(crate) fn parse_params(v: &Json) -> Result<Params, E> {
 
 // ---------------------------------------------------------------- the engine inputs
 
-/// Builds the pack and the setup a scenario names, through the engine's public types.
-pub(crate) fn build(p: &Params) -> (BattlePack, Setup) {
+/// Builds the pack and setup through the engine's public types. Parent values must fit
+/// `PartId` before conversion; the engine validator then checks their body-local meaning.
+pub(crate) fn build(p: &Params) -> Result<(BattlePack, Setup), StartError> {
+    if p.parts.iter().any(|part| part.parent >= 0 && u8::try_from(part.parent).is_err()) {
+        return Err(StartError::Refused("unrepresentable-parent-id".into()));
+    }
     let mut tags = p.tags.clone();
     let first_name_tag = tags.len();
     for i in 0..p.parts.len() {
@@ -750,7 +754,7 @@ pub(crate) fn build(p: &Params) -> (BattlePack, Setup) {
         script,
         opening: None,
     };
-    (pack, setup)
+    Ok((pack, setup))
 }
 
 /// The class a production refusal message names. The oracle states the same classes.
@@ -1088,7 +1092,7 @@ impl Driver for BattleDomain {
         if p.parts.len() > MAX_PARTS {
             return Err(StartError::Unsupported("wide-body".into()));
         }
-        let (pack, setup) = build(&p);
+        let (pack, setup) = build(&p)?;
         // The pack lives as long as the battle that borrows it; a verification process
         // builds a handful, so leaking is the simplest lifetime.
         let pack: &'static BattlePack = Box::leak(Box::new(pack));
@@ -1274,6 +1278,37 @@ mod tests {
             assert!(matches!(record.result, ResultClass::Refused(ref class) if class == expected),
                 "{}: expected {expected}, got {:?}", case.id, record.result);
             assert!(state.is_none(), "{}: refused input created a battle", case.id);
+        }
+    }
+
+    /// Values too wide for `PartId` are refused before conversion; representable dangling
+    /// parents remain the engine validator's semantic rejection.
+    #[test]
+    fn parent_ids_respect_engine_width_before_narrowing() {
+        use crate::wire::ResultClass;
+        for line in corpus("anatomy.trace.jsonl").lines().filter(|line| {
+            line.contains("\"id\":\"body-dangling-parent\"")
+                || line.contains("\"id\":\"body-parent-width-control\"")
+                || line.contains("\"id\":\"body-parent-width-wraparound\"")
+        }) {
+            let case = parse_case(line).expect("case parses");
+            let (record, state) = init_record(&CLEAN, &case.id, case.profile, &case.params).expect("init");
+            match case.id.as_str() {
+                "body-dangling-parent" => {
+                    assert!(matches!(record.result, ResultClass::Refused(ref class) if class == "dangling-parent"));
+                    assert!(state.is_none());
+                }
+                "body-parent-width-control" => {
+                    assert!(matches!(record.result, ResultClass::Applied(_)));
+                    assert!(state.is_some());
+                }
+                "body-parent-width-wraparound" => {
+                    assert!(matches!(record.result, ResultClass::Refused(ref class) if class == "unrepresentable-parent-id"),
+                        "unexpected wrapped-parent result: {:?}", record.result);
+                    assert!(state.is_none());
+                }
+                _ => panic!("unexpected parent boundary case {}", case.id),
+            }
         }
     }
 
