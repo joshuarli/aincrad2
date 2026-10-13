@@ -106,9 +106,9 @@ impl Ctx<'_> {
                 [rest@..,last]=>format!("{} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),
                 []=>String::new(),
             };
-            format!("Damage of each move, the party up and the {foes} down; † someone fell. The tide below turned at {} {list}.",if turned.len()==1 {"move"} else {"moves"})
+            format!("Damage of each move, the party up and the {foes} down; † a fighter fell. The tide below turned at {} {list}.",if turned.len()==1 {"move"} else {"moves"})
         } else {
-            format!("Damage of each move, the party up and the {foes} down; † someone fell. Neither side held the tide.")
+            format!("Damage of each move, the party up and the {foes} down; † a fighter fell. Neither side held the tide.")
         };
         self.assets.render("fight-overview.html",context! {
             height=>px(bottom),axis=>px(AXIS),gutter=>px(GUTTER),width=>px(WIDTH),bottom_rule=>px(bottom-80),

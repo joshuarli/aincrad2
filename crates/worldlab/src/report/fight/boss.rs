@@ -133,7 +133,7 @@ impl Ctx<'_> {
                 let joined=match people.as_slice() {[only]=>only.clone(),[rest@..,last]=>format!("{} and {last}",rest.join(", ")),[]=>String::new()};
                 format!(" {caller}; {joined} went in")
             };
-            let value=if took {format!("<span class=\"detail accent\">Day\u{a0}{day} · {}</span>",ending(company.outcome))} else {format!("<span class=\"detail\">Day\u{a0}{day} · {}</span>",ending(company.outcome))};
+            let value=if took {format!("<span class=\"detail\"><span class=\"accent\">Day\u{a0}{day} · {}</span></span>",ending(company.outcome))} else {format!("<span class=\"detail\">Day\u{a0}{day} · {}</span>",ending(company.outcome))};
             rows.push(Row::Plain {name,detail,value});
         }
         for fight in attempts {

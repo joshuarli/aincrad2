@@ -8,7 +8,7 @@
 <div class="strip" style="--max: {{ days }}">
     {% if fell %}<div class="fell" style="--d: {{ fell.day }}"><b>{{ fell.said }}</b></div>{% endif %}
     {% for row in rows %}
-    <div class="lane{% if row.with %} tall{% endif %}"><span class="k">{{ row.label }}</span><span class="dot" style="--d: {{ row.mustered }}"></span>{% if row.went is not none %}<span class="dot went" style="--d: {{ row.went }}"></span>{% endif %}<span class="txt{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.said }}</span>{% if row.with %}<span class="txt detail{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.with }}</span>{% endif %}</div>
+    <div class="event{% if row.with %} tall{% endif %}"><span class="k">{{ row.label }}</span><span class="dot" style="--d: {{ row.mustered }}"></span>{% if row.went is not none %}<span class="dot went" style="--d: {{ row.went }}"></span>{% endif %}<span class="txt{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.said }}</span>{% if row.with %}<span class="txt detail{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.with }}</span>{% endif %}</div>
     {% endfor %}
     <div class="axis"><span class="k detail">Day</span>{% for tick in ticks %}<span style="--d: {{ tick }}">{{ tick }}</span>{% endfor %}</div>
 </div>
