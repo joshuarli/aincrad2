@@ -1,46 +1,35 @@
 # aincrad2
 
-A single-player JRPG set inside a simulated MMORPG, a death game in the
-floating castle of Aincrad, where almost everyone you meet is an autonomous
-simulated *player*, not an NPC. They have beliefs that can be wrong, goals that
-last weeks, promises they keep or break, friends, grudges, careers, and one life.
-The human is mechanically just another one of them.
+aincrad2 is a persistent shared JRPG realm simulation: simulated players and
+externally controlled characters live by the same rules, make plans from imperfect
+beliefs, form relationships and can die permanently. The authored world supplies the
+rules; the simulation produces the history.
 
-> The authored world is the grammar. The simulation writes the history.
+## Availability
 
-## What you get
+The repository provides source and native laboratory tools, not a packaged game client
+or binary download. Its local realm server is an operator tool, not a public service,
+and the browser client is still planned. The current playable path is an offline
+diagnostic run with `worldlab`.
 
-- Ten built floors and, on the standard run, 200 people living on three of them:
-  cognition, knowledge, social commitments, the economy, guilds, renown, nerve,
-  relationships and the bosses.
-- Fights that are real fights, told from their logs.
-- Runs that repeat: the same seed gives the same world, bit for bit.
-- An offline HTML history of any run, and a way to play as one of its people.
-
-## Get it running
-
-You need [rustup](https://rustup.rs); the pinned Rust toolchain installs on first use.
-Linux also needs `mold` for linking.
-
-```
-make setup     # once
-make help      # everything else
-make run       # simulate 90 days and write runs/run.*/history.html (SEED=n, DAYS=n)
-make history   # re-render the newest run without simulating again
-```
-
-## Read and play a run
+If you have a `worldlab` executable, run and inspect a simulation like this:
 
 ```sh
-cargo run -p a2-worldlab -- run --seed 1 --output runs/seed-1
-cargo run -p a2-worldlab -- summary runs/seed-1
-cargo run -p a2-worldlab -- sample runs/seed-1 --alive 5 --dead 5 --why
-cargo run -p a2-worldlab -- verify runs/seed-1
-cargo run -p a2-worldlab -- play --as 0 --seed 1 --output runs/human
+worldlab run --seed 1 --day-cap 90 -o runs/seed-1
+worldlab summary runs/seed-1
+worldlab sample runs/seed-1 --alive 5 --dead 5 --why
+worldlab history runs/seed-1
+worldlab play --as 0 --seed 1 -o runs/human
 ```
 
-`worldlab --help` lists every command. Run output paths must be new directories.
+Each run output path must be a new directory. `play` lets you control one character
+inside a separate offline run; it does not join a live shared realm. `worldlab --help`
+lists commands and options.
 
-## Working on aincrad2
+Source checkout setup and realm operation are documented in [OPERATIONS](docs/OPERATIONS.md).
+The current design and development status are in [VISION](docs/VISION.md) and
+[ROADMAP](docs/ROADMAP.md).
 
-Architecture, conventions and the design docs: [AGENTS.md](AGENTS.md).
+## License
+
+The repository has no top-level license file or workspace license declaration.
