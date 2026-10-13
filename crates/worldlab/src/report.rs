@@ -25,6 +25,7 @@ mod work_bouts;
 mod nerve;
 mod panels;
 mod front;
+mod read;
 mod person;
 mod codex;
 mod icons;
@@ -716,19 +717,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     // each tab's standings.
     let directory=ctx.key(Ref::Directory(sheets::Directory::Floor));
     let link=link_of(tab,chapters);
-    let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
-        // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
-        let mut shown=Shown::default();
-        // A table of the day, the place and what was said there where every paragraph reads so; otherwise the paragraphs as they are.
-        let rows=chapter.table.then(||gazette_rows(&ctx,chapter,&mut shown,&link)).flatten();
-        let headline=match (&chapter.headline,&rows) {
-            (Some(headline),_)=>Some(headline.clone()),
-            (None,Some(rows))=>Some(told_template(tab,"sheet-gazette-lede",&[("{days}",told_counted(tab,"sheet-gazette-days",rows.iter().map(|row|row.2).collect::<BTreeSet<_>>().len(),&[])),("{towns}",told_counted(tab,"sheet-gazette-towns",rows.iter().map(|row|row.1).collect::<BTreeSet<_>>().len(),&[]))])),
-            (None,None)=>None,
-        };
-        let paragraphs:Vec<_>=if rows.is_some() {Vec::new()} else {chapter.paragraphs.iter().enumerate().map(|(at,paragraph)|html(chapter.heads.iter().find(|(head,_)|*head==at).map_or(String::new(),|(_,head)|format!("<h3>{}</h3>",escape(head)))+&paragraph_html(&ctx,paragraph,&mut shown,&link))).collect()};
-        context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),headline,paragraphs,rows=>rows.map(|rows|rows.into_iter().map(|row|row.0).collect::<Vec<_>>())}
-    }).collect();
+    let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)|ctx.chapter_value(tab,index,chapter,chapters,&link)).collect();
     let reach=reach(&ctx,tab,chapters,&told,&directory,assets);
     // Where the stretch ended short of its end, the page says so under its title: it is the one thing the run's claim leaves out.
     let ending=chapters.iter().find(|chapter|chapter.title=="Ending").filter(|_|match (tab.state,tab.floor) {
@@ -773,12 +762,10 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
         let own:Vec<&(&str,String,String)>=panels.iter().filter(|(goes_to,..)|*goes_to==destination.id).collect();
         let (bare,body)=match destination.id {
             "stories"=>{
-                let rows:Vec<Value>=front_page.into_iter().chain(stories.iter().copied()).map(|index|{
-                    let (place,first,last)=ctx.span_of(&chapters[index]);
-                    context! {title=>chapters[index].title.clone(),key=>front::opens(&format!("chapter-{index}")),detail=>html(ctx.where_and_when(&front::Story {index,chapter:&chapters[index],place,first,last},false))}
-                }).collect();
-                if rows.is_empty() {continue;}
-                let mut bodies=vec![assets.render("story.html",context! {view=>"stories",anchor=>tab.anchor_of("stories"),stories=>rows})];
+                let order=read::listed(front_page,&stories);
+                if order.is_empty() {continue;}
+                let list=ctx.stories_rows(tab,chapters,&order,&link_of(tab,chapters));
+                let mut bodies=vec![assets.render("story.html",context! {view=>"stories",anchor=>tab.anchor_of("stories"),list})];
                 bodies.extend(meanwhile.map(section));
                 ("stories".to_owned(),bodies.concat())
             },
@@ -814,7 +801,7 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
 
 /// The rows of a chapter laid out as a table, as markup, with each row's place for counting: a paragraph that begins with its day and its
 /// place, as the gazette tells them. A paragraph that does not read so leaves the chapter as paragraphs.
-fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->Option<Vec<(minijinja::Value,LocationId,u32)>> {
+fn gazette_rows(ctx:&Ctx,chapter:&Chapter,chapter_link:&dyn Fn(usize)->Option<String>)->Option<Vec<(minijinja::Value,LocationId,u32)>> {
     let mut rows=Vec::new();
     for paragraph in &chapter.paragraphs {
         let rest=paragraph.text.strip_prefix("Day ")?;
@@ -823,8 +810,8 @@ fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(
         let rest=rest.strip_prefix('\0')?;
         let (token,said)=rest.split_once("\0: ")?;
         let Ref::Location(place)=token_ref(token).0 else {return None;};
-        // The row's chips are those of its sentences; the paragraph is marked up once, so a chip is offered once to the table.
-        rows.push((context! {day,place=>html(ctx.mention(Ref::Location(place))),said=>html(rich_in(ctx,said,chapter_link)+&ctx.chips(&paragraph.evidence,shown))},place,day));
+        // A day's town is told in its own words: the tags of the stories behind its sentences are not repeated under the day.
+        rows.push((context! {day,place=>html(ctx.mention(Ref::Location(place))),said=>html(rich_in(ctx,said,chapter_link))},place,day));
     }
     (!rows.is_empty()).then_some(rows)
 }

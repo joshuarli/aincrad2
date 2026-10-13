@@ -21,7 +21,7 @@ const TEMPLATES:&str="templates";
 /// a component's of the same weight; what applies to media (reduced motion, print) comes last so
 /// it overrides every family. This list is the only place the order is written.
 macro_rules! style_partials {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("style/",$name,".css")))),*]};}
-const STYLE_PARTS:&[(&str,&str)]=&style_partials!["tokens","base","components","tabs","person","battle","expedition-places","world-sheets","records","preferences"];
+const STYLE_PARTS:&[(&str,&str)]=&style_partials!["tokens","base","components","tabs","person","battle","expedition-places","world-sheets","read","records","preferences"];
 
 /// The templates compiled in, by name. A file added to the directory is added here.
 macro_rules! built_in_templates {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("templates/",$name)))),*]};}

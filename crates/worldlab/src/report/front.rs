@@ -177,7 +177,7 @@ fn losses(ctx:&Ctx,tab:&Tab,spared:&[a2_base::ids::PlayerId])->Value {
 }
 
 /// A death's headline without the clock and the day it ends on: "X fell to Y in Z at 14:05 on day 25." is dated by its row.
-fn without_when(headline:&str)->String {
+pub(super) fn without_when(headline:&str)->String {
     let Some(at)=headline.find(" at ") else {return headline.to_owned();};
     let Some(on)=headline[at..].find(" on day ") else {return headline.to_owned();};
     let after=&headline[at+on+" on day ".len()..];

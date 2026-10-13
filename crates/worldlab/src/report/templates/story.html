@@ -5,22 +5,103 @@
   `view` is "page" for the whole column and "chapter" for one chapter's section.
 #}
 {% if view == "chapter" %}
+{% if chapter.form == "gazette" %}
+{# The last days, a day at a time: the day in the margin and, for each town that had something told, its paragraph. #}
+<section id="{{ chapter.anchor }}" class="read read-gazette">
+    <h2>{{ chapter.title }}</h2>
+    <p class="lede">{{ chapter.headline }}</p>
+    <div class="read-days">
+        {% for day in chapter.days %}
+            <div class="rail"><span class="d">Day {{ day.day }}</span><div>{% for town in day.towns %}<p><span class="town">{{ town.place }}</span> {{ town.said }}</p>{% endfor %}</div></div>
+        {% endfor %}
+    </div>
+</section>
+{% elif chapter.form == "front" %}
+{# The front page's chapter: the stories told first, each with the chapter that tells it whole, then others in the news. #}
+<section id="{{ chapter.anchor }}" class="read read-chapter read-front">
+    <h2>{{ chapter.title }}</h2>
+    {% if chapter.lede %}<p class="lede">{{ chapter.lede }}</p>{% endif %}
+    {% if chapter.leads %}
+    <section class="section">
+        <h2>Lead stories</h2>
+        {% for lead in chapter.leads %}
+            <div class="labelled"><span class="k"></span><div><p>{{ lead.said }}{% if lead.more %} <span class="more-link">{{ lead.more }}</span>{% endif %}</p>{% if lead.tags %}<p class="tags">{{ lead.tags }}</p>{% endif %}</div></div>
+        {% endfor %}
+    </section>
+    {% endif %}
+    {% if chapter.news %}
+    <section class="section">
+        <h2>Others in the news</h2>
+        {% for item in chapter.news %}<div class="row"><span>{{ item.said }}{% if item.tags %} <span class="tags">{{ item.tags }}</span>{% endif %}</span></div>{% endfor %}
+        {% if chapter.rest %}<a class="more thread-link" href="#{{ chapter.rest }}" data-chapter="{{ chapter.rest }}">and the rest of the stretch</a>{% endif %}
+    </section>
+    {% endif %}
+</section>
+{% elif chapter.form == "story" %}
+{# A story's chapter: where, when and who as facts, the lead, its dated lines, then each reason and cost under its own heading. #}
+<section id="{{ chapter.anchor }}" class="read read-chapter read-story">
+    <h2>{{ chapter.title }}</h2>
+    <dl class="facts">{% for fact in chapter.facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}</dl>
+    {% if chapter.lede %}<p class="lede">{{ chapter.lede }}</p>{% endif %}
+    {% if chapter.tags or chapter.more %}<p class="detail tags">{{ chapter.tags }}{% if chapter.more %}<span class="more-link">{{ chapter.more }}</span>{% endif %}</p>{% endif %}
+    {% if chapter.beats %}
+    <div class="beats">
+        {% for beat in chapter.beats %}<div class="labelled"><span class="k">{% if beat.day is not none %}Day {{ beat.day }}{% endif %}</span><p>{{ beat.said }}</p></div>{% endfor %}
+    </div>
+    {% endif %}
+    {% for section in chapter.sections %}
+    <section class="section">
+        <h2>{{ section.label }}</h2>
+        {% for line in section.lines %}<p>{% if line.stress is not none %}<span class="meter stress" style="--share: {{ line.stress }}" role="img" aria-label="{{ line.stress }} of 100" data-reveal="{{ line.stress }} of 100" tabindex="0"></span> {% endif %}{{ line.said }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+    {% if chapter.rest %}<p class="more">{{ chapter.rest }}</p>{% endif %}
+</section>
+{% elif chapter.form == "loss" %}
+{# A loss: who fell and how, then why, how, what it cost and who grieved, each a labelled line. #}
+<section id="{{ chapter.anchor }}" class="read read-chapter read-loss">
+    <h2>{{ chapter.title }}</h2>
+    {% for lede in chapter.ledes %}<p class="lede">{{ lede }}</p>{% endfor %}
+    {% if chapter.tags %}<p class="detail tags">{{ chapter.tags }}</p>{% endif %}
+    <div class="section">
+        {% for line in chapter.lines %}
+        <div class="labelled"><span class="k">{{ line.label }}</span><div>{% for part in line.block %}<p>{% if part.mourned is not none %}<span class="qbar" style="--share: {{ part.mourned }}" role="img" aria-label="{{ part.mourned }} of 100" data-reveal="{{ part.mourned }} of 100 people" tabindex="0"></span>{% endif %}{{ part.said }}{% if part.chips %} <span class="detail">{{ part.chips }}</span>{% endif %}</p>{% endfor %}</div></div>
+        {% endfor %}
+    </div>
+    {% if chapter.more %}<p class="more">{{ chapter.more }}</p>{% endif %}
+</section>
+{% elif chapter.form == "also" %}
+{# What else was told of the stretch, grouped by what each line is. #}
+<section id="{{ chapter.anchor }}" class="read read-chapter read-also">
+    <h2>{{ chapter.title }}</h2>
+    {% for group in chapter.groups %}
+    <section class="section">
+        <h2>{{ group.title }}</h2>
+        {% if group.ways %}
+            {% for way in group.ways %}
+                <p class="detail way">{{ way.way }}</p>
+                <p class="run">{% for name in way.names %}{% if not loop.first %} <span class="sep">·</span> {% endif %}{{ name }}{% endfor %}</p>
+            {% endfor %}
+        {% else %}
+            {% for row in group.rows %}<div class="row"><span>{{ row.said }}</span>{% if row.day is not none %}<span class="detail nowrap">Day&nbsp;{{ row.day }}</span>{% endif %}</div>{% endfor %}
+        {% endif %}
+    </section>
+    {% endfor %}
+</section>
+{% else %}
 <section id="{{ chapter.anchor }}">
     <h2>{{ chapter.title }}</h2>
     {% if chapter.headline %}<p class="lede">{{ chapter.headline }}</p>{% endif %}
     {% for paragraph in chapter.paragraphs %}{{ paragraph }}{% endfor %}
-    {% if chapter.rows %}
-        <table class="gazette">
-            <thead><tr><th scope="col">Day</th><th scope="col">Where</th><th scope="col">What was told</th></tr></thead>
-            <tbody>{% for row in chapter.rows %}<tr><th scope="row">Day {{ row.day }}</th><td>{{ row.place }}</td><td>{{ row.said }}</td></tr>{% endfor %}</tbody>
-        </table>
-    {% endif %}
 </section>
+{% endif %}
 {% elif view == "stories" %}
-<section id="{{ anchor }}" class="stories">
+{# Each story against the days of the stretch it covered, with the place most of it was at. #}
+<section id="{{ anchor }}" class="stories read read-stories" style="--max: {{ list.span }}">
     <h2>Stories</h2>
-    {% for story in stories %}
-        <div class="row"><a data-ref="{{ story.key }}" data-kind="record">{{ story.title }}</a>{% if story.detail is defined and story.detail %}<span class="detail">{{ story.detail }}</span>{% endif %}</div>
+    <div class="head-row"><span class="track">{% for tick in list.ticks %}<span style="--d: {{ tick.at }}">{{ tick.day }}</span>{% endfor %}</span><span class="where">Where</span></div>
+    {% for row in list.rows %}
+        <div class="row"><span class="name"><a class="thread-link" href="#{{ row.anchor }}" data-chapter="{{ row.anchor }}">{{ row.title }}</a></span><span class="track"><span class="bar" style="--a: {{ row.begin }}; --b: {{ row.end }}"></span></span><span class="where">{{ row.place }}</span></div>
     {% endfor %}
 </section>
 {% else %}

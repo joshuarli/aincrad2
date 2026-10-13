@@ -245,31 +245,45 @@ impl<'a> Ctx<'a> {
         self.assets.render("knowledge-kind.html",context! {summary,said=>html(lines+&rest)})
     }
 
-    /// The world's knowledge as a section of the story: a few cards of what stands out.
+    /// The world's knowledge as a section of the story: a few awards, each led by its figure, and the facts behind them.
     pub(super) fn knowledge_section(&self,anchor:&str,scope:Scope)->String {
         let saved=self.saved;let world=&saved.world;let travels=self.travels();
         if !any(self,scope) {return String::new();}
         let board=knowledge::board_since(world,&saved.content,travels,scope.since());let people=world.players.len();
-        let mut cards=Vec::new();
-        let mut card=|title:&str,by:&str,said:String,note:String|cards.push(context! {title,by,said=>html(said),note=>html(note)});
+        let times=|count:u64,one:&str,many:&str|if count==1 {one.to_owned()} else {many.to_owned()};
+        let mut awards=Vec::new();
         if let Some(travel)=board.secret.map(|key|self.travel(key)) {
             let found=travel.found().expect("a fact that travelled was held by someone");
-            card("The best-kept secret","Of the facts the pack calls secret, the most days of people not knowing it.",self.mention(Ref::Fact(travel.key)),self.say_counted("knowledge-card-secret",people,&[("{day}",found.time.day().to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{heard}",travel.hearings.len().to_string()),("{today}",world.time.day().to_string())]));
+            let heard=travel.hearings.len();
+            // One lit dot of a hundred for each hundredth of the people who had heard it.
+            let lit:Vec<bool>=(0..100).map(|at|at*people<heard*100).collect();
+            awards.push(context! {
+                title=>"The best-kept secret",figure=>grouped(heard as u64),unit=>format!("of {} had heard it by day {}",grouped(people as u64),world.time.day()),lit,
+                subject=>html(self.mention(Ref::Fact(travel.key))),by=>html(format!("found day {} by {}",found.time.day(),self.mention(Ref::Player(found.learner)))),
+            });
         }
         if let Some(travel)=board.most_sold.map(|key|self.travel(key)) {
-            card("The most-sold fact","By sales, then by the col they fetched.",self.mention(Ref::Fact(travel.key)),self.say_counted("knowledge-card-sold",knowledge::sales_since(world,travel,scope.since()).count(),&[("{col}",grouped(knowledge::sales_since(world,travel,scope.since()).map(|sale|u64::from(sale.3)).sum())),("{span}",self.say_plain(if scope.is_partial() {"knowledge-in-stretch"} else {"knowledge-in-all"},&[]))]));
+            let sales=knowledge::sales_since(world,travel,scope.since()).count();
+            let col:u64=knowledge::sales_since(world,travel,scope.since()).map(|sale|u64::from(sale.3)).sum();
+            let span=self.say_plain(if scope.is_partial() {"knowledge-in-stretch"} else {"knowledge-in-all"},&[]);
+            awards.push(context! {
+                title=>"The most-sold fact",figure=>grouped(sales as u64),unit=>html(format!("{}, <span class=\"col-n\">{} col</span> {}",times(sales as u64,"sale","sales"),grouped(col),escape(&span))),
+                subject=>html(self.mention(Ref::Fact(travel.key))),
+            });
         }
-        card("The costliest falsehood","The harm the world attributes to acting on something untrue; a death before any figure.",match &board.costliest {
-            Some(cost)=>self.cost_said(cost),
-            None=>self.say_plain("knowledge-no-cost",&[]),
-        },String::new());
-        if let Some((who,times))=board.found_out {
-            card("Most often found false","Whose word someone they told later saw for themselves was not so.",self.mention(Ref::Player(who)),self.say_counted("knowledge-times",times,&[]));
+        if let Some((who,count)) = board.found_out {
+            awards.push(context! {title=>"Most often found false",figure=>grouped(u64::from(count)),unit=>times(u64::from(count),"time","times"),subject=>html(self.mention(Ref::Player(who)))});
         }
-        if let Some((who,times))=board.first {
-            card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),self.say_counted("knowledge-facts",times,&[]));
+        if let Some((who,count)) = board.first {
+            awards.push(context! {title=>"Most often first to know",figure=>grouped(u64::from(count)),unit=>times(u64::from(count),"fact","facts"),subject=>html(self.mention(Ref::Player(who)))});
         }
-        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(&self.saved.world.telling),cards,omitted=>self.fact_budget().omitted,sheets=>super::sheets::FACT_SHEETS})
+        awards.push(match &board.costliest {
+            Some(cost)=>context! {title=>"The costliest falsehood",figure=>if cost.died {"A death".to_owned()} else {grouped(u64::from(cost.hp))},unit=>if cost.died {String::new()} else {"health lost".to_owned()},detail=>html(self.cost_said(cost))},
+            None=>context! {title=>"The costliest falsehood",figure=>"None",detail=>self.say_plain("knowledge-no-cost",&[])},
+        });
+        let omitted=self.fact_budget().omitted;
+        let more=if omitted>0 {format!("{} facts open how they travelled; {} more are named without a sheet",super::sheets::FACT_SHEETS,grouped(omitted as u64))} else {"Each fact opens how it travelled".to_owned()};
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,awards,more})
     }
 }
 

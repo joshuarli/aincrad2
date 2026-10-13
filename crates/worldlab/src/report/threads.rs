@@ -376,7 +376,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
         beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath)&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again&&!how_they_died
     }).collect();
     if rest.is_empty() {return;}
-    let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",a2_base::prose::number_word(rest.len()))]);
+    let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",rest.len().to_string())]);
     chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
 }
 
