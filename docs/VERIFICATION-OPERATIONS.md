@@ -109,8 +109,18 @@ must select null, and one command cannot select multiple workload directories.
 `mutation-check --report FILE` exports only records read after successful fresh
 check calls and matched against their returned execution results; failed builds
 cannot export a passing certificate. Runtime mutation dossier admission remains
-disabled while the lossless fresh mutant artifact-export seam is completed.
-These reader/stage controls do not qualify actual mutation execution.
+disabled pending a genuine focused CLI/archive round trip and strict shared raw
+detector-report validation. The reader accepts only `a2-mutation-certificates/2`;
+`/1` is refused. Each named row has a strict detection and closed artifact descriptor.
+Source references resolve under the owned staged source while running, and under
+`inputs/mutation-root` after archival. All other references resolve under staged
+`.work/evidence` while running and the command's `mutation-evidence` export after
+archival. Exact producer-relative names are preserved; no private build-path naming
+is reconstructed. All declared streams/reports/binaries, lengths, modes and digests
+are revalidated before cleanup. Clean and mutant binaries are separate roles;
+self-tests have neither. A missing process status is malformed; a null signal exit
+does not establish completed detection. Existing export roots are not overwritten.
+These fixture-level reader/stage controls do not qualify actual mutation execution.
 Seeded recipes supply conformance only; exhaustive evidence requires the actual
 exhaustive generator, complete generation and execution of every declared shard.
 Each observation has a relative `path` and `pointer` (JSON pointer,
