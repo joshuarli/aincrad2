@@ -367,7 +367,7 @@ impl<'a> Ctx<'a> {
             }
         }
         if let Some(places)=&road {
-            let stops:Vec<Value>=places.iter().map(|place|context! {ground=>super::timeline::ground(saved.content.locations[place.index()].kind),place=>html(self.mention(Ref::Location(*place)))}).collect();
+            let stops:Vec<Value>=places.iter().map(|place|context! {ground=>super::timeline::ground(saved.content.locations[place.index()].kind),place=>crate::report::html(self.mention(Ref::Location(*place)))}).collect();
             sheet=sheet.section("route","What was sold: the road, one leg at a time",None,self.assets.render("work-parts.html",context! {view=>"route",stops}));
         }
         if let Some((noun,(came,middle)))=track {

@@ -26,6 +26,8 @@
 .col > [data-section="living"], .col > [data-section="things"] { margin-top: 0; border-top: 0; }
 .row .detail { margin-left: var(--s2); }
 .row > .detail:last-child { margin-left: 0; }
+/* The "knows well" lead stands at the row's edge like the names under it, not set in from it. */
+.row.knows-best .detail { margin-left: 0; margin-right: var(--s1); }
 
 
 /* Dated row: a muted day column, then one sentence. The accent marks the single day the
@@ -51,6 +53,8 @@
 /* Gauges: .meter for what fills, .scale for what is signed, stretched to the
    column, with the label and the number above. */
 .gauges { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); margin-top: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+/* A person who fell keeps only karma: it runs the row's full width, as the living's gauges do, not half of it. */
+.gauges .gauge:only-child { grid-column: 1 / -1; }
 .g-k { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s2); }
 .g-k b { font-weight: 600; color: var(--ink); }
 .gauge .meter, .gauge .scale { display: block; width: 100%; }
