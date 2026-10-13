@@ -742,7 +742,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
     // Of the people they know, the ones they know best are named once; where they were seen and the map of where they have stood are no part of the sheet.
-    assert!(sheet.contains("<span class=\"detail\">Knows best</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
+    assert!(sheet.contains("<span class=\"detail\">Knows well</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
     assert!(!sheet.contains(" ways known")&&!sheet.contains("last seen in"),"what is only a place and a day is not told: {sheet}");
     let _=start;
 }
