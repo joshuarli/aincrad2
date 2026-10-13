@@ -4,11 +4,12 @@ The dossier is unsigned evidence. It is not an authenticated attestation and mak
 no claim about publisher authority, release security, universal implementation
 refinement, port equivalence, balance or narrative quality.
 
-The current integration remains developmental. The latest Lean gate, split-subject
-mutation observations, historical recovery records, and open release-corpus
-admission finding are scoped in the
+The current integration remains developmental. The latest Lean gate, historical
+mutation and recovery observations, closed release-corpus admission finding, and
+remaining qualification gaps are scoped in the
 [current report](../verification/REPORT.md); none qualifies a closing engine
-subject or authenticates a dossier.
+subject or authenticates a dossier. Mutation report admission remains disabled
+pending stable fresh mutant artifacts.
 
 | Component | Assumption | Relevant evidence |
 |---|---|---|

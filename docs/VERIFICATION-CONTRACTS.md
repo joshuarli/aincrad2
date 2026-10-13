@@ -7,10 +7,10 @@ the semantic profile, transition and extraction inventories, surface classificat
 reviews, fixed corpora and mutation detectors are separate inputs.
 
 The current campaign report is developmental; see
-[the status report](../verification/REPORT.md) for the latest gate and open evidence
-admission finding. Dossier `/4` adds typed source-snapshot retention, while the
-runtime mutation report handler remains unqualified. The report distinguishes
-that implementation status from the proof totals and historical observations.
+[the status report](../verification/REPORT.md) for the latest gate and evidence
+status. Dossier `/4` adds typed source-snapshot retention. Mutation certificate
+records use schema `/3`; schema `/2` records are rejected. Runtime mutation report
+admission remains disabled pending stable fresh mutant artifacts.
 
 Evidence classes remain separate: `model-proof`, `instance-proof`, `checker-run`,
 `conformance`, `bounded-exhaustive`, `recovery-drill` and `mutation-detection`. A model

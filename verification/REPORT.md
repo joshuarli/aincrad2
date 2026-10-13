@@ -6,19 +6,22 @@ or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
 
-The latest recorded central Lean gate, at `fab31c7076ffd5affb78029bf64a2754781f4854`,
-contains 718 registered theorems in 59 modules, reports zero non-allow-listed
-axioms, and passed fresh kernel replay. Commit `ea08d600` adds two theorem rows;
-the central gate has not been rerun on them, so they are not included in a new
-passing total. These results concern the registered Lean closure and axiom policy;
-they do not establish Rust refinement. The source and registry are under
-`verification/lean/` and `verification/contracts/registry`.
+The latest central Lean gate, at `39630733`, passed fresh kernel replay with 720
+registered theorems in 59 modules and zero axioms outside
+`[propext, Classical.choice, Quot.sound]`. The retained output is
+`.work/evidence/proof-check-720-integrated.log`. These results concern the
+registered Lean closure and axiom policy; they do not establish Rust refinement.
 
-The R6 mutation campaign has developmental detections for all 24 canonical
-mutations across two pinned subjects. It is not a complete 24-mutation run on one
-subject, and the records do not bind all source, oracle, adapter, corpus and
-profile inputs required for current R6 evidence. The recorded baseline and
-follow-up limitations are in [mutation-run-results.md](mutation-run-results.md).
+Historical R6 records show developmental detections for all 24 canonical
+mutations across two pinned subjects, not one complete current-subject run. The
+release-corpus admission finding is closed: release-corpus schema `/3` records
+bind the inspected materialized release, and the independent review rechecked
+source, recipe, oracle and alternate-valid-release controls. This was an admission
+recheck, not a fresh mutation execution. Runtime mutation report admission
+remains globally disabled pending stable fresh mutant artifacts. Older
+`a2-verification-mutation-detection/2` records are rejected; see
+[mutation-run-results.md](mutation-run-results.md) and the [independent
+recheck](reviews/evidence-admission-recheck.md).
 
 Thirteen narrow native server and hybrid recovery records passed twice against
 the development server/release subject at `984f2d77`. They do not qualify the
@@ -36,38 +39,48 @@ review documents or theorem registration. The release extraction audit is
 explicitly inconclusive where source and reader observations are absent
 ([extraction-audit-findings.md](extraction-audit-findings.md)).
 
-The current 50-row R8 matrix has no qualified closing release. Its evidence
-records mark all 50 rows `not-run`; historical narrow observations for A42 and
-A44 do not satisfy their case/control/detector requirements
-([matrix-evidence.json](corpus/matrix-evidence.json)).
+The typed matrix pair writer is available, and an independent recheck confirmed
+that structural input replacements cannot pass as a single-leaf contrast. The
+writer cannot attest that caller-supplied observations came from the named
+execution. All 50 R8 rows therefore remain `not-run` in the current evidence
+record; historical narrow observations for A42 and A44 still lack the required
+case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.json),
+[matrix review](reviews/matrix-runner-adversarial.md)).
 
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
-executables, still reject links. The runtime report handler remains in flight.
-The independent recheck confirms the snapshot-retention guards and found no new
-snapshot defect, but the mutation-certificate reader is still unwired and does not
-admit a passing mutation report.
+executables, still reject links. Mutation plan `/2` and certificate staging `/3`
+are prepared, but runtime mutation admission remains globally disabled pending
+stable fresh mutant artifacts. The independent recheck confirms the snapshot-
+retention guards and found no new snapshot defect.
+
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
 its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
 
-An independent evidence-admission recheck found an open P2 defect in
-release-corpus mutation evidence: the admission subject binds recipes but omits
-the materialized release consumed by the detector. Changing that release can
-therefore leave an old record admitted. The review is in progress and does not
-approve qualification ([evidence-admission-recheck.md](reviews/evidence-admission-recheck.md)).
-The core/schema update is underway; release-corpus mutation evidence remains
-nonpassing until the actual artifact identity is bound and rechecked.
+The evidence-admission review closed the release-corpus R1 finding after the
+actual materialized release identity was added to the subject and independently
+rechecked. This closes that admission defect only; it supplies no fresh mutant
+execution and no full-profile mutation credit
+([evidence-admission-recheck.md](reviews/evidence-admission-recheck.md)).
+
+The held-out test now asserts the exact case roster, and the native choice-privacy
+path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
+[choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
+structural-contrast false pass is fixed and independently rechecked. These
+verification updates changed no production simulation code. The qualification
+workflow is wired, but known parser defects remain assigned to their owners; no
+full workflow run has qualified the profile.
 
 ## Closing work still required
 
 The campaign has not nominated a closing release and release-profile executable,
 produced a passing full profile with all matrix controls, or run the closing
-workflow. Still required are full CI and determinism checks, the requested
-three-seed release/build comparison and O1 checks, a fresh proof rebuild from
-pinned source in a clean clone, independent dossier reproduction, and the final
-ultrareview. Loop performance, memory and binary-size gates are also unmeasured
-or unmet; the proposed budgets remain unset
+workflow. Still required are full CI and determinism checks, PostgreSQL closing
+drills, the requested three-seed release/build comparison and O1 checks, a fresh
+proof rebuild from pinned source in a clean clone, independent dossier
+reproduction, and the final ultrareview. Loop performance, memory and binary-size
+gates are unmeasured or unmet; proposed budgets remain unset
 ([loop-cost/README.md](loop-cost/README.md)).
 
 Therefore the present result is a useful developmental specification and a set

@@ -9,9 +9,10 @@ Use focused named tests while changing it; complete campaign gates run on integr
 
 The current integration is developmental, not a qualified subject. The
 [status report](../verification/REPORT.md) records the latest central proof gate,
-historical mutation and recovery observations, open materialized-release admission
-finding, and remaining close gates. Dossier `/4` is documented below; it does not
-make the full profile or mutation report handler passing.
+historical mutation and recovery observations, resolved materialized-release
+admission finding, and remaining close gates. Dossier `/4` is documented below;
+the staged mutation report path remains globally disabled pending stable fresh
+mutant artifacts.
 
 ```sh
 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif \
