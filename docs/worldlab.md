@@ -885,11 +885,14 @@ the destinations in the groups "This floor", "Read" and "Look up", then Search. 
 of destinations, each with its panels, anchors and visibility rule (a destination a tab has nothing for is left
 out). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
 
-The Floor guide (`w`, or People in the guide) is a four-column directory (Players, Bestiary, Places, Floor bosses); the
-player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by fighting,
-every recorded field and the three nerve measures (a row is the place, the name over the figure the place is by, and a
-rank course across the floor snapshots; equal ranks go to the lower player id). A destination, a story and every sheet
-below are opened the same way and look the same.
+The Floor guide (`w`, or People in the guide) is the first screen of the tab's directory: a band of its bosses, then
+the first ten people by standing, the first dozen creatures and the first ten places, each ending in the link ("and 90
+more, searchable") that opens the complete directory (`directory-all`). That lists the tab's first `LISTED_PLAYERS`
+(200) by standing, the first ten as rows (place, name, experience, level) and the rest by level as running lines of
+names, then the places by floor with one link to the places no one has been to, and the creatures by level; its field
+opens the page's search (`/`). People are ranked by experience; the fields they could be ranked by are named, not
+sorted (equal ranks go to the lower player id). A destination, a story and every sheet below are opened the same way
+and look the same.
 
 **The sheet shell** (`report/skeleton.rs`, `templates/skeleton.html`) is one shape for every kind of sheet: a kind
 label and title, a lede, a strip of facts, then sections, with the shape and budgets in
@@ -934,8 +937,8 @@ in the browser's history; opening and closing sheets rewrites the address in pla
 keeps the scroll position. A sheet is stored once under its key, as the last tab that has the key wrote
 it (the fullest account): it is told to the end of the run so far, and where tabs would have told it
 differently it ends with "Told so far: day N, at the end of the run". A sheet serves every tab that
-opens it and every entry it opens, so no link in it is dead. Only the Floor guide is a tab's own view
-(`data-floors`), and a player mention inside an entry takes the shown tab's directory for where that
+opens it and every entry it opens, so no link in it is dead. Only the Floor guide and the complete directory are a tab's
+own view (`data-floors`), and a player mention inside an entry takes the shown tab's complete directory for where that
 player stands.
 
 ### Mentions, tooltips and sheets
@@ -991,8 +994,13 @@ kind, body part or rules term is stored as its tooltip plus the key of the sheet
 explanation ends that sheet as a block under its own head (`<div class="fold" data-fold="{key}">`, `report/folds.rs`): a
 technique under the item, creature or boss that carries it (one that only a weapon family grants, or every draught shares,
 is a sheet of its own, which the weapon type's sheet lists one to a line); gear under its item or
-creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`) or the index sheet
-`index-places`. Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
+creature; the rest under a glossary part. A glossary is exhaustive and flat: every entry one after another, alphabetical,
+a name, its kind and its gist over its facts (`<div class="gent">`), never grouped. `glossary-stats` and `-words` are that
+list. `glossary-conditions`, `-lore` and `-fight` are too long to read as one sheet, so each is a first screen (the rule that
+holds for every entry, the kinds, the first few entries a line each, "and 173 more entries") and the complete list is
+`glossary-conditions-all`, `-lore-all` and `-fight-all`, which the terms fold into. The places no one has been to are not
+folded: `index-places` is a matrix by level and kind of names that open nothing more than their tooltip (the place's
+description). Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and
 terms, not mentions.
 
@@ -1201,8 +1209,8 @@ headed by the days it spans, a closing, nerve lines apart); an outing among its 
 with the chip that opens it, once. The **work block** (`report/livelihood.rs`) gives the trade, a row per field with their
 place in it ("2nd of 8"), best made things and catches, and what they have to work with; the **living block** meals,
 drinks, nights by where slept and col on food, drink, beds and rent; empty rows and blocks are left out. A **work record**
-(`q{P}x{S}`, `report/craft.rs`) lists what they made that the run still holds by kind and grade. Small drawings: *every
-life in small* (`report/lives.rs`), *sparklines* (`timeline::spark`) and *a death's last half day*. The dead are marked
+(`q{P}x{S}`, `report/craft.rs`) lists what they made that the run still holds by kind and grade. Small drawings: *sparklines*
+(`timeline::spark`) and *a death's last half day*. The dead are marked
 wherever named, as things stood at the tab's moment: a hollow dot, quieter ink and a dagger.
 
 ### A fight's sheet
@@ -1309,7 +1317,7 @@ serialized costs, not resident allocation.
 ## Nerve inspection
 
 Stress is a bar under Standing and a course on the lifeline of a person's sheet, the marks nerve tests left are ways
-of life under Character, and the Floor guide's player column sorts by the three nerve measures. The metrics and what
+of life under Character, and the Floor guide names the three nerve measures among the fields people are ranked by. The metrics and what
 they expose are in [STRESS.md](STRESS.md).
 
 ## Saved-run validation

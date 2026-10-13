@@ -275,7 +275,7 @@ impl<'a> Ctx<'a> {
         // Under the sheet it is folded into a term does not say what that sheet says: not what it comes with, the words the
         // fight tells it in, nor the thresholds every part of one body shares.
         let folded=self.fold_parent(term);
-        let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)));
+        let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)|Ref::Listing(_)));
         // What a folded term leaves unsaid is what every other says too: a basic action, a reach that is the weapon's, a stop by a stagger.
         let left_out=|label:&str,value:&Prose|match label {
             "Comes with"|"Told as"|"Wounded at"|"Crippled at"|"In the world"=>folded_under.is_some(),
@@ -307,6 +307,59 @@ impl<'a> Ctx<'a> {
             _=>None,
         };
         kind.and_then(|kind|self.saved.codex.item_icon(a2_base::ids::ItemKindId(kind as u16)))
+    }
+
+    /// A term of the rules as one line of a glossary's first screen: a few words on what it is, and its figures. A body part is the
+    /// body it belongs to and what it does; a technique is its effect with its timing and cost; a trait is what it does and how
+    /// many hold it. `tip` is the term's opening line as plain text and `lede` the same as markup, which is the note of any other:
+    /// the markup keeps the links the line has. The note and the figures are markup.
+    pub(super) fn glossary_row(&self,term:Term,tip:&str,lede:Option<&str>)->(String,String) {
+        let (pack,content,saved)=(self.pack(),&self.saved.content,self.saved);
+        // The first sentence of the opening line, or the second where the first only says what a trait is for.
+        let opening=lede.map_or_else(||escape(tip),str::to_owned);
+        let note=|text:&str|{
+            let mut sentences=text.split(". ");
+            let first=sentences.next().unwrap_or(text);
+            let said=if first.starts_with("For ") {sentences.next().unwrap_or(first)} else {first};
+            said.trim_end_matches('.').to_owned()
+        };
+        match term {
+            Term::Rule(Rule::Part {body,part})=>{
+                let (plan,def)=(&pack.bodies[body.index()],&pack.bodies[body.index()].parts[part.index()]);
+                let weight:u32=plan.parts.iter().map(|other|u32::from(other.weight)).sum();
+                let struck=u32::from(def.weight)*1000/weight.max(1);
+                let mut said=vec![self.term_label(Term::Body(body))];
+                if def.severable {said.push("severable".to_owned());}
+                if let Some(parent)=def.parent {said.push(format!("attached to the {}",self.term_label(Term::Rule(Rule::Part {body,part:parent})).to_lowercase()));}
+                // A part that gives the whole of a function is the usual part; one that gives a share of it is told by the share.
+                let gives:Vec<String>=def.capacities.iter().filter(|(_,amount)|*amount<1000).map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect();
+                if !gives.is_empty() {said.push(format!("gives {}",gives.join(", ")));}
+                (escape(&said.join(", ")),format!("integrity {} · {} of blows · vital {}",def.integrity,percent(i64::from(struck)),percent(i64::from(def.vital_share))))
+            },
+            Term::Rule(Rule::Ability(id))=>{
+                let def=&pack.abilities[id.index()];
+                let mut figures=vec![def.startup.to_string(),def.recovery.to_string()];
+                if def.cooldown>0 {figures.push(def.cooldown.to_string());}
+                let mut said=format!("{} ticks",figures.join(" · "));
+                for (gauge,amount) in &def.costs {said.push_str(&format!(" · {amount} {}",self.mention(Rule::Gauge(*gauge))));}
+                // A technique's effect as the rules word it runs long: its damage and what it does on a hit are said in the few words
+                // a first screen has room for ("170% slash; bleeding 42 ticks").
+                let mut effect=note(&opening);
+                if let Some(first)=effect.get(..1).map(str::to_lowercase) {effect.replace_range(..1,&first);}
+                for (long,short) in [(" weapon "," "),(" damage;",";"),("; on hit: applies ","; "),("; on hit: ","; "),("on hit: ",""),("the target ",""),(" for "," ")] {effect=effect.replace(long,short);}
+                if let Some(trimmed)=effect.strip_suffix(" damage") {effect=trimmed.to_owned();}
+                (effect,said)
+            },
+            Term::Trait(id) if content.traits[id.index()].family!=TraitFamily::Temperament=>{
+                let def=&content.traits[id.index()];
+                let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
+                let mut line=note(&opening);
+                if let Some(first)=line.get(..1).map(str::to_lowercase) {line.replace_range(..1,&first);}
+                if let Some(opposite)=def.opposite {line.push_str(&format!("; opposite of {}",escape(&content.traits[opposite.index()].title)));}
+                (line,format!("{holders} of {}",saved.world.players.len()))
+            },
+            _=>(note(&opening),String::new()),
+        }
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}
@@ -1662,6 +1715,18 @@ fn concept_name(concept:Concept)->&'static str {
         Concept::Capacity=>"capacity",Concept::Tick=>"tick",Concept::Integrity=>"integrity",Concept::Severity=>"severity",Concept::Depth=>"depth",Concept::Specificity=>"specificity",
         Concept::Perturbation=>"perturbation",Concept::Posture=>"posture",Concept::CalledShot=>"called shot",Concept::Helpless=>"helpless",Concept::Coverage=>"coverage",
         Concept::Protection=>"protection",Concept::Stage=>"stage",Concept::Exchange=>"exchange",
+    }
+}
+/// What a word of the rules is about, so that a glossary names it in the colour of that: what makes a person ("lore"), the care
+/// of a hurt ("care"), the floor's boss ("boss") or the fight and its luck ("fight"). Nothing for a word that is none of these and every
+/// other term, whose own family colours its mentions.
+pub(super) fn tone(term:Term)->&'static str {
+    match term {
+        Term::Word(Word::FloorBoss)=>"boss",
+        Term::Word(Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle|Word::Innate)=>"lore",
+        Term::Word(Word::Dressing|Word::Infection|Word::BleedingOut|Word::PaidCare|Word::Foraging)=>"care",
+        Term::Word(Word::Karma|Word::Attack|Word::Defense|Word::Phase|Word::AdvisedPower|Word::LastBlow|Word::DamageDealt|Word::DamageTaken|Word::Outcome|Word::Kills|Word::Side|Word::Draughts|Word::OldWounds)=>"fight",
+        _=>"",
     }
 }
 fn word_name(word:Word)->&'static str {

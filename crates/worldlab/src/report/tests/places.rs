@@ -84,9 +84,9 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
         for floor in content.floors.iter().filter(|floor|floor.number<=reached) {
             for place in &floor.locations {
                 let def=&content.locations[place.index()];let held=&figures[place.index()];
-                // A place no one has been to is a line of the index of such places, with no visitors to count.
+                // A place no one has been to is a name in the index of such places, with no visitors to count.
                 if held.visitors==0&&held.here.is_empty()&&held.fell.is_empty()&&held.outings.is_empty()&&held.hunts==0 {
-                    assert!(sheet_in(html,&Ref::Location(*place).key()).contains(" data-parent=\"index-places\""),"{tab}: {}",def.name);
+                    assert!(sheet_in(html,&Ref::Location(*place).key()).contains(" data-only=\"tip\""),"{tab}: {}",def.name);
                     continue;
                 }
                 let sheet=entry_in(html,tab,&Ref::Location(*place).key());
@@ -161,8 +161,11 @@ fn a_places_sheet_draws_the_way_the_recorded_outings_went_through_it_and_marks_w
 /// A place with several vendors says so once, as a count, in the heading of what is kept there.
 #[test]
 fn a_place_with_several_vendors_names_them_once_as_a_count() {
-    let saved=fixture();let ctx=context(&saved);
+    let mut saved=fixture();
     let (place,vendors)=saved.content.locations.iter().map(|place|(place.id,saved.content.vendors.iter().filter(|vendor|vendor.location==place.id).count())).max_by_key(|(_,count)|*count).unwrap();
+    // Someone is there: a place nobody has been to is only its description.
+    saved.world.players[0].body.location=place;
+    let ctx=context(&saved);
     assert!(vendors>=2,"the shipped pack has a place with several vendors");
     let drawn=sheet(&ctx,Ref::Location(place));
     let heading=format!("Here are {vendors} vendors");

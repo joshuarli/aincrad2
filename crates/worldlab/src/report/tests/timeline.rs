@@ -273,18 +273,15 @@ fn a_level_that_rose_once_is_one_step_in_its_lane() {
 }
 
 #[test]
-fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
+fn the_directory_marks_the_dead_by_their_name_alone() {
     let mut saved=fixture();
     let died=event(&mut saved,"death",vec![PlayerId(1)],2*1440);
     saved.world.players[1].life=Life::Dead {at:SimTime(2*1440),event:died};
     let html=render(&saved);let world=&saved.world;let tab=tabs(&saved).last().unwrap().key.clone();
-    let directory=entry_in(&html,&tab,"directory-floor");
-    assert!(directory.contains("data-moments=")&&directory.contains("class=\"life-spark\""));
-    assert_eq!(directory.matches("<svg class=\"life-spark\"").count(),world.players.len(),"one life graph for each person");
-    assert!(!directory.contains("Level over days")&&!directory.contains("Rank progression")&&!directory.contains("class=\"rank-spark\""));
+    let directory=entry_in(&html,&tab,"directory-all");
+    assert!(!directory.contains("life-spark")&&!directory.contains("rank-spark")&&!directory.contains("<svg"),"a person is a row of words, with no drawing beside it");
     let dead=world.players.iter().filter(|player|!player.is_alive()).count();
     assert!(dead>0);
-    assert_eq!((directory.matches("class=\"tl-died\"").count(),directory.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead));
     // The dead are marked as such wherever they are named.
     let key=Ref::Player(world.players[1].id).key();
     assert!(directory.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&directory.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));
