@@ -360,3 +360,109 @@ and World-before-Battle routing are covered. `Release.lean` and
 No registry was refreshed, and no native mutation, release, corpus, full
 kernel, PostgreSQL, or performance check was run. The changed premise and all
 seven closures require independent review before any registry update.
+
+## Independent World route acceptance
+
+Subject: `67fc4a23`, compared with the actual main 38-row Release/Decode
+registry at `15962e0a` (identical scoped rows at `9d6b9f76`).
+No prior fingerprint approval substitutes for review of the new premise.
+
+The native World path was read directly: release decode_packs does not apply
+its other-role version precheck to World. Content::from_bytes_bounded checks
+magic, frame version, bounded full-body deserialization, exact EOF, embedded
+meta.format, then its much wider runtime validation. The new helper follows
+the first three phases before retaining the selected Body.graphFault check.
+Its role/error mappings were inspected individually. Invalid model initial
+state remains pack-decode-world, not an invented native error variant.
+
+The original minimal routing test uses the retained cached
+bad-magic-and-format.pack, whose native owner result is NotAPack. Before this
+checkpoint, headerFault returned unsupported-pack-format-world and the test
+exited 1. The exact unchanged input now returns pack-decode-world and exits 0.
+Both outputs are retained separately in the world review scratch.
+
+The complete World reader is unchanged from the approved standalone subject.
+Only 22 selected preexisting cache outcomes were mapped through the new helper,
+with zero mismatches; the native 58-case suite was not rerun. These are cached
+phase-1–3 outcomes, not full native runtime acceptance. They include complete
+empty/populated bodies, all local-limit classes, successful prior counters,
+malformed UTF-8/enum/count precedence, bad magic/version, embedded format,
+EOF/trailing order and the complete retired-body control. They add no raw
+native-case or whole-value projection credit to the earlier 58-case review.
+
+The two owner literals were independently byte-compared with those cache files:
+872-byte empty, 1,033-byte populated. Their prior native accounting is 828/4
+and 915/94 items/string bytes. The whole modified ReleaseReaderTests file
+passes, as do the existing Story, Narration and corrected Telling focused tests.
+The latter did not require fixture edits. Original target-role assertions in
+ReleaseReaderTests remain intact; its obsolete nine-byte World prefix is
+replaced by the complete verified empty frame.
+
+32 additional pure-model controls pass. A nonempty one-location/one-edge
+graph is spliced into the verified complete empty wire body, using the actual
+Rust record field order. The splice is checked against the empty graph's two
+encoded zero counts. The full reader accepts that complete wire value and the
+selected graph predicate and helper accept it. Five minimally changed graphs
+remain wire-valid but are refused by the selected invariant checks:
+
+- Non-dense location ID.
+- Non-dense edge ID.
+- Source endpoint outside the location table.
+- Destination endpoint outside the location table.
+- Reversed level range.
+
+Each independently checks full wire success, its specific Body.graphFault
+token and invalid-runtime-content-world mapping. A valid complete graph permits
+a subsequent Battle decode error; graph faults, World trailing data and
+malformed World bodies precede that later refusal. Trailing data, embedded
+format mismatch and EOF also precede graph runtime checking in the tested
+combinations. These synthetic graph controls were not run through native phase
+4 and confer no native runtime qualification.
+
+The old nine-byte nonempty-retired prefix still makes Body.read opaque, but
+the new helper refuses its incomplete full wire body. A complete retired body
+can still leave only the selected semantic graph opaque after full decoding
+succeeds. That is no fallback from a full-reader refusal and no claim that its
+retired references satisfy native integrity checks.
+
+The breaking battle-order premise is now exactly
+worldPackFault(worldBytes, releaseLimits, emptyState) = none. Its Battle header
+and full-reader decode-error premises and its conclusion are unchanged. The
+empty complete World control satisfies that helper premise, and the retained
+Battle failure is reached. The statement covers this modeled route condition,
+not native full World validation or all World semantic invariants.
+
+All 38 registered rows were independently printed and compared: exactly seven
+Release closures change, all 14 Decode and the other 17 Release rows remain
+identical, including crossFault_none_requires_battle_bridge. Every changed
+elaborated type and affected definition was inspected. Fresh
+leanchecker --fresh Aincrad.Content.Release exits 0; a scratch candidate audit
+accepts all 38 with no forbidden axioms. Independently approved replacements:
+
+| Registered theorem | Approved replacement |
+|---|---|
+| `inspect_accepted` | `a762ef7bbc6e8a69c7ec06275734ce3f7c4ea4ca2fbac393c2f5d385fd037f00` |
+| `inspect_uses_one_read` | `6817b5120e5df6d333a94df1b3f81d26293d4dbe28237d24037248ac9bb99135` |
+| `load_ok_iff` | `e7aa89b74434345bebd4ce5e3b9fafd79037f8481fc295fc74a6f6fc986feefb` |
+| `inspected_is_not_approved` | `3cb99433437138f37a5c56d317865693ed54df10a65cba6ac2e6d469a1fb0399` |
+| `load_requires_exact_compatibility` | `d4ee14a4732a8fea1423b65788e5bf18f517d7e44d8b122b5e9f4d2e1c085874` |
+| `afterPayloads_ok` | `e9a7807e4660c3b2fa1b74d0c0eacca2e25f809b1b8e544e88bbd623795af79f` |
+| `headerFault_battle_decode_precedes_links` | `afeb1664aad2dd5e922f6bc600c559a8dc014c403d4ddcb24a211cb3f97fa1e6` |
+
+The six downstream statements retain their conditional modeled retention,
+roster/archive/document and descriptor-equality consequences. The battle-order
+statement is approved only with the explicit new World helper premise above
+(1,268 constants). No new reader theorem, registry change, whole-engine audit,
+shared six-pack accounting or release qualification is established.
+
+An integration gap remains in the unchanged corpus recipe pack-trailing-world:
+its reader expectation still says pack-link-mismatch-story instead of the
+new trailing-pack-data-world. This is a stale expected outcome, not an observed
+reader defect; the coordinator was notified. No corpus recipe was edited or
+corpus runner executed by this reviewer.
+
+Source/controls/results and the scratch 38-row candidate are under primary
+.work/tmp/review-release-routing/world. No native probe/build, 58-case replay,
+actual release, full kernel, PostgreSQL, performance gate or certificate ran.
+Native phase-4 validation, runtime-reference resolution, and actual shared
+six-pack budgets remain explicitly unqualified.
