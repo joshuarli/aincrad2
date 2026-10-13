@@ -1,25 +1,38 @@
-# Release domain review summary (tranche R1a, lane RV-release)
+# Review summary: release (REL-01, REL-04 to REL-09), re-review of 2026-10-13
 
-Scope: the six contracts with `model-proof: pass` (REL-04 to REL-09). REL-01..03 and REL-10 are `not-run`; REL-11 and REL-12 are `inconclusive` and were not reviewed (note: `digest_equality_is_not_content_equality`, cited by REL-12, is an existence statement about a constant function and constrains nothing in the model; it should not be counted as REL-12 evidence).
-All listed theorems elaborate against the committed sources, depend only on `propext`/`Classical.choice`/`Quot.sound`, and none uses `sorryAx` or `ofReduceBool`.
+Re-review after the owning lane corrected the statements the first review found weak. Statements were
+re-elaborated; `release-corpus` was re-run at the reviewed commit (108 recipes, 0 wrong; conformance 97 cases
+pass).
 
-| Contract | Verdict | Findings | Note |
+| Contract | First review | Re-review | Earlier findings addressed / partly / not |
 |---|---|---|---|
-| REL-04 | says-the-contract | 4 | accounting machine matches `decode.rs`; conformance covers `Vec<()>` only, no loader-level limit case |
-| REL-05 | weaker-than-the-contract | 4 | theorems are helper lemmas over `partial` reader; `-0` accepted by the model, refused by production |
-| REL-06 | says-the-contract | 3 | UTF-16 order and ±(2^53−1) match the Rust; typed-to-JSON translation unproved |
-| REL-07 | says-the-contract | 3 | iff roster; bindings stated; no mutation for digest/length |
-| REL-08 | weaker-than-the-contract | 2 | verified→retained only; decode, execute, archive and re-read not expressible |
-| REL-09 | weaker-than-the-contract | 3 | `executes_iff` is a definition unfolding; no `load`, no "inspection is not approval" statement |
+| REL-01 | not reviewed | weaker-than-the-contract (an honest slice with two overclaims) | n/a |
+| REL-04 | says-the-contract | says-the-contract | 2 / 0 / 2 |
+| REL-05 | weaker | weaker (the register is now honest: `model-proof: inconclusive`) | 3 / 1 / 0 |
+| REL-06 | says-the-contract | says-the-contract | untouched by the lane |
+| REL-07 | says-the-contract | says-the-contract | untouched by the lane |
+| REL-08 | weaker | weaker (improved) | 0 / 1 / 1 |
+| REL-09 | weaker | says-the-contract (model level) | 2 / 0 / 1 |
 
-Totals: 3 says-the-contract, 3 weaker-than-the-contract, 0 stronger, 0 vacuous, 0 unclear. 19 findings (3 medium, 16 low or informational).
+Verified fixed: `-0` is refused by `Json.parse` (recipe `json-negative-zero` passes on both sides); variant
+depth 126 accepted and 127 refused, matching the real `bounded` decoder; the REL-04 loader recipe
+`decode-limit-container-world` returns `decode-limit-exceeded-world` in production; REL-09 models `load` and
+`inspected_is_not_approved`; the REL-05 register is narrowed to what is proved.
 
-## Three most serious concerns
+Remaining serious findings:
+1. REL-08 does not pin the manifest to its bytes: `inspect_uses_one_read` never says `a.manifest` is the parse
+   of `a.manifestBytes`; an arbitrary engine requirement or empty manifest bytes still satisfy its conclusion,
+   and the register's gap text claims the execution leg is covered.
+2. No accepted snapshot exists in Lean, so every `inspect` hypothesis is oracle-only (`inspect_accepted`,
+   REL-08, REL-09 `inspected_is_not_approved`, the REL-01 wiring). `minimal_release_instance` is three unrelated
+   validator witnesses over values its own model refuses; nothing connects `inspect` acceptance to
+   `graphFault g = none`.
+3. REL-04's shared budget is model-proof only: no loader recipe splits a total over 2,000,000 across packs, no
+   weakened variant or mutation builds a budget per pack; `decode-limit-container-world` is production-only (the
+   reader answers `pack-link-mismatch-story`); "before construction" has no formal event.
+Also: a stale "abstract function (`Aincrad.Content.Hash`)" sentence remains in REL-04, 05, 07, 08, 11, 12 and
+`Blake3.lean` cites a non-existent `Hash.CollisionResistant`; the reader accepts an unknown `profile.controls`
+key that production refuses and no recipe records that divergence.
 
-1. REL-05, model accepts what production refuses. `Json.readNumber` reads `-0` as the integer 0; serde_json 1.0.151 (the locked line) parses `-0` as a float, so the production prepass refuses it anywhere in a document. Evaluated: `Json.parse "{\"release_format\":-0}"` is `ok`. The reader's docstring claims to state what production accepts, and no recipe covers it. Fix in `readNumber` plus two recipes.
-2. REL-05 and REL-08, register `model-proof: pass` is broader than the theorems. REL-05's proofs are about `closed`, `uint`, `checkFresh`, and a shadow `buildMembers` that the `partial` reader does not call; duplicate-key refusal, integer syntax, trailing data and the build-inputs/calibration/pack-header format checks are not proved. REL-08 proves only that the retained list equals the verified bytes; decode, execution, archive and the two-read gap are defined away by a pure `Snapshot`, and its weakened theorem is a free-standing function.
-3. REL-09, the statement is `r == h`. Nothing states that an inspected release can fail execution, nor that content and time compatibility are required by the combined load; the model has no `load`. Together with the unconnected `Hash` (the register calls BLAKE3 "abstract", the model uses the concrete `Blake3.hex`) the "exact approved engine, inspection is not approval" reading rests on code inspection.
-
-Also noted: REL-04's conformance reaches the decoder only through a unit-element `Vec<()>`; no recipe makes `inspect` return `DecodeLimitExceeded`, and `manifest-oversize` and `entry-length-over-limit` listed under REL-04 are byte limits. Enum variants cost one more transient depth level than `nest` models (scratch run: chain boundary 126/127, model 128/129).
-
-Method: statements read from `#check`/`#print axioms`; `Json.parse` and `encode` evaluated on adversarial inputs and compared with serde_json 1.0.151 and the Rust canonical sort; the production `a2_base::decode::bounded` wrapper exercised with scratch programs over postcard. Scratch lives under `.work/tmp/rv-release`; no tracked file other than these reviews was changed.
+Not checked by the reviewer: REL-02, 03, 10, 11, 12; whether the 65,537-element world recipe trips the
+container limit rather than the total (argued from arithmetic only).
