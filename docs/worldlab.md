@@ -184,7 +184,7 @@ or option is an error).
 - Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
   `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `episodes`, `player`, `chronicle`,
-  `item`, `fact`, `incident`, `rel`, `stories`, `why`, `trace`.
+  `item`, `fact`, `incident`, `packet`, `rel`, `stories`, `why`, `trace`.
 - Read a batch: `health`, `trait-value`, `cast`. Compare: `compare`, `ablate`, `sweep`, `matrix`,
   `bench`; `audit-memory` with the `memory-audit` feature (§8).
 
