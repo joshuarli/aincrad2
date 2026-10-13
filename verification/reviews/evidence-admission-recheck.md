@@ -226,13 +226,27 @@ creating its destination, preserves the owned stage, and leaves the original
 source digest unchanged. These are actual reader/export helper tests, not fresh
 mutation execution or complete dossier qualification.
 
-The owner's existing archive positive fixture does not yet pass this integrated
-reader: its abbreviated `test ... ok/FAILED` logs omit the newly mandatory
+At the earlier archive recheck, the owner's existing positive fixture did not
+pass the integrated reader: its abbreviated `test ... ok/FAILED` logs omitted the newly mandatory
 `running 1 test` and final Cargo summary. The focused owner regression exits
 101 at fixture construction with `self-test output must contain exactly one
 running test`. The independent complete-log fixtures establish reader behavior
-without weakening that core check or editing the owner's fixture. This test
-migration remains separate from the closed original defects.
+without weakening that core check or editing the owner's fixture.
+
+The fixture migration is now independently rechecked at `5cdf2857`, consumed
+with its `c5fe4b54` dependency. All four targeted owner tests pass: complete
+typed self-test/two-root validation, strict `/2` envelope and complete process
+status, successful restored-stage export, and missing/tampered/mode/alias
+refusal. The envelope test's original null-exit negative still rejects.
+The independent original signal probe also passes: real exit `None` rejects
+both before a final summary and after printing a complete FAILED summary;
+normal completed exit 101 remains accepted. Both independent archive root,
+sidecar-agreement and source-preserving export tests remain passing. The
+earlier red fixture/probe is retained as historical evidence. Only the cached
+scratch test executable was compiled for this follow-up. Neither newly added
+ignored native witness test was run: no witness preparation, actual mutation
+execution, production build or runtime qualification is claimed. R6 remains
+open and unchanged by this fixture migration.
 
 The strict compare reader's verified scope is full shape, exact nonempty
 nominated identity roster and process/outcome consistency. It does not independently
