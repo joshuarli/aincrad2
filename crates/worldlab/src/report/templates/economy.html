@@ -23,9 +23,6 @@
 {% macro ledger_row(line, by_rarity) %}
 <div class="row ledger" title="{{ line.by_day }}"><span class="name"{% if by_rarity %} data-rarity="{{ line.label }}"{% endif %}>{% if line.link %}{{ line.link }}{% else %}{{ line.label }}{% endif %}</span><svg class="spark{% if by_rarity %} {{ line.label }}{% else %} kind{% endif %}" viewBox="0 0 120 24" aria-hidden="true"><line class="hair" x1="0" x2="120" y1="21.5" y2="21.5"/>{% if line.spark %}<polyline points="{{ line.spark }}"/>{% endif %}</svg><span class="value">{{ line.amount }}</span></div>
 {% endmacro %}
-{% if only_flow %}
-{{ flow_figure(flow) }}
-{% else %}
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
     <dl class="facts">
@@ -94,4 +91,3 @@
         </div>
     </div>
 </section>
-{% endif %}

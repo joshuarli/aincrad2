@@ -355,7 +355,7 @@ impl Ctx<'_> {
             context! {name=>stock.name(),prices}
         }).collect());
         self.assets.render("economy.html",context! {
-            only_flow=>false,anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
+            anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
             earned=>grouped(economy.earned.total),spent=>grouped(economy.spent.total),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.

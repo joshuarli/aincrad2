@@ -138,9 +138,6 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .price-move { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 
 /* A course in the space of a word, in the ink of the text beside it; its 1px drop sits the line on the text's baseline. */
-.spark-line { display: inline-block; width: 60px; height: 14px; margin-right: var(--s2); overflow: visible; vertical-align: -1px; }
-.spark-line polyline { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-.spark-line circle { fill: var(--accent); }
 
 /* ── Time made visible ───────────────────────────────────────────────────── */
 /* A timeline is rows of small drawings on one scale of days: a name and a figure at
