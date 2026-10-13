@@ -35,11 +35,11 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
                 assert_eq!(mark.contains(&format!("<text class=\"map-count\"")),!held.here.is_empty());
                 if !held.here.is_empty() {assert!(mark.contains(&format!(">{}</text><text class=\"map-name\"",held.here.len())),"{mark}");}
                 // Each of the dead is a mark of their own beside the place's, and opens that death.
-                assert!(!mark.contains("class=\"tl-death\""),"{mark}");
-                for (player,at,_) in &held.fell {assert!(map.contains(&format!("<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"death\" data-note=\"Died here on day {}\"><rect class=\"tl-death\"",Ref::Death(*player).key(),at.day())),"a square for each who died there");}
+                assert!(!mark.contains("class=\"map-dagger\""),"{mark}");
+                for (player,at,_) in &held.fell {assert!(map.contains(&format!("<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"death\" data-note=\"Died here on day {}\"><text class=\"map-dagger\"",Ref::Death(*player).key(),at.day())),"a dagger for each who died there");}
                 here+=held.here.len();fell+=held.fell.len();
             }
-            assert_eq!(map.matches("class=\"tl-death\"").count(),fell,"{tab}: floor {number} has one square for each of its dead");
+            assert_eq!(map.matches("class=\"map-dagger\"").count(),fell,"{tab}: floor {number} has one dagger for each of its dead");
             let plural=super::super::works::plural;
             assert!(map.contains(&format!("aria-label=\"Floor {number}: {} in {}, {} here\"",plural(here as i64,"person","people"),plural(layout.spots.len() as i64,"place","places"),plural(fell as i64,"death","deaths"))));
             // The ways of the floor are drawn, a closed one as closed.
@@ -198,4 +198,44 @@ fn a_floor_map_with_one_death_says_one_death() {
     saved.world.players[4].life=a2_sim::state::Life::Dead {at:SimTime(5200),event:death};
     let map=context(&saved).floor_map(&floor);
     assert!(map.contains(", 1 death here\""),"{map}");
+}
+
+/// Gates that leave one place toward floors that follow one another are said once, as a run of floors; a shut gate is not
+/// run together with an open one, and a floor that does not follow stands alone.
+#[test]
+fn gates_from_one_place_to_floors_in_a_run_are_one_label() {
+    let (place,other)=(a2_base::ids::LocationId(3),a2_base::ids::LocationId(4));
+    let said=|text:&str|text.to_owned();
+    let merged=super::super::places::merged_gates(vec![
+        (place,true,5,said("to five")),(place,true,3,said("to three")),(place,true,4,said("to four")),
+        (place,false,1,said("to one")),(place,false,1,said("to one")),(other,false,1,said("from the other")),
+        (place,true,7,said("to seven")),
+    ]);
+    let words:Vec<_>=merged.iter().map(|(place,closed,label,_)|(place.index(),*closed,label.as_str())).collect();
+    assert_eq!(words,vec![(3,false,"floor 1"),(3,true,"floors 3 to 5"),(3,true,"floor 7"),(4,false,"floor 1")]);
+    assert_eq!(merged[0].3,"to one","one way said twice is said once");
+    assert_eq!(merged[1].3,"to three; to four; to five");
+}
+
+/// An unfinished floor's own map draws the road from where the floor is entered to its boss's room in ink, along ways that
+/// exist and are no secret; the sheet of places and a floor that has fallen draw none.
+#[test]
+fn an_unfinished_floors_tab_map_draws_the_road_to_its_boss_in_ink() {
+    let (saved,_)=climb();let ctx=context(&saved);let content=&saved.content;
+    let floor=&content.floors[1];
+    let layout=places::layout(content,floor);
+    let road=ctx.road_to_boss(floor,&layout);
+    let room=layout.spots.iter().map(|spot|spot.place).find(|place|content.locations[place.index()].kind==a2_content::LocationKind::Boss).expect("a floor has a boss room");
+    assert!(road.iter().any(|(from,to)|*from==room||*to==room),"the road ends at the boss's room");
+    for (from,to) in &road {
+        assert!(content.edges.iter().any(|edge|!edge.hidden&&((edge.from==*from&&edge.to==*to)||(edge.from==*to&&edge.to==*from))),"the road runs along a way that is no secret");
+    }
+    // Walked back from the room, the road reaches a place the floor below arrives at.
+    let mut at=room;let mut seen=std::collections::BTreeSet::from([room]);
+    while let Some((_,next))=road.iter().find(|(from,to)|*from==at&&!seen.contains(to)) {at=*next;seen.insert(at);}
+    let entered=content.edges.iter().any(|edge|(edge.from==at||edge.to==at)&&a2_analysis::floors::of_location(content,if edge.from==at {edge.to} else {edge.from}).is_some_and(|other|other.number<floor.number));
+    assert!(entered,"the road starts where the floor is entered");
+    let cleared=a2_analysis::floors::clears(&saved.world,content).iter().any(|clear|clear.floor==floor.number);
+    assert_eq!(ctx.tab_floor_map(floor).contains("data-road"),!cleared,"only a floor whose boss still stands draws the road");
+    assert!(!ctx.floor_map(floor).contains("data-road"),"the sheet of places draws no road");
 }

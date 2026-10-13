@@ -1,6 +1,7 @@
 //! Where it happened: a schematic of each floor reached, with who is where and where the
 //! dead fell, and a sheet for every place.
 //! `a2_analysis::places` lays a floor out and counts; this draws and words it.
+use std::collections::{BTreeMap,BTreeSet};
 use minijinja::context;
 use super::assets::html;
 use a2_analysis::places::{self,Layout,PlaceFigures,Spot};
@@ -25,6 +26,11 @@ const NAMES:i64=180;
 const TOP:i64=44;
 /// How far the lowest row's marks reach under it.
 const BELOW:i64=6;
+/// How much of the margin above a map's first row an unfinished floor's map leaves out.
+const TIGHT_TOP:i64=20;
+/// How far below a dagger's top its line stands, how far apart rows of daggers are, and how far a dagger's foot reaches.
+const DAGGER_DROP:i64=10;
+const DAGGER_PITCH:i64=12;
 /// How many of anything a place's sheet lists before it counts the rest.
 const LISTED:usize=8;
 /// How many outings through a place its drawing reads, the latest ones, so that a long
@@ -49,6 +55,26 @@ fn root(value:usize)->i64 {let mut root=0i64;while (root+1)*(root+1)<=i64::try_f
 /// outings were read for it.
 struct Way {read:usize,stops:Vec<(LocationId,i64)>}
 
+/// Gates that leave one place, shut alike, toward floors that follow one another as one: "floor 1" and "floors 3 to 5".
+/// Each is the place it leaves, whether it is shut, its words and what its ways say, in the order of place and floor.
+pub(super) fn merged_gates(mut leaving:Vec<(LocationId,bool,u8,String)>)->Vec<(LocationId,bool,String,String)> {
+    leaving.sort();
+    let mut merged=Vec::new();
+    let mut index=0;
+    while index<leaving.len() {
+        let (place,closed,first,_)=leaving[index].clone();
+        let mut last=first;let mut said:Vec<String>=Vec::new();
+        while index<leaving.len()&&leaving[index].0==place&&leaving[index].1==closed&&leaving[index].2<=last+1 {
+            last=leaving[index].2;
+            if !said.contains(&leaving[index].3) {said.push(leaving[index].3.clone());}
+            index+=1;
+        }
+        let label=if first==last {format!("floor {first}")} else {format!("floors {first} to {last}")};
+        merged.push((place,closed,label,said.join("; ")));
+    }
+    merged
+}
+
 impl<'a> Ctx<'a> {
     pub(super) fn place_figures(&self)->&[PlaceFigures] {self.places.get_or_init(||places::figures(&self.saved.world,&self.saved.content))}
     /// The floors this history tells and has reached: its own floor, or every floor the world reached.
@@ -62,48 +88,102 @@ impl<'a> Ctx<'a> {
     /// It draws the world this page tells, so a floor that has fallen is the floor as it stood at
     /// the fall (its gates open, nobody of its later days on it) and an unfinished one is the floor
     /// as the run left it, its dead under the places they fell in. A floor with no places is "".
-    pub(super) fn floor_map(&self,floor:&FloorDef)->String {
+    pub(super) fn floor_map(&self,floor:&FloorDef)->String {self.floor_figure(floor,false)}
+    /// The map a floor's own tab opens with. A floor still unfinished draws the way to its boss in ink and says what its
+    /// numbers count; the sheet of places leaves both to the reading around it.
+    pub(super) fn tab_floor_map(&self,floor:&FloorDef)->String {self.floor_figure(floor,true)}
+    fn floor_figure(&self,floor:&FloorDef,own_tab:bool)->String {
         let layout=places::layout(&self.saved.content,floor);
         if layout.spots.is_empty() {return String::new();}
-        self.drawn_floor(floor,&layout)
+        self.drawn_floor(floor,&layout,own_tab)
     }
-    fn drawn_floor(&self,floor:&FloorDef,layout:&Layout)->String {
+    /// The ways of an unfinished floor that lead from where it is entered to its boss's room, the shortest in minutes, as pairs
+    /// of places in both directions. Where the floor is entered is where a way from a lower floor arrives, and on the first
+    /// floor its towns. A way not yet found is not on the road.
+    pub(super) fn road_to_boss(&self,floor:&FloorDef,layout:&Layout)->BTreeSet<(LocationId,LocationId)> {
+        let content=&self.saved.content;
+        let here=|place:LocationId|layout.spot(place).is_some();
+        let live=|edge:&&EdgeDef|!content.is_retired(edge.id);
+        let mut entrances:Vec<LocationId>=content.edges.iter().filter(live).filter_map(|edge|{
+            let (inside,outside)=match (here(edge.from),here(edge.to)) {(true,false)=>(edge.from,edge.to),(false,true)=>(edge.to,edge.from),_=>return None};
+            a2_analysis::floors::of_location(content,outside).filter(|below|below.number<floor.number).map(|_|inside)
+        }).collect();
+        if entrances.is_empty() {entrances=layout.spots.iter().map(|spot|spot.place).filter(|place|content.locations[place.index()].kind==LocationKind::Town).collect();}
+        let Some(room)=layout.spots.iter().map(|spot|spot.place).find(|place|content.locations[place.index()].kind==LocationKind::Boss) else {return BTreeSet::new();};
+        let ways:Vec<&EdgeDef>=content.edges.iter().filter(live).filter(|edge|!edge.hidden&&here(edge.from)&&here(edge.to)).collect();
+        // Minutes from the nearest entrance, and the place each was reached from; a floor has a dozen places, so the relaxation is cheap.
+        let mut reached:BTreeMap<LocationId,(u32,Option<LocationId>)>=entrances.into_iter().map(|place|(place,(0,None))).collect();
+        loop {
+            let mut changed=false;
+            for edge in &ways {
+                for (from,to) in [(edge.from,edge.to),(edge.to,edge.from)] {
+                    let Some(&(so_far,_))=reached.get(&from) else {continue;};
+                    let total=so_far+u32::from(edge.minutes);
+                    if reached.get(&to).is_none_or(|(known,_)|total<*known) {reached.insert(to,(total,Some(from)));changed=true;}
+                }
+            }
+            if !changed {break;}
+        }
+        let mut road=BTreeSet::new();
+        let mut at=room;
+        while let Some((_,Some(from)))=reached.get(&at).copied() {
+            road.insert((from,at));road.insert((at,from));
+            at=from;
+        }
+        road
+    }
+    fn drawn_floor(&self,floor:&FloorDef,layout:&Layout,own_tab:bool)->String {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);let figures=self.place_figures();
         // A floor is as tall as its own tallest column of places.
         let rows=i64::from(layout.spots.iter().map(|spot|spot.of).max().unwrap_or(1));
         let height=TOP+(rows-1)*PITCH+BELOW;
         let step=if layout.columns>1 {(WIDTH-EDGE-NAMES)/i64::from(layout.columns-1)} else {0};
+        // The fields stand centred on their own tallest column, and the labyrinth is read from the foot of the figure up, so
+        // that a labyrinth taller than the fields does not push them down.
+        let field_rows=i64::from(layout.spots.iter().filter(|spot|!spot.deep).map(|spot|spot.of).max().unwrap_or(1));
         let at=|spot:&Spot|{
             let x=EDGE+i64::from(spot.column)*step;
-            let y=if spot.deep {TOP+(rows-1)*PITCH-i64::from(spot.slot)*PITCH} else {TOP+(rows-1)*PITCH/2+(2*i64::from(spot.slot)-i64::from(spot.of-1))*PITCH/2};
+            let y=if spot.deep {TOP+(rows-1)*PITCH-i64::from(spot.slot)*PITCH} else {TOP+(field_rows-1)*PITCH/2+(2*i64::from(spot.slot)-i64::from(spot.of-1))*PITCH/2};
             (x,y)
         };
         let name=|place:LocationId|self.label(Ref::Location(place));
-        let mut ways=Vec::new();let mut gates=Vec::new();
-        let mut spurs=vec![0i64;content.locations.len()];
+        // The road to a boss still standing is drawn in ink; every other way is the muted line.
+        let unfinished=own_tab&&a2_analysis::floors::clears(world,content).iter().all(|clear|clear.floor!=floor.number);
+        let road=if unfinished {self.road_to_boss(floor,layout)} else {BTreeSet::new()};
+        let mut ways=Vec::new();
+        // A way off the floor, as the place it leaves from, whether it is shut, the floor it leads to and what it says.
+        let mut leaving:Vec<(LocationId,bool,u8,String)>=Vec::new();
         for edge in content.edges.iter().filter(|edge|!content.is_retired(edge.id)) {
             let open=places::way_open(world,content,edge);
             let said=self.say_counted("places-way-said",edge.minutes,&[("{from}",name(edge.from)),("{to}",name(edge.to)),("{hidden}",if edge.hidden {self.say_plain("places-way-hidden",&[])} else {String::new()}),("{closed}",if open {String::new()} else {self.say_plain("places-way-closed",&[("{why}",self.waits_on(edge))])})]);
             match (layout.spot(edge.from),layout.spot(edge.to)) {
                 (Some(from),Some(to))=>{
                     let ((x0,y0),(x1,y1))=(at(from),at(to));
-                    ways.push(context! {closed=>!open,hidden=>edge.hidden,x0,y0,x1,y1,said});
+                    ways.push(context! {closed=>!open,hidden=>edge.hidden,route=>road.contains(&(edge.from,edge.to)),x0,y0,x1,y1,said});
                 },
-                // A way off the floor is a short spur with the floor it leads to.
                 (Some(here),None)|(None,Some(here))=>{
                     let other=if layout.spot(edge.from).is_some() {edge.to} else {edge.from};
                     let Some(beyond)=a2_analysis::floors::of_location(content,other) else {continue;};
                     if self.reached.is_some_and(|reached|beyond.number>reached)&&open {continue;}
-                    let (x,y)=at(here);
-                    // A boss room's spur runs up and out of the column; any other place's run down and left, one under another.
-                    let nth=&mut spurs[here.place.index()];
-                    let (dx,dy)=if here.deep {(26,-20)} else {(-18,18+*nth*12)};
-                    *nth+=1;
-                    gates.push(context! {closed=>!open,said,x,y,dx,dy,label_x=>x+dx+if here.deep {3} else {-3},label_y=>y+dy+3,anchor=>if here.deep {"start"} else {"end"},floor=>beyond.number});
+                    leaving.push((here.place,!open,beyond.number,said));
                 },
                 (None,None)=>{},
             }
         }
+        // Gates that leave one place toward floors in a run are one spur, said once: "floors 3 to 5" and not three labels.
+        let mut gates=Vec::new();
+        let mut spurs=vec![0i64;content.locations.len()];
+        for (place,closed,label,said) in merged_gates(leaving) {
+            let here=layout.spot(place).expect("a gate leaves a place of the floor");
+            let (x,y)=at(here);
+            // A boss room's spur runs up and out of the column; any other place's run down and left, one under another.
+            let nth=&mut spurs[place.index()];
+            let (dx,dy)=if here.deep {(26,-20)} else {(-18,18+*nth*12)};
+            *nth+=1;
+            gates.push(context! {closed,said,x,y,dx,dy,label_x=>x+dx+if here.deep {3} else {-3},label_y=>y+dy+3,anchor=>if here.deep {"start"} else {"end"},label});
+        }
+        // The map reaches as far down as its lowest name or dagger, so that the legend under it never stands on one.
+        let mut bottom=height;
         let drawn:Vec<_>=layout.spots.iter().map(|spot| {
             let (x,y)=at(spot);let place=&content.locations[spot.place.index()];let held=&figures[spot.place.index()];
             let radius=7+root(held.here.len());
@@ -111,19 +191,27 @@ impl<'a> Ctx<'a> {
             if !held.fell.is_empty() {note.push(self.say_plain("places-died-here",&[("{count}",held.fell.len().to_string())]));}
             if held.hunts>0 {note.push(self.say_counted("places-hunts",held.hunts,&[]));}
             let under=!spot.deep&&spot.column%2==1;
-            // The dead: a square each under the place, a row of eight at most.
+            // The dead: a dagger each under the place, a row of eight at most.
             let below=y+radius+if under {17} else {3};
+            let name_y=if under {y+radius+12} else {y-radius-5};
+            let rows=i64::try_from(held.fell.len().div_ceil(8)).expect("deaths fit");
+            bottom=bottom.max(y+radius).max(if under {name_y+4} else {0});
+            if rows>0 {bottom=bottom.max(below+DAGGER_DROP+(rows-1)*DAGGER_PITCH+3);}
             context! {
                 key=>self.key(Ref::Location(spot.place)),ground=>ground(place.kind),note=>note.join(" · "),x,y,radius,here=>held.here.len(),deep=>spot.deep,name=>name(spot.place),
-                name_y=>if under {y+radius+12} else {y-radius-5},
-                fell=>held.fell.iter().enumerate().map(|(index,(player,at,_))|{let index=i64::try_from(index).expect("deaths fit");context! {key=>self.key(Ref::Death(*player)),day=>at.day(),x=>x-radius+(index%8)*7,y=>below+(index/8)*7}}).collect::<Vec<_>>(),
+                name_y,
+                fell=>held.fell.iter().enumerate().map(|(index,(player,at,_))|{let index=i64::try_from(index).expect("deaths fit");context! {key=>self.key(Ref::Death(*player)),day=>at.day(),x=>x-radius+3+(index%8)*7,y=>below+DAGGER_DROP+(index/8)*DAGGER_PITCH}}).collect::<Vec<_>>(),
             }
         }).collect();
+        let height=bottom;
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
         // Said once for a screen reader, with each count agreeing with its noun.
         let label=format!("Floor {}: {} in {}, {} here",floor.number,plural(i64::try_from(here).expect("people fit"),"person","people"),plural(i64::try_from(drawn.len()).expect("places fit"),"place","places"),plural(i64::try_from(fell).expect("deaths fit"),"death","deaths"));
-        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,label,here,fell,ways,gates,places=>drawn})
+        let explained=unfinished.then_some("number: people there now");
+        // An unfinished floor's map is drawn tight: nothing stands in the margin above its first row.
+        let crop=if unfinished {TIGHT_TOP} else {0};
+        self.assets.render("floor-map.html",context! {width=>WIDTH,height=>height-crop,crop,floor=>floor.number,label,here,fell,ways,gates,places=>drawn,explained})
     }
     /// The floors told as a section of the story: a floor's tab draws its own floor, and the
     /// world draws a map for every floor it reached.

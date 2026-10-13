@@ -165,8 +165,9 @@ A surface's own rules live in the partial for its family and use components firs
 
 ## Information diet by surface kind
 
-- **Front page.** The claim as the title, up to four facts, the lead story, up to three others
-  as one-line headings, up to five finds and five losses, and the map or the days drawn once.
+- **Front page.** The claim as the title, up to four facts, the map or the days drawn once, the
+  lead story, then in two columns up to five finds, and up to two others as one-line headings with
+  up to five losses (names alone), each dated row on a strip of the tab's days.
   Ledgers, records, fame, the gazette and the rest are destinations opened from the guide, not
   one scroll.
 - **Player.** Lede, four facts, the life in at most five dated lines, closest ties, and the

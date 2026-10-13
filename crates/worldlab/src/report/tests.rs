@@ -802,7 +802,7 @@ fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {
     event(&mut saved,"intention-change",vec![PlayerId(1)],101);
     let before=saved.world.hash();let html=render(&saved);
     assert_eq!(html,render(&saved));assert_eq!(before,saved.world.hash());
-    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."),"a stalled run says it stopped, and why");
+    assert!(html.contains("stopped at its 10-day limit"),"a stalled run says it stopped, and why");
     assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
     assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
     assert!(html.contains("<section id=\"report-search\"")&&html.contains("aria-controls=\"report-search\""),"the offline export includes its floating search dialog and launcher");
@@ -2378,8 +2378,10 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert_eq!(pager(&html),[pager_entry("world","Front page","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","unfinished · day 9",false)].map(|(key,name,note,_)|{let shown=key=="floor-2";(key,name,note,shown)}));
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
-    assert!(whole.contains("One floor fell in 9 days")&&whole.contains("Floor 2 was still to be cleared, with ")&&whole.contains(" behind its door, when this run stopped at its 10-day limit."),"{whole}");
-    assert!(told.contains("Nobody has fought Asterius the Taurus King")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
+    // How the run ended is said once, under the kind of the page, and not as a closing note that repeats the title.
+    assert!(whole.contains("One floor fell in 9 days")&&whole.contains("The world · seed 1 · stopped at its 10-day limit"),"{whole}");
+    assert!(told.contains("Nobody has fought Asterius the Taurus King")&&told.contains("Floor 2 · stopped at its 10-day limit"),"{told}");
+    assert!(!whole.contains("was still to be cleared")&&!told.contains("remained uncleared"),"the closing note is the title again");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
@@ -2388,7 +2390,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let html=render(&never);
     assert_eq!(pager(&html),[pager_entry("world","Front page","day 3",false),pager_entry("floor-1","Floor 1","unfinished · day 3",true)],"a reader lands on the floor still being climbed");
     assert!(html.contains("<noscript>"));
-    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
+    assert!(html.contains("Floor 1 · stopped at its 10-day limit"));
     // A run that ended at its floor's fall has that floor completed, and the world.
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
     let html=render(&ended);
