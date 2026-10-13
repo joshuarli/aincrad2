@@ -114,9 +114,22 @@ whole-typed positive projections had zero differences after the NR1 fix. Parent
 Story and Narration module builds and focused guards passed at `df1a5af2`; logs
 are `.work/evidence/readers-build-df1a5af2.log`,
 `.work/evidence/story-guards-df1a5af2.log`, and
-`.work/evidence/narration-guards-df1a5af2.log`. BattlePack and World reader owners
-and independent reviewers are still running. World reader work covers 115 wire
-fields and a 298-reachable source audit; this is not complete reader approval.
+`.work/evidence/narration-guards-df1a5af2.log`. World reader implementation
+`68242ea3`/`29219404` and its independent review `1406170d`/`c11a3d3b` are
+root-integrated. All 58 native/Lean comparisons passed, including whole decoded
+values, accounting, checked scalars and error precedence. The reader covers 115
+wire fields and 298 reachable types, but not later runtime validation. Its
+accidental schema-traversal export was made private at `203b8524`. Parent module
+builds and World guards passed at `cc9ec802`; logs are
+`.work/evidence/full-readers-build-cc9ec802.log` and
+`.work/evidence/world-reader-guards-cc9ec802.log`.
+
+BattlePack implementation `faf384b3` is root-integrated at `1162d640`, with
+reader-only independent approval `5f6fabc6` integrated at `4b682461`: 1,343 paired
+controls passed, including 306 complete native projections. Retained owner
+guards and the full-body Release route are still in flight. These standalone
+reader reviews establish neither universal parity, runtime validity nor the
+shared six-pack budget contract.
 
 Story and Narration release routing is integrated at `46ea1fb8` with independent
 review `478bb041` and seven exact closure replacements. Review `5327c5b8` confirms
