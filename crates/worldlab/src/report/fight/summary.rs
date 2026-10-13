@@ -6,6 +6,7 @@ use a2_battle_text::{sheet,Mention,Reading,Viewpoint};
 use a2_battle::{ActorId,LifeState,Outcome,StatusId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,vitality_share,Origin,Tally};
+use super::super::works::figure;
 use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Ref},skeleton::Skeleton};
 
 /// A sheet's facts strip from labelled values.
@@ -129,7 +130,7 @@ impl<'a> Ctx<'a> {
                 html(match tone {Some(tone)=>format!("<span class=\"st-{tone}\">{word}</span>"),None=>word})
             }).collect();
             // What it did: the vitality its blows took, each technique it struck with and how often that landed, and whom it felled.
-            let mut deeds=vec![row.dealt.to_string()];
+            let mut deeds=vec![figure(row.dealt)];
             deeds.extend(said.used.iter().map(|(ability,count,landed)|format!("{} {landed} of {count}",self.mention(Rule::Ability(*ability)))));
             // Someone who went in to fight is told by their kills even when there were none.
             let fighting=fight.player(row.actor).is_some();
@@ -137,8 +138,8 @@ impl<'a> Ctx<'a> {
             let did=(row.dealt>0||!said.used.is_empty()||row.kills>0||fighting).then(||html(deeds.join(" · ")));
             let tally=context! {
                 actor=>row.actor.0,state,name=>html(self.combatant(fight,&rows,row)),arrived=>row.arrived.map(sheet::round_of),last_blow=>row.last_blow,
-                vitality=>context! {share=>vitality_share(row.state,row.end,row.max),said=>format!("{} / {}",row.end,row.max),label=>format!("{} of {} vitality left",row.end,row.max)},
-                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {share=>share(bar.end,bar.max),said=>format!("{} / {}",bar.end,bar.max),label=>format!("{} of {} nerve",bar.end,bar.max)}),
+                vitality=>context! {share=>vitality_share(row.state,row.end,row.max),said=>format!("{} / {}",figure(row.end),figure(row.max)),label=>format!("{} of {} vitality left",figure(row.end),figure(row.max))},
+                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {share=>share(bar.end,bar.max),said=>format!("{} / {}",figure(bar.end),figure(bar.max)),label=>format!("{} of {} nerve",figure(bar.end),figure(bar.max))}),
                 dealt=>row.dealt,kills=>row.kills,did,under,
             };
             (row.actor,tally)
