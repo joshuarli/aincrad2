@@ -30,6 +30,11 @@ retained once by digest under the evidence directory so `mutations check` can re
 inspect it without rebuilding per mutation. A record whose source, executable, expectation,
 corpus, profile or detector kind no longer matches current inputs does not count.
 
+`mutation-check --cases` may name only the comparison input registered by the expectation
+(`cases-file`), its fixed default corpus, or a conform corpus. Native and release-corpus
+checks use their own registered inputs and reject this override. An unregistered path fails
+before mutation evidence or engine-tree writes.
+
 Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 `not-applicable`. A timeout or unfinished shard is inconclusive; absent evidence is
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains

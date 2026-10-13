@@ -390,7 +390,7 @@ pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, com
     };
     let cases = match &entry.cases {
         Some(name) => { mutation_input(request, name, RetentionKind::Ordinary)?; inputs.join(name) },
-        None => crate::default_cases(&root),
+        None => crate::mutation::default_cases(&root),
     };
     let launcher = inputs.join(&command.program);
     let mut records = BTreeMap::new();

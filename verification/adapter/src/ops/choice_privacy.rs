@@ -149,6 +149,11 @@ fn load_corpus(root: &Path) -> Result<Vec<CorpusRecord>, String> {
     Ok(records)
 }
 
+/// Case identities from the exact corpus consumed by the choice-privacy runner.
+pub(crate) fn case_census(root: &Path) -> Result<Vec<String>, String> {
+    Ok(load_corpus(root)?.into_iter().map(|record| record.id).collect())
+}
+
 fn decode<T: for<'de> Deserialize<'de>>(record: &CorpusRecord) -> Result<T, String> {
     serde_json::from_value(record.case.clone()).map_err(|error| format!("{}: {error}", record.id))
 }

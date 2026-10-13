@@ -87,6 +87,59 @@ struct Outcome {
     note: String,
 }
 
+const BATTLE_INFO_CASE_IDS: [&str; 5] = [
+    "battle-hidden-health-does-not-change-view",
+    "battle-hidden-anatomy-does-not-change-view",
+    "battle-hidden-cooldown-does-not-change-view",
+    "battle-visible-health-control",
+    "blind-hearing-detects-an-unseen-target",
+];
+const RECIPE_INFO_CASE_IDS: [&str; 3] = [
+    "content-recipe-the-observer-was-not-taught",
+    "content-recipe-threshold-changes-candidate",
+    "learned-recipe-enables-practice-candidate",
+];
+const PRACTICE_REVIEW_CASE_IDS: [&str; 2] = [
+    "reviewed-recipe-threshold-changes-turn",
+    "learned-recipe-changes-practice-turn",
+];
+const EVIDENCE_CASE_IDS: [&str; 6] = [
+    "evidence-roots-0",
+    "evidence-roots-1",
+    "evidence-roots-2",
+    "evidence-roots-3",
+    "evidence-roots-4",
+    "evidence-roots-5",
+];
+const BOOK_BELIEF_SOURCE_CASE_ID: &str = "book-belief-source-projects-author";
+const HELD_AS_ACT_CASE_ID: &str = "told-incident-is-not-the-act";
+const CONTROLLER_KIND_CASE_ID: &str = "controller-kind-does-not-change-validation";
+const READING_INERT_CASE_ID: &str = "reading-the-views-is-inert";
+const JOURNAL_REASON_CASE_ID: &str = "journal-reasons-cite-known-events";
+const SCENARIO_REGISTER_CASE_ID: &str = "scenario-register-resolves";
+
+/// The full authored info run's case identities, shared with its report consumer.
+pub(crate) fn case_census() -> Result<Vec<String>, String> {
+    let mut ids: Vec<String> = pairs().into_iter().map(|pair| pair.id.to_string()).collect();
+    ids.extend(BATTLE_INFO_CASE_IDS.iter().map(|id| id.to_string()));
+    ids.extend(RECIPE_INFO_CASE_IDS.iter().map(|id| id.to_string()));
+    ids.extend(PRACTICE_REVIEW_CASE_IDS.iter().map(|id| id.to_string()));
+    ids.extend(EVIDENCE_CASE_IDS.iter().map(|id| id.to_string()));
+    ids.extend([
+        BOOK_BELIEF_SOURCE_CASE_ID,
+        HELD_AS_ACT_CASE_ID,
+        CONTROLLER_KIND_CASE_ID,
+        READING_INERT_CASE_ID,
+        JOURNAL_REASON_CASE_ID,
+        SCENARIO_REGISTER_CASE_ID,
+    ].into_iter().map(str::to_string));
+    ids.sort();
+    if ids.windows(2).any(|pair| pair[0] == pair[1]) {
+        return Err("info case census contains duplicate identities".into());
+    }
+    Ok(ids)
+}
+
 impl Outcome {
     fn failed(&self) -> bool {
         self.detector.is_some()
@@ -340,7 +393,7 @@ fn recipe_candidate_contains(world: &World, recipe: RecipeId, untaught: bool) ->
 /// same model helper used by the agent's crafting reckoning, and record whole-turn behavior.
 fn recipe_information_cases(world: &World) -> Vec<Outcome> {
     let Some((recipe, craft, career, threshold)) = recipe_threshold(world) else {
-        let mut candidate = outcome("content-recipe-threshold-changes-candidate", "A33", &["INF-03"], "positive-control");
+        let mut candidate = outcome(RECIPE_INFO_CASE_IDS[1], "A33", &["INF-03"], "positive-control");
         candidate.status = "integrity-failure";
         candidate.detector = Some("fixture-has-no-book-recipe-at-threshold");
         return vec![candidate];
@@ -356,7 +409,7 @@ fn recipe_information_cases(world: &World) -> Vec<Outcome> {
     let views_equal = serde_json::to_value(before.observe(PlayerId(OBSERVER))).unwrap()
         == serde_json::to_value(after.observe(PlayerId(OBSERVER))).unwrap();
 
-    let mut candidate = outcome("content-recipe-threshold-changes-candidate", "A33", &["INF-03"], "positive-control");
+    let mut candidate = outcome(RECIPE_INFO_CASE_IDS[1], "A33", &["INF-03"], "positive-control");
     candidate.expectation = "a one-point difficulty increase at the observer's work-out threshold removes this untaught recipe from the practice candidates".to_string();
     candidate.observed = format!("candidate {before_candidate}->{after_candidate}; observation {}; turn {}; review {}", if views_equal { "equal" } else { "differs" }, if before_turn == after_turn { "equal" } else { "differs" }, if before_review == after_review { "equal" } else { "differs" });
     candidate.surfaces.extend(["a2_model::craft::craft_recipes(untaught)".to_string(), "a2_agent::decide".to_string(), "a2_agent::review".to_string()]);
@@ -367,7 +420,7 @@ fn recipe_information_cases(world: &World) -> Vec<Outcome> {
         candidate.detector = Some("untaught-recipe-threshold-fixture-not-distinguishing");
     }
 
-    let mut real_pack = outcome("content-recipe-the-observer-was-not-taught", "A33", &["INF-03"], "policy-observation");
+    let mut real_pack = outcome(RECIPE_INFO_CASE_IDS[0], "A33", &["INF-03"], "policy-observation");
     real_pack.expectation = "record whether the current real-pack threshold mutation changes the observation or full Turn".to_string();
     real_pack.observed = format!("candidate {before_candidate}->{after_candidate}; observation {}; turn {}; review {}", if views_equal { "equal" } else { "differs" }, if before_turn == after_turn { "equal" } else { "differs" }, if before_review == after_review { "equal" } else { "differs" });
     real_pack.surfaces.extend(["World::observe".to_string(), "a2_agent::decide".to_string(), "a2_agent::review".to_string()]);
@@ -384,7 +437,7 @@ fn recipe_information_cases(world: &World) -> Vec<Outcome> {
     let unlearned_review = a2_agent::review(&unlearned.observe(PlayerId(OBSERVER)), &unlearned.content);
     let learned_review = a2_agent::review(&learned.observe(PlayerId(OBSERVER)), &learned.content);
 
-    let mut control = outcome("learned-recipe-enables-practice-candidate", "A33", &["INF-03"], "positive-control");
+    let mut control = outcome(RECIPE_INFO_CASE_IDS[2], "A33", &["INF-03"], "positive-control");
     control.expectation = "learning the recipe adds it to the observer's ordinary craft candidates below the discovery threshold".to_string();
     control.observed = format!("candidate {unlearned_candidate}->{learned_candidate}; turn {}; review {}", if unlearned_turn == learned_turn { "equal" } else { "differs" }, if unlearned_review == learned_review { "equal" } else { "differs" });
     control.surfaces.extend(["a2_model::craft::craft_recipes(known)".to_string(), "a2_agent::decide".to_string(), "a2_agent::review".to_string()]);
@@ -507,7 +560,7 @@ fn practice_review_information_cases(world: &World) -> Vec<Outcome> {
                 == serde_json::to_value(after.observe(PlayerId(OBSERVER))).unwrap();
             let before_turn = a2_agent::decide(&before.observe(PlayerId(OBSERVER)), &before.content);
             let after_turn = a2_agent::decide(&after.observe(PlayerId(OBSERVER)), &after.content);
-            let mut out = outcome("reviewed-recipe-threshold-changes-turn", "A33", &["INF-03"], "positive-control");
+            let mut out = outcome(PRACTICE_REVIEW_CASE_IDS[0], "A33", &["INF-03"], "positive-control");
             out.expectation = "a one-point content threshold change alters the review plan, and the subsequent decision can follow the resulting mind state".to_string();
             out.observed = format!("initial observation {}; plan {before_plan:?}->{after_plan:?}; post-review observation {}; turn {}", if initial_views_equal { "equal" } else { "differs" }, if planned_views_equal { "equal" } else { "differs" }, if before_turn == after_turn { "equal" } else { "differs" });
             out.surfaces.extend(["a2_agent::review".to_string(), "a2_agent::decide".to_string()]);
@@ -520,7 +573,7 @@ fn practice_review_information_cases(world: &World) -> Vec<Outcome> {
             cases.push(out);
         }
         Err(error) => {
-            let mut out = outcome("reviewed-recipe-threshold-changes-turn", "A33", &["INF-03"], "positive-control");
+            let mut out = outcome(PRACTICE_REVIEW_CASE_IDS[0], "A33", &["INF-03"], "positive-control");
             out.status = "integrity-failure";
             out.detector = Some("recipe-review-fixture-construction");
             out.note = error;
@@ -543,7 +596,7 @@ fn practice_review_information_cases(world: &World) -> Vec<Outcome> {
             learned.players[OBSERVER as usize].mind = a2_sim::mind::Mind::from(learned_review);
             let unlearned_turn = a2_agent::decide(&unlearned.observe(PlayerId(OBSERVER)), &unlearned.content);
             let learned_turn = a2_agent::decide(&learned.observe(PlayerId(OBSERVER)), &learned.content);
-            let mut out = outcome("learned-recipe-changes-practice-turn", "A33", &["INF-03"], "positive-control");
+            let mut out = outcome(PRACTICE_REVIEW_CASE_IDS[1], "A33", &["INF-03"], "positive-control");
             out.expectation = "own learned-recipe knowledge below the discovery threshold enables the planned Make step and changes the subsequent Turn".to_string();
             out.observed = format!("plan {unlearned_plan:?}->{learned_plan:?}; turn {}", if unlearned_turn == learned_turn { "equal" } else { "differs" });
             out.surfaces.extend(["a2_agent::review".to_string(), "a2_agent::decide".to_string()]);
@@ -556,7 +609,7 @@ fn practice_review_information_cases(world: &World) -> Vec<Outcome> {
             cases.push(out);
         }
         Err(error) => {
-            let mut out = outcome("learned-recipe-changes-practice-turn", "A33", &["INF-03"], "positive-control");
+            let mut out = outcome(PRACTICE_REVIEW_CASE_IDS[1], "A33", &["INF-03"], "positive-control");
             out.status = "integrity-failure";
             out.detector = Some("recipe-review-fixture-construction");
             out.note = error;
@@ -1336,8 +1389,8 @@ fn battle_pair_outcome(id: &str, scenario: &str, hidden: bool, a: &mut Battle<'_
 fn battle_information_cases() -> Vec<Outcome> {
     let mut cases = Vec::new();
     for (id, health_a, health_b, gone_a, gone_b) in [
-        ("battle-hidden-health-does-not-change-view", 1000, 400, false, false),
-        ("battle-hidden-anatomy-does-not-change-view", 1000, 1000, false, true),
+        (BATTLE_INFO_CASE_IDS[0], 1000, 400, false, false),
+        (BATTLE_INFO_CASE_IDS[1], 1000, 1000, false, true),
     ] {
         let pack = information_battle_pack(0);
         let setup_a = information_battle_setup(true, false, health_a, gone_a);
@@ -1359,7 +1412,7 @@ fn battle_information_cases() -> Vec<Outcome> {
     );
     let (first_a, first_b) = (first_battle_request(&mut a).expect("left fixture awaits a choice"), first_battle_request(&mut b).expect("right fixture awaits a choice"));
     if first_a.actor != BattleActorId(0) || first_b.actor != BattleActorId(0) {
-        let mut out = outcome("battle-hidden-cooldown-does-not-change-view", "A33", &["INF-05", "INF-06"], "conformance");
+        let mut out = outcome(BATTLE_INFO_CASE_IDS[2], "A33", &["INF-05", "INF-06"], "conformance");
         out.status = "fail";
         out.detector = Some("fixture-viewer-did-not-open");
         out.note = format!("first actors {:?}/{:?}", first_a.actor, first_b.actor);
@@ -1380,7 +1433,7 @@ fn battle_information_cases() -> Vec<Outcome> {
         })();
         match steps {
             Ok((request_a, request_b, ready_a, ready_b)) => {
-                let mut out = battle_pair_outcome("battle-hidden-cooldown-does-not-change-view", "A33", true, &mut a, &request_a, &mut b, &request_b);
+                let mut out = battle_pair_outcome(BATTLE_INFO_CASE_IDS[2], "A33", true, &mut a, &request_a, &mut b, &request_b);
                 out.note = format!("enemy ability ready_at {ready_a:?}/{ready_b:?}");
                 if ready_a == ready_b {
                     out.status = "fail";
@@ -1389,7 +1442,7 @@ fn battle_information_cases() -> Vec<Outcome> {
                 cases.push(out);
             }
             Err(e) => {
-                let mut out = outcome("battle-hidden-cooldown-does-not-change-view", "A33", &["INF-05", "INF-06"], "conformance");
+                let mut out = outcome(BATTLE_INFO_CASE_IDS[2], "A33", &["INF-05", "INF-06"], "conformance");
                 out.status = "integrity-failure";
                 out.detector = Some("battle-fixture-integrity");
                 out.note = e;
@@ -1406,7 +1459,7 @@ fn battle_information_cases() -> Vec<Outcome> {
         Battle::try_new(&pack, &visible_b, Recorder::Log).expect("the visible control pair is valid"),
     );
     let (request_a, request_b) = (first_battle_request(&mut a).expect("visible control awaits a choice"), first_battle_request(&mut b).expect("visible control pair awaits a choice"));
-    cases.push(battle_pair_outcome("battle-visible-health-control", "A33", false, &mut a, &request_a, &mut b, &request_b));
+    cases.push(battle_pair_outcome(BATTLE_INFO_CASE_IDS[3], "A33", false, &mut a, &request_a, &mut b, &request_b));
 
     let pack = information_battle_pack(0);
     let hearing_setup = information_battle_setup(true, false, 1000, false);
@@ -1420,7 +1473,7 @@ fn battle_information_cases() -> Vec<Outcome> {
     let heard_offered = heard.view.legal.iter().any(|choice| choice.target == Some(BattleActorId(1)));
     let unheard_target = unheard.view.enemies.iter().any(|enemy| enemy.id == BattleActorId(1));
     let unheard_offered = unheard.view.legal.iter().any(|choice| choice.target == Some(BattleActorId(1)));
-    let mut out = outcome("blind-hearing-detects-an-unseen-target", "A36", &["INF-05", "INF-06"], "conformance");
+    let mut out = outcome(BATTLE_INFO_CASE_IDS[4], "A36", &["INF-05", "INF-06"], "conformance");
     out.expectation = "hearing detects at distance one, retains side/species/threat, blindness withholds visual detail, and hearing loss removes the target".to_string();
     out.observed = format!("heard {:?}, offered {heard_offered}; deaf present {unheard_target}, offered {unheard_offered}", heard_target.map(|target| (target.side, target.species, target.threat, target.visible, target.distance, target.health, target.life)));
     if heard_target.is_none() || !heard_offered || heard_target.is_some_and(|target| target.side != BattleSideId(1) || target.species != BattleSpeciesId(0) || target.threat != 0 || target.visible || target.distance != u8::MAX || target.health != 0 || target.life.is_some()) || unheard_target || unheard_offered {
@@ -1592,7 +1645,7 @@ fn evidence_case(world: &World, oracle: &Oracle) -> Vec<Outcome> {
         [&[7], &[7, 7], &[7, 9], &[7, 9, 7], &[7, 7, 9, 9, 7], &[1, 2, 3, 4, 5, 6]];
     let mut results = Vec::new();
     for (n, roots) in sequences.into_iter().enumerate() {
-        let mut out = outcome(&format!("evidence-roots-{n}"), "A48", &["INF-13", "INF-04"], "conformance");
+        let mut out = outcome(EVIDENCE_CASE_IDS[n], "A48", &["INF-13", "INF-04"], "conformance");
         let content = &world.content;
         let mut store = IncidentStore::default();
         let relations = [];
@@ -1639,7 +1692,7 @@ fn evidence_case(world: &World, oracle: &Oracle) -> Vec<Outcome> {
 /// Belief provenance is projected through the authored item's author lookup. A printed source
 /// with no author becomes observed, while an authored guide keeps both its author and item id.
 fn book_belief_source_case(world: &World) -> Outcome {
-    let mut out = outcome("book-belief-source-projects-author", "A34", &["INF-04"], "conformance");
+    let mut out = outcome(BOOK_BELIEF_SOURCE_CASE_ID, "A34", &["INF-04"], "conformance");
     let mut w = world.clone();
     let reader = PlayerId(OBSERVER);
     let authored = ItemId(u32::try_from(w.items.len()).expect("item index fits"));
@@ -1686,7 +1739,7 @@ fn book_belief_source_case(world: &World) -> Outcome {
 /// INF-13: a told incident is the teller's claim, not the act. A person is told of an act
 /// they did not see; the engine's standing of what they hold is compared with the model's.
 fn held_as_act_case(world: &World, oracle: &Oracle) -> Outcome {
-    let mut out = outcome("told-incident-is-not-the-act", "A48", &["INF-13"], "conformance");
+    let mut out = outcome(HELD_AS_ACT_CASE_ID, "A48", &["INF-13"], "conformance");
     let (teller, hearer, thief, victim, framed) = (PlayerId(2), PlayerId(5), PlayerId(3), PlayerId(4), PlayerId(6));
     let mut w = world.clone();
     let seen = Incident {
@@ -1758,7 +1811,7 @@ fn held_as_act_case(world: &World, oracle: &Oracle) -> Outcome {
 /// The same turns are applied to a native and an external controller's world; reports and
 /// resulting observations are compared with the controller label masked.
 fn controller_kind_case(world: &World) -> Outcome {
-    let mut out = outcome("controller-kind-does-not-change-validation", "A37", &["INF-09"], "conformance");
+    let mut out = outcome(CONTROLLER_KIND_CASE_ID, "A37", &["INF-09"], "conformance");
     let me = PlayerId(OBSERVER);
     let town = world.players[me.index()].body.location;
     let turns = vec![
@@ -1806,7 +1859,7 @@ fn controller_kind_case(world: &World) -> Outcome {
 /// causal future reads. Two copies advance in lockstep; one is read at every wake, the other
 /// never. The worlds are compared by their snapshot with the non-causal tallies excluded.
 fn reading_is_inert_case(world: &World) -> Outcome {
-    let mut out = outcome("reading-the-views-is-inert", "A37", &["INF-10"], "conformance");
+    let mut out = outcome(READING_INERT_CASE_ID, "A37", &["INF-10"], "conformance");
     let me = PlayerId(OBSERVER);
     let mut read = world.clone();
     let mut unread = world.clone();
@@ -1846,7 +1899,7 @@ fn reading_is_inert_case(world: &World) -> Outcome {
 /// cited number is a pointer into the whole record. An event is known to its reader exactly
 /// when the reader's own journal lists it, which is how the engine decides what to tell them.
 fn journal_reasons_case(world: &World) -> Outcome {
-    let mut out = outcome("journal-reasons-cite-known-events", "A35", &["INF-08", "INF-07"], "conformance");
+    let mut out = outcome(JOURNAL_REASON_CASE_ID, "A35", &["INF-08", "INF-07"], "conformance");
     let mut w = world.clone();
     w.run_until(SimTime::ZERO.plus_minutes(a2_base::time::MINUTES_PER_DAY * 6));
     let (mut cited, mut unknown) = (0u32, 0u32);
@@ -1983,7 +2036,7 @@ fn run_small_state(world: &World, profile: &Profile, oracle: &Oracle) -> Vec<Out
 fn check_scenarios(root: &Path, known: &std::collections::BTreeSet<String>) -> Vec<Outcome> {
     let mut results = Vec::new();
     let path = root.join("verification/corpus/paired/scenarios.json");
-    let mut out = outcome("scenario-register-resolves", "R8", &["INF-02"], "register");
+    let mut out = outcome(SCENARIO_REGISTER_CASE_ID, "R8", &["INF-02"], "register");
     match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<Value>(&t).map_err(|e| e.to_string())) {
         Err(e) => {
             out.status = "fail";
@@ -2084,22 +2137,35 @@ pub fn run_info(o: &Options) -> ExitCode {
         if o.only.is_none() || o.only.as_deref().is_some_and(|id| id.starts_with("evidence-roots-")) {
             outcomes.extend(evidence_case(&world, &oracle).into_iter().filter(|case| selected(&case.id)));
         }
-        if selected("told-incident-is-not-the-act") {
+        if selected(HELD_AS_ACT_CASE_ID) {
             outcomes.push(held_as_act_case(&world, &oracle));
         }
-        if selected("controller-kind-does-not-change-validation") {
+        if selected(CONTROLLER_KIND_CASE_ID) {
             outcomes.push(controller_kind_case(&world));
         }
-        if selected("reading-the-views-is-inert") {
+        if selected(READING_INERT_CASE_ID) {
             outcomes.push(reading_is_inert_case(&world));
         }
-        if selected("journal-reasons-cite-known-events") {
+        if selected(JOURNAL_REASON_CASE_ID) {
             outcomes.push(journal_reasons_case(&world));
         }
     }
     if o.only.is_none() && !o.small_state {
         let known: std::collections::BTreeSet<String> = outcomes.iter().map(|r| r.id.clone()).collect();
         outcomes.extend(check_scenarios(&o.root, &known));
+        let mut actual_ids: Vec<_> = outcomes.iter().map(|outcome| outcome.id.clone()).collect();
+        actual_ids.sort();
+        let expected_ids = match case_census() {
+            Ok(ids) => ids,
+            Err(error) => {
+                eprintln!("a2-verification: cannot construct info case census: {error}");
+                return ExitCode::from(2);
+            }
+        };
+        if actual_ids != expected_ids {
+            eprintln!("a2-verification: full info run differs from its registered case census");
+            return ExitCode::from(2);
+        }
     }
     outcomes.sort_by(|a, b| a.id.cmp(&b.id));
     let mut failed = 0;
