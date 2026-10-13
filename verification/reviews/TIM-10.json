@@ -1,0 +1,18 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "TIM-10",
+  "reviewer": "formal-time-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "49a6904e1f4c101c7ffe83ee46d636060627f4796947bc6ec77dd9569957fa9a",
+    "formal": [
+      {
+        "registry_fingerprint": "42e6ee8a92ec969bfc23e72a5d16df2a2b078b03201c25be2049475d3bde43f9",
+        "theorem": "Aincrad.Time.advance_split"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "8402289171f03c3e2d382b26cfd0572d36687046382e572917d190979326abff"
+  }
+}

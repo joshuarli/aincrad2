@@ -1,0 +1,26 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "TIM-03",
+  "reviewer": "formal-time-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "a84a2756a99fb8c031199d6b0c9f7ef22f99aec117f4ae0725d4107d2eef8c36",
+    "formal": [
+      {
+        "registry_fingerprint": "f5bec819b73f49cf588fd994bcd810d4736f8f72386528b8260f55039a08a11b",
+        "theorem": "Aincrad.Time.popped_not_before_clock"
+      },
+      {
+        "registry_fingerprint": "4bef058289f9dd36aa673bf835e991c46bcb90d17a5c57188b18ee371db6f2d4",
+        "theorem": "Aincrad.Time.schedule_fresh"
+      },
+      {
+        "registry_fingerprint": "f71d3944f063fb77c94d33671bc5667e0660c9236d57e106fd657a56bd40bc6e",
+        "theorem": "Aincrad.Time.schedule_valid"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "486bdca4a3286199c87d8d4687754535379c4b6269e95fc8561e5702d85ed632"
+  }
+}
