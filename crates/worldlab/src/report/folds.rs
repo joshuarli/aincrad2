@@ -74,18 +74,20 @@ impl Ctx<'_> {
                 .or_else(||granted(id))
                 .or_else(||pack.items.iter().position(|piece|piece.ability==id).map(|at|ItemRef(u16::try_from(at).expect("an item fits"))).filter(|drink|drunk(*drink)).map(|drink|Ref::Term(Term::Consumable(drink))))
         };
+        let kept_alone=|id:AbilityId|ability(id).is_some_and(|parent|Some(parent)==granted(id)||matches!(parent,Ref::Term(Term::Consumable(_))));
         let parent=match term {
             Term::Rule(Rule::Family(_))|Term::WeaponType(_)=>return None,
             Term::Rule(Rule::Species(species))=>{if creature(species).is_some() {return None;} None},
             Term::Rule(Rule::Equipment(piece)) if !pack.equipment[piece.index()].natural&&worn(piece)=>return None,
             Term::Consumable(drink) if drunk(drink)=>return None,
             Term::Rule(Rule::Prosthetic(made)) if links.prosthetics.iter().any(|mirrored|*mirrored==Some(made))=>return None,
-            // What only a weapon family grants is a sheet of its own, which the weapon type's sheet links to one technique to a line.
-            Term::Rule(Rule::Ability(id)) if granted(id).is_some()&&ability(id)==granted(id)=>return None,
+            // What only a weapon family grants, or every draught shares, is a sheet of its own: the sheet of the weapon type or of
+            // the draught links to it and keeps no card of it.
+            Term::Rule(Rule::Ability(id)) if kept_alone(id)=>return None,
             Term::Rule(Rule::Ability(id))=>ability(id),
             Term::Rule(Rule::Cue(cue))=>{
                 let shown=pack.abilities.iter().position(|ability|ability.telegraph.iter().any(|tell|tell.cue==cue)).map(|at|AbilityId(u16::try_from(at).expect("an ability fits")));
-                match shown {Some(id) if granted(id).is_some()&&ability(id)==granted(id)=>return None,Some(id)=>ability(id),None=>None}
+                match shown {Some(id) if kept_alone(id)=>return None,Some(id)=>ability(id),None=>None}
             },
             Term::Rule(Rule::Equipment(piece))=>equipment(piece),
             Term::Doctrine(doctrine)=>carrier(&|species|species.doctrine==doctrine),

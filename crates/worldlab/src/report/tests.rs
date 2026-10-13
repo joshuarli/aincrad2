@@ -949,6 +949,8 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     let kind=saved.world.items[weapon.index()].kind;
     saved.content.items[kind.index()].rarity=a2_content::ItemRarity::Epic;
     saved.content.items[kind.index()].name="<forged & blade>".into();
+    // What no vendor sells says its wear on its sheet.
+    saved.content.items[kind.index()].buy_price=0;saved.content.items[kind.index()].sell_price=0;
     saved.world.items[weapon.index()].plus=3;saved.world.items[weapon.index()].durability=17;
     let html=render(&saved);
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
@@ -1948,7 +1950,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     assert_eq!((row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),("2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
     assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
     let (eyebrow,text)=entry(Term::WeaponType(kind));
-    assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");
+    assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&text.contains("The family: aptitude and proficiency")&&text.contains("data-section=\"opened\""),"{text}");
 }
 /// What an entry may not say of something no rule reads: a note to its authors, not to a reader.
 const DEVELOPER_NOTE:&str="No effect";

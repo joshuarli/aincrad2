@@ -1207,6 +1207,7 @@ impl<'a> Ctx<'a> {
         }
         let story=instance.and_then(|instance|self.thing_story(instance));
         let strip=instance.and_then(|instance|self.thing_strip(instance));
+        let has_story=story.is_some();
         let mut preview=Vec::new();
         if let Some(held)=held {
             if item.durability>0 {preview.push(format!("Durability {} / {}",held.durability,item.durability));}
@@ -1248,8 +1249,8 @@ impl<'a> Ctx<'a> {
             let story=strip.unwrap_or_else(||self.listed(rows,|_|String::new()));
             sheet=sheet.section("story","Where it has been",None,story);
         }
-        // A piece with no upgrade is one of its kind's copies, and says how many the world holds; an upgraded one is its own.
-        if held.is_some_and(|held|held.plus==0) {
+        // A piece with no upgrade and no story of its own is one of its kind's copies, and says how many the world holds.
+        if !has_story&&held.is_some_and(|held|held.plus==0) {
             let copies=saved.world.items.iter().filter(|piece|piece.kind==id).count();
             if copies>1 {sheet=sheet.section("copies","",None,format!("<p class=\"remark\">One of {} copies in the world.</p>",super::grouped(copies as u64)));}
         }
@@ -1264,7 +1265,10 @@ impl<'a> Ctx<'a> {
         };
         let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),sorted_by.map_or_else(String::new,|kind|format!(" · {kind}")));
         let tip=preview.join("\n");
-        Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
+        // A weapon's type is the link its kind line ends in: it opens the family of fighting techniques for it.
+        let family=item.weapon_type.filter(|_|matches!(item.kind,a2_content::ItemKind::Weapon)).and_then(|kind|links.family_types.iter().position(|held|*held==Some(kind)))
+            .map_or_else(String::new,|family|self.data("eyebrow-of",self.key(Ref::Term(super::codex::Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))))));
+        Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}{family}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }
 

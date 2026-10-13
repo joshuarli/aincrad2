@@ -94,3 +94,14 @@ a.more > .ic { display: none; }
 .modal[data-kind="directory"] { width: min(88rem, 100%); }
 /* A name that wraps in a narrow column leaves its note its own line. */
 .directory-entities > li { flex-wrap: wrap; }
+/* A ladder's rung is a small heading over its techniques, with nothing between. */
+.modal-body .ladder h3 { margin-top: 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal-body .ladder h3 + * { margin-top: 0; }
+/* A note under a list names its weapons in words: their pictures are in the list above. */
+.remark .ic { display: none; }
+/* A strip's day axis runs the strip's width; the life chart's axis, which indents for its labels, is not this one. */
+.strip .axis { margin: 0; }
+/* An amount is one line of its own, a label and its bar, laid in the figure's two columns. */
+.amounts > .amount { display: contents; }
+.amounts i[data-fill="green"] { --fill: var(--hp-high); } .amounts i[data-fill="amber"] { --fill: var(--stamina); }
+.amounts i[data-fill="blue"] { --fill: var(--nerve); } .amounts i[data-fill="red"] { --fill: var(--bad); } .amounts i[data-fill="grey"] { --fill: var(--muted); }

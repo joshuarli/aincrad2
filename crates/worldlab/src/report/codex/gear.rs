@@ -40,12 +40,17 @@ impl Ctx<'_> {
         (ability.proficiency>0).then(||self.scale(ScaleName::SkillProficiency).read(ability.proficiency).word().to_owned())
     }
 
+    /// A gauge by its name in a sentence, as the link that opens it.
+    fn gauge_name(&self,gauge:GaugeId)->String {
+        self.mention_as(Rule::Gauge(gauge),&self.term_label(Term::Rule(Rule::Gauge(gauge))).to_lowercase())
+    }
+
     /// The first thing a technique does to its target on a hit, in a word: the status it puts on them, else the gauge it drains.
     fn gist(&self,effects:&[Effect])->Option<String> {
         for effect in effects {
             let found=match effect {
                 Effect::ApplyStatus {status,who:Who::Target,..}=>Some(self.mention_as(Rule::Status(*status),&self.term_label(Term::Rule(Rule::Status(*status))).to_lowercase())),
-                Effect::Gauge {gauge,amount:Quantity::Const(value),share:false,who:Who::Target} if *value<0=>Some(self.mention_as(Rule::Gauge(*gauge),&self.term_label(Term::Rule(Rule::Gauge(*gauge))).to_lowercase())),
+                Effect::Gauge {gauge,amount:Quantity::Const(value),share:false,who:Who::Target} if *value<0=>Some(self.gauge_name(*gauge)),
                 Effect::Damage(spec)=>self.gist(&spec.on_hit),
                 Effect::If {then,..}=>self.gist(then),
                 _=>None,
@@ -78,8 +83,7 @@ impl Ctx<'_> {
                     });
                 },
                 Effect::Gauge {gauge,amount:Quantity::Const(value),share:false,who:Who::Target}=>{
-                    let name=self.term_label(Term::Rule(Rule::Gauge(*gauge))).to_lowercase();
-                    out.push(format!("{} {}{}",escape(&name),if *value<0 {"−"} else {"+"},value.abs()));
+                    out.push(format!("{} {}{}",self.gauge_name(*gauge),if *value<0 {"−"} else {"+"},value.abs()));
                 },
                 Effect::If {when,then,..}=>{
                     let mut inner=Vec::new();
@@ -132,15 +136,19 @@ impl Ctx<'_> {
         let damage=self.weapon_damage(ability);
         let stamina=pack.core.stamina;
         let paid=ability.costs.iter().find(|(gauge,_)|Some(*gauge)==stamina).map_or(0,|(_,amount)|*amount);
-        let also=ability.costs.iter().filter(|(gauge,_)|Some(*gauge)!=stamina).map(|(gauge,amount)|format!("+ {amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge))).to_lowercase())).collect::<Vec<_>>().join(" ");
-        let name=self.mention(Term::Rule(Rule::Ability(id)));
+        let also=ability.costs.iter().filter(|(gauge,_)|Some(*gauge)!=stamina).map(|(gauge,amount)|format!("+ {amount} {}",self.gauge_name(*gauge))).collect::<Vec<_>>().join(" ");
+        // Under its family's sheet a technique goes by what sets it apart ("Back Swing"), not the family's name before it.
+        let full=self.term_label(Term::Rule(Rule::Ability(id)));
+        let family=pack.families.iter().find(|family|family.abilities.contains(&id)).map(|family|readable(&family.name));
+        let short=family.and_then(|family|full.strip_prefix(&format!("{family} ")).map(proper_name)).unwrap_or(full);
+        let name=self.mention_as(Term::Rule(Rule::Ability(id)),&short);
         context! {
             name=>html(name),
             effect=>html(clauses.join(", ")),
             damage=>damage.map(|damage|percent(i64::from(damage))),
             share=>share(i64::from(damage.unwrap_or(0)),i64::from(most)),
             cost=>paid,
-            also=>escape(&also),
+            also=>html(also),
             instant=>ability.startup==0&&ability.recovery==0&&ability.active==0,
             timing=>self.ability_timing(ability),
             startup=>ability.startup,
@@ -224,7 +232,8 @@ impl Ctx<'_> {
         if !techniques.is_empty() {sheet=sheet.section("techniques","Techniques",None,self.listed(techniques,|left|format!("and {left} more")));}
         let rarity=kind.map_or_else(String::new,|kind|self.data("rarity",crate::report::rarity_name(saved.content.items[kind.index()].rarity)));
         let eyebrow=format!("{} · {family}",if def.natural {"Natural weapon"} else {"Weapon in a fight"});
-        let attrs=format!("{}{}{}{}{}{rarity}",self.data("size","narrow"),self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term),self.icon_attr(self.term_icon(term)));
+        let sorted=self.data("eyebrow-of",self.key(Ref::Term(Term::Rule(Rule::Family(weapon.family)))));
+        let attrs=format!("{}{}{}{}{}{rarity}{sorted}",self.data("size","narrow"),self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term),self.icon_attr(self.term_icon(term)));
         Some(Entry {kind:term.kind(),eyebrow,title:proper_name(&self.term_label(term)),tip:String::new(),body:sheet.html(self.assets),attrs})
     }
 
@@ -251,23 +260,23 @@ impl Ctx<'_> {
 
         // What it does: the amounts of each case and then of every case, drawn on one scale.
         let core=&pack.core;
-        let gain=|gauge:GaugeId|if Some(gauge)==core.stamina {"stamina"} else if Some(gauge)==core.morale {"nerve"} else {"hp-high"};
+        let gain=|gauge:GaugeId|if Some(gauge)==core.stamina {"amber"} else if Some(gauge)==core.morale {"blue"} else {"green"};
         let mut amounts:Vec<Value>=Vec::new();
         let mut cased=false;
         let lay=|label:String,effects:&[Effect],amounts:&mut Vec<Value>|{
             for effect in effects {
                 match effect {
                     Effect::Gauge {gauge,amount:Quantity::Const(value),share,who:_}=>{
-                        let name=self.term_label(Term::Rule(Rule::Gauge(*gauge))).to_lowercase();
+                        let name=self.gauge_name(*gauge);
                         let (said,bar)=if *share {(format!("{} max {name}",signed_percent(i64::from(*value))),value.abs()/10)} else {(format!("{value:+} {name}"),value.abs())};
-                        amounts.push(context! {label=>html(label.clone()),bar=>bar,fill=>if *value<0 {"bad"} else {gain(*gauge)},said=>said});
+                        amounts.push(context! {label=>html(label.clone()),bar=>bar,fill=>if *value<0 {"red"} else {gain(*gauge)},said=>html(said)});
                     },
                     Effect::ApplyStatus {status,ticks,..}=>{
                         let lasting=if *ticks>0 {*ticks} else {pack.statuses[status.index()].duration};
-                        let name=self.term_label(Term::Rule(Rule::Status(*status))).to_lowercase();
-                        amounts.push(context! {label=>html(label.clone()),bar=>lasting,unit=>"1.2".to_owned(),fill=>"muted",said=>format!("{name}, {}",self.ticks(lasting))});
+                        let name=self.mention_as(Rule::Status(*status),&self.term_label(Term::Rule(Rule::Status(*status))).to_lowercase());
+                        amounts.push(context! {label=>html(label.clone()),bar=>lasting,unit=>"1.2".to_owned(),fill=>"grey",said=>html(format!("{name}, {}",self.ticks(lasting)))});
                     },
-                    other=>amounts.push(context! {label=>html(label.clone()),bar=>0,said=>self.prose(&self.effect(other))}),
+                    other=>amounts.push(context! {label=>html(label.clone()),bar=>0,said=>html(self.prose(&self.effect(other)))}),
                 }
             }
         };
@@ -287,7 +296,11 @@ impl Ctx<'_> {
         if used.interrupt.by_stagger {stopped.push(match core.staggered {Some(status)=>format!("being {}",self.mention_as(Rule::Status(status),&self.term_label(Term::Rule(Rule::Status(status))).to_lowercase())),None=>"a stagger".to_owned()});}
         if used.interrupt.by_damage {stopped.push("taking any damage".to_owned());}
         if !stopped.is_empty() {body.push_str(&format!("<p class=\"remark\">Stopped by {} during the {} of startup.</p>",stopped.join(" or "),self.ticks(used.startup)));}
-        sheet=sheet.section("does",format!("What {} does",Self::gerund(&verb)),None,body);
+        // A verb that is also the name of a status, a wound, a gauge or a stat ("binding") would name that term in plain words.
+        let doing=Self::gerund(&verb);
+        let a_term=pack.statuses.iter().map(|status|&status.name).chain(pack.wounds.iter().map(|wound|&wound.name)).chain(pack.gauges.iter().map(|gauge|&gauge.name)).chain(pack.stats.iter().map(|stat|&stat.name)).any(|name|readable(name)==doing);
+        let heading=if a_term {"What it does".to_owned()} else {format!("What {doing} does")};
+        sheet=sheet.section("does",heading,None,body);
         let rarity=crate::report::rarity_name(item.rarity);
         let attrs=format!("{}{}{}",self.data("size","narrow"),self.data("rarity",rarity),self.icon_attr(self.term_icon(term)));
         Some(Entry {kind:term.kind(),eyebrow:format!("Carried into a fight · {rarity}"),title:proper_name(&self.term_label(term)),tip:String::new(),body:sheet.html(self.assets),attrs})
@@ -359,16 +372,19 @@ impl Ctx<'_> {
         let most=techniques.iter().filter_map(|(_,ability)|self.weapon_damage(ability)).max().unwrap_or(0);
         let (opened,open):(Vec<&(AbilityId,&AbilityDef)>,Vec<&(AbilityId,&AbilityDef)>)=techniques.iter().partition(|(_,ability)|ability.proficiency>0);
         let lines=|which:&[&(AbilityId,&AbilityDef)]|which.iter().map(|(id,ability)|self.technique_line(*id,ability,most)).collect::<Vec<_>>();
+        let stamina=html(pack.core.stamina.map_or_else(||"Stamina".to_owned(),|gauge|self.mention_as(Rule::Gauge(gauge),"Stamina")));
         let words=|count:usize|a2_base::prose::number_word(count);
         let family_name=self.mention_as(Rule::Family(family),&readable(&def.name));
-        let lede=match (opened.len(),open.len()) {
+        let said=|family_name:&str|match (opened.len(),open.len()) {
             (0,_)=>format!("The {} techniques of the {family_name}; none needs proficiency.",words(techniques.len())),
             (_,0)=>format!("The {} techniques of the {family_name}; all open as proficiency grows.",words(techniques.len())),
             (some,none)=>format!("The {} techniques of the {family_name}; {} open as proficiency grows, {} need none.",words(techniques.len()),words(some),words(none)),
         };
+        let lede=said(&family_name);
+        let tip=said(&readable(&def.name));
         let mut sheet=Skeleton::new(format!("{}{}",lede,self.rules_link(Rule::Family(family),"The family: aptitude and proficiency")));
-        if !opened.is_empty() {sheet=sheet.section("opened","Opened by proficiency",None,self.assets.render("gear.html",context! {view=>"techniques",header=>true,lines=>lines(&opened)}));}
-        if !open.is_empty() {sheet=sheet.section("open","Open to any wielder",None,self.assets.render("gear.html",context! {view=>"techniques",header=>opened.is_empty(),lines=>lines(&open)}));}
+        if !opened.is_empty() {sheet=sheet.section("opened","Opened by proficiency",None,self.assets.render("gear.html",context! {view=>"techniques",header=>true,stamina=>stamina.clone(),lines=>lines(&opened)}));}
+        if !open.is_empty() {sheet=sheet.section("open","Open to any wielder",None,self.assets.render("gear.html",context! {view=>"techniques",header=>opened.is_empty(),stamina=>stamina.clone(),lines=>lines(&open)}));}
 
         // Every weapon of the type, the rarest first; the plain ones are said as a count, not listed.
         let mut weapons=self.weapons_of_type(kind);
@@ -378,6 +394,6 @@ impl Ctx<'_> {
         let tail=if plain.is_empty() {String::new()} else {format!("<p class=\"remark\">and {} common or poor</p>",plain.len())};
         let total=weapons.len();
         sheet=sheet.section("weapons",format!("Its {total} weapons, rarest first"),None,format!("{}{tail}",if notable.is_empty() {String::new()} else {self.weapon_list(&notable,top)}));
-        Some(Entry {kind:Term::WeaponType(kind).kind(),eyebrow:"Weapon type".into(),title,tip:String::new(),body:sheet.html(self.assets),attrs:self.data("size","narrow")})
+        Some(Entry {kind:Term::WeaponType(kind).kind(),eyebrow:"Weapon type".into(),title,tip,body:sheet.html(self.assets),attrs:self.data("size","narrow")})
     }
 }

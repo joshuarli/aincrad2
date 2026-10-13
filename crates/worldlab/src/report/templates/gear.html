@@ -15,13 +15,13 @@
     </div>
 {% elif view == "techniques" %}
     {# A technique to a line: its name and what it does beside it, then damage, cost and its clock. #}
-    {% if header %}<div class="tech hd"><span>Technique</span><span class="num">Weapon damage</span><span class="num">Stamina</span><span>Startup + recovery</span><span class="proficiency"></span></div>{% endif %}
+    {% if header %}<p class="tech hd"><span>Technique</span><span class="num">Weapon damage</span><span class="num">{{ stamina }}</span><span>Startup + recovery</span><span class="proficiency"></span></p>{% endif %}
     {% for line in lines %}
-        <div class="tech"><span>{{ line.name }}{% if line.effect %}<span class="effect">{{ line.effect }}</span>{% endif %}</span>
+        <p class="tech"><span>{{ line.name }}{% if line.effect %}<span class="effect">{{ line.effect }}</span>{% endif %}</span>
             <span class="num">{% if line.damage %}<span class="qbar" style="--share: {{ line.share }}"></span>{{ line.damage }}{% else %}<span class="detail">no damage</span>{% endif %}</span>
             <span class="num"><span class="cost">{{ line.cost }}{% if line.also %} <span class="detail">{{ line.also }}</span>{% endif %}</span></span>
             <span>{% if line.instant %}<span class="detail">instant</span>{% else %}<span class="ticks" data-reveal="{{ line.timing }}" tabindex="0"><i style="--n: {{ line.startup }}"></i>{% if line.active %}<i class="act" style="--n: {{ line.active }}"></i>{% endif %}<i style="--n: {{ line.recovery }}"></i></span> <span class="detail">{{ line.startup }}+{{ line.recovery }}</span>{% endif %}</span>
-            <span class="proficiency">{{ line.rank }}</span></div>
+            <span class="proficiency">{{ line.rank }}</span></p>
     {% endfor %}
 {% elif view == "weapons" %}
     {# Weapons in two columns, each a quiet bar on the family's own maximum beside its attack. #}
@@ -34,7 +34,7 @@
     {# The few figures an effect has: a label, a bar on one shared scale, and the figure. `fill` names a color token. #}
     <div class="amounts">
         {% for amount in amounts %}
-            <span>{{ amount.label }}</span><span class="bar"><i style="--n: {{ amount.bar }}{% if amount.unit is defined %}; --u: {{ amount.unit }}px{% endif %}{% if amount.fill is defined %}; --fill: var(--{{ amount.fill }}){% endif %}"></i><b>{{ amount.said }}</b></span>
+            <p class="amount"><span>{{ amount.label }}</span><span class="bar"><i style="--n: {{ amount.bar }}{% if amount.unit is defined %}; --u: {{ amount.unit }}px{% endif %}"{% if amount.fill is defined %} data-fill="{{ amount.fill }}"{% endif %}></i><b>{{ amount.said }}</b></span></p>
         {% endfor %}
     </div>
 {% elif view == "ticks" %}
@@ -44,7 +44,7 @@
     {# A thing's life: a lane to each event on the run's days, its mark at its day, its words beside the mark. #}
     <div class="strip" style="--max: {{ max }}">
         {% for lane in lanes %}
-            <div class="event{% if lane.detail is defined %} tall{% endif %}"><span class="dot {{ lane.dot }}" style="--d: {{ lane.day }}"></span><span class="txt{% if lane.left %} l{% endif %}" style="--d: {{ lane.day }}">{{ lane.text }}</span>{% if lane.detail is defined %}<span class="txt{% if lane.left %} l{% endif %} detail" style="--d: {{ lane.day }}">{{ lane.detail }}</span>{% endif %}</div>
+            <p class="event{% if lane.detail is defined %} tall{% endif %}"><span class="dot {{ lane.dot }}" style="--d: {{ lane.day }}"></span><span class="txt{% if lane.left %} l{% endif %}" style="--d: {{ lane.day }}">{{ lane.text }}</span>{% if lane.detail is defined %}<span class="txt{% if lane.left %} l{% endif %} detail" style="--d: {{ lane.day }}">{{ lane.detail }}</span>{% endif %}</p>
         {% endfor %}
         <div class="axis"><span class="k">Day</span>{% for day in days %}<span style="--d: {{ day }}">{{ day }}</span>{% endfor %}</div>
     </div>

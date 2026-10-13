@@ -165,15 +165,18 @@ fn a_creature_links_the_rules_it_fights_by_and_the_terms_of_that_fight_are_kept_
 }
 
 #[test]
-fn a_weapon_family_is_a_ladder_of_techniques_and_of_weapons_of_five_rows_each() {
+fn a_weapon_family_is_a_ladder_of_techniques_and_every_weapon_of_its_type() {
     let saved=fixture();let ctx=context(&saved);
     let family=a2_battle::FamilyId(saved.battle.families.iter().position(|family|family.abilities.len()>5).expect("a family with many techniques") as u8);
     let sheet=sheet(&ctx,Ref::Term(Term::Rule(Rule::Family(family))));
-    for section in ["techniques","weapons"] {
-        let body=section_of(&sheet,section).unwrap_or_else(||panic!("the family has {section}: {sheet}"));
-        assert!(body.matches("class=\"row\"").count()<=5,"{section} is five rows at most: {body}");
-    }
-    assert!(section_of(&sheet,"techniques").unwrap().contains("more techniques</a>"),"the rest of the techniques is one link: {sheet}");
+    let techniques=section_of(&sheet,"techniques").expect("the family has techniques");
+    assert!(techniques.contains("class=\"ladder\""),"the techniques stand on the rungs that open them: {techniques}");
+    assert!(techniques.contains("that need no proficiency</a>"),"the techniques that need none are one link: {techniques}");
+    // Every weapon of the family's type is a row of its list, not five and a link to the rest.
+    let kind=saved.world.links.family_types[family.index()].expect("the family is a weapon type");
+    let weapons=saved.content.items.iter().filter(|item|matches!(item.kind,a2_content::ItemKind::Weapon)&&item.weapon_type==Some(kind)).count();
+    let listed=section_of(&sheet,"weapons").expect("the family has weapons");
+    assert_eq!(listed.matches("class=\"row\"").count(),weapons,"{listed}");
     assert!(!sheet.contains("class=\"fold\""),"no technique card is kept under a family's short sheet");
 }
 

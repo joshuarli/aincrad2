@@ -349,6 +349,16 @@ function buildModal(key) {
         <button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${closeIcon}</button>
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
+    // A kind line that sorts the thing under a family (a weapon's type) names it by a link, as a title names a person.
+    if (entry.dataset.eyebrowOf) {
+        const [head, ...tail] = entry.dataset.eyebrow.split(' · ');
+        if (tail.length) {
+            const sorted = document.createElement('a');
+            sorted.dataset.term = entry.dataset.eyebrowOf;
+            sorted.textContent = tail.join(' · ');
+            dialog.querySelector('.kind').replaceChildren(`${head} · `, sorted);
+        }
+    }
     dialog.querySelector('h2').textContent = entry.dataset.title;
     // A title that names a person links the name, which is then marked as every mention of them is.
     const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
