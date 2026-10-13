@@ -486,8 +486,10 @@
         "REL-07",
         "REL-09"
       ],
-      "cases": [],
-      "control": "",
+      "cases": [
+        "a39-release-init-extra-payload"
+      ],
+      "control": "a39-release-init-extra-payload-control",
       "status": "not-run"
     },
     {
