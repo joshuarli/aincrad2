@@ -14,7 +14,8 @@ diagnostic calls recorded separately; nominating a binary does not turn them int
 execution by that binary. It prints both executable digests.
 
 Implemented boundaries (not yet run) are an actual SQL exception before journal
-commit, a living old process after a newer process takes its epoch, process kill
+commit, actual process kill while journal insertion is blocked (the lock wait is
+observed through PostgreSQL), a living old process after a newer process takes its epoch, process kill
 after committed checkpoint, scoped request retries/conflicts, revoked execution,
 principal isolation and stable unacknowledged cursor redelivery. A one-connection
 PostgreSQL protocol proxy drops the actual armed COMMIT response after PostgreSQL
@@ -26,9 +27,20 @@ their intended errors. The runner exits zero only after all these checks pass.
 
 This lane compiled the runner and checked the Lean module; it did not run a
 database or the actual server. Those checks remain coordinator-owned. The wrong
-build test changes the disposable realm's required identity; invoking a genuinely
-different executable is still owed. No successful applied-command/transfer retry
-or GameSession/Lean trace conformance is claimed. Existing server library tests
+build tests include a disposable copy of the actual executable with a harmless
+trailing byte: it must run and reject the realm's original executable identity.
+This checks altered executable bytes, not different engine semantics; the original
+is rehashed and untouched. Standard `TMPDIR` must resolve to the repository's
+`.work/tmp`; the runner creates and removes only its own exclusive child directory.
+
+The applied-retry test uses two realms with identical seeds and observable Wait
+commands. Actual CLI submission must reach `applied`, retry must preserve its
+receipt position, conflicting payload must fail, and actual execution digests must
+agree with the no-retry control at two future boundaries. A restored actual
+checkpoint must contain exactly one normalized Act with the recorded request
+order. The separately nominated library reader supplies subjective opportunity
+parameters because the CLI has no observation/opportunity command. Currency
+transfer deduplication and GameSession/Lean trace conformance are not claimed. Existing server library tests
 provide separate diagnostic coverage and are not actual executable evidence.
 
 The independent Lean module models unbounded positions from a zero checkpoint
