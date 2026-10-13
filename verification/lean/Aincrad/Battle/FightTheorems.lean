@@ -460,4 +460,108 @@ theorem killer_side_helper_currently_receives_assist :
       (fun x => x.assists = 1) = true := by
   decide
 
+/-! ### BTL-16: composed defeat and decision ordering -/
+
+def decisiveFallPack : FightPack :=
+  { pk := referencePack, abilities := [], grants := [], sources := [], wait := 0,
+    tideStep := 25, tideSurging := 75, tideBound := 100, upkeep := 1, opening := 0,
+    floor := 2, doctrines := 2, decisive := [1, 3] }
+
+def decisiveFallClock : Clock :=
+  { part := none, generation := 0, phase := .idle, readyAt := 0, action := none }
+
+def decisiveFallFX (clocks : List Clock := []) : FX :=
+  { known := [], clocks, band := 0, slot := 0, protecting := none,
+    lastAttacker := none, attackers := [], dealt := 0, kills := 0, assists := 0,
+    lastHit := false, vitalityStart := 1000, woundBy := [], partBy := [] }
+
+def decisiveFallWitness : FS :=
+  { sourceLossReadyState with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 1 []),
+      enterFighter referencePack (referenceActor 3 1 [])],
+    xs := [decisiveFallFX [decisiveFallClock], decisiveFallFX,
+      decisiveFallFX [decisiveFallClock], decisiveFallFX [decisiveFallClock]],
+    now := 10, tide := -75 }
+
+def decisiveFallOutcome : FS := decisiveFallWitness.fDie decisiveFallPack 1
+
+def decisiveFallAfterReady : FS :=
+  FS.ready decisiveFallPack (FS.checkEnd decisiveFallPack decisiveFallOutcome) 2 0 0
+
+def decisiveFallSummary : Summary :=
+  { liveHeads := 0, workingHeads := 0, liveEyes := 0, workingEyes := 0, sight := false }
+
+/-- The true fall records death, then exactly one decisive milestone and tide shift; a
+living guard and the second decisive fighter remain, and the next ready decision sees the
+updated tide. -/
+theorem decisive_fall_orders_milestone_tide_before_next_decision :
+    decisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary),
+       .bossDefeated 1 (-1) 1, .tide (-75) 75] ∧
+    decisiveFallOutcome.deaths = [(1, none)] ∧
+    decisiveFallOutcome.tide = 75 ∧
+    decisiveFallOutcome.life 1 = .dead ∧
+    decisiveFallOutcome.life 2 = .active ∧
+    decisiveFallOutcome.life 3 = .active ∧
+    decisiveFallAfterReady.pending = some (2, 0) ∧
+    decisiveFallAfterReady.tide = 75 := by
+  decide
+
+def zeroStartFallState : FS :=
+  { decisiveFallWitness with
+    xs := [decisiveFallFX [decisiveFallClock],
+      { decisiveFallFX with vitalityStart := 0 },
+      decisiveFallFX [decisiveFallClock], decisiveFallFX [decisiveFallClock]] }
+
+def zeroStartFallOutcome : FS := zeroStartFallState.fDie decisiveFallPack 1
+
+/-- A decisive actor with no starting vitality still dies, but is not a boss defeat and
+does not alter the tide. -/
+theorem zero_vitality_start_is_not_decisive_defeat :
+    zeroStartFallOutcome.life 1 = .dead ∧
+    zeroStartFallOutcome.tide = zeroStartFallState.tide ∧
+    zeroStartFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary)] := by
+  decide
+
+def nonDecisiveFallOutcome : FS :=
+  decisiveFallWitness.fDie { decisiveFallPack with decisive := [3] } 1
+
+/-- An ordinary death is not promoted to a decisive milestone or tide shift. -/
+theorem nondecisive_death_has_no_boss_milestone :
+    nonDecisiveFallOutcome.life 1 = .dead ∧
+    nonDecisiveFallOutcome.tide = decisiveFallWitness.tide ∧
+    nonDecisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary)] := by
+  decide
+
+def phaseOnlyOutcome : FS :=
+  decisiveFallWitness.recordPhase decisiveFallPack 3 1
+
+/-- Entering a phase while its fighter is alive records a phase, not a defeat or tide move. -/
+theorem phase_entry_alone_has_no_boss_milestone :
+    phaseOnlyOutcome.life 3 = .active ∧
+    phaseOnlyOutcome.tide = decisiveFallWitness.tide ∧
+    phaseOnlyOutcome.phases.length = 1 ∧
+    phaseOnlyOutcome.evs.head? = some (.phase 3 1) := by
+  decide
+
+def secondDecisiveFallOutcome : FS := decisiveFallOutcome.fDie decisiveFallPack 3
+
+/-- A second decisive fighter remains eligible for its own single milestone and tide
+step; the first fall did not end the field while its guard and opposing side survived. -/
+theorem two_decisive_falls_emit_one_milestone_each :
+    secondDecisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary),
+       .bossDefeated 1 (-1) 1, .tide (-75) 75,
+       .died 3 (-1), .anat (.anatomy 3 decisiveFallSummary),
+       .bossDefeated 3 (-1) 1, .tide 75 100] ∧
+    secondDecisiveFallOutcome.deaths = [(1, none), (3, none)] ∧
+    secondDecisiveFallOutcome.tide = 100 ∧
+    secondDecisiveFallOutcome.life 2 = .active ∧
+    secondDecisiveFallOutcome.life 3 = .dead := by
+  decide
+
 end Aincrad.Battle

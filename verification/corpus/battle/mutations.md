@@ -24,6 +24,7 @@ Fight-domain mutations (conformance over `fight.trace.jsonl`):
 | `post-sever-unreleased-attack` | losing a source no longer cancels its unreleased action | `events` | post-sever unreleased attack |
 | `released-projectile-overcancellation` | released work is retired whatever its kind when its source is lost | `events` | released-projectile overcancellation |
 | `duplicate-boss-surge-or-reward` | a fighter already dead is felled again | `events` | duplicate boss surge or reward |
+| `decisive-fall-no-tide` | a decisive death records its milestone but omits the tide shift | `events` | decisive fall without tide |
 | `guard-kill-boss-credit` | a kill is credited across no side check | `post` | guard-kill boss credit |
 | `same-side-helper-filtered` | an assist is credited to a helper on the fallen fighter's side | `post` | same-side helper credited |
 

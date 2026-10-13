@@ -482,8 +482,8 @@ fn fight_event(kind: &EventKind) -> Option<Json> {
     })
 }
 
-fn build_fight(p: &Params, f: &FightP) -> (BattlePack, a2_battle::Setup) {
-    let (mut pack, mut setup) = crate::ops::battle::build(p);
+fn build_fight(p: &Params, f: &FightP) -> Result<(BattlePack, a2_battle::Setup), StartError> {
+    let (mut pack, mut setup) = crate::ops::battle::build(p)?;
     pack.abilities = f
         .abilities
         .iter()
@@ -563,7 +563,7 @@ fn build_fight(p: &Params, f: &FightP) -> (BattlePack, a2_battle::Setup) {
             },
         })
         .collect();
-    (pack, setup)
+    Ok((pack, setup))
 }
 
 impl FightDomain {
@@ -698,7 +698,7 @@ impl Driver for FightDomain {
             return Err(StartError::Unsupported("wide-body".into()));
         }
         let _ = EffectP::Rearm;
-        let (pack, setup) = build_fight(&p, &f);
+        let (pack, setup) = build_fight(&p, &f)?;
         let pack: &'static BattlePack = Box::leak(Box::new(pack));
         pack.validate_runtime()
             .map_err(|m| StartError::Refused(refusal_class(&m).to_string()))?;
@@ -924,6 +924,37 @@ mod tests {
         assert_eq!(event_field(killer, "kills"), Some(&Json::Num("1".into())));
         assert_eq!(event_field(killer, "last_hit"), Some(&Json::Bool(true)));
         assert_eq!(event_field(helper, "assists"), Some(&Json::Num("1".into())));
+    }
+
+    /// Both decisive falls emit one milestone and tide change before the killer's next
+    /// attack decision; the surviving guard keeps the fight open between them.
+    #[test]
+    fn decisive_falls_change_tide_before_the_next_attack() {
+        let events = source_loss_events("f-second-boss-fall-reaches-the-bound");
+        let positions = |matches: &dyn Fn(&Json) -> bool| {
+            events.iter().enumerate().filter_map(|(index, event)| matches(event).then_some(index)).collect::<Vec<_>>()
+        };
+        let boss_falls = positions(&|event| event_field(event, "kind") == Some(&Json::Str("boss-defeated".into())));
+        let tide_changes = positions(&|event| event_field(event, "kind") == Some(&Json::Str("tide-changed".into())));
+        let attacks = positions(&|event| {
+            event_field(event, "kind") == Some(&Json::Str("action-started".into()))
+                && event_field(event, "actor") == Some(&Json::Num("0".into()))
+                && event_field(event, "ability") == Some(&Json::Num("5".into()))
+        });
+        assert_eq!(boss_falls.len(), 2);
+        assert_eq!(tide_changes.len(), 2);
+        assert_eq!(attacks.len(), 2);
+        assert!(attacks[0] < boss_falls[0] && boss_falls[0] < tide_changes[0]);
+        assert!(tide_changes[0] < attacks[1] && attacks[1] < boss_falls[1] && boss_falls[1] < tide_changes[1]);
+
+        let post = fight_case_post("f-second-boss-fall-reaches-the-bound");
+        let Json::Arr(actors) = event_field(&post, "actors").expect("actors projection") else {
+            panic!("actors projection is not an array");
+        };
+        assert_eq!(event_field(&actors[1], "life"), Some(&Json::Str("dead".into())));
+        assert_eq!(event_field(&actors[2], "life"), Some(&Json::Str("active".into())));
+        assert_eq!(event_field(&actors[3], "life"), Some(&Json::Str("dead".into())));
+        assert_eq!(event_field(&post, "tide"), Some(&Json::Num("100".into())));
     }
 
     /// The severed clock cancels its startup action and never starts it again; its intact
