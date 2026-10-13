@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A25",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a25-two-handed-draw.jsonl",
+  "case": "a25-draw-with-crippled-hand",
+  "control": "a25-draw-with-usable-hand-control",
+  "contrast_field": "/params/wounds/1/cripples",
+  "scope": "Two-handed draw after a crippling hand wound versus the same wound without crippling; weapon phase transitions are not represented."
+}

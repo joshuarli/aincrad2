@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A24",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a24-tail-startup.jsonl",
+  "case": "a24-tail-lost-during-startup",
+  "control": "a24-opponent-tail-lost-control",
+  "contrast_field": "/steps/9/input/destroy/actor",
+  "scope": "Tail source lost during startup versus the same tail lost on the opponent; bounded to this startup lifecycle."
+}

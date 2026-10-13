@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A30",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a30-boss-phase.jsonl",
+  "case": "a30-boss-phase-skipped",
+  "control": "a30-boss-phase-continues-control",
+  "contrast_field": "/params/fight/abilities/5/effects/0/strike/power",
+  "scope": "Same authored phase sequence with lethal versus nonlethal boss strike power; agent cognition and rewards are not represented."
+}
