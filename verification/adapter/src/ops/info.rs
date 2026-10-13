@@ -1107,7 +1107,7 @@ fn compare_wakes(
 
 /// A minimal real battle pack that exposes the same channels used by perception and
 /// target selection. Its two-part anatomy also lets paired cases probe part rejection.
-fn information_battle_pack(cooldown: u32) -> BattlePack {
+pub(super) fn information_battle_pack(cooldown: u32) -> BattlePack {
     let ability = |name: &str, target, intent, reach, cooldown, recovery| BattleAbilityDef {
         name: name.to_string(),
         target,
@@ -1173,7 +1173,7 @@ fn information_battle_pack(cooldown: u32) -> BattlePack {
     }
 }
 
-fn information_battle_setup(blind: bool, deaf: bool, enemy_health: i32, enemy_part_gone: bool) -> Setup {
+pub(super) fn information_battle_setup(blind: bool, deaf: bool, enemy_health: i32, enemy_part_gone: bool) -> Setup {
     let statuses = |is_viewer: bool| {
         let mut result = Vec::new();
         if is_viewer && blind { result.push((BattleStatusId(0), 1)); }
@@ -1243,7 +1243,7 @@ fn information_battle_setup(blind: bool, deaf: bool, enemy_health: i32, enemy_pa
     }
 }
 
-fn first_battle_request(battle: &mut Battle<'_>) -> Result<a2_battle::ChoiceRequest, String> {
+pub(super) fn first_battle_request(battle: &mut Battle<'_>) -> Result<a2_battle::ChoiceRequest, String> {
     match battle.advance() {
         Step::Need(request) => Ok(request),
         Step::Done(_) => Err("battle ended before presenting a choice".to_string()),
