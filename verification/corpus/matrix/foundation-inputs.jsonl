@@ -1,0 +1,16 @@
+{"v":1,"id":"a01-floor-case","profile":"reference-v1","op":{"mul-div":{"a":"-7","b":"1","c":"2"}}}
+{"v":1,"id":"a01-floor-control","profile":"reference-v1","op":{"mul-div":{"a":"7","b":"1","c":"2"}}}
+{"v":1,"id":"a01-divisor-case","profile":"reference-v1","op":{"mul-div":{"a":"0","b":"0","c":"0"}}}
+{"v":1,"id":"a01-divisor-control","profile":"reference-v1","op":{"mul-div":{"a":"0","b":"0","c":"1"}}}
+{"v":1,"id":"a02-narrow-case","profile":"reference-v1","op":{"mul-div":{"a":"9223372036854775807","b":"2","c":"2"}}}
+{"v":1,"id":"a02-narrow-control","profile":"reference-v1","op":{"mul-div":{"a":"9223372036854775807","b":"1","c":"2"}}}
+{"v":1,"id":"a02-wide-case","profile":"reference-v1","op":{"mul-div-wide":{"a":"9223372036854775807","b":"2","c":"2"}}}
+{"v":1,"id":"a02-wide-control","profile":"reference-v1","op":{"mul-div-wide":{"a":"9223372036854775807","b":"1","c":"2"}}}
+{"v":1,"id":"a03-duration-case","profile":"reference-v1","op":{"scaled":{"ticks":"4294967295","rate_permille":"1"}}}
+{"v":1,"id":"a03-duration-control","profile":"reference-v1","op":{"scaled":{"ticks":"4294967295","rate_permille":"1000"}}}
+{"v":1,"id":"a03-seed-case","profile":"reference-v1","op":{"stream-draws":{"seed":"18446744073709551615","tag":"33","a":"65535","b":"4294967295","count":"6"}}}
+{"v":1,"id":"a03-seed-control","profile":"reference-v1","op":{"stream-draws":{"seed":"18446744073709551614","tag":"33","a":"65535","b":"4294967295","count":"6"}}}
+{"v":1,"id":"a03-fraction-case","profile":"reference-v1","op":{"instant-decode":{"minute":"0","subminute_millis":"60000"}}}
+{"v":1,"id":"a03-fraction-control","profile":"reference-v1","op":{"instant-decode":{"minute":"0","subminute_millis":"59999"}}}
+{"v":1,"id":"a05-capacity-case","profile":"reference-v1","op":{"fixed-vec-try-from":{"capacity":"8","length":"9"}}}
+{"v":1,"id":"a05-capacity-control","profile":"reference-v1","op":{"fixed-vec-try-from":{"capacity":"8","length":"8"}}}
