@@ -1,0 +1,10 @@
+--- a/crates/battle/src/engine.rs
++++ b/crates/battle/src/engine.rs
+@@ -1287,6 +1287,6 @@
+                 TargetKind::Own => out.offer(known.ability,source,vec![None]),
+                 TargetKind::Zone => {},
+                 TargetKind::Enemy | TargetKind::Ally => {
+-                    let mut targets:Vec<_>=view.allies.iter().chain(&view.enemies).filter(|seen|self.sensed_targetable(actor,instance,seen,view)).map(|seen|Some(seen.id)).collect();
++                    let mut targets:Vec<_>=view.allies.iter().chain(&view.enemies).filter(|seen|self.sensed_targetable(actor,instance,seen,view)&&self.index_of(seen.id).is_some_and(|target|self.st.actors[target].gauges[pack.core.vitality.index()].cur>500)).map(|seen|Some(seen.id)).collect();
+                     if def.target==TargetKind::Ally&&self.targetable_via(actor,known.ability,known.via,actor) {targets.push(Some(fighter.id));}
+                     out.offer(known.ability,source,targets);
