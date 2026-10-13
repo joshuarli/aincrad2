@@ -1,14 +1,22 @@
 # Verification loop cost
 
 This directory holds a dependency-free runner and the proposed P7 measurement profile. The runner records one
-command's wall time and exit status when the host is clear before and after it. It also counts apparent bytes and
-regular files without following symlinks. It does not clear caches, build the engine, infer a cold cache, measure
-CPU or process-tree memory, or claim that command output is correct.
+command's wall time and exit status when the host is clear before and after it. The `run` record also reports
+whether process-group cleanup had to signal remaining members. It counts apparent bytes and regular files
+without following symlinks. It does not clear caches, build the engine, infer a cold cache, measure CPU or
+process-tree memory, or claim that command output is correct.
 
 Build `measure.rs` with the active Rust toolchain through `kache`, placing the executable under `.work/tmp`.
 Run it from a repository worktree with `.work/tmp` present and ignored. Arguments after `--` are passed directly
 to the program; no shell is inserted. Command stdin is closed, stdout and stderr are inherited, and `TMPDIR` is
 set to the worktree's `.work/tmp` for that command.
+
+The command starts in its own Unix process group. After the direct child exits, the runner kills any remaining
+members of that group and reaps the direct child. The `group_signal` field is `sent` when cleanup had to signal
+remaining members; treat that run as an incomplete workload, not a successful speed result. `wall_ns` includes
+group cleanup. The runner is not a subreaper: after group members exit, the host init process or configured
+subreaper reaps orphaned grandchildren. A command that daemonizes or moves descendants into another process
+group is outside this cleanup boundary.
 
 ```text
 loop-cost run proof-cold cold --cwd verification/lean -- lake build
@@ -27,12 +35,13 @@ another worker's warm cache. Capture `rustc --version`, `cargo -V`,
 the Kache wrapper/version, profile flags, target triple, and `CARGO_BUILD_JOBS` alongside any run result. The
 engine identity records the rustc version, target, and encoded rustc flags, but does not include the wrapper.
 
-Every timed call checks `perf-gate-ready -1` before starting and immediately after exit. A failed readiness
-check prints `perf gate deferred: host busy`; a post-run failure discards that run's timing. A discarded cold
-run has warmed its target, so the next cold attempt needs a different disposable target. Run each command at
-most three times in one measurement session. The runner's timing is wall time only. Profile CPU with a separate
-unreported run, and record peak process-tree memory with a tree-aware method; neither can be inferred from this
-wrapper process. `size` is a static census and does not use the time gate.
+Every timed call checks `perf-gate-ready` with no arguments before starting and with `-1` immediately after
+command exit and process-group cleanup. A busy pre-check returns 75 without spawning the command; a busy
+post-check discards that run's timing. A discarded cold run has warmed its target, so the next cold attempt
+needs a different disposable target. Run each command at most three times in one measurement session. The
+runner's timing is wall time only. Profile CPU with a separate unreported run, and record peak process-tree
+memory with a tree-aware method; neither can be inferred from this wrapper process. `size` is a static census
+and does not use the time gate.
 
 ## Proposed profile
 

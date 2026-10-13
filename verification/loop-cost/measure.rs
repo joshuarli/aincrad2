@@ -1,31 +1,84 @@
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};
+#[cfg(not(unix))]
+compile_error!("loop-cost requires Unix process-group support");
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitCode, ExitStatus, Stdio};
 use std::time::Instant;
 
-struct RunningChild(Option<Child>);
+struct RunningChild {
+    child: Option<Child>,
+    process_group: u32,
+    group_owned: bool,
+}
 
 impl RunningChild {
-    fn wait(mut self) -> io::Result<ExitStatus> {
-        let status = self.0.as_mut().expect("child is owned").wait()?;
-        self.0.take();
+    fn spawn(mut command: Command) -> io::Result<Self> {
+        command.process_group(0);
+        let child = command.spawn()?;
+        Ok(Self {
+            process_group: child.id(),
+            child: Some(child),
+            group_owned: true,
+        })
+    }
+
+    fn wait_direct(&mut self) -> io::Result<ExitStatus> {
+        let status = self.child.as_mut().expect("child is owned").wait()?;
+        self.child.take();
         Ok(status)
+    }
+
+    fn cleanup_group(&mut self) -> io::Result<bool> {
+        if !self.group_owned {
+            return Ok(false);
+        }
+        let signalled = signal_process_group(self.process_group, "-KILL")?;
+        self.group_owned = false;
+        Ok(signalled)
+    }
+
+    fn reap_direct_child(&mut self) -> io::Result<()> {
+        let Some(child) = self.child.as_mut() else {
+            return Ok(());
+        };
+        match child.try_wait() {
+            Ok(Some(_)) => {
+                self.child.take();
+                Ok(())
+            }
+            probe => {
+                let kill_error = child.kill().err();
+                match child.wait() {
+                    Ok(_) => {
+                        // A failed kill is harmless once wait confirms the child exited.
+                        self.child.take();
+                        Ok(())
+                    }
+                    Err(wait_error) => Err(io::Error::other(format!(
+                        "cannot reap direct child: wait={wait_error}; try_wait={probe:?}; kill={kill_error:?}"
+                    ))),
+                }
+            }
+        }
     }
 }
 
 impl Drop for RunningChild {
     fn drop(&mut self) {
-        if let Some(child) = self.0.as_mut() {
-            match child.try_wait() {
-                Ok(Some(_)) => {}
-                Ok(None) | Err(_) => {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                }
-            }
+        let group_error = self.cleanup_group().err();
+        let child_error = self.reap_direct_child().err();
+        // Drop cannot return cleanup failures or replace an active command error.
+        let mut stderr = io::stderr().lock();
+        if let Some(error) = group_error {
+            let _ = writeln!(stderr, "loop-cost: process-group cleanup failed: {error}");
+        }
+        if let Some(error) = child_error {
+            let _ = writeln!(stderr, "loop-cost: direct-child reap failed: {error}");
         }
     }
 }
@@ -58,6 +111,10 @@ fn print_help() {
 }
 
 fn run_command(args: Vec<OsString>) -> Result<u8, String> {
+    run_command_with_gate(args, OsStr::new("perf-gate-ready"))
+}
+
+fn run_command_with_gate(args: Vec<OsString>, gate_program: &OsStr) -> Result<u8, String> {
     let mut args = args.into_iter();
     let label = text_arg(args.next(), "run needs a label")?;
     let state = text_arg(args.next(), "run needs a cache-state label")?;
@@ -111,7 +168,7 @@ fn run_command(args: Vec<OsString>) -> Result<u8, String> {
         return Err(".work/tmp resolves outside the repository".into());
     }
 
-    if !perf_gate_ready()? {
+    if !perf_gate_ready(gate_program, &[])? {
         eprintln!("perf gate deferred: host busy");
         return Ok(75);
     }
@@ -123,23 +180,26 @@ fn run_command(args: Vec<OsString>) -> Result<u8, String> {
         .current_dir(&run_cwd)
         .stdin(Stdio::null())
         .env("TMPDIR", &scratch);
-    let child = command
-        .spawn()
+    let mut child = RunningChild::spawn(command)
         .map_err(|error| format!("cannot start {:?}: {error}", program))?;
-    let status = RunningChild(Some(child))
-        .wait()
+    let status = child
+        .wait_direct()
         .map_err(|error| format!("cannot wait for {:?}: {error}", program))?;
+    let group_signal = child
+        .cleanup_group()
+        .map_err(|error| format!("cannot clean process group for {:?}: {error}", program))?;
     let elapsed = start.elapsed();
 
-    if !perf_gate_ready()? {
+    if !perf_gate_ready(gate_program, &["-1"])? {
         eprintln!("perf gate deferred: host busy; measurement discarded");
         return Ok(75);
     }
 
     println!(
-        "loop-cost.v1\tlabel={label}\tstate={state}\texit={}\tsignal={}\twall_ns={}",
+        "loop-cost.v1\tlabel={label}\tstate={state}\texit={}\tsignal={}\tgroup_signal={}\twall_ns={}",
         status.code().map_or_else(|| "none".into(), |code| code.to_string()),
         signal_number(&status),
+        if group_signal { "sent" } else { "none" },
         elapsed.as_nanos()
     );
     println!("command\t{:?}\t{:?}", program, command_args);
@@ -236,17 +296,39 @@ fn require_real_directory(path: &Path) -> Result<(), String> {
     }
 }
 
-fn perf_gate_ready() -> Result<bool, String> {
-    let result = Command::new("perf-gate-ready")
-        .arg("-1")
+fn perf_gate_ready(program: &OsStr, args: &[&str]) -> Result<bool, String> {
+    let result = Command::new(program)
+        .args(args)
         .output()
-        .map_err(|error| format!("cannot run perf-gate-ready: {error}"))?;
+        .map_err(|error| format!("cannot run {program:?}: {error}"))?;
     match result.status.code() {
         Some(0) => Ok(true),
         Some(75) => Ok(false),
         Some(code) => Err(format!("perf-gate-ready exited {code}")),
         None => Err("perf-gate-ready ended without an exit code".into()),
     }
+}
+
+fn signal_process_group(process_group: u32, signal: &str) -> io::Result<bool> {
+    let group = format!("-{process_group}");
+    let output = Command::new("/bin/kill")
+        .arg(signal)
+        .arg(&group)
+        .env_clear()
+        .env("LC_ALL", "C")
+        .output()?;
+    if output.status.success() {
+        return Ok(true);
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    if stderr.to_ascii_lowercase().contains("no such process") {
+        return Ok(false);
+    }
+    Err(io::Error::other(format!(
+        "/bin/kill {signal} {group} exited {:?}: {}",
+        output.status.code(),
+        stderr.trim()
+    )))
 }
 
 fn text_arg(arg: Option<OsString>, missing: &str) -> Result<String, String> {
@@ -280,4 +362,143 @@ fn signal_number(status: &ExitStatus) -> String {
 #[cfg(not(unix))]
 fn signal_number(_: &ExitStatus) -> String {
     "unsupported".into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::Duration;
+
+    static NEXT_SCRATCH: AtomicU64 = AtomicU64::new(0);
+
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new() -> Self {
+            let repo = repo_root(env::current_dir().unwrap()).unwrap();
+            let parent = repo.join(".work/tmp");
+            let path = parent.join(format!(
+                "loop-cost-test-{}-{}",
+                std::process::id(),
+                NEXT_SCRATCH.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+
+    fn executable(path: &Path, source: &str) -> PathBuf {
+        fs::write(path, source).unwrap();
+        let mut permissions = fs::metadata(path).unwrap().permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(path, permissions).unwrap();
+        path.to_path_buf()
+    }
+
+    fn command_args(script: &str, marker: &Path) -> Vec<OsString> {
+        vec![
+            "gate-test".into(),
+            "warm".into(),
+            "--".into(),
+            "/bin/sh".into(),
+            "-c".into(),
+            script.into(),
+            "sh".into(),
+            marker.as_os_str().to_owned(),
+        ]
+    }
+
+    #[test]
+    fn busy_pre_gate_has_no_arguments_and_skips_the_command() {
+        let scratch = Scratch::new();
+        let gate = executable(
+            &scratch.0.join("gate"),
+            "#!/bin/sh\n[ \"$#\" -eq 0 ] && exit 75\nexit 99\n",
+        );
+        let marker = scratch.0.join("spawned");
+        let code = run_command_with_gate(command_args(": > \"$1\"", &marker), gate.as_os_str())
+            .unwrap();
+        assert_eq!(code, 75);
+        assert!(!marker.exists());
+    }
+
+    #[test]
+    fn busy_post_gate_uses_minus_one_and_discards_the_measurement() {
+        let scratch = Scratch::new();
+        let gate = executable(
+            &scratch.0.join("gate"),
+            "#!/bin/sh\nif [ \"$#\" -eq 0 ]; then exit 0; fi\n[ \"$#\" -eq 1 ] && [ \"$1\" = \"-1\" ] && exit 75\nexit 99\n",
+        );
+        let marker = scratch.0.join("spawned");
+        let code = run_command_with_gate(command_args(": > \"$1\"", &marker), gate.as_os_str())
+            .unwrap();
+        assert_eq!(code, 75);
+        assert!(marker.is_file());
+    }
+
+    #[test]
+    fn successful_gates_preserve_the_command_exit_code() {
+        let scratch = Scratch::new();
+        let gate = executable(
+            &scratch.0.join("gate"),
+            "#!/bin/sh\n[ \"$#\" -eq 0 ] && exit 0\n[ \"$#\" -eq 1 ] && [ \"$1\" = \"-1\" ] && exit 0\nexit 99\n",
+        );
+        let marker = scratch.0.join("spawned");
+        let code = run_command_with_gate(command_args("exit 23", &marker), gate.as_os_str())
+            .unwrap();
+        assert_eq!(code, 23);
+        assert!(!marker.exists());
+    }
+
+    fn start_grouped_shell(script: &str) -> RunningChild {
+        let mut command = Command::new("/bin/sh");
+        command.args(["-c", script]);
+        RunningChild::spawn(command).unwrap()
+    }
+
+    fn assert_group_gone(process_group: u32) {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            if !signal_process_group(process_group, "-0").unwrap() {
+                return;
+            }
+            assert!(Instant::now() < deadline, "process group {process_group} remains");
+            std::thread::yield_now();
+        }
+    }
+
+    #[test]
+    fn successful_wrapper_cleans_its_remaining_process_group() {
+        let mut running = start_grouped_shell("sleep 30 & exit 0");
+        let process_group = running.process_group;
+        assert_eq!(running.wait_direct().unwrap().code(), Some(0));
+        assert!(running.cleanup_group().unwrap());
+        assert_group_gone(process_group);
+    }
+
+    #[test]
+    fn failed_command_cleans_its_remaining_process_group() {
+        let mut running = start_grouped_shell("sleep 30 & exit 23");
+        let process_group = running.process_group;
+        assert_eq!(running.wait_direct().unwrap().code(), Some(23));
+        assert!(running.cleanup_group().unwrap());
+        assert_group_gone(process_group);
+    }
+
+    #[test]
+    fn timeout_drop_kills_the_group_and_reaps_the_direct_child() {
+        let mut running = start_grouped_shell("sleep 30 & wait");
+        let process_group = running.process_group;
+        running.child.as_mut().unwrap().kill().unwrap();
+        drop(running);
+        assert_group_gone(process_group);
+    }
 }
