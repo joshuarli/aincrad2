@@ -1,0 +1,6 @@
+class semantic
+paths crates/base
+# The live table disagrees with the append-only Garden discriminant.
+detector result-mismatch
+cases fnd-hard-0015
+cases-file verification/corpus/foundation/hardening.jsonl

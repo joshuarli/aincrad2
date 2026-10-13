@@ -1,0 +1,6 @@
+diff --git a/crates/base/src/rng.rs b/crates/base/src/rng.rs
+--- a/crates/base/src/rng.rs
++++ b/crates/base/src/rng.rs
+@@ -126,1 +126,1 @@
+-    seed ^ splitmix64(tag) ^ splitmix64(a).rotate_left(17) ^ splitmix64(b).rotate_left(41)
++    seed ^ splitmix64(a).rotate_left(17) ^ splitmix64(b).rotate_left(41)

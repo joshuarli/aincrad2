@@ -1,0 +1,6 @@
+class semantic
+paths crates/base
+# The key no longer includes the purpose coordinate.
+detector result-mismatch
+cases fnd-hard-0007 fnd-hard-0008 fnd-hard-0009 fnd-hard-0010 fnd-hard-0011 fnd-hard-0012 fnd-hard-0013
+cases-file verification/corpus/foundation/hardening.jsonl
