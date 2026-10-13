@@ -142,8 +142,8 @@ pub static PURE: &[&dyn PureOp] = &[
 ];
 
 /// Every stateful domain the wire knows, in one table.
-pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN, &release::DOMAIN];
-pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN, &world::DRIVER];
+pub static DOMAINS: &[&dyn ErasedDriver] =
+    &[&synthetic_counter::CLEAN, &release::DOMAIN, &world::DRIVER];
 
 pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
     DOMAINS.iter().copied().find(|d| d.name() == name)

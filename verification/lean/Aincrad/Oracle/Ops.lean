@@ -20,8 +20,7 @@ def findPure (name : String) : Option OpEntry :=
 
 /-- Every stateful domain the oracle answers, in one table. -/
 def domains : List Domain :=
-  [Ops.SyntheticCounter.domain, Ops.Release.domain]
-  [Ops.SyntheticCounter.domain, Ops.WorldOps.domain]
+  [Ops.SyntheticCounter.domain, Ops.Release.domain, Ops.WorldOps.domain]
 
 def findDomain (name : String) : Option Domain :=
   domains.find? (·.name == name)

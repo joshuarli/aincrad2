@@ -21,7 +21,6 @@ a2-base = { path = "../../crates/base" }
 # The information domain drives the real controller surfaces: the world, the
 # deterministic decision code and the compiler that builds a world's content.
 a2-content = { path = "../../crates/content" }
-a2-model = { path = "../../crates/model" }
 a2-protocol = { path = "../../crates/protocol" }
 a2-model = { path = "../../crates/model" }
 a2-agent = { path = "../../crates/agent" }
