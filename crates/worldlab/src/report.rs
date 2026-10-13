@@ -727,7 +727,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         _=>None,
     };
     let front=match tab.floor {
-        None=>front::world(&ctx,tab,chapters,&link,stopped,ctx.timeline_figure("",true)),
+        None=>front::world(&ctx,tab,chapters,&link,stopped,ctx.timeline_figure()),
         Some(_)=>front::floor(&ctx,tab,&link,stopped,tab.definition().map_or_else(String::new,|floor|ctx.tab_floor_map(floor))),
     };
     let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});

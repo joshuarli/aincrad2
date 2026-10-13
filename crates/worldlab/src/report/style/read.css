@@ -14,7 +14,7 @@
 .read-stories .row > .track { position: relative; flex: none; width: 240px; height: var(--s3); }
 .read-stories .row > .track .bar { position: absolute; left: calc(var(--a) / var(--max, 30) * 100%); width: calc((var(--b) - var(--a)) / var(--max, 30) * 100%); min-width: 7px; top: 4px; height: var(--s2); border-radius: var(--radius-pill); background: var(--muted); }
 .read-stories .row > .where { flex: none; width: 200px; text-align: right; }
-.read-stories .head-row { display: flex; gap: var(--s3); padding: var(--s1) 0; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.read-stories .head-row { display: flex; gap: var(--s3); margin-top: var(--s3); padding: var(--s1) 0; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .read-stories .head-row .track { position: relative; flex: none; width: 240px; height: var(--s3); margin-left: auto; }
 .read-stories .head-row .track span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); }
 .read-stories .head-row .where { flex: none; width: 200px; }
@@ -104,6 +104,3 @@
 .read-timeline .floorbar { position: absolute; top: 16px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
 .read-timeline .floorbar.open { background: color-mix(in srgb, var(--c-place) 35%, var(--surface)); }
 .read-timeline .stage { position: relative; }
-
-/* The first thing a sheet says stands a hand's breadth under its title: the dialog's own padding is the rest of the space. */
-.read > h2:first-child + * { margin-top: var(--s1); }

@@ -7,7 +7,6 @@ use a2_analysis::timeline::RaidStep;
 use a2_base::ids::PlayerId;
 use a2_base::SimTime;
 use super::{axis,stacked,Scale,WORLD_WIDTH};
-use crate::report::assets::html;
 use crate::report::sheets::{Ctx,Ref};
 use crate::report::works::Shelf;
 use crate::report::grouped;
@@ -154,7 +153,7 @@ impl Ctx<'_> {
         let (events,works)=(lane(Shelf::Events),lane(Shelf::Works));
 
         // The days along the foot, numbered where a day begins.
-        let days=axis(&scale,told.end.day());
+        let days=axis(&scale,told.end.day(),&[]);
         let labels=days.get_attr("labels").expect("an axis has its labels");
         let ticks:Vec<Value>=labels.try_iter().expect("the labels are a list").map(|label|{
             let x=i64::try_from(label.get_attr("x").expect("a label has its place")).expect("a place is a number");
