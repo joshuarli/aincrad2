@@ -6,17 +6,17 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use crate::{evidence, policy, reproduce};
 
-pub const SCHEMA: &str = "a2-verification-dossier/4";
+pub const SCHEMA: &str = "a2-verification-dossier/5";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum ReportKind { SubjectExercise, KernelReplay, Conformance, ExhaustiveRecipe, SeededRecipe, BuildParity, Requirements, Information, ServerDrills, MutationDetection }
+pub enum ReportKind { SubjectExercise, AuditedProof, Conformance, ExhaustiveRecipe, SeededRecipe, BuildParity, Requirements, Information, ServerDrills, MutationDetection }
 
 impl ReportKind {
     fn supports(self, class: &str) -> bool {
         match self {
             Self::SubjectExercise | Self::Requirements => class == "checker-run",
-            Self::KernelReplay => matches!(class, "model-proof" | "instance-proof"),
+            Self::AuditedProof => matches!(class, "model-proof" | "instance-proof"),
             Self::Conformance | Self::SeededRecipe | Self::BuildParity | Self::Information => class == "conformance",
             Self::ExhaustiveRecipe => matches!(class, "bounded-exhaustive" | "conformance"),
             Self::ServerDrills => class == "recovery-drill",
@@ -651,7 +651,7 @@ pub fn request_digest(request: &Request) -> Result<String, String> {
     let mut normalized = request.clone(); normalized.release.path = PathBuf::new();
     for input in normalized.inputs.values_mut() { input.path = PathBuf::new(); }
     let bytes = a2_release::canonical_json(&normalized).map_err(|e| e.to_string())?;
-    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v4\0"); h.update(&bytes);
+    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v5\0"); h.update(&bytes);
     Ok(h.finalize().to_hex().to_string())
 }
 
@@ -662,7 +662,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         if request.bindings.get(*key).is_none_or(String::is_empty) { return Err(format!("missing binding: {key}")); }
     }
     if request.bindings.get("release") != Some(&request.release.blake3) { return Err("release binding differs from pinned input".into()); }
-    for name in ["executable", "adapter", "checker"] {
+    for name in ["executable", "adapter", "checker", "lean-runtime", "proof-registry"] {
         let input = request.inputs.get(name).ok_or_else(|| format!("missing input: {name}"))?;
         if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("{name} binding differs from pinned input")); }
     }
@@ -691,8 +691,8 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         }
         match command.report_kind {
             ReportKind::SubjectExercise if command.id == "actual-engine" && command.report == "exit" => {},
-            ReportKind::KernelReplay if command.id == "proof-recheck" && command.report == "exit" => {},
-            ReportKind::SubjectExercise | ReportKind::KernelReplay => return Err("direct process capability bound to wrong command".into()),
+            ReportKind::AuditedProof if command.id == "proof-recheck" && command.report == "exit" => {},
+            ReportKind::SubjectExercise | ReportKind::AuditedProof => return Err("direct process capability bound to wrong command".into()),
             ReportKind::MutationDetection => return Err("mutation report handler not qualified".into()),
             _ if command.report == "exit" => return Err("typed implementation evidence requires a report".into()),
             _ if command.expected_ids.is_empty() => return Err("typed report requires exact nominated identities".into()),
@@ -711,7 +711,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
                     if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("server drill binding missing: {name}")); }
                 }
             },
-            ReportKind::SubjectExercise | ReportKind::KernelReplay => {},
+            ReportKind::SubjectExercise | ReportKind::AuditedProof => {},
             _ => return Err("report capability does not match the nominated production harness entry point".into()),
         }
         for observation in &command.observations {
@@ -759,7 +759,13 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         return Err("actual-engine must retain its produced final causal hash".into());
     }
     let checker = request.commands.iter().find(|c| c.id == "proof-recheck").ok_or("missing proof-recheck")?;
-    if !checker.args.iter().any(|a| a == "--fresh") || !checker.args.iter().any(|a| a == "Aincrad") { return Err("proof-recheck requires fresh kernel replay of the complete Aincrad closure".into()); }
+    if checker.report_kind != ReportKind::AuditedProof || checker.args != ["--fresh", "Aincrad"] || !checker.env.is_empty()
+        || !checker.observations.is_empty() || checker.expected_cases != 0 || !checker.expected_ids.is_empty() {
+        return Err("proof-recheck requires the fixed fresh build, axiom/statement audit and kernel replay capability".into());
+    }
+    for name in ["spec-source", "axiom-policy", "proof-registry", "lean-runtime"] {
+        if request.inputs[name].retention != RetentionKind::Ordinary { return Err(format!("proof input requires ordinary cache-free retention: {name}")); }
+    }
     let parity = request.commands.iter().find(|c| c.id == "nominated-build-parity").ok_or("missing nominated-build-parity")?;
     if parity.args.first().map(String::as_str) != Some("build-parity")
         || !parity.args.windows(2).any(|a| a == ["--engine", "{input:executable}"])
@@ -781,6 +787,12 @@ fn validate_obligations(request: &Request, inputs: &Path) -> Result<(), String> 
             if contract.profile == "reference-v1" {
                 if !actual_ids.insert(contract.id.clone()) { return Err(format!("duplicate profile contract: {}", contract.id)); }
                 if contract.evidence.is_empty() { return Err(format!("contract has no evidence obligations: {}", contract.id)); }
+                if request.requirements.iter().any(|requirement| requirement.contract == contract.id && matches!(requirement.class.as_str(), "model-proof" | "instance-proof")) {
+                    let registry = crate::registers::registered_theorem_fingerprints(&inputs.join("proof-registry"))?;
+                    if contract.formal.is_empty() || contract.formal.iter().any(|theorem| !registry.contains_key(theorem)) {
+                        return Err(format!("proof registry omits claimed formal statements: {}", contract.id));
+                    }
+                }
                 for evidence in contract.evidence { required.insert((contract.id.clone(), class(evidence).to_string())); }
             }
         }
@@ -887,6 +899,9 @@ pub fn verify(manifest: &Manifest, directory: &Path, expected: &Request) -> Resu
             return Err(format!("result log identity mismatch: {}", result.command));
         }
         let command = expected.commands.iter().find(|c| c.id == result.command).ok_or("unrequested result command")?;
+        if command.report_kind == ReportKind::AuditedProof && result.status == crate::status::Status::Pass {
+            reproduce::verify_proof_gate(expected, directory, &output, result)?;
+        }
         if result.evidence != reproduce::case_evidence(command, &expected.requirements, result) { return Err(format!("case evidence differs from independently nominated boundaries: {}", result.command)); }
         if result.status == crate::status::Status::Pass && command.report != "exit" {
             let (s, complete) = reproduce::qualified_report_status(&output.join(&command.report), command, expected, directory)?;
@@ -1012,13 +1027,47 @@ pub(crate) mod tests {
     }
     fn valid_nomination() -> Request {
         let mut bindings: BTreeMap<_, _> = policy::BINDINGS.iter().map(|k| (k.to_string(), "0".repeat(64))).collect();
+        bindings.insert("lean-runtime".into(), "0".repeat(64)); bindings.insert("proof-registry".into(), "0".repeat(64));
         bindings.insert("executable".into(), "1".repeat(64)); bindings.insert("adapter".into(), "2".repeat(64));
-        let inputs = bindings.iter().filter(|(k,_)| ["executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
+        let inputs = bindings.iter().filter(|(k,_)| ["lean-runtime", "proof-registry", "executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
             .map(|(k,v)| (k.clone(), Input { retention: RetentionKind::Ordinary, path: k.into(), blake3: v.clone() })).collect();
-        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::KernelReplay, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
+        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::AuditedProof, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
         Request { schema: SCHEMA.into(), release: Input { retention: RetentionKind::Ordinary, path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
             requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["seed-1".into(), "seed-2".into(), "seed-3".into()] }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into(), case_ids: vec!["execution".into()] }],
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
+    }
+    #[test]
+    fn proof_admission_rejects_kernel_only_nomination() {
+        let mut request = valid_nomination(); request.inputs.remove("lean-runtime"); request.inputs.remove("proof-registry");
+        assert!(validate_request(&request).is_err(), "kernel-only success cannot establish the axiom and statement gates");
+    }
+    #[test]
+    fn proof_admission_rejects_custom_process_and_policy_inputs() {
+        let request = valid_nomination(); validate_request(&request).unwrap();
+        for change in ["args", "env", "observations", "program", "retention", "schema", "binding"] {
+            let mut changed = request.clone(); let proof = &mut changed.commands[1];
+            match change {
+                "args" => proof.args.insert(0, "--print".into()),
+                "env" => { proof.env.insert("LEAN_PATH".into(), "{input:corpus}".into()); },
+                "observations" => proof.observations.push(Observation { path: "success.json".into(), pointer: None }),
+                "program" => proof.program = "adapter".into(),
+                "retention" => changed.inputs.get_mut("spec-source").unwrap().retention = RetentionKind::SourceSnapshot,
+                "schema" => changed.schema = "a2-verification-dossier/4".into(),
+                _ => { changed.bindings.insert("proof-registry".into(), "a".repeat(64)); },
+            }
+            assert!(validate_request(&changed).is_err(), "accepted customized proof {change}");
+        }
+    }
+    #[test]
+    fn proof_admission_registry_must_cover_claimed_formal_statements() {
+        let scratch = Scratch::new(); let inputs = scratch.0.join("inputs"); std::fs::create_dir_all(inputs.join("contracts")).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        std::fs::copy(root.join("verification/contracts/found.json"), inputs.join("contracts/found.json")).unwrap();
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad unrelated {}\n", "0".repeat(64))).unwrap();
+        let request = valid_nomination();
+        assert!(validate_obligations(&request, &inputs).unwrap_err().contains("proof registry omits claimed formal statements"));
+        std::fs::copy(root.join("verification/contracts/registry"), inputs.join("proof-registry")).unwrap();
+        assert!(validate_obligations(&request, &inputs).unwrap_err().contains("profile contract census mismatch"), "the complete reviewed registry passes proof membership before the deliberately incomplete profile census");
     }
     pub(crate) fn mutation_fixture() -> (Scratch, Request) {
         let scratch = Scratch::new(); let inputs = scratch.0.join("inputs");
