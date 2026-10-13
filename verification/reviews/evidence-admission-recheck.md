@@ -200,7 +200,10 @@ negative forms is tested twice: the actual fresh `run_report` rejects, and
 the actual retained `artifact_descriptor` rejects after the shell still emits
 those same invalid report bytes into retained files. Nonempty complete reports
 remain accepted. For R4, a real SIGTERM with exit `None` now rejects; a real
-completed exit 101 with the full one-test Cargo summary passes. R5 now uses a
+completed exit 101 with the full one-test Cargo summary passes.
+Signal rejection also holds when the real signaled child prints a full final
+FAILED summary before terminating, isolating exit-status refusal from the
+missing-summary guard. R5 now uses a
 clean executable beneath the selected evidence authority, as the production
 caller does. Its real sibling control passes; an alias at `mutations` rejects
 before creating even an outside baseline directory, and the clean source
@@ -236,6 +239,12 @@ nominated identity roster and process/outcome consistency. It does not independe
 recompute the oracle answer or prove correspondence/equality of embedded reply
 strings; this review does not turn that implementation reader into a semantic
 proof or enable runtime mutation qualification.
+
+The follow-up scratch compiler imports real compare/arithmetic modules and
+copies the exact trace input decoder for case-census parsing. Native information
+and privacy registry stubs satisfy unrelated compilation paths only; none of
+the reported follow-up tests calls them. The normal cached adapter diagnostics
+execute the retained whole binary, not those stubs.
 
 Focused recheck commands:
 
