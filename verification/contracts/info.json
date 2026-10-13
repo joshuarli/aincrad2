@@ -360,18 +360,22 @@
     "World.tallies counts decision work, is not read by the causal future and is excluded."
    ],
    "cases": [
-    "reading-the-views-is-inert"
+    "reading-the-views-is-inert",
+    "session-observation-decision-journal-reads-inert"
    ],
    "depends": [],
    "evidence": [
-    "conformance"
+    "conformance",
+    "checker-run"
    ],
    "formal": [],
    "gaps": [
-    "Prose generation and tracing on/off are not separately driven; the inspector reads of the server are out of scope."
+    "Prose generation and tracing on/off are not separately driven; the inspector reads of the server are out of scope.",
+    "The session fixture compares complete World snapshot and GameSession checkpoint hashes around one active read sequence; it does not cover every presentation surface or server inspection path."
    ],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 added a same-session read versus unread baseline for serialized Observation, native Turn, session decisions, journal and opportunities; World::hash and GameSession::digest were unchanged"
    ],
    "id": "INF-10",
    "negatives": [],
@@ -382,7 +386,7 @@
    "statement": "Reading the observation, the journal and the native decision cannot mutate causal state or streams.",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
+    "checker-run": "pass",
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
@@ -391,7 +395,10 @@
    },
    "symbols": [
     "a2_sim::World::observe",
-    "a2_sim::World::journal"
+    "a2_sim::World::journal",
+    "a2_runtime::GameSession::observe",
+    "a2_runtime::GameSession::decisions",
+    "a2_agent::decide"
    ],
    "witnesses": []
   },
@@ -615,19 +622,31 @@
   {
    "area": "information",
    "assumptions": [
-    "Not in the first information tranche."
+    "The native cases use valid eight-person worlds and one balanced coin transfer between two non-observers; only those two wallet facts differ in the initial full snapshots.",
+    "The abstract theorem proves equal policy projections only along events that do not distinguish the worlds; its policy-world mapping is not proved against GameSession.",
+    "The holder control changes the selected actor from a stranger view to the wallet holder's view after TakeControl. It exercises the own-state/holder/exact policy boundary, not server-principal authentication."
    ],
-   "cases": [],
+   "cases": [
+    "stranger-through-action-restore-revocation",
+    "holder-control-authorizes-wallet-disclosure"
+   ],
    "depends": [],
-   "evidence": [],
-   "formal": [],
+   "evidence": [
+    "model-proof",
+    "checker-run"
+   ],
+   "formal": [
+    "Aincrad.Information.observation_equal_on_quiet_trace"
+   ],
    "gaps": [
-    "No paired same-input observation trace currently connects actions, checkpoint/restore, and controller changes.",
-    "No minimally different disclosure control or native end-to-end case was run; the policy boundary after an informative event remains unspecified."
+    "The fixed native trace is not compared with a Lean session transition oracle; conformance remains not-run.",
+    "Only one bounded same-input action/restore/revoke trace and one holder-control disclosure control are covered; other actions, event kinds, control histories and delayed consequences remain outside the case set.",
+    "No universal noninterference claim applies after an authorized distinguishing event; server principal authorization and service publication are not tested."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 composition audit: INF-12 remains not-run; no composed trace or control-change/restore evidence was accepted"
+    "2026-10-13 composition audit: INF-12 remains not-run; no composed trace or control-change/restore evidence was accepted",
+    "2026-10-13 added a native fixed-case checker run across action admission, checkpoint restore, action settlement and revoke, plus an own-state holder control; this does not establish native/Lean conformance"
    ],
    "id": "INF-12",
    "negatives": [],
@@ -638,14 +657,20 @@
    "statement": "Composed observation traces satisfy the disclosure policy across actions, restore and control changes.",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
+    "checker-run": "pass",
     "conformance": "not-run",
     "instance-proof": "not-applicable",
-    "model-proof": "not-run",
+    "model-proof": "inconclusive",
     "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
-   "symbols": [],
+   "symbols": [
+    "a2_runtime::GameSession::submit_normalized",
+    "a2_runtime::GameSession::checkpoint",
+    "a2_runtime::GameSession::restore",
+    "a2_runtime::GameSession::observe",
+    "a2_runtime::GameSession::advance_through"
+   ],
    "witnesses": []
   }
  ]
