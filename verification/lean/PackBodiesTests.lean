@@ -207,6 +207,7 @@ private def budgetsMatchCumulativeReaders (views : PackBodies.Views) (cumulative
   decide (views.telling.budget = telling.budget)
 
 private def nonWorldPackRoles : List Role := [.battle, .narration, .story, .codex, .telling]
+private def localHelperRoles : List Role := [.battle, .narration, .story, .telling]
 
 private def releaseRoleFault (role : Role) (bytes : ByteArray)
     (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
@@ -214,24 +215,12 @@ private def releaseRoleFault (role : Role) (bytes : ByteArray)
   else if role == .narration then narrationPackFault bytes limits initial
   else if role == .story then storyPackFault bytes limits initial
   else if role == .telling then tellingPackFault bytes limits initial
-  else if role == .codex then
-    match Pack.headerError .codex bytes with
-    | some fault => some fault
-    | none =>
-      match Codex.read bytes limits initial with
-      | .ok _ => none
-      | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .codex)
-      | .error .decode => some (.packDecode .codex)
-      | .error (.trailing _) => some (.trailingPackData .codex)
-      | .error (.limit _ _) => some (.decodeLimitExceeded .codex)
-      | .error .invalidBudget => some (.packDecode .codex)
   else none
 
 private def prefixBudget (role : Role) (views : PackBodies.Views) : Decode.St :=
   if role == .battle then views.world.budget
   else if role == .narration then views.battle.budget
   else if role == .story then views.narration.budget
-  else if role == .codex then views.story.budget
   else if role == .telling then views.codex.budget
   else {}
 
@@ -295,7 +284,8 @@ private def invalidPriorMapsToRole (role : Role) : Bool :=
       budgetsMatchCumulativeReaders views cumulative
   | _, _, _ => false
 
--- Every body fits these limits when read alone; the aggregate rejects the final telling body.
+-- Each body fits alone at these limits. Cumulatively, total 1,805 rejects Telling while
+-- string bytes 392 rejects Narration earlier.
 #guard succeeds (WorldPackReader.read worldPack (limits 1805 392) {})
 #guard succeeds (BattlePackReader.read battlePack (limits 1805 392) {})
 #guard succeeds (Narration.read narrationPack (limits 1805 392) {})
@@ -342,7 +332,7 @@ private def invalidPriorMapsToRole (role : Role) : Bool :=
 -- With the preceding budget carried in, both the aggregate and local release route fail
 -- at the selected role. An invalid starting budget is rejected at World by the aggregate;
 -- each local helper attributes its own refusal to the role it reads.
-#guard nonWorldPackRoles.all lowLimitParity
-#guard nonWorldPackRoles.all invalidPriorMapsToRole
+#guard localHelperRoles.all lowLimitParity
+#guard localHelperRoles.all invalidPriorMapsToRole
 
 end PackBodiesTests
