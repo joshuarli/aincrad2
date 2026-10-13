@@ -48,15 +48,15 @@ replay covered Aincrad and every imported module. The retained log is
 `.work/evidence/closing-proof-f3540193.log`. This remains a Lean proof gate,
 not a Native conformance or profile qualification.
 
-Since that frozen proof result, copied-proof admission changed at root
-`f76d3062` to require a mandatory audited proof registry and retained Lean
+Current root `f3540193` includes copied-proof admission changes from root
+`f76d3062`, requiring a mandatory audited proof registry and retained Lean
 runtime from an immutable audited fresh pipeline. Copied-input pins were bound
 at `fccfad96`; independent review `ecd1f64a` closed the source-scoped P2
 finding. The reproduction and workflow consumers are integrated at current
 root `f3540193` and scoped independent review `528d751c` found no P1/P2 in those
-reviewed slices. The frozen CLI and its end-to-end admission gates are still
-pending; source approval does not establish current executable proof admission
-or close D6.
+reviewed slices. The frozen CLI has bounded build and policy-probe evidence,
+but end-to-end proof admission remains unqualified; source approval does not
+close D6.
 
 ## Source-scoped native observations
 
@@ -235,10 +235,12 @@ The reference group failed on four nonpassing rows: an anatomy-init mismatch
 between the model's dangling-parent result and Native's unrepresentable-parent
 ID result, plus three matched time cases failing decision-guard integrity.
 Foundation and battle were not run because the standard adapter executable
-path did not identify the current executable. Release and session lacked an
-accepted shipped subject and evidence root; the small information case passed,
-but later information checks were fenced after settlement failed. The run
-ended with group-anchor `ENOENT` and settlement reported child supervision
+path did not identify the current executable. Information checks ran before
+settlement: the small case passed and the overall group was inconclusive.
+Release and session lacked an accepted shipped subject and evidence root. After
+settlement failed, choice/privacy, observation traces, content, extraction,
+contracts, coverage, matrix, and mutation groups were fenced. The run ended
+with group-anchor `ENOENT` and settlement reported child supervision
 terminally unavailable. The executable-path replacement/removal cause remains
 under investigation; these actual reference findings are not erased by that
 workflow issue, and the run is not a passing full workflow. The retained log
@@ -267,9 +269,11 @@ Contracts and coverage remain failing at 651 and 11 requirements respectively
 `.work/evidence/closing-coverage.log`). The default mutation-register path
 still fails on a legacy record; an isolated register attempt failed 32
 requirements with missing detection records
-(`.work/evidence/closing-mutation-register-isolated.log`). The test-only
-`BufRead`/`BufReader` import correction at `c6c98f58` made the normal test
-profile build pass; a current CLI test and gate rerun remain pending. The
+(`.work/evidence/closing-mutation-register-isolated.log`). The retained normal
+test-profile build is red. Test-only `BufRead`/`BufReader` fixes, including
+`c6c98f58`, have not yet been verified by a passing current root build; a
+separate focused mutation compile passed one check but is not equivalent to the
+combined pipeline. A current CLI test and gate rerun remain pending. The
 Native iteration server/Cardinal build passed, but the actual closing-drills
 run exited 1 with no cases: TCP migration reset, followed by scratch cleanup
 permission denial. The drill log is `.work/evidence/closing-drills-f3540193.log`;
@@ -283,7 +287,9 @@ Source validation also found that the real dossier obligations require
 mutation-detection evidence while the relevant handler remains unqualified.
 There is therefore no legitimate minimal `/5` nomination or reproducible Pass
 dossier at this point. The proof-admission plan is a source diagnostic, not a
-gate result.
+gate result. Later helper, mutation-input-roster, workflow, and PostgreSQL
+readiness source fixes are also pending a coupled `closing-v2` run; none of the
+`f3540193` evidence qualifies those later sources.
 
 An actual unmodified baseline run for root `9427d2f6` is complete. Its release
 worldlab/Cardinal build passed in 18m29 operationally (not a performance result).
@@ -299,15 +305,20 @@ day 46; seed 42 stalled on day 60. Build and batch evidence is in
 `batch/`, including `metrics.json` and each seed's `meta.json`; metrics-only
 mode skipped rendering, not storage. The requested three-seed candidate
 experiment and baseline comparison completed. The candidate RELEASE
-worldlab/Cardinal build and three-seed batch also completed at root `f3540193`; candidate release
-ID is
+worldlab/Cardinal build and three-seed batch also completed at root `f3540193`;
+candidate release ID is
 `b2776da1a72b31b426b94133ed4cc86044e3eb0ec1f0a04f565907f6534ea172`. Seeds 1
 and 42 stalled on day 60; seed 2 cleared the floor with boss 3 on day 59. The
 baseline comparison exited 0, but its pilot intervals do not establish power
 and seed noise remains unmeasured. Upstream causal changes are included, so
 the observed differences cannot be attributed solely to O1. This is exploratory
-evidence, not an O1 performance or release qualification. Comparison output is in
-`.work/evidence/o1-candidate-f3540193/compare.log`.
+evidence, not an O1 performance or release qualification. The exact batch
+executables are retained at
+`.work/evidence/o1-baseline-9427d2f6/worldlab` and
+`.work/evidence/o1-candidate-f3540193/worldlab`; the later current-source
+determinism build produced a byte-different default worldlab binary, so its
+artifact must not be conflated with the candidate batch executable. Comparison
+output is in `.work/evidence/o1-candidate-f3540193/compare.log`.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
 their recorded subjects and are not promoted to current-main qualification.
