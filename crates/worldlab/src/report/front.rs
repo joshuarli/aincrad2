@@ -66,7 +66,7 @@ fn claim(ctx:&Ctx,tab:&Tab)->String {
     let days=match tab.since {Some(since)=>world.time.day().saturating_sub(since.time.day()),None=>world.time.day()};
     let died=if dead==0 {"nobody died".to_owned()} else {format!("{} died",count(dead))};
     let floors_said=match fallen.len() {0=>"No floor fell".to_owned(),1=>"One floor fell".to_owned(),number=>format!("{} floors fell",capital(&count(number)))};
-    format!("{floors_said} in {days} days, and {died}")
+    format!("{floors_said} in {}, and {died}",super::works::plural(i64::from(days),"day","days"))
 }
 
 /// A fact under the title: a label and its value, which is markup.
@@ -253,11 +253,11 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,ending
         let creatures=kinds.iter().take(2).map(|kind|ctx.mention(Ref::Monster(*kind))).collect::<Vec<_>>().join(" ");
         let rest=kinds.len().saturating_sub(2);
         let creatures=if rest>0 {format!("{creatures} and {rest} more")} else {creatures};
-        context! {name=>html(ctx.mention(Ref::Location(*place))),creatures=>html(creatures),hunts=>format!("{} hunts",super::grouped(u64::from(*hunts)))}
+        context! {name=>html(ctx.mention(Ref::Location(*place))),creatures=>html(creatures),hunts=>super::works::plural(i64::from(*hunts),"hunt","hunts")}
     }).collect();
     context! {
         kind=>format!("Floor {number}"),title=>html(title),ending=>ending.map(html),facts,map=>html(map),
-        fall=>rows,places=>listed,places_more=>(left>0).then(||format!("and {left} more places")),places_key=>opens("places"),
+        fall=>rows,places=>listed,places_more=>(left>0).then(||format!("and {left} more {}",if left==1 {"place"} else {"places"})),places_key=>opens("places"),
     }
 }
 

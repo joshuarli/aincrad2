@@ -6,7 +6,7 @@
   The legend under it says which ground each tint is.
 #}
 <figure class="figure mapfig">
-<svg class="tl-plot map" data-floor="{{ floor }}" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="Floor {{ floor }}: {{ here }} people in {{ places|length }} places, {{ fell }} deaths here">
+<svg class="tl-plot map" data-floor="{{ floor }}" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ label }}">
     {% for way in ways %}
         <path class="map-way"{% if way.closed %} data-closed{% endif %}{% if way.hidden %} data-hidden{% endif %} d="M{{ way.x0 }} {{ way.y0 }}L{{ way.x1 }} {{ way.y1 }}"><title>{{ way.said }}</title></path>
     {% endfor %}

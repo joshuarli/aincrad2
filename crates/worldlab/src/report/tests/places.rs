@@ -40,7 +40,8 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
                 here+=held.here.len();fell+=held.fell.len();
             }
             assert_eq!(map.matches("class=\"tl-death\"").count(),fell,"{tab}: floor {number} has one square for each of its dead");
-            assert!(map.contains(&format!("aria-label=\"Floor {number}: {here} people in {} places, {fell} deaths here\"",layout.spots.len())));
+            let plural=super::super::works::plural;
+            assert!(map.contains(&format!("aria-label=\"Floor {number}: {} in {}, {} here\"",plural(here as i64,"person","people"),plural(layout.spots.len() as i64,"place","places"),plural(fell as i64,"death","deaths"))));
             // The ways of the floor are drawn, a closed one as closed.
             let inner:Vec<&a2_content::EdgeDef>=content.edges.iter().filter(|edge|floor.locations.contains(&edge.from)&&floor.locations.contains(&edge.to)).collect();
             assert_eq!(map.matches("class=\"map-way\"").count(),inner.len());
@@ -178,4 +179,16 @@ fn a_broken_promise_is_told_at_the_place_the_meeting_was_to_be() {
     let ctx=context(&saved);
     assert!(ctx.events_at(town).iter().any(|event|event.id==broke),"told at the meeting place");
     assert!(ctx.events_at(away).iter().all(|event|event.id!=broke),"not where the breaker stood");
+}
+
+/// A count of one reads as one: a floor with a single death says "1 death here".
+#[test]
+fn a_floor_map_with_one_death_says_one_death() {
+    let mut saved=fixture();
+    let floor=saved.content.floors[0].clone();
+    let town=saved.content.population.start;
+    let death=event(&mut saved,"death",vec![PlayerId(4)],5200);saved.world.chronicle[death.index()].location=town;
+    saved.world.players[4].life=a2_sim::state::Life::Dead {at:SimTime(5200),event:death};
+    let map=context(&saved).floor_map(&floor);
+    assert!(map.contains(", 1 death here\""),"{map}");
 }

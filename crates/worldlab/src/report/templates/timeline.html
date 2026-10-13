@@ -33,7 +33,7 @@
     {% endcall %}
     {# Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing or the fight. #}
     {% call lane("Raids", raids.figure, width, 20, raids.said) %}
-        {% if raids.calls %}<path class="tl-call" d="{{ raids.calls }}"><title>{{ raids.called }} calls to a raid</title></path>{% endif %}
+        {% if raids.calls %}<path class="tl-call" d="{{ raids.calls }}"><title>{{ raids.called }} call{% if raids.called != 1 %}s{% endif %} to a raid</title></path>{% endif %}
         {{ guides(raids.falls) }}
         {% for raid in raids.marks %}
             {% if raid.step == "mustered" %}<circle class="tl-muster" cx="{{ raid.x }}" cy="10" r="4"><title>{{ raid.said }}</title></circle>

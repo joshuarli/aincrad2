@@ -1767,7 +1767,7 @@ impl Ctx<'_> {
         }).collect();
         // The rest of them are kept with the weapon type, whose sheet also lists every weapon of it.
         let fight_techniques=kind.map_or_else(||Ref::Index(super::sheets::IndexPart::Fight),|kind|Ref::Term(Term::WeaponType(kind))).key();
-        sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more techniques"),key:fight_techniques,kind:"gear"}));
+        sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more {}",if left==1 {"technique"} else {"techniques"}),key:fight_techniques,kind:"gear"}));
         // Weapons by attack, from the cheapest to the strongest: the two ends and the boss prizes, then the cheapest that remain.
         let prizes:Vec<usize>=weapons.iter().enumerate().filter(|(_,item)|content.bosses.iter().any(|boss|boss.reward==item.id&&self.reached_boss(boss.id))).map(|(at,_)|at).collect();
         let mut chosen:Vec<usize>=Vec::new();

@@ -125,7 +125,9 @@ impl<'a> Ctx<'a> {
         }).collect();
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
-        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,here,fell,ways,gates,places=>drawn})
+        // Said once for a screen reader, with each count agreeing with its noun.
+        let label=format!("Floor {}: {} in {}, {} here",floor.number,plural(i64::try_from(here).expect("people fit"),"person","people"),plural(i64::try_from(drawn.len()).expect("places fit"),"place","places"),plural(i64::try_from(fell).expect("deaths fit"),"death","deaths"));
+        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,label,here,fell,ways,gates,places=>drawn})
     }
     /// The floors told as a section of the story: a floor's tab draws its own floor, and the
     /// world draws a map for every floor it reached.
