@@ -1021,6 +1021,15 @@ struct BuiltAdapter {
     output: CapturedProcessOutput,
 }
 
+fn adapter_build_args(manifest: &Path) -> Vec<OsString> {
+    let mut args = ["build", "--locked", "--profile", "verif", "--manifest-path"]
+        .map(OsString::from)
+        .to_vec();
+    args.push(manifest.as_os_str().to_owned());
+    args.extend(["--bin", "a2-verification"].map(OsString::from));
+    args
+}
+
 /// Builds the adapter in the tree, retaining the exact build output alongside the binary.
 fn build_adapter(tree: &Path) -> Result<BuiltAdapter, String> {
     let built = Command::new("cargo")
