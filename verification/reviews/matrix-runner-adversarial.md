@@ -331,3 +331,107 @@ compiled source descriptors: `fd705f409b5718fa` gave `c16fe810...`, and
 check with those libraries. Printing both actual descriptors identified the cache
 mismatch; selecting the matching library resolved it without weakening the check
 or rebuilding the engine. The original adapter/Lean comparison is unchanged.
+
+## Independent exhaustive shell-runner review
+
+This followup reviewed `a76e2f47aa068db7c5d4f6e521270d9dd5ed7901`, including
+`corpus/foundation/run-exhaustive.sh`, `corpus/battle/recipe/exhaustive.sh` and
+`adapter/tests/exhaustive_runners.rs`. Those files are unchanged at integrated
+Lean-worktree revision `8afd5f4847073d72de4d0b5045ea259140779fb8`. The review is
+read-only outside this document and isolated primary `.work/tmp` scratch. It does
+not repeat the workflow parser or archive-containment review.
+
+### ER-01: invalid foundation worker counts produce empty success
+
+The foundation script sets `JOBS` from its positional argument, creates the
+evidence directory and truncates `exhaustive.log`, then uses the unvalidated count
+as its worker-spawn loop condition. With selected executable/regular oracle paths:
+
+| Supplied jobs | Adapter calls | Exit | Standard output | Standard error |
+| --- | --- | --- | --- | --- |
+| `0` | none | 0 | `shards run: 0` | empty |
+| `-1` | none | 0 | `shards run: 0` | empty |
+| `nonsense` | none | 0 | `shards run: 0` | `sh: nonsense: out of range` |
+
+Each probe also seeded a prior `exhaustive.log` containing `prior retained
+failure`; the script replaced it with an empty file. Thus the invalid count can
+both report empty success and erase the previous log before any shard executes.
+The zero/negative loop never starts a worker; the malformed numeric condition
+fails inside `while`, where `set -e` does not make it a terminal failure. Expected:
+reject invalid or nonpositive counts before writing selected evidence. This is a
+shell exit-status defect independent of any stronger downstream summary parser.
+
+Route: validate a positive worker count before any output writes. This review
+does not infer an immutable-output policy for ordinary legitimate reruns; the
+concrete preservation issue here is an invalid invocation truncating prior data.
+
+### ER-02: parent-only interruption leaves an adapter subprocess alive
+
+The foundation parent trap kills and waits for worker shell PIDs, but the worker
+shell may be waiting for a generator or adapter process. A one-worker synthetic
+adapter reports readiness through a FIFO and then blocks on another FIFO. After
+readiness, the review sends TERM only to the top-level runner PID. The runner
+returns exit 143, while the adapter PID remains alive. The isolated process group
+is then explicitly terminated by the probe; a later process check confirms that
+no running adapter was left behind.
+
+Expected: interruption ends all work owned by the runner, including the current
+adapter/generator subprocess. Route: give the worker's active child an explicit
+cleanup owner, or otherwise terminate and reap the owned subtree when the parent
+is interrupted. This is separate from failure-result propagation.
+
+The existing `foundation_runner_stops_owned_workers_on_signal` test signals the
+entire process group. That external group kill ends adapters whether or not the
+parent cleanup trap owns them, and its PID assertions only cover worker shells.
+Retain it as a process-group interruption check, but add a parent-only signal
+control that observes the real active child. The independent probe supplies that
+missing distinction without running any real exhaustive recipes.
+
+### Passing independent controls and role limits
+
+The foundation adapter was replaced by a narrow synthetic producer that emits
+the literal successful `compare: 1 cases, 0 mismatches, oracle exit 0` summary
+before exiting 23 on one worker's first shard and the other worker's second shard.
+Only three synthetic shards execute: both failures and the independent worker's
+one successful control. The parent returns 1, retains both failing request files
+and raw logs, retains the one successful summary row, and prints no success-count
+line. A valid-looking summary cannot hide these real producer exit failures.
+
+The battle adapter emits `conform: pass (1 cases, mode trace)` and then exits 23
+on the first shard. The script preserves exit 23 and the failing cases/raw output,
+and never generates the next shard. Both scripts also reject a generator that
+emits one partial request record and exits 9: the partial file remains and the
+adapter is not called. Empty selected adapter/oracle/evidence environment values,
+and missing selected adapter/oracle paths, reject with exit 2 before any evidence
+directory or adapter call. The passing selection controls confirm the selected
+oracle path is forwarded, the selected adapter is called, the selected evidence
+directory receives the files, and the default adapter is untouched. They do not
+claim that the synthetic oracle was executed or that the fake request was a real
+conformance instance.
+
+An initial generator-failure fixture had an incorrect base-file argument match,
+so it failed before shard generation and selected no partial file. The fixture
+was corrected to recognize the actual `base.json` path. The generator-rejection
+test then passed; this was a review-fixture correction, not a script defect.
+
+Exact script copies and added probes live in disposable primary scratch. The
+standalone test crate contains the original synthetic fixture helpers plus the
+independent probes, with its script paths pointed at the exact copied files.
+Compilation uses only Rust's standard library through `kache`; no adapter or
+production engine build occurs:
+
+```sh
+PATH=/home/josh/.cargo/bin:/home/josh/.local/bin:$PATH TMPDIR=/home/josh/d/aincrad2/.work/tmp CARGO_MANIFEST_DIR=/home/josh/d/aincrad2/verification/adapter kache rustc --edition=2024 --test .work/tmp/review-exhaustive-matrix.rs -C link-arg=-fuse-ld=mold -o .work/tmp/review-exhaustive-matrix
+.work/tmp/review-exhaustive-matrix --exact review_invalid_worker_counts_are_not_success --nocapture
+.work/tmp/review-exhaustive-matrix --exact review_term_to_parent_does_not_leave_adapter_child --nocapture
+.work/tmp/review-exhaustive-matrix --exact review_two_workers_fail_after_summary_and_control --nocapture
+.work/tmp/review-exhaustive-matrix --exact review_battle_producer_failure_after_valid_summary_is_failure --nocapture
+.work/tmp/review-exhaustive-matrix --exact review_generator_failure_is_retained_and_not_compared --nocapture
+.work/tmp/review-exhaustive-matrix --exact review_empty_or_missing_selected_inputs_reject_before_outputs --nocapture
+```
+
+The first two fail their intended invariants with exit 101, reproducing ER-01 and
+ER-02; the last four pass. No actual 795-shard foundation run, battle exhaustive
+run, mutation, PostgreSQL drill, performance measurement or full CI was performed.
+ER-01/02 remain open at the reviewed commits; the review changes no evidence
+statuses and grants no qualification credit.
