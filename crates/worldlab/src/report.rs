@@ -202,21 +202,29 @@ fn gear_name(saved:&SavedRun,item:a2_base::ids::ItemId)->String {
 struct Standing {rank:usize,xp:u64,strength:u8}
 struct Standings {order:Vec<PlayerId>,players:Vec<Standing>}
 impl Standings {
-    fn new(saved:&SavedRun)->Self {
+    /// A world's standings, its tiers measured against its own leader: for the world that stands at the run's end.
+    fn new(saved:&SavedRun)->Self {let tiers=end_tiers(saved);Self::at(saved,&tiers)}
+    /// The standings of the world `saved` stands on, ranked as of that world and tiered as the run ends.
+    fn at(saved:&SavedRun,tiers:&[u8])->Self {
         let xp:Vec<_>=saved.world.players.iter().map(|player| {
             saved.content.tuning.total_xp(player.body.level,player.body.xp)
         }).collect();
         let mut order:Vec<_>=saved.world.players.iter().map(|player|player.id).collect();
         order.sort_by_key(|id|(std::cmp::Reverse(xp[id.index()]),*id));
-        let highest=xp.iter().copied().max().unwrap_or(0);
         let mut players=vec![Standing {rank:0,xp:0,strength:0};xp.len()];
         for (index,id) in order.iter().enumerate() {
-            // Presentation tiers express experience relative to this population.
-            let strength=(xp[id.index()]*4).checked_div(highest).map_or(0,|share|u8::try_from(share).expect("strength is at most four"));
-            players[id.index()]=Standing {rank:index+1,xp:xp[id.index()],strength};
+            players[id.index()]=Standing {rank:index+1,xp:xp[id.index()],strength:tiers[id.index()]};
         }
         Self {order,players}
     }
+}
+/// Each person's tier, by person: their experience against the run's leader, in fifths of it. It is measured once, from the world
+/// at the run's end, so a name is one colour on every surface of every tab; the dead keep the experience they died with.
+fn end_tiers(saved:&SavedRun)->Arc<[u8]> {
+    let xp:Vec<u64>=saved.world.players.iter().map(|player|saved.content.tuning.total_xp(player.body.level,player.body.xp)).collect();
+    let highest=xp.iter().copied().max().unwrap_or(0);
+    // Presentation tiers express experience relative to this population.
+    xp.iter().map(|xp|(xp*4).checked_div(highest).map_or(0,|share|u8::try_from(share).expect("strength is at most four"))).collect()
 }
 fn rarity_name(rarity:a2_content::ItemRarity)->&'static str {
     match rarity {
@@ -303,6 +311,8 @@ pub(crate) struct Tab {
     last:bool,
     /// The run's packs with the world of this tab's moment.
     saved:SavedRun,
+    /// Each person's tier as the run ends, the same on every tab.
+    tiers:Arc<[u8]>,
     /// The run's stories, grouped once from its final world and shared by every tab.
     told:Arc<told::Told>,
     /// The events the tab's cards and front page have told, set when its chapters are made: a list that comes after them leaves those out.
@@ -396,6 +406,7 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     // Tabs standing on the same world share what is read from it alone.
     let mut shares:Vec<(*const a2_sim::World,Rc<Share>)>=Vec::new();
     let final_reckoning=told.reckoning.clone();
+    let tiers=end_tiers(saved);
     let mut share_of=|stands_on:&SavedRun|->Rc<Share> {
         let world:*const a2_sim::World=&*stands_on.world;
         if let Some((_,share))=shares.iter().find(|(known,_)|*known==world) {return share.clone();}
@@ -411,13 +422,13 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
         let stands_on=standing(saved,world);let share=share_of(&stands_on);
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:stands_on,tiers:tiers.clone(),told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
         let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:stands_on,tiers:tiers.clone(),told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
     }
     tabs.push(current_tab_sharing(saved,told,&mut share_of));
     tabs
@@ -433,7 +444,7 @@ fn current_tab_sharing(saved:&SavedRun,told:Arc<told::Told>,mut share_of:impl Fn
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
     let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:stands_on,told,claimed:Default::default(),ranked:Default::default(),share}
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:stands_on,tiers:end_tiers(saved),told,claimed:Default::default(),ranked:Default::default(),share}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
@@ -693,7 +704,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),tab.biographies(scores)).made_of(assets).with_reckoning(tab.reckoning().clone()).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots).with_cause_parts(tab.cause_parts())
+    let ctx=Ctx::new(saved,Standings::at(saved,&tab.tiers),tab.biographies(scores)).made_of(assets).with_reckoning(tab.reckoning().clone()).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots).with_cause_parts(tab.cause_parts())
         .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time)).run_told(tab.told.clone())
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
