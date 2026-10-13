@@ -1,16 +1,16 @@
-/* app-world.css: the world screens' small pieces (the map's frame, the go row, the end screens); tokens only. */
+/* app-world.css: the world screens' small pieces, on top of the folio's own components (app-folio.css). Tokens only. */
 
-.w-frame { margin-top: var(--s4); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
-.w-go { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s4); }
-.stage section { margin-top: var(--s4); }
-.tbl tr.lapsed td { color: var(--accent); }
-.tbl tr.muted td { color: var(--muted); }
-.tbl.floors b { font: 600 var(--t-title) / 1 var(--serif); }
+/* ways you know of from places other than this one: read, not walked */
+.go.far { opacity: .78; }
+.go.far .ln { color: var(--muted); }
 
-/* the end of a life and of a run: one narrow column */
-.w-end { padding-top: var(--s5); }
-.w-end .lede { margin-top: var(--s3); }
-.w-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s5); }
-
-.w-frame .graph { height: clamp(150px, 30vh, 300px) !important; }
-.stage .w-go { margin-top: 0; }
+/* the public record on the death page, and the facts of how a run ended */
+.rec { margin: 4px 0 8px; font: 400 15px / 1.45 var(--serif); }
+.endfacts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 6px 0 0; }
+.endfacts > div { display: contents; }
+.endfacts dt { font: 400 var(--c-cap) / 1.5 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.endfacts dd { margin: 0; font: 600 16px / 1.4 var(--serif); }
+button[data-do] { text-align: left; }
+.belongs .ref, .belongs .carried { margin-right: 12px; }
+.belongs .carried { display: inline-flex; align-items: center; gap: 6px; }
+.belongs .carried .ic { width: 22px; height: 22px; }

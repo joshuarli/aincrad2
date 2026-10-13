@@ -21,9 +21,6 @@
         knowledge: ['What you know', '33-knowledge', 'What to trust before acting on it.'],
         mind: ['Mind', '34-mind', 'Whether anything acts for the person when they do not answer.'],
         propose: ['Propose', '36-propose', 'What to ask of a person, then the terms.'],
-        explore: ['Explore', '06-explore', 'Whether to go looking for hidden ways.'],
-        realm: ['The realm', '42-the-realm', 'Nothing: the one read-only screen, the world as a person may know it.'],
-        end: ['The run’s end', '13-run-end', 'Nothing: it tells how the run stopped.'],
     };
     G.stubs = {};
     for (const [id, [title, mock, decides]] of Object.entries(SPEC)) {
@@ -31,19 +28,4 @@
         G.stubs[id] = { title, mock, decides, view };
         G.views[id] = view;
     }
-    // The end of a life. A lane draws the death and the run's end; until then it tells the facts and offers a new life, in a shut book.
-    const death = (s) => {
-        const d = s.dead || {};
-        return {
-            bare: true, title: 'Fallen',
-            main: html`<article class="sheet endpage"><p class="kind">${G.fmt.stamp(d.t || s.t)} · ${G.data.names[d.where] || ''}</p>
-                <h1 class="display">${ui.ref('player', G.data.me.name, { tier: 0, gone: true })}</h1>
-                <p class="lede">${G.data.me.name} fell${d.by ? ' to a ' + d.by.toLowerCase() : ''}. The seat is closed and the name goes on the Monument of Life.</p>
-                ${ui.facts([['Level', String(d.level || s.level)], ['Experience', G.fmt.n(d.xp || s.xp)], ['Hours lived', G.fmt.n(Math.round(((d.t || s.t) - G.data.start.t) / 60))], ['Col held', G.fmt.n(s.col)]])}
-                <div class="now"><div class="say">This screen is a stand-in: the end screens are not built yet.</div><div class="detail">Dying here is dying for real. Reset deals you a person again.</div>
-                <div class="answers"><button type="button" class="btn" data-do="reset">Be dealt again</button><a class="btn quiet" href="12-death.html">See the static mock</a></div></div></article>`,
-        };
-    };
-    G.stubs.death = { title: 'Death', mock: '12-death', decides: 'Nothing: it tells.', view: death };
-    G.views.death = death;
 })();
