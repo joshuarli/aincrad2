@@ -2606,7 +2606,10 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert!(saved.world.apply(other,a2_protocol::Turn {acts:vec![a2_protocol::Act::Reply {message,accept:true}],action:wait}).act_failures.is_empty());
     let before=saved.world.hash();let ctx=context(&saved);
     let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
-    assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
+    assert!(html.contains("As told, by person and day")&&html.contains("leader")&&html.contains("Founded by"),"{html}");
+    // The founding and the joining are marks on the lanes of those who did them, one lane to a person.
+    assert_eq!(html.matches("class=\"band-lane\"").count(),2,"{html}");
+    assert!(html.contains("class=\"band-mark join\"")&&html.contains(" founded the band\"")&&html.contains(" joined\""),"{html}");
     assert!(ctx.bands_section("bands",Scope::WHOLE).contains("data-ref=\"u0\""));
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);

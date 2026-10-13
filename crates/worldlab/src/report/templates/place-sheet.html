@@ -1,18 +1,32 @@
 {#
-  The lists of a place's sheet, one view each: a creature with the sizes it is met in, a hunter
-  and what they hunted, a person who fell and when, and a thing of weight that happened there.
-  A list that leaves some out says how many; there is no sheet of the rest.
+  The parts of a place's sheet, one view each: the days it was hunted on, a creature with the sizes it is
+  met in, and the people who hunt there by how often. A list that leaves some out says how many; there is
+  no sheet of the rest.
 #}
-{% macro rest(said) %}{% if said %}<span class="rest">{{ said }}</span>{% endif %}{% endmacro %}
-{% if view == "creatures" %}
-    {% for row in rows %}<div class="row"><span class="nowrap">{{ row.name }}</span><span class="detail wrap">{{ row.said }}</span></div>{% endfor %}
+{% if view == "days" %}
+    <figure class="figure">
+        <div class="daybars" style="grid-template-columns: repeat({{ days }}, 1fr)">
+            {% for column in columns %}
+                <div class="d" style="--h: {{ column.height }}{% if column.tier %}; --tier: {{ column.tier }}{% endif %}"{% if column.said %} data-reveal="{{ column.said }}" tabindex="0"{% endif %}>
+                    {% if column.fell %}<span class="who">{{ column.fell }}</span><span class="mark">{% for _ in range(column.daggers) %}†{% endfor %}</span>{% endif %}<i></i>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="dayaxis" style="grid-template-columns: repeat({{ days }}, 1fr)">{% for tick in ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+        <figcaption class="caption">{{ caption }}</figcaption>
+    </figure>
+{% elif view == "creatures" %}
+    {% for row in rows %}
+        <div class="row"><span class="nowrap">{{ row.name }}</span>{% if row.rate %}<span class="detail">{{ row.rate }}</span>{% endif %}</div>
+        <div class="phases pack-sizes">
+            {% for pack in row.packs %}
+                <div class="phase{% if pack.common %} common{% endif %}" style="--w: {{ pack.width }}"{% if pack.tip %} data-reveal="{{ pack.tip }}" tabindex="0"{% endif %}><div class="at">{{ pack.said }}</div></div>
+            {% endfor %}
+        </div>
+    {% endfor %}
 {% elif view == "hunters" %}
-    {% for row in rows %}<div class="row"><span>{{ row.name }}</span><span class="detail">{{ row.said }}</span></div>{% endfor %}
-    {{ rest(more) }}
-{% elif view == "died" %}
-    {% for row in rows %}<div class="row"><span>{{ row.name }}{% if row.said %}{{ " " }}<span class="detail">{{ row.said }}</span>{% endif %}</span><span class="detail">{{ row.when }}</span></div>{% endfor %}
-    {{ rest(more) }}
-{% else %}
-    {% for row in rows %}<div class="row"><span>{{ row.told }}{% if row.fights %}{{ " " }}{{ row.fights }}{% endif %}</span><span class="detail">{{ row.when }}</span></div>{% endfor %}
-    {{ rest(more) }}
+    <div class="hist">
+        {% for row in rows %}<span>{{ row.said }}</span><span class="dots">{% for _ in range(row.people) %}<i></i>{% endfor %}</span>{% endfor %}
+    </div>
+    <p class="note">{{ note }}</p>
 {% endif %}
