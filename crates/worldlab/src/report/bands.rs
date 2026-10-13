@@ -131,11 +131,21 @@ impl Ctx<'_> {
         (shown,counted)
     }
     /// A company's recorded changes as the lines of a timeline, and a sentence counting the rest.
-    fn band_log(&self,events:Vec<&ChronicleEvent>)->(Vec<Value>,String) {
+    pub(super) fn band_log(&self,events:Vec<&ChronicleEvent>)->(Vec<Value>,String) {
         let (shown,counted)=self.log_split(events);
         let entries:Vec<String>=counted.iter().map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
         let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
-        let lines=shown.into_iter().map(|event|context! {day=>self.say_plain("expedition-day",&[("{day}",event.time.day().to_string())]),told=>html(self.told_event(event))}).collect();
+        // Events that happened more than once in a day read the same, since a row gives the day and not the minute:
+        // one row says it with how many times, rather than the same line over again.
+        let mut rows:Vec<(String,String,usize)>=Vec::new();
+        for event in shown {
+            let (day,told)=(self.say_plain("expedition-day",&[("{day}",event.time.day().to_string())]),self.told_event(event));
+            match rows.iter_mut().find(|(seen_day,seen_told,_)|*seen_day==day&&*seen_told==told) {
+                Some((_,_,times))=>*times+=1,
+                None=>rows.push((day,told,1)),
+            }
+        }
+        let lines=rows.into_iter().map(|(day,told,times)|context! {day,told=>html(if times>1 {format!("{told} ×{times}")} else {told})}).collect();
         (lines,ledger)
     }
     /// Some number of one kind of record, in the telling pack's words for that kind where it has them.

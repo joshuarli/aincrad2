@@ -2607,6 +2607,19 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert_eq!(saved.world.hash(),before);
 }
 
+/// Events of one kind that read alike on one day are one row that says how often, not the same line again.
+#[test]
+fn a_ledger_tells_identical_events_of_a_day_once_with_how_many() {
+    let mut saved=fixture();
+    for minute in [1000,1010,1020] {let id=event(&mut saved,"buy",vec![PlayerId(0)],minute);saved.world.chronicle[id.index()].value=40;}
+    let other=event(&mut saved,"buy",vec![PlayerId(0)],2*1440);saved.world.chronicle[other.index()].value=40;
+    let ctx=context(&saved);
+    let events:Vec<&ChronicleEvent>=saved.world.chronicle.iter().filter(|event|event.time.0>0).collect();
+    let (lines,_)=ctx.band_log(events);
+    let told:Vec<String>=lines.iter().map(|line|format!("{} {}",line.get_attr("day").unwrap(),unlinked(&line.get_attr("told").unwrap().to_string()))).collect();
+    assert_eq!(told.len(),2,"{told:?}");
+    assert!(told[0].ends_with(" ×3")&&!told[1].contains('×'),"{told:?}");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();
