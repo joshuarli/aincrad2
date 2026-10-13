@@ -196,18 +196,19 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     let saved=mourned(&[0,2,2,3,0,4,5,5,2]);
     let ctx=context(&saved);
     let sheet=bare(&sheet(&ctx,Ref::Death(PlayerId(1))));
-    assert!(sheet.contains("five people mourned"),"{sheet}");
+    // The sheet states the count as a fact and names the closest few in the line under it.
+    assert!(sheet.contains("Mourned by5")&&sheet.contains("among the 5."),"{sheet}");
     let monument=bare(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
     assert!(monument.contains("5 mourned"),"{monument}");
     let told=chaptered(&saved);
     let card=lines(&saved,card_of(&told,&saved,1));
     assert!(card.iter().any(|line|line.starts_with("Grief five people mourned")),"{card:?}");
     // Past three, a death names the closest few and counts the rest: there is no wall of names.
-    assert!(!sheet.contains("who mourned"),"{sheet}");
+    assert!(!sheet.contains("who mourned")&&sheet.matches("Mourned by ").count()==1,"{sheet}");
     // With three it is their names.
     let three=mourned(&[0,2,3,2]);
     let said=bare(&sheet_of(&three));
-    assert!(said.contains(&format!("{}, {} and {} mourned",name(&three,0),name(&three,2),name(&three,3))),"{said}");
+    assert!(said.contains(&format!("Mourned by {}, {} and {}.",name(&three,0),name(&three,2),name(&three,3))),"{said}");
 
 }
 
