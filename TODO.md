@@ -19,4 +19,5 @@ Real, unfixed, found by `vis lint` or while drawing mocks from real runs. Delete
 - Labels name the dead as plain text, not as a dead mention: outing band label "Riku Shimizu alone" in e10061 (90d), "Dale's purse" and "Sho Mori's hand" figure captions (w209279, w2408764), the h2 of s2. These are built as plain words (`expedition_band`, figure labels).
 - e14173 (90d): "100 of 90 nerve", a fighter's nerve above its maximum at the end. Battle or model: needs owner.
 - A fact's "col fetched" and the knowledge board's most-sold fact give each fact of a bundled sale the whole sale's price (`analysis/src/knowledge.rs` `sold`): the price of one fact is not recorded. Needs owner (sim records a share per fact).
+- Test `the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death` (a2-worldlab) fails on `main`: its test world no longer has a death with a nameable cause since the engine stopped dead actors acting. Needs a fixture that has one, or a different assertion: needs owner.
 
