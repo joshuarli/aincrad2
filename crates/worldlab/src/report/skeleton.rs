@@ -19,8 +19,6 @@ pub(super) enum Column {Left,Right}
 pub(super) enum Row {
     /// A name with its muted detail at the left and a figure at the right.
     Plain {name:String,detail:String,value:String},
-    /// A day or span of days and what was told of it; `accent` marks the one moment the sheet turns on.
-    Dated {when:String,told:String,accent:bool},
 }
 
 /// The link that opens what a list leaves out: `said` is its words ("and 37 more"), `key` the entry it opens
@@ -33,8 +31,7 @@ pub(super) fn rows(assets:&super::Assets,mut rows:Vec<Row>,more:impl FnOnce(usiz
     let rest=(rows.len()>MAX_ROWS).then(||more(rows.len()-MAX_ROWS));
     rows.truncate(MAX_ROWS);
     let lines:Vec<Value>=rows.into_iter().map(|row|match row {
-        Row::Plain {name,detail,value}=>context! {dated=>false,name=>html(name),detail=>html(detail),value=>html(value)},
-        Row::Dated {when,told,accent}=>context! {dated=>true,when=>html(when),told=>html(told),accent},
+        Row::Plain {name,detail,value}=>context! {name=>html(name),detail=>html(detail),value=>html(value)},
     }).collect();
     let rest=rest.map(|More {said,key,kind}|context! {said=>html(said),key,kind});
     assets.render("skeleton.html",context! {view=>"rows",lines,rest})
@@ -120,13 +117,13 @@ mod tests {
 
     #[test]
     fn a_list_shows_five_rows_and_one_link_to_the_rest() {
-        let many=|count:usize|(0..count).map(|index|Row::Dated {when:format!("Day {index}"),told:"x".into(),accent:index==0}).collect::<Vec<_>>();
+        let many=|count:usize|(0..count).map(|index|Row::Plain {name:format!("Day {index}"),detail:String::new(),value:"x".into()}).collect::<Vec<_>>();
         let more=|left:usize|More {said:format!("and {left} more"),key:"directory-floor".into(),kind:"directory"};
         let six=rows(assets(),many(8),more);
-        assert_eq!(six.matches("class=\"row dated\"").count(),MAX_ROWS);
-        assert!(six.ends_with("<a class=\"more\" data-ref=\"directory-floor\" data-kind=\"directory\">and 3 more</a>")&&six.contains("<span class=\"when accent\">Day 0</span>"),"{six}");
+        assert_eq!(six.matches("class=\"row\"").count(),MAX_ROWS);
+        assert!(six.ends_with("<a class=\"more\" data-ref=\"directory-floor\" data-kind=\"directory\">and 3 more</a>"),"{six}");
         let few=rows(assets(),many(MAX_ROWS),|_|panic!("a list that fits has nothing to link"));
-        assert_eq!(few.matches("class=\"row dated\"").count(),MAX_ROWS);
+        assert_eq!(few.matches("class=\"row\"").count(),MAX_ROWS);
         assert!(!few.contains("class=\"more\""));
         let plain=rows(assets(),vec![Row::Plain {name:"Kibaou".into(),detail:"scout".into(),value:"12 col".into()}],more);
         assert_eq!(plain,"<div class=\"row\"><span>Kibaou<span class=\"detail\">scout</span></span><span class=\"value\">12 col</span></div>");

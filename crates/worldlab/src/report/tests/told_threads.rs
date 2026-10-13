@@ -126,9 +126,6 @@ fn a_section_offers_each_chip_once_and_an_outing_it_told_in_its_own_words_is_not
     let offered:Vec<String>=on_it.iter().map(|event|ctx.chips(&[*event],&mut shown)).collect();
     assert!(offered[0].contains(&chip),"the first line to rest on the outing offers it");
     assert_eq!(offered.iter().map(|chips|chips.matches("data-ref=").count()).sum::<usize>(),1,"the outing is offered once, however many lines rest on it, and its fight is not offered beside it: {offered:?}");
-    let mut told=Shown::default();
-    told.told_outing(outing);
-    assert!(!ctx.chips(&on_it,&mut told).contains(&chip),"an outing told in the section's own words is not offered beside it");
 }
 
 #[test]

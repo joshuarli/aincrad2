@@ -1,10 +1,4 @@
 /* ── An outing's sheet ───────────────────────────────────────────────────── */
-/* What it took, in the colors of what is counted. */
-.xp { color: var(--xp); }
-.coin { color: var(--col); }
-/* What a list leaves out is said once, in words (there is no sheet of the rest); and under a lede
-   the line that names the company a march belonged to has the same quiet voice. */
-.rest { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .row .fights { display: inline; }
 /* A death a list opens is told by the name alone: the person's own muted ink, not the death's red. */
 .section .ref[data-kind="death"][data-gone] { color: var(--muted); }
@@ -38,7 +32,7 @@
 .map .tl-death { fill: var(--bad); }
 .legend { display: flex; gap: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: var(--s2); }
-.legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1px solid var(--rule); background: var(--tint); }
 /* ── The way through a place ─────────────────────────────────────────────── */
 /* The places the outings stood in, from the highest ground down, on one line: each in the
    color of its kind, this place in the accent, a dagger over each place for each who fell. */

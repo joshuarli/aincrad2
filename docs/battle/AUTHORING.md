@@ -326,29 +326,27 @@ Each is shown in the creature above; the rules for each:
   `attack-resolved`, ...) and narrowed by `when=`; the most specific phrase whose
   conditions hold is used, and several `text` lines give it variety. Holes are the moment's
   people and things (`{actor}`, `{target}`, `{weapon}`, `{part}`, and the roles a story
-  shape casts). Prose never gives a gauge's figures. A key with no unconditional wording
-  tells only what a conditioned phrase fits; every other event kind needs an
-  unconditional fallback. Wording that claims a consequence (severed, destroyed, blinded,
-  disarmed, two-handed) must declare it with `claims=` and be backed by the event that
-  proves it; the full list of conditions, holes and claim rules is "Narration grammar" in
-  [GRAMMAR.md](GRAMMAR.md). `battlelab measure --detail` names what a telling gets wrong, with
-  the phrase behind it.
-- **Story shape.** A `storylet` starts from every event of its `anchor` kind, casts roles
-  from that event, and checks `require`, `before`, `after`, `within` and `never` against
-  the fight's log. It holds no prose: `present` names a phrase. Give it a `weight` by how
-  much the reader would miss it; `promote-threshold` in
-  `content/rules/text/settings.kdl` and above reaches a life story. Fixtures that craft a log
-  and check a storylet's cast are in `crates/battlelab/src/storylet_tests.rs`.
+  shape casts). Wording that claims a consequence (severed, destroyed, blinded, disarmed,
+  two-handed) must declare it with `claims=` and be backed by the event that proves it.
+  Conditions, holes, fallbacks and claim rules are "Narration grammar" in
+  [GRAMMAR.md](GRAMMAR.md). `battlelab measure --detail` names what a telling gets wrong,
+  with the phrase behind it.
+- **Story shape.** A `storylet` casts roles from its `anchor` event and checks `require`,
+  `before`, `after`, `within` and `never` against the fight's log (BATTLE.md §5.2). It
+  holds no prose: `present` names a phrase. Give it a `weight` by how much the reader would
+  miss it; at `promote-threshold` (`content/rules/text/settings.kdl`) and above it reaches
+  a life story. Fixtures that craft a log and check a storylet's cast are in
+  `crates/battlelab/src/storylet_tests.rs`.
 
 ## When a fight changed and you did not mean it
 
 A fight is its seed and its content, so "what changed" has an exact answer.
 
 ```
-battlelab run duel-mirror --seed 7 --recorder full -o /tmp/before.json     # before the change
+battlelab run duel-mirror --seed 7 --recorder full -o before.json     # before the change
 # ...edit content or code...
-battlelab run duel-mirror --seed 7 --recorder full -o /tmp/after.json
-battlelab trace-diff /tmp/before.json /tmp/after.json
+battlelab run duel-mirror --seed 7 --recorder full -o after.json
+battlelab trace-diff before.json after.json
 ```
 
 `trace-diff` prints `identical`, or the first event at which the two runs part, with both
@@ -364,9 +362,6 @@ fight snapshotted and restored before any decision ends as it would have.
 
 ## Bringing in a large pack
 
-Ten floors are not written by hand in this grammar. Print the request for content cards
-with `a2-cards pack-prompt --world content --battle content --template
-docs/content/pack-prompt.template.md --examples tests/cards/sample`, check what comes back
-with `a2-cards check-cards`, and write it into the tree with `a2-cards import-cards`; see
-`docs/content-cardinal.md` §1, "Content cards". What an import writes is ordinary source in
-the shapes above, and is yours to tune from then on.
+Large packs arrive as content cards: `a2-cards pack-prompt`, `check-cards` and
+`import-cards` (`docs/content-cardinal.md` §1, "Content cards"). What an import writes is
+ordinary source in the shapes above, and is yours to tune from then on.

@@ -98,6 +98,8 @@ inductive Err where
   | unsupportedPackFormat (role : Role)
   | packDecode (role : Role)
   | packLinkMismatch (role : Role)
+  | invalidRuntimeContent (role : Role)
+  | packLinkOther
   | engineMismatch
   | io
   deriving DecidableEq, Repr
@@ -120,6 +122,8 @@ def Err.token : Err → String
   | .unsupportedPackFormat r => "unsupported-pack-format-" ++ r.token
   | .packDecode r => "pack-decode-" ++ r.token
   | .packLinkMismatch r => "pack-link-mismatch-" ++ r.token
+  | .invalidRuntimeContent r => "invalid-runtime-content-" ++ r.token
+  | .packLinkOther => "pack-link-mismatch-other"
   | .engineMismatch => "engine-mismatch"
   | .io => "io"
 

@@ -9,7 +9,7 @@ const report = process.env.A2_SEARCH_REPORT;
 if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML history');
 
 // The page lays out for 1000 px and wider and shows only a notice below that.
-async function inReport(run, viewport = { width: 1440, height: 900 }) {
+async function inReport(run, viewport = { width: 1440, height: 900 }, hash = '') {
     // A2_CHROME names a Chrome or Chromium executable when Playwright has no browser of its own.
     const browser = await chromium.launch({ headless: true, executablePath: process.env.A2_CHROME || undefined });
     try {
@@ -23,7 +23,15 @@ async function inReport(run, viewport = { width: 1440, height: 900 }) {
                 return Array.from(document.querySelectorAll(`template[data-sheet="${key}"]`)).find(entry => !entry.dataset.floors || entry.dataset.floors.split(' ').includes(shown));
             };
         });
-        await page.goto(pathToFileURL(report).href);
+        // The title of the first story the shown floor's guide holds only as an address of its own (a chapter, with no listing).
+        // Story titles are written from the run, so a test names one by looking it up.
+        await page.addInitScript(() => {
+            window.shownChapterTitle = () => {
+                const shown = Array.from(document.querySelectorAll('.floor-pager [data-floor]')).find(link => link.hasAttribute('data-home')).dataset.floor;
+                return document.querySelector(`.world-sidebar [data-floor-panel="${shown}"] .chapter-nav ul[hidden] a[data-chapter]`).textContent.trim();
+            };
+        });
+        await page.goto(pathToFileURL(report).href + hash);
         await run(page);
         assert.deepEqual(errors, []);
     } finally {
@@ -35,6 +43,8 @@ test('search stays still from no results to many', () => inReport(async page => 
     await page.locator('[data-shortcut="search"]').click();
     await page.locator('#search-query').fill('xyzzyunmentioned');
     await page.waitForFunction(() => document.getElementById('search-status').textContent === 'No matching entries.');
+    // The dialog fades and settles in on opening; a box read mid-animation is a few hundredths of a pixel off its resting one.
+    await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished)));
     const before = await page.locator('#report-search').boundingBox();
     const inputBefore = await page.locator('#search-query').boundingBox();
     await page.locator('#search-query').fill('sword');
@@ -67,19 +77,22 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     const key = await result.getAttribute('data-search-key');
     const expectedTip = await page.evaluate(entry => servingShownTab(entry).dataset.tip, key);
     assert.equal(tip, expectedTip);
-    assert.match(tip, /#1.*Alive.*level/i);
+    // The living are told by how far they came; the dead by how they ended.
+    assert.match(tip, /^#1 · level \d+ · /);
     await result.click();
     await page.locator('.modal:not(.search-dialog)').waitFor();
     assert.equal(await page.locator('#search-layer').isVisible(), true);
     assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), true);
     assert.equal(await page.locator('#search-query').inputValue(), name);
     await page.keyboard.press('x');
-    assert.equal(await page.locator('.modal:not(.search-dialog)').count(), 0);
+    // A closing sheet stays in the page until its exit animation ends.
+    await page.locator('.modal:not(.search-dialog)').waitFor({ state: 'detached' });
     assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), false);
     assert.equal(await page.locator('#search-query').inputValue(), name);
     await page.keyboard.press('Escape');
     await page.locator('#search-layer').waitFor({ state: 'hidden' });
-    assert.equal(await page.locator('.modal').count(), 0);
+    // The search dialog is itself a `.modal`, kept hidden in the page; no other dialog may remain.
+    assert.equal(await page.locator('.modal:not(.search-dialog)').count(), 0);
 }));
 
 test('indexing preserves table and paragraph boundaries, inline words and nested template prose', () => inReport(async page => {
@@ -100,16 +113,17 @@ test('indexing preserves table and paragraph boundaries, inline words and nested
 
 test('a chapter title opens its prose above the preserved search', () => inReport(async page => {
     await page.keyboard.press('/');
-    await page.locator('#search-query').fill('Beginnings');
-    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Beginnings$/ }) });
+    const title = await page.evaluate(() => shownChapterTitle());
+    await page.locator('#search-query').fill(title);
+    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) }).first();
     await result.waitFor({ timeout: 5000 });
     await result.click();
     const sheet = page.locator('.modal:not(.search-dialog)');
-    assert.equal(await sheet.locator('.modal-title h2').textContent(), 'Beginnings');
+    assert.equal(await sheet.locator('.modal-title h2').textContent(), title);
     assert.ok((await sheet.locator('.modal-body').textContent()).length > 50);
     assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), true);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#search-query').inputValue(), 'Beginnings');
+    assert.equal(await page.locator('#search-query').inputValue(), title);
 }));
 
 test('all named overview panels, including the timeline, are searchable', () => inReport(async page => {
@@ -125,15 +139,16 @@ test('all named overview panels, including the timeline, are searchable', () => 
 
 test('typing while search prepares shows the latest query', () => inReport(async page => {
     await page.keyboard.press('/');
-    await page.evaluate(() => {
+    const title = await page.evaluate(() => shownChapterTitle());
+    await page.evaluate(title => {
         const input = document.getElementById('search-query');
-        for (const query of ['broker', 'damage 6', 'Beginnings']) {
+        for (const query of ['broker', 'damage 6', title]) {
             input.value = query;
             input.dispatchEvent(new Event('input', { bubbles: true }));
         }
-    });
-    await page.waitForFunction(() => document.querySelector('#search-results strong')?.textContent === 'Beginnings');
-    assert.equal(await page.locator('#search-query').inputValue(), 'Beginnings');
+    }, title);
+    await page.waitForFunction(title => document.querySelector('#search-results strong')?.textContent === title, title);
+    assert.equal(await page.locator('#search-query').inputValue(), title);
 }));
 
 test('the browser can paint while a large index is being constructed', () => inReport(async page => {
@@ -180,4 +195,24 @@ test('a sheet that only some tabs hold opens from its address in a tab that lack
     assert.equal(await page.locator(`.modal[data-key="${target.key}"] .modal-title h2`).textContent(), target.title);
     const shown = await page.evaluate(() => document.querySelector('.floor-pager [aria-current]').dataset.floor);
     assert.ok(target.held.includes(shown), 'the tab shown is one that holds the sheet');
+}));
+
+// An address that is not valid percent-encoding names nothing. It must not stop the page from starting, which would leave
+// every click and key it held while starting unanswered.
+for (const hash of ['#50%', '#%E0%A4%A']) {
+    test(`a malformed address ${hash} opens the page with working search`, () => inReport(async page => {
+        await page.keyboard.press('/');
+        assert.equal(await page.locator('#search-layer').isVisible(), true);
+        await page.locator('#search-query').fill('Timeline');
+        await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
+    }, undefined, hash));
+}
+
+// The guide's reading lists are stories to a reader, so a search filtered to stories finds them.
+test('a destination from the reading list is filed under stories', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.locator('#search-query').fill('Timeline');
+    await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
+    await page.locator('.search-kind', { hasText: /^Stories/ }).click();
+    await page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) }).waitFor({ timeout: 5000 });
 }));

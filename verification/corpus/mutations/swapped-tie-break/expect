@@ -1,0 +1,9 @@
+# Entries of one instant are processed last sequence first instead of first sequence first.
+# Detector: the first request the world makes names the wrong person.
+class semantic
+paths crates/sim
+command conform
+mode trace
+detector divergence:result
+corpus verification/corpus/time/mutation.jsonl
+cases mt-ask-order mt-restore-request mt-stale

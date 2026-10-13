@@ -2,6 +2,11 @@
    Names and wounds take the meaning colors of the system; a move's working opens under its line. */
 .stacks { align-items: start; margin-top: var(--s4); }
 .stack { display: flex; flex-direction: column; gap: var(--s3); }
+/* A side of four or more is set two cards to a row, one side under the other. */
+.stacks.spread { grid-template-columns: 1fr; gap: var(--s3); }
+.stacks.spread .stack { display: block; column-count: 2; column-gap: var(--s3); }
+.stacks.spread .card { break-inside: avoid; margin-bottom: var(--s3); }
+.stacks.spread .card:last-child { margin-bottom: 0; }
 .card { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s3); }
 .card .who { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .card .who .name { font-weight: 600; }
@@ -12,14 +17,14 @@
 .card.foe .name .ref { display: inline-flex; align-items: center; }
 .card.foe .name .ic { width: 40px; height: 40px; margin-right: var(--s2); }
 .card[data-gone] .name .ref { color: var(--muted); }
-.card[data-gone] .name::after { content: "\2020"; margin-left: 2px; color: var(--bad); font-size: .8em; vertical-align: .25em; }
+.card[data-gone] .name::after { content: "\2020"; margin-left: var(--s1); color: var(--bad); font-size: var(--t-small); vertical-align: super; }
 
 /* A gauge stretched between its label and its figures. */
 .mrow { display: grid; grid-template-columns: 56px 1fr 80px; gap: var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .mrow .mv { text-align: right; color: var(--ink); }
 .mrow .meter { display: block; width: 100%; }
 
-.card .tally { display: flex; gap: var(--s4); margin-top: var(--s3); }
+.card .tally { display: flex; gap: var(--s4); margin-top: var(--s2); }
 .card .tally .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .card .tally .v { font: 600 var(--t-body) / 1.4 var(--serif); margin-top: var(--s1); }
 
@@ -62,7 +67,7 @@
 
 /* A term the log names is a link like any other in it: ink, underlined in the rule color. What the
    term is (a technique's rank, a wound's family) is the card's or the line's to say, by color words. */
-.card :is([data-term], [data-standing]), .log :is([data-term], [data-standing]), .calc :is([data-term], [data-standing]) { color: inherit; font-weight: inherit; padding: 0; background: none; box-shadow: none; white-space: normal; text-decoration: underline; text-decoration-style: solid; text-decoration-color: var(--rule); text-decoration-thickness: auto; text-underline-offset: 3px; cursor: pointer; }
+.card :is([data-term], [data-standing]), .log :is([data-term], [data-standing]), .calc :is([data-term], [data-standing]) { color: inherit; font-weight: inherit; padding: 0; background: none; box-shadow: none; white-space: normal; text-decoration: underline; text-decoration-style: solid; text-decoration-color: var(--rule); text-decoration-thickness: auto; text-underline-offset: var(--s1); cursor: pointer; }
 .card :is([data-term], [data-standing])::before, .log :is([data-term], [data-standing])::before { content: none; }
 .card :is([data-term], [data-standing]):hover, .log :is([data-term], [data-standing]):hover, .calc :is([data-term], [data-standing]):hover { background: none; text-decoration-color: var(--ink); }
 
@@ -71,49 +76,12 @@
 .calc dt { color: var(--muted); }
 .calc dd { margin: 0; }
 
+.onward .more { display: inline; margin: 0; }
 .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 
 /* ── Shared with other sheets ────────────────────────────────────────────── */
-/* A table of how things came out, one row each: the working of a decision, an outing's phases. */
-.tally-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); }
-.tally-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
-.tally-table th, .tally-table td { padding: var(--s2); text-align: left; vertical-align: middle; white-space: nowrap; }
-.tally-table thead th { border-bottom: 1px solid var(--rule); background: var(--sunken); font: 600 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.tally-table tbody tr + tr > * { border-top: 1px solid var(--rule); }
-.tally-table tbody th { font-weight: 600; }
-.tally-table .num { text-align: right; }
-/* Lists of several lines in a cell may wrap. */
-.tally-table.doings th, .tally-table.doings td { vertical-align: top; white-space: normal; }
-.tally-table.doings td { min-width: 176px; }
-.tally-table.doings .meta { display: inline; margin-left: var(--s1); }
-.tally-table .meta { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--s1); }
-.tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--muted); }
-/* What a fight paid is a row to each recipient, in the shared row vocabulary; a recipient's loot is the row's muted detail. */
-.rewards .row .detail { margin-left: var(--s2); }
-/* A short pill that says how someone or something came out. */
-.state { --tone: var(--muted); display: inline-block; padding: 0 var(--s2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--t-small) / 1.6 var(--serif); }
-.state[data-state="alive"] { --tone: var(--good); }
-.state[data-state="down"], .state[data-state="fled"], .state[data-state="yielded"] { --tone: var(--col); }
-.state[data-state="dead"] { --tone: var(--bad); }
 /* A list of facts kept small and close, a muted label beside its value. */
 .facts.compact { display: grid; grid-template-columns: none; gap: var(--s2); margin: 0; font: 400 var(--t-small) / 1.6 var(--serif); }
 .facts.compact > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: var(--s3); padding: 0; border: 0; }
 .facts.compact dt { color: var(--muted); font-weight: 600; }
 .facts.compact dd { margin: 0; font-size: inherit; }
-
-/* Nerve is ink growing denser on the report's paper. */
-.nerve-status { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
-.nerve-reading { display: inline-flex; align-items: center; gap: var(--s2); vertical-align: middle; }
-.nerve-bar { flex: none; width: 120px; height: var(--s3); overflow: visible; }
-.nerve-rail { fill: var(--sunken); stroke: var(--rule); stroke-width: .6; }
-.nerve-segment[data-level="1"] { fill: color-mix(in srgb, var(--ink) 18%, var(--sunken)); }
-.nerve-segment[data-level="2"] { fill: color-mix(in srgb, var(--ink) 35%, var(--sunken)); }
-.nerve-segment[data-level="3"] { fill: color-mix(in srgb, var(--ink) 50%, var(--sunken)); }
-.nerve-segment[data-level="4"] { fill: color-mix(in srgb, var(--ink) 70%, var(--sunken)); }
-.nerve-segment[data-level="5"] { fill: var(--ink); }
-.nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
-.nerve-number { color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; }
-.nerve-marks small { white-space: nowrap; }
-.nerve-spark { display: block; width: 144px; height: auto; }
-.stress-bar { width: 100px; height: 12px; vertical-align: middle; }

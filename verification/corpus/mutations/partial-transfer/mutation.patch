@@ -1,0 +1,13 @@
+diff --git a/crates/sim/src/guilds.rs b/crates/sim/src/guilds.rs
+index 66d25b3a..1057eeee 100644
+--- a/crates/sim/src/guilds.rs
++++ b/crates/sim/src/guilds.rs
+@@ -191,7 +191,7 @@ impl World {
+     pub(crate) fn give_purse(&mut self,who:PlayerId,amount:u32)->Result<(),Failure> {
+         let group=self.member_group(who)?;if amount==0||amount>i32::MAX as u32{return Err(Failure::InvalidParams);}if self.players[who.index()].wallet<amount{return Err(Failure::InsufficientCol);}
+         let total=self.groups[group.index()].purse.checked_add(amount).ok_or(Failure::InvalidParams)?;
+-        self.players[who.index()].wallet-=amount;self.groups[group.index()].purse=total;self.groups[group.index()].note(self.time,who,LedgerKind::Given,amount,None);
++        self.players[who.index()].wallet-=amount;let _=total;self.groups[group.index()].note(self.time,who,LedgerKind::Given,amount,None);
+         self.record(Receipt::PurseGiven {member:who,company:group,promise:None,amount:amount as i32},self.players[who.index()].body.location);Ok(())
+     }
+     pub(crate) fn pay_from_purse(&mut self,who:PlayerId,to:PlayerId,amount:u32)->Result<(),Failure> {

@@ -1,6 +1,7 @@
 import Aincrad.Semantics
 import Aincrad.Foundation
 import Aincrad.Information.Policy
+import Aincrad.Information.Table
 import Aincrad.Information.Projection
 import Aincrad.Information.Decisions
 import Aincrad.Information.Disclosure
@@ -11,6 +12,10 @@ import Aincrad.Content.Pack
 import Aincrad.Content.Release
 import Aincrad.Content.Weakened
 import Aincrad.Content.Canon
+import Aincrad.Content.Body
+import Aincrad.World.Interfaces
+import Aincrad.Time.Session
+import Aincrad.Content.Battle
 import Aincrad.Battle.Anatomy
 import Aincrad.Battle.Survival
 import Aincrad.Battle.Engine

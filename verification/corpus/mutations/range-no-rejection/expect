@@ -3,3 +3,4 @@ paths crates/base
 # The rejection test is removed: the draw is always accepted, which biases the range.
 detector result-mismatch
 cases rng-0019 rng-0089 rng-0145 rng-0159
+cases-file verification/corpus/foundation/requests.jsonl

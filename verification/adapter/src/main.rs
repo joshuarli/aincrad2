@@ -41,7 +41,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            check the registers; exit 0 only when every requirement passes
   info --oracle PATH [--report PATH] [--mutation CASE] [--mode small-state]
                                            paired-world information-boundary cases against the policy;
-                                           `info-coverage` checks the surface register against the sources
+                                           `info-coverage` checks the surface register against the sources;
+                                           `info-table [check]` generates or checks the Lean policy table
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -241,6 +242,7 @@ fn main() -> ExitCode {
             }
         }
         "info-coverage" => ops::info::run_coverage(&root),
+        "info-table" => ops::info_table::run(&root, args.sub == "check"),
         "info" => ops::info::run_info(&ops::info::Options {
             root: root.clone(),
             oracle: oracle.clone(),

@@ -28,9 +28,6 @@
 {# The link that opens what a short list leaves out: "and 37 more", to the entry `key` of kind `kind`. #}
 {% macro more(said, key, kind) %}<a class="more" data-ref="{{ key }}" data-kind="{{ kind }}">{{ said }}</a>{% endmacro %}
 
-{# What a short list leaves out where there is nothing to open: "3 more not listed". It is no control, only the count. #}
-{% macro more_unlisted(said) %}<span class="more">{{ said }}</span>{% endmacro %}
-
 {# A pill for one status. `tone` is "good" or "bad" where the status is to someone's good or ill. #}
 {% macro tag(said, tone="") %}<span class="tag{% if tone %} {{ tone }}{% endif %}">{{ said }}</span>{% endmacro %}
 
@@ -38,10 +35,6 @@
 {% macro figure(caption="") %}
 <figure class="figure">{{ caller() }}{% if caption %}<figcaption class="caption">{{ caption }}</figcaption>{% endif %}</figure>
 {% endmacro %}
-
-{# Two columns, each of a list of equal weight: `cols` holds two `col`s. #}
-{% macro cols() %}<div class="cols">{{ caller() }}</div>{% endmacro %}
-{% macro col() %}<div class="col">{{ caller() }}</div>{% endmacro %}
 
 {# One line of a dated timeline. #}
 {% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}
@@ -62,18 +55,7 @@
 </ol>
 {% endmacro %}
 
-{# A ruled list of pairs: a thing at the left, what it is to the reader at the right. #}
-{% macro gearlist(rows) %}
-<ul class="gearlist">
-    {% for row in rows %}<li><span>{{ row.name }}</span><span class="slot">{{ row.slot }}</span></li>{% endfor %}
-</ul>
-{% endmacro %}
-
-{# The tint of something that is to someone's good or ill; nothing for what is neither. #}
-{% macro valence(lean) %}{% if lean %} data-valence="{{ lean }}"{% endif %}{% endmacro %}
-
-{# A ranked card's rows: the place, the name, and under it what the place is by. #}
-{% macro ranked() %}<ol>{{ caller() }}</ol>{% endmacro %}
+{# One row of a ranked card: the place, the name, and under it what the place is by. #}
 {% macro rank(place, name) %}
 <li><span class="field-rank">{{ place }}</span><div class="field-person">{{ name }}<small>{{ caller() }}</small></div></li>
 {% endmacro %}
@@ -113,32 +95,6 @@
 <ul class="worklist">
     {% for row in rows %}<li><span class="day">{{ row.when }}</span><span class="told">{{ row.told }}</span></li>{% endfor %}
 </ul>
-{% endmacro %}
-
-{# The chips that open what a line tells of: kept fights, notable works, outings. #}
-{% macro chips(links, mark="") %}
-{% if links %}<p class="fights"{% if mark %} {{ mark }}{% endif %}>{{ links }}</p>{% endif %}
-{% endmacro %}
-
-{# Remaining strength as a health gauge: `before` and `after` are hundredths of the whole, and what was just lost is the
-   gap between them. #}
-{% macro hp_bar(before, after, said) %}{{ meter("hp", after * 10, said, before=before) }}{% endmacro %}
-
-{# Nerve as a gauge filled to its figure of a hundred, with the figure beside it unless `plain`, where the bar's wrapper reveals it. #}
-{% macro nerve_bar(stress, said, plain=false) %}
-<span class="nerve-reading">
-    {{ meter("nerve", stress * 10, said ~ ": " ~ stress ~ "/100") }}
-    {% if not plain %}<span class="nerve-number">{{ stress }}/100</span>{% endif %}
-</span>
-{% endmacro %}
-
-{# One belief something rested on: what it was of, what was believed, whether that was so, and whose word it was. #}
-{% macro belief(held) %}
-{{ held.fact }}: believed {{ held.value }} ·{{ " " }}
-{%- if held.so == "false" %}<span class="state" data-state="dead">false</span> it was {{ held.truth }}
-{%- elif held.so == "true" %}<span class="state" data-state="alive">true</span>
-{%- else %}<span class="state">not known</span> the pack has no way to say what was so{% endif %}
-{{ " " }}· {{ held.source }}
 {% endmacro %}
 
 {# One lane of a timeline: a name and a figure at the left, the lane's plot beside it on the shared scale of days. #}

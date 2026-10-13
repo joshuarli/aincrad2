@@ -37,7 +37,7 @@ serializes but cannot be deserialized: a snapshot holding one cannot be restored
 the next minute on the millisecond axis and sorts before it under the derived `Ord`.
 Model: `literal_bypass`, `instantNew_refuses_59999_60000`, `canonical_order_agrees` (canonical
 only), `checkedAddMillis_contract` (renormalizes any stored pair). The only production literal is
-`encounters.rs:206`, built from a canonical anchor, so no live path produces one.
+`encounters.rs:268`, built from a canonical anchor, so no live path produces one.
 Reproducer idea: `serde_json::to_string(&SimInstant { minute: SimTime(5), subminute_millis: 60000 })`
 then `from_str` it; assert the round trip fails and `a < SimInstant::new(SimTime(6), 0)`.
 Fix shape (not applied): make the field private with a getter, or validate in `Serialize`.
@@ -121,7 +121,7 @@ fraction plus `u32` millis (`checkedAddMillis_minutes_fit`) and `expect("fractio
 fail; only the `minute` addition can overflow. Harmless; a coverage tool will show them red.
 
 ### F-12 `tick_instant` first guard is reachable from valid inputs (`observed`)
-`crates/sim/src/encounters.rs:202-207`: `tick * millis / 60_000` for `u32` ticks and `u16`
+`crates/sim/src/encounters.rs:264-269`: `tick * millis / 60_000` for `u32` ticks and `u16`
 milliseconds reaches 4.69e9 minutes, above `u32::MAX`
 (`tickInstant_minutes_can_exceed_u32`). It is an `Err`, not a panic, and no battle runs 4.3e9
 ticks; the guard is not dead code.

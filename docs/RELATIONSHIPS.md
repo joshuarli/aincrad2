@@ -79,7 +79,7 @@ disclosed). Confronted, unforgiven disputes are never evicted.
 | Step | Act | Effect |
 |---|---|---|
 | Accuse | `accuse-affair` | needs a held claim at `accusation-confidence`; the accused holds the confronted claim |
-| Answer | `answer-accusation` | a confession (rejected unless an affair truly happened) sets confidence to certainty; a denial scales it by `affair-denial-confidence-share` |
+| Answer | `answer-accusation` | a confession (rejected unless an affair truly happened) sets confidence to certainty; a denial scales it by the calibration's `affair_denial_confidence_share` |
 | Reconcile | `Reconcile` episode | spouses, one answered unforgiven incident: contact and `forgive-trust`, no forgiveness |
 | Forgive | `forgive-incident` | unilateral, one answered incident; grants no trust or consent |
 | Separate | `separate` | ends the marriage; trust in the leaver falls by `separation-trust` |

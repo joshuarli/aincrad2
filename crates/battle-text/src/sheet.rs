@@ -471,18 +471,6 @@ pub fn sheet_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: 
     render_sheet(reading, viewpoint, links, links, templates)
 }
 
-/// The same fight sheet, leaving world references in calculations keyed until the page builds the
-/// sheet. The page's reader replaces those markers with the ordinary links.
-pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks) -> String {
-    sheet_deferred_with_templates(reading, viewpoint, links, built_in())
-}
-
-/// Deferred calculations using the caller's complete presentation asset set.
-pub fn sheet_deferred_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks, templates: &dyn Templates) -> String {
-    let deferred = Deferred { links, templates };
-    render_sheet(reading, viewpoint, links, &deferred, templates)
-}
-
 /// The round a tick falls in, counted from one: the unit the rounds of a fight's log are cut by.
 pub fn round_of(tick: u32) -> u32 { moves::round_of(tick) }
 

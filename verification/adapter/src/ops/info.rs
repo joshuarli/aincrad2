@@ -38,6 +38,8 @@ struct Secret {
     relation: &'static str,
     change: &'static str,
     disclosed: bool,
+    /// The precision the datum's field is shown at in the register.
+    precision: &'static str,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -290,7 +292,8 @@ fn presumption_pair(world: &World, own: bool) -> (World, World) {
 
 fn pairs() -> Vec<Pair> {
     use Kind::{Control, Hidden};
-    let s = |class, relation, change, disclosed| Secret { class, relation, change, disclosed };
+    let s = |class, relation, change, disclosed| Secret { class, relation, change, disclosed, precision: "exact" };
+    let sb = |class, relation, change, disclosed| Secret { class, relation, change, disclosed, precision: "banded" };
     vec![
         Pair {
             id: "wallet-of-another",
@@ -355,7 +358,7 @@ fn pairs() -> Vec<Pair> {
             scenario: "A33",
             contracts: &["INF-02", "INF-06"],
             kind: Hidden,
-            secret: s("authorized-perception", "perceiver", "within-band", false),
+            secret: sb("authorized-perception", "perceiver", "within-band", false),
             observer: OBSERVER,
             wakes: 1,
             build: |w| nerve_pair(w, 0, 2),
@@ -367,7 +370,7 @@ fn pairs() -> Vec<Pair> {
             scenario: "A33",
             contracts: &["INF-02", "INF-06"],
             kind: Control,
-            secret: s("authorized-perception", "perceiver", "beyond-band", false),
+            secret: sb("authorized-perception", "perceiver", "beyond-band", false),
             observer: OBSERVER,
             wakes: 1,
             build: |w| nerve_pair(w, 0, 3),
@@ -881,8 +884,8 @@ impl Oracle {
 
     fn must_agree(&self, s: Secret) -> Result<bool, String> {
         let args = format!(
-            r#"{{"change":"{}","class":"{}","disclosed":{},"relation":"{}"}}"#,
-            s.change, s.class, s.disclosed, s.relation
+            r#"{{"change":"{}","class":"{}","disclosed":{},"precision":"{}","relation":"{}"}}"#,
+            s.change, s.class, s.disclosed, s.precision, s.relation
         );
         self.ask("info-expect", &args)?["must-agree"].as_bool().ok_or_else(|| "no must-agree".to_string())
     }
@@ -941,7 +944,8 @@ fn incident(world: &World, doer: u32, target: u32, root: u32) -> Incident {
 /// INF-13: copies of one root are one piece of evidence. Production's store is fed arrivals
 /// of one act from the listed roots; the model counts the same roots.
 fn evidence_case(world: &World, oracle: &Oracle) -> Vec<Outcome> {
-    let sequences: [&[u32]; 5] = [&[7], &[7, 7], &[7, 9], &[7, 9, 7], &[7, 7, 9, 9, 7]];
+    let sequences: [&[u32]; 6] =
+        [&[7], &[7, 7], &[7, 9], &[7, 9, 7], &[7, 7, 9, 9, 7], &[1, 2, 3, 4, 5, 6]];
     let mut results = Vec::new();
     for (n, roots) in sequences.into_iter().enumerate() {
         let mut out = outcome(&format!("evidence-roots-{n}"), "A48", &["INF-13", "INF-04"], "conformance");
@@ -1248,6 +1252,7 @@ fn run_small_state(world: &World, profile: &Profile, oracle: &Oracle) -> Vec<Out
                     relation: if holder { "holder" } else { "stranger" },
                     change: "beyond-band",
                     disclosed: false,
+                    precision: "exact",
                 };
                 match oracle.must_agree(secret) {
                     Ok(must_agree) => {

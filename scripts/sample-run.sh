@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Runs a command under the platform's sampling profiler and writes the hottest leaf
+# Runs a command under the platform's sampling profiler and writes the 25 hottest leaf
 # functions (self time, whole process, all threads) to a summary file.
 #
 #   scripts/sample-run.sh SUMMARY COMMAND [ARG...]
 #
 # macOS uses /usr/bin/sample attached to the started process; Linux uses `perf record`
-# around it. Without perf the command still runs, unsampled, and says so on stderr; no
-# SUMMARY is written. The command's exit status is this script's.
+# around it. Without a profiler (no perf, or another OS) the command still runs, unsampled,
+# and says so on stderr; no SUMMARY is written. The command's exit status is this script's.
 set -euo pipefail
 
 summary=$1; shift

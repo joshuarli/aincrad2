@@ -1,10 +1,92 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **ready to run.** Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
+Status: **running 2026-10-13** (resumed from Claude session `2260ac50-5f0a-4186-ae44-ade07bf8b9e3`). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
 tree is the 2026-10-12 deep-simulation merge). Every `path:line` below was read at that commit and is a place to
 start, not a promise the line has not moved: function and type names are the stable anchor. Everything under
 `verification/`, every `make verification-*` target, every theorem and every `docs/VERIFICATION-*.md` named below
 is a deliverable and does not exist yet.
+
+## Current execution
+
+The owner resumed the campaign on 2026-10-13. The integration branch `lean` now includes `main` at
+`3baf248a`; the intervening owner changes affect documentation and the profiling script, not causal crates
+or engine identity inputs. Four lanes are active: the parked battle and harness branches, the remaining
+session obligations, and release extraction/instance proofs. Branches are merged without rewriting their
+existing history. The previous handoff below remains the starting-state record until integration completes.
+
+## Previous handoff (paused 2026-10-13, at the owner's request)
+
+**Resume.** Prompt: *Resume `docs/CAMPAIGN-LEAN-VERIFICATION.md` at its handoff: rebase `lean-battle` onto `lean`,
+verify, then continue the sequence from P4 as the charter says.* First command:
+`cd /home/josh/d/aincrad2/.work/wt/lean && git status --short && make verification-check`
+(worktrees are recreated with `git worktree add .work/wt/<lane> -b lean-<lane> lean`).
+
+**State.**
+- Campaign branch `lean` (at `2abf8afa` plus this handoff commit), worktree `.work/wt/lean`, clean. It is not merged into `main` (the
+  owner's `main` moves; `lean` already contains `main` as of `81e2cd94`): merge it when wanted with
+  `git merge lean` from `main`. Nothing was pushed.
+- Merged this session: the P0 inventories (transitions, extraction, surfaces, `reference-v1` fragments, debt
+  register); P1 spine (Lean package, axiom audit, `leanchecker` replay, negative fixtures, wire v1, arithmetic
+  slice); P2 conformance C0 to C6 (op registry, wire v2, transition/trace modes, status aggregate, register
+  checks, shrinking, recipes, one consolidated mutation harness), foundation FND-01 to FND-10 with their drivers,
+  exhaustive runs (75.8M cases) and five mutations, and the read-only hooks; P3 information I1, release R1a to
+  R1c (partial) and world W1 and W2; independent reviews of foundation, information and release statements and
+  two re-reviews. `D122` to `D127` in `docs/DECISIONS.md`.
+- Last gates on the merged tree: `make verification-check` exit 0 (455 theorems in 37 modules, 0 axioms outside
+  the allow-list, `leanchecker --fresh` replay) at `2abf8afa`; `make verification-negative` and
+  `make verification-smoke` exit 0 at `ab8b94b5` (before the release merge; not re-run since).
+- O1 safety fixes landed on `lean`: `fix(agent)` the guild marshal's unknown-location order (I-F04),
+  `fix(sim)` journal citations of unknown events (I-F07), `fix(sim)` stowing an unknown item (W-D1), and the
+  unchecked `wake_gen` increments (W-F3). Each changed the engine identity; `make determinism` and
+  `worldlab batch`/`compare` have NOT been run for them or for the hooks (owed at the close).
+- Known red on the branch: `a2-verification contracts check` and `coverage check` exit 1 (unmapped transitions,
+  domains without a driver); the baseline failures of the deep-simulation close (`morale-cascade`,
+  `narration-reads-well`, `every_fast_check_suite_passes_on_the_shipped_packs`, `karma_replayed...`,
+  `a_link_names_its_floor...`, `tests::allocation_measurement_preserves_hash_and_excludes_persistence`,
+  `make exercise`) are not this campaign's.
+- Statements not yet `reviewed` (a re-review lane must pass them): FND-02, 04, 06, 07, 08, 09, 10 (corrected,
+  awaiting re-review); INF-03 (`claim-overstated`), INF-04 and INF-13 (weaker than the contract: INF-13's claim
+  step can correct a told incident from the true doer); REL-01 (honest slice), REL-05, REL-08 (does not pin the
+  manifest to its bytes); every world and battle statement (never reviewed).
+- Known harness gap: world's four time mutations and battle's five fight mutations use `command conform`
+  expect files and were detected only by a manual in-place patch-build-conform run, not through
+  `mutation-check`; confirm the consolidated harness accepts them first.
+- One exception to X3: `verification/corpus/releases/gen/layout.py` (a Python field-layout generator) was not
+  ported to Rust.
+
+**Open lanes.**
+- `lean-battle` (worktree `.work/wt/battle`, parked at `184fc92c`, `wip`): BTL-01 to 06, 13 to 15 and the
+  anatomical BTL-18 are green on it (B1); B2 (BTL-07 to 12, 16, 17, 18 rest: the `battle-fight` domain, 17 fight
+  theorems, 45 trace and 43 transition cases) is committed but unverified after its last corpus edits. It also
+  carries two engine commits to keep: `47217319 fix(battle): name a new ground zone without overflowing its u8
+  identity` and `ef100f05 test(battle): pin that Battle::new does not validate its setup`. Next: `git rebase
+  lean` (shared files conflict: use the per-theorem registry merge, union the append-style files, take `lean`'s
+  `mutation.rs`), then `make verification-check`, `-negative`, `-smoke`, then run the fight corpus and
+  mutations through the harness. B-F04, F06, F07, F09, F11, F12, F14, F15 have final rows in the debt register.
+- `lean-harness` (no worktree; recreate at `.work/wt/conformance`), `wip` commit on top of `lean`: two
+  unverified edits to `verification/adapter/src/{main,mutation}.rs` from the `conformance` worker that was
+  stopped during winddown (the likely `command conform` support the world and battle mutations need). Next:
+  review the diff, rebase, `make verification-smoke`, then `mutation-check` the world and battle mutations.
+  (An earlier removal of a merged `conformance` worktree lost two uncommitted files; they may be these.)
+
+**Not started, in order.** (1) Session domain over `GameSession` for TIM-06, 08, 09, 10, 11 and the retained-
+battle TIM-12 (A09, A10, A13 to A16); (2) release R7 and R8: the showcase body and Illfang instance proofs,
+coverage numbers for the 2,794 `safety:` fields, REL-10 to REL-12; (3) information I2 (INF-05 to 07, after
+battle B2); (4) durability D1 (TIM-13 to 15, INF-11, the drills of O2 against `postgres:18`); (5) composition
+(WLD-10 and WLD-11, BTL-20, INF-12, CMP-04, CMP-05, the R8 matrix A01 to A50 evidence and `matrix check`);
+(6) the 24 remaining R6 mutations; (7) re-review lanes for foundation, world, battle and the corrected
+information and release statements; (8) dossier K1, docs K2 (`docs/VERIFICATION-*.md`), P7 budgets, P8 close
+(`make ci`, `make determinism`, `worldlab batch`/`compare` for the O1 fixes, clean recheck from a fresh clone,
+`ultrareview`, `verification/REPORT.md`). Owner decisions owed: none required; the policy questions in the
+debt register (I-F03 and the other `policy-question` rows, the blind viewer keeping species and threat) are
+for the owner's read.
+
+**Verified.** Audit 1: `git worktree list` shows only `.work/wt/lean` and `.work/wt/battle`, both clean, the
+main checkout clean. Audit 2: no `/tmp`, `/var/folders` or `$TMPDIR` path in this document, the verification
+README, SPEC or Makefile; `.work/` is in `.git/info/exclude` and on ext4. Audit 3: `git branch --no-merged lean`
+shows only `lean-battle` of this campaign (parked, named above). Audit 4: no campaign process remains (two
+leftover mutation builds were stopped). Audit 5: this document and everything it names are committed on
+`lean`. Audit 6 (resume rehearsal) is recorded in the campaign log below.
 
 The goal: give Aincrad a small, independently executable mathematical specification of its most consequential
 rules (numbers, world state, schedulers, battle anatomy, content and release contracts, information boundaries,
@@ -440,7 +522,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 1. `make ci` once, then `make verification-full PROFILE=reference-v1` and `make verification-drills`.
 2. Clean proof recheck from a fresh clone of the pinned inputs; independent rerun of the dossier
    (`make verification-reproduce`) in a second worktree.
-3. Run `ultrareview` over the diff since `a3fac59f`; fix its P1 and P2 findings.
+3. Run `ultrareview` over the diff since `9427d2f6`; fix its P1 and P2 findings.
 4. `make determinism` hashes equal to the baseline (R7); `battlelab check`; the compiler-free consumer graph test.
 5. Write `verification/REPORT.md`: coverage by domain, accepted theorem count, nonstandard axiom count, mapped
    versus unmapped transitions, surfaces and fields, completed exhaustive domains, mandatory-mutation
@@ -457,7 +539,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 | D4 | `make verification-full PROFILE=reference-v1` exits 0; `a2-verification matrix check` (all R8 rows have evidence) and `a2-verification mutations check` (every R6 row detected by its detector, not by a compile error) exit 0 |
 | D5 | `make verification-drills` exits 0 with the container of O2 removed afterwards; a missing database configuration fails it |
 | D6 | `make verification-release RELEASE=<abs path> ENGINE=<abs path> PROFILE=reference-v1 EVIDENCE=<new dir>` exits 0; `make verification-reproduce EVIDENCE=<dir>` exits 0 from a second worktree; the negative dossier tests (wrong release, binary, spec, corpus, profile, a missing required result) exit 0 by failing the policy |
-| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff a3fac59f -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
+| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff 9427d2f6 -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
 | D8 | `docs/VERIFICATION-*.md` and `verification/REPORT.md` exist and each claim in the report cites a retained record; `docs/DECISIONS.md` has D122+ |
 
 A report entry is `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` or `not-applicable` with a
@@ -930,10 +1012,16 @@ measured by proof lines, case counts or one coverage percentage.
 
 ## 11. Decision log (append only: one line per judgment call)
 
+- 2026-10-13 resume: advanced `lean` to owner `main` at `3baf248a`; preserve parked branch history with merges instead of rebases; resume battle, harness, session and release as four independent lanes. No new production change or identity rebinding is introduced by this synchronization.
+
+- 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
+
 - 2026-10-12: the campaign starts from `main` at `a3fac59f`, not `110a4514` (owner: merged changes, start from HEAD). Since `110a4514` only `crates/worldlab` (the history-report redesign) changed under `crates/`; no causal crate, root `Cargo.toml`/`Cargo.lock`, `rust-toolchain.toml`, `docs/NUMERIC-ENVELOPE.md` or `tools/` file moved, so the semantics ID and every §4 claim hold; `git diff` since `a3fac59f` is the D7 reference.
 - 2026-10-12: decisions X1 to X14, O1 and O2 are recorded as D122 to D127; P0 inventories and the `core` lane (S1, S2) start together because their files are disjoint, which the sequence's prerequisite wording allows.
 
 ## 12. Campaign log (append only: one line per phase end)
+- 2026-10-13 winddown: P0 and P1 done; P2 done except re-review of corrected foundation statements; P3 information, release and world first tranches merged, battle parked on `lean-battle`; P4 to P8 not started. 455 theorems, 0 non-allow-listed axioms at `2abf8afa`.
+- 2026-10-13 resume rehearsal: from `env -i HOME PATH`, `git status --short` empty, `lean` and `lean-battle` resolve, `.work/wt/battle` exists, `make verification-check` exit 0 in 57 s (455 theorems, `leanchecker --fresh` replay).
 
 - 2026-10-12 P0 ground: inventories merged: transitions 378 world + 68 time + 180 battle + 98 info + 68 release; extraction 354 + 155 + 524 + 173 + 6,490 fields; surfaces 274 types and 1,774 fields (43 leak candidates); reference-v1 profile fragments for world (33 clauses), battle (32) and release (80); debt register opened with 12 safety candidates. Known failures reproduced from the deep-simulation close `make ci`: battle suites `morale-cascade`, `narration-reads-well`; tests `every_fast_check_suite_passes_on_the_shipped_packs`, `karma_replayed...`, `a_link_names_its_floor...`, and one new `tests::allocation_measurement_preserves_hash_and_excludes_persistence` (untriaged, not this campaign's); `make exercise` fails before measuring.
 - 2026-10-12 P1 spine: `make verification-check` (20 theorems, 0 axioms outside the allow-list, `leanchecker --fresh` replay) 48 s; `make verification-negative` 3 s (10 proof fixtures, 44 invalid wire records each refused for its intended reason); `make verification-smoke` 4 s warm (31 cases, floor-to-truncation detected on exactly the 9 expected cases). `leanchecker` rejects a stale olean and a missing module and accepts `sorry` and a custom axiom, so the audit stays the axiom gate.

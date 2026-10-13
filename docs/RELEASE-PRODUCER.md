@@ -7,9 +7,9 @@ provenance, not production approval, and source archives need no Git. `make rele
 
 ```text
 a2-cardinal release build DIR --out OUT [--calibration PROFILE] [--overlay PATH]... [--players N] [--floors N]
-a2-cardinal release inspect OUT [--json]    verify payloads; print manifest, recipe, calibration report
-a2-cardinal release verify OUT              inspect, plus the current engine descriptor must match
-a2-cardinal release diff LEFT RIGHT [--json]  identified profile, effective-pack, definition and provenance changes
+a2-cardinal release inspect DIR [--json]    verify payloads; print release ID, origin and payload count
+a2-cardinal release verify DIR              inspect, plus the current engine descriptor must match
+a2-cardinal release diff BASELINE CANDIDATE [--json]  identified profile, effective-pack, definition and provenance changes
 ```
 
 `DIR` supplies the world, battle and narration sources together. Calibration profiles and the
@@ -54,6 +54,4 @@ optional `u8` highest floor and an optional calibration profile. Source-based co
 execution converge on one complete pack set. `build_inputs` describes retained sources for an authoring
 operation that transformed an already compiled pack.
 
-Producer behavior is pinned by `crates/cardinal/src/release/tests.rs` (relocated byte equality, overlay
-order, locks preserved after a late facet failure, population truncation, existing-output rejection,
-concurrent and busy publication, dangling destination symlink, unsupported facets, readable report).
+Producer behavior is pinned by `crates/cardinal/src/release/tests.rs`.

@@ -1,6 +1,6 @@
 //! What a tab holds beyond its front page: each panel belongs to one destination of the guide,
 //! which the page opens over the front page when it is asked for.
-use super::{monument,work_bouts,whimsy,bands,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
+use super::{monument,economy,expedition,knowledge,renown,things,ties,works,Tab};
 use super::sheets::Ctx;
 
 /// Which list of the guide a destination is in.

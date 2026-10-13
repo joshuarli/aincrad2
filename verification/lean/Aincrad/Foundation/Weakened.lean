@@ -144,6 +144,14 @@ theorem not_cast_injective : ¬ ∀ i j : Int, castU8 i = castU8 j → i = j := 
   have := h 256 0 (by decide)
   revert this; decide
 
+/-- "The maximum identity is never issued, whatever the shape": false for a bump that is
+used after it is made (`World::schedule`, `wake_gen`). -/
+theorem not_maximum_never_issued_under_pre_bump :
+    ¬ ∀ n id next : Int, allocPreBump .checkedNamed u64Max n = .applied (id, next) → id < u64Max := by
+  intro h
+  have := h (u64Max - 1) u64Max u64Max (by decide)
+  revert this; decide
+
 /-- "A bounded push always succeeds." -/
 theorem not_push_total : ¬ ∀ (cap : Nat) (l : List Nat) (v : Nat), ∃ l', tryPush cap l v = .applied l' := by
   intro h
@@ -159,6 +167,35 @@ theorem not_retain_keeps_length :
   revert this; decide
 
 /-! ### Random streams -/
+
+/-- "The decoder only tests the upper bound" (the old model): a negative is refused by
+the `u16` read. -/
+theorem not_decoder_accepts_negative :
+    ¬ ∀ v : Int, permilleDecode v = (if v > 1000 then .refused .outOfRange else .applied v) := by
+  intro h
+  have := h (-1)
+  revert this; decide
+
+/-- "A prefix is enough for an append-only table": an appended entry may reuse a
+discriminant, two purposes on one stream. -/
+theorem not_prefix_is_enough :
+    ¬ ∀ extra : List (String × Nat),
+        List.IsPrefix worldTags (worldTags ++ extra) → AppendOnly worldTags (worldTags ++ extra) := by
+  intro h
+  have := h [("duplicate", 3)] (List.prefix_append _ _)
+  revert this; decide
+
+/-- One shared generator for every request (the wrong reading of "keyed streams"): an
+extra request elsewhere shifts every later reply. -/
+def sharedReplies (seed : UInt64) (rs : List (UInt64 × UInt64 × UInt64)) : List UInt32 :=
+  (stream seed 0 0 0).take rs.length
+
+theorem not_shared_generator :
+    ¬ ∀ (seed : UInt64) (r0 r1 : UInt64 × UInt64 × UInt64),
+        sharedReplies seed [r1] = (sharedReplies seed [r0, r1]).drop 1 := by
+  intro h
+  have := h 0 (1, 0, 0) (2, 0, 0)
+  revert this; decide
 
 /-- "Distinct seed and tag pairs give distinct keys." -/
 theorem not_key_unique_across_coordinates :

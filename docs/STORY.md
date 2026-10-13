@@ -50,23 +50,18 @@ read a run and the report's pages are in [worldlab.md](worldlab.md); the reading
 | **observe** | the chronicle | a match in a log nothing in the world reads | yes, this document |
 | **earn** | what one person has themselves lived | that person's own state, which decisions and rules read | for people, as impressions (below); traits and roles no (§8) |
 
-Whether an offer's logic (predicates, selectors, act builders) should be authored in the pattern language is one
-decision, to be taken for methods and considerations together; until then it stays named Rust functions. Earned
-recognition (lifestyle traits earned by counted acts, relationship roles such as partner or rival) has the shape of
-a keyed count over events, but because the simulation reads its results it may not be an observe pattern, and
-relationship roles are not built. `a2-story` depends on no workspace crate but `a2-base`, so an `earn` runtime
-could one day live in the simulation without it learning about story logs.
+Whether an offer's logic (predicates, selectors, act builders) should be authored in the pattern language is
+undecided; until then it stays named Rust functions. `a2-story` depends on no workspace crate but `a2-base`, so an
+`earn` runtime could one day live in the simulation without it learning about story logs.
 
 **`earn` is built, for people, as impressions.** An impression is a keyed count over one person's own incidents
 of another ([knowledge-and-social.md](knowledge-and-social.md#impressions)): a world-pack family with a bounded
-evaluator of its own in `a2-model`, not an observe pattern and not this crate's kernel, which indexes a whole
-chronicle. Its results are that person's state, and decisions read them at three places
-([agents.md §10 and §11](agents.md#10-social-policy-opportunistic-acts)). Lifestyle traits and relationship roles
-earned by counted acts are still not built.
-
-It is not a story recognition: it reads no chronicle and matches nothing in a log, it writes no chronicle event
-of its own, and holding one sets no trust, affinity, goal or membership. What it changes is a choice, at those three
-places, and the choice records it as a reason term (`ReasonRef::Impression`), never as a cause.
+evaluator of its own in `a2-model`, not an observe pattern and not this crate's kernel. Its results are that
+person's state, and decisions read them at three places
+([agents.md §10 and §11](agents.md#10-social-policy-opportunistic-acts)). It reads no chronicle, matches nothing in
+a log, writes no chronicle event, and sets no trust, affinity, goal or membership; a choice records it as a reason
+term (`ReasonRef::Impression`), never as a cause. Lifestyle traits and relationship roles earned by counted acts
+are not built, and because the simulation would read them they may not be observe patterns.
 
 ## 3. The model
 
@@ -553,28 +548,10 @@ should have; only then decide whether the simulation lacks a cause. The storylet
 
 ### 5.1 The corpus
 
-`content/rules/story/` holds 80 storylets in nine files, and `words.kdl` (not storylets: the words cards are glued
-with, §4.5). Each file's header says what it is for; in short:
-
-- `observers.kdl`: the original six (`specialist-smith`, `information-broker`, `broken-commitment-refusal`,
-  `recurring-party`, `death-caused-career-change`, `hidden-location-three-hops`). `recurring-party` is the one
-  `required` storylet, a tally that latches on the day the same three people hunt together for the eighth time.
-- `enrichment.kdl`: everyday life (a drunk promise kept, grief drunk away, three mourned, a chest found empty).
-- `lives.kdl`: the shape of a life (heirs, homes and rent, books, errands, raids left, deaths in the boss's room,
-  comebacks, vows and confessions).
-- `intrigue.kdl`: `theft-exposed` (one episode per thief), friends who broke faith, rivals, guild aims, offices,
-  pacts, plots and halls. Guild meetings, votes and standing reviews are no storylet: a count of routine acts is a
-  statistic (rule 8).
-- `nerve-tempo.kdl`: nerve and leadership in the boss's room.
-- `relationships.kdl`: courtship, marriage and the breach of its vow (the wedding's pair matched either way
-  round), care, affairs and false accusations, reconciliation, widowhood.
-- `accusations.kdl`: an accusation to the face with its reply; an accusation and the death of the one accused
-  within the week, with what the death left read forward.
-- `trades.kdl`: work done for other people's tables (counters, stalls, apprentices, crops, casks). Written from the
-  chronicle kinds the counters, apprenticeships, gardens and breweries record, before saved runs were read for
-  them: each is to be confirmed or dropped against a full-length batch (rule 1).
-- `cooks.kdl`: `the-cook-everyone-waits-for`.
-
+`content/rules/story/` holds one file per area of life; each file's header says what it is for. `words.kdl` is not
+storylets but the words cards are glued with (§4.5). `recurring-party` (`observers.kdl`) is the one `required`
+storylet. The storylets in `trades.kdl` were written from the chronicle kinds their systems record before saved
+runs were read for them: each is to be confirmed or dropped against a full-length batch (rule 1).
 `low-risk-town-stayers` is not a pattern (rule 8) but the `town_stayers` metric, which a full-length batch also
 requires.
 
@@ -719,10 +696,8 @@ The report's pages and their order are in [worldlab.md](worldlab.md); this is wh
 
 ## 8. Open
 
-- **Earned recognition beyond impressions.** Impressions are the `earn` kind for what one person makes of another.
-  Traits earned by counted acts and relationship roles have the same shape and are not built; nor is an impression
-  of anything but a person.
-
+- **Earned recognition beyond impressions** (§2): traits and roles earned by counted acts, and an impression of
+  anything but a person.
 - **Shapes the chronicle cannot say.** The angler's secret (a catch does not say its water), a vintage sold far from
   its cellar (a sale names its lot as a number, which a pattern cannot join to the laying down), a field hunted
   out, the book nobody would sell (a refusal names its commitment, not what was asked for as a typed field),
@@ -760,15 +735,12 @@ The report's pages and their order are in [worldlab.md](worldlab.md); this is wh
 
 ### Forward recognition, if it is built
 
-Recognition is retrospective, the limit Winnow was designed to remove (Kreminski, Dickinson and Mateas, *Winnow: A
-Domain-Specific Language for Incremental Story Sifting*, AIIDE 2021): a sifter that sees only finished shapes
-cannot say one is forming. Stages after the core (§3.3) answer this for a card told after the fact; nothing watches
-a shape form while the world runs. A staged storylet is already temporally divisible in Winnow's sense, and
-`unless … between` is its `unless-event … between`. A forward runtime would keep a pool of partial matches, each
-the bindings of a storylet's first *N* stages, killing one an `unless` fits and advancing one whose next stage an
-event fits. The binding rule would have to be checked in that direction too, and "latest first" becomes a choice.
-The cost is the pool: `commitment-proposed` alone is recorded some hundreds of times a day in a world of two
-hundred people, each opening a partial `broken-commitment-refusal`. It would need one partial match per identity
-once the cast is bound, a horizon on every storylet, and pruning by the world's own facts (the death of a bound
-person first). Its gate: over a saved batch, a forward run completes the same matches as a rebuild, and reports
-its largest pool beside recognition time.
+Recognition is retrospective: a sifter that sees only finished shapes cannot say one is forming (the limit Winnow
+was designed to remove; Kreminski, Dickinson and Mateas, *Winnow*, AIIDE 2021). Stages after the core (§3.3)
+answer this for a card told after the fact; nothing watches a shape form while the world runs. A forward runtime
+would keep a pool of partial matches, killing one an `unless` fits and advancing one whose next stage an event
+fits, and "latest first" becomes a choice. The cost is the pool: `commitment-proposed` alone is recorded some
+hundreds of times a day in a world of two hundred people, each opening a partial `broken-commitment-refusal`. It
+would need one partial match per identity once the cast is bound, a horizon on every storylet, and pruning by the
+world's own facts. Its gate: over a saved batch, a forward run completes the same matches as a rebuild, and
+reports its largest pool beside recognition time.

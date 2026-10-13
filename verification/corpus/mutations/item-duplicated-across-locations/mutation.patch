@@ -1,0 +1,13 @@
+diff --git a/crates/sim/src/world.rs b/crates/sim/src/world.rs
+index b26007e9..4b3bc1bc 100644
+--- a/crates/sim/src/world.rs
++++ b/crates/sim/src/world.rs
+@@ -707,7 +707,7 @@ impl World {
+             if !matches!(owner,ItemOwner::Player(who) if self.players[who.index()].group.is_some_and(|member|member.group==group.id)) {group.loot_due.retain(|&held|held!=item);}
+         }
+         if self.items[item.index()].maker.is_some()&&matches!(owner,ItemOwner::Player(_))&&self.items[item.index()].owner!=owner {self.tallies.note(crate::instrumentation::Stage::MadeTransferred,None,Ok(()));}
+-        if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
++        if let ItemOwner::Player(old)=self.items[item.index()].owner {if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
+         self.players[old.index()].armor.remove(item);self.players[old.index()].fighting.equipment.retain(|(held,_)|*held!=item);
+         // A made limb that leaves its wearer stops being worn, like a weapon or armor does.
+         for injury in &mut self.players[old.index()].fighting.injuries {if injury.prosthetic==Some(item) {injury.prosthetic=None;}}}

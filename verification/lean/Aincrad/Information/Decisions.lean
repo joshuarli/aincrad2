@@ -1,62 +1,51 @@
 import Aincrad.Information.Projection
 
 /-!
-INF-03: a decision is a function of what the policy lets an observer see, of the static
-knowledge the rules permit, of the controller's own memory and of explicit randomness.
+The interface of a decision, stated as a record.
 
-The statement quantifies over every decision function of that shape, so it is the
-obligation the implementation must meet, not a property of one decision procedure. That the
-production decision code has no other input (content it may not read, caches, helpers,
-globals) is checked by the content-access tests in the information driver.
+A decision may depend on the observation the policy allows, on the static knowledge the rules
+permit, on the controller's own memory and on explicit randomness, and on nothing else. This
+file models those inputs as one record and states that a decision defined as a function of the
+record only is unmoved by a change of world that authorized-state equivalence permits.
+
+This is the interface the production decision code is held to, not a proof about that code.
+Whether `decide_view` reads only these inputs (it takes the whole `Content`, and borrows the
+chronicle, items and stores through the view) is `conformance` and `checker-run` evidence: the
+content-access audit and the paired content mutations. The theorems here therefore carry no
+`model-proof` claim for contract INF-03.
 -/
 
 namespace Aincrad.Information
 
-/-- The static knowledge a controller may be given: the part of the content a person could
-know (public rules and the authored asks they have been told). Content the policy does not
-authorize, such as a boss's phase thresholds, is `hidden` and is not an input. -/
-structure Content (Permitted Hidden : Type) where
+/-- Everything a decision may read. -/
+structure DecisionInputs (Permitted Memory Random : Type) where
+  view : Nat → Option Cell
   permitted : Permitted
-  hidden : Hidden
+  memory : Memory
+  randomness : Random
 
-/-- A decision function reads the observation, the permitted content, the controller's
-memory and its randomness, and nothing else. -/
-abbrev Decide (Permitted Memory Random Result : Type) :=
-  (Key → Option Int) → Permitted → Memory → Random → Result
+/-- The inputs a controller has in a world: the observation of the table, and the permitted
+knowledge, memory and randomness it brings. -/
+def inputsOf {Permitted Memory Random : Type} (fs : List Field) (b : BandWidth) (a : Observer)
+    (w : World) (s : Permitted) (m : Memory) (r : Random) : DecisionInputs Permitted Memory Random :=
+  { view := observe fs b a w, permitted := s, memory := m, randomness := r }
 
-/-- The decision form of INF-02 and INF-03: authorized-state equivalence, the same permitted
-static knowledge, controller memory and decision randomness give the same decision. -/
-theorem decision_noninterference {Permitted Memory Random Result : Type}
-    (decide : Decide Permitted Memory Random Result)
-    (p : Precision) (l : Layout) (a : Observer) (w1 w2 : World)
-    (h : LowEquivalent p l a w1 w2) (s : Permitted) (m : Memory) (r : Random) :
-    decide (observe p l a w1) s m r = decide (observe p l a w2) s m r := by
-  rw [observe_noninterference p l a w1 w2 h]
+/-- A decision defined as a function of the inputs record gives the same result in two
+authorized-equivalent worlds when the permitted knowledge, memory and randomness are the same. -/
+theorem decision_of_inputs_unmoved {Permitted Memory Random Result : Type}
+    (decide : DecisionInputs Permitted Memory Random → Result)
+    (fs : List Field) (b : BandWidth) (a : Observer) (w1 w2 : World)
+    (h : LowEquivalent fs b a w1 w2) (s : Permitted) (m : Memory) (r : Random) :
+    decide (inputsOf fs b a w1 s m r) = decide (inputsOf fs b a w2 s m r) := by
+  simp only [inputsOf, observe_noninterference fs b a w1 w2 h]
 
-/-- Changing only the hidden part of the content moves no decision. -/
-theorem decision_ignores_hidden_content {Permitted Hidden Memory Random Result : Type}
-    (decide : Decide Permitted Memory Random Result)
-    (v : Key → Option Int) (c1 c2 : Content Permitted Hidden)
-    (hp : c1.permitted = c2.permitted) (m : Memory) (r : Random) :
-    decide v c1.permitted m r = decide v c2.permitted m r := by
-  rw [hp]
-
-/-- The two together: equivalent worlds under contents that agree on what is permitted. -/
-theorem decision_noninterference_content {Permitted Hidden Memory Random Result : Type}
-    (decide : Decide Permitted Memory Random Result)
-    (p : Precision) (l : Layout) (a : Observer) (w1 w2 : World)
-    (h : LowEquivalent p l a w1 w2) (c1 c2 : Content Permitted Hidden)
-    (hp : c1.permitted = c2.permitted) (m : Memory) (r : Random) :
-    decide (observe p l a w1) c1.permitted m r = decide (observe p l a w2) c2.permitted m r := by
-  rw [observe_noninterference p l a w1 w2 h, hp]
-
-/-- The statement is not vacuous: a decision that reads the observer's own datum (authorized
-at its exact value) takes different values in two worlds that differ there. -/
-theorem decision_depends_on_authorized_datum :
-    ∃ (decide : Decide Unit Unit Unit Int),
-      decide (observe witnessPrecision witnessLayout 0 (witnessWorld 7 40 100)) () () ()
-        ≠ decide (observe witnessPrecision witnessLayout 0 (witnessWorld 8 40 100)) () () () := by
-  refine ⟨fun v _ _ _ => (v 0).getD 0, ?_⟩
-  simp [observe, shownAt, witnessLayout, witnessWorld, witnessRel, visibility]
+/-- The interface is not constant: a decision that reads an authorized exact datum differs
+between two worlds that differ in it. -/
+theorem decision_can_depend_on_authorized_datum :
+    ∃ (decide : DecisionInputs Unit Unit Unit → Option Int),
+      decide (inputsOf witnessFields witnessBand 0 (witnessWorld 7 40 100 true 3) () () ())
+        ≠ decide (inputsOf witnessFields witnessBand 0 (witnessWorld 8 40 100 true 3) () () ()) := by
+  refine ⟨fun x => (x.view 0).bind (·.value), ?_⟩
+  simp [inputsOf, observe, witnessFields, witnessField, authorizes, witnessWorld, witnessRel, cell]
 
 end Aincrad.Information

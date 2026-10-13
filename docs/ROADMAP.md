@@ -22,7 +22,7 @@ docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
    before it is re-pinned.
 3. **Acceptance still open.** The cooking overhaul (poorest-tenth guard; marker bands
    that are proposals until a run reads them; evidence that agents use each extension,
-   [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)); the open battle findings
+   [COOKING.md](COOKING.md)); the open battle findings
    ([battle/STATUS.md](battle/STATUS.md); a battle rebalancing pass waits
    for the port); the human 100-biography review and the scripted external replay
    ([success criteria](worldlab.md#success-criteria)).
@@ -64,7 +64,7 @@ not by lowering what the boss asks.
 Method: [TUNING.md](TUNING.md); the numbers a working world shows:
 [BALANCE-MARKERS.md](BALANCE-MARKERS.md); reading a stalled world:
 [INSTRUMENTATION.md](INSTRUMENTATION.md). Reference battle scenarios for floors 2 and 3
-beside the `floor1-*` ones are owed before stage two tunes anything. Open items of each
+(`tests/battle/floors/`) stand beside the `floor1-*` ones. Open items of each
 subsystem end its doc ([GUILDS](GUILDS.md#10-open), [RENOWN](RENOWN.md#9-open),
 [RELATIONSHIPS](RELATIONSHIPS.md#9-open), [WHIMSY](WHIMSY.md#open),
 [STORY](STORY.md#8-open), [CONTENT](CONTENT.md#4-open), [CASTLE](CASTLE.md#12-open),
@@ -120,10 +120,8 @@ Directions for after port cutover and qualification.
 
 ## Throughout
 
-- **Determinism**: every seed and battle scenario runs twice in separate processes and
-  is compared (`cargo xtask determinism`); saved runs replay.
 - **Budgets**: allocations and time per decision, memory per player, chronicle bytes per
-  day, measured by batch ([PERF.md](PERF.md)).
+  day, measured by batch ([PERF.md](PERF.md)); determinism is a gate (`make determinism`).
 - **Evaluation**: every exit includes reading lives, not only numbers.
 - **Decisions**: a change of direction gets an entry in [DECISIONS.md](DECISIONS.md).
 

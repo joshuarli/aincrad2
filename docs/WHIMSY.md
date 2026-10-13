@@ -134,7 +134,7 @@ bed sound, Moon Milk is drawn only at night and lowers a cooked dish a grade.
   absent out of season, while named finds keep none.
 - **Named foods.** Found raw, a named food feeds as food that keeps; cooked, a hearty dish
   still stretches the meal at its table and its effects travel as the fed condition does
-  (the carry rule is in [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md)).
+  (the carry rule is in [COOKING.md](COOKING.md)).
 - **A look-alike is a belief that fails.** A double is a real ingredient with its own name.
   Foraging reach plus notice against the double's `difficulty` tells it apart; someone who
   knows its harm spots it at once. Otherwise a draw against its `chance` makes them take it

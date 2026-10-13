@@ -235,14 +235,38 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
 
 - Evidence is written under one root: `A2_EVIDENCE` if set, else `<primary repo root>/.work/evidence`, where
   the primary root is the parent of `git rev-parse --git-common-dir`, so every lane worktree writes to the same
-  place. The smoke evidence record is `<root>/slice/evidence.json`; mutation scratch copies are
-  `<root>/scratch/mutation/<id>.<pid>` (removed after a run); each mutation run leaves
+  place. The smoke evidence record is `<root>/slice/evidence.json`; each mutation run leaves
   `<root>/mutations/<id>.json` (id, class, detector, detected, patch digest, expected and failing cases),
   which `mutations check` reads. A record whose patch digest differs from the current patch does not count.
-- `corpus/mutations/<id>/{mutation.patch,expect}`. `expect` keys: `class semantic|harness`, `paths` (the
-  directories the patch may touch: `crates/...` for semantic, `verification/adapter/...` for harness; a patch
-  that touches anything else is refused), and for semantic `detector` and `cases` (the exact failing cases),
-  for harness `selftest` (a cargo test name that passes on the unpatched copy). A semantic mutation is
-  detected when the comparison against the oracle fails with that detector on exactly those cases; a harness
-  mutation when the named self-test fails on the patched copy. A copy that does not build is an error, never a
-  detection. `a2-verification mutation-check --mutation <id>|all`.
+- **Engine tree.** One persistent tree per checkout, `<root>/engine-<checkout>-<hash>`, is synchronized from the
+  repository before every run (a file is written only when its bytes differ, symlinks are kept, removed files
+  are removed), the patch is applied, the mutated adapter is built in the tree's own target directory, and the
+  patched files are restored from the repository whatever the outcome. A second mutation therefore costs an
+  incremental build of the crates it changes and what depends on them. Nothing is written inside the repository.
+  The crates present are the ones the adapter links (the path dependencies of `adapter/Cargo.toml`, followed
+  through the crates' workspace dependencies) plus those `tools/engine_identity.rs` hashes; `tools/`,
+  `Cargo.lock`, `docs/NUMERIC-ENVELOPE.md`, `content/`, `rust-toolchain.toml` and `.cargo/config.toml` are
+  copied. A run holds `<tree>.lock`; a second concurrent run on the same tree is refused.
+- `corpus/mutations/<id>/{mutation.patch,expect}`. Canonical `expect` keys (one per line, `#` comments):
+
+  | key | meaning |
+  |---|---|
+  | `class semantic\|harness` | patches production, or the adapter itself |
+  | `paths <dir>...` | directories the patch may touch: `crates/<name>` (linked by the adapter) for semantic, `verification/adapter/...` for harness; anything else in the patch is refused |
+  | `command compare\|info\|release-corpus\|conform` | the checker; default `compare` |
+  | `detector <name>` | semantic: the detector every failing case carries |
+  | `cases <id>...` | semantic: exactly the failing cases |
+  | `selftest <test>` | harness: a cargo test that passes on the unpatched tree and fails patched |
+  | `corpus <file>` and `mode trace\|transition` | `conform`: case file (repo-relative) and mode |
+  | `cases-file <file>` | `compare`: case file (repo-relative); the command line's `--cases` otherwise |
+
+  Detectors: `compare` reports `result-mismatch` (and the other comparison detectors); `info` reports
+  `paired-view-differs`, `control-did-not-move`, `claim-held-as-act`; `release-corpus` reports
+  `recipe-class-mismatch`; `conform` reports `divergence:<field>` with the field of the case's first
+  divergence (`pre`, `input`, `result`, `events`, `random`, `post`); a harness mutation is `selftest:<test>`.
+  A mutation is detected when the checker exits 1 with that detector on exactly the listed cases and the
+  unmutated adapter agrees; a build failure is an error, never a detection.
+- Legacy spellings, still accepted and to be rewritten by their lanes: `conform <file> <mode>` (is `command
+  conform`, `corpus <file>`, `mode <mode>`), a bare field name as a `conform` detector (is `divergence:<field>`),
+  `crates <name>...` (ignored: the linked crates are derived), and a missing `class`/`paths` (semantic; the
+  paths are read from the patch). `a2-verification mutation-check --mutation <id>|all`.

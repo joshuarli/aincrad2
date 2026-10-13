@@ -102,6 +102,12 @@ inductive InstantRefusal where
   | subminuteOutOfRange
   | fineClockOverflow
   | timelineOverflow
+  /-- `horizon_tick`: the tick length is zero. -/
+  | tickNotPositive
+  /-- `horizon_tick`: the horizon sorts before the anchor under the derived order. -/
+  | horizonPrecedesAnchor
+  /-- `horizon_tick`: the whole ticks do not fit `u32`. -/
+  | tickHorizonOverflow
   deriving Repr, DecidableEq
 
 abbrev InstantOutcome := Outcome RawInstant InstantRefusal Empty
@@ -277,13 +283,84 @@ milliseconds is about 4.69e9 minutes. -/
 theorem tickInstant_minutes_can_exceed_u32 :
     tickInstant ⟨0, 0⟩ u32Max 65535 = .refused .timelineOverflow := by decide
 
-/-- `encounters::horizon_tick`, for a positive tick length and a horizon that does not
-precede the anchor: whole ticks in the millisecond difference, narrowed to `u32`. -/
-def horizonTick (anchor horizon : RawInstant) (millis : Int) : Option Int :=
-  narrowU32 (floorDiv (fine horizon - fine anchor) millis)
+/-- `encounters::horizon_tick`, with its three guards in order: a zero tick length, a
+horizon that sorts before the anchor under the derived (lexicographic) order, then the
+whole ticks of the millisecond difference narrowed to `u32` (a negative difference, which
+a literal instant can produce, fails the narrowing). -/
+def horizonTick (anchor horizon : RawInstant) (millis : Int) : Outcome Int InstantRefusal Empty :=
+  if millis = 0 then .refused .tickNotPositive
+  else if lexLt horizon anchor then .refused .horizonPrecedesAnchor
+  else
+    let q := floorDiv ((horizon.minute - anchor.minute) * 60000 + horizon.sub - anchor.sub) millis
+    if FitsU32 q then .applied q else .refused .tickHorizonOverflow
 
 theorem horizonTick_difference (a h : RawInstant) :
     (h.minute - a.minute) * 60000 + h.sub - a.sub = fine h - fine a := by
   unfold fine; rw [Int.sub_mul]; omega
+
+theorem horizonTick_zero_length (a h : RawInstant) :
+    horizonTick a h 0 = .refused .tickNotPositive := by
+  unfold horizonTick; simp
+
+theorem horizonTick_precedes (a h : RawInstant) (millis : Int) (hm : millis ≠ 0)
+    (hp : lexLt h a) : horizonTick a h millis = .refused .horizonPrecedesAnchor := by
+  unfold horizonTick; simp [hm, hp]
+
+/-- For canonical instants and a positive length that does not precede, the answer is the
+floor of the millisecond difference over the length, or the named overflow. -/
+theorem horizonTick_canonical (a h : RawInstant) (millis : Int) (ha : Canonical a)
+    (hh : Canonical h) (hm : 0 < millis) (hp : ¬ lexLt h a) :
+    (FitsU32 (floorDiv (fine h - fine a) millis) →
+      horizonTick a h millis = .applied (floorDiv (fine h - fine a) millis)) ∧
+    (¬ FitsU32 (floorDiv (fine h - fine a) millis) →
+      horizonTick a h millis = .refused .tickHorizonOverflow) := by
+  have e := horizonTick_difference a h
+  unfold horizonTick
+  have hne : millis ≠ 0 := by omega
+  rw [e]
+  constructor
+  · intro hf; simp [hne, hp, hf]
+  · intro hf; simp [hne, hp, hf]
+
+/-- The literal instants this contract warns about: the horizon `⟨5, 60000⟩` equals the
+anchor `⟨6, 0⟩` on the time axis, yet it sorts before it, so `horizon_tick` refuses; and
+an anchor `⟨5, 65535⟩` with horizon `⟨6, 0⟩` has a negative difference and fails the
+narrowing. Both agree with the Rust results. -/
+theorem horizonTick_literal_instants :
+    horizonTick ⟨6, 0⟩ ⟨5, 60000⟩ 100 = .refused .horizonPrecedesAnchor ∧
+    horizonTick ⟨5, 65535⟩ ⟨6, 0⟩ 100 = .refused .tickHorizonOverflow ∧
+    horizonTick ⟨5, 0⟩ ⟨5, 60000⟩ 100 = .applied 600 ∧
+    horizonTick ⟨5, 0⟩ ⟨5, 1⟩ 0 = .refused .tickNotPositive := by decide
+
+/-- The class of a `tick_instant` failure: a whole-minute carry or minute sum outside
+`u32` is `timelineOverflow`, a sum that only the final fine addition rejects is
+`fineClockOverflow`. -/
+theorem tickInstant_failure_class (anchor : RawInstant) (tick millis : Int)
+    (ha : Canonical anchor) (ht : FitsU32 tick) (hm : FitsU16 millis) :
+    (¬ FitsU32 (tick * millis / 60000) ∨ ¬ FitsU32 (anchor.minute + tick * millis / 60000) →
+      tickInstant anchor tick millis = .refused .timelineOverflow) ∧
+    (FitsU32 (tick * millis / 60000) → FitsU32 (anchor.minute + tick * millis / 60000) →
+      60000 * (u32Max + 1) ≤ fine anchor + tick * millis →
+      tickInstant anchor tick millis = .refused .fineClockOverflow) := by
+  obtain ⟨⟨⟨hm0, hm1⟩, ⟨hs0, hs1⟩⟩, hsub⟩ := ha
+  have hE0 : 0 ≤ tick * millis := Int.mul_nonneg ht.1 hm.1
+  unfold tickInstant
+  dsimp only
+  obtain ⟨E, hE⟩ : ∃ E, tick * millis = E := ⟨_, rfl⟩
+  rw [hE] at hE0 ⊢
+  constructor
+  · intro h
+    rcases h with h | h
+    · simp [h]
+    · by_cases h1 : FitsU32 (E / 60000)
+      · simp [h1, h]
+      · simp [h1]
+  · intro h1 h2 h3
+    have hlit : RawFits ⟨anchor.minute + E / 60000, anchor.sub⟩ :=
+      ⟨h2, hs0, hs1⟩
+    have hms : FitsU32 (E % 60000) := by unfold FitsU32 u32Max; omega
+    have := (checkedAddMillis_contract _ _ hlit hms).2
+      (by rw [fine_mk]; unfold fine at h3; unfold u32Max at h3 ⊢; omega)
+    simp [h1, h2, this]
 
 end Aincrad.Foundation

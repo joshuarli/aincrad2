@@ -21,6 +21,8 @@ use super::{grouped,proper_name};
 const PER_NOTE:usize=3;
 /// How many of what happened on an outing its sheet tells: the ones that weighed most.
 const HAPPENED:usize=5;
+/// How many lines a lone outing tells in all, what led to it and what happened on it: it has fewer people to name.
+const SOLO_ROWS:usize=4;
 /// What a fight weighs against the events of the chronicle, whose kinds weigh from one to a thousand: the
 /// events that say what it did to people count for more than that it was fought.
 const FIGHT_WEIGHT:u16=450;
@@ -28,8 +30,7 @@ const FIGHT_WEIGHT:u16=450;
 const ITEM_WEIGHT:u16=100;
 /// How far back an outing's sole member is looked at for what led to it, and how many of those lines are told.
 const PRIOR_DAYS:u32=14;
-const PRIOR_ROWS:usize=2;
-const PRIOR_FROM:u16=0;
+const PRIOR_ROWS:usize=1;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
 pub(super) const TITLE:&str="Notable expeditions";
@@ -81,14 +82,6 @@ impl<'a> Ctx<'a> {
         let lost=!expedition.lost.is_empty();
         let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band(expedition),_ if lost=>return self.expedition_band(expedition),_=>"expedition-label-home"};
         self.say_plain("expedition-label",&[("{band}",self.expedition_band(expedition)),("{ended}",self.say_plain(ended,&[]))])
-    }
-    /// Chips for the expeditions behind some evidence that are worth opening from a line of
-    /// prose: the ones whose logs were kept, and every raid.
-    /// An outing `shown` holds is not offered again; the ones offered here are held after.
-    #[cfg(test)]
-    pub(super) fn expedition_chips(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->String {
-        let offered=self.offered_outings(evidence,shown);
-        self.outing_chips(&offered)
     }
     /// The outings behind some evidence that are worth a chip and that `shown` does not hold yet; they are held after.
     pub(super) fn offered_outings(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->Vec<ExpeditionId> {
@@ -220,11 +213,12 @@ impl<'a> Ctx<'a> {
             Some(said)=>said,
             None=>format!("Set out from {} and {ended}, having got as far as {}.",self.mention(Ref::Location(expedition.origin)),self.place_with_depth(expedition)),
         };
+        // The company it belonged to is one link under the lede, worded as the march it was.
         let company=expedition.raid().map(|(raid,_)|{
             let said=self.label(Ref::Raid(raid));
             let mut letters=said.chars();
             let lowered:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
-            format!("The company: {}",self.mention_as(Ref::Raid(raid),&lowered))
+            context! {said=>format!("The company: {lowered}"),key=>self.key(Ref::Raid(raid))}
         });
         // The one tag that says how it ended; a raid that brought its boss down says so whatever way home it took.
         let last_blow=expedition.raid().and_then(|(_,boss)|world.bosses[boss.index()].fallen).filter(|(at,_)|*at>=expedition.started&&expedition.ended.is_none_or(|end|*at<=end)).map(|(_,by)|by);
@@ -236,11 +230,10 @@ impl<'a> Ctx<'a> {
             (_,"out")=>("Still out",""),
             _=>("Came home",""),
         };
-        let lede=self.assets.render("expedition-sheet.html",context! {view=>"lede",ending=>tag,tone,said=>html(lede),company=>company.map(html)});
+        let lede=self.assets.render("expedition-sheet.html",context! {view=>"lede",ending=>tag,tone,said=>html(lede),company});
         let mut sheet=Skeleton::new(lede).highlight(if expedition.open() {"Out so far"} else {"Out for"},scales::duration(until.0-expedition.started.0));
-        if tally.xp>0||tally.col>0 {
-            sheet=sheet.highlight("Takings",self.assets.render("expedition-sheet.html",context! {view=>"takings",xp=>grouped(u64::from(tally.xp)),col=>col(i64::from(tally.col))}));
-        }
+        // What it took, or that it took nothing: a figure the reader looks for either way.
+        sheet=sheet.highlight("Takings",self.assets.render("expedition-sheet.html",context! {view=>"takings",nothing=>tally.xp==0&&tally.col==0,xp=>grouped(u64::from(tally.xp)),col=>col(i64::from(tally.col))}));
         // Who went, and how each came out of it. A raid is told by the call they answered.
         let caller=self.raid_caller(expedition);
         // Whoever called or led it first, then the rest as they went.
@@ -290,17 +283,16 @@ impl<'a> Ctx<'a> {
             let begin=world.chronicle.partition_point(|event|event.time<from);
             let mut prior:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle[begin..].iter().take_while(|event|event.time<expedition.started)
                 .filter(|event|event.expedition.is_none()&&event.actors.first()==Some(&expedition.leader)&&!event.actors.is_empty()).collect();
-            prior.retain(|event|content.chronicle_kinds[event.kind.index()].significance>=PRIOR_FROM);
             prior.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
             // One of each kind: two of a kind say what one does.
             let mut kinds=Vec::new();
             prior.retain(|event|{let new=!kinds.contains(&event.kind);kinds.push(event.kind);new});
             // A fight the run kept opens from its row before anything else is given room.
             let fights=beats.iter().filter(|beat|beat.fight.is_some()).count();
-            prior.truncate(PRIOR_ROWS.min(HAPPENED.saturating_sub(fights)));
+            prior.truncate(PRIOR_ROWS.min(SOLO_ROWS.saturating_sub(fights)));
             let mut came:Vec<Beat>=prior.into_iter().map(|event|Beat {time:event.time,told:self.told_event(event),fight:None,weight:u16::MAX}).collect();
             beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
-            beats.truncate(HAPPENED-came.len());
+            beats.truncate(SOLO_ROWS.saturating_sub(came.len()).max(beats.iter().filter(|beat|beat.fight.is_some()).count()));
             came.extend(beats);
             came.sort_by_key(|beat|beat.time);
             let rows:Vec<Value>=came.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>format!("Day {} ·",beat.time.day())}).collect();

@@ -22,3 +22,7 @@
 {"v":1,"id":"fx-num-022","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"450"}}}
 {"v":1,"id":"fx-num-023","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"1000"}}}
 {"v":1,"id":"fx-num-024","profile":"reference-v1","impl":"IMPL","result":{"refused":{"class":"curve-invalid"}}}
+{"v":1,"id":"fx-num-025","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"-1"}}}
+{"v":1,"id":"fx-num-026","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"2147483647"}}}
+{"v":1,"id":"fx-num-027","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"500"}}}
+{"v":1,"id":"fx-num-028","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"5"}}}

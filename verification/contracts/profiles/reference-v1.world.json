@@ -610,6 +610,91 @@
    ],
    "statement": "World::restore needs A2SV + SAVE_FORMAT 77, equal content and battle fingerprints, a valid pending battle identity, matching debit and consent cardinality, scheduler guard within bounds and passing validate_invariants and validate_live_encounters; nothing is repaired or defaulted.",
    "status": "approved"
+  },
+  {
+   "area": "scheduler",
+   "contracts": [
+    "TIM-01",
+    "TIM-04"
+   ],
+   "decided_at": [
+    "crates/sim/src/world.rs:396",
+    "crates/sim/src/world.rs:399-400"
+   ],
+   "id": "RV1-SCH-08",
+   "notes": "Established by the world time domain over small worlds whose people are all external (corpus/time/literal.jsonl).",
+   "source": [
+    "crates/sim/src/world.rs"
+   ],
+   "statement": "A fresh wake (generation equal to the person's current one) for a person decided from outside ends any episode of theirs and asks them for a turn: pending = (player, seq of the popped wake, attempt 0), and the run stops there. A wake whose generation is not current is popped and dropped with no other effect.",
+   "status": "observed"
+  },
+  {
+   "area": "scheduler",
+   "contracts": [
+    "TIM-01",
+    "TIM-07",
+    "TIM-10"
+   ],
+   "decided_at": [
+    "crates/sim/src/world.rs:369-387"
+   ],
+   "id": "RV1-SCH-09",
+   "notes": "The reset happens only in advance_to; a direct advance_bounded never resets.",
+   "source": [
+    "crates/sim/src/world.rs"
+   ],
+   "statement": "advance_to opens a new decision-guard window (scheduler_minute = time, decided = 0) when the run can continue and work is due; advance_bounded keeps the window across yields, so splitting a work budget leaves the final state and the sum of the work as they were for one advance.",
+   "status": "observed"
+  },
+  {
+   "area": "scheduler",
+   "contracts": [
+    "TIM-07"
+   ],
+   "decided_at": [
+    "crates/sim/src/world.rs:392-396"
+   ],
+   "id": "RV1-SCH-10",
+   "notes": "DECISIONS_A_MINUTE_EACH asserts; the model answers integrity-failure class decision-guard.",
+   "source": [
+    "crates/sim/src/world.rs"
+   ],
+   "statement": "A decision consumed from the decision queue is counted in its minute; the one past 64 times the population is a panic naming the minute, not a refusal, and the work it was counted as is not progress.",
+   "status": "approved"
+  },
+  {
+   "area": "scheduler",
+   "contracts": [
+    "TIM-09"
+   ],
+   "decided_at": [
+    "crates/sim/src/world.rs:597-607",
+    "crates/sim/src/world.rs:620-636"
+   ],
+   "id": "RV1-SCH-11",
+   "notes": "",
+   "source": [
+    "crates/sim/src/world.rs"
+   ],
+   "statement": "A turn refused for a person who was asked is retried: the attempt count rises on each refusal and the third refusal ends the request and applies a standing wait of rejected_turn_wait_minutes; submit_external from anyone else, or with no request pending, is refused with nothing changed.",
+   "status": "observed"
+  },
+  {
+   "area": "restore",
+   "contracts": [
+    "TIM-11"
+   ],
+   "decided_at": [
+    "crates/sim/src/world.rs:277-301"
+   ],
+   "id": "RV1-RST-02",
+   "notes": "Established by the time domain restore input; the lost-pending-on-restore mutation is the negative control.",
+   "source": [
+    "crates/sim/src/world.rs"
+   ],
+   "statement": "A snapshot taken at any point (pending request, queued decisions, scheduler window, stale wakes included) restores to a world whose scheduler state equals the checkpointed one field for field; world hash equality is a consequence, not the check.",
+   "status": "observed"
   }
  ],
  "facts": [

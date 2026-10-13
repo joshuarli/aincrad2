@@ -72,8 +72,8 @@ checks computed styles against.
 
 ## Components
 
-Each is a class in `style/components.css` unless noted, and each has a macro in
-`templates/ui.html`.
+Each is a class in `style/components.css` unless noted; the ones with a macro in
+`templates/ui.html` are `facts`, `row`, `dated_row`, `more`, `tag`, `figure`, `meter` and `scale`.
 
 - **Sheet shell.** `.kind` (small, muted), `.title`, `.lede` (body, the one claim, at most 72
   ch), `.facts` (the strip of at most four label and value pairs between two rules; `dt`/`dd`),
@@ -83,12 +83,12 @@ Each is a class in `style/components.css` unless noted, and each has a macro in
   `.row`s. A row is one line: a name (a link), an optional `.detail` (muted), an optional
   right-aligned `.value`. `.row.dated` leads with a `.when` (`.accent` for the one moment the
   sheet turns on) and its sentence wraps.
-- **More.** `a.more` is "and 37 more" and opens the entry that holds the rest; where nothing
-  opens it is `span.more`, the count in words.
+- **More.** `a.more` (the `more` macro) is "and 37 more" and opens the entry that holds the
+  rest; where nothing opens it the count is `span.detail.caption.count-more`, in words.
 - **Tag.** `.tag` (`.good`, `.bad`): a small pill for a status. At most three per surface.
 - **Figure.** `.figure` with a `.caption`: one chart per surface, one stroke weight, ink with
   the accent (`.point`) on the point that matters, a one-line caption saying what it shows.
-- **Columns.** `.cols` holding two `.col`s.
+- **Columns.** `.cols` holding two `.col`s, written by `skeleton.html` for the sections a sheet sets in two.
 - **Gauge.** `.meter` (bounded, fills to `--share`; `.hp` shifts green, yellow, red by
   `data-state`, `.stamina`, `.nerve`, `.fatigue`, `.stress`, `.xp`) and `.scale` with a needle
   at `--at` (signed, with a neutral middle: karma).
@@ -99,7 +99,7 @@ Each is a class in `style/components.css` unless noted, and each has a macro in
 - **Dialog.** `.modal` over `.modal-layer`, 880 px; stacked ones step down and right
   (`--modal-step`).
 - **Link.** Underlined ink in the rule color; hover darkens the underline, never changes the hue.
-- **Helpers.** `.muted`, `.accent`, `.good`, `.bad`, `.nowrap`.
+- **Helpers.** `.accent`, `.good`, `.bad`, `.nowrap`.
 
 ## Surface families
 
@@ -131,11 +131,11 @@ A surface's own rules live in the partial for its family and use components firs
 - **Group, expedition, location.** Who, when, what they did and how it ended; a location is
   who is there and what happened there.
 
-## Kept from the old page
+## Icons and graphs
 
 Icons (items, creatures, equipment; cut to what they draw) and hover tooltips stay on every
-surface that has them. The page keeps its graphs, drawn compactly: the timeline of the period,
-the floor map and the economy charts. Cutting means fewer words and rows, not fewer pictures.
+surface that has them, and so do the graphs, drawn compactly: the timeline of the period, the
+floor map and the economy charts. Cutting means fewer words and rows, not fewer pictures.
 
 ## Form follows the kind of data
 

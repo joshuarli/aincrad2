@@ -8,7 +8,7 @@
 //! as gaps in `contracts/foundation.json`.
 
 use a2_base::fixed::{
-    ceil_div, ceil_div_u64, mul_div_wide_u64, Curve, Permille, Score, Signed,
+    ceil_div, ceil_div_u64, lerp, mul_div_wide_u64, mul_pm, Curve, Permille, Score, Signed,
 };
 use a2_base::rng::{splitmix64, stream, stream_key, Pcg32};
 use a2_base::{FixedVec, SimInstant, SimTime};
@@ -153,6 +153,14 @@ fop!(Pm, "pm", &[("value", I32), ("permille", I32)],
 fop!(Share, "share", &[("value", I32), ("whole", I32)],
     |v| value(a2_battle::num::share(v[0] as i32, v[1] as i32)),
     |m| if m.contains("share fits") { Some("narrowing-overflow") } else { None });
+
+fop!(MulPm, "mul-pm", &[("x", I32), ("p", Kind::Int(0, 1000))],
+    |v| value(mul_pm(v[0] as i32, Permille::new(v[1] as i32))),
+    |m| if m.contains("fits by construction") { Some("narrowing-overflow") } else { None });
+
+fop!(Lerp, "lerp", &[("a", I32), ("b", I32), ("t", Kind::Int(0, 1000))],
+    |v| value(lerp(v[0] as i32, v[1] as i32, Permille::new(v[2] as i32))),
+    |m| if m.contains("between a and b by construction") { Some("narrowing-overflow") } else { None });
 
 // ---- bounded values --------------------------------------------------------------
 

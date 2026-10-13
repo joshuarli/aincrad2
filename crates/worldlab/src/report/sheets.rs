@@ -288,11 +288,6 @@ impl Blocks {
     pub(super) fn lede(mut self,said:impl Display)->Self {self.parts.push(context! {is=>"lede",said=>html(said.to_string())});self}
     /// A grid of facts, laid out as `class` says; nothing where there are none.
     pub(super) fn facts(mut self,facts:Facts,class:&str)->Self {let rows=facts.rows();if !rows.is_empty() {self.parts.push(context! {is=>"facts",rows,class});}self}
-    pub(super) fn heading(mut self,said:impl Display)->Self {self.parts.push(context! {is=>"heading",said=>html(said.to_string())});self}
-    /// A dated timeline: a day and what happened on it, a line each.
-    pub(super) fn story(mut self,lines:Vec<(String,String)>)->Self {self.parts.push(context! {is=>"story",lines=>lines.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()});self}
-    /// A part another renderer has already laid out.
-    pub(super) fn markup(mut self,markup:String)->Self {if !markup.is_empty() {self.parts.push(context! {is=>"markup",markup=>html(markup)});}self}
     pub(super) fn html(self,assets:&super::Assets)->String {if self.parts.is_empty() {String::new()} else {assets.render("blocks.html",context! {blocks=>self.parts})}}
 }
 
@@ -354,8 +349,6 @@ pub(super) struct Ctx<'a> {
     pub(super) bands:OnceCell<Vec<a2_analysis::guilds::GroupHistory>>,
     /// For each person, the places among `bands` of the histories that name them, ascending.
     pub(super) band_of:OnceCell<Vec<Vec<usize>>>,
-    /// For each person asked about, the day they first came by each way of life, by the way's trait.
-    pub(super) ways_began:RefCell<BTreeMap<PlayerId,BTreeMap<u16,u32>>>,
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     pub(super) field_progression:Arc<Vec<super::board::FieldMoment>>,pub(super) progression_index:usize,
     pub(super) nerve:OnceCell<Vec<super::nerve::History>>,
@@ -384,6 +377,8 @@ pub(super) struct Ctx<'a> {
     pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
     /// Death event identities, retained independently of chronicle slots.
     pub(super) death_events:OnceCell<Vec<EventId>>,
+    /// What each person's death was of, read for everyone once: every creature's sheet asks who fell to it.
+    pub(super) death_causes:OnceCell<Vec<Option<a2_analysis::why::DeathCause>>>,
     /// The chronicle's events in order, under the person each names first, so a sheet about one
     /// person reads their events and not the whole chronicle.
     pub(super) led_by:OnceCell<Vec<Vec<&'a a2_sim::state::ChronicleEvent>>>,
@@ -416,7 +411,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:Rc<BiographyIndex>)->Self {
-        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),ways_began:RefCell::default(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),death_causes:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -473,13 +468,6 @@ impl<'a> Ctx<'a> {
     /// An outing as a link among the words of a fact or a lede. Beside a told line it is a pill (`mention`).
     pub(super) fn mention_plain(&self,id:ExpeditionId)->String {self.link_as(Ref::Expedition(id),None,None,"",true)}
     pub(super) fn mention_as(&self,target:impl Into<Ref>,label:&str)->String {self.link(target.into(),Some(label),None)}
-    /// Someone's figure said in the scale's words, as a mention of the scale. The figure
-    /// itself rides behind the words as a note for whoever hovers: `subject` is whose it is.
-    pub(super) fn reading(&self,reading:scales::Reading<'_>,subject:&str)->String {
-        // A reading at the good or the bad end of its scale is tinted as a trait is.
-        let mark=match reading.leaning() {Some(true)=>self.data("valence","good"),Some(false)=>self.data("valence","bad"),None=>String::new()};
-        self.link_marked(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)),&mark)
-    }
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
@@ -554,8 +542,6 @@ impl<'a> Ctx<'a> {
     }
     /// Whether this tab gives a person a sheet and a row in its directory.
     pub(super) fn player_listed(&self,id:PlayerId)->bool {self.standings.players[id.index()].rank<=LISTED_PLAYERS}
-    /// The key of a kept fight's sheet, where the tab's budget gives it one.
-    pub(super) fn kept_fight_key(&self,id:FightId)->Option<String> {self.fight_budget().granted.contains(&id).then(||self.key(Ref::Fight(id)))}
     /// The kept fight a chronicle event belongs to, where the run kept one and the tab's budget gives it a sheet.
     pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {
         self.battles.fights(&[event]).into_iter().map(|index|self.battles.targets[index]).find(|target|matches!(target,Ref::Fight(id) if self.fight_budget().granted.contains(id)))
@@ -729,14 +715,6 @@ impl<'a> Ctx<'a> {
     pub(super) fn say_html(&self,name:&str,values:&[(&str,String)])->String {
         let text=&self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text;
         say_words(name,text,values)
-    }
-    /// A counting template with values that are already markup.
-    pub(super) fn say_counted_html(&self,name:&str,count:impl TryInto<u64,Error:std::fmt::Debug>,values:&[(&str,String)])->String {
-        let count=count.try_into().expect("a count is not negative");
-        let template=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}"));
-        let wording=if count==1 {&template.text} else {template.many.as_ref().unwrap_or(&template.text)};
-        let mut values=values.to_vec();values.push(("{count}",super::grouped(count)));
-        say_words(name,wording,&values)
     }
     pub(super) fn told(&self,text:&str,mentions:&[Mentioned])->String {
         let mut out=String::new();let mut at=0;
@@ -1049,7 +1027,7 @@ impl<'a> Ctx<'a> {
         if more>0 {rows.drain(super::skeleton::MAX_ROWS-1..rows.len()-1);}
         let came=self.listed(rows,|_|String::new());
         let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
-        sheet=sheet.section("came","Who came for it",None,came);
+        sheet=sheet.section("came","Who came for it, march by march",None,came);
         // After the fall: where whoever struck it ended up, who mourned them, and where its prize lies.
         if let Some((_,by)) = fallen {
             let mut after:Vec<Row>=Vec::new();
@@ -1066,9 +1044,15 @@ impl<'a> Ctx<'a> {
             }
             // Its prize, where it lies still.
             if let Some(piece)=saved.world.items.iter().find(|piece|piece.kind==boss.reward) {
-                if let a2_sim::state::ItemOwner::Location(place)=piece.owner {
-                    let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
-                    after.push(Self::named_row(format!("The {} lies at {} still{there}",self.mention(Ref::Gear(piece.id)),self.mention(Ref::Location(place))),String::new()));
+                let prize=self.mention(Ref::Gear(piece.id));
+                match piece.owner {
+                    a2_sim::state::ItemOwner::Location(place)=>{
+                        let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
+                        after.push(Self::named_row(format!("The {prize} lies at {} still{there}",self.mention(Ref::Location(place))),String::new()));
+                    },
+                    a2_sim::state::ItemOwner::Player(holder)=>after.push(Self::named_row(format!("The {prize} is {}'s now",self.mention(Ref::Player(holder))),String::new())),
+                    a2_sim::state::ItemOwner::Destroyed=>after.push(Self::named_row(format!("The {prize} was lost"),String::new())),
+                    _=>{},
                 }
             }
             sheet=sheet.section("after","After the fall",None,self.listed(after,|_|String::new()));
@@ -1118,16 +1102,32 @@ impl<'a> Ctx<'a> {
         let mut fell:Vec<(a2_base::SimTime,PlayerId,LocationId)>=Vec::new();
         for (place,figures) in self.place_figures().iter().enumerate() {
             for (player,at,_) in &figures.fell {
-                if a2_analysis::why::death_cause(&saved.world,&saved.content,*player)==Some(a2_analysis::why::DeathCause::Monster(id)) {
+                if self.death_cause_of(*player)==Some(a2_analysis::why::DeathCause::Monster(id)) {
                     fell.push((*at,*player,LocationId(u16::try_from(place).expect("a place fits"))));
                 }
             }
         }
         fell.sort();
         let places:BTreeSet<LocationId>=fell.iter().map(|(_,_,place)|*place).collect();
+        // How the fights that killed went, where most of them were alike: those who fell were alone against so many.
+        let mut shapes:BTreeMap<(usize,u16),usize>=BTreeMap::new();
+        for (_,player,_) in &fell {
+            let story=a2_analysis::why::death_story(&saved.world,&saved.content,&self.decisions,*player);
+            if let Some(record)=story.and_then(|story|story.fight).and_then(|fight|saved.world.fights.iter().find(|record|record.id==fight)) {
+                *shapes.entry((record.players.len(),record.count)).or_default()+=1;
+            }
+        }
+        let usual=shapes.iter().max_by_key(|(shape,seen)|(**seen,std::cmp::Reverse(**shape))).filter(|(_,seen)|**seen*2>=fell.len());
+        let how=match usual {
+            Some(((people,count),seen)) if *count>1 => {
+                let odds=if *people==1 {format!("alone and {} to one",a2_base::prose::number_word(usize::from(*count)))} else {format!("{} to {}",a2_base::prose::number_word(usize::from(*count)),a2_base::prose::number_word(*people))};
+                format!(", {}{odds},",if *seen==fell.len() {""} else {"mostly "})
+            },
+            _=>String::new(),
+        };
         let heading=match places.iter().next() {
-            Some(place) if places.len()==1=>format!("Killed at {}",self.label(Ref::Location(*place))),
-            _=>"Killed by it".to_owned(),
+            Some(place) if places.len()==1=>format!("Killed{how} at {}",self.label(Ref::Location(*place))),
+            _=>if how.is_empty() {"Killed by it".to_owned()} else {format!("Killed{}",how.trim_end_matches(','))},
         };
         let rows:Vec<Row>=fell.iter().map(|(at,player,_)|Self::named_row(self.mention(Ref::Player(*player)),Self::muted(&format!("Day {}",at.day())))).collect();
         sheet=sheet.section("fell",escape(&heading),None,self.listed(rows,|left|format!("and {left} more")));
@@ -1171,6 +1171,10 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
         if item.buy_price>0 {figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",self.mention(Word::Col))])));}
+        // A strip holds a few figures. What a player buys by is the attack, the wear and the price, so where a piece has more
+        // than the strip holds, what goes is how much a plus adds, which is the same for nearly every weapon and is in its tooltip.
+        if figures.len()>super::skeleton::MAX_HIGHLIGHTS {figures.retain(|(label,_)|*label!="Each plus");}
+        assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");
         // Where the fight's rules for it are kept.
         let rules=links.equipment.get(id.index()).copied().flatten().map(|piece|self.rules_link(Rule::Equipment(piece),if matches!(saved.battle.equipment[piece.index()].kind,a2_battle::pack::EquipKind::Weapon(_)) {"How it strikes, by the rules of the fight"} else {"How it is used, by the rules of the fight"}));
         let rules=rules.or_else(||links.consumables.get(id.index()).copied().flatten().map(|draught|self.rules_link(Term::Consumable(draught),"How it works, by the rules of the fight")))
@@ -1217,7 +1221,7 @@ impl<'a> Ctx<'a> {
         };
         let lede=match rules {Some(link)=>format!("{lede}{link}"),None=>lede};
         let mut sheet=Skeleton::new(lede);
-        for (label,value) in figures.into_iter().take(4) {sheet=sheet.highlight(label,value);}
+        for (label,value) in figures {sheet=sheet.highlight(label,value);}
         if let Some((_,told,summary))=story {
             preview.push(summary);
             // A long story keeps how it began and how it stands, and says how much lay between.

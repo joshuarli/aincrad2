@@ -776,3 +776,42 @@ fn template_lookup_matches_a_scan_for_every_template() {
     assert!(telling.template("no such template").is_none());
     assert!(telling.template("").is_none());
 }
+
+/// A person who leaves a party whose other recruit is still waiting releases that recruit with
+/// a new wake generation; a generation at its last value is the exhausted counter the engine
+/// names elsewhere, not a generic arithmetic overflow.
+#[test]
+#[should_panic(expected="wake generations exhausted")]
+fn releasing_a_pending_recruit_at_the_last_wake_generation_names_the_exhausted_counter() {
+    let mut w=World::new(&fixture(),&a2_battle::BattlePack::default(),1);
+    w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});
+    w.time=SimTime(10);
+    w.join_party(PlayerId(0),PlayerId(1)).unwrap();
+    assert_eq!(w.parties[0].pending_members,vec![PlayerId(1)]);
+    w.players[1].wake_gen=u32::MAX;
+    w.leave_party(PlayerId(0));
+}
+
+/// Debt W-F2: a direct caller's unknown player id. The session refuses unknown actors before
+/// it gets here, so this is a caller-contract panic, recorded rather than fixed.
+#[test]
+#[ignore="debt W-F2: apply_external_policy indexes the player table without a guard"]
+fn an_external_policy_for_an_unknown_player_is_refused() {
+    let mut w=World::new(&fixture(),&a2_battle::BattlePack::default(),1);
+    let policy=w.players[0].policy.clone();
+    let result=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||w.apply_external_policy(PlayerId(99),policy)));
+    assert!(matches!(result,Ok(Err(_))),"panicked or accepted an unknown player");
+}
+
+/// Debt W-F4: running to a time before the clock while later work is queued asserts in
+/// `move_clock`. The session never asks for it (it advances to `now`), so this is a
+/// caller-contract panic, recorded rather than fixed.
+#[test]
+#[ignore="debt W-F4: run_until before the clock panics when a later event is queued"]
+fn running_to_an_earlier_time_leaves_the_clock_where_it_was() {
+    let mut w=World::new(&fixture(),&a2_battle::BattlePack::default(),1);
+    w.run_until(SimTime(10));
+    w.schedule(SimTime(20),EventKind::DayStart);
+    let result=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||w.run_until(SimTime(5))));
+    assert!(result.is_ok(),"the clock was asked to travel backward");
+}

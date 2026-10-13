@@ -158,3 +158,13 @@ fn bands_drawn_to_one_name_are_founded_with_titles_no_other_band_holds() {
     assert_eq!(titles,["Company","Company of the Mill","Company of the Well","Company of the Mill 2"].map(str::to_owned).to_vec());
     world.validate_invariants().unwrap();
 }
+
+#[test]
+fn stowing_an_item_the_world_does_not_hold_is_refused_not_a_panic() {
+    let mut world=world();accept(&mut world,PlayerId(0),PlayerId(1));
+    let before=world.snapshot();
+    let report=world.apply(PlayerId(0),a2_protocol::Turn {acts:vec![a2_protocol::Act::GroupStow {goods:Bundle {goods:vec![Good::Item {item:ItemId(u32::MAX)}]}}],action:a2_protocol::Action::Wait {minutes:1}});
+    assert_eq!(report.act_failures,vec![(0,Failure::MissingItems)]);
+    assert_eq!(world.groups[0].store.len(),0);
+    assert_ne!(world.snapshot(),before,"the wait began");
+}

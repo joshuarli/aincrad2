@@ -512,7 +512,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(2)],3000,i32::from(chest.id.0),chest.location);
     saved.world.chests[chest.id.index()].opened_by=Some(PlayerId(2));
     // Thirty practice bouts among six people are nobody's news.
-    let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
+    for bout in 0..30 {work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start);}
     let ctx=context(&saved);
     let listed=works::section(&ctx,works::Shelf::Events,|_|true,|_|true,"events");
     let finder=ctx.mention(Ref::Player(PlayerId(2)));
@@ -520,9 +520,6 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
     assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
     assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,|_|true,"events").is_empty(),"a stretch with nothing notable has no section");
-    // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
-    assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
-    assert!(ctx.work_chips(&bouts).is_empty());
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
     // Who and where are in the opening line, which says them with their links: a row would say them again.
     assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
@@ -573,8 +570,8 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     let trophy=work_event(&mut saved,"trophy-catch",vec![PlayerId(1)],2000,i32::from(line.fish.0),water.location);
     let broken=content.leisure.broken.as_ref().unwrap();
     let broke=work_event(&mut saved,"nerve-broken",vec![PlayerId(3)],3000,i32::from(broken.at)+7,start);
-    let kept=work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
-    let mended=work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
+    work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
+    work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
     let ctx=context(&saved);
     let fish=sheet(&ctx,Ref::Work(trophy));
     for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<span class=\"detail\">The fish</span>".to_owned()] {
@@ -586,7 +583,6 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     assert!(read.contains("<span>mended on day 6, 4 days later, at stress 12</span><span class=\"detail\">How it ended</span>"),"{read}");
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
-    assert!(ctx.work_chips(&[mended,kept]).is_empty());
 }
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
@@ -852,7 +848,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(close.contains("const top = stack.pop();")&&close.matches("stack.pop()").count()==1&&close.contains("top.opener.focus("),"one dialog closes and focus goes back to what opened it: {close}");
     for accessible in ["dialog.setAttribute('role', 'dialog');","dialog.setAttribute('aria-modal', 'true');","dialog.setAttribute('aria-labelledby', titleId);","target.setAttribute('aria-describedby', el.id);","el.setAttribute('role', 'tooltip');"] {assert!(script.contains(accessible),"missing {accessible}");}
     // An address that names an entry opens it, and the address follows the topmost dialog.
-    assert!(script.contains("decodeURIComponent(location.hash.slice(1))")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
+    assert!(script.contains("decodeURIComponent(name)")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
     let style=Assets::built_in().style.as_str();
     assert!(style.contains(".modal[data-size=\"wide\"] { height: 88vh;"),"a fight takes most of the window height");
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
@@ -974,7 +970,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
 #[test]
 fn the_design_system_is_light_only_and_adapts_to_motion_and_print() {
     let html=render(&fixture());
-    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:"] {assert!(html.contains(needle),"{needle}");}
     assert!(!html.contains("prefers-color-scheme"),"the page has one scheme, light");
 }
 #[test]
@@ -2486,12 +2482,36 @@ fn nothing_told_of_a_person_calls_them_dead() {
 }
 
 #[test]
+fn a_course_that_ends_where_the_world_did_not_is_not_called_exact() {
+    // The world's own final karma and ceiling are the check on a replay: where they differ, a killing was charged on
+    // the wrong event or twice, and no figure is better than a wrong one.
+    let saved=fixture();let end=saved.world.time;let id=PlayerId(0);
+    assert!(context(&saved).karma_course_exact(id,end),"a replay that ends where the world did is exact");
+    let mut karma=saved.clone();karma.world.players[id.index()].renown.karma-=7;
+    assert!(!context(&karma).karma_course_exact(id,end),"another karma at the end");
+    let mut ceiling=saved.clone();ceiling.world.players[id.index()].renown.ceiling=-300;
+    assert!(!context(&ceiling).karma_course_exact(id,end),"another ceiling at the end");
+    assert!(context(&karma).karma_course_exact(PlayerId(1),end),"someone whose replay did match is still exact");
+}
+
+#[test]
+fn the_deaths_by_a_players_hand_are_counted_after_the_four_outside_a_fight() {
+    // The replay reads a death's cause as the player who struck it; that offset is the pack's own list of ways to die.
+    let saved=fixture();let content=&saved.content;
+    let ways=a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len();
+    assert_eq!(content.domain_len(a2_content::ChronicleDomain::DeathCause),Some(content.monsters.len()+content.bosses.len()+ways+usize::from(content.population.count)));
+}
+
+#[test]
 fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     use a2_content::ChronicleConsequence;
     let mut saved=fixture();let id=PlayerId(0);
     let (kind,amount)=saved.content.chronicle_kinds.iter().find_map(|kind|kind.consequences.iter().find_map(|line|match line {ChronicleConsequence::Karma {role:0,amount} if *amount!=0=>Some((kind.name.clone(),*amount)),_=>None})).expect("a kind judges its first actor");
     saved.world.chronicle.clear();saved.world.time=SimTime(6*1440);
     event(&mut saved,&kind,vec![id],2*1440);
+    // The world this stands for was settled day by day to where the replay ends; the figure is only drawn when it agrees.
+    let ended=context(&saved).karma_course(id,saved.world.time).last().unwrap().1;
+    saved.world.players[id.index()].renown.karma=ended;
     let ctx=context(&saved);
     let limit=i32::from(saved.content.renown.karma_limit);let settle=i32::from(saved.content.renown.karma_settle);
     let course=ctx.karma_course(id,saved.world.time);
@@ -2504,6 +2524,25 @@ fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     let _=(&kind,amount);
     let life=ctx.person_lifeline(id,None);
     assert!(life.contains("<b>Karma</b>")&&life.contains("class=\"line s-karma\""),"{life}");
+}
+
+#[test]
+fn a_killers_karma_lane_is_drawn_where_the_course_is_exact_though_no_judgment_moved_it() {
+    let (saved,_)=climb();let world=&saved.world;
+    let ctx=context(saved);
+    let limit=i32::from(saved.content.renown.karma_limit);
+    let mut killers=0;
+    for player in &world.players {
+        let end=if let a2_sim::state::Life::Dead {at,..}=player.life {at} else {world.time};
+        let drawn=ctx.person_lifeline(player.id,None).contains("<b>Karma</b>");
+        let exact=ctx.karma_course_exact(player.id,end);
+        let moved=ctx.karma_course(player.id,end).iter().any(|(_,karma)|*karma!=0);
+        let killer=i32::from(player.renown.ceiling)<limit;
+        killers+=usize::from(killer);
+        // Whoever has a gauge by the world's record has a lane to match it, and an inexact course is neither.
+        assert_eq!(drawn,exact&&(moved||killer||!player.is_alive()),"{}: lane {drawn}, exact {exact}, moved {moved}, killer {killer}",player.id.0);
+    }
+    assert!(killers>0,"the test world has killers");
 }
 
 #[test]
@@ -2521,7 +2560,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
     assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"value\">member</span>"),"{}",bands.body);
-    assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"ref\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
+    assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"more\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
     assert_eq!(saved.world.hash(),before);
 }
 
@@ -2564,17 +2603,8 @@ fn a_link_to_a_person_who_fell_carries_the_mark_of_every_kind_of_link() {
 }
 
 #[test]
-fn karma_is_a_needle_on_a_centered_scale_and_health_shifts_state_as_it_falls() {
-    let mut saved=fixture();let id=PlayerId(0);
-    let needle=|figure:&str|figure.split("--at:").nth(1).expect("a scale has a needle").split(';').next().unwrap().parse::<f64>().unwrap();
-    for (karma,beyond) in [(300,true),(-300,false)] {
-        saved.world.players[id.index()].renown.karma=karma;
-        let figure=context(&saved).karma_figure(id).expect("karma short of the limit has a figure");
-        assert!(figure.contains("<span class=\"scale\"")&&figure.contains("--fill: var(--karma)")&&figure.contains("<i></i>")&&!figure.contains("karma-fill"),"karma is a needle, not a filling bar: {figure}");
-        assert_eq!(needle(&figure)>50.0,beyond,"{karma} stands {} the middle: {figure}",if beyond {"right of"} else {"left of"});
-    }
-    saved.world.players[id.index()].renown.karma=0;
-    assert_eq!(needle(&context(&saved).karma_figure(id).unwrap()),50.0,"nothing held is the neutral middle");
+fn health_shifts_state_as_it_falls() {
+    let saved=fixture();
     // Health falls from green through yellow to red, a share at a time; the rest of the gauges keep their own hue.
     let ctx=context(&saved);
     let state=|after:u32|{
@@ -2738,7 +2768,7 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         assert!(attempts.len()>=3);
         // A list is five rows: where there are more, the first are kept, then a line that counts the rest, and the last row is the last attempt.
         let came=section_of(&body,"came").expect("a boss tells who came for it");
-        assert!(lead_of(&body,"came")==Some("Who came for it")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
+        assert!(lead_of(&body,"came")==Some("Who came for it, march by march")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
         let last=attempts.last().unwrap();
         assert!(came.contains(&format!("data-ref=\"{}\"",Ref::Fight(*last).key())),"{boss:?} links its last attempt {last:?}: {came}");
         for words in ["victory"] {assert!(came.contains(words),"{boss:?} says how its last attempt ended: {words}");}

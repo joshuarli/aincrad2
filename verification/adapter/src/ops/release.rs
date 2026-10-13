@@ -203,7 +203,25 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
             PayloadRole::World => {
                 let c = packs.content();
                 let extra = if c.retired.is_empty() {
+                    let endpoints: Vec<u8> = c
+                        .edges
+                        .iter()
+                        .flat_map(|e| [e.from.0.to_le_bytes(), e.to.0.to_le_bytes()].concat())
+                        .collect();
+                    let names: Vec<&str> = c.monsters.iter().map(|m| m.name.as_str()).collect();
+                    let stamp = c
+                        .meta
+                        .sources
+                        .iter()
+                        .find(|s| s.path == a2_base::calibration::SOURCE_PATH)
+                        .map(|s| hex32(s.blake3));
                     vec![
+                        ("monster_count", num(c.monsters.len())),
+                        ("monster_names_blake3", text(blake3_of(names.join("\n").as_bytes()))),
+                        ("stamp", opt(stamp.map(text))),
+                        ("edge_count", num(c.edges.len())),
+                        ("edge_endpoints_blake3", text(blake3_of(&endpoints))),
+                        ("location_count", num(c.locations.len())),
                         ("meta_format", text(c.meta.format.to_string())),
                         ("meta_name_blake3", text(blake3_of(c.meta.name.as_bytes()))),
                         ("meta_name_bytes", num(c.meta.name.len())),
@@ -214,7 +232,27 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
                 };
                 (None, ("retired", c.retired.len()), extra)
             }
-            PayloadRole::Battle => (None, ("work", packs.battle().work.len()), Vec::new()),
+            PayloadRole::Battle => {
+                let b = packs.battle();
+                let stamp = b
+                    .sources
+                    .iter()
+                    .find(|(p, _)| p == a2_base::calibration::SOURCE_PATH)
+                    .map(|(_, d)| hex32(*d));
+                (
+                    None,
+                    ("work", b.work.len()),
+                    vec![
+                        ("body_count", num(b.bodies.len())),
+                        ("capacity_count", num(b.capacities.len())),
+                        ("mirrored_species_count", num(b.species.iter().filter(|s| s.mirrors.is_some()).count())),
+                        ("part_count", num(b.bodies.iter().map(|p| p.parts.len()).sum::<usize>())),
+                        ("species_count", num(b.species.len())),
+                        ("stamp", opt(stamp.map(text))),
+                        ("tag_count", num(b.tags.len())),
+                    ],
+                )
+            }
             PayloadRole::Narration => {
                 let n = packs.narration();
                 (
@@ -789,11 +827,13 @@ mod tests {
     use super::*;
     use crate::wire::{V2_LIMITS, parse_record_with};
 
-    /// The projection of the shipped release as the protocol fixtures carry it.
+    /// The projection of a release as the protocol fixtures carry it (literal copy of the
+    /// `rel-valid` state, so the test needs no file).
+    const VALID: &str = r#"{"build_inputs":{"calibration_digest":"3041855bdee1fea762cc25ec90f82305b2e0a47e7bcc4cb41061f4ebdf825369","development_variant":false,"floors":null,"format":1,"overlay_count":0,"overlay_source_count":0,"players":null,"producer":{"dirty":false,"producer_source_id":"f798f92a95552dbff867db9861c06161694b62e24993855cd02db7f5f37add1c","semantics_source_id":"eae9632c81c45bfb9699e9f7d7cae34def8bb1dc5c7f978a4b50ff15c6319648","source_commit_blake3":"fabb54067d7e9722a5acf6f47a93ecfad3b2aef6d5b5b3ca0b94d6d80f2fc311","toolchain_blake3":"f093dc771e87d7862ba1cdcf03ad3920304524b1b4f0db979061515b4a239654"},"recipe_digest":"c59ac4399a8d2aa61060e36b18de3b90761df815a845bba008d663f90015049f","source_count":7350},"calibration":{"battle_fingerprint":"9fc11a50d24f0b5e4162199ad11aa34c408e19cebc72edd154cdf6b4b2e0be18","calibration_digest":"3041855bdee1fea762cc25ec90f82305b2e0a47e7bcc4cb41061f4ebdf825369","description_bytes":33116,"floors":[1,2,3,4,5,6,7,8,9,10],"format":2,"identity_bytes":1577,"players":200,"profile_digest":"f253ed9074f71dabf4504d51adfee65894e10e1e50ca82066827feb717e8765b","profile_format":1,"profile_parent_digest":null,"world_fingerprint":"16184151d1e87969840b8aebcddc28322bcee4046af749ffc9dafa39877a4c6a"},"manifest":{"digest":"d6e94c6e7fa05baa90f003f75391b67c6eab8c58c2f04b5ffe7d53649b6e604b","engine":{"contract":1,"required_causal_features":[],"semantics_source_id":"eae9632c81c45bfb9699e9f7d7cae34def8bb1dc5c7f978a4b50ff15c6319648"},"entries":[{"blake3":"c59ac4399a8d2aa61060e36b18de3b90761df815a845bba008d663f90015049f","format_version":1,"length":"899284","path":"build-inputs.json","role":"build-inputs"},{"blake3":"f5a00780218d651d2715194c5d070bfeb045af1af9915c248c62bdc35b8ca081","format_version":2,"length":"59973","path":"effective-calibration.json","role":"effective-calibration"},{"blake3":"16184151d1e87969840b8aebcddc28322bcee4046af749ffc9dafa39877a4c6a","format_version":85,"length":"500008","path":"content.pack","role":"world"},{"blake3":"9fc11a50d24f0b5e4162199ad11aa34c408e19cebc72edd154cdf6b4b2e0be18","format_version":17,"length":"187146","path":"battle.pack","role":"battle"},{"blake3":"efe0e36271eff8709b20c0419c0718a24f345421a442f5b8883dfb28554f41e9","format_version":16,"length":"157209","path":"battle-text.pack","role":"narration"},{"blake3":"fceed0982a26b1cbedb3696242403f8715a8bafd751a126fe06d6a58fc6f74aa","format_version":9,"length":"165470","path":"story.pack","role":"story"},{"blake3":"e043f01724c2f6ea3907d1c21c9450f76d68b79f8ad8147178deb4f00991bc75","format_version":4,"length":"11467384","path":"codex.pack","role":"codex"},{"blake3":"1460f0f336947112e6345e7b6ae4c8591abfb7fa7fa3f7e97ab41ca4ab327d02","format_version":5,"length":"214633","path":"telling.pack","role":"telling"}],"origin_class":"authored","recipe_digest":"c59ac4399a8d2aa61060e36b18de3b90761df815a845bba008d663f90015049f","release_format":1,"release_id":"0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b"},"packs":[{"body_bytes":500000,"extra":{"meta_format":"85","meta_name_blake3":"914c2a1df5dcf7d51fdfa65a9368413f852217efed57e04bf16fe0dcb7c170f8","meta_name_bytes":7,"meta_source_count":"440"},"format":85,"header_fingerprint":null,"lead":{"count":"0","field":"retired"},"magic":"A2PK","role":"world"},{"body_bytes":187138,"extra":{},"format":17,"header_fingerprint":null,"lead":{"count":"29","field":"work"},"magic":"A2BP","role":"battle"},{"body_bytes":157201,"extra":{"battle_fingerprint":"9fc11a50d24f0b5e4162199ad11aa34c408e19cebc72edd154cdf6b4b2e0be18","name_bytes":7},"format":16,"header_fingerprint":null,"lead":{"count":"197","field":"sources"},"magic":"A2BN","role":"narration"},{"body_bytes":165430,"extra":{},"format":9,"header_fingerprint":"16184151d1e87969840b8aebcddc28322bcee4046af749ffc9dafa39877a4c6a","lead":{"count":"38","field":"domains"},"magic":"A2ST","role":"story"},{"body_bytes":11467344,"extra":{},"format":4,"header_fingerprint":"16184151d1e87969840b8aebcddc28322bcee4046af749ffc9dafa39877a4c6a","lead":{"count":"1741","field":"items"},"magic":"A2CX","role":"codex"},{"body_bytes":214593,"extra":{},"format":5,"header_fingerprint":"16184151d1e87969840b8aebcddc28322bcee4046af749ffc9dafa39877a4c6a","lead":{"count":"2735","field":"templates"},"magic":"A2TL","role":"telling"}],"schema":"release/1","unmodeled":["calibration.identity-bytes","calibration.players-floors","packs.body","profile.controls"]}"#;
+
     fn fixture_projection() -> Json {
-        let text = include_str!("../../../protocol/fixtures/valid/release-projection.request.jsonl");
-        let line = text.lines().find(|l| l.contains("\"id\":\"rel-valid\"")).expect("rel-valid record");
-        let Json::Obj(top) = parse_record_with(line, V2_LIMITS).expect("fixture parses") else {
+        let line = format!("{{\"v\":2,\"state\":{VALID}}}");
+        let Json::Obj(top) = parse_record_with(&line, V2_LIMITS).expect("projection parses") else {
             panic!("record is an object")
         };
         top.into_iter().find(|(k, _)| k == "state").expect("state member").1
@@ -860,5 +900,32 @@ mod tests {
         for bad in ["", "/etc", "release/../x", "release//x", "./x", "a b", "release\\x"] {
             assert!(!valid_reference(bad), "{bad:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod relocated {
+    use super::*;
+
+    /// REL-10 against the real loader: a release inspected from a working directory that
+    /// holds no authoring tree and a relocated copy is accepted with the same identifier.
+    /// Needs the built release under test (`A2_CARDINAL` build into the evidence root).
+    #[test]
+    #[ignore = "needs the release under test built under the evidence root"]
+    fn a_relocated_release_loads_with_no_authoring_tree() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let source = root.join(evidence_root()).join("release/shipped");
+        let elsewhere = std::env::temp_dir().join(format!("a2-relocated-{}", std::process::id()));
+        let copy = elsewhere.join("moved-release");
+        std::fs::create_dir_all(&copy).expect("create copy");
+        for entry in std::fs::read_dir(&source).expect("built release") {
+            let entry = entry.expect("entry");
+            std::fs::copy(entry.path(), copy.join(entry.file_name())).expect("copy file");
+        }
+        let original = inspect_directory(&source).expect("original loads");
+        let moved = inspect_directory(&copy).expect("relocated copy loads");
+        assert_eq!(original.id(), moved.id());
+        assert_eq!(original.manifest_digest(), moved.manifest_digest());
+        std::fs::remove_dir_all(&elsewhere).expect("clean up");
     }
 }

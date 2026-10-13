@@ -9,8 +9,9 @@ view. The adapter's driver builds the worlds, compares the real views and judges
 against this answer; it never states the expectation itself.
 
 Arguments, canonical key order: `change` (`within-band` | `beyond-band`), `class` (the
-class tokens of the surface register), `disclosed` (boolean), `relation` (`holder` |
-`perceiver` | `recipient` | `stranger`).
+class tokens of the surface register), `disclosed` (boolean), `precision` (`exact` | `banded` |
+`presence` | `count`, the field's declared precision), `relation` (`holder` | `perceiver` |
+`recipient` | `stranger`).
 -/
 
 namespace Aincrad.Oracle.Ops.Info
@@ -35,6 +36,13 @@ private def relationOf : String → Option Relation
   | "stranger" => some .stranger
   | _ => none
 
+private def precisionOf : String → Option Precision
+  | "exact" => some .exact
+  | "banded" => some .banded
+  | "presence" => some .presence
+  | "count" => some .count
+  | _ => none
+
 private def changeOf : String → Option Change
   | "within-band" => some .withinBand
   | "beyond-band" => some .beyondBand
@@ -42,12 +50,14 @@ private def changeOf : String → Option Change
 
 private def expect (args : J) : P ResultClass := do
   let J.obj ms := args | throw .wrongType
-  keysExact ms ["change", "class", "disclosed", "relation"]
-  let [(_, J.str ch), (_, J.str cl), (_, J.bool d), (_, J.str rel)] := ms | throw .wrongType
+  keysExact ms ["change", "class", "disclosed", "precision", "relation"]
+  let [(_, J.str ch), (_, J.str cl), (_, J.bool d), (_, J.str pr), (_, J.str rel)] := ms
+    | throw .wrongType
+  let some prec := precisionOf pr | throw .outOfRange
   let some change := changeOf ch | throw .outOfRange
   let some cls := classOf cl | throw .outOfRange
   let some r := relationOf rel | throw .outOfRange
-  return .applied (.obj [("must-agree", .bool (mustAgree cls r d change))])
+  return .applied (.obj [("must-agree", .bool (mustAgree cls r d prec change))])
 
 private def basisOf : String → Option Basis
   | "took-part" => some .tookPart
@@ -64,7 +74,7 @@ private def heldAsAct (args : J) : P ResultClass := do
   keysExact ms ["basis"]
   let [(_, J.str b)] := ms | throw .wrongType
   let some basis := basisOf b | throw .outOfRange
-  return .applied (.obj [("held-as-act", .bool (Incident.mk 0 basis 0).heldAsAct)])
+  return .applied (.obj [("held-as-act", .bool (Incident.mk 0 0 basis 0).heldAsAct)])
 
 /-- How many independent pieces of evidence the roots give. Arguments: `roots`, decimal
 strings of at most nine digits. -/
@@ -77,7 +87,7 @@ private def evidence (args : J) : P ResultClass := do
     let J.str s := item | throw .wrongType
     if s.isEmpty || s.length > 9 || !s.all Char.isDigit then throw .malformedNumber
     roots := roots ++ [s.toNat!]
-  return .applied (.obj [("count", .num (toString (evidenceCount roots)))])
+  return .applied (.obj [("count", .num (toString (pieces (gather roots))))])
 
 def entries : List OpEntry :=
   [ { name := "info-expect", run := expect }

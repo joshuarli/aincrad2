@@ -1289,7 +1289,7 @@ impl World {
         if (old_leader==player||!self.parties[id.index()].active) && let Some(next)=self.parties[id.index()].members.first().copied(){self.reschedule_group_episode(next);}
         if !self.parties[id.index()].active {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
+            for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen=self.players[pending.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
         self.reschedule_group_episode(player);
         // A party of two or more is left one person at a time; leaving it with one other person or none is its end.
         // The hunts it had made tell a party that did something together from one that was left as soon as it formed.
@@ -1388,7 +1388,7 @@ impl World {
         let mut suspended_parties:Vec<_>=present.iter().filter_map(|p|self.players[p.index()].party).collect();suspended_parties.sort();suspended_parties.dedup();
         for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
+            for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen=self.players[pending.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
         // Told here, before the march exists, so that whoever leaves it later can cite its muster.
         let muster=self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
         self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,muster:Some(muster),boss,loot_cursor:0});

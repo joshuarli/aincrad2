@@ -26,11 +26,11 @@ The setting is **plain fantasy in the manner of Sword Art Online**:
   monster of legend. Names are short and concrete ("Dire Wolf", "Ruin Kobold Sentinel",
   "Anneal Blade"). No jokes, no pop-culture references, nothing exotic.
 
-Where the first ten floors of Aincrad have well-known places and floor bosses, use them
-(Floor 1's lord is Illfang the Kobold Lord and already exists; Floor 2's is a great
-bull-headed king in highland pasture; Floor 3 is a misty forest where two elf kingdoms
-are at war; Floor 4 is canals and lakes; Floor 10 has an eastern cast, with a serpent
-castle and the first katanas). Invent everything else in the same register.
+The first ten floors of Aincrad exist in the game with their well-known places and floor
+bosses (Floor 1's lord is Illfang the Kobold Lord; Floor 2's is a great bull-headed king
+in highland pasture; Floor 3 is a misty forest where two elf kingdoms are at war; Floor 4
+is canals and lakes; Floor 10 has an eastern cast, with a serpent castle and the first
+katanas). Whatever you add must sit in the same register.
 
 ## 2. How a fight works, as far as content needs to know
 
@@ -100,9 +100,10 @@ may, and should, refer to them by id wherever they fit: reuse existing cues in y
 tells, existing statuses in your effects, existing doctrines for behavior, existing
 moves in new weapon types where a move is truly shared.
 
-Floor 1 exists and is playable. For Floor 1, write only **additions**: more weapon
-types in its shops, a few more creatures for zones that have only one or two, more
-drops and quests. Do not rewrite what is there.
+Every floor the inventory lists exists and is playable. For each, write only
+**additions**: more weapon types in its shops, a few more creatures for zones that have
+only one or two, more drops and quests. Do not rewrite what is there. A floor the
+inventory lacks is written whole, as section 5 describes.
 
 ```json
 {{INVENTORY}}
@@ -124,9 +125,8 @@ Things that belong to no one floor.
   can be placed on a body part, one defensive or parting move, and 4 to 7 sword skills
   with rising `min_proficiency`. Give every skill tells. Within and across weapon types,
   write several look-alike pairs.
-- **Body plans** for creature shapes the game lacks (it has `humanoid`, `quadruped`,
-  `plant`, `insect`, `tusker`): for example serpent, bird, giant, ox, spider, fish, bat,
-  turtle, lizard, ooze. 8 to 12 new plans.
+- **Body plans** for creature shapes the inventory lacks; each creature needs a plan, and
+  a shape no plan fits needs a new one.
 - **Statuses** you need that do not exist: 8 to 14.
 - **Creature weapon types** (horn, claw, tail, wing, slam, breath and so on) and their
   moves, when several floors' creatures share them.
@@ -147,13 +147,15 @@ Things that belong to no one floor.
 | `quest` | 3 to 5 |
 | `vendor` | 3 or 4 |
 
-(For Floor 1: 4 to 6 new monsters, 6 to 8 new weapons across the new types, 3 or 4 armor
-pieces, 6 to 8 items, 2 or 3 quests, vendors as needed, and no `floor` or `boss` card.)
+(For a floor the inventory already lists: 4 to 6 new monsters, 6 to 8 new weapons across
+the new types, 3 or 4 armor pieces, 6 to 8 items, 2 or 3 quests, vendors as needed, and no
+`floor` or `boss` card.)
 
-Suggested environments. Keep them unless you have a simpler, better one; never give two
-floors the same.
+The environments of the ten floors. Those the inventory lists exist; keep them. A floor
+the inventory lacks takes the one below unless you have a simpler, better one; never give
+two floors the same.
 
-1. Grassland, woods and kobold ruins (exists)
+1. Grassland, woods and kobold ruins
 2. Table mountains and highland pasture: herds, hornets, bull-men
 3. Great misty forest: wolves, spiders, walking trees, two warring elf kingdoms
 4. Canals, lakes and reed marsh: travel by boat; fish-men, crabs, water snakes

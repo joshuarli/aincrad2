@@ -128,8 +128,8 @@ private def digitsEnd (d : ByteArray) (i : Nat) : Nat :=
     | fuel + 1 => if i < d.size && isDigit (d.get! i) then go fuel (i + 1) else i
   go (d.size + 1) i
 
-/-- An integer token. A fraction, an exponent, a malformed number or a value outside
-`i64`/`u64` is a fault: the production reader turns the last into a float that its
+/-- An integer token. A fraction, an exponent, a negative zero, a malformed number or a
+value outside `i64`/`u64` is a fault: the production reader turns the last into a float that its
 duplicate pre-pass refuses. -/
 private def readNumber (d : ByteArray) (i : Nat) : Parse (Int × Nat) := do
   let neg := d.get! i == 45
@@ -146,6 +146,8 @@ private def readNumber (d : ByteArray) (i : Nat) : Parse (Int × Nat) := do
   let mag : Nat := (d.extract j k).foldl (fun a b => a * 10 + (b.toNat - 48)) 0
   let v : Int := if neg then -(mag : Int) else mag
   if v < -(2 ^ 63) || v > 2 ^ 64 - 1 then throw .syntax
+  -- serde_json reads `-0` as a floating-point number, which the duplicate pre-pass refuses
+  if neg && mag == 0 then throw .syntax
   pure (v, k)
 
 private def literal (d : ByteArray) (i : Nat) (word : String) : Bool :=

@@ -22,7 +22,7 @@ Fight-domain mutations (conformance over `fight.trace.jsonl`):
 | `head-target-fallback-to-torso` | a blow whose chosen part cannot be struck falls back to the weighted draw | `events` | head-target fallback to torso |
 | `post-sever-unreleased-attack` | losing a source no longer cancels its unreleased action | `events` | post-sever unreleased attack |
 | `released-projectile-overcancellation` | released work is retired whatever its kind when its source is lost | `events` | released-projectile overcancellation |
-| `duplicate-boss-surge` | a fighter already dead is felled again | `events` | duplicate boss surge or reward |
+| `duplicate-boss-surge-or-reward` | a fighter already dead is felled again | `events` | duplicate boss surge or reward |
 | `guard-kill-boss-credit` | a kill is credited across no side check | `post` | guard-kill boss credit |
 
 Not driven: repeated extraction proper (a world action; `world.boss.settle_boss_attempt`).

@@ -20,12 +20,15 @@ pub mod foundation;
 pub mod info;
 pub mod info_coverage;
 pub mod info_fields;
+pub mod info_table;
+pub mod battle;
+pub mod battle_fight;
 pub mod release;
 pub mod release_corpus;
 pub mod release_decode;
-pub mod battle;
-pub mod battle_fight;
 pub mod synthetic_counter;
+pub mod time;
+pub mod world;
 
 /// The class an adapter reports for a panic whose message names none of the
 /// operation's own contracts. The oracle never answers it, so it never agrees.
@@ -113,6 +116,8 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<foundation::Scaled>::new(),
     &Reg::<foundation::Pm>::new(),
     &Reg::<foundation::Share>::new(),
+    &Reg::<foundation::MulPm>::new(),
+    &Reg::<foundation::Lerp>::new(),
     &Reg::<foundation::PermilleNew>::new(),
     &Reg::<foundation::SignedNew>::new(),
     &Reg::<foundation::PermilleDecode>::new(),
@@ -141,7 +146,14 @@ pub static PURE: &[&dyn PureOp] = &[
 
 /// Every stateful domain the wire knows, in one table.
 pub static DOMAINS: &[&dyn ErasedDriver] =
-    &[&synthetic_counter::CLEAN, &release::DOMAIN, &battle::CLEAN, &battle_fight::CLEAN];
+    &[
+        &synthetic_counter::CLEAN,
+        &release::DOMAIN,
+        &world::DRIVER,
+        &time::DRIVER,
+        &battle::CLEAN,
+        &battle_fight::CLEAN,
+    ];
 
 pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
     DOMAINS.iter().copied().find(|d| d.name() == name)

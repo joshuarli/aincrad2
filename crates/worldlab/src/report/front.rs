@@ -29,9 +29,6 @@ pub(super) fn opens(destination:&str)->String {format!("section-{destination}")}
 /// A number as the title says it: in words up to twelve, in figures past that.
 fn count(number:usize)->String {a2_base::prose::number_word(number)}
 
-/// "one floor", "three floors": a count with its noun.
-fn counted(number:usize,one:&str,many:&str)->String {format!("{} {}",count(number),if number==1 {one} else {many})}
-
 /// A story of the tab: its chapter, and where and when it happened as the events it rests on say.
 pub(super) struct Story<'c> {pub(super) index:usize,pub(super) chapter:&'c Chapter,pub(super) place:Option<LocationId>,pub(super) first:u32,pub(super) last:u32}
 
@@ -82,11 +79,6 @@ pub(super) fn stories(tab:&Tab,chapters:&[Chapter])->Vec<usize> {
     chapters.iter().enumerate().filter(|(_,chapter)|!kept.contains(&chapter.title)&&!matches!(chapter.title.as_str(),"Overview"|"Ending")).map(|(index,_)|index).collect()
 }
 
-/// How many people mourned someone, as the monument counts them: the figure a death's card gives, or one for a few named mourners.
-fn mourners(card:&super::deaths::DeathCard)->usize {
-    card.mourned.as_deref().and_then(|text|text.strip_prefix("Mourned by ")).and_then(|rest|rest.split(' ').next()).and_then(|number|number.parse::<usize>().ok()).unwrap_or(usize::from(card.mourned.is_some()))
-}
-
 /// The lead story, the others as headings, and how many more there are; and who died in the lead, whom the list of losses leaves to it.
 /// The lead is the story of the clearest loss, the one with the most mourners, and else the first story told.
 fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>)->(Value,Value,Vec<a2_base::ids::PlayerId>) {
@@ -100,7 +92,7 @@ fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String
     };
     let told=ctx.run();
     // The clearest loss is a story that ends in a death, told most fully, and among those the one most mourned.
-    let weight=|story:&Story|(!dead_in(story).is_empty(),story.chapter.paragraphs.iter().filter(|paragraph|!paragraph.evidence.is_empty()).count(),dead_in(story).iter().filter_map(|id|told.cards.get(id)).map(mourners).max().unwrap_or(0));
+    let weight=|story:&Story|(!dead_in(story).is_empty(),story.chapter.paragraphs.iter().filter(|paragraph|!paragraph.evidence.is_empty()).count(),dead_in(story).iter().filter_map(|id|told.cards.get(id)).map(|card|card.mourners).max().unwrap_or(0));
     let Some(lead_at)=(0..all.len()).max_by_key(|at|(weight(&all[*at]),std::cmp::Reverse(*at))) else {return (Value::from(()),Value::from(()),Vec::new());};
     let lead=&all[lead_at];
     // A paragraph that rests on nothing is the chapter's own account of where and who, which the line above the title says.
@@ -136,8 +128,11 @@ fn noting(ctx:&Ctx,tab:&Tab)->Value {
     for shelf in [Shelf::Events,Shelf::Works] {
         for (event,time) in ctx.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)) {
             let told=ctx.told_event(ctx.chronicled(event));
-            // The rarity of the gear a line names, the rarest first: a rare find is worth more of a reader's notice than a plain one.
-            let rarity=["poor","common","uncommon","rare","epic","legendary"].iter().rposition(|name|told.contains(&format!("data-rarity=\"{name}\"")));
+            // The rarity of the gear the event is of, the rarest first: a rare find is worth more of a reader's notice than a plain one.
+            let rarity=ctx.chronicled(event).item.map(|item|{
+                let kind=ctx.saved.world.items[item.index()].kind;
+                a2_content::ItemRarity::ALL.iter().position(|known|*known==ctx.saved.content.items[kind.index()].rarity).expect("every rarity is listed")
+            });
             ranked.push((rarity.is_none(),false,std::cmp::Reverse(rarity),std::cmp::Reverse(ctx.work_score(event)),time,event,told));
         }
     }
@@ -158,14 +153,14 @@ fn losses(ctx:&Ctx,tab:&Tab,spared:&[a2_base::ids::PlayerId])->Value {
     let dead=ctx.deaths_in(tab.scope());
     let told=ctx.run();
     let mut ranked:Vec<_>=dead.iter().filter(|(_,id)|!spared.contains(id)).collect();
-    ranked.sort_by_key(|(at,id)|(std::cmp::Reverse(mourners(&told.cards[id])),*at,*id));
+    ranked.sort_by_key(|(at,id)|(std::cmp::Reverse(told.cards[id].mourners),*at,*id));
     let shown:Vec<_>={let mut top:Vec<_>=ranked.into_iter().take(LOSSES).collect();top.sort();top};
     if shown.is_empty() {return Value::from(());}
     let rows:Vec<Value>=shown.iter().map(|(at,id)| {
         let card=&told.cards[id];
         // The row is dated, so the headline's own clock and day are not said again.
         let headline=without_when(&card.headline);
-        let tag=card.mourned.as_deref().and_then(|text|text.strip_prefix("Mourned by ")).map(|rest|format!("mourned by {}",rest.split(' ').next().unwrap_or("")));
+        let tag=(card.mourners>0).then(||format!("mourned by {}",card.mourners));
         context! {when=>format!("Day {}",at.day()),told=>html(rich_in(ctx,&headline,&|_|None)),tag}
     }).collect();
     let left=dead.len().saturating_sub(rows.len());
@@ -204,7 +199,7 @@ pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
 }
 
 /// How a floor's boss stands: fallen on a day by a blow and a company, or not yet.
-pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>,ending:Option<String>,map:String)->Value {
+pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,ending:Option<String>,map:String)->Value {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let number=tab.floor.expect("a floor's front page is of a floor");
     let definition=tab.definition();
@@ -215,7 +210,7 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
     let marches=|step:RaidStep|timeline.raids.iter().filter(|mark|mark.step==step&&on_floor(mark.location)&&tab.tells(mark.time)).count();
     let (mustered,went_in)=(marches(RaidStep::Mustered),marches(RaidStep::Fought));
     let mut facts=Vec::new();
-    let (title,rows,fall_more)=match (tab.state,boss) {
+    let (title,rows)=match (tab.state,boss) {
         (FloorState::Cleared {boss},_)=>{
             let clear=floors::clears(world,content).into_iter().find(|clear|clear.boss==boss).expect("a cleared floor has its clear");
             let fall=a2_analysis::episodes::fall_at(world,content,clear.event.index());
@@ -228,7 +223,7 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
                 let said=super::told::fall_said(&ctx.saved,&fall);
                 sentences(&said).into_iter().take(THE_FALL).map(|sentence|context! {when=>format!("Day {}",clear.time.day()),told=>html(rich_in(ctx,&sentence,link))}).collect()
             }).unwrap_or_default();
-            (format!("{} fell on day {}",boss_link.unwrap_or_default(),clear.time.day()),rows,None)
+            (format!("{} fell on day {}",boss_link.unwrap_or_default(),clear.time.day()),rows)
         },
         (FloorState::Unfinished,_)=>{
             // What the boss asks of those who go in, who guards its door and what it holds.
@@ -239,12 +234,13 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
             }
             facts.push(fact("Marches mustered",format!("{mustered}, {}",match went_in {0=>"none went in".to_owned(),1=>"one went in".to_owned(),n=>format!("{} went in",count(n))})));
             let said=match (boss_link,went_in) {(Some(boss),0)=>format!("Nobody has fought {boss}"),(Some(boss),_)=>format!("{boss} still stands"),(None,_)=>format!("Floor {number} still stands")};
-            (said,Vec::new(),None::<Value>)
+            (said,Vec::new())
         },
     };
-    let _=fall_more;
-    // The places of the floor, the busiest first, each with what lives there and how often it was hunted.
-    let mut places:Vec<(u32,LocationId)>=definition.map(|floor|floor.locations.iter().filter(|place|content.locations[place.index()].encounter_table.is_some()).map(|place|(tab.hunts[place.index()],*place)).collect()).unwrap_or_default();
+    // The places of the floor, the busiest first, each with what lives there and how often it was hunted by the tab's moment: the
+    // place's own sheet and the map read the same figures.
+    let figures=ctx.place_figures();
+    let mut places:Vec<(u32,LocationId)>=definition.map(|floor|floor.locations.iter().filter(|place|content.locations[place.index()].encounter_table.is_some()).map(|place|(figures[place.index()].hunts,*place)).collect()).unwrap_or_default();
     places.sort_by_key(|(hunts,place)|(std::cmp::Reverse(*hunts),*place));
     let left=places.len().saturating_sub(PLACES);
     let listed:Vec<Value>=places.iter().take(PLACES).map(|(hunts,place)| {
@@ -252,7 +248,6 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
         let groups=&content.encounter_tables[table.index()].groups;
         // A creature meets in more than one group is named once.
         let mut kinds:Vec<_>=groups.iter().map(|group|group.monster).collect();
-        kinds.dedup();
         let mut seen=std::collections::BTreeSet::new();
         kinds.retain(|kind|seen.insert(*kind));
         let creatures=kinds.iter().take(2).map(|kind|ctx.mention(Ref::Monster(*kind))).collect::<Vec<_>>().join(" ");

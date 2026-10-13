@@ -1,16 +1,13 @@
-{% from "ui.html" import facts, story, meter %}
+{% from "ui.html" import facts, meter %}
 {#
   A sheet that is a run of plain parts, in the order its renderer gives them: an opening
-  line, grids of facts, headed timelines and lists. A renderer whose sheet has a
+  line, grids of facts, phases and a meter. A renderer whose sheet has a
   layout of its own has a template of its own; this is for the rest.
 #}
 {% for block in blocks %}
     {% if block.is == "lede" %}<p class="lede">{{ block.said }}</p>
     {% elif block.is == "facts" %}{{ facts(block.rows, block.class) }}
-    {% elif block.is == "heading" %}<h3>{{ block.said }}</h3>
-    {% elif block.is == "story" %}{{ story(block.lines) }}
-    {% elif block.is == "steps" %}<ol class="{{ block.class }}">{% for step in block.lines %}<li>{{ step }}</li>{% endfor %}</ol>
     {% elif block.is == "phases" %}<div class="phases">{% for phase in block.phases %}<div class="phase" style="--w: {{ phase.width }}; --fill: var(--{{ phase.fill }})"><p class="at">{{ phase.at }}</p><p>{{ phase.said }}</p></div>{% endfor %}</div>
     {% elif block.is == "meter" %}{{ meter(block.kind, block.share, block.said, block.reveal) }}
-    {% else %}{{ block.markup }}{% endif %}
+    {% endif %}
 {% endfor %}

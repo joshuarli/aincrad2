@@ -65,7 +65,7 @@ impl<'a> Ctx<'a> {
     /// A fact's first hearings by the day they happened: a bar for each day, the part of it who saw the thing themselves in solid
     /// green and the part who were told it in light, and the busiest day in the accent. Who they were is for the rows and sheets of
     /// the people; the drawing says how fast it went.
-    fn hearing_days(&self,travel:&Travel)->String {
+    pub(super) fn hearing_days(&self,travel:&Travel)->String {
         let drawn=&travel.hearings[..travel.hearings.len().min(DRAWN)];
         let (first,last)=drawn.iter().fold((u32::MAX,0),|(first,last),hearing|(first.min(hearing.time.day()),last.max(hearing.time.day())));
         let span=usize::try_from(last-first+1).expect("days fit");
@@ -83,8 +83,10 @@ impl<'a> Ctx<'a> {
         let slot=if inline {BAR_SLOT} else {(BAR_ROOM/i64::try_from(span).expect("days fit")).max(2)};
         let bar=(slot*3/4).clamp(2,BAR_WIDE);
         let origin=if inline {BAR_ORIGIN} else {BAR_MARGIN};
-        // Drawn about as wide as the sheet, so the figure's words are the sheet's small size.
-        let width=if inline {(origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN+BAR_LABEL).max(BAR_VIEW)} else {BAR_VIEW};
+        // Drawn about as wide as the sheet, so the figure's words are the sheet's small size. Where a bar cannot be slimmer than
+        // two units, a span of more than the room allows widens the drawing, which the sheet scales, so no bar falls outside it.
+        let reach=origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN;
+        let width=if inline {(reach+BAR_LABEL).max(BAR_VIEW)} else {reach.max(BAR_VIEW)};
         let step=span.div_ceil(8);
         let height=|count:u32|a2_base::fixed::mul_div(i64::from(count),BAR_TALL,tallest);
         let bars:Vec<_>=days.iter().enumerate().map(|(index,(seen,told))|{

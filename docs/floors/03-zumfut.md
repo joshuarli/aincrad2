@@ -2,7 +2,7 @@
 
 Old broadleaf forest in standing mist. Plain country, and close.
 
-Built: content/floors/3/ (listed in content/pack.kdl). Words for every place, creature and item are in codex.kdl and the bestiary files; this book keeps what the content does not state.
+Built: `content/floors/3/` (listed in `content/pack.kdl`). Words for every place, creature and item are in `codex.kdl` and the bestiary files; this book keeps what the content does not state.
 
 ## The country
 
@@ -68,45 +68,14 @@ on in it that is not about the people walking.
 
 ## The places
 
-**Zumfut** is built through three enormous hollow trees because the three stand
-close together on the one dry ridge in the wood, and whoever came first found
-walls and roofs already grown. Its weavers are why it is larger than a logging
-camp: glassweb silk is the only fine cloth in the Lowlands. The south gate faces
-the Mistwood road and the patrol musters under it before light.
-
-**Dessel** is a damp logging village at the edge of the northern roots. It is
-there for the run: water to drag logs along, and to turn the small mill where
-acorn meal is washed three times to take the bitterness out. Its grocer has no
-coffee beans.
-
-**South Mistwood** is the rim: fog at head height all day, bats in the hollow
-beeches, wolves where the leaves stay damp, chestnuts where the branches funnel
-mist into the litter. The Fallen Beech Reach is its water, and the Pale Trunk
-Clearing its view, best in fog.
-
-**Rootway** is the middle: root bridges over fern hollows, saplings that will not
-be moved, greyback packs. **Elf Frontier** is where the two patrols cross; the
-Frontier Rain Gap, where rain finds the one break in the canopy, is its view.
-Marked trees and old cordons funnel everyone onto a few root paths.
-
-**Spider Glade** is roofed in web and quiet because of what lives in it. The
-**Queen Spider Cave** is reached from Dessel; the queen keeps the rearmost
-chamber and the tower door is behind her.
-
-**Moonroot Grove** is hidden, reached from the frontier by those who find the
-way. Silver-barked trees ring the black pool; ironbark treants and wardens keep
-it; the fog thins here; and an abandoned thread store lies in a dry root hollow.
-
-**The waters** are three: Fallen Beech Reach (South Mistwood), Dessel Root Run,
-and Moonroot Black Pool. Every distance on the Reach is measured from the fallen
-tree.
-
-**The tower.** The Mist Labyrinth is reached through the queen's cave. Its foot is
-timber sunk between living roots, and it rises through stone that the tree has
-grown into, in three levels: the Mist Labyrinth itself, the Root Hall, the
-Sanctum Stair, and above them the roofless Treant Sanctum. Both elf patrols leave
-marks in it. The Root Hall is where they cross, and neither will fight near the
-cut marks on the main root.
+Places are described in `codex.kdl`. Zumfut is built through three hollow trees on the one dry
+ridge, and its weavers are why it is larger than a logging camp: glassweb silk is the only
+fine cloth in the Lowlands. Dessel is there for the run (water to drag logs along and to
+turn the mill that washes acorn meal three times); its grocer has no coffee beans. Marked
+trees and old cordons funnel everyone onto a few root paths between the Rootway and the
+Elf Frontier. The Moonroot Grove is hidden, reached from the frontier by those who find the
+way. The tower is reached through the queen's cave; both elf patrols leave marks in it, the
+Root Hall is where they cross, and neither will fight near the cut marks on the main root.
 
 **What the tower gives away.** That there is water above, and a great deal of it.
 The fog in the first hall is canal seep running down the inside of the walls;
@@ -117,47 +86,12 @@ wood, which suggests more forest overhead; there is none, only reed.
 
 ## Who eats whom
 
-The wood feeds itself from its own litter. Beech, chestnut and oak drop
-their mast every year into leaf mould that never dries, and the pickings
-are what people know the floor by: **forest chestnut** in its burrs in the
-South Mistwood, **beech nut** in the hollows between roots, **rowan fruit**
-wherever a gap in the canopy lets a rowan stand, **fern crozier** pushing
-through the Rootway litter, **rain nettle** at the edges of the spider
-glade, and **velvet mushroom** on the undersides of the great roots where
-light never falls straight.
+The wood feeds itself from its own litter: beech, chestnut and oak drop their mast every
+year into leaf mould that never dries, and the pickings are what people know the floor by.
 
 Mast feeds mice, squirrels and a small dark deer (the Mistwood Deer) that keeps
 to the deep wood, and the wet feeds midges, which hatch from every pool in
 clouds. On those two, the mast-eaters and the midges, everything else stands.
-
-The **fog bat** hunts midges and moths by sound in the standing fog. The
-**mist moth**, which breeds only in the tower's damp halls, feeds as a
-grub on rotting timber and as a moth on nothing at all. Both go into webs.
-The **glassweb spider** sheets the glade with silk to take bats, moths and
-small birds, and keeps what it does not eat wrapped for later, along with
-the grubs of a fly that lays in its larder (the silk nest grub). The **brood
-spider**, the queen's young, eat what her own webs take and, when that runs
-short, the smaller of their own clutch.
-
-The **mist wolf** runs deer and hares and takes the loggers' mules and
-Dessel's few pigs when the fog gives it the chance. The **greyback wolf**
-leads the packs and eats first. Nothing in the wood hunts a wolf except the
-elves, who do it with spears and for their own reasons.
-
-The trees themselves take a share. The **walking sapling** feeds as any
-beech does, from soil and wet, and guards the soil it stands in. The
-**ironbark treant** is the same thing grown old. The **hollow warden** is
-a different matter: a dead trunk that closes on what wanders into it and
-keeps it until there is nothing left but what feeds the rot. It takes
-deer, wolves, and people.
-
-The elves are the wood's keepers by their own account, and they are part
-of what eats in it. The **forest elf scout** and the **forest elf lancer**
-hunt the deer, which they count as theirs, gather mast, and kill wolves
-that have learned to follow patrols. The **dark elf skirmisher** and the
-**dark elf sentinel** are a garrison a long way from home and are
-provisioned through the tower, though they take deer too, which is one of
-the things the two kingdoms fight about.
 
 In the water, **leaf minnow** and **root gudgeon** eat midge larvae.
 **Mist roach** browse rotting leaves at the surface, **woodland chub** take
@@ -180,38 +114,14 @@ in the glade.
 
 ## What lives here
 
-Every creature below is a branch of a lineage in docs/CASTLE.md, changed by this
-country; the fighting identity in each bestiary file is the one kept here.
-
-**Wolves.** The mist wolf is the hill wolf of the first floor gone pale and
-silent from a life spent wet: no print holds in the litter and it does not
-howl, so the pack cannot be counted before a fight and the rule in Dessel is to
-face the mist and not the wolf. The greyback is the pack's old scarred leader,
-who has given up circling and guards when hurt.
-
-**Bats and moths** (dusk and the core, in the castle's scheme of things; here
-the dusk lasts all day). The fog bat is a flock that drops like a curtain and is
-gone. The mist moth cannot bite or sting; it blinds, and other things in the
-tower make use of that.
-
-**Spiders.** On this floor the web is strung on trees, and to those that made it,
-it is ground. The glassweb spider never leaves its web to chase and its silk is
-invisible in fog; the brood spider is the queen's young, never one alone, and
-not a thing to fight with a blade.
-
-**Trees that walk.** The treants begin on this floor: slow, armoured, rooted until
-they decide otherwise. They do not hunt. They hold ground. The walking sapling
-claims the soil it stands in and lets the rest go by; the ironbark treant walks
-only when it must and spends its limbs once anchored; the hollow warden is not a
-treant but a dead trunk that feeds.
-
-**Elves.** Two kingdoms patrol this wood and have fought over it for longer than
-the towns have stood. Neither thinks of Zumfut's people as a party to the matter.
-The forest elves hold the outer patrol (scout) and the inner guard (lancer, which
-keeps an oath to fight fairly and will yield before it dies, and whose thrust
-fails without the arm under the long rivet). The dark elves are soldiers of a
-queen whose castle is six floors above, and they hold the tower for her: the
-skirmisher feints with a cloak, the sentinel shows one blade and lands another.
+Every creature is a branch of a lineage in [CASTLE.md](../CASTLE.md), changed by this
+country; each is described in `codex.kdl`. The country's mark on them: the mist wolf is the first floor's hill wolf gone pale and silent from a life
+spent wet, and the rule in Dessel is to face the mist and not the wolf; on this floor the
+web is strung on trees, and to those that made it, it is ground; the treants hold ground
+and do not hunt. Two elf kingdoms patrol this wood and have fought over it, and over its
+deer, for longer than the towns have stood; neither thinks of Zumfut's people as a party to
+the matter. The dark elves are soldiers of a queen whose castle is six floors above, and
+they hold the tower for her, provisioned through it.
 
 ### The field boss
 
@@ -262,12 +172,7 @@ are fewer cut stumps every year.
 
 ## What people make of it
 
-Where it lives in content/floors/3/: items.kdl and workshop.kdl (materials,
-keys, made gear, rods, furniture), larder.kdl and whimsy-larder.kdl (food and
-drink), shelf.kdl and library.kdl (books), town.kdl (taverns, vendors,
-errands), dwellings.kdl, lodgings.kdl and cookshops.kdl (rooms and houses),
-gardens.kdl, game.kdl, waters.kdl (land and water), moments.kdl (small things
-and keepsakes), quests.kdl and codex.kdl, whimsy-codex.kdl (words).
+Everything made or eaten here is in `content/floors/3/`.
 
 The design reasons the content does not state. The floor's trade lives on
 glassweb silk. The only good metal it gives is the elf rivet, one or two at a

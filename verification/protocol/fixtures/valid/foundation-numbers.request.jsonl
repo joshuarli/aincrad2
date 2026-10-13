@@ -22,3 +22,7 @@
 {"v":1,"id":"fx-num-022","profile":"reference-v1","op":{"curve-eval":{"points":[["-300","1000"],["0","800"],["200","100"],["400","0"]],"x":"100"}}}
 {"v":1,"id":"fx-num-023","profile":"reference-v1","op":{"curve-eval":{"points":[["-300","1000"],["0","800"],["200","100"],["400","0"]],"x":"-1000"}}}
 {"v":1,"id":"fx-num-024","profile":"reference-v1","op":{"curve-eval":{"points":[["0","0"],["0","1"]],"x":"0"}}}
+{"v":1,"id":"fx-num-025","profile":"reference-v1","op":{"mul-pm":{"x":"-1","p":"500"}}}
+{"v":1,"id":"fx-num-026","profile":"reference-v1","op":{"mul-pm":{"x":"2147483647","p":"1000"}}}
+{"v":1,"id":"fx-num-027","profile":"reference-v1","op":{"lerp":{"a":"0","b":"1000","t":"500"}}}
+{"v":1,"id":"fx-num-028","profile":"reference-v1","op":{"lerp":{"a":"10","b":"-10","t":"250"}}}
