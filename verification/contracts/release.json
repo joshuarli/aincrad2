@@ -669,11 +669,15 @@
     "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents, the framing of all six packs, and selected battle body and boss-bridge fields"
    ],
    "cases": [
-    "recipes entry-format-wrong, pack-bad-format-battle, calibration-format-3, recipe-format-2, variant-format-2, manifest-release-format-2, swap-packs-rebound: format numbers of the release roles and the pack headers"
+    "recipes entry-format-wrong, pack-bad-format-battle, calibration-format-3, recipe-format-2, variant-format-2, manifest-release-format-2, swap-packs-rebound: format numbers of the release roles and the pack headers",
+    "adapter test world_snapshot_bytes_roundtrip_and_old_format_is_refused: production A2SV/77 snapshot bytes restore identically and v76 is refused"
    ],
    "depends": [
     "Aincrad.Content.Role.format",
-    "Aincrad.Content.entryError"
+    "Aincrad.Content.entryError",
+    "Aincrad.Content.WorldSave.parse",
+    "Aincrad.Content.WorldSave.versionOf",
+    "Aincrad.Content.WorldSave.headerLength"
    ],
    "evidence": [
     "model-proof",
@@ -681,14 +685,20 @@
     "recovery-drill"
    ],
    "formal": [
-    "Aincrad.Content.validateCore_ok"
+    "Aincrad.Content.validateCore_ok",
+    "Aincrad.Content.WorldSave.truncated_header_is_refused",
+    "Aincrad.Content.WorldSave.format_is_the_supported_world_save_version",
+    "Aincrad.Content.WorldSave.parse_preserves_state_slice",
+    "Aincrad.Content.WorldSave.parse_rejects_unsupported_version"
    ],
    "gaps": [
     "covered: the format numbers of the manifest, the two JSON payloads and the six pack headers",
-    "not covered: snapshot and session-checkpoint formats and their relation to a content fingerprint (world and runtime lanes, drills)"
+    "covered: the A2SV/77 world-save frame preserves the opaque postcard state slice and refuses unsupported versions; production snapshot restore roundtrips those bytes exactly",
+    "not covered: postcard state decoding and invariant validation, session-checkpoint formats, or the relation to a content fingerprint (world and runtime lanes, drills)"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1 continuation: independent A2SV/77 frame model and state-slice theorem; focused production snapshot roundtrip and v76 refusal test"
    ],
    "id": "REL-11",
    "negatives": [],

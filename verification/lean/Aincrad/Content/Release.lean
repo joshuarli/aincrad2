@@ -1,6 +1,7 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.WorldSave
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.

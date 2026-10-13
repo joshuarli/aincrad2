@@ -1107,6 +1107,27 @@ mod tests {
             assert!(!valid_reference(bad), "{bad:?}");
         }
     }
+
+    /// Pins production's world-save header to the independent reader's supported version.
+    #[test]
+    fn world_snapshot_bytes_roundtrip_and_old_format_is_refused() {
+        let content = a2_content::Content::empty("snapshot-format-test");
+        let battle = a2_battle::BattlePack::default();
+        let world = a2_sim::World::new(&content, &battle, 9);
+        let snapshot = world.snapshot();
+
+        assert_eq!(&snapshot[..4], b"A2SV");
+        assert_eq!(u32::from_le_bytes(snapshot[4..8].try_into().expect("snapshot header")), 77);
+        let restored = a2_sim::World::restore(&content, &battle, &snapshot).expect("current snapshot restores");
+        assert_eq!(restored.snapshot(), snapshot, "restoring preserves the canonical state slice");
+
+        let mut old_format = snapshot;
+        old_format[4..8].copy_from_slice(&76_u32.to_le_bytes());
+        assert_eq!(
+            a2_sim::World::restore(&content, &battle, &old_format).unwrap_err(),
+            "snapshot format 76, expected 77",
+        );
+    }
 }
 
 #[cfg(test)]
