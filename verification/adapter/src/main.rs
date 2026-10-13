@@ -7,6 +7,7 @@ mod serve;
 mod recipe;
 mod shrink;
 mod paths;
+mod child_group;
 mod registers;
 mod checks;
 mod status;
@@ -169,7 +170,35 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::from(2)
 }
 
+pub(crate) fn with_reaping<T>(run: impl FnOnce(&child_group::ReapingGuard<'_>) -> Result<T,String>) -> Result<T,String> {
+    let mut owner = child_group::InvocationOwner::new(std::time::Duration::from_secs(2));
+    #[cfg(test)]
+    let result = { let guard = child_group::ReapingGuard::test_guard(&owner); run(&guard) };
+    #[cfg(not(test))]
+    let result = match owner.configure_reaping(std::time::Duration::from_secs(2)) {
+        Ok(guard) => run(&guard),
+        Err(error) => Err(error.diagnostic().to_owned()),
+    };
+    match (result,owner.shutdown()) {
+        (result,Ok(())) => result,
+        (Ok(_),Err(cleanup)) => Err(cleanup),
+        (Err(primary),Err(cleanup)) => Err(format!("{primary}; invocation cleanup: {cleanup}")),
+    }
+}
+
 fn main() -> ExitCode {
+    match std::env::args_os().nth(1).as_deref().and_then(|arg| arg.to_str()) {
+        Some(child_group::ANCHOR_MODE) => {
+            if std::env::args_os().nth(2).is_some() { return fail("anchor mode accepts no additional arguments"); }
+            return match child_group::run_anchor() { Ok(()) => ExitCode::SUCCESS, Err(error) => fail(error) };
+        },
+        Some(child_group::POLICY_PROBE_MODE) => {
+            if std::env::args_os().nth(2).is_some() { return fail("policy probe mode accepts no additional arguments"); }
+            child_group::run_policy_probe();
+            return ExitCode::SUCCESS;
+        },
+        _ => {},
+    }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("workflow")) {
         ops::install_quiet_panic_hook();
         return workflow_cli::run();

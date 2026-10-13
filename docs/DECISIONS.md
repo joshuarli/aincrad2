@@ -1162,3 +1162,17 @@ Independent review closes both admission findings without authenticating the uns
 reports or qualifying the Rust implementation. Subprocess supervision and actual
 closing execution remain separate gates. *Reversed by* a separately reviewed proof
 capability, never by accepting raw checker success or silently upgrading old dossiers.
+
+### D132 — Cleanup authority ends before exclusive invocation shutdown
+Lean verification campaign, 2026-10-13. A reaped child ID can name an unrelated
+process group, so verification supervisors reserve group identity with an unreaped
+same-driver anchor and consume numeric signaling authority once. A real status-
+collection probe, one outstanding signal-helper permit and retained pending
+children/workers prevent failed cleanup from granting another effectful phase.
+Shutdown requires a mutable owner borrow: a live guard or reserved group makes the
+old shutdown-then-signal sequence a compiler error. Independent helper review and
+the exact compiler-negative regression close that module's finding; consumer and
+CLI adoption are separate obligations. Initial configuration supports Linux only;
+macOS is refused until descriptor-spawn ordering is audited. No unsafe code, new
+dependency or production contract changes. *Reversed by* an independently reviewed
+reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.

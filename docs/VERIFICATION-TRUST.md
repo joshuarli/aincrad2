@@ -11,6 +11,19 @@ remaining qualification gaps are scoped in the
 subject or authenticates a dossier. Mutation report admission remains disabled
 pending stable fresh mutant artifacts.
 
+The reserved-group supervisor is verified only on Linux. Before granting a
+capability it must collect a real same-driver probe's successful exit; inherited
+auto-reaping or unknown wait ownership cannot grant signaling authority. An
+unreaped anchor reserves each group identity until its one numeric signal helper
+is reaped. This assumes no later signal-policy change or foreign child reaper.
+Pending children and pipe workers remain owned through error presentation;
+exclusive shutdown requires live borrowed group capabilities to be released.
+Failures forbid a new effectful phase and cannot be erased by eventual cleanup.
+Each helper/anchor cleanup window and the invocation shutdown pass is bounded;
+these are not a measured process-tree resource bound. macOS configuration is
+rejected until concurrent descriptor creation/spawn ordering is audited. Caller
+migration remains pending; no completed pipeline qualification is claimed.
+
 | Component | Assumption | Relevant evidence |
 |---|---|---|
 | Specification | The reviewed statement and semantic dependency closure express intended behavior | Independent reviews, positive witnesses and weakened-model counterexamples |
@@ -38,8 +51,8 @@ reaps its direct child with a bounded cancellation wait. Already orphaned descen
 are stopped by the group signal; orphan zombies belong to the OS reaper, not this
 runner. Trusted recipes must not escape their group. Cleanup errors are appended
 without masking the primary failure; a passing execution becomes inconclusive if
-cleanup fails. Linux/macOS supply the trusted `/bin/kill`
-utility for group cleanup. No production credentials belong in an override. The current runner is
+cleanup fails. The trusted `/bin/kill` utility supplies group cleanup; the
+reserved supervisor's supported-target restriction still applies. No production credentials belong in an override. The current runner is
 not a sandbox for hostile nominated programs, an authenticated publisher or a
 general build-system reproducibility guarantee. Recipes are reviewed, trusted local
 commands; their complete executable dependencies must be retained as inputs and named
