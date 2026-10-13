@@ -660,7 +660,7 @@ impl<'a> Ctx<'a> {
                 Explained::new("Body part",title,summary).fact("Told as",self.told_as(TermKind::Part,def.name_tag.0,&def.name))
                     .fact("Integrity",Prose::default().name(Rule::Concept(Concept::Integrity),def.integrity.to_string()))
                     .fact("Hit chance",Prose::new(self.say_plain("codex-rule-of-blows-that-land",&[("{struck}",(percent(i64::from(struck))).to_string())])))
-                    .fact("Vital",Prose::new(self.say_plain("codex-rule-of-damage-to-it-also",&[("{vital_share}",(percent(i64::from(def.vital_share))).to_string())])).then(self.rule(Rule::Gauge(pack.core.vitality))))
+                    .fact("Vital",Prose::new(format!("{} to ",percent(i64::from(def.vital_share)))).then(self.rule(Rule::Gauge(pack.core.vitality))))
                     .fact("Wounded at",Prose::new(self.say_plain("codex-rule-integrity-lost",&[("{wounded_at}",(percent(i64::from(plan.wounded_at))).to_string())])))
                     .fact("Crippled at",Prose::new(self.say_plain("codex-rule-integrity-lost-2",&[("{crippled_at}",(percent(i64::from(plan.crippled_at))).to_string())])))
                     .fact("Severable",Prose::new(if def.severable {"yes"} else {""}))
@@ -889,7 +889,8 @@ impl<'a> Ctx<'a> {
                     .fact("Wounded at",Prose::new(self.say_plain("codex-rule-of-a-part-s-integrity-2",&[("{wounded_at}",(percent(i64::from(def.wounded_at))).to_string())])))
                     .fact("Crippled at",Prose::new(self.say_plain("codex-rule-of-a-part-s-integrity-3",&[("{crippled_at}",(percent(i64::from(def.crippled_at))).to_string())])))
                     .fact("Engages",Prose::new(format!("{} at once",self.count(def.engage,"enemy"))))
-                    .fact("Vital",Prose::new(self.say_plain("codex-rule-each-part-vital-share",&[])).then(self.rule(Rule::Gauge(pack.core.vitality))))
+                    .fact("Vital",// Said once here for every part of the body, so that each part need give only its share.
+                        Prose::new("Each part's Vital share of the damage it takes also comes off ").then(self.rule(Rule::Gauge(pack.core.vitality))))
                     .fact("Parts",self.list((0..def.parts.len()).map(|part|Term::Rule(Rule::Part {body:id,part:PartId(part as u8)}))))
             },
             Term::Skill(id)=>{
