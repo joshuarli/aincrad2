@@ -1,10 +1,15 @@
 # Verification helper executing-inode origin
 
-The failing invocation remained alive after a nested build replaced its executable
-pathname. `current_exe()` returned a pathname ending in ` (deleted)`; using that
-text as a new `Command` executable produced ENOENT. Both the reaping-policy probe
-and group-anchor launch had this origin bug. Retrying the pathname or launching a
-newly built replacement would not preserve the current driver's identity.
+The actual frozen f354 settlement anchor launch failed with ENOENT after the
+proof/negative phase. A separate actual standalone filesystem probe demonstrates
+that replacing or unlinking a still-executing inode makes `current_exe()` return
+deleted pathname text, whose subsequent `Command` launch fails with ENOENT. Both
+helper launchers had that reproducible origin bug. The nested negative Cargo path
+can rebuild the driver pathname, and concurrent Cargo work was also active, but
+the full gate did not record the actual inode/path transition or identify which
+Cargo invocation replaced it. Its ENOENT is consistent with this mechanism, not
+an observed attribution to a particular build. Retrying pathname text or launching
+a newly built replacement would not preserve the current driver's identity.
 
 The helper now owns one private crate-visible identity access primitive:
 `child_group::executing_driver() -> &'static Path`, fixed to `/proc/self/exe`.
