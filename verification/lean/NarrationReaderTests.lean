@@ -1,4 +1,5 @@
 import Aincrad.Content.Narration
+import Aincrad.Content.Release
 
 open Aincrad.Content
 
@@ -229,5 +230,18 @@ private def viewIs (result : Except Narration.ReadError Narration.View)
 #guard errorIs (Narration.read fixture (limits 200 1000 1000 20) { depth := 1 }) .invalidBudget
 #guard truncatedCondTag.size == 49
 #guard errorIs (Narration.read truncatedCondTag (limits 100 1000 1000 5) {}) .decode
+
+/- The release route checks its format-first framing result before mapping body failures. -/
+#guard narrationPackFault fixture (limits 138 686 389 10) {} == none
+#guard narrationPackFault (fixture.push 0) Decode.releaseLimits {} ==
+  some (.trailingPackData .narration)
+#guard narrationPackFault fixture (limits 0 1000 1000 20) {} ==
+  some (.decodeLimitExceeded .narration)
+#guard narrationPackFault (mutate (mutate fixture 0 0) 4 17) Decode.releaseLimits {} ==
+  some (.unsupportedPackFormat .narration)
+#guard narrationPackFault (mutate fixture 0 0) Decode.releaseLimits {} ==
+  some (.packDecode .narration)
+#guard narrationPackFault fixture Decode.releaseLimits { depth := 1 } ==
+  some (.packDecode .narration)
 
 end NarrationReaderTests

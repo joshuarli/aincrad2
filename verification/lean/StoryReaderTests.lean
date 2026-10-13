@@ -1,4 +1,5 @@
 import Aincrad.Content.Story
+import Aincrad.Content.Release
 
 open Aincrad.Content
 open Aincrad.Content.Story
@@ -316,5 +317,14 @@ private def successIs (result : Except Story.ReadError Story.View)
 #guard errorIs (Story.read (mutate sample 76 16) (limits 17 1000 1000 128) {}) .decode
 #guard errorIs (Story.read badU64Length (limits 17 1000 1000 128) {}) .decode
 #guard errorIs (Story.read (mutate sample 42 255) (limits 17 1000 1000 128) {}) .decode
+
+/- The release route checks its format-first framing result before mapping body failures. -/
+#guard storyPackFault emptyPack (limits 17 16 0 11) {} == none
+#guard storyPackFault (emptyPack.push 0) Decode.releaseLimits {} == some (.trailingPackData .story)
+#guard storyPackFault emptyPack (limits 0 16 0 11) {} == some (.decodeLimitExceeded .story)
+#guard storyPackFault (mutate (mutate emptyPack 0 0) 4 10) Decode.releaseLimits {} ==
+  some (.unsupportedPackFormat .story)
+#guard storyPackFault (mutate emptyPack 0 0) Decode.releaseLimits {} == some (.packDecode .story)
+#guard storyPackFault emptyPack Decode.releaseLimits { depth := 1 } == some (.packDecode .story)
 
 end StoryReaderTests
