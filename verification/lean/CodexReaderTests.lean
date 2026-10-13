@@ -24,6 +24,13 @@ private def sample : ByteArray := ByteArray.mk #[
   0xff, 0x01, 0x07, 0x00, 0x01, 0x0c, 0x00
 ]
 
+private def packWithBody (body : Array UInt8) : ByteArray :=
+  sample.extract 0 40 ++ ByteArray.mk body
+
+private def emptyCodex : ByteArray := packWithBody #[0, 0, 0, 0, 0, 0, 0]
+
+private def codexWithoutEatenTag : ByteArray := packWithBody #[0, 0, 1, 0, 0, 0, 1]
+
 private def expectedLore : Codex.Lore := {
   items := [(7, "sword")],
   places := [(9, "Éire")],
@@ -40,6 +47,11 @@ private def expectedLore : Codex.Lore := {
   }
 }
 
+private def emptyLore : Codex.Lore := {
+  items := [], places := [], creatures := [], fodder := [],
+  icons := { images := [], items := [], creatures := [] }
+}
+
 private def expectedFingerprint : ByteArray := ByteArray.mk #[
   0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
   0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
@@ -48,6 +60,8 @@ private def expectedFingerprint : ByteArray := ByteArray.mk #[
 ]
 
 private def mutate (bytes : ByteArray) (index value : Nat) : ByteArray := bytes.set! index value.toUInt8
+
+private def badMagicAndFormat : ByteArray := mutate (mutate emptyCodex 0 0) 4 5
 
 private def replaceRange (bytes : ByteArray) (start stop : Nat) (replacement : ByteArray) : ByteArray :=
   (bytes.extract 0 start ++ replacement) ++ bytes.extract stop bytes.size
@@ -70,6 +84,9 @@ private def successIs (result : Except Codex.ReadError Codex.View)
 #guard successIs (Codex.read sample (limits 100 1000 1000 128) {})
   (expectedFingerprint, expectedLore, 40, 36, 0, [])
 
+#guard successIs (Codex.read emptyCodex (limits 100 1000 1000 128) {})
+  (expectedFingerprint, emptyLore, 8, 0, 0, [])
+
 #guard successIs (Codex.read sample (limits 100 1000 36 128) {})
   (expectedFingerprint, expectedLore, 40, 36, 0, [])
 
@@ -85,7 +102,10 @@ private def successIs (result : Except Codex.ReadError Codex.View)
 #guard errorIs (Codex.read (sample.extract 0 (sample.size - 1)) (limits 100 1000 1000 128) {}) .decode
 #guard errorIs (Codex.read (sample.push 0) (limits 100 1000 1000 128) {}) (.trailing 1)
 #guard errorIs (Codex.read (mutate sample 4 5) (limits 100 1000 1000 128) {}) (.unsupportedFormat 5)
-#guard errorIs (Codex.read (mutate (mutate sample 0 0) 4 5) (limits 100 1000 1000 128) {}) (.unsupportedFormat 5)
+#guard errorIs (Codex.read (mutate (mutate sample 0 0) 4 5) (limits 100 1000 1000 128) {}) .decode
+#guard errorIs (Codex.read badMagicAndFormat (limits 100 1000 1000 128) {}) .decode
+-- The release precheck precedes the standalone reader and intentionally stays format-first.
+#guard Pack.headerError .codex badMagicAndFormat == some (.unsupportedPackFormat .codex)
 #guard errorIs (Codex.read (mutate sample 0 0) (limits 100 1000 1000 128) {}) .decode
 #guard errorIs (Codex.read (sample.extract 0 39) (limits 100 1000 1000 128) {}) .decode
 #guard errorIs (Codex.read (mutate sample 70 3) (limits 100 1000 1000 128) {}) .decode
@@ -96,6 +116,12 @@ private def successIs (result : Except Codex.ReadError Codex.View)
   (limits 100 1000 1000 128) {}) .decode
 #guard errorIs (Codex.read (replaceRange sample 70 71 (ByteArray.mk #[0x80, 0x80, 0x80, 0x80, 0x10]))
   (limits 100 1000 1000 128) {}) .decode
+#guard errorIs (Codex.read codexWithoutEatenTag (limits 100 1000 1000 4) {}) (.limit .depth 4)
+#guard errorIs (Codex.read codexWithoutEatenTag (limits 100 1000 1000 5) {}) .decode
+#guard errorIs (Codex.read codexWithoutEatenTag (limits 100 1000 1000 6) {}) .decode
+#guard errorIs (Codex.read (mutate sample 70 3) (limits 100 1000 1000 5) {}) (.limit .depth 5)
+#guard errorIs (Codex.read (replaceRange sample 70 71 (ByteArray.mk #[0x80, 0x80, 0x80, 0x80, 0x10]))
+  (limits 100 1000 1000 5) {}) .decode
 #guard errorIs (Codex.read sample (limits 100 1000 1000 128) { depth := 1 }) .invalidBudget
 
 #guard successIs (Codex.read sample (limits 100 1000 1000 128) { total := 960, strings := 964 })

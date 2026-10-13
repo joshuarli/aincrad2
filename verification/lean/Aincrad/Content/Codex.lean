@@ -166,8 +166,10 @@ private def pair (first : Parser α) (second : Parser β) : Parser (α × β) :=
   let right ← second
   pure (left, right)
 
+-- Postcard parses the variant index before Serde calls the transient identifier seed.
 private def readEaten : Parser Eaten := withCall do
-  let tag ← withCall (rawVarint 32)
+  let tag ← rawVarint 32
+  let tag ← withCall (pure tag)
   match tag with
   | 0 => return .creature (← id16)
   | 1 => return .item (← id16)
@@ -222,11 +224,16 @@ private def readLore : Parser Lore := withContainer do
   pure { items, places, creatures, fodder, icons }
 
 private def header (bytes : ByteArray) : Except ReadError (ByteArray × Nat) := do
-  match Pack.headerError .codex bytes with
-  | some (.unsupportedPackFormat _) =>
-    .error (.unsupportedFormat ((Pack.formatOf bytes).getD 0))
-  | some _ => .error .decode
-  | none => .ok (bytes.extract 8 40, Pack.headerLen .codex)
+  -- The standalone Codex decoder checks magic before format; Release checks format first.
+  if bytes.extract 0 4 != (Pack.magic .codex).toUTF8 then
+    .error .decode
+  else
+    match Pack.formatOf bytes with
+    | none => .error .decode
+    | some format =>
+      if format != Role.format .codex then .error (.unsupportedFormat format)
+      else if bytes.size < Pack.headerLen .codex then .error .decode
+      else .ok (bytes.extract 8 40, Pack.headerLen .codex)
 
 /-- Read one complete format-4 pack. The incoming totals permit a caller to continue a
 shared budget; per-container counts and active depth must be empty between pack roots. -/
