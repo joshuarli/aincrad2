@@ -28,6 +28,7 @@ struct Fixture {
     calls: PathBuf,
     default_calls: PathBuf,
     worker_pids: PathBuf,
+    adapter_pids: PathBuf,
 }
 
 impl Fixture {
@@ -57,6 +58,7 @@ impl Fixture {
         let calls = scratch.0.join("selected-adapter-calls.log");
         let default_calls = scratch.0.join("default-adapter-calls.log");
         let worker_pids = scratch.0.join("worker-pids.log");
+        let adapter_pids = scratch.0.join("adapter-pids.log");
         for directory in [
             root.join("verification/lean/.lake/build/bin"),
             root.join("verification/adapter/target/verif"),
@@ -90,6 +92,7 @@ impl Fixture {
             calls,
             default_calls,
             worker_pids,
+            adapter_pids,
         }
     }
 
@@ -106,7 +109,8 @@ impl Fixture {
             .env("A2_EVIDENCE", &self.evidence)
             .env("A2_ADAPTER_CALLS", &self.calls)
             .env("A2_DEFAULT_CALLS", &self.default_calls)
-            .env("A2_WORKER_PIDS", &self.worker_pids);
+            .env("A2_WORKER_PIDS", &self.worker_pids)
+            .env("A2_ADAPTER_PIDS", &self.adapter_pids);
     }
 
     fn foundation_script(&self) -> PathBuf {
@@ -152,6 +156,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 printf '%s\t%s\n' "$oracle" "$cases" >> "$A2_ADAPTER_CALLS"
+printf '%s\n' "$$" >> "$A2_ADAPTER_PIDS"
 if [ -n "${A2_STARTED_FIFO:-}" ]; then
   printf started > "$A2_STARTED_FIFO"
   read token < "$A2_BLOCK_FIFO"
@@ -232,6 +237,31 @@ fn foundation_runner_uses_selected_inputs_and_propagates_worker_failure() {
     let pids = fs::read_to_string(&fixture.worker_pids).expect("fake generators record worker owners");
     for pid in pids.lines().collect::<std::collections::BTreeSet<_>>() {
         assert!(!process_is_alive(pid), "worker shell {pid} has exited before runner return");
+    }
+}
+
+#[test]
+fn foundation_runner_rejects_invalid_jobs_before_output_writes() {
+    for invalid_jobs in ["", "0", "-1", "nonsense", "01", "999999999999999999999999"] {
+        let fixture = Fixture::new();
+        let foundation = fixture.evidence.join("foundation");
+        fs::create_dir_all(foundation.join("shards")).unwrap();
+        let prior_log = "prior retained failure\n";
+        fs::write(foundation.join("exhaustive.log"), prior_log).unwrap();
+
+        let mut command = Command::new("sh");
+        command.arg(fixture.foundation_script()).arg(invalid_jobs);
+        fixture.environment(&mut command);
+        let output = command.output().expect("run foundation runner with invalid jobs");
+
+        assert_eq!(output.status.code(), Some(2), "invalid jobs {invalid_jobs} must be rejected");
+        assert_eq!(
+            fs::read_to_string(foundation.join("exhaustive.log")).unwrap(),
+            prior_log,
+            "invalid jobs {invalid_jobs} must preserve existing evidence"
+        );
+        assert!(!foundation.join("shards.txt").exists(), "invalid jobs must not write the shard list");
+        assert!(!fixture.calls.exists(), "invalid jobs must not invoke the adapter");
     }
 }
 
@@ -329,6 +359,71 @@ fn foundation_runner_stops_owned_workers_on_signal() {
     }
 }
 
+#[test]
+fn foundation_runner_parent_only_term_stops_and_reaps_active_adapter() {
+    let fixture = Fixture::new();
+    let ready_fifo = fixture._scratch.0.join("adapter-ready.fifo");
+    let block_fifo = fixture._scratch.0.join("adapter-block.fifo");
+    let mkfifo = Command::new("mkfifo")
+        .arg(&ready_fifo)
+        .arg(&block_fifo)
+        .status()
+        .expect("create test synchronization FIFOs");
+    assert!(mkfifo.success(), "mkfifo is available for shell synchronization");
+
+    let mut command = Command::new("sh");
+    command.arg(fixture.foundation_script()).arg("1");
+    fixture.environment(&mut command);
+    command.env("A2_STARTED_FIFO", &ready_fifo).env("A2_BLOCK_FIFO", &block_fifo);
+    command.process_group(0);
+    let mut runner = command.spawn().expect("start parent-only signal-test runner");
+    let runner_pid = runner.id();
+    let (status_tx, status_rx) = mpsc::channel();
+    let waiter = std::thread::spawn(move || status_tx.send(runner.wait()).expect("send runner status"));
+
+    let ready_fifo_reader = ready_fifo.clone();
+    let (ready_tx, ready_rx) = mpsc::channel();
+    let reader = std::thread::spawn(move || {
+        let mut input = fs::File::open(ready_fifo_reader).expect("open ready FIFO");
+        let mut token = String::new();
+        input.read_to_string(&mut token).expect("read ready token");
+        ready_tx.send(token).expect("signal test thread");
+    });
+    let ready = ready_rx.recv_timeout(Duration::from_secs(10));
+    if ready.is_err() {
+        signal_process_group(runner_pid);
+        open_fifo_writer(&ready_fifo);
+        let _ = status_rx.recv_timeout(Duration::from_secs(10));
+        let _ = waiter.join();
+        let _ = reader.join();
+        panic!("synthetic worker did not reach the blocking adapter");
+    }
+    assert_eq!(ready.unwrap(), "started");
+    reader.join().expect("join readiness reader");
+    let adapter_pid = fs::read_to_string(&fixture.adapter_pids)
+        .expect("blocking adapter recorded its PID")
+        .lines()
+        .next()
+        .expect("one adapter started")
+        .parse::<u32>()
+        .expect("adapter PID is numeric");
+
+    signal_process(runner_pid);
+    let runner_status = status_rx.recv_timeout(Duration::from_secs(10));
+    let adapter_alive_before_cleanup = process_is_alive(&adapter_pid.to_string());
+    // The group kill is only a final safety net; liveness above captures parent-owned cleanup.
+    signal_process_group_for_cleanup(runner_pid);
+    let _ = status_rx.recv_timeout(Duration::from_secs(10));
+    waiter.join().expect("join runner waiter");
+
+    assert!(runner_status.is_ok(), "runner must finish after parent-only TERM");
+    assert!(!runner_status.unwrap().expect("wait for interrupted runner").success());
+    assert!(
+        !adapter_alive_before_cleanup,
+        "worker must terminate and reap its active adapter before the test cleanup"
+    );
+}
+
 fn process_is_alive(pid: &str) -> bool {
     Command::new("kill")
         .arg("-0")
@@ -346,6 +441,24 @@ fn signal_process_group(group: u32) {
         .status()
         .expect("send TERM to runner process group");
     assert!(status.success(), "signal runner process group");
+}
+
+fn signal_process(pid: u32) {
+    let status = Command::new("kill")
+        .arg("-TERM")
+        .arg(pid.to_string())
+        .status()
+        .expect("send TERM to runner process only");
+    assert!(status.success(), "signal runner process");
+}
+
+fn signal_process_group_for_cleanup(group: u32) {
+    let _ = Command::new("kill")
+        .arg("-TERM")
+        .arg(format!("-{group}"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
 fn open_fifo_writer(path: &Path) {

@@ -6,7 +6,17 @@
 # A2_VERIFICATION_BIN, A2_ORACLE and A2_EVIDENCE to select caller-owned inputs and output.
 #   verification/corpus/foundation/run-exhaustive.sh [jobs]
 set -eu
-JOBS=${1:-8}
+JOBS=${1-8}
+case "$JOBS" in
+  ''|0*|*[!0-9]*)
+    echo "jobs must be a canonical positive integer" >&2
+    exit 2
+    ;;
+esac
+if ! [ "$JOBS" -gt 0 ] 2>/dev/null; then
+  echo "jobs must be a canonical positive integer" >&2
+  exit 2
+fi
 ROOT=$(pwd)
 LEAN="$ROOT/verification/lean"
 if [ "${A2_VERIFICATION_BIN+x}" = x ]; then
@@ -63,7 +73,10 @@ one() {
   recipe=$1; shift
   name=$recipe-$(echo "$*" | tr ' ' '_')
   f="$EVID/shards/$name.jsonl"
-  if (cd "$LEAN" && lake env lean --run ../corpus/foundation/Generate.lean "$@") > "$f"; then
+  launching_producer=1
+  (cd "$LEAN" && exec lake env lean --run ../corpus/foundation/Generate.lean "$@") > "$f" &
+  worker_producer_started
+  if worker_wait_producer; then
     :
   else
     status=$?
@@ -71,7 +84,10 @@ one() {
     return "$status"
   fi
   raw=$f.compare.log
-  if "$A2_VERIFICATION_BIN" compare --oracle "$A2_ORACLE" --cases "$f" > "$raw" 2>&1; then
+  launching_producer=1
+  "$A2_VERIFICATION_BIN" compare --oracle "$A2_ORACLE" --cases "$f" > "$raw" 2>&1 &
+  worker_producer_started
+  if worker_wait_producer; then
     :
   else
     status=$?
@@ -105,6 +121,41 @@ shards > "$EVID/shards.txt"
 w=0
 while [ $w -lt "$JOBS" ]; do
   (
+    active_producer=
+    launching_producer=0
+    worker_signal_status=
+    # Each worker owns the direct producer it waits on; deeper descendants are not claimed here.
+    # The EXIT trap dispatches this handler outside the shell's direct-call analysis.
+    # shellcheck disable=SC2329
+    worker_cleanup() {
+      status=$?
+      trap - 0 HUP INT TERM
+      if [ -n "$active_producer" ]; then
+        if kill -0 "$active_producer" 2>/dev/null; then kill "$active_producer" 2>/dev/null || :; fi
+        wait "$active_producer" 2>/dev/null || :
+      fi
+      exit "$status"
+    }
+    # POSIX signal traps dispatch this handler by name.
+    # shellcheck disable=SC2329
+    worker_signal() {
+      worker_signal_status=$1
+      if [ "$launching_producer" -ne 1 ]; then exit "$worker_signal_status"; fi
+    }
+    worker_producer_started() {
+      active_producer=$!
+      launching_producer=0
+      if [ -n "$worker_signal_status" ]; then exit "$worker_signal_status"; fi
+    }
+    worker_wait_producer() {
+      if wait "$active_producer"; then status=0; else status=$?; fi
+      active_producer=
+      return "$status"
+    }
+    trap worker_cleanup 0
+    trap 'worker_signal 129' HUP
+    trap 'worker_signal 130' INT
+    trap 'worker_signal 143' TERM
     n=0
     while IFS= read -r line; do
       if [ $((n % JOBS)) -eq $w ]; then
