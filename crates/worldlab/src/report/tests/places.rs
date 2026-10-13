@@ -97,8 +97,10 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                 match super::section_of(sheet,"hunters") {
                     Some(rest)=>{
                         assert!(sheet.contains(&format!("<dd>{}, by {}</dd>",grouped(u64::from(held.hunts)),super::super::works::plural(i64::try_from(held.hunters.len()).unwrap(),"person","people"))));
-                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
-                        assert!(rest.contains(&format!("{} · {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),held.hunters[0].2)),"{rest}");
+                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
+                        assert!(rest.contains(&super::super::works::plural(held.hunters[0].1,"hunt","hunts")),"{rest}");
+                        // A hunt is a fight won, so a row never counts wins apart from hunts.
+                        assert!(!rest.contains(" won"),"{rest}");
                         hunted+=1;
                     },
                     None=>assert!(held.hunters.is_empty()),
@@ -157,4 +159,23 @@ fn a_place_with_several_vendors_names_them_once_as_a_count() {
     let drawn=sheet(&ctx,Ref::Location(place));
     let heading=format!("Here are {vendors} vendors");
     assert!(drawn.contains(&heading)&&!drawn.contains("a vendor, a vendor"),"{}",drawn.split("data-section=\"kept\"").nth(1).unwrap_or(&drawn).chars().take(300).collect::<String>());
+}
+
+/// A broken promise is told as a meeting at a named place, so it is among that place's events and
+/// not those of the place where the breaker happened to be when the word was recorded broken.
+#[test]
+fn a_broken_promise_is_told_at_the_place_the_meeting_was_to_be() {
+    use a2_protocol::{Proposal,Window};
+    use a2_base::ids::CommitmentId;
+    use a2_sim::state::{Commitment,CPhase};
+    let mut saved=fixture();
+    let town=saved.content.population.start;
+    let away=saved.content.locations.iter().find(|place|place.id!=town&&!place.safe).expect("a place away from the town").id;
+    saved.world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(0),created:SimTime(100),created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Meet {at:town,window:Window {start:SimTime(200),end:SimTime(300)}},window:Window {start:SimTime(200),end:SimTime(300)},location:Some(town),obligations:Vec::new(),phase:CPhase::Closed,via:None});
+    let broke=event(&mut saved,"commitment-broken",vec![PlayerId(0),PlayerId(1)],300);
+    saved.world.chronicle[broke.index()].commitment=Some(CommitmentId(0));
+    saved.world.chronicle[broke.index()].location=away;
+    let ctx=context(&saved);
+    assert!(ctx.events_at(town).iter().any(|event|event.id==broke),"told at the meeting place");
+    assert!(ctx.events_at(away).iter().all(|event|event.id!=broke),"not where the breaker stood");
 }

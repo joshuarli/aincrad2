@@ -242,7 +242,7 @@ impl<'a> Ctx<'a> {
             }
         }
         if !held.hunters.is_empty() {
-            let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts,wins)|context! {name=>html(self.mention(Ref::Player(*player))),said=>format!("{} · {wins} won",plural(i64::from(*hunts),"hunt","hunts"))}).collect();
+            let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts)|context! {name=>html(self.mention(Ref::Player(*player))),said=>plural(i64::from(*hunts),"hunt","hunts")}).collect();
             let left=held.hunters.len().saturating_sub(ROWS);
             sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more"))}));
         }

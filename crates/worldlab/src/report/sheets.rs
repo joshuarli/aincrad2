@@ -424,11 +424,17 @@ impl<'a> Ctx<'a> {
             led
         })[who.index()]
     }
-    /// The events that happened at `place`, in the order the chronicle holds them.
+    /// The events that happened at `place`, in the order the chronicle holds them. A broken
+    /// promise is recorded wherever the breaker happened to be, but what happened is told
+    /// as a meeting elsewhere, so it belongs to the place the meeting was to be at.
     pub(super) fn events_at(&self,place:LocationId)->&[&'a a2_sim::state::ChronicleEvent] {
         &self.happened_at.get_or_init(||{
             let mut at=vec![Vec::new();self.saved.content.locations.len()];
-            for event in &self.saved.world.chronicle {at[event.location.index()].push(event);}
+            let broken=self.saved.content.runtime.chronicle(a2_content::runtime::ChronicleName::CommitmentBroken);
+            for event in &self.saved.world.chronicle {
+                let meeting=event.commitment.filter(|_|Some(event.kind)==broken).and_then(|promise|self.saved.world.standing.commitments.get(promise.index())).and_then(|promise|promise.location);
+                at[meeting.unwrap_or(event.location).index()].push(event);
+            }
             at
         })[place.index()]
     }
