@@ -8,7 +8,7 @@ use a2_analysis::expeditions::Line;
 use a2_analysis::tie_tales::{Arc,TieTale,TieTeller};
 use a2_analysis::tie_tales::CompanyTeller;
 use a2_analysis::ties::{self,Company,Household,RaidCompany,RaidOutcome,Sort,Tie,Ties};
-use a2_base::ids::{DwellingId,EventId,FightId,LocationId,PlayerId,RaidId};
+use a2_base::ids::{DwellingId,EventId,FightId,PlayerId,RaidId};
 use a2_base::SimTime;
 use a2_sim::bridge::FightResult;
 use super::sheets::{Ctx,Entry,Facts,Ref};
@@ -319,7 +319,7 @@ impl<'a> Ctx<'a> {
         let mut seen=Vec::<FightId>::new();
         for expedition in &outings {
             for line in self.outings.chronicled().lines(world,&self.saved.content,expedition) {
-                let Line::Fight {time,fight,place,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
+                let Line::Fight {time,fight,place:_,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
                 if seen.contains(&fight) {continue;}
                 seen.push(fight);
                 battles.push(RaidBattle {id:fight,time,enemy:boss.map_or(Ref::Monster(monster),Ref::Boss),count,result,harm:Some(harm),remedies:Some(remedies),xp,col});

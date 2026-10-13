@@ -233,7 +233,7 @@
    "mock_height": 797,
    "baseline_real_height": 1955,
    "baseline_odiff_percent": 61.26,
-   "budget_odiff_percent": 14.64,
+   "budget_odiff_percent": 4.7,
    "subject": "Raid on Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.65,
@@ -246,38 +246,33 @@
     "comparable": true
    },
    "label_words_waived": {
-    "fell": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "fifth": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "took": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
+    "blow": "the report's nerve figure is the nerve on setting out, not at the first blow; the sheet says what its data says",
+    "first": "the report's nerve figure is the nerve on setting out, not at the first blow; the sheet says what its data says",
+    "last": "the report's nerve figure is the nerve on setting out, not at the first blow; the sheet says what its data says"
    }
   },
   {
    "name": "sheet-expedition-typical",
    "kind": "expedition",
-   "address": "#world/x3764",
-   "key": "x3764",
+   "address": "#world/x3808",
+   "key": "x3808",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-typical.html",
    "mock_png": "experiments/visual/after/sheet-expedition-typical.png",
    "mock_height": 592,
    "baseline_real_height": 1374,
    "baseline_odiff_percent": 58.89,
-   "budget_odiff_percent": 14.06,
-   "subject": "Takumi Yamamoto alone to Lapis Labyrinth",
+   "budget_odiff_percent": 6.2,
+   "subject": "Kaito Inoue alone to Hornet Cave",
    "subject_match": {
-    "names": 0.48,
-    "numbers": 0.23
+    "names": 0.55,
+    "numbers": 0.31
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
     "mock": 5,
     "subject": 0,
     "comparable": false
-   },
-   "label_words_waived": {
-    "lines": "the mock's link has no destination in the frozen key scheme",
-    "log": "the mock's link has no destination in the frozen key scheme",
-    "n": "the mock's link has no destination in the frozen key scheme"
    },
    "budget_note": "raised from 14.04 to 14.06 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression"
   },
@@ -292,7 +287,7 @@
    "mock_height": 864,
    "baseline_real_height": 2143,
    "baseline_odiff_percent": 61.65,
-   "budget_odiff_percent": 16.51,
+   "budget_odiff_percent": 4.8,
    "subject": "Hornet Cave",
    "subject_match": {
     "names": 0.64,
@@ -303,15 +298,6 @@
     "mock": 1,
     "subject": 0,
     "comparable": true
-   },
-   "label_words_waived": {
-    "against": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "four": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "things": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "weight": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "more": "the mock's link has no destination in the frozen key scheme",
-    "n": "the mock's link has no destination in the frozen key scheme"
    }
   },
   {
@@ -1042,19 +1028,19 @@
   {
    "name": "sheet-group-union",
    "kind": "group",
-   "address": "#world/u15",
-   "key": "u15",
+   "address": "#world/u2",
+   "key": "u2",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-group-union.html",
    "mock_png": "experiments/visual/after/sheet-group-union.png",
    "mock_height": 684,
    "baseline_real_height": 1653,
    "baseline_odiff_percent": 60.01,
-   "budget_odiff_percent": 60.01,
-   "subject": "First Light of the Dry Ford",
+   "budget_odiff_percent": 2.5,
+   "subject": "Hillfolk of the Fisher's Quay",
    "subject_match": {
-    "names": 0.68,
-    "numbers": 0.42
+    "names": 0.42,
+    "numbers": 0.32
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
