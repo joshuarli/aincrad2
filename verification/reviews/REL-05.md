@@ -21,10 +21,11 @@ Earlier verdict `weaker-than-the-contract`, 4 findings (2 medium).
    `buildMembers`, no format theorem for `validateInputs`, `validateCalibration`, `Pack.headerError`.
 3. Two-pass equivalence by inspection (low). **Addressed as a labelled conformance claim**: the register gap says
    production's two-pass order is "reproduced for the faults of the corpus".
-4. Pack-body and trailing-pack faults (low). **Partially addressed**: Codex and Telling body decode and
-   trailing-byte refusals are modeled from per-pack empty budgets; shared six-pack budget accounting and
-   other pack bodies remain outside the reader slice. The Telling trailing-byte recipe now expects the
-   corresponding refusal, but the corpus was not rerun in this tranche.
+4. Pack-body and trailing-pack faults (low). **Partially addressed**: Battle, Narration, Story, Codex and
+   Telling body decode, trailing-byte and limit refusals are modeled from per-pack empty budgets. The
+   World reader remains limited to its selected graph prefix, and Release routing does not thread one
+   shared six-pack budget. The Battle route now calls the approved full format-17 body reader; this adds
+   no runtime-validity or whole-release claim. The corpus was not rerun in this tranche.
 
 ## Contract
 

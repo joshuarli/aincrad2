@@ -160,3 +160,43 @@ The seven approvals above remain for the exact combined `ea9b280d` routing
 subject, whose additions are still pending integration at that parent
 checkpoint, not for a newly qualified release. No cached cases, native builds,
 corpus, certificate, or kernel replay were rerun for this source-only follow-up.
+
+## Battle full-body route follow-up
+
+The current Release route checks `Pack.headerError .battle` before calling the
+approved format-17 `BattlePackReader.read` with `Decode.releaseLimits` and an
+empty budget. Its complete-body `.decode`, `.trailing`, and `.limit` errors map
+to the Battle release refusal classes; invalid supplied budget state remains a
+model-only `.packDecode` case. The projection is not runtime validation, and
+the empty per-pack budget does not model the native shared six-pack budget.
+`crossFault` still uses `Battle.read` to extract the selected semantic fields
+after body parsing.
+
+This changes the premise of `headerFault_battle_decode_precedes_links`: the
+prior approval assumed `Battle.read ... = none`; the current theorem instead
+assumes the full reader returns `.error .decode`, in addition to accepted World
+and Battle headers and an accepted World body. The earlier closure fingerprint
+`92f710e34f92ab16a17e05534038946543bc63ed3603e2604b589508961c1b04` therefore
+does not approve this statement. The candidate replacement fingerprint is
+`ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983` (1,166
+constants in its closure; only the three allowed axioms). Its changed premise
+and complete closure require independent review. No registry fingerprint was
+refreshed here, and this route does not establish release conformance, full
+runtime validity, or shared-budget coupling.
+
+The focused 24-row Release audit found seven additional affected closures;
+these six post-payload, inspection and load closures depend on the changed
+`headerFault`, and the unchanged cross-fault theorem's closure also moves. A scratch candidate audit
+with exactly these eight replacements passes all 24 Release rows and the
+allowed-axiom check. This records candidates for review, not registry approval.
+
+| Theorem | Previous fingerprint | Candidate fingerprint |
+|---|---|---|
+| `afterPayloads_ok` | `26697312f58b41b1efeed6887ce93ead5ccf42d8a3b57a2f9792bb2335f9ac45` | `3253b772e12f83b7eb3def5fa3aeb1a052da688051dfabc9d04560b185d3eb24` |
+| `inspect_accepted` | `cacfc807ce8a5303dd7f35be4bfd670bf3a92b542c9927c7e6ce21591e92717b` | `3445e29fdeb381cd30fa242a1ce02b7d15951d5ed4bab6e6be490f74bfe9a88b` |
+| `inspect_uses_one_read` | `9cf8d3afc6e01005f99e053f8dde2e37d73d161f098f4e56f747bb123d0fc41e` | `332f74b9ef237c8f951f92eaeb285b61a18ffcf01713290978fddecb75393be1` |
+| `load_ok_iff` | `1964d2fdb433d59a8d4f3b0e8ff790548d36d45f5b7aed8f0c9fd5dcd160893a` | `e6b9ac391608be2e9ada7453ce97438340a610ec1f0ac78efb6d27a7c842a5f5` |
+| `inspected_is_not_approved` | `c0bf8b068e5c4f10cb0c4666d00670803344fe3bb78b2d281dfc2b51462f7c84` | `2728aaa82497826bca5d2d4108d953370f89681041373a64c7a97afe0fe13da8` |
+| `load_requires_exact_compatibility` | `81b2593015a7948d9ed6debf922d068c81a87dfccb9a5af6769ff0e25ac31eaa` | `6ae27295264c7ebcf36963a1ea9db654485cdce8133ab354801485be679bc4df` |
+| `crossFault_none_requires_battle_bridge` | `3f4e00362c06d35ce504ee73ec0bed50c2338b8b1234031a8d7a724179abfe94` | `1f03ebc817dace7ca6524d6302a0efe86bd7a6815a88fb13eedf00990a12eded` |
+| `headerFault_battle_decode_precedes_links` | `92f710e34f92ab16a17e05534038946543bc63ed3603e2604b589508961c1b04` | `ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983` |
