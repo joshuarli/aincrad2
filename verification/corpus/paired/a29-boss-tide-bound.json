@@ -3,7 +3,7 @@
   "row": "A29",
   "trace_source": "verification/corpus/matrix/battle-pairs/a29-boss-tide-bound.jsonl",
   "case": "a29-boss-falls-at-bound",
-  "control": "a29-boss-falls-at-higher-bound-control",
+  "control": "a29-boss-falls-at-bound-50-control",
   "contrast_field": "/params/fight/tide/bound",
-  "scope": "Same authored guard fight with tide bound 100 versus 1000; this is not encounter settlement."
+  "scope": "Synthetic shared fight uses tide step 75 and surge threshold 50: bound 100 permits the decisive-fall shift to 75, while bound 50 clamps it to 50. This checks the numeric bound only, not maximum opposing tide or encounter settlement."
 }
