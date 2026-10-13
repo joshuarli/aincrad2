@@ -623,3 +623,61 @@ No real PostgreSQL database, server binary, recovery drill, production build, fu
 matrix, exhaustive recipes, mutation, performance gate or full CI was run. All
 matrix rows remain unqualified; these synthetic counterexamples are review
 evidence, not observations of the production realm.
+
+### Independent A42-01/02/03/04 correction recheck
+
+`11c093cbd8fb73db7c77fb5d1417323520c55d87`, atop `47881ce3`, was consumed into
+an exact disposable module copy. All four original counterexamples are resolved
+in that correction. Their earlier failing observations remain above.
+
+The independently modified current-owner reply containing both `ok:true` and
+`error` now returns `Protocol { action: "current-writer advance", ... }`, with no
+retained pair. The negated `writer is not fenced; a different error occurred`
+reply now returns a contract failure naming the unexpected rejection, with no
+retained pair. The duplicate known-field controls still reject.
+
+For the late-identity probe, the watcher now observes the report at the new
+private staging location rather than the retained path; it then changes the
+actual selected scratch executable. The producer returns the final staged-subject
+contract error, the retained passing file is absent, and the exclusive stage
+directory is removed. This is an independent filesystem watcher rather than the
+owner's internal after-report test callback. The original retained-path trigger
+is no longer the appropriate prevalidation boundary because publication now
+occurs only after the stage and selected subjects are validated. The existing
+report-preservation test also passes: atomic hard-link publication cannot replace
+a preexisting retained file.
+
+The original inherited-pipe wrapper is rerun under an outer supervisor. Each
+spawned CLI now receives its own process group, so the outer probe separately
+captures that group for mandatory fallback cleanup if needed. Actual termination
+returns before the three-second outer bound, and the sleep descendant is already
+nonrunning before any fallback signal. The output readers finish and cleanup
+returns the original output-drain timeout, rather than hanging during joins.
+The ignored inner test is launched only by this bounded owner.
+
+A first stronger check used `kill -0` as a liveness predicate and briefly reported
+the descendant present after termination. Direct inspection on the subsequent
+narrow probe identified Linux state `Z`: a terminated orphan waiting for system
+reaping, not an executing descendant holding a pipe. The probe therefore checks
+the actual process state before owner fallback rather than treating zombie
+presence as continued execution. The producer reaps its directly owned child;
+this review does not claim it can immediately reap arbitrary orphan grandchildren.
+Descendants that deliberately detach into a different process group are now an
+explicitly documented supervision assumption, and Linux/macOS are the declared
+supported targets.
+
+The same cached-library scratch compilation was used. These runs all exit 0:
+
+```sh
+.work/tmp/probe matrix_server::tests::review_ --nocapture --test-threads=1
+.work/tmp/probe --exact matrix_server::tests::review_descendant_pipe_cleanup_is_bounded --nocapture
+.work/tmp/probe matrix_server::tests --skip matrix_server::tests::review_ --nocapture
+```
+
+Result: five independent checks pass, the isolated inner helper is ignored in
+ordinary selection, and all twelve owner tests pass, retaining the original
+seven-test scope. No temporary tracked module declaration was added. Successful
+`init` means only that the selected server accepted the inspected release's engine
+requirement; the correction still does not attest a complete runtime descriptor
+or nominate a release. No real PostgreSQL drill, production build, full CI or
+performance gate was run, and this review changes no matrix-row status.
