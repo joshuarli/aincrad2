@@ -39,13 +39,20 @@ cut, merged, restored, and which colors carry which meaning). Everything below r
    before PNGs (cropped slices of tall ones) and the run page, which holds every sheet as
    `<template data-sheet="KEY">`. A lane writes what it proposes for the tokens rather than edits them;
    the integrator merges proposals.
-5. **Review as a PDF.** `vis pdf --run 30d` writes `runs/visual/review-final.pdf` (a page per mocked
-   surface: real, mock and before, with the notes) and `review-unmocked.pdf` (before and after of the
-   surfaces with no mock). The owner reacts to the PDF; their reactions become the next round's brief,
-   and durable ones go into the doc.
+5. **Review as one PDF.** `vis pdf --run 30d` writes a single file, `runs/visual/review.pdf`, and nothing
+   else: every page is one surface with **Before** (the page as it renders now) on the left and **After**
+   (the proposed mock) on the right, the mock's notes beneath, and a capture taller than a page continues on
+   the next page. Never hand the owner a second PDF, or a page that shows both a built page and a mock
+   beside the before; a proposal is read as before to after. Every surface is numbered in its page
+   heading ("3. sheet-battle-busiest"; a continuation page keeps the number) so the owner can answer with
+   numbers: accepted, rejected, or changes. `vis pdf --proposals next` reviews proposals drawn in `experiments/visual/next/` (Before is the accepted mock
+   of the same name, else the page now; capture a page now for a surface with no accepted mock with
+   `vis shots --only - --extra NAME=KEY`). The owner reacts to the PDF; their reactions
+   become the next round's brief, and durable ones go into the doc.
 6. **Harvest bugs.** Mocks built from real data expose report bugs (a figure that disagrees with
    another, a name that does not draw). Collect each lane's inconsistencies list and send the real
-   ones to a bug-fixing lane with a failing test first; these are separate from the redesign.
+   ones to a bug-fixing lane with a failing test first; these are separate from the redesign. The
+   `bug-hunt` skill (`vis lint`) sweeps every stored sheet for the same classes without a browser.
 7. **Build for real** only after approval, surface by surface, from the approved mock and notes. Keep
    the report's own rules (no disclosure widgets except a fight move's calculation; desktop only;
    no external assets), render with `worldlab history RUN --assets crates/worldlab/src/report
