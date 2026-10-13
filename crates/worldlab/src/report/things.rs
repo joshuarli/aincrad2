@@ -307,6 +307,49 @@ impl<'a> Ctx<'a> {
         Some((format!("{}.",capital(&self.item_summary(piece,&story,true))),told,capital(&self.item_summary(piece,&story,false))))
     }
 
+    /// A short life told on the run's days: one lane to each event, its mark at the day it fell on and its
+    /// words beside the mark. Only a life whose every event the lane can say in a line is drawn so (a prize,
+    /// a fight carried into, where it is now); any other, and a long one, is the list of dated sentences.
+    pub(super) fn thing_strip(&self,item:ItemId)->Option<String> {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let story=self.things.item(world,content,item);
+        if !story.of_note||!(3..=4).contains(&(story.steps.len()+1)) {return None;}
+        let Rests::With {holder}=story.rests else {return None;};
+        if !world.players[holder.index()].is_alive() {return None;}
+        let piece=&world.items[item.index()];
+        let last=i64::from(world.time.day());
+        let left=|day:i64|day*2>last;
+        let mut lanes=Vec::new();
+        for step in &story.steps {
+            let day=i64::from(step.time.day());
+            match &step.what {
+                What::Came(Came::Prize {by,boss})=>lanes.push(context! {
+                    dot=>"prize",day,left=>left(day),
+                    text=>html(capital(&self.say_plain("things-sum-prize",&[("{boss}",self.mention(Ref::Boss(*boss)))]))),
+                    detail=>html(format!("{} struck it{}",self.who(*by),self.at(step.at))),
+                }),
+                What::Fought {fight,holder,..}=>{
+                    let record=self.fight(*fight);
+                    let weapon=content.items[piece.kind.index()].kind==ItemKind::Weapon;
+                    let carried=self.say_plain(if weapon {"things-carried"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"things-wore"} else {"things-had"},&[]);
+                    let (said,dot)=match record.result {FightResult::Won=>("won","won"),FightResult::Defeated=>("lost","tell"),FightResult::Fled=>("run from","tell"),FightResult::Stalemate=>("unsettled","tell")};
+                    lanes.push(context! {
+                        dot,day,left=>left(day),
+                        text=>html(format!("{} {} against {}<span class=\"detail\">{said}</span>",self.who(*holder),escape(&carried),self.fight_enemy_html(record))),
+                    });
+                },
+                _=>return None,
+            }
+        }
+        let day=last;
+        let how=if world.players[holder.index()].weapon==Some(item) {self.say_plain("things-in-hand",&[])} else if world.players[holder.index()].armor.contains(item) {self.say_plain("things-worn",&[])} else {String::new()};
+        lanes.push(context! {dot=>"now",day,left=>left(day),text=>html(format!("{}'s{}",self.who(holder),escape(&how)))});
+        let every=match last {..=40=>5,41..=100=>10,_=>20};
+        let mut days:Vec<i64>=(0..=last).step_by(every).collect();
+        if last-days.last().copied().unwrap_or(0)>=every as i64/2 {days.push(last);}
+        Some(self.assets.render("gear.html",context! {view=>"strip",max=>last,lanes,days}))
+    }
+
     /// One line of a followed count's story.
     fn lot_told(&self,story:&LotStory,step:&a2_analysis::things::LotStep)->String {
         let (world,content)=(&self.saved.world,&self.saved.content);

@@ -1165,25 +1165,31 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
         let quality=i32::try_from(a2_sim::life::apothecary::remedy_quality(&saved.content,id,grade.unwrap_or(a2_content::making::PLAIN))).expect("quality fits");
         let held=instance.map(|instance|&saved.world.items[instance.index()]);
-        // The kind line says the rarity and the class; the figures under the lede are what the piece is made to do.
+        // The kind line says the rarity, the class and its type or slot; the figures under the lede are what the piece is made to do.
+        // What a vendor sells is one of many alike, so its wear is no fact of it (the tooltip keeps it). Of what no vendor sells, a
+        // worn piece draws its wear as a gauge and one at its full says the figure: a full gauge says nothing.
         let durability=match held {
-            Some(held) if item.durability>0=>Some(self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"meter",kind=>"durability",share=>i64::from(held.durability)*1000/i64::from(item.durability),said=>format!("Durability {} of {}",held.durability,item.durability),reveal=>format!("{} of {}",held.durability,item.durability)}]}).trim().to_owned()),
-            None if item.durability>0&&matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)=>Some(item.durability.to_string()),
+            _ if item.buy_price>0=>None,
+            Some(held) if item.durability>0&&held.durability<item.durability=>Some(self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"meter",kind=>"durability",share=>i64::from(held.durability)*1000/i64::from(item.durability),said=>format!("Durability {} of {}",held.durability,item.durability),reveal=>format!("{} of {}",held.durability,item.durability)}]}).trim().to_owned()),
+            _ if item.durability>0=>Some(item.durability.to_string()),
             _=>None,
         };
         let mut figures:Vec<(&str,String)>=Vec::new();
         match item.kind {
-            a2_content::ItemKind::Weapon=>figures.extend([("Attack",item.attack.to_string()),("Each plus",format!("+{}",item.per_plus)),("Takes up to",format!("+{}",item.max_plus))]),
-            a2_content::ItemKind::Armor=>figures.extend([("Slot",proper_name(item.armor_slot.expect("armor has a slot").name())),("Defense",item.defense.to_string())]),
+            a2_content::ItemKind::Weapon=>{
+                figures.push(("Attack",item.attack.to_string()));
+                if item.max_plus>0 {figures.push(("Upgrades",format!("+{} each, up to +{}",item.per_plus,item.max_plus)));}
+            },
+            a2_content::ItemKind::Armor=>figures.push(("Defense",item.defense.to_string())),
             _=>{},
         }
         let remedy=saved.content.remedy(id);
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
-        if item.buy_price>0 {figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",self.mention(Word::Col))])));}
-        // A strip holds a few figures. What a player buys by is the attack, the wear and the price, so where a piece has more
-        // than the strip holds, what goes is how much a plus adds, which is the same for nearly every weapon and is in its tooltip.
-        if figures.len()>super::skeleton::MAX_HIGHLIGHTS {figures.retain(|(label,_)|*label!="Each plus");}
+        if item.buy_price>0 {
+            let money=|amount:u16|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
+            figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",money(item.buy_price)),("{sell}",money(item.sell_price)),("{col}",self.mention(Word::Col))])));
+        }
         assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");
         // Where the fight's rules for it are kept.
         let rules=links.equipment.get(id.index()).copied().flatten().map(|piece|self.rules_link(Rule::Equipment(piece),if matches!(saved.battle.equipment[piece.index()].kind,a2_battle::pack::EquipKind::Weapon(_)) {"How it strikes, by the rules of the fight"} else {"How it is used, by the rules of the fight"}));
@@ -1200,6 +1206,7 @@ impl<'a> Ctx<'a> {
             if !used.effects.is_empty() {does=does.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
         }
         let story=instance.and_then(|instance|self.thing_story(instance));
+        let strip=instance.and_then(|instance|self.thing_strip(instance));
         let mut preview=Vec::new();
         if let Some(held)=held {
             if item.durability>0 {preview.push(format!("Durability {} / {}",held.durability,item.durability));}
@@ -1238,13 +1245,24 @@ impl<'a> Ctx<'a> {
             let total=told.len();
             let mut rows:Vec<Row>=told.into_iter().map(|(day,told)|Self::named_row(told,Self::muted(&day))).collect();
             if total>super::skeleton::MAX_ROWS {rows.drain(2..total-2);rows.insert(2,Self::named_row(format!("<span class=\"detail\">{} more lines between these</span>",total-4),String::new()));}
-            sheet=sheet.section("story","Where it has been",None,self.listed(rows,|_|String::new()));
+            let story=strip.unwrap_or_else(||self.listed(rows,|_|String::new()));
+            sheet=sheet.section("story","Where it has been",None,story);
+        }
+        // A piece with no upgrade is one of its kind's copies, and says how many the world holds; an upgraded one is its own.
+        if held.is_some_and(|held|held.plus==0) {
+            let copies=saved.world.items.iter().filter(|piece|piece.kind==id).count();
+            if copies>1 {sheet=sheet.section("copies","",None,format!("<p class=\"remark\">One of {} copies in the world.</p>",super::grouped(copies as u64)));}
         }
         sheet=sheet.section("does","What it does",None,does.html(self.assets,"wide"));
         if instance.is_none() {sheet=sheet.section("followed","Followed",None,self.lots_of_kind(id));}
         let body=sheet.html(self.assets);
-        let weapon_type=item.weapon_type.filter(|_|matches!(item.kind,a2_content::ItemKind::Weapon)).map(|kind|saved.content.weapon_types[kind.index()].title.to_lowercase());
-        let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),weapon_type.map_or_else(String::new,|kind|format!(" · {kind}")));
+        // What sorts it within its class: the type of a weapon, the slot an armor is worn in.
+        let sorted_by=match item.kind {
+            a2_content::ItemKind::Weapon=>item.weapon_type.map(|kind|saved.content.weapon_types[kind.index()].title.to_lowercase()),
+            a2_content::ItemKind::Armor=>item.armor_slot.map(|slot|slot.name().replace('-'," ")),
+            _=>None,
+        };
+        let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),sorted_by.map_or_else(String::new,|kind|format!(" · {kind}")));
         let tip=preview.join("\n");
         Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }

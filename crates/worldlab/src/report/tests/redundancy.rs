@@ -85,10 +85,10 @@ fn a_sheet_the_tabs_would_have_told_differently_is_stored_once_and_says_when_it_
 }
 
 #[test]
-fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
+fn a_technique_a_family_grants_is_a_sheet_of_its_own_and_a_status_is_kept_in_the_glossary() {
     let saved=fixture();let ctx=context(&saved);
     let pack=&saved.battle;
-    // A technique that a weapon family grants is kept with the weapon type, not under the family's short ladder.
+    // A technique that a weapon family grants is a sheet of its own, which its weapon type's sheet links to one to a line.
     let (family,technique)=pack.families.iter().enumerate().find_map(|(at,family)|family.abilities.first().map(|ability|(at,*ability))).expect("a weapon family grants a technique");
     let (family_key,move_key)=(Ref::Term(Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))).key(),Ref::Term(Term::Rule(a2_analysis::told::Rule::Ability(technique))).key());
     ctx.mention(a2_analysis::told::Rule::Ability(technique));
@@ -99,14 +99,13 @@ fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
     let status_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Status(status))).key();
     let weapon_type=saved.world.links.family_types[family].expect("the family is a weapon type");
     let type_key=Ref::Term(Term::WeaponType(weapon_type)).key();
-    for (key,parent) in [(&move_key,&type_key),(&status_key,&"glossary-conditions".to_owned())] {
-        let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
-        assert!(head.contains(&format!(" data-parent=\"{parent}\"")),"{key} says where it is kept: {head}");
-        assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
-        assert!(!tip_of(&library,key).is_empty(),"{key} keeps its tooltip");
-        let kept=sheet_in(&library,parent);
-        assert!(kept.contains(&format!("<div class=\"fold\" data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
-    }
+    let head=library.split(&format!("data-sheet=\"{status_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(head.contains(" data-parent=\"glossary-conditions\""),"{status_key} says where it is kept: {head}");
+    assert!(head.split_once('>').unwrap().1.is_empty(),"{status_key} has no body of its own");
+    assert!(sheet_in(&library,"glossary-conditions").contains(&format!("<div class=\"fold\" data-fold=\"{status_key}\">")),"the glossary holds {status_key}");
+    let technique_sheet=sheet_in(&library,&move_key);
+    assert!(!technique_sheet.contains(" data-parent="),"a technique only a family grants is no fold of the weapon type: {technique_sheet}");
+    assert!(!sheet_in(&library,&type_key).contains(&format!("data-fold=\"{move_key}\"")),"the weapon type links to it and keeps no card of it");
     // A mention of it is still a term mention, and the key is not stored twice.
     assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
     // A weapon family and its weapon type are sheets of their own.

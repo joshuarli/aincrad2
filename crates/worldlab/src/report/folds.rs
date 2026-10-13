@@ -46,7 +46,7 @@ impl IndexPart {
 
 impl Ctx<'_> {
     /// The sheet a term's explanation is folded into: its weapon family, creature or item where it
-    /// has one, else the glossary. Nothing for a term that is a sheet of its own (a weapon family).
+    /// has one, else the glossary. Nothing for a term that is a sheet of its own (a weapon family, a technique only a family grants).
     pub(super) fn fold_parent(&self,term:Term)->Option<Ref> {
         let (pack,links)=(self.pack(),&self.saved.world.links);
         // The rules of a creature, a piece of gear or a draught are a sheet of their own, which its world sheet links to and
@@ -80,8 +80,13 @@ impl Ctx<'_> {
             Term::Rule(Rule::Equipment(piece)) if !pack.equipment[piece.index()].natural&&worn(piece)=>return None,
             Term::Consumable(drink) if drunk(drink)=>return None,
             Term::Rule(Rule::Prosthetic(made)) if links.prosthetics.iter().any(|mirrored|*mirrored==Some(made))=>return None,
+            // What only a weapon family grants is a sheet of its own, which the weapon type's sheet links to one technique to a line.
+            Term::Rule(Rule::Ability(id)) if granted(id).is_some()&&ability(id)==granted(id)=>return None,
             Term::Rule(Rule::Ability(id))=>ability(id),
-            Term::Rule(Rule::Cue(cue))=>pack.abilities.iter().position(|ability|ability.telegraph.iter().any(|tell|tell.cue==cue)).and_then(|at|ability(AbilityId(u16::try_from(at).expect("an ability fits")))),
+            Term::Rule(Rule::Cue(cue))=>{
+                let shown=pack.abilities.iter().position(|ability|ability.telegraph.iter().any(|tell|tell.cue==cue)).map(|at|AbilityId(u16::try_from(at).expect("an ability fits")));
+                match shown {Some(id) if granted(id).is_some()&&ability(id)==granted(id)=>return None,Some(id)=>ability(id),None=>None}
+            },
             Term::Rule(Rule::Equipment(piece))=>equipment(piece),
             Term::Doctrine(doctrine)=>carrier(&|species|species.doctrine==doctrine),
             Term::Rule(Rule::Part {body,..})|Term::Body(body)=>carrier(&|species|species.body==body),

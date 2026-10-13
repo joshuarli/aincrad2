@@ -71,7 +71,7 @@ template "sheet-monster-lede" { text "A level {level} creature." }
 // ── A thing ──
 
 template "sheet-item-lede" { text "A {rarity} {class}." }
-template "sheet-item-prices" { text "Buy for {buy} · sell for {sell} {col}" }
+template "sheet-item-prices" { text "Buy {buy} · sell {sell} {col}" }
 
 // ── The records and the gazette ──
 
