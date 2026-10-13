@@ -10,7 +10,7 @@
 {% else %}
 <div class="rarity">
     <span class="rarity-line"><i class="middle" style="left: {{ middle_at }}%"></i><i class="largest"></i></span>
-    <span class="rarity-key" style="left: {{ middle_at }}%">the middle one, {{ middle }}</span>
+    <span class="rarity-key{% if near_start %} near-start{% endif %}" style="left: {{ middle_at }}%">the middle one, {{ middle }}</span>
     <span class="rarity-price">{{ price }}</span>
 </div>
 {% endif %}

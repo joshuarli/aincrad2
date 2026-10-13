@@ -5,25 +5,18 @@
 //! kept the sheet tells the reasons the event itself records and says so.
 use minijinja::{context,Value};
 use super::assets::html;
-use std::fmt::Write;
 use a2_analysis::biography::BiographyLine;
 use a2_analysis::why::{self,Believed,Decision,Did};
-use a2_base::{SimTime,ids::{ConsiderationId,EventId,PlayerId}};
-use a2_content::{ConsiderationArgument,runtime::ChronicleName};
-use a2_protocol::{Action,ReasonRef};
+use a2_base::{SimTime,ids::{EventId,PlayerId}};
+use a2_content::runtime::ChronicleName;
+use a2_protocol::ReasonRef;
 use a2_sim::state::{ChronicleEvent,Life};
-use super::codex::Term;
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::works::{capital,detail_row,plural};
+use super::works::{capital,detail_row};
 use super::{escape,proper_name};
 
 /// A minute as a reader finds it on a day: "day 12, 14:30".
 fn clock(time:SimTime)->String {let minute=time.minute_of_day();format!("day {}, {:02}:{:02}",time.day(),minute/60,minute%60)}
-/// A minute as prose places it: "on the evening of day 12".
-fn when_said(time:SimTime)->String {
-    let part=match time.minute_of_day()/60 {0..=5=>"before dawn on",6..=11=>"on the morning of",12..=17=>"on the afternoon of",_=>"on the evening of"};
-    format!("{part} day {}",time.day())
-}
 /// The stretch of a day a minute falls in, said of the day it is told on: "that evening".
 fn part_of_day(time:SimTime)->&'static str {match time.minute_of_day()/60 {0..=5=>"before dawn that day",6..=11=>"that morning",12..=17=>"that afternoon",_=>"that evening"}}
 /// How much of the half day a stay or a plan fills, in tenths of a percent, for its name to be written inside its bar.
@@ -41,19 +34,8 @@ const HEIRS_LISTED:usize=3;
 const BELIEFS_LISTED:usize=5;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
-/// What someone set out to do, in a word or two, from the name of the action.
-fn action_said(ctx:&Ctx,action:&Action)->String {
-    if let Action::Travel {to}=action {return format!("travel to {}",ctx.mention(Ref::Location(*to)));}
-    let name=format!("{action:?}");
-    let name=name.split(|letter:char|!letter.is_alphanumeric()).next().unwrap_or_default();
-    let mut said=String::new();
-    for letter in name.chars() {if letter.is_uppercase()&&!said.is_empty() {said.push(' ');}said.extend(letter.to_lowercase());}
-    said
-}
-
 /// The decision after position `last` of a chain, which ends the plan that position was in.
 fn plans_next<'a>(chain:&[&'a Decision],last:usize)->Option<&'a Decision> {chain.get(last+1).copied()}
-
 /// Whether a row that tells an event has a why to open: someone did it. What the sheet says depends on what is
 /// recorded, and where nothing is it says so.
 pub(super) fn explains(_world:&a2_sim::World,event:&ChronicleEvent)->bool {!event.actors.is_empty()}
@@ -72,11 +54,6 @@ pub(super) fn line_event(world:&a2_sim::World,player:PlayerId,line:&BiographyLin
 
 impl<'a> Ctx<'a> {
     pub(super) fn event(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
-    /// A consideration in the pack's words for it; one that reads a trait opens the trait.
-    fn consideration(&self,id:ConsiderationId)->String {
-        let def=&self.saved.content.considerations[id.index()];
-        match def.argument {Some(ConsiderationArgument::Trait(held))=>self.mention_as(Term::Trait(held),&def.says),_=>escape(&def.says)}
-    }
     /// A method in the pack's words for it: what follows "chose to".
     fn method(&self,id:u16)->String {escape(&self.saved.content.methods[usize::from(id)].says)}
     /// Where a belief came from.

@@ -8,7 +8,7 @@
 {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
 {% if recorded %}<p class="lede">{{ recorded }}</p>{% endif %}
 {% if chain %}
-    <div class="chain" style="--steps: {{ chain|length }}">
+    <div class="derivation" style="--steps: {{ chain|length }}">
         {% for step in chain %}<div><span class="k">{{ step.label }}</span><span>{% if step.bold %}<b>{{ step.said }}</b>{% else %}{{ step.said }}{% endif %}</span></div>{% endfor %}
     </div>
 {% endif %}

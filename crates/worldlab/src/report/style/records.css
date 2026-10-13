@@ -32,10 +32,10 @@
 .reasons { font-size: var(--t-body); }
 
 /* The way of life, the goal and the plan an act was done under, one column each, the plan in bold. */
-.modal[data-kind="why"] .chain { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s4); padding: var(--s3) 0; border-block: 1px solid var(--rule); }
-.modal[data-kind="why"] .chain > div { display: flex; flex-direction: column; gap: var(--s1); }
-.modal[data-kind="why"] .chain > div + div { padding-left: var(--s3); border-left: 1px solid var(--rule); }
-.modal[data-kind="why"] .chain .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal[data-kind="why"] .derivation { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s4); padding: var(--s3) 0; border-block: 1px solid var(--rule); }
+.modal[data-kind="why"] .derivation > div { display: flex; flex-direction: column; gap: var(--s1); }
+.modal[data-kind="why"] .derivation > div + div { padding-left: var(--s3); border-left: 1px solid var(--rule); }
+.modal[data-kind="why"] .derivation .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 /* The courses a decision scored on one scale: each a dot between the worst kept and the best, the chosen one filled in the accent. */
 .modal[data-kind="why"] .scores { margin-top: var(--s3); }
 .modal[data-kind="why"] .sc { display: grid; grid-template-columns: 300px minmax(0, 1fr) 40px; gap: var(--s3); align-items: center; padding: var(--s1) 0; font: 400 var(--t-body) / 1.4 var(--serif); color: var(--muted); }
@@ -103,3 +103,19 @@
 .modal[data-gone][data-kind="death"] .modal-title h2 .ref, .modal[data-gone][data-kind="record"] .modal-title h2 .ref { color: inherit; }
 .modal[data-gone][data-kind="death"] .modal-title h2 .ref::before, .modal[data-gone][data-kind="record"] .modal-title h2 .ref::before { display: none; }
 .modal[data-gone][data-kind="death"] .modal-title h2 .ref::after, .modal[data-gone][data-kind="record"] .modal-title h2 .ref::after { content: none; }
+
+/* Money in a fact's sale rows, a work's lede and a ledger's sales is a figure: heavier than the words about it. */
+.modal:is([data-kind="fact"], [data-kind="work"], [data-kind="record"]) .money { font-weight: 600; }
+
+/* A ledger's facts of note flow as one paragraph with the more they leave out at its end; a sale's road is one wrapping line of places. */
+.modal[data-kind="record"] .index .more { display: inline; margin: 0; }
+.modal[data-kind="record"] .section > .caption { margin-top: var(--s2); }
+.modal[data-kind="record"] .index { margin-top: 0; }
+.modal[data-kind="record"] .chain { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: baseline; margin-top: var(--s2); }
+.modal[data-kind="record"] .chain .arr { color: var(--muted); }
+.modal[data-kind="record"] .index > .sep { margin-right: 0; color: var(--muted); }
+.modal[data-kind="record"] .rankrows .row > .detail { white-space: normal; }
+.modal[data-kind="record"] .note { max-width: none; }
+.modal[data-kind="record"] .section > h2 .detail { font-weight: 400; margin-left: var(--s2); }
+.modal[data-kind="death"] .strip { padding-left: 0; }
+.modal[data-kind="work"] .rarity-key.near-start { transform: none; }

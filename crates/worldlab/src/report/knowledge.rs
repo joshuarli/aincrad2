@@ -265,7 +265,7 @@ impl<'a> Ctx<'a> {
                 let name=self.mention(Ref::Fact(travel.key));
                 match hearing.from {Some(from) if hearing.registry.is_none()=>format!("{name} <span class=\"detail\">from {}</span>",self.mention(Ref::Player(from))),_=>name}
             }).collect();
-            context! {caption,items=>html(items.join(" · ")),more=>(other.len()>first.len()).then(||format!("and {} more",grouped((other.len()-first.len()) as u64)))}
+            context! {caption,items=>items.into_iter().map(html).collect::<Vec<_>>(),more=>(other.len()>first.len()).then(||format!("and {} more",grouped((other.len()-first.len()) as u64)))}
         });
         // What they held that is not so at this moment, the surest first.
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();

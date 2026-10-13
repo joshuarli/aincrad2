@@ -27,6 +27,9 @@ pub(super) const PER_KIND:usize=2;
 const STORY_LINES:usize=5;
 /// The most figures of the rule and the numbers a work came by that its sheet lists before it says how many more there are.
 const FIGURE_ROWS:usize=5;
+/// Where on a sale's line of how rare it was a marker's words stop being centered on it and begin at it, in tenths of a percent: nearer
+/// the start than this they would run off the sheet's edge.
+const NEAR_START_TENTHS:i64=100;
 /// The most names a figure of a work lists on its line.
 const NAMES_LISTED:usize=5;
 
@@ -367,7 +370,7 @@ impl<'a> Ctx<'a> {
         if let Some((noun,(came,middle)))=track {
             let at=|price:i64|{let tenths=mul_div(price.clamp(0,came),1000,came);format!("{}.{}",tenths/10,tenths%10)};
             let heading=format!("The largest of {} {noun} in this world",work.times);
-            sheet=sheet.section("rarity",heading,None,self.assets.render("work-parts.html",context! {view=>"track",middle_at=>at(middle),middle=>col(middle),price=>col(came)}));
+            sheet=sheet.section("rarity",heading,None,self.assets.render("work-parts.html",context! {view=>"track",middle_at=>at(middle),near_start=>mul_div(middle.clamp(0,came),1000,came)<NEAR_START_TENTHS,middle=>col(middle),price=>col(came)}));
         }
         if !sale {
             // What it was by, as rows: the figure at the left and what it is of at the right, the first few and then how many more.
