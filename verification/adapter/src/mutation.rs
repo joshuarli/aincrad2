@@ -3692,6 +3692,11 @@ mod tests {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, contents).unwrap();
         };
+        let write_bytes = |path: &Path, contents: &[u8]| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let lean_inputs = crate::reproduce::engine_build_inputs();
 
         write(&root.join("Cargo.toml"), "[workspace]\nmembers = [ ]\n");
         write(&root.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
@@ -3704,6 +3709,11 @@ mod tests {
         write(&root.join("verification/protocol/fixtures/valid.jsonl"), "fixture\n");
         write(&root.join("verification/corpus/hand-authored/selftest.jsonl"), "case\n");
         write(&root.join("verification/lean/.lake/build/ignored"), "lean output\n");
+        write(&root.join("verification/lean/Aincrad/Unrelated.lean"), "def unrelated := 1\n");
+        for rel in &lean_inputs {
+            let bytes = std::fs::read(checkout.join(rel)).unwrap();
+            write_bytes(&root.join(rel), &bytes);
+        }
         write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
         write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
         write(&root.join("verification/adapter/build.rs"), "fn main() {}\n");
@@ -3724,7 +3734,12 @@ mod tests {
         let copied_adapter_build_script = tree.join("verification/adapter/build.rs").is_file();
         let copied_adapter_source = tree.join("verification/adapter/src/main.rs").is_file();
         let copied_adapter_test = tree.join("verification/adapter/tests/subject.rs").is_file();
-        let omitted_lean_package = !tree.join("verification/lean").exists();
+        let copied_lean_inputs = lean_inputs.len() == 7
+            && lean_inputs.iter().all(|rel| {
+                std::fs::read(tree.join(rel)).ok() == std::fs::read(checkout.join(rel)).ok()
+            });
+        let omitted_lean_cache = !tree.join("verification/lean/.lake").exists();
+        let omitted_unrelated_lean_source = !tree.join("verification/lean/Aincrad/Unrelated.lean").exists();
         let adapter_cache_survives = std::fs::read_to_string(
             tree.join("verification/adapter/target/persistent-marker"),
         )
@@ -3740,7 +3755,9 @@ mod tests {
         assert!(copied_adapter_build_script, "adapter build script was not synced for mutation builds");
         assert!(copied_adapter_source, "adapter source was not synced for self-tests");
         assert!(copied_adapter_test, "adapter tests were not synced for harness self-tests");
-        assert!(omitted_lean_package, "the Lean package should not be synced into the engine tree");
+        assert!(copied_lean_inputs, "all seven embedded Lean build inputs must be copied byte-for-byte");
+        assert!(omitted_lean_cache, "the Lean package cache should not be synced into the engine tree");
+        assert!(omitted_unrelated_lean_source, "unembedded Lean sources should not be synced into the engine tree");
         assert!(adapter_cache_survives, "the persistent adapter build cache was removed");
         assert!(root_build_output_not_copied, "the source adapter target should not be copied");
         assert!(preserved_link, "repository symlinks must remain symlinks in the engine tree");
