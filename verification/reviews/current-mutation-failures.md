@@ -121,10 +121,10 @@ mismatches, and detector `divergence:events`. Pinned reports:
 - `.work/evidence/closing-v5-mutations/projectile/scratch/released-projectile-overcancellation.clean.json` (BLAKE3 `74cb86edf4adc8e67d7859e8db4d67573b9e653c26ac4cb3d69aa60d7cf34421`)
 - `.work/evidence/closing-v5-mutations/projectile/scratch/released-projectile-overcancellation.mutant.json` (BLAKE3 `bdf7984a2d6edaf6125641dbc3122dd8b4cae1d8532a67b64b5f3bc11496993d`)
 
-Candidate in-scope harness issue: empty values can be valid for a semantic
-field whose value is an empty collection. A future fix should preserve the
-strict report completeness checks while representing that case distinctly
-from an omitted field; this triage makes no source change.
+The producer representation defect was fixed separately at `695b0607`,
+integrated at `9364c9d9`, without relaxing completeness checks. Its source
+review is `closing-trace-events-review.md`; the V5 result above records the
+actual rerun. This triage itself makes no source change.
 
 ## `repeated-eye-destruction`
 
@@ -156,9 +156,8 @@ shows a step-8 `events` divergence with an empty model event list and a
 nonempty production list containing `died`, `boss-defeated`, and
 `tide-changed`. As above, the empty event collection is encoded as `""` and
 then rejected as an incomplete divergence value. This does not establish a
-clean-prerequisite failure and earns no mutation credit. Include this ID with
-`released-projectile-overcancellation` and `repeated-eye-destruction` in the
-V5 rerun list after the separately owned empty-collection report fix.
+clean-prerequisite failure and earns no V4 mutation credit. The separately
+owned representation fix and actual V5 reevaluation are recorded below.
 
 Evidence available for this failure:
 

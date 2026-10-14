@@ -1,6 +1,6 @@
 # Verification status report
 
-Status: **developmental; winding down**. This report records the integration
+Status: **developmental; campaign paused 2026-10-14**. This report records the integration
 at root `f3540193` and the follow-up verification freeze at detached source
 `74736578` from root `977520b7`, and the V4 verification freeze at
 `1412cf48`, followed by the immutable V5 source root `9364c9d9` on 2026-10-14.
@@ -549,8 +549,9 @@ batch completed with five passes and four clean failures: `swapped-tie-break`,
 completed with three passes (`head-target-fallback-to-torso`,
 `post-sever-unreleased-attack`, and `guard-kill-boss-credit`), one clean
 failure, and three
-report-admission failures. The foundation batch has six of eight cases passing;
-two remain incomplete. All five boundaries cases passed. Their
+report-admission failures. All eight foundation cases and all five boundaries
+cases passed. Across the V4 batches, 21 cases passed and eight failed; these
+are detector diagnostics, not a qualified R6 set. Their
 evidence roots are `.work/evidence/closing-v4-mutations/<group>` and raw group
 logs are `.work/evidence/closing-v4-mutations-<group>`. Only completed owned
 V3 clone build caches were reused; each builder syncs and validates its inputs
@@ -561,6 +562,7 @@ release mutation uses an exact retained copy of the authored V2 release
 Current V4 per-case batch results mark these cases `PASS`: floor-to-truncation,
 skipped-overflow, oversized-zero-size-container-accepted,
 ceil-div-sum-overflow, stream-key-no-rotation, range-no-rejection,
+plus-minutes-saturates, permille-wraps,
 double-wallet-credit, item-duplicated-across-locations, partial-transfer,
 dead-actor-new-action, double-commitment-settlement,
 head-target-fallback-to-torso, post-sever-unreleased-attack,
@@ -577,8 +579,8 @@ mutants remain observed cases, not qualification.
 `released-projectile-overcancellation` and `repeated-eye-destruction` exited 2
 before mutation detection. `duplicate-boss-surge-or-reward` also exited 2
 at empty-event report admission. These are three different affected mutation
-cases, not three attempts at the boss mutation. The V5 serialization
-fix requires all three cases to be rerun; none of these failed attempts
+cases, not three attempts at the boss mutation. All three were reevaluated
+on V5 as recorded below; none of these failed V4 attempts
 receives mutation credit.
 
 The three still-missing exact-ID mutation cases now have actual refusal
@@ -596,8 +598,8 @@ A provisional exact-manifest fix was discarded because no failed consumer
 demonstrated a production defect; no production change resulted. Root `69c8`
 records bounded source approvals. The final 50-row R8 table is merged at root
 `99b58621` with exact headers, contrast fields, and scope limits. It records
-row dispositions, not qualification. Final runtime results and the closure
-map remain pending the active mutation batches.
+row dispositions, not qualification. All already-started mutation batches
+finished during winddown; no further work was selected.
 
 ### V5 follow-up
 
@@ -609,7 +611,7 @@ misread as an omitted field. The incomplete-case reproduction is retained as
 RED evidence, and the focused conformance suite passed 10 tests. Independent
 review approved the source fix (roots `c907` and `faa`, review `0766`); the
 focused result does not credit prior failed V4 mutation attempts. The three
-affected V4 mutation cases still require fresh runtime reruns. The normal CLI
+affected V4 mutation cases received actual V5 reruns. The normal CLI
 build passed (session `19690`), with BLAKE3
 `998bf69edf08499ee87c92e3e4f08d9d85756c56b3da013a772ecb07cf1fc029` and
 semantic identity `2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`;
@@ -622,8 +624,14 @@ requirements (1,775 surfaces are classified, not proved); and matrix is
 `.work/evidence/closing-v5-contracts.log`,
 `.work/evidence/closing-v5-coverage.log`, and
 `.work/evidence/closing-v5-matrix.log`. The separate V2 full-profile coverage
-count remains 13; these are distinct runs. V5's three affected mutation reruns
-are in progress, so no new mutation credit is claimed.
+count remains 13; these are distinct runs. Actual V5 mutation reruns detected
+`released-projectile-overcancellation` and `duplicate-boss-surge-or-reward`
+with their exact expected event divergences and zero clean mismatches (exit 0).
+`repeated-eye-destruction` now reaches report admission and observes both named
+event divergences, but exits 1 because the clean corpus still has the unrelated
+parent-width refusal mismatch. It remains uncredited. Exact retained report
+bindings and counterexamples are in `reviews/current-mutation-failures.md`.
+These source-scoped executions do not qualify all 32 R6 mutations.
 
 Presentation main now includes the user's 124 UI-only changes at root
 `f19e595a`; the Lean proof, Native, and content inputs remain byte-identical to
@@ -669,9 +677,8 @@ recipes (113 wire-trace initialization cases); its information result was
 46/48 with two observed divergences and small-state was 256/256. A42 and A39
 pair captures passed as developmental-unqualified; all six A06–A11 capture
 commands exited 0, without qualifying the matrix. These are not full-profile
-results; the 29 exact-runnable
-mutation cases remain in active batches and the three missing-ID attempts
-refused.
+results; all 29 exact-runnable V4 mutation attempts completed, three affected
+cases were reevaluated on V5, and the three missing-ID attempts refused.
 
 An actual unmodified baseline run for root `9427d2f6` is complete. Its release
 worldlab/Cardinal build passed in 18m29 operationally (not a performance result).
