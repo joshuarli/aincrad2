@@ -3,10 +3,10 @@ use super::*;
 use a2_analysis::places;
 
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
-/// The maps of a story panel, by floor.
-fn maps<'a>(story:&'a str,anchor:&str)->Vec<(u8,&'a str)> {
-    let section=story.split(&format!("<section id=\"{anchor}\" class=\"places\">")).nth(1).expect("the places section").split("</section>").next().unwrap();
-    section.split("<svg class=\"tl-plot map\" data-floor=\"").skip(1).map(|rest|{let (number,drawn)=rest.split_once('"').unwrap();(number.parse().unwrap(),drawn)}).collect()
+/// The maps drawn on the front page of a story panel, by floor.
+fn maps(story:&str)->Vec<(u8,&str)> {
+    let front=story.split("<div class=\"destinations\"").next().unwrap();
+    front.split("<svg class=\"tl-plot map\" data-floor=\"").skip(1).map(|rest|{let (number,drawn)=rest.split_once('"').unwrap();(number.parse().unwrap(),drawn.split("</figure>").next().unwrap())}).collect()
 }
 
 #[test]
@@ -14,9 +14,8 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     let (saved,html)=climb();let content=&saved.content;
     for (tab,world,reached) in [("floor-1",&saved.floors[0].world,1u8),("floor-2",&saved.world,2)] {
         let (guide,story)=tab_panels(html,tab);
-        let anchor=format!("{tab}/places");
-        assert!(guide.contains(&format!("<li><a href=\"#{tab}/section-places\" data-chapter=\"{anchor}\">Places</a></li>")));
-        let drawn=maps(story,&anchor);
+        assert!(!guide.contains("section-places")&&!guide.contains("This floor"),"a floor's places are its map, not a destination of the guide");
+        let drawn=maps(story);
         assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),vec![reached],"{tab} draws only its current floor");
         let figures=places::figures(world,content);
         for (number,map) in drawn {
@@ -225,7 +224,7 @@ fn gates_from_one_place_to_floors_in_a_run_are_one_label() {
 }
 
 /// An unfinished floor's own map draws the road from where the floor is entered to its boss's room in ink, along ways that
-/// exist and are no secret; the sheet of places and a floor that has fallen draw none.
+/// exist and are no secret; a floor that has fallen draws none.
 #[test]
 fn an_unfinished_floors_tab_map_draws_the_road_to_its_boss_in_ink() {
     let (saved,_)=climb();let ctx=context(&saved);let content=&saved.content;
@@ -243,6 +242,5 @@ fn an_unfinished_floors_tab_map_draws_the_road_to_its_boss_in_ink() {
     let entered=content.edges.iter().any(|edge|(edge.from==at||edge.to==at)&&a2_analysis::floors::of_location(content,if edge.from==at {edge.to} else {edge.from}).is_some_and(|other|other.number<floor.number));
     assert!(entered,"the road starts where the floor is entered");
     let cleared=a2_analysis::floors::clears(&saved.world,content).iter().any(|clear|clear.floor==floor.number);
-    assert_eq!(ctx.tab_floor_map(floor).contains("data-road"),!cleared,"only a floor whose boss still stands draws the road");
-    assert!(!ctx.floor_map(floor).contains("data-road"),"the sheet of places draws no road");
+    assert_eq!(ctx.floor_map(floor).contains("data-road"),!cleared,"only a floor whose boss still stands draws the road");
 }

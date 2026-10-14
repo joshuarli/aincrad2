@@ -857,7 +857,7 @@ once. What a tab tells is its stretch, in these parts, each a destination of the
    stories no card took in, the records, the gazette (the last seven days, up to three towns a day, two things each,
    skipping what a surface above told) and the ending, which says how the floor or run ended (a stall or still-running
    boundary included).
-3. **The ledgers**: the timeline (`#timeline`), the floors as maps (`#places`), the economy (`#economy`), the kitchen
+3. **The ledgers**: the economy (`#economy`), the kitchen
    and the line (`#work-bouts`), notable events (`#events`), notable works (`#works`), notable expeditions
    (`#expeditions`), companies and households (`#groups`), bands and guilds (`#bands`), the Monument (`#monument`), fame
    and karma with the crime ledger (`#renown`), what was known (`#knowledge`), notable things (`#things`) and small
@@ -870,8 +870,9 @@ opens as a sheet over the front page.
 **The front page** says one claim and then little else, the length of a screen or two (`report/front.rs`, `story.html`): a
 kind line ("The world · seed 1", and how the run ended where it stalled at its day limit or everyone died), the claim as
 the page's title ("Two floors fell in 90 days, and nine died"), at most four facts under it (the next floor's boss still to
-fall, bands founded, thefts, duels), the strip of days drawn once (floors, raids, kept fights with a dagger for each death,
-the notable finds, col in the purses, and the day a floor fell in the accent), the lead story (the one whose dead were
+fall, bands founded, thefts, duels), the timeline, drawn once (a sentence of what the days say, then the floors, the
+living, raids, kept fights with a dagger for each death, the notable finds, col in the purses, and the day a floor fell in
+the accent; a floor's tab draws its own floor and its stretch), the lead story (the one whose dead were
 mourned most, else the first told) with its first paragraphs, and under it two columns: "Worth noting" (five finds, the
 largest and the first of their kind leading, then "and N more") on the left, and on the right "Also told" (two other stories
 as headings, then "and N more stories") and "Lost" (a name alone with what took them, up to five of the most mourned, then
@@ -881,7 +882,7 @@ floor draws the way to its boss in ink and says what the map's numbers count. Ev
 destination that holds the rest.
 
 **The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then
-the destinations in the groups "This floor", "Read" and "Look up", then Search. `report/panels.rs` is the one table
+the destinations in the groups "Read" and "Look up", then Search. `report/panels.rs` is the one table
 of destinations, each with its panels, anchors and visibility rule (a destination a tab has nothing for is left
 out). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
 
@@ -1102,12 +1103,14 @@ week's shop price before haggling per stock and market town, with the change ove
 against the stock's average, `World::stock_prices_by_week`). It is plain HTML, CSS and inline SVG with every figure in
 the text or a `title`; a world in which nothing was made, sold, earned or spent has no section.
 
-**Timeline** (`#timeline`; `a2_analysis::timeline`, `report/timeline.rs`): rows of small drawings on one scale
-from the start of the tab's stretch to its moment. Lanes: **Floors** (a bar per floor opened so far, dashed
+**Timeline** (the top of every tab's front page, not a destination; `a2_analysis::timeline`, `report/timeline.rs`): a
+sentence of what the days say (which floors fell, who died and when, how many are alive), then rows of small drawings on
+one scale from the start of the tab's stretch to its moment. Lanes: **Floors** (a bar per floor opened so far, dashed
 while its boss stands, with a ring where someone first stood, a triangle per field boss fallen and a dot at
-the kept fight that won it), **Alive**, **Deaths** (a square each, opening the one who died), **Raids** (a tick
+the kept fight that won it), **Alive** (a line that steps down at each death), **Raids** (a tick
 per call, a ring per muster, a diamond per company through the door), **Kept fights** (those with a sheet in
-the tab, tinted by outcome), **Notable events** and **Notable works**, and the **Day** axis, with a dotted
+the tab, tinted by outcome, with a dagger for each death opening the one who died), **Notable**
+(events and works), **Col in the purses**, and the **Day** axis, with a dotted
 line down every lane at each floor's fall. A mark for something with a sheet is a link like any mention.
 
 A person's **lifeline** above the life story shows **Level** and **Purse** (a stepped line each), a thin bar per state
@@ -1122,7 +1125,7 @@ states come from the simulation's **day marks** (`DayMark`, 8 bytes, written the
 on a day). A mark is that day's morning, so the level and purse lines close at the end of the life on the level and purse
 held then, the same figures the sheet's head shows.
 
-**Places** (`#places`; `a2_analysis::places`, `report/places.rs`): each floor reached is a **schematic** laid out from the
+**Places** (a floor tab's map on its front page, not a destination; `a2_analysis::places`, `report/places.rs`): each floor reached is a **schematic** laid out from the
 pack alone, so it is the same at every moment (first town at the left, each place in a column by how many ways it lies
 from the town, the labyrinth and boss room as one column at the right). A way is a line (hidden dotted, closed dashed in
 the boss's colour, its title giving the length and what a closed one waits on). At the tab's moment a place is a disc

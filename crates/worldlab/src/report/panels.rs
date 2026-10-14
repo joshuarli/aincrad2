@@ -5,7 +5,7 @@ use super::sheets::Ctx;
 
 /// Which list of the guide a destination is in.
 #[derive(Clone,Copy,PartialEq,Eq)]
-pub(super) enum Group {Read,LookUp,Floor}
+pub(super) enum Group {Read,LookUp}
 
 /// A place the guide leads to: its address, its words and the list it stands in. The guide
 /// lists the destinations in this order, and leaves out those a tab has nothing for.
@@ -14,9 +14,7 @@ pub(super) struct Destination {pub(super) id:&'static str,pub(super) title:&'sta
 pub(super) const DESTINATIONS:&[Destination]=&[
     Destination {id:"stories",title:"Stories",group:Group::Read},
     Destination {id:"gazette",title:"Gazette",group:Group::Read},
-    Destination {id:"timeline",title:"Timeline",group:Group::Read},
     Destination {id:"moments",title:"Small wonders",group:Group::Read},
-    Destination {id:"places",title:"Places",group:Group::Floor},
     Destination {id:"monument",title:monument::TITLE,group:Group::LookUp},
     Destination {id:"companies",title:"Bands and guilds",group:Group::LookUp},
     Destination {id:"economy",title:economy::TITLE,group:Group::LookUp},
@@ -34,10 +32,8 @@ struct Panel {
 }
 
 // The notable events and expeditions are listed once, on the world tab: a floor holds no list of them.
-// A floor's places are drawn on its own tab; the world tab holds none of them.
+// The timeline and a floor's map are the front page's own, not destinations.
 const PANELS:&[Panel]=&[
-    Panel {goes_to:"timeline",anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_sheet(anchor)},
-    Panel {goes_to:"places",anchor:"places",visible:|ctx,tab|tab.floor.is_some()&&!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},
     Panel {goes_to:"economy",anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {goes_to:"companies",anchor:"companies",visible:|ctx,tab|ties::any(ctx,tab.scope())||!ctx.scoped_bands(tab.scope()).is_empty(),render:|ctx,tab,anchor|ctx.groups_section(anchor,tab.scope())},
     Panel {goes_to:"monument",anchor:"monument",visible:|ctx,tab|monument::any(ctx,tab.scope()),render:|ctx,tab,anchor|ctx.monument_section(anchor,tab.scope())},

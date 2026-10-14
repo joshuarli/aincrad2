@@ -728,7 +728,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     };
     let front=match tab.floor {
         None=>front::world(&ctx,tab,chapters,&link,stopped,ctx.timeline_figure()),
-        Some(_)=>front::floor(&ctx,tab,&link,stopped,tab.definition().map_or_else(String::new,|floor|ctx.tab_floor_map(floor))),
+        Some(_)=>front::floor(&ctx,tab,&link,stopped,ctx.timeline_figure(),tab.definition().map_or_else(String::new,|floor|ctx.floor_map(floor))),
     };
     let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
@@ -791,7 +791,7 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
         let links:Vec<Value>=listed.iter().filter(|(_,_,member)|*member==group).map(|(bare,title,_)|context! {anchor=>tab.anchor_of(&format!("section-{bare}")),chapter=>tab.anchor_of(bare),title=>*title}).collect();
         (!links.is_empty()||directory.is_some()).then(||context! {title,links,directory})
     };
-    let lists:Vec<Value>=[list("This floor",Group::Floor,None),list("Read",Group::Read,None),list("Look up",Group::LookUp,Some(directory))].into_iter().flatten().collect();
+    let lists:Vec<Value>=[list("Read",Group::Read,None),list("Look up",Group::LookUp,Some(directory))].into_iter().flatten().collect();
     Reach {guide:assets.render("sidebar.html",context! {lists,told=>story_links}),bodies}
 }
 

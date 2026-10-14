@@ -109,7 +109,6 @@ for (const tab of tabs) {
         template.dataset.kind = 'record';
         const introduction = section.querySelector(':scope > p');
         template.dataset.tip = introduction ? reportSearchText(introduction) : section.getAttribute('aria-label') ?? '';
-        if (anchor === 'timeline' || anchor === 'places') template.dataset.size = 'wide';
         const body = section.cloneNode(true);
         body.removeAttribute('id');
         template.content.append(body);

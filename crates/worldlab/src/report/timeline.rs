@@ -5,6 +5,7 @@
 //! is named by the page's own tooltip; every other mark carries its figures as a title.
 use minijinja::{context,Value};
 use hashbrown::HashMap;
+use std::collections::BTreeSet;
 use std::fmt::Write;
 use a2_analysis::timeline::{self,RaidStep,Stay,WorldTimeline};
 use a2_base::fixed::mul_div;
@@ -14,8 +15,6 @@ use a2_content::LocationKind;
 use super::sheets::{Ctx,Ref};
 use super::works::Shelf;
 use super::grouped;
-
-mod sheet;
 
 /// A plot's width in its own units: the page scales the world's to the reading column and
 /// a life's to its sheet.
@@ -74,6 +73,22 @@ pub(super) fn axis(scale:&Scale,days:u32,fells:&[(i64,u32)])->Value {
     context! {first,last=>days,width=>scale.width,ticks,labels,fells}
 }
 
+/// "one", "two" ... for a count in a sentence's opening, as a capital.
+fn capital_count(count:usize)->String {
+    let word=a2_base::prose::number_word(count);
+    let mut letters=word.chars();
+    letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())
+}
+
+/// Days as a list in a sentence: "18", "18 and 19", "18, 19 and 24".
+fn days_list(days:&[u32])->String {
+    match days {
+        []=>String::new(),
+        [one]=>one.to_string(),
+        [rest@..,last]=>format!("{} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),
+    }
+}
+
 /// Marks that share a day sit in rows: the first on the lane's middle line, the rest above and below it by turns.
 fn stacked(count:usize,rows:usize)->i64 {
     let slot=i64::try_from(count%rows).expect("rows fit");
@@ -96,8 +111,47 @@ impl Ctx<'_> {
         self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).filter(|at|i64::from(at.0)>scale.start).map(|at|format!("M{} 0V{height}",scale.x(at))).collect()
     }
 
-    /// The run's days as the strip under the front page's story: the floors laid end to end, the raids, the kept fights with the
-    /// dead as daggers over them, the notable events and works in one lane and the col in the purses, on one scale of days.
+    /// What the days say, in a sentence or two: which floors fell and when, who died and on what days, and how many are alive.
+    fn timeline_claim(&self,fells:&[(u8,u32)],standing:Option<u8>,deaths:&[u32],people:usize,alive:usize)->String {
+        let fell=match fells {
+            // A floor's own tab says that floor stands; the world's says that none has fallen.
+            []=>match standing {Some(floor)=>format!("Floor {floor} is standing."),None=>"No floor has fallen.".to_owned()},
+            [(floor,day)]=>format!("Floor {floor} fell on day {day}."),
+            [(floor,day),rest@..]=>format!("Floor {floor} fell on day {day}, {}.",rest.iter().enumerate().map(|(at,(floor,day))|{
+                let said=format!("floor {floor} on day {day}");
+                if at+1==rest.len() {format!("and {said}")} else {said}
+            }).collect::<Vec<_>>().join(", ").replace(", and ", " and ")),
+        };
+        let died=if deaths.is_empty() {format!("Nobody died; all {} are alive.",grouped(people as u64))} else {
+            let on:BTreeSet<u32>=deaths.iter().copied().collect();
+            let days=on.into_iter().collect::<Vec<_>>();
+            let when=if days.len()<=6 {format!("on days {}",days_list(&days))} else {format!("over {} days",days.len())};
+            let who=if deaths.len()==1 {"One person died".to_owned()} else {format!("{} people died",capital_count(deaths.len()))};
+            format!("{who}, {when}; {} of {} are alive.",grouped(alive as u64),grouped(people as u64))
+        };
+        format!("{fell} {died}")
+    }
+
+    /// The living as a line that steps down at each death of the stretch, on the strip's own days.
+    fn alive_lane(&self,scale:&Scale,from:SimTime,before:usize)->Value {
+        const HEIGHT:i64=28;
+        let told=self.world_timeline();
+        let dead=told.deaths.len();
+        let step=i64::try_from(dead-before).expect("deaths fit").max(1);
+        let y=|gone:usize|4+i64::try_from(gone-before).expect("deaths fit")*(HEIGHT-10)/step;
+        let mut line=format!("M0 {}",y(before));
+        for (index,death) in told.deaths.iter().enumerate().skip(before) {write!(line,"H{}V{}",scale.x(death.time),y(index+1)).expect("string write");}
+        write!(line,"H{}",scale.width).expect("string write");
+        let (first,last)=(told.living_after(before),told.living_after(dead));
+        context! {
+            height=>HEIGHT,line,falls=>self.guides(scale,HEIGHT),figure=>format!("{first} → {last}"),
+            said=>self.say_plain("timeline-alive",&[("{first}",first.to_string()),("{from}",from.day().to_string()),("{last}",last.to_string()),("{to}",told.end.day().to_string())]),
+        }
+    }
+
+    /// The run's days as the strip under the front page's title, in the words of what they say: the floors laid end to end, the
+    /// living and their dead, the raids, the kept fights with the dead as daggers over them, the notable events and works in one
+    /// lane and the col in the purses, on one scale of days.
     /// A floor's tab draws its own floor and the days it was told in; the world draws the whole run. Every tab has every lane,
     /// so that turning between them changes the figures and not the shape: a lane with nothing in it says so.
     pub(super) fn timeline_figure(&self)->String {
@@ -201,7 +255,12 @@ impl Ctx<'_> {
         let col=self.col_lane(&scale);
         // The days a floor fell inside the stretch, which the strip's axis numbers in its accent.
         let fells:Vec<(i64,u32)>=told.floors.iter().filter_map(|floor|floor.cleared).filter(|at|i64::from(at.0)>i64::from(from.0)).map(|at|(scale.x(at),at.day())).collect();
-        self.assets.render("timeline.html",context! {col,width=>WORLD_WIDTH,floors,raids,fights,notable,days=>axis(&scale,days,&fells)})
+        let alive=self.alive_lane(&scale,from,before);
+        let dead_days:Vec<u32>=told.deaths.iter().skip(before).map(|death|death.time.day()).collect();
+        let fell_floors:Vec<(u8,u32)>=told_floors.iter().filter_map(|floor|floor.cleared.map(|at|(floor.floor,at.day()))).collect();
+        let standing=self.floor.and_then(|_|told_floors.iter().find(|floor|floor.cleared.is_none()).map(|floor|floor.floor));
+        let claim=self.timeline_claim(&fell_floors,standing,&dead_days,told.people,told.living_after(told.deaths.len()));
+        self.assets.render("timeline.html",context! {claim,col,width=>WORLD_WIDTH,floors,alive,raids,fights,notable,days=>axis(&scale,days,&fells)})
     }
 
     /// The col the purses held at each day the run kept, as one line on the strip's own days, with a rule at each round figure
