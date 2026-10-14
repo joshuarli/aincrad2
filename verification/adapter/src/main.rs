@@ -292,7 +292,7 @@ fn main() -> ExitCode {
             match result { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
         }
         "identity" => {
-            let executable = match std::env::current_exe() {
+            let executable = match evidence::executing_executable_path() {
                 Ok(path) => path,
                 Err(error) => return fail(format!("cannot locate executable: {error}")),
             };
@@ -753,7 +753,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         }
         Err(e) => return fail(e),
     }
-    let own = match std::env::current_exe() {
+    let own = match evidence::executing_executable_path() {
         Ok(p) => p,
         Err(e) => return fail(e),
     };

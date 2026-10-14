@@ -2135,7 +2135,8 @@ pub fn check(
         None => None,
     };
     let baseline_adapter = clean_adapter.as_ref().map(|artifact| artifact.path.clone());
-    let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    let launcher = evidence::executing_executable_path()
+        .map_err(|e| format!("cannot locate adapter executable: {e}"))?;
     let expected_detection = expected_detection(
         root,
         &id,
