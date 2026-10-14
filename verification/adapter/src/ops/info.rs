@@ -2037,10 +2037,12 @@ fn check_scenarios(root: &Path, known: &std::collections::BTreeSet<String>) -> V
     let mut results = Vec::new();
     let path = root.join("verification/corpus/paired/scenarios.json");
     let mut out = outcome(SCENARIO_REGISTER_CASE_ID, "R8", &["INF-02"], "register");
+    out.expectation = "every listed hidden and control case resolves to a known info case".into();
     match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<Value>(&t).map_err(|e| e.to_string())) {
         Err(e) => {
             out.status = "fail";
             out.detector = Some("scenario-register-unreadable");
+            out.observed = "register unreadable".into();
             out.note = e;
         }
         Ok(v) => {
@@ -2065,6 +2067,80 @@ fn check_scenarios(root: &Path, known: &std::collections::BTreeSet<String>) -> V
     }
     results.push(out);
     results
+}
+
+#[cfg(test)]
+mod scenario_register_tests {
+    use super::*;
+    use std::collections::BTreeSet;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT_TREE: AtomicU64 = AtomicU64::new(0);
+
+    struct RegisterTree(PathBuf);
+
+    impl Drop for RegisterTree {
+        fn drop(&mut self) {
+            std::fs::remove_dir_all(&self.0).expect("remove scenario register fixture");
+        }
+    }
+
+    fn register_tree(register: Option<Value>) -> RegisterTree {
+        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/tmp");
+        std::fs::create_dir_all(&base).unwrap();
+        let root = base.join(format!("scenario-register-{}-{}", std::process::id(), NEXT_TREE.fetch_add(1, Ordering::Relaxed)));
+        std::fs::create_dir(&root).unwrap();
+        let tree = RegisterTree(root);
+        if let Some(register) = register {
+            let path = tree.0.join("verification/corpus/paired/scenarios.json");
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, serde_json::to_vec(&register).unwrap()).unwrap();
+        }
+        tree
+    }
+
+    fn assert_complete_report(out: &Outcome) {
+        let report = out.json();
+        assert!(!report["expectation"].as_str().unwrap().is_empty(), "missing checked invariant");
+        assert!(!report["observed"].as_str().unwrap().is_empty(), "missing observed result");
+    }
+
+    #[test]
+    fn scenario_register_known_cases_emit_a_complete_passing_report() {
+        let tree = register_tree(Some(json!({"rows": [{"scenario": "A33", "hidden": ["hidden-case"], "controls": ["control-case"]}]})));
+        let known = BTreeSet::from(["hidden-case".into(), "control-case".into()]);
+        let results = check_scenarios(&tree.0, &known);
+        assert_eq!(results.len(), 1);
+        let out = &results[0];
+        assert_complete_report(out);
+        assert_eq!(out.id, SCENARIO_REGISTER_CASE_ID);
+        assert_eq!(out.status, "pass");
+        assert_eq!(out.detector, None);
+        assert_eq!(out.observed, "1 rows");
+    }
+
+    #[test]
+    fn scenario_register_missing_case_emits_a_complete_named_failure() {
+        let tree = register_tree(Some(json!({"rows": [{"scenario": "A33", "hidden": ["hidden-case"], "controls": ["missing-control"]}]})));
+        let known = BTreeSet::from(["hidden-case".into()]);
+        let results = check_scenarios(&tree.0, &known);
+        let out = &results[0];
+        assert_complete_report(out);
+        assert_eq!(out.status, "fail");
+        assert_eq!(out.detector, Some("scenario-names-a-case-that-does-not-exist"));
+        assert!(out.note.contains("A33") && out.note.contains("missing-control"));
+    }
+
+    #[test]
+    fn scenario_register_unreadable_emits_a_complete_named_failure() {
+        let tree = register_tree(None);
+        let results = check_scenarios(&tree.0, &BTreeSet::new());
+        let out = &results[0];
+        assert_complete_report(out);
+        assert_eq!(out.status, "fail");
+        assert_eq!(out.detector, Some("scenario-register-unreadable"));
+        assert!(!out.note.is_empty());
+    }
 }
 
 // ---------------------------------------------------------------------------------------

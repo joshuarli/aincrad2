@@ -7,6 +7,7 @@ mod serve;
 mod recipe;
 mod shrink;
 mod paths;
+mod child_group;
 mod registers;
 mod checks;
 mod status;
@@ -19,6 +20,7 @@ mod conform;
 mod driver;
 mod evidence;
 mod dossier;
+mod drill_scope;
 mod policy;
 mod reproduce;
 mod fixtures;
@@ -51,6 +53,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   matrix-a42 --file REQUEST --root REPO  run the actual A42 server pair and print its report binding
   matrix-boundary --file REQUEST --root REPO
                                            run an executable /2 boundary pair against the selected adapter and oracle
+  matrix-release-init --file REQUEST --root REPO
+                                           inspect a retained release-init refusal/control pair with both actual peers
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
@@ -169,10 +173,38 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::from(2)
 }
 
+pub(crate) fn with_reaping<T>(run: impl FnOnce(&child_group::ReapingGuard<'_>) -> Result<T,String>) -> Result<T,String> {
+    let mut owner = child_group::InvocationOwner::new(std::time::Duration::from_secs(2));
+    #[cfg(test)]
+    let result = { let guard = child_group::ReapingGuard::test_guard(&owner); run(&guard) };
+    #[cfg(not(test))]
+    let result = match owner.configure_reaping(std::time::Duration::from_secs(2)) {
+        Ok(guard) => run(&guard),
+        Err(error) => Err(error.diagnostic().to_owned()),
+    };
+    match (result,owner.shutdown()) {
+        (result,Ok(())) => result,
+        (Ok(_),Err(cleanup)) => Err(cleanup),
+        (Err(primary),Err(cleanup)) => Err(format!("{primary}; invocation cleanup: {cleanup}")),
+    }
+}
+
 fn main() -> ExitCode {
+    match std::env::args_os().nth(1).as_deref().and_then(|arg| arg.to_str()) {
+        Some(child_group::ANCHOR_MODE) => {
+            if std::env::args_os().nth(2).is_some() { return fail("anchor mode accepts no additional arguments"); }
+            return match child_group::run_anchor() { Ok(()) => ExitCode::SUCCESS, Err(error) => fail(error) };
+        },
+        Some(child_group::POLICY_PROBE_MODE) => {
+            if std::env::args_os().nth(2).is_some() { return fail("policy probe mode accepts no additional arguments"); }
+            child_group::run_policy_probe();
+            return ExitCode::SUCCESS;
+        },
+        _ => {},
+    }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("workflow")) {
         ops::install_quiet_panic_hook();
-        return workflow_cli::run();
+        return match with_reaping(|guard| Ok(workflow_cli::run(guard))) { Ok(code) => code, Err(error) => fail(error) };
     }
     let args = match parse_args() {
         Ok(a) => a,
@@ -188,10 +220,22 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "matrix-release-init" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-release-init needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-release-init needs --root REPO") };
+            match with_reaping(|guard| matrix::boundary::run_release_init(root,request,guard)) {
+                Ok(binding) => {
+                    println!("{}",serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
+                        "qualification":"developmental-unqualified"}));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
         "matrix-boundary" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-boundary needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-boundary needs --root REPO") };
-            match matrix::boundary::run(root, request) {
+            match with_reaping(|guard| matrix::boundary::run(root, request,guard)) {
                 Ok(binding) => {
                     println!("{}", serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
                         "qualification":"developmental-unqualified"}));
@@ -203,7 +247,7 @@ fn main() -> ExitCode {
         "matrix-a42" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-a42 needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-a42 needs --root REPO") };
-            match matrix_server_cli::run(root, request) {
+            match with_reaping(|guard| matrix_server_cli::run(root, request,guard).map_err(|error| error.to_string())) {
                 Ok(binding) => {
                     println!("{}", serde_json::json!({
                         "actual": {
@@ -230,7 +274,7 @@ fn main() -> ExitCode {
                 if let Some(path) = &args.engine { recipe.executable.path = path.clone(); }
                 if let Some(path) = &args.release { recipe.release.path = path.clone(); }
                 let destination = args.root.as_deref().ok_or("build-parity needs --root NEWDIR")?;
-                let report = dossier::run_parity(&recipe, destination)?;
+                let report = with_reaping(|guard| dossier::run_parity(&recipe, destination,guard))?;
                 dossier::write(args.report.as_deref().ok_or("build-parity needs --report REPORT")?, &report)?;
                 let status: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
                 println!("nominated build parity: {}", status.id());
@@ -248,7 +292,7 @@ fn main() -> ExitCode {
             match result { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
         }
         "identity" => {
-            let executable = match std::env::current_exe() {
+            let executable = match evidence::executing_executable_path() {
                 Ok(path) => path,
                 Err(error) => return fail(format!("cannot locate executable: {error}")),
             };
@@ -271,13 +315,14 @@ fn main() -> ExitCode {
                 if args.command == "dossier" {
                     let request: dossier::Request = dossier::load(file)?;
                     let destination = args.report.as_deref().ok_or("dossier needs --report NEWDIR")?;
-                    let manifest = dossier::create(&request, destination)?;
+                    let manifest = with_reaping(|guard| dossier::create(&request, destination,guard))?;
                     dossier::verify(&manifest, destination, &request)
                 } else {
                     let nomination = args.cases.as_deref().ok_or("policy/reproduce needs --cases NOMINATION")?;
                     let request: dossier::Request = dossier::load(nomination)?;
                     if args.command == "reproduce" {
-                        reproduce::reproduce(file, &request, args.report.as_deref().ok_or("reproduce needs --report NEWDIR")?)
+                        let destination = args.report.as_deref().ok_or("reproduce needs --report NEWDIR")?;
+                        with_reaping(|guard| reproduce::reproduce(file, &request, destination,guard))
                     } else {
                         let manifest: dossier::Manifest = dossier::load(file)?;
                         dossier::verify(&manifest, file.parent().ok_or("manifest has no parent")?, &request)
@@ -708,7 +753,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         }
         Err(e) => return fail(e),
     }
-    let own = match std::env::current_exe() {
+    let own = match evidence::executing_executable_path() {
         Ok(p) => p,
         Err(e) => return fail(e),
     };

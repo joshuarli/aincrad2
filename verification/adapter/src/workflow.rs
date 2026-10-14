@@ -9,9 +9,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
+use std::os::unix::fs::MetadataExt;
 
 use serde::Serialize;
 
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
+#[cfg(test)]
+use crate::child_group::InvocationOwner;
 use crate::profiles::Profile;
 use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
@@ -20,6 +24,7 @@ const POSTGRES_IMAGE: &str = "postgres:18";
 const DATABASE_NAME: &str = "aincrad";
 const DATABASE_USER: &str = "aincrad";
 const DRIVER_TIMEOUT: Duration = Duration::from_secs(600);
+const DIRECT_CHILD_REAP_TIMEOUT: Duration = Duration::from_secs(2);
 const DATABASE_START_TIMEOUT: Duration = Duration::from_secs(60);
 const WORKFLOW_SCHEMA: &str = "a2-verification-workflow/1";
 
@@ -342,7 +347,8 @@ pub struct DrillReport {
 /// Build a temporary release, then run the actual server drills against a disposable
 /// PostgreSQL 18 container. All database bytes and the temporary release belong to an
 /// exclusive directory under the primary repository's `.work/tmp`.
-pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
+pub(crate) fn run_local_drills(repo_root: &Path, guard: &ReapingGuard<'_>) -> Result<DrillReport, String> {
+    guard.ensure_active()?;
     let primary_root = primary_root(repo_root)?;
     let temp_root = work_tmp(&primary_root)?;
     let mut scratch = ScratchDir::create(&temp_root)?;
@@ -354,6 +360,7 @@ pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
     require_regular_file(&cardinal, "a2-cardinal executable")?;
     require_regular_file(&driver, "a2-verification-drills executable")?;
 
+    guard.ensure_active()?;
     let built = Command::new(&cardinal)
         .args(["release", "build", "content", "--out"])
         .arg(&release)
@@ -380,8 +387,9 @@ pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
 
     let mut postgres = Postgres18::create(&scratch.path)?;
     let result = (|| {
+        guard.ensure_active()?;
         let database_url = postgres.start()?;
-        run_drill_driver(&driver, &server, &release, &database_url, &temp_root, &scratch.path)
+        run_drill_driver(&driver, &server, &release, &database_url, &temp_root, &scratch.path, guard)
     })();
     let container_cleanup = postgres.cleanup();
     let scratch_cleanup = scratch.cleanup();
@@ -420,7 +428,9 @@ fn run_drill_driver(
     database_url: &str,
     temp_root: &Path,
     scratch: &Path,
+    guard: &ReapingGuard<'_>,
 ) -> Result<DrillReport, String> {
+    guard.ensure_active()?;
     let stdout_path = scratch.join("drills.stdout");
     let stderr_path = scratch.join("drills.stderr");
     let stdout = std::fs::OpenOptions::new()
@@ -442,13 +452,24 @@ fn run_drill_driver(
         .env("A2_SERVER_TEST_RELEASE", release)
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    let child = command.spawn().map_err(|e| format!("start durability drills: {e}"))?;
-    let mut child = ChildOwner::new(child);
+    let mut group = guard
+        .spawn_anchor()
+        .map_err(|error| format!("reserve durability drill process group: {}", error.diagnostic()))?;
+    let child = match group.spawn_member(&mut command) {
+        Ok(child) => child,
+        Err(error) => {
+            let primary = format!("start durability drills: {}", error.diagnostic());
+            return Err(match group.terminate() {
+                Ok(()) => primary,
+                Err(cleanup) => {
+                    let diagnostic = format!("process-group cleanup failed: {}", cleanup.diagnostic());
+                    guard.record_cleanup_failure(&diagnostic);
+                    format!("{primary}; {diagnostic}")
+                }
+            });
+        }
+    };
+    let mut child = ChildOwner::new(child, group, guard.clone());
     let (exit, timed_out, wait_error) = child.wait(DRIVER_TIMEOUT);
     let stdout = read_log(&stdout_path)?;
     let stderr = read_log(&stderr_path)?;
@@ -488,7 +509,18 @@ fn run_drill_driver(
             stderr,
         });
     }
-    let (status, cases) = seal_drill_records(&stdout_path, server, driver, release)?;
+    let (status, cases) = match seal_drill_records(&stdout_path, server, driver, release) {
+        Ok(sealed) => sealed,
+        Err(reason) => {
+            return Ok(DrillReport {
+                status: Status::Fail,
+                cases: Vec::new(),
+                reason: Some(reason),
+                stdout,
+                stderr,
+            });
+        }
+    };
     Ok(DrillReport {
         status,
         cases,
@@ -689,34 +721,9 @@ impl Postgres18 {
     }
 
     fn start(&mut self) -> Result<String, String> {
-        let source = self
-            .data
-            .to_str()
-            .ok_or("PostgreSQL data path must be UTF-8 for Docker bind mounts")?;
-        if source.contains(',') {
-            return Err("PostgreSQL data path cannot contain a comma for Docker bind mounts".into());
-        }
+        let mut command = self.docker_run_command()?;
         self.maybe_started = true;
-        let run = Command::new("docker")
-            .args([
-                "run",
-                "--detach",
-                "--name",
-                &self.container,
-                "--publish",
-                "127.0.0.1::5432",
-                "--mount",
-            ])
-            .arg(format!("type=bind,source={source},target=/var/lib/postgresql"))
-            .args([
-                "--env",
-                "POSTGRES_HOST_AUTH_METHOD=trust",
-                "--env",
-                "POSTGRES_USER=aincrad",
-                "--env",
-                "POSTGRES_DB=aincrad",
-                POSTGRES_IMAGE,
-            ])
+        let run = command
             .output()
             .map_err(|e| format!("cannot start disposable PostgreSQL 18: {e}"))?;
         if !run.status.success() {
@@ -731,8 +738,8 @@ impl Postgres18 {
                 let logs = docker_output(&["logs", &self.container]).unwrap_or_default();
                 return Err(format!("PostgreSQL 18 did not become ready in time: {logs}"));
             }
-            let ready = Command::new("docker")
-                .args(["exec", &self.container, "pg_isready", "-U", DATABASE_USER, "-d", DATABASE_NAME])
+            let ready = self
+                .readiness_command()
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status()
@@ -745,6 +752,63 @@ impl Postgres18 {
         let binding = docker_output(&["port", &self.container, "5432/tcp"])?;
         let address = parse_loopback_binding(&binding)?;
         Ok(format!("postgres://{DATABASE_USER}@{address}/{DATABASE_NAME}"))
+    }
+
+    // Keep the container's numeric user and entrypoint scratch files on the writable host-owned mount.
+    fn docker_run_command(&self) -> Result<Command, String> {
+        let source = self
+            .data
+            .to_str()
+            .ok_or("PostgreSQL data path must be UTF-8 for Docker bind mounts")?;
+        if source.contains(',') {
+            return Err("PostgreSQL data path cannot contain a comma for Docker bind mounts".into());
+        }
+        let metadata = std::fs::metadata(&self.data)
+            .map_err(|e| format!("inspect PostgreSQL data directory {}: {e}", self.data.display()))?;
+        let host_user = format!("{}:{}", metadata.uid(), metadata.gid());
+        let mut command = Command::new("docker");
+        command
+            .args([
+                "run",
+                "--detach",
+                "--name",
+                &self.container,
+                "--publish",
+                "127.0.0.1::5432",
+                "--mount",
+            ])
+            .arg(format!("type=bind,source={source},target=/var/lib/postgresql"))
+            .args([
+                "--user",
+                &host_user,
+                "--env",
+                "TMPDIR=/var/lib/postgresql",
+                "--env",
+                "POSTGRES_HOST_AUTH_METHOD=trust",
+                "--env",
+                "POSTGRES_USER=aincrad",
+                "--env",
+                "POSTGRES_DB=aincrad",
+                POSTGRES_IMAGE,
+            ]);
+        Ok(command)
+    }
+
+    // The entrypoint first starts a socket-only server; readiness must target the final TCP listener.
+    fn readiness_command(&self) -> Command {
+        let mut command = Command::new("docker");
+        command.args([
+            "exec",
+            &self.container,
+            "pg_isready",
+            "-h",
+            "127.0.0.1",
+            "-U",
+            DATABASE_USER,
+            "-d",
+            DATABASE_NAME,
+        ]);
+        command
     }
 
     fn cleanup(&mut self) -> Result<(), String> {
@@ -840,29 +904,47 @@ fn parse_loopback_binding(output: &str) -> Result<String, String> {
     Ok(format!("127.0.0.1:{port}"))
 }
 
-struct ChildOwner {
-    child: Child,
+struct ChildOwner<'invocation> {
+    child: Option<Child>,
+    group: ReservedChildGroup<'invocation>,
+    guard: ReapingGuard<'invocation>,
     direct_child_reaped: bool,
-    #[cfg(unix)]
-    process_group_cleaned: bool,
+    cleanup_result: Option<Result<(), String>>,
 }
 
-impl ChildOwner {
-    fn new(child: Child) -> Self {
+impl<'invocation> ChildOwner<'invocation> {
+    fn new(child: Child, group: ReservedChildGroup<'invocation>, guard: ReapingGuard<'invocation>) -> Self {
         Self {
-            child,
+            child: Some(child),
+            group,
+            guard,
             direct_child_reaped: false,
-            #[cfg(unix)]
-            process_group_cleaned: false,
+            cleanup_result: None,
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        let Some(child) = self.child.as_mut() else {
+            return Err(std::io::Error::other("durability drill child ownership was transferred"));
+        };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                self.direct_child_reaped = true;
+                Ok(Some(status))
+            }
+            Ok(None) => Ok(None),
+            Err(error) => {
+                self.retain_unwaitable_member();
+                Err(error)
+            }
         }
     }
 
     fn wait(&mut self, timeout: Duration) -> (Option<ExitStatus>, bool, Option<String>) {
         let deadline = Instant::now() + timeout;
         let (exit, timed_out, wait_error) = loop {
-            match self.child.try_wait() {
+            match self.try_wait() {
                 Ok(Some(status)) => {
-                    self.direct_child_reaped = true;
                     break (Some(status), false, None);
                 }
                 Ok(None) if Instant::now() < deadline => {
@@ -886,61 +968,69 @@ impl ChildOwner {
         (exit, timed_out, wait_error)
     }
 
-    /// On Unix, stop the owned process group, then reap this direct child. Descendants
-    /// reparented by the group kill are reaped by the OS process reaper; this owner can
-    /// wait only for the child it spawned. Other targets stop only the direct child.
     fn cleanup(&mut self) -> Result<(), String> {
+        if let Some(result) = &self.cleanup_result {
+            return result.clone();
+        }
+
+        let result = self.cleanup_once();
+        if let Err(error) = &result {
+            self.guard.record_cleanup_failure(error);
+        }
+        self.cleanup_result = Some(result.clone());
+        result
+    }
+
+    fn cleanup_once(&mut self) -> Result<(), String> {
         let mut failures = Vec::new();
-        #[cfg(unix)]
-        if !self.process_group_cleaned {
-            match Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .env("LC_ALL", "C")
-                .output()
-            {
-                Ok(output) if output.status.success() => self.process_group_cleaned = true,
-                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
-                    self.process_group_cleaned = true;
-                }
-                Ok(output) => failures.push(format!(
-                    "kill drill process group: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                )),
-                Err(error) => failures.push(format!("kill drill process group: {error}")),
-            }
+        if let Err(error) = self.group.terminate() {
+            failures.push(format!("kill drill process group: {}", error.diagnostic()));
         }
 
-        if !self.direct_child_reaped {
-            match self.child.try_wait() {
-                Ok(Some(_)) => self.direct_child_reaped = true,
-                Ok(None) | Err(_) => {
-                    let kill_error = self.child.kill().err();
-                    match self.child.wait() {
-                        Ok(_) => self.direct_child_reaped = true,
-                        Err(error) => failures.push(match kill_error {
-                            Some(kill) => format!("kill durability drill process: {kill}; reap durability drill process: {error}"),
-                            None => format!("reap durability drill process: {error}"),
-                        }),
-                    }
+        if self.direct_child_reaped {
+            self.child.take();
+        } else if let Some(mut child) = self.child.take() {
+            match wait_for_direct_child(&mut child) {
+                Ok(()) => self.direct_child_reaped = true,
+                Err(DirectChildWaitFailure::Deadline) => {
+                    self.guard.retain_member(child, "durability drill process");
+                    failures.push("durability drill process reap timed out; retained for invocation shutdown".into());
+                }
+                Err(DirectChildWaitFailure::Ownership(error)) => {
+                    self.guard.retain_unwaitable_member(child, "durability drill process");
+                    failures.push(format!("durability drill process wait failed: {error}; retained for invocation shutdown"));
                 }
             }
         }
 
-        #[cfg(unix)]
-        let complete = self.process_group_cleaned && self.direct_child_reaped;
-        #[cfg(not(unix))]
-        let complete = self.direct_child_reaped;
-        if complete && failures.is_empty() {
-            Ok(())
-        } else if failures.is_empty() {
-            Err("child cleanup is incomplete".into())
-        } else {
-            Err(failures.join("; "))
+        if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
+    }
+
+    fn retain_unwaitable_member(&mut self) {
+        if let Some(child) = self.child.take() {
+            self.guard.retain_unwaitable_member(child, "durability drill process");
         }
     }
 }
 
-impl Drop for ChildOwner {
+enum DirectChildWaitFailure {
+    Deadline,
+    Ownership(std::io::Error),
+}
+
+fn wait_for_direct_child(child: &mut Child) -> Result<(), DirectChildWaitFailure> {
+    let deadline = Instant::now() + DIRECT_CHILD_REAP_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(()),
+            Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
+            Ok(None) => return Err(DirectChildWaitFailure::Deadline),
+            Err(error) => return Err(DirectChildWaitFailure::Ownership(error)),
+        }
+    }
+}
+
+impl Drop for ChildOwner<'_> {
     fn drop(&mut self) {
         if let Err(error) = self.cleanup() {
             eprintln!("workflow child cleanup: {error}");
@@ -953,6 +1043,24 @@ mod tests {
     use super::*;
     #[cfg(unix)]
     use std::io::{BufRead, BufReader};
+    #[cfg(unix)]
+    use std::os::unix::fs::MetadataExt;
+
+    fn workflow_test_scratch() -> ScratchDir {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let primary = primary_root(&repo).unwrap();
+        let temp = work_tmp(&primary).unwrap();
+        ScratchDir::create(&temp).unwrap()
+    }
+
+    fn postgres_test_fixture() -> (ScratchDir, Postgres18) {
+        let scratch = workflow_test_scratch();
+        let postgres = Postgres18::create(&scratch.path).unwrap();
+        (scratch, postgres)
+    }
 
     fn complete_result(check: FullCheck) -> CheckResult {
         if check.requires_rows() {
@@ -1086,9 +1194,91 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn drill_with_descendant(exit_code: Option<i32>) -> (Child, u32) {
-        use std::os::unix::process::CommandExt;
+    #[test]
+    fn postgres_readiness_requires_tcp_loopback() {
+        let (_scratch, postgres) = postgres_test_fixture();
+        let args = postgres
+            .readiness_command()
+            .get_args()
+            .map(|arg| arg.to_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
 
+        assert!(
+            args.windows(2).any(|pair| pair == ["-h", "127.0.0.1"]),
+            "readiness must not accept Postgres' temporary Unix-socket-only startup"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn postgres_container_uses_host_owned_data_and_mount_backed_tmpdir() {
+        let (_scratch, postgres) = postgres_test_fixture();
+        let metadata = std::fs::metadata(&postgres.data).unwrap();
+        let expected_user = format!("{}:{}", metadata.uid(), metadata.gid());
+        let args = postgres
+            .docker_run_command()
+            .unwrap()
+            .get_args()
+            .map(|arg| arg.to_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        let user_option = args.iter().position(|arg| arg == "--user").unwrap();
+        let expected_mount = format!(
+            "type=bind,source={},target=/var/lib/postgresql",
+            postgres.data.to_str().unwrap()
+        );
+
+        assert_eq!(args.get(user_option + 1), Some(&expected_user));
+        assert!(args.iter().any(|arg| arg == &expected_mount));
+        assert!(args.iter().any(|arg| arg == "TMPDIR=/var/lib/postgresql"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn malformed_test_harness_records_keep_the_driver_transcript() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let harness = workflow_test_scratch();
+        let temp_root = harness.path.clone();
+        let driver = harness.path.join("malformed-drill-harness.sh");
+        std::fs::write(
+            &driver,
+            "#!/bin/sh\nprintf 'not-json-record\\n'\nprintf 'test-harness-diagnostic\\n' >&2\nexit 0\n",
+        )
+        .unwrap();
+        let mut permissions = std::fs::metadata(&driver).unwrap().permissions();
+        permissions.set_mode(0o700);
+        std::fs::set_permissions(&driver, permissions).unwrap();
+        let server = harness.path.join("server-harness-input");
+        let release = harness.path.join("release-harness-input");
+        std::fs::write(&server, "test-only server bytes").unwrap();
+        std::fs::write(&release, "test-only release bytes").unwrap();
+        let log_scratch = harness.path.join("logs");
+        std::fs::create_dir(&log_scratch).unwrap();
+        let mut invocation = crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+
+        let report = run_drill_driver(
+            &driver,
+            &server,
+            &release,
+            "postgres://test-harness",
+            &temp_root,
+            &log_scratch,
+            &guard,
+        )
+        .expect("a zero-exit malformed test harness returns a diagnostic report");
+
+        assert_eq!(report.status, Status::Fail);
+        assert!(report.cases.is_empty(), "unsealed records must not become qualified cases");
+        assert!(report.reason.as_deref().unwrap().contains("drill record 1"));
+        assert_eq!(report.stdout, "not-json-record\n");
+        assert_eq!(report.stderr, "test-harness-diagnostic\n");
+        drop(guard);
+        invocation.shutdown().unwrap();
+    }
+
+    #[cfg(unix)]
+    fn drill_with_descendant(group: &mut ReservedChildGroup<'_>, exit_code: Option<i32>) -> (Child, u32) {
         let script = match exit_code {
             Some(code) => format!("cat >/dev/null & echo $!; exit {code}"),
             None => "cat >/dev/null & echo $!; wait".into(),
@@ -1099,9 +1289,8 @@ mod tests {
             .arg(script)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .process_group(0);
-        let mut child = command.spawn().unwrap();
+            .stderr(Stdio::null());
+        let mut child = group.spawn_member(&mut command).unwrap();
         let mut output = BufReader::new(child.stdout.take().unwrap());
         let mut line = String::new();
         output.read_line(&mut line).unwrap();
@@ -1136,37 +1325,78 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn assert_descendant_stopped(pid: u32, group: u32) {
+    fn assert_descendant_stopped(pid: u32) {
         let stopped = process_stops(pid);
-        if !stopped {
-            let _ = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{group}")])
-                .status();
-        }
         assert!(stopped, "workflow left descendant process {pid} running");
     }
 
     #[cfg(unix)]
     #[test]
     fn child_owner_cleans_group_after_success_failure_and_timeout() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         for code in [0, 9] {
-            let (child, descendant) = drill_with_descendant(Some(code));
-            let group = child.id();
-            let mut owner = ChildOwner::new(child);
+            let mut anchor = Command::new("sh");
+            anchor.arg("-c").arg("IFS= read -r blocked");
+            let mut group = guard.spawn_test_anchor(anchor).unwrap();
+            let (child, descendant) = drill_with_descendant(&mut group, Some(code));
+            let mut owner = ChildOwner::new(child, group, guard.clone());
             let (exit, timed_out, error) = owner.wait(Duration::from_secs(2));
             assert_eq!(exit.and_then(|status| status.code()), Some(code));
             assert!(!timed_out);
             assert_eq!(error, None);
-            assert_descendant_stopped(descendant, group);
+            assert_descendant_stopped(descendant);
         }
 
-        let (child, descendant) = drill_with_descendant(None);
-        let group = child.id();
-        let mut owner = ChildOwner::new(child);
+        let mut anchor = Command::new("sh");
+        anchor.arg("-c").arg("IFS= read -r blocked");
+        let mut group = guard.spawn_test_anchor(anchor).unwrap();
+        let (child, descendant) = drill_with_descendant(&mut group, None);
+        let mut owner = ChildOwner::new(child, group, guard.clone());
         let (exit, timed_out, error) = owner.wait(Duration::ZERO);
         assert!(exit.is_none());
         assert!(timed_out);
         assert_eq!(error, None);
-        assert_descendant_stopped(descendant, group);
+        assert_descendant_stopped(descendant);
+        drop(owner);
+        drop(guard);
+        invocation.shutdown().unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn child_owner_drop_retains_completed_group_cleanup_failure() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut anchor = Command::new("sh");
+        anchor.arg("-c").arg("IFS= read -r blocked");
+        let mut group = guard.spawn_test_anchor(anchor).unwrap();
+        let mut failed_helper = Command::new("sh");
+        failed_helper.arg("-c").arg("exit 7");
+        group.set_signal_test(failed_helper);
+        let mut member_command = Command::new("sh");
+        member_command.arg("-c").arg("exit 0");
+        let member = group.spawn_member(&mut member_command).unwrap();
+        let mut owner = ChildOwner::new(member, group, guard.clone());
+
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            match owner.try_wait().unwrap() {
+                Some(status) => {
+                    assert_eq!(status.code(), Some(0));
+                    break;
+                }
+                None => {
+                    assert!(Instant::now() < deadline, "workflow test child did not exit");
+                    std::thread::yield_now();
+                }
+            }
+        }
+        drop(owner);
+
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        let shutdown = invocation.shutdown().unwrap_err();
+        assert!(shutdown.contains("kill drill process group: group signal helper exited with exit status: 7"));
     }
 }

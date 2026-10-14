@@ -931,6 +931,9 @@ fn sync_engine_tree(root: &Path, tree: &Path, crates: &[String], present: &[Stri
         &tree.join("verification"),
         &[OsStr::new("lean"), OsStr::new("adapter")],
     )?;
+    for rel in crate::reproduce::engine_build_inputs() {
+        sync_file(root, tree, &rel)?;
+    }
     for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
         sync_file(root, tree, rel)?;
     }
@@ -2132,7 +2135,8 @@ pub fn check(
         None => None,
     };
     let baseline_adapter = clean_adapter.as_ref().map(|artifact| artifact.path.clone());
-    let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    let launcher = evidence::executing_executable_path()
+        .map_err(|e| format!("cannot locate adapter executable: {e}"))?;
     let expected_detection = expected_detection(
         root,
         &id,
@@ -2624,6 +2628,21 @@ mod tests {
         }
     }
 
+    struct EmptyEventsModel;
+
+    impl crate::trace::Model for EmptyEventsModel {
+        fn ask(&mut self, line: &str) -> Result<String, crate::trace::ModelError> {
+            let request = crate::wire2::parse_request(line, |domain| crate::ops::find_domain(domain).is_some())
+                .map_err(|error| crate::trace::ModelError::Io(format!("invalid model request: {error}")))?;
+            let driver = crate::ops::find_domain(&request.domain)
+                .ok_or_else(|| crate::trace::ModelError::Io("unknown synthetic counter".into()))?;
+            let mut record = driver.answer(&request)
+                .map_err(|error| crate::trace::ModelError::Io(format!("model answer failed: {error}")))?;
+            record.events.clear();
+            Ok(crate::wire2::encode_record(&record))
+        }
+    }
+
     fn synthetic_counter_case(id: &str, steps: &str) -> String {
         format!(
             "{{\"id\":\"{id}\",\"profile\":\"reference-v1\",\"domain\":\"synthetic-counter\",\
@@ -2677,6 +2696,34 @@ mod tests {
             actual_detector_report(root, &expect, &missing_prefix, Some(0)).is_err(),
             "a valid initialization record cannot be dropped from a passing zero-step trace"
         );
+    }
+
+    #[test]
+    fn conform_empty_event_divergence_is_a_complete_detector_record() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]}",
+        );
+        let expect = register_conform_case(root, &case);
+        let parsed_case = crate::trace::parse_case(&case).unwrap();
+        let case_report = crate::trace::run_case(
+            &crate::ops::synthetic_counter::CLEAN,
+            &mut EmptyEventsModel,
+            &parsed_case,
+            crate::trace::Mode::Trace,
+        );
+        assert_eq!(case_report.status, crate::status::Status::Fail);
+        assert_eq!(case_report.divergences[0].field, "events");
+        let report = crate::trace::SuiteReport {
+            schema: crate::trace::CONFORM_REPORT_SCHEMA.to_string(),
+            status: case_report.status,
+            cases: vec![case_report],
+        };
+        let actual = actual_detector_report(root, &expect, &serde_json::to_vec(&report).unwrap(), Some(1)).unwrap();
+        assert_eq!(actual.failing, ["r6-case"]);
+        assert_eq!(actual.detectors, ["divergence:events"]);
     }
 
     #[test]
@@ -3689,6 +3736,11 @@ mod tests {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, contents).unwrap();
         };
+        let write_bytes = |path: &Path, contents: &[u8]| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let lean_inputs = crate::reproduce::engine_build_inputs();
 
         write(&root.join("Cargo.toml"), "[workspace]\nmembers = [ ]\n");
         write(&root.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
@@ -3701,6 +3753,11 @@ mod tests {
         write(&root.join("verification/protocol/fixtures/valid.jsonl"), "fixture\n");
         write(&root.join("verification/corpus/hand-authored/selftest.jsonl"), "case\n");
         write(&root.join("verification/lean/.lake/build/ignored"), "lean output\n");
+        write(&root.join("verification/lean/Aincrad/Unrelated.lean"), "def unrelated := 1\n");
+        for rel in &lean_inputs {
+            let bytes = std::fs::read(checkout.join(rel)).unwrap();
+            write_bytes(&root.join(rel), &bytes);
+        }
         write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
         write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
         write(&root.join("verification/adapter/build.rs"), "fn main() {}\n");
@@ -3721,7 +3778,12 @@ mod tests {
         let copied_adapter_build_script = tree.join("verification/adapter/build.rs").is_file();
         let copied_adapter_source = tree.join("verification/adapter/src/main.rs").is_file();
         let copied_adapter_test = tree.join("verification/adapter/tests/subject.rs").is_file();
-        let omitted_lean_package = !tree.join("verification/lean").exists();
+        let copied_lean_inputs = lean_inputs.len() == 7
+            && lean_inputs.iter().all(|rel| {
+                std::fs::read(tree.join(rel)).ok() == std::fs::read(checkout.join(rel)).ok()
+            });
+        let omitted_lean_cache = !tree.join("verification/lean/.lake").exists();
+        let omitted_unrelated_lean_source = !tree.join("verification/lean/Aincrad/Unrelated.lean").exists();
         let adapter_cache_survives = std::fs::read_to_string(
             tree.join("verification/adapter/target/persistent-marker"),
         )
@@ -3737,9 +3799,70 @@ mod tests {
         assert!(copied_adapter_build_script, "adapter build script was not synced for mutation builds");
         assert!(copied_adapter_source, "adapter source was not synced for self-tests");
         assert!(copied_adapter_test, "adapter tests were not synced for harness self-tests");
-        assert!(omitted_lean_package, "the Lean package should not be synced into the engine tree");
+        assert!(copied_lean_inputs, "all seven embedded Lean build inputs must be copied byte-for-byte");
+        assert!(omitted_lean_cache, "the Lean package cache should not be synced into the engine tree");
+        assert!(omitted_unrelated_lean_source, "unembedded Lean sources should not be synced into the engine tree");
         assert!(adapter_cache_survives, "the persistent adapter build cache was removed");
         assert!(root_build_output_not_copied, "the source adapter target should not be copied");
         assert!(preserved_link, "repository symlinks must remain symlinks in the engine tree");
+    }
+
+    #[test]
+    fn syncing_engine_tree_copies_only_the_embedded_lean_build_inputs() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let base = checkout
+            .join(".work/tmp/harness")
+            .join(format!("engine-lean-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (root, tree) = (base.join("root"), base.join("tree"));
+        let write = |path: &Path, contents: &str| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let write_bytes = |path: &Path, contents: &[u8]| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let embedded_inputs = [
+            "verification/lean/Aincrad/Audit/Main.lean",
+            "verification/lean/Aincrad/Audit/Fingerprint.lean",
+            "verification/lean/Aincrad/Audit/Registry.lean",
+            "verification/lean/Aincrad/Audit/Sha256.lean",
+            "verification/lean/lakefile.toml",
+            "verification/lean/lake-manifest.json",
+            "verification/lean/lean-toolchain",
+        ];
+
+        write(&root.join("Cargo.toml"), "[workspace]\nmembers = [ ]\n");
+        write(&root.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
+        write(&root.join(".cargo/config.toml"), "[build]\n");
+        write(&root.join("Cargo.lock"), "version = 4\n");
+        write(&root.join("docs/NUMERIC-ENVELOPE.md"), "numeric envelope\n");
+        write(&root.join("tools/identity"), "identity\n");
+        write(&root.join("content/pack.kdl"), "pack\n");
+        write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
+        write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
+        write(&root.join("verification/adapter/src/main.rs"), "fn main() {}\n");
+        write(&root.join("verification/lean/.lake/build/cache"), "compiled cache\n");
+        write(&root.join("verification/lean/Aincrad/Unrelated.lean"), "def unrelated := 1\n");
+        for rel in embedded_inputs {
+            let bytes = std::fs::read(checkout.join(rel)).unwrap();
+            write_bytes(&root.join(rel), &bytes);
+        }
+
+        sync_engine_tree(&root, &tree, &[], &[]).unwrap();
+
+        let expected_paths: Vec<_> = embedded_inputs.iter().map(|path| (*path).to_string()).collect();
+        let synced_paths = crate::reproduce::engine_build_inputs();
+        let copied_bytes_match = embedded_inputs.iter().all(|rel| {
+            std::fs::read(tree.join(rel)).ok() == std::fs::read(checkout.join(rel)).ok()
+        });
+        let lean_cache_omitted = !tree.join("verification/lean/.lake").exists();
+        let unrelated_source_omitted = !tree.join("verification/lean/Aincrad/Unrelated.lean").exists();
+        let _ = std::fs::remove_dir_all(&base);
+        assert_eq!(synced_paths, expected_paths, "mutation sync must use the exact embedded compile inputs");
+        assert!(copied_bytes_match, "synced Lean build inputs must match the current clean source bytes");
+        assert!(lean_cache_omitted, "compiled Lean caches must not enter the mutation engine tree");
+        assert!(unrelated_source_omitted, "unembedded Lean sources must not enter the mutation engine tree");
     }
 }

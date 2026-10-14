@@ -873,7 +873,11 @@ pub fn matrix(root: &Path) -> Result<Vec<Requirement>, String> {
 pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, String> {
     use std::os::unix::fs::PermissionsExt;
     let required = load_required(root)?;
-    let launcher = std::env::current_exe().map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    let launcher = crate::evidence::executing_executable_path()
+        .map_err(|e| format!("cannot locate adapter executable: {e}"))?;
+    #[cfg(target_os = "linux")]
+    let launcher_metadata = std::fs::metadata(&launcher).map_err(|e| format!("{}: {e}", launcher.display()))?;
+    #[cfg(not(target_os = "linux"))]
     let launcher_metadata = std::fs::symlink_metadata(&launcher).map_err(|e| format!("{}: {e}", launcher.display()))?;
     if !launcher_metadata.file_type().is_file() {
         return Err(format!("adapter launcher is not a regular file: {}", launcher.display()));
@@ -1083,7 +1087,7 @@ mod tests {
             Path::new("unused-oracle"),
             Path::new("unused-cases"),
             None,
-            &std::env::current_exe().unwrap(),
+            &crate::evidence::executing_executable_path().unwrap(),
             crate::mutation::DetectionWorkload::None,
         )
         .unwrap();

@@ -11,12 +11,16 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
+#[cfg(test)]
+use crate::child_group::InvocationOwner;
 use crate::profiles::Profile;
 use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
 use crate::workflow::{self, CheckResult, FullCheck, ItemResult};
 
 const MAKE_TIMEOUT: Duration = Duration::from_secs(1800);
+const DIRECT_CHILD_REAP_TIMEOUT: Duration = Duration::from_secs(2);
 const COMMAND_OUTPUT_LIMIT: u64 = 24 * 1024;
 const FOUNDATION_EXHAUSTIVE_SHARDS: usize = 795;
 const BATTLE_EXHAUSTIVE_SHARDS: [(&str, u64); 3] = [
@@ -82,7 +86,7 @@ pub(crate) enum CliRequest {
     },
 }
 
-pub(crate) fn run() -> ExitCode {
+pub(crate) fn run(guard: &ReapingGuard<'_>) -> ExitCode {
     let parsed = parse(std::env::args_os().skip(2));
     let request = match parsed {
         Ok(request) => request,
@@ -91,7 +95,7 @@ pub(crate) fn run() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    match execute(request) {
+    match execute(request, guard) {
         Ok(status) => ExitCode::from(status::exit_code(status)),
         Err(error) => {
             eprintln!("a2-verification: {error}");
@@ -202,7 +206,7 @@ fn required_text(flags: &BTreeMap<String, OsString>, flag: &str) -> Result<Strin
         .map_err(|_| format!("{flag} must be UTF-8"))
 }
 
-fn execute(request: CliRequest) -> Result<Status, String> {
+fn execute(request: CliRequest, guard: &ReapingGuard<'_>) -> Result<Status, String> {
     match request {
         CliRequest::Help => {
             print!("{USAGE}");
@@ -220,7 +224,7 @@ fn execute(request: CliRequest) -> Result<Status, String> {
             let mut scratch = ScratchDir::new(&root)?
                 .ok_or("full workflow needs TMPDIR under the primary .work/tmp directory")?;
             let mut report = workflow::run_full(profile, |check, profile| {
-                run_full_check(check, profile, &root, &oracle, &evidence, &mut scratch)
+                run_full_check(check, profile, &root, &oracle, &evidence, &mut scratch, guard)
             });
             if let Err(error) = scratch.cleanup() {
                 if let Some(check) = report
@@ -243,19 +247,19 @@ fn execute(request: CliRequest) -> Result<Status, String> {
             Ok(report.status)
         }
         CliRequest::Drills { root } => {
-            let report = workflow::run_local_drills(&require_directory(&root, "ROOT")?)?;
+            let report = workflow::run_local_drills(&require_directory(&root, "ROOT")?, guard)?;
             print_json(&report)?;
             Ok(report.status)
         }
         CliRequest::Release {
             request,
             nomination,
-        } => run_release(request, &nomination),
+        } => run_release(request, &nomination, guard),
         CliRequest::Reproduce {
             request,
             nomination,
             output,
-        } => run_reproduce(request, &nomination, &output),
+        } => run_reproduce(request, &nomination, &output, guard),
     }
 }
 
@@ -266,32 +270,43 @@ fn run_full_check(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
-    let result = match check {
-        FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch)?,
-        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch)?,
-        FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch)?,
-        FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch)?,
-        FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch)?,
-        FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch)?,
-        FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
-        FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
-        FullCheck::SessionRestore => run_session_restore(evidence)?,
-        FullCheck::SettlementTests => run_settlement_tests(root, scratch)?,
-        FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
-        FullCheck::ObservationTraces => run_observation_traces(root)?,
-        FullCheck::ContentReadAudit => run_content_read_audit(root)?,
-        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch)?,
-        FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
-        FullCheck::Coverage => run_coverage(root)?,
-        FullCheck::Matrix => run_matrix_check(root)?,
-        FullCheck::MutationEvidence => check_rows(
-            crate::checks::mutations(root, evidence)?,
-            "mutation-evidence",
-            EvidenceClass::MutationDetection,
-        ),
-    };
-    Ok(result)
+    run_full_check_with_guard(guard, || {
+        let result = match check {
+            FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch, guard)?,
+            FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch, guard)?,
+            FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch, guard)?,
+            FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch, guard)?,
+            FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch, guard)?,
+            FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch, guard)?,
+            FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
+            FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
+            FullCheck::SessionRestore => run_session_restore(evidence)?,
+            FullCheck::SettlementTests => run_settlement_tests(root, scratch, guard)?,
+            FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
+            FullCheck::ObservationTraces => run_observation_traces(root)?,
+            FullCheck::ContentReadAudit => run_content_read_audit(root)?,
+            FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch, guard)?,
+            FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
+            FullCheck::Coverage => run_coverage(root)?,
+            FullCheck::Matrix => run_matrix_check(root)?,
+            FullCheck::MutationEvidence => check_rows(
+                crate::checks::mutations(root, evidence)?,
+                "mutation-evidence",
+                EvidenceClass::MutationDetection,
+            ),
+        };
+        Ok(result)
+    })
+}
+
+fn run_full_check_with_guard(
+    guard: &ReapingGuard<'_>,
+    dispatch: impl FnOnce() -> Result<CheckResult, String>,
+) -> Result<CheckResult, String> {
+    guard.ensure_active()?;
+    dispatch()
 }
 
 fn check_rows(
@@ -395,11 +410,13 @@ fn run_make_check(
     target: &str,
     evidence_class: EvidenceClass,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let output = run_owned_command(
         Command::new("make").arg("-C").arg(root).arg(target),
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let status = if output.cleanup_error.is_some() {
         Status::Fail
@@ -424,9 +441,19 @@ fn run_reference_conformance(
     root: &Path,
     oracle: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let mut rows = Vec::new();
     for (relative, mode) in CONFORM_CASES {
+        if let Err(error) = guard.ensure_active() {
+            rows.push(ItemResult {
+                id: format!("conformance/{relative}/runner"),
+                evidence_class: EvidenceClass::Conformance,
+                status: Status::Fail,
+                details: vec![error],
+            });
+            continue;
+        }
         let cases = root.join(relative);
         let report_path = scratch.path().join(format!("conform-{}.json", rows.len()));
         let code = match crate::conform::run(&crate::conform::Options {
@@ -473,10 +500,19 @@ fn run_reference_conformance(
     }
 
     for relative in COMPARE_CASES {
-        rows.extend(run_compare_corpus(root, oracle, relative));
+        rows.extend(run_compare_corpus(root, oracle, relative, guard));
     }
 
     let recipe_path = root.join("verification/corpus/generated/synthetic-counter-depth3.json");
+    if let Err(error) = guard.ensure_active() {
+        rows.push(ItemResult {
+            id: "conformance/recipe/synthetic-counter-depth3/runner".into(),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::Fail,
+            details: vec![error],
+        });
+        return Ok(CheckResult::rows(rows));
+    }
     let recipe = match crate::recipe::load(&recipe_path) {
         Ok(recipe) => recipe,
         Err(error) => {
@@ -490,8 +526,12 @@ fn run_reference_conformance(
         }
     };
     let oracle = oracle.to_path_buf();
+    let session_guard = guard.clone();
     let timeout = Duration::from_millis(30_000);
     let make_model = move || -> Result<Box<dyn crate::trace::Model + Send>, crate::trace::ModelError> {
+        session_guard
+            .ensure_active()
+            .map_err(crate::trace::ModelError::Io)?;
         Ok(Box::new(crate::oracle::Session::open(&oracle, timeout)?))
     };
     let report = match crate::recipe::run_recipe(
@@ -526,7 +566,20 @@ fn run_reference_conformance(
     Ok(CheckResult::rows(rows))
 }
 
-fn run_compare_corpus(root: &Path, oracle: &Path, relative: &str) -> Vec<ItemResult> {
+fn run_compare_corpus(
+    root: &Path,
+    oracle: &Path,
+    relative: &str,
+    guard: &ReapingGuard<'_>,
+) -> Vec<ItemResult> {
+    if let Err(error) = guard.ensure_active() {
+        return vec![ItemResult {
+            id: format!("conformance/{relative}/runner"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::Fail,
+            details: vec![error],
+        }];
+    }
     let cases_path = root.join(relative);
     let text = match std::fs::read_to_string(&cases_path) {
         Ok(text) => text,
@@ -593,20 +646,59 @@ fn compare_report_rows(relative: &str, report: crate::compare::Report) -> Vec<It
     rows
 }
 
+#[cfg(target_os = "linux")]
 fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
+    let root = match root.canonicalize() {
+        Ok(path) => path,
+        Err(error) => return Some(format!("cannot resolve repository root for exhaustive checks: {error}")),
+    };
     let adapter = root.join("verification/adapter/target/verif/a2-verification");
     let expected_oracle = root.join("verification/lean/.lake/build/bin/oracle");
-    if !adapter.is_file() {
-        return Some(format!("{} is absent; exhaustive scripts require the standard adapter build", adapter.display()));
+    if let Err(error) = require_regular_file(&adapter, "standard adapter") {
+        return Some(error);
     }
     let adapter_path = match adapter.canonicalize() {
         Ok(path) => path,
         Err(error) => return Some(format!("cannot resolve standard adapter {}: {error}", adapter.display())),
     };
-    let current = std::env::current_exe().ok().and_then(|path| path.canonicalize().ok());
-    if current.as_ref() != Some(&adapter_path) {
-        return Some("exhaustive scripts invoke the standard adapter path, not this workflow executable".into());
+    if !adapter_path.starts_with(&root) {
+        return Some("standard adapter resolves outside the repository root".into());
     }
+
+    let mut executing = match std::fs::File::open(crate::child_group::executing_driver()) {
+        Ok(file) => file,
+        Err(error) => return Some(format!("cannot read executing workflow executable: {error}")),
+    };
+    let mut standard = match std::fs::File::open(&adapter_path) {
+        Ok(file) => file,
+        Err(error) => return Some(format!("cannot read standard adapter {}: {error}", adapter_path.display())),
+    };
+    let same_bytes = match file_contents_match(&mut executing, &mut standard) {
+        Ok(same) => same,
+        Err(error) => return Some(format!("cannot compare standard adapter executable bytes: {error}")),
+    };
+    if !same_bytes {
+        return Some("standard adapter executable bytes differ from the executing workflow binary".into());
+    }
+
+    let adapter_metadata = match std::fs::symlink_metadata(&adapter) {
+        Ok(metadata) if !metadata.file_type().is_symlink() && metadata.is_file() => metadata,
+        Ok(_) => return Some(format!("standard adapter is not a regular file: {}", adapter.display())),
+        Err(error) => return Some(format!("inspect standard adapter {}: {error}", adapter.display())),
+    };
+    let opened_metadata = match standard.metadata() {
+        Ok(metadata) => metadata,
+        Err(error) => return Some(format!("inspect opened standard adapter: {error}")),
+    };
+    if !same_file(&adapter_metadata, &opened_metadata) {
+        return Some("standard adapter changed during executable identity check".into());
+    }
+    match adapter.canonicalize() {
+        Ok(path) if path == adapter_path => {}
+        Ok(_) => return Some("standard adapter path changed during executable identity check".into()),
+        Err(error) => return Some(format!("recheck standard adapter path: {error}")),
+    }
+
     let default_oracle = std::fs::canonicalize(&expected_oracle).ok();
     let selected_oracle = std::fs::canonicalize(oracle).ok();
     if default_oracle.is_none() || selected_oracle != default_oracle {
@@ -617,6 +709,40 @@ fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
         ));
     }
     None
+}
+
+#[cfg(not(target_os = "linux"))]
+fn exhaustive_prerequisite_error(_root: &Path, _oracle: &Path) -> Option<String> {
+    Some("exhaustive checks require Linux executing-inode identity".into())
+}
+
+/// Compare executable contents without materializing both images in memory.
+#[cfg(target_os = "linux")]
+fn file_contents_match(left: &mut std::fs::File, right: &mut std::fs::File) -> std::io::Result<bool> {
+    let left_len = left.metadata()?.len();
+    if right.metadata()?.len() != left_len {
+        return Ok(false);
+    }
+    let mut left_buffer = [0_u8; 64 * 1024];
+    let mut right_buffer = [0_u8; 64 * 1024];
+    let mut remaining = left_len;
+    while remaining != 0 {
+        let count = remaining.min(left_buffer.len() as u64) as usize;
+        left.read_exact(&mut left_buffer[..count])?;
+        right.read_exact(&mut right_buffer[..count])?;
+        if left_buffer[..count] != right_buffer[..count] {
+            return Ok(false);
+        }
+        remaining -= count as u64;
+    }
+    let mut trailing = [0_u8; 1];
+    Ok(left.read(&mut trailing)? == 0 && right.read(&mut trailing)? == 0)
+}
+
+#[cfg(target_os = "linux")]
+fn same_file(left: &std::fs::Metadata, right: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    left.dev() == right.dev() && left.ino() == right.ino()
 }
 
 fn prepare_exhaustive_root(root: &Path, scratch: &ScratchDir) -> Result<PathBuf, String> {
@@ -656,6 +782,7 @@ fn run_foundation_exhaustive(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("foundation-exhaustive", reason));
@@ -675,6 +802,7 @@ fn run_foundation_exhaustive(
         &mut command,
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let output_dir = run_evidence.join("foundation");
     let shards = read_text_if_exists(&output_dir.join("shards.txt"))?;
@@ -723,6 +851,7 @@ fn run_battle_exhaustive(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("battle-exhaustive", reason));
@@ -741,6 +870,7 @@ fn run_battle_exhaustive(
         &mut command,
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let generated = run_evidence.join("battle");
     let mut file_cases = BTreeMap::new();
@@ -1954,6 +2084,7 @@ fn run_extraction_audit(
     root: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let shipped_release = evidence.join("release/shipped");
     let (run_evidence, release_identity) = if shipped_release.is_dir() {
@@ -1970,7 +2101,7 @@ fn run_extraction_audit(
         command.arg("--release").arg("release/shipped");
     }
     pin_evidence_env(&mut command, &run_evidence);
-    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT, guard)?;
     let report: Value = crate::dossier::load(&report_path)?;
     let raw_status = report
         .get("status")
@@ -2010,7 +2141,7 @@ fn run_extraction_audit(
     }]))
 }
 
-fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir) -> Result<CheckResult, String> {
+fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir, guard: &ReapingGuard<'_>) -> Result<CheckResult, String> {
     let output = run_owned_command(
         Command::new("cargo")
             .current_dir(root)
@@ -2024,6 +2155,7 @@ fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir) -> Result<CheckRe
             ]),
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let succeeded = output.exit.is_some_and(|status| status.success());
     let mut rows = settlement_test_rows(
@@ -2201,6 +2333,7 @@ fn run_release_corpus(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if !evidence.is_dir() {
         return Ok(CheckResult::rows(vec![ItemResult {
@@ -2236,7 +2369,7 @@ fn run_release_corpus(
         .arg("--oracle")
         .arg(oracle);
     pin_evidence_env(&mut command, &run_evidence);
-    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT, guard)?;
     let cases_path = run_evidence.join("release/corpus.cases.jsonl");
     let generated_cases = match std::fs::read_to_string(&cases_path) {
         Ok(text) if text.trim().is_empty() => BTreeMap::new(),
@@ -2588,7 +2721,11 @@ fn parse_single_status_line(stdout: &str, prefix: &str) -> Result<Status, String
         .ok_or_else(|| format!("unknown status output {line:?}"))
 }
 
-fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<Status, String> {
+fn run_release(
+    request: workflow::ReleaseRequest,
+    nomination: &Path,
+    guard: &ReapingGuard<'_>,
+) -> Result<Status, String> {
     require_regular_file(nomination, "NOMINATION")?;
     let request = normalize_release_destination(request)?;
     match std::fs::symlink_metadata(request.evidence()) {
@@ -2608,7 +2745,7 @@ fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<S
     if case_map.get("profile").and_then(Value::as_str) != Some(request.profile().id()) {
         return Err("--profile differs from the independently nominated case-map profile".into());
     }
-    let manifest = crate::dossier::create(&expected, request.evidence())?;
+    let manifest = crate::dossier::create(&expected, request.evidence(), guard)?;
     let decision = crate::dossier::verify(&manifest, request.evidence(), &expected)?;
     print_json(&serde_json::json!({
         "schema": crate::dossier::SCHEMA,
@@ -2630,6 +2767,7 @@ fn run_reproduce(
     request: workflow::ReproduceRequest,
     nomination: &Path,
     output: &Path,
+    guard: &ReapingGuard<'_>,
 ) -> Result<Status, String> {
     require_regular_file(nomination, "NOMINATION")?;
     let expected: crate::dossier::Request = crate::dossier::load(nomination)?;
@@ -2638,7 +2776,7 @@ fn run_reproduce(
     require_independent_nomination(nomination, &evidence)?;
     let output = validate_new_output(output, &evidence, &expected)?;
     let manifest = evidence.join("verification.json");
-    let decision = crate::reproduce::reproduce(&manifest, &expected, &output)?;
+    let decision = crate::reproduce::reproduce(&manifest, &expected, &output, guard)?;
     print_json(&serde_json::json!({
         "schema": crate::dossier::SCHEMA,
         "evidence": evidence,
@@ -2964,79 +3102,112 @@ struct CommandOutput {
     details: Vec<String>,
     captured_stdout: String,
     stdout_truncated: bool,
-    #[cfg(test)]
-    child_id: u32,
 }
 
-/// Owns the spawned direct child and, on Unix, its process group. Descendants can be
-/// signaled as a group, but only the direct child can be waited on here; the OS reaper
-/// owns any descendants reparented by group termination.
-struct ChildOwner {
-    child: Child,
+struct ChildOwner<'invocation> {
+    child: Option<Child>,
+    group: ReservedChildGroup<'invocation>,
+    guard: ReapingGuard<'invocation>,
     direct_child_reaped: bool,
-    #[cfg(unix)]
-    process_group_cleaned: bool,
+    cleanup_result: Option<Result<(), String>>,
 }
 
-impl ChildOwner {
+impl<'invocation> ChildOwner<'invocation> {
+    fn new(child: Child, group: ReservedChildGroup<'invocation>, guard: ReapingGuard<'invocation>) -> Self {
+        Self {
+            child: Some(child),
+            group,
+            guard,
+            direct_child_reaped: false,
+            cleanup_result: None,
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        let Some(child) = self.child.as_mut() else {
+            return Err(std::io::Error::other("workflow command child ownership was transferred"));
+        };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                self.direct_child_reaped = true;
+                Ok(Some(status))
+            }
+            Ok(None) => Ok(None),
+            Err(error) => {
+                self.retain_unwaitable_member();
+                Err(error)
+            }
+        }
+    }
+
     fn cleanup(&mut self) -> Result<(), String> {
+        if let Some(result) = &self.cleanup_result {
+            return result.clone();
+        }
+
+        let result = self.cleanup_once();
+        if let Err(error) = &result {
+            self.guard.record_cleanup_failure(error);
+        }
+        self.cleanup_result = Some(result.clone());
+        result
+    }
+
+    fn cleanup_once(&mut self) -> Result<(), String> {
         let mut errors = Vec::new();
-        #[cfg(unix)]
-        if !self.process_group_cleaned {
-            match Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .env_clear()
-                .env("LC_ALL", "C")
-                .output()
-            {
-                Ok(output) if output.status.success() => self.process_group_cleaned = true,
-                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
-                    self.process_group_cleaned = true;
-                }
-                Ok(output) => errors.push(format!(
-                    "process-group cleanup: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                )),
-                Err(error) => errors.push(format!("process-group cleanup: {error}")),
-            }
+        if let Err(error) = self.group.terminate() {
+            errors.push(format!("process-group cleanup: {}", error.diagnostic()));
         }
-        // Non-Unix targets can stop and reap only the direct child; Unix process
-        // groups additionally cover descendants, which the OS reaper ultimately reaps.
 
-        if !self.direct_child_reaped {
-            match self.child.try_wait() {
-                Ok(Some(_)) => self.direct_child_reaped = true,
-                Ok(None) | Err(_) => {
-                    let kill_error = self.child.kill().err();
-                    match self.child.wait() {
-                        Ok(_) => self.direct_child_reaped = true,
-                        Err(error) => errors.push(match kill_error {
-                            Some(kill) => format!("child cleanup kill: {kill}; child reap: {error}"),
-                            None => format!("child reap: {error}"),
-                        }),
-                    }
+        if self.direct_child_reaped {
+            self.child.take();
+        } else if let Some(mut child) = self.child.take() {
+            match wait_for_direct_child(&mut child) {
+                Ok(()) => self.direct_child_reaped = true,
+                Err(DirectChildWaitFailure::Deadline) => {
+                    self.guard.retain_member(child, "workflow command child");
+                    errors.push("workflow command child reap timed out; retained for invocation shutdown".into());
+                }
+                Err(DirectChildWaitFailure::Ownership(error)) => {
+                    self.guard.retain_unwaitable_member(child, "workflow command child");
+                    errors.push(format!("workflow command child wait failed: {error}; retained for invocation shutdown"));
                 }
             }
         }
 
-        #[cfg(unix)]
-        let complete = self.process_group_cleaned && self.direct_child_reaped;
-        #[cfg(not(unix))]
-        let complete = self.direct_child_reaped;
-        if complete && errors.is_empty() {
-            Ok(())
-        } else if errors.is_empty() {
-            Err("workflow command cleanup is incomplete".into())
-        } else {
-            Err(errors.join("; "))
+        if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+    }
+
+    fn retain_unwaitable_member(&mut self) {
+        if let Some(child) = self.child.take() {
+            self.guard.retain_unwaitable_member(child, "workflow command child");
         }
     }
 }
 
-impl Drop for ChildOwner {
+enum DirectChildWaitFailure {
+    Deadline,
+    Ownership(std::io::Error),
+}
+
+fn wait_for_direct_child(child: &mut Child) -> Result<(), DirectChildWaitFailure> {
+    let deadline = Instant::now() + DIRECT_CHILD_REAP_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(()),
+            Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
+            Ok(None) => return Err(DirectChildWaitFailure::Deadline),
+            Err(error) => return Err(DirectChildWaitFailure::Ownership(error)),
+        }
+    }
+}
+
+impl Drop for ChildOwner<'_> {
     fn drop(&mut self) {
-        if let Err(error) = self.cleanup() {
-            eprintln!("workflow cleanup: {error}");
+        if self.cleanup_result.is_none() {
+            if let Err(error) = self.cleanup() {
+                eprintln!("workflow cleanup: {error}");
+            }
         }
     }
 }
@@ -3045,7 +3216,9 @@ fn run_owned_command(
     command: &mut Command,
     scratch: &mut ScratchDir,
     timeout: Duration,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CommandOutput, String> {
+    guard.ensure_active()?;
     let id = next_scratch_id();
     let stdout_path = scratch.path().join(format!("command-{id}.stdout"));
     let stderr_path = scratch.path().join(format!("command-{id}.stderr"));
@@ -3063,26 +3236,30 @@ fn run_owned_command(
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    let child = command.spawn().map_err(|error| format!("start workflow command: {error}"))?;
-    #[cfg(test)]
-    let child_id = child.id();
-    let mut owner = ChildOwner {
-        child,
-        direct_child_reaped: false,
-        #[cfg(unix)]
-        process_group_cleaned: false,
+    let mut group = guard
+        .spawn_anchor()
+        .map_err(|error| format!("reserve workflow command process group: {}", error.diagnostic()))?;
+    let child = match group.spawn_member(command) {
+        Ok(child) => child,
+        Err(error) => {
+            let primary = format!("start workflow command: {}", error.diagnostic());
+            return Err(match group.terminate() {
+                Ok(()) => primary,
+                Err(cleanup) => {
+                    let diagnostic = format!("process-group cleanup failed: {}", cleanup.diagnostic());
+                    guard.record_cleanup_failure(&diagnostic);
+                    format!("{primary}; {diagnostic}")
+                }
+            });
+        }
     };
+    let mut owner = ChildOwner::new(child, group, guard.clone());
     let deadline = Instant::now() + timeout;
     let mut exit = None;
     let mut timed_out = false;
     let mut wait_error = None;
     loop {
-        match owner.child.try_wait() {
+        match owner.try_wait() {
             Ok(Some(status)) => {
                 exit = Some(status);
                 break;
@@ -3134,8 +3311,6 @@ fn run_owned_command(
         details,
         captured_stdout,
         stdout_truncated,
-        #[cfg(test)]
-        child_id,
     })
 }
 
@@ -3180,6 +3355,98 @@ fn next_scratch_id() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    fn exhaustive_prerequisite_fixture() -> (ScratchDir, PathBuf, PathBuf, PathBuf) {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let scratch = ScratchDir::new(&repo).unwrap().unwrap();
+        let root = scratch.path().join("repository");
+        let adapter = root.join("verification/adapter/target/verif/a2-verification");
+        let oracle = root.join("verification/lean/.lake/build/bin/oracle");
+        std::fs::create_dir_all(adapter.parent().unwrap()).unwrap();
+        std::fs::create_dir_all(oracle.parent().unwrap()).unwrap();
+        std::fs::write(&adapter, b"previous adapter image").unwrap();
+        std::fs::write(&oracle, b"oracle image").unwrap();
+        let root = root.canonicalize().unwrap();
+        (scratch, root, adapter, oracle)
+    }
+
+    #[cfg(target_os = "linux")]
+    fn replace_file_atomically(path: &Path, contents: &[u8]) {
+        let mut replacement_name = path.file_name().unwrap().to_os_string();
+        replacement_name.push(".replacement");
+        let replacement = path.with_file_name(replacement_name);
+        std::fs::write(&replacement, contents).unwrap();
+        std::fs::rename(replacement, path).unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_accepts_same_bytes_after_standard_path_replacement() {
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+        let executing_bytes = std::fs::read(std::env::current_exe().unwrap()).unwrap();
+
+        replace_file_atomically(&adapter, &executing_bytes);
+
+        assert_eq!(exhaustive_prerequisite_error(&root, &oracle), None);
+        scratch.cleanup().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_rejects_different_standard_adapter_bytes() {
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+
+        replace_file_atomically(&adapter, b"different adapter image");
+
+        let reason = exhaustive_prerequisite_error(&root, &oracle).unwrap();
+        assert!(reason.contains("standard adapter executable bytes differ"), "{reason}");
+        scratch.cleanup().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_rejects_symlinked_standard_adapter() {
+        use std::os::unix::fs::symlink;
+
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+        let executing = std::env::current_exe().unwrap();
+        std::fs::remove_file(&adapter).unwrap();
+        symlink(executing, &adapter).unwrap();
+
+        let reason = exhaustive_prerequisite_error(&root, &oracle).unwrap();
+        assert!(reason.contains("standard adapter is not a regular file"), "{reason}");
+        scratch.cleanup().unwrap();
+    }
+
+    #[test]
+    fn full_checks_keep_failed_rows_without_dispatch_after_cleanup_failure() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
+        guard.record_cleanup_failure("prior child cleanup failed");
+        let mut dispatched = 0;
+
+        let report = workflow::run_full(Profile::ReferenceV1, |_, _| {
+            run_full_check_with_guard(&guard, || {
+                dispatched += 1;
+                Ok(CheckResult::status(Status::Pass))
+            })
+        });
+
+        assert_eq!(dispatched, 0);
+        assert_eq!(report.checks.len(), FullCheck::ALL.len());
+        assert_eq!(report.status, Status::Fail);
+        assert!(report.checks.iter().all(|check| check.status == Status::Fail));
+        assert!(report.checks.iter().all(|check| {
+            check.rows.len() == 1 && check.rows[0].status == Status::Fail
+        }));
+
+        drop(guard);
+        assert!(invocation.shutdown().unwrap_err().contains("prior child cleanup failed"));
+    }
 
     fn args(values: &[&str]) -> Vec<OsString> {
         values.iter().map(OsString::from).collect()
@@ -3845,12 +4112,15 @@ mod tests {
             .canonicalize()
             .unwrap();
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         let output = run_owned_command(
             Command::new("sh")
                 .arg("-c")
                 .arg("printf failure-out; printf failure-err >&2; exit 9"),
             &mut scratch,
             Duration::from_secs(5),
+            &guard,
         )
         .unwrap();
         assert_eq!(output.exit.and_then(|status| status.code()), Some(9));
@@ -3858,6 +4128,8 @@ mod tests {
         assert!(output.details.iter().any(|detail| detail.contains("failure-out")));
         assert!(output.details.iter().any(|detail| detail.contains("failure-err")));
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[test]
@@ -3917,14 +4189,18 @@ mod tests {
             .join("../..")
             .canonicalize()
             .unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
         let relative = "empty-required-corpus.jsonl";
         std::fs::write(scratch.path().join(relative), "\n").unwrap();
-        let rows = run_compare_corpus(scratch.path(), Path::new("/unused-oracle"), relative);
+        let rows = run_compare_corpus(scratch.path(), Path::new("/unused-oracle"), relative, &guard);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].id, format!("conformance/{relative}/empty"));
         assert_eq!(rows[0].status, Status::NotRun);
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[test]
@@ -3981,14 +4257,8 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn assert_group_stopped(pid: u32, group: u32) {
-        let stopped = process_stops(pid);
-        if !stopped {
-            let _ = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{group}")])
-                .status();
-        }
-        assert!(stopped, "workflow left descendant process {pid} running");
+    fn assert_process_stopped(pid: u32) {
+        assert!(process_stops(pid), "workflow left descendant process {pid} running");
     }
 
     #[cfg(unix)]
@@ -3999,6 +4269,8 @@ mod tests {
             .canonicalize()
             .unwrap();
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         for code in [0, 9] {
             let pid_path = scratch.path().join(format!("descendant-{code}.pid"));
             let output = run_owned_command(
@@ -4010,6 +4282,7 @@ mod tests {
                     .arg(code.to_string()),
                 &mut scratch,
                 Duration::from_secs(5),
+                &guard,
             )
             .unwrap();
             assert_eq!(output.exit.and_then(|status| status.code()), Some(code));
@@ -4019,20 +4292,61 @@ mod tests {
                 assert!(output.details.iter().any(|detail| detail.contains("child-output")));
             }
             let descendant: u32 = std::fs::read_to_string(&pid_path).unwrap().trim().parse().unwrap();
-            assert_group_stopped(descendant, output.child_id);
+            assert_process_stopped(descendant);
         }
 
         let output = run_owned_command(
-            Command::new("tail").args(["-f", "/dev/null"]),
+            Command::new("sh").arg("-c").arg("tail -f /dev/null & echo $!; wait"),
             &mut scratch,
             Duration::ZERO,
+            &guard,
         )
         .unwrap();
         assert!(output.exit.is_none());
         assert!(output.timed_out);
         assert_eq!(output.cleanup_error, None);
-        assert_group_stopped(output.child_id, output.child_id);
+        let descendant: u32 = output.captured_stdout.trim().parse().unwrap();
+        assert_process_stopped(descendant);
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn child_owner_drop_retains_completed_group_cleanup_failure() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut anchor = Command::new("sh");
+        anchor.arg("-c").arg("IFS= read -r blocked");
+        let mut group = guard.spawn_test_anchor(anchor).unwrap();
+        let mut failed_helper = Command::new("sh");
+        failed_helper.arg("-c").arg("exit 7");
+        group.set_signal_test(failed_helper);
+        let mut member_command = Command::new("sh");
+        member_command.arg("-c").arg("exit 0");
+        let member = group.spawn_member(&mut member_command).unwrap();
+        let mut owner = ChildOwner::new(member, group, guard.clone());
+
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            match owner.try_wait().unwrap() {
+                Some(status) => {
+                    assert_eq!(status.code(), Some(0));
+                    break;
+                }
+                None => {
+                    assert!(Instant::now() < deadline, "workflow test child did not exit");
+                    std::thread::yield_now();
+                }
+            }
+        }
+        drop(owner);
+
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        let shutdown = invocation.shutdown().unwrap_err();
+        assert!(shutdown.contains("process-group cleanup: group signal helper exited with exit status: 7"));
     }
 
     #[test]

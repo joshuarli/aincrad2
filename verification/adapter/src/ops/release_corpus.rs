@@ -634,6 +634,24 @@ mod tests {
         }).expect("valid release manifest fixture")
     }
 
+    // World decode faults precede cross-pack links, and trailing bytes keep their own role-specific class.
+    #[test]
+    fn pack_body_refusal_recipes_pin_role_specific_reader_classes() {
+        let recipes = include_str!("../../../corpus/releases/recipes.jsonl");
+        for (id, class) in [
+            ("decode-limit-container-world", "decode-limit-exceeded-world"),
+            ("pack-trailing-battle", "trailing-pack-data-battle"),
+        ] {
+            let recipe = recipes
+                .lines()
+                .map(|line| serde_json::from_str::<Value>(line).expect("release recipe JSON"))
+                .find(|recipe| recipe.get("id").and_then(Value::as_str) == Some(id))
+                .unwrap_or_else(|| panic!("release recipe {id} is present"));
+            assert_eq!(recipe.get("rust").and_then(Value::as_str), Some(class), "{id} Native expectation");
+            assert_eq!(recipe.get("reader").and_then(Value::as_str), Some(class), "{id} reader expectation");
+        }
+    }
+
     #[test]
     fn release_register_rejects_original_rel10_duplicates_and_loads_consolidated_file() {
         let canonical = include_str!("../../../contracts/release.json");

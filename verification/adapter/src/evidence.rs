@@ -247,6 +247,20 @@ pub fn digest_file(path: &Path) -> Result<String, String> {
     Ok(digest_bytes(&bytes))
 }
 
+/// Returns a path to the executable image currently held by this process for identity hashing.
+#[cfg(target_os = "linux")]
+pub(crate) fn executing_executable_path() -> Result<PathBuf, String> {
+    // The kernel-provided procfs link continues to identify this image after its pathname is
+    // replaced or unlinked. Reading or canonicalizing the link would lose that inode identity.
+    Ok(crate::child_group::executing_driver().to_path_buf())
+}
+
+/// Keeps the existing path lookup on platforms without Linux's executable-image procfs link.
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn executing_executable_path() -> Result<PathBuf, String> {
+    std::env::current_exe().map_err(|error| error.to_string())
+}
+
 pub fn digest_bytes(bytes: &[u8]) -> String {
     blake3::hash(bytes).to_hex().to_string()
 }
@@ -330,6 +344,88 @@ pub struct DetectionRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn executing_executable_hash_survives_same_path_replacement() {
+        use std::io::{Read, Write};
+        use std::process::{Child, Command, Stdio};
+
+        const CHILD_MODE: &str = "A2_TEST_EXECUTING_IMAGE_CHILD";
+        const TEST_NAME: &str = "evidence::tests::executing_executable_hash_survives_same_path_replacement";
+        if std::env::var_os(CHILD_MODE).is_some() {
+            let mut expected = String::new();
+            std::io::stdin().read_to_string(&mut expected).unwrap();
+            let executable = executing_executable_path().unwrap();
+            let metadata = std::fs::metadata(&executable).unwrap();
+            assert!(metadata.is_file());
+            use std::os::unix::fs::PermissionsExt;
+            assert_ne!(metadata.permissions().mode() & 0o111, 0);
+            assert_eq!(digest_file(&executable).unwrap(), expected);
+            return;
+        }
+
+        struct Scratch(PathBuf);
+        impl Drop for Scratch {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        struct RunningChild(Option<Child>);
+        impl Drop for RunningChild {
+            fn drop(&mut self) {
+                if let Some(child) = &mut self.0 {
+                    if !matches!(child.try_wait(), Ok(Some(_))) {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                    }
+                }
+            }
+        }
+
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let scratch_path = repo.join(".work/tmp/harness/executing-image").join(std::process::id().to_string());
+        std::fs::create_dir_all(scratch_path.parent().unwrap()).unwrap();
+        std::fs::create_dir(&scratch_path).unwrap();
+        let _scratch = Scratch(scratch_path.clone());
+        let executable = std::env::current_exe().unwrap();
+        let copied_executable = scratch_path.join("adapter-test");
+        std::fs::copy(executable, &copied_executable).unwrap();
+        let expected_digest = digest_file(&copied_executable).unwrap();
+        let replacement = b"replacement executable bytes";
+        let replacement_digest = digest_bytes(replacement);
+        assert_ne!(expected_digest, replacement_digest);
+
+        let mut child = RunningChild(Some(
+            Command::new(&copied_executable)
+                .args(["--exact", TEST_NAME])
+                .env(CHILD_MODE, "1")
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .unwrap(),
+        ));
+        std::fs::remove_file(&copied_executable).unwrap();
+        std::fs::write(&copied_executable, replacement).unwrap();
+        assert_eq!(digest_file(&copied_executable).unwrap(), replacement_digest);
+        child
+            .0
+            .as_mut()
+            .unwrap()
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(expected_digest.as_bytes())
+            .unwrap();
+        let output = child.0.take().unwrap().wait_with_output().unwrap();
+        assert!(
+            output.status.success(),
+            "child hash check failed: {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 
     fn artifact_reference(path: &str) -> serde_json::Value {
         serde_json::json!({"path":path,"byte_len":17,"blake3":"a".repeat(64),"mode":420})

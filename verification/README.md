@@ -34,7 +34,8 @@ missing producer output remains `not-run` rather than being inferred from struct
 matrix checks. The paired information small-state run emits separate conformance rows
 and a `bounded-exhaustive` completion row; its bound covers initial observation and
 decision pairs, not state transitions. The workflow retains every result and continues
-after failures. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
+after ordinary evidence failures. Terminal cleanup failure prevents later effectful
+dispatch while preserving failed runner rows. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
 `unsupported`, and `not-applicable` remain nonpassing. Mutation evidence is checked
 against each current patch and expectation digest. The workflow checks retained records;
 it does not rerun every mutation by default, and a build failure is never a mutation
@@ -48,17 +49,23 @@ and scratch directory on every normal success or error return, reports cleanup f
 and exits nonzero if the case set is incomplete or any case does not pass.
 
 `make verification-release RELEASE=/abs/release ENGINE=/abs/worldlab
-PROFILE=reference-v1 EVIDENCE=/abs/new-evidence NOMINATION=/abs/request-v3.json`
+PROFILE=reference-v1 EVIDENCE=/abs/new-evidence NOMINATION=/abs/request-v5.json`
 creates and evaluates a dossier for the nominated immutable release and executable.
-The independent dossier `/3` request must pin the case map and every required input;
+The independent dossier `/5` request must pin the case map and every required input;
 the release, executable, and profile flags must agree with those retained paths and
 the case-map profile. The evidence directory must be new and outside the release
 directory. `make verification-reproduce EVIDENCE=/abs/evidence
-NOMINATION=/abs/request-v3.json OUTPUT=/abs/new-reproduction` rechecks the retained
+NOMINATION=/abs/request-v5.json OUTPUT=/abs/new-reproduction` rechecks the retained
 dossier and reruns its retained commands into a separate, new output directory; run it
 from a second worktree for independent reproduction. Both commands require the
 recorded evidence bindings and fail closed when an input or required result is missing
 or differs. There is no fallback to older dossier formats.
+
+Proof credit uses `audited-proof`, not raw checker exit. The adapter rebuilds the
+retained cache-free specification, runs its fixed statement/axiom audit against the
+retained proof registry, then performs fresh kernel replay with the retained Lean
+runtime. All three stages and copied input identities must agree. This is unsigned
+local evidence, not publisher authentication or proof of the Rust implementation.
 
 The direct CLI forms are `workflow full --root ROOT --oracle ORACLE --evidence
 EVIDENCE --profile PROFILE`, `workflow drills --root ROOT`, `workflow release --release
@@ -137,16 +144,99 @@ certificate supplements rather than replaces the Markdown review document.
 
 ## Actual-executable A42 matrix pair
 
-Pair reports now use the breaking `a2-matrix-pair/4` format. Its typed subject
+Pair reports now use the breaking `a2-matrix-pair/5` format. Its typed subject
 distinguishes actual server execution, adapter-linked execution with an actual oracle,
 and unexecuted files supplied with observations. The closed producer capabilities are
-`captured-a42-server`, `captured-wire-boundary` and `supplied-observations`, respectively.
+`captured-a42-server`, `captured-wire-boundary`, `captured-release-init` and
+`supplied-observations`. Release initialization has its own completed capability;
+it cannot masquerade as a completed state trace.
 Every current producer records `developmental-unqualified`: these reports do not
-nominate an executable, establish build parity or qualify an R8 row. Older `/3`
+nominate an executable, establish build parity or qualify an R8 row. Older `/3` and `/4`
 reports are historical unqualified evidence and are rejected by the current reader.
 Opaque native-fault and artifact-fault labels have no registered producer and are
 rejected. Report parsing validates file facts and trace completion; it cannot
 authenticate externally fabricated reports.
+
+### Retained release initialization pairs
+
+`a2-verification matrix-release-init --file REQUEST --root REPO` executes the
+registered A39 retained-fixture refusal/control pair. The strict request is:
+
+```json
+{
+  "schema": "a2-matrix-release-init-request/1",
+  "pair_definition": "/absolute/repo/verification/corpus/paired/a39-release-init-example.json",
+  "adapter_executable": "/absolute/path/to/a2-verification",
+  "oracle_executable": "/absolute/path/to/oracle",
+  "evidence_root": "/absolute/private/retained-evidence",
+  "timeout_ms": 30000
+}
+```
+
+The pair definition uses `a2-r8-paired-release-init-inputs/1` with `row`,
+`request_source`, actual `case` and `control` request IDs, `contrast_field` equal to
+`/params/release`, and nonempty `scope`. Each of `case_expected` and
+`control_expected` independently names `native` and `oracle` results. The case
+must declare the same named `{"kind":"refused","class":"loader-class"}` on
+both sides; the control must declare `{"kind":"applied"}` on both. Different
+expected classes remain unsupported parity, not agreement.
+
+The source under `verification/corpus/matrix/release-init/` contains exactly two
+LF-terminated, canonical wire2 Init requests, case then control. Both use the
+release domain and `release.params/1`; only the safe relative `params.release`
+reference differs after excluding IDs. Changing the reference proves selection of
+two retained fixtures, not a one-field artifact mutation. There are no fake trace
+steps, Validate or Transition calls. The ordinary nonempty trace rules are unchanged.
+
+Both actual peers and the identity child receive the explicit `A2_EVIDENCE_ROOT`;
+inherited root selection is ignored and `A2_CARDINAL` is removed. The adapter must
+be the executing driver's actual bytes and use its compile-time source root, as
+with ordinary pairs. One timeout of 1 to 60,000 milliseconds covers launch,
+identity, all four Init answers and successful peer completion. Owned process
+groups, reap and pipe-worker cleanup use separate bounded termination budgets;
+cleanup failures are reported alongside the primary execution failure.
+Numeric group-signaling authority is consumed by the termination attempt. Completed
+cleanup retains its result; repeated abort or Drop does not signal that group again,
+including after a worker failure. An unreaped child may still need a later bounded
+cleanup attempt, without regaining numeric group authority. An unreaped same-driver
+anchor reserves group identity while the signal helper may still act. A real
+status-collection probe grants the borrowed reaping guard; unknown policy cannot
+grant it. One shared permit prevents replacement signal helpers while another is
+pending. Pending children/workers and fully observed cleanup failures stay in the
+invocation owner, and exclusive shutdown requires all live guards/groups to be
+released first. This assumes no foreign child reaper or later signal-policy change;
+it is not universal process supervision. Configuration currently supports Linux
+only and explicitly refuses macOS pending descriptor-spawn ordering review.
+Linux also requires a trusted, accessible kernel proc mount: probes and anchors
+execute through `/proc/self/exe` so replacing the driver pathname does not select
+a different executable or leave a deleted pathname as the launch target.
+
+Fixture directories must already exist under private, trusted, unreplaced parents.
+Capture does not inspect, repair or materialize a malformed fixture. It records a
+sorted immediate ordinary-file census, file bytes identities, and root/file OS
+identities. Missing payloads and undeclared files reach both real loaders unchanged.
+At most 64 entries and 128 MiB total captured bytes, including the manifest and
+undeclared files, are supported. The manifest is bounded to 64 KiB, known JSON
+payloads to 8 MiB, and pack or undeclared files to 32 MiB, before allocation and
+again while reading against growth. Links, nested directories, special files,
+non-UTF-8 names, absent roots and over-bound fixtures are unsupported captures,
+not evidence of a loader refusal. Persistent additions, deletion, replacement or
+content changes fail completion and re-admission. These checks do not defeat an
+adversarial write-and-restore between peer reads; retained inputs must stay private.
+
+Reports use `captured-release-init`, adapter-linked subjects,
+`inspected-init-fixtures` release usage, and `release-init` sources. Sources bind
+the bounded request file, pair definition, exact request-source bytes, explicit
+evidence root, both fixture references/census digests and captured current source
+tree. Header release identity belongs only to the actually accepted control;
+no malformed-case identity or execution authorization is inferred from it. Strict
+`mode: init` observations retain one exact request, one full reply, an independently
+authored expectation and successful peer completion per member and side.
+Unexpected case acceptance, refused control, matched Unsupported/IntegrityFailure,
+wire errors, mismatched identity/input/effects, timeout, nonzero exits and extra
+records cannot publish a completed report. A refused Init is a completed call, not
+a completed state trace. The evidence remains `developmental-unqualified`, and A40
+retained-handle/archive/relocation behavior is outside this init-only capability.
 
 `a2-verification matrix-boundary --file REQUEST --root REPO` executes an ordinary
 canonical case/control pair against the explicitly selected adapter and oracle.
@@ -226,8 +316,9 @@ Reports publish atomically into new immutable evidence files.
 allocation, and flushes each reply before reading the next record. CRLF and partial
 EOF records are rejected; protocol errors remain nonpassing at EOF. EOF after
 complete records closes the conversation cleanly. Child processes run in owned
-process groups on Linux and macOS; descendants that deliberately detach are outside
-that supervision boundary. Harness IPC tests do not qualify native semantics.
+process groups on the audited Linux target; macOS group workflows are refused.
+Descendants that deliberately detach are outside that supervision boundary.
+Harness IPC tests do not qualify native semantics.
 
 `a2-verification matrix-a42 --file REQUEST --root REPO` runs the bounded A42
 stale-writer case and its current-owner control through the named server executable.

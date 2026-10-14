@@ -226,8 +226,8 @@ fn first_difference(step: usize, m: &Record, p: &Record) -> Option<Divergence> {
         ("result", crate::wire::encode_result(&m.result), crate::wire::encode_result(&p.result)),
         (
             "events",
-            m.events.iter().map(enc).collect::<Vec<_>>().join(","),
-            p.events.iter().map(enc).collect::<Vec<_>>().join(","),
+            enc(&Json::Arr(m.events.clone())),
+            enc(&Json::Arr(p.events.clone())),
         ),
         (
             "random",

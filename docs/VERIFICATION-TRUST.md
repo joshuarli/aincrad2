@@ -11,6 +11,20 @@ remaining qualification gaps are scoped in the
 subject or authenticates a dossier. Mutation report admission remains disabled
 pending stable fresh mutant artifacts.
 
+The reserved-group supervisor is verified only on Linux. Before granting a
+capability it must collect a real same-driver probe's successful exit; inherited
+auto-reaping or unknown wait ownership cannot grant signaling authority. An
+unreaped anchor reserves each group identity until its one numeric signal helper
+is reaped. This assumes no later signal-policy change or foreign child reaper.
+Pending children and pipe workers remain owned through error presentation;
+exclusive shutdown requires live borrowed group capabilities to be released.
+Cleanup failures forbid a new effectful phase and cannot be erased by eventual cleanup.
+Each helper/anchor cleanup window and the invocation shutdown pass is bounded;
+these are not a measured process-tree resource bound. macOS configuration is
+rejected until concurrent descriptor creation/spawn ordering is audited. Caller
+migration is integrated; actual frozen-CLI verification remains required before
+claiming completed pipeline qualification.
+
 | Component | Assumption | Relevant evidence |
 |---|---|---|
 | Specification | The reviewed statement and semantic dependency closure express intended behavior | Independent reviews, positive witnesses and weakened-model counterexamples |
@@ -26,8 +40,10 @@ pending stable fresh mutant artifacts.
 The axiom policy permits only the reviewed allow-list. Kernel replay alone does not
 reject admitted results: the axiom audit is a separate obligation. No external Lean
 checker is qualified by the dossier mechanism. A fresh replay of prebuilt objects is
-not a clean rebuild from source. Qualification must separately rebuild the pinned
-proof inputs without untrusted cached objects and retain that build's result.
+not a clean rebuild from source. Dossier `/5` admits proof credit only through the
+fixed fresh-source build, new exact-registry statement/axiom audit and fresh kernel
+replay pipeline. It rechecks the pinned runtime, source, compiled closure and audit
+bytes; the retained stage report is unsigned evidence, not authentication.
 
 Commands run with a cleared environment and exactly the nomination's explicit
 overrides. Every command has a timeout and retained stdout/stderr. The runner kills
@@ -36,8 +52,8 @@ reaps its direct child with a bounded cancellation wait. Already orphaned descen
 are stopped by the group signal; orphan zombies belong to the OS reaper, not this
 runner. Trusted recipes must not escape their group. Cleanup errors are appended
 without masking the primary failure; a passing execution becomes inconclusive if
-cleanup fails. Linux/macOS supply the trusted `/bin/kill`
-utility for group cleanup. No production credentials belong in an override. The current runner is
+cleanup fails. The trusted `/bin/kill` utility supplies group cleanup; the
+reserved supervisor's supported-target restriction still applies. No production credentials belong in an override. The current runner is
 not a sandbox for hostile nominated programs, an authenticated publisher or a
 general build-system reproducibility guarantee. Recipes are reviewed, trusted local
 commands; their complete executable dependencies must be retained as inputs and named
@@ -51,7 +67,8 @@ An explicitly typed source snapshot preserves only the exact presentation alias
 with ordinary directory ancestors and a link-free target subtree. Both source
 and retained destination are validated; every other link/special file is refused.
 This narrow permission is not available to ordinary inputs or arbitrary evidence.
-Archival checks the copy against the nomination; release copies use the loader's
+Archival and reproduction check each source and destination against the nomination;
+unknown or missing retained inputs are refused. Release copies use the loader's
 held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
 the trusted-parent boundary. Each dossier/reproduction destination must be new;
 partial failed work remains diagnostic evidence and cannot pass a policy.

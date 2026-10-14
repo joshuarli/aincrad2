@@ -10,6 +10,8 @@ use a2_protocol::{Action, Turn};
 use a2_runtime::{AuthorityGeneration, GameSession, SessionInput, SimInstant};
 use a2_server::{Intent, ReceiptState, RealmWriter, Store};
 mod server_proxy;
+#[path = "../drill_scope.rs"]
+mod drill_scope;
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -432,7 +434,7 @@ fn run() -> Result<()> {
         Err(e) => ensure(e.contains("runtime build mismatch"),&e)?,
         Ok(_) => return Err("wrong executable identity recovered".into()),
     }
-    println!("{}",serde_json::json!({"case":"A43-wrong-build","status":"pass","host":"actual-server", "scope":"durable identity mismatch; altered actual executable checked separately below"}));
+    println!("{}",serde_json::json!({"case":"A43-wrong-build","status":"pass","host":"actual-server", "scope":drill_scope::WRONG_BUILD_SCOPE}));
     let realm = fresh(&binary,&url,release,"altered-executable")?;
     let altered = scratch.0.join("a2-server-altered-bytes");
     std::fs::copy(&binary,&altered).map_err(|e|e.to_string())?;

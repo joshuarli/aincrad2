@@ -61,8 +61,13 @@ target, profile, features, corpus and workload before choosing any numeric budge
 | Corpus size | Apparent bytes and file count under `verification/corpus` | unset |
 | Tool binary size | Built `a2-verification` bytes | unset |
 
-The current static census is 1,471,094 bytes of regular-file contents in 123 corpus files. The adapter binary is
-absent from this worktree's target directory, so its size is unmeasured. The reported eight-minute mutant loop
+At the closing-v4 subject `1412cf48`, `verification/corpus` contains 231 regular files totaling 1,863,528
+apparent bytes, with no symlinks. `verification/lean/.lake/build/lib/lean` contains 124 `.olean` files
+(127,885,864 bytes) and 124 `.ilean` files (5,959,114 bytes). The oracle executable is 9,866,560 bytes and the
+`a2-verification` adapter CLI is 36,565,376 bytes. Both executables include debug information and are
+unstripped; these are build artifact sizes, not release-size figures. No tool binary-size budget is set.
+Aggregate process-tree resident memory remains unmeasured: no attributable per-lane high-water value is
+available, so the existing 8 GB peak and 4 GB steady caps are unverified. The reported eight-minute mutant loop
 has no qualified baseline from this lane; treat that duration as an unverified report.
 
 Two campaign limits already constrain the proposal: a command over ten minutes is an egregious loop defect, and

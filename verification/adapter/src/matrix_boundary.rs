@@ -9,12 +9,63 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::trace::Case;
+use crate::child_group::{ReapingGuard,ReservedChildGroup};
 use crate::wire::{Json, ResultClass, V2_LIMITS};
 use crate::wire2::{self, Body, Record, Reply, Request};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 const MAX_REQUEST_BYTES: usize = 64 * 1024;
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+enum InitExpectation { Applied, Refused { class: String } }
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct InitExpectations { native: InitExpectation, oracle: InitExpectation }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReleaseInitRequest {
+    schema: String,
+    pair_definition: PathBuf,
+    adapter_executable: PathBuf,
+    oracle_executable: PathBuf,
+    evidence_root: PathBuf,
+    timeout_ms: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReleaseInitDefinition {
+    schema: String,
+    row: String,
+    request_source: String,
+    case: String,
+    control: String,
+    contrast_field: String,
+    scope: String,
+    case_expected: InitExpectations,
+    control_expected: InitExpectations,
+}
+
+fn validate_init_answer(request: &Request, line: &str, expectation: &InitExpectation,
+    implementation: &str) -> Result<Record, String> {
+    init_reference(request)?;
+    let record = parse_answer(request,line)?;
+    if record.implementation != implementation || !record.events.is_empty() || !record.random.is_empty() {
+        return Err("release Init reply has a different implementation or emitted effects".into());
+    }
+    match (&record.result,expectation,&record.post) {
+        (ResultClass::Refused(actual),InitExpectation::Refused { class },Json::Null) if actual == class => {},
+        (ResultClass::Applied(result),InitExpectation::Applied,Json::Obj(post))
+            if *result == Json::Obj(vec![]) && post.iter().any(|(key,value)| key == "schema"
+                && *value == Json::Str("release/1".into())) => {},
+        _ => return Err("release Init did not produce its authored named refusal or Applied release projection".into()),
+    }
+    Ok(record)
+}
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 compile_error!("boundary process supervision requires Linux or macOS process groups");
@@ -58,7 +109,7 @@ struct FileSnapshot {
 }
 
 #[derive(Clone, Copy)]
-enum CaptureMode { TrustedInput, BoundaryRequest }
+enum CaptureMode { TrustedInput, BoundaryRequest, BoundedInput { max_bytes: u64 } }
 
 impl FileSnapshot {
     fn capture(path: &Path) -> Result<(Self, Vec<u8>), String> {
@@ -69,10 +120,16 @@ impl FileSnapshot {
         Self::capture_with_mode(path, CaptureMode::BoundaryRequest)
     }
 
+    fn capture_bounded(path: &Path, max_bytes: u64) -> Result<(Self, Vec<u8>), String> {
+        Self::capture_with_mode(path,CaptureMode::BoundedInput { max_bytes })
+    }
+
     fn capture_with_mode(path: &Path, capture_mode: CaptureMode) -> Result<(Self, Vec<u8>), String> {
         let (bytes, metadata) = match capture_mode {
             CaptureMode::TrustedInput => super::runner::read_regular_file(path)?,
             CaptureMode::BoundaryRequest => read_boundary_request(path)?,
+            CaptureMode::BoundedInput { max_bytes } => read_bounded_regular(path,max_bytes,
+                &format!("unsupported capture input exceeds {max_bytes} bytes"))?,
         };
         Ok((Self { path: path.to_owned(), digest: blake3::hash(&bytes).to_hex().to_string(), metadata, capture_mode }, bytes))
     }
@@ -97,19 +154,24 @@ impl FileSnapshot {
 /// Check the named file before opening its contents, then bound the descriptor read
 /// independently so growth after the metadata check cannot allocate the whole file.
 fn read_boundary_request(path: &Path) -> Result<(Vec<u8>, std::fs::Metadata), String> {
+    read_bounded_regular(path,MAX_REQUEST_BYTES as u64,"boundary request exceeds 64 KiB")
+}
+
+fn read_bounded_regular(path: &Path, max_bytes: u64, limit_error: &str) -> Result<(Vec<u8>, std::fs::Metadata), String> {
     super::runner::reject_symlink_file(path)?;
     let named = std::fs::symlink_metadata(path).map_err(|error| format!("{}: {error}",path.display()))?;
-    if named.len() > MAX_REQUEST_BYTES as u64 { return Err("boundary request exceeds 64 KiB".into()); }
+    if named.len() > max_bytes { return Err(limit_error.into()); }
     let mut file = std::fs::File::open(path).map_err(|error| format!("{}: {error}",path.display()))?;
     let opened = file.metadata().map_err(|error| format!("{}: {error}",path.display()))?;
     if !super::runner::same_file(&opened,&named) || !opened.is_file() {
         return Err(format!("{} changed while it was opened",path.display()));
     }
-    if opened.len() > MAX_REQUEST_BYTES as u64 { return Err("boundary request exceeds 64 KiB".into()); }
-    let mut bytes = Vec::with_capacity(opened.len() as usize);
-    Read::by_ref(&mut file).take((MAX_REQUEST_BYTES + 1) as u64).read_to_end(&mut bytes)
+    if opened.len() > max_bytes { return Err(limit_error.into()); }
+    let capacity = usize::try_from(opened.len()).map_err(|_| "capture length exceeds addressable memory")?;
+    let mut bytes = Vec::with_capacity(capacity);
+    Read::by_ref(&mut file).take(max_bytes.checked_add(1).ok_or("invalid capture byte limit")?).read_to_end(&mut bytes)
         .map_err(|error| format!("{}: {error}",path.display()))?;
-    if bytes.len() > MAX_REQUEST_BYTES { return Err("boundary request exceeds 64 KiB".into()); }
+    if bytes.len() as u64 > max_bytes { return Err(limit_error.into()); }
     let after = file.metadata().map_err(|error| format!("{}: {error}",path.display()))?;
     let named_after = std::fs::symlink_metadata(path).map_err(|error| format!("{}: {error}",path.display()))?;
     if named_after.file_type().is_symlink() || !super::runner::same_file(&after,&named_after)
@@ -122,6 +184,159 @@ fn read_boundary_request(path: &Path) -> Result<(Vec<u8>, std::fs::Metadata), St
 fn parse_strict<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, String> {
     let value: super::StrictValue = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     serde_json::from_value(super::runner::json_value(&value)).map_err(|error| error.to_string())
+}
+
+fn check_absolute_directory(path: &Path) -> Result<std::fs::Metadata,String> {
+    if !path.is_absolute() { return Err("retained evidence directory must be absolute".into()); }
+    let mut current = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::RootDir => current.push(component.as_os_str()),
+            std::path::Component::Normal(name) => current.push(name),
+            _ => return Err("retained directory must not contain dot path components".into()),
+        }
+        let metadata = std::fs::symlink_metadata(&current).map_err(|error| format!("{}: {error}",current.display()))?;
+        if metadata.file_type().is_symlink() || !metadata.is_dir() {
+            return Err(format!("unsupported retained directory component {}",current.display()));
+        }
+    }
+    std::fs::symlink_metadata(path).map_err(|error| error.to_string())
+}
+
+fn hash_file_identity(digest: &mut blake3::Hasher, metadata: &std::fs::Metadata) {
+    use std::os::unix::fs::MetadataExt;
+    for value in [metadata.dev(),metadata.ino(),metadata.len(),metadata.mtime() as u64,
+        metadata.mtime_nsec() as u64,metadata.ctime() as u64,metadata.ctime_nsec() as u64] {
+        digest.update(&value.to_le_bytes());
+    }
+}
+
+/// Capture malformed directories without parsing or repairing their manifest. The
+/// bounded census preserves missing and undeclared ordinary files for the real loader.
+/// Parents and retained inputs must remain private and trusted throughout execution.
+struct FixtureCensus {
+    path: PathBuf,
+    digest: String,
+    files: Vec<FileSnapshot>,
+}
+
+impl FixtureCensus {
+    fn capture(path: &Path) -> Result<Self,String> {
+        let root = check_absolute_directory(path)?;
+        let mut entries = std::collections::BTreeMap::new();
+        let mut total_bytes = 0_u64;
+        for entry in std::fs::read_dir(path).map_err(|error| format!("{}: {error}",path.display()))? {
+            let entry = entry.map_err(|error| error.to_string())?;
+            if entries.len() == 64 { return Err("unsupported fixture capture: more than 64 immediate entries".into()); }
+            let name = entry.file_name().into_string().map_err(|_| "unsupported fixture capture: non-UTF-8 entry")?;
+            let metadata = std::fs::symlink_metadata(entry.path()).map_err(|error| error.to_string())?;
+            if !metadata.is_file() || metadata.file_type().is_symlink() {
+                return Err(format!("unsupported fixture capture: {name} is not an ordinary file"));
+            }
+            let max_bytes = if name == "release.json" { a2_release::MAX_MANIFEST_BYTES }
+                else if a2_release::PayloadRole::ALL.iter().any(|role| role.filename() == name
+                    && matches!(role,a2_release::PayloadRole::BuildInputs | a2_release::PayloadRole::EffectiveCalibration)) {
+                    a2_release::MAX_JSON_PAYLOAD_BYTES
+                } else { a2_release::MAX_PACK_BYTES };
+            if metadata.len() > max_bytes { return Err(format!("unsupported fixture capture: {name} exceeds {max_bytes} bytes")); }
+            total_bytes = total_bytes.checked_add(metadata.len()).ok_or("fixture byte count overflow")?;
+            if total_bytes > a2_release::MAX_TOTAL_PAYLOAD_BYTES {
+                return Err("unsupported fixture capture: aggregate bytes exceed the release payload bound".into());
+            }
+            entries.insert(name,(entry.path(),metadata,max_bytes));
+        }
+        let mut digest = blake3::Hasher::new();
+        digest.update(b"retained-release-init-census/1\0");
+        hash_file_identity(&mut digest,&root);
+        let mut files = Vec::with_capacity(entries.len());
+        for (name,(entry_path,listed,max_bytes)) in entries {
+            let (snapshot,bytes) = FileSnapshot::capture_bounded(&entry_path,max_bytes)?;
+            if !super::runner::same_file(&listed,&snapshot.metadata) || listed.len() != snapshot.metadata.len() {
+                return Err(format!("fixture entry changed while captured: {name}"));
+            }
+            digest.update(&(name.len() as u64).to_le_bytes());
+            digest.update(name.as_bytes());
+            digest.update(b"ordinary-file\0");
+            hash_file_identity(&mut digest,&snapshot.metadata);
+            digest.update(&(bytes.len() as u64).to_le_bytes());
+            digest.update(snapshot.digest.as_bytes());
+            files.push(snapshot);
+        }
+        let after = check_absolute_directory(path)?;
+        let mut after_identity = blake3::Hasher::new();
+        let mut before_identity = blake3::Hasher::new();
+        hash_file_identity(&mut before_identity,&root);
+        hash_file_identity(&mut after_identity,&after);
+        if before_identity.finalize() != after_identity.finalize() {
+            return Err("retained fixture root changed while captured".into());
+        }
+        Ok(Self { path:path.to_owned(),digest:digest.finalize().to_hex().to_string(),files })
+    }
+
+    fn verify(&self) -> Result<(),String> {
+        for file in &self.files { file.verify()?; }
+        if Self::capture(&self.path)?.digest != self.digest {
+            return Err(format!("retained fixture census changed: {}",self.path.display()));
+        }
+        Ok(())
+    }
+}
+
+fn init_reference(request: &Request) -> Result<&str,String> {
+    let Body::Init { params:Json::Obj(params) } = &request.body else { return Err("release pair requires Init parameters".into()); };
+    if request.domain != "release" || params.len() != 2 { return Err("release Init requires exactly release and schema parameters".into()); }
+    let (Some((release_key,Json::Str(reference))),Some((schema_key,Json::Str(schema)))) = (params.first(),params.get(1)) else {
+        return Err("release Init parameters must be strings".into());
+    };
+    if release_key != "release" || schema_key != "schema" || schema != "release.params/1"
+        || reference.is_empty() || reference.len() > 200 || reference.starts_with('/')
+        || !reference.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte,b'.' | b'_' | b'-' | b'/'))
+        || reference.split('/').any(|part| part.is_empty() || matches!(part,"." | "..")) {
+        return Err("release Init requires the registered schema and a safe relative fixture reference".into());
+    }
+    Ok(reference)
+}
+
+fn init_input(request: &Request) -> Value {
+    let mut input: Value = serde_json::from_str(&wire2::encode_request(request)).expect("encoded request is JSON");
+    input.as_object_mut().expect("encoded request is an object").remove("id");
+    input
+}
+
+fn load_init_requests(bytes: &[u8], definition: &ReleaseInitDefinition) -> Result<(Request,Request),String> {
+    if definition.schema != "a2-r8-paired-release-init-inputs/1" || definition.row != "A39"
+        || definition.contrast_field != "/params/release" || definition.scope.trim().is_empty()
+        || definition.case == definition.control || !super::valid_identifier(&definition.case)
+        || !super::valid_identifier(&definition.control) {
+        return Err("unsupported release-init pair: requires registered A39 inputs and fixture-reference contrast".into());
+    }
+    match (&definition.case_expected.native,&definition.case_expected.oracle,
+        &definition.control_expected.native,&definition.control_expected.oracle) {
+        (InitExpectation::Refused { class:native },InitExpectation::Refused { class:oracle },
+            InitExpectation::Applied,InitExpectation::Applied) if !native.trim().is_empty() && native == oracle => {},
+        _ => return Err("release-init expectations require one agreed named refusal and an Applied control; differing classes are unsupported parity".into()),
+    }
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    if !text.ends_with('\n') || text.contains('\r') { return Err("init source requires complete LF records".into()); }
+    let lines: Vec<_> = text.strip_suffix('\n').expect("checked newline").split('\n').collect();
+    if lines.len() != 2 { return Err("init source must contain exactly the two selected requests".into()); }
+    let parse = |line: &str| -> Result<Request,String> {
+        let request = wire2::parse_request(line,|domain| domain == "release").map_err(|error| format!("init request: {error:?}"))?;
+        if wire2::encode_request(&request) != line { return Err("init source request is not canonical wire2 encoding".into()); }
+        init_reference(&request)?;
+        Ok(request)
+    };
+    let case = parse(lines[0])?;
+    let control = parse(lines[1])?;
+    if case.id != definition.case || control.id != definition.control || case.profile != control.profile {
+        return Err("init source IDs or profiles differ from the registered pair".into());
+    }
+    let case_input = serde_json::from_value::<super::StrictValue>(init_input(&case)).map_err(|error| error.to_string())?;
+    let control_input = serde_json::from_value::<super::StrictValue>(init_input(&control)).map_err(|error| error.to_string())?;
+    if !super::inputs_differ_only_at(&case_input,&control_input,"/params/release") {
+        return Err("init requests must differ only in the selected fixture reference after excluding IDs".into());
+    }
+    Ok((case,control))
 }
 
 /// Capture the current source tree separately from the executable's embedded engine
@@ -278,7 +493,8 @@ fn load_pair_cases(bytes: &[u8], definition: &PairDefinition) -> Result<(Case, C
     Ok((case, control))
 }
 
-pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::PairReportBinding, String> {
+pub(crate) fn run(root: &Path, request_path: &Path, guard:&ReapingGuard<'_>) -> Result<super::runner::PairReportBinding, String> {
+    guard.ensure_active()?;
     let root = root.canonicalize().map_err(|error| error.to_string())?;
     let compiled_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize()
         .map_err(|error| format!("cannot resolve the executing adapter's authored source root: {error}"))?;
@@ -323,7 +539,7 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
         return Err("unsupported selected adapter: this producer requires the same actual executable bytes as its executing driver".into());
     }
     let timeout = Duration::from_millis(request.timeout_ms);
-    let mut identity_peer = Peer::open(&adapter_file.path, &["identity"], timeout)?;
+    let mut identity_peer = Peer::open(guard,&adapter_file.path, &["identity"], timeout)?;
     let identity: AdapterIdentity = parse_strict(identity_peer.read()?.as_bytes())?;
     identity_peer.finish()?;
     if identity.schema != "a2-verification-identity/1" || identity.executable_blake3 != adapter_file.digest
@@ -332,8 +548,8 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
     }
     release.manifest().core.engine_requirement.check(&identity.engine).map_err(|error| format!("release engine requirement: {error}"))?;
     adapter_file.verify()?;
-    let mut adapter = Peer::open(&adapter_file.path, &["call-stream"], timeout)?;
-    let mut oracle = Peer::open(&oracle_file.path, &[], timeout)?;
+    let mut adapter = Peer::open(guard,&adapter_file.path, &["call-stream"], timeout)?;
+    let mut oracle = Peer::open(guard,&oracle_file.path, &[], timeout)?;
     let case_observation = execute_case(&mut adapter, &mut oracle, &case)?;
     let control_observation = execute_case(&mut adapter, &mut oracle, &control)?;
     adapter.finish()?;
@@ -362,40 +578,79 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
                 authored_content_digest: authored_content }, evidence: super::PairEvidenceKind::Boundary,
         }, definition, case, control, case_observation, control_observation,
     };
+    guard.ensure_active()?;
     super::runner::write_boundary_report(&root, &completed)
+}
+
+/// The guard's unreaped anchor reserves identity until its signal helper finishes.
+/// Terminal local cleanup caches its result without group authority; unresolved
+/// members and pipe workers transfer to the invocation before diagnostics return.
+enum PeerCleanup<'invocation> {
+    OwnsGroup { group:ReservedChildGroup<'invocation> },
+    GroupSignalConsumed { outcome: Result<(),String> },
+    Cleaned { outcome: Result<(),String> },
 }
 
 /// One owner terminates the child before joining its bounded pipe workers. Blocking
 /// writes happen in the worker so a peer that stops reading cannot defeat the deadline.
-struct Peer {
-    child: Child,
+struct Peer<'invocation> {
+    child: Option<Child>,
     requests: Option<SyncSender<String>>,
     replies: Receiver<Result<String, String>>,
     writer: Option<JoinHandle<Result<(), String>>>,
     reader: Option<JoinHandle<Result<(), String>>>,
     timeout: Duration,
-    process_group: u32,
+    cleanup_timeout: Duration,
+    cleanup: PeerCleanup<'invocation>,
+    guard:ReapingGuard<'invocation>,
 }
 
-impl Peer {
-    fn open(path: &Path, arguments: &[&str], timeout: Duration) -> Result<Self, String> {
-        use std::os::unix::process::CommandExt;
+impl<'invocation> Peer<'invocation> {
+    fn open(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration) -> Result<Self, String> {
+        Self::open_configured(guard,path,arguments,timeout,None)
+    }
+
+    fn open_release(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration, evidence_root: &Path) -> Result<Self,String> {
+        Self::open_configured(guard,path,arguments,timeout,Some(evidence_root))
+    }
+
+    fn open_configured(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration, evidence_root: Option<&Path>) -> Result<Self, String> {
+        #[cfg(not(test))]
+        let mut group=guard.spawn_anchor().map_err(|error|error.diagnostic().to_owned())?;
+        #[cfg(test)]
+        let mut group={
+            let mut anchor=Command::new("/bin/sh");
+            anchor.args(["-c","IFS= read -r blocked"]);
+            guard.spawn_test_anchor(anchor).map_err(|error|error.diagnostic().to_owned())?
+        };
         let mut command = Command::new(path);
-        command.args(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).process_group(0);
-        let mut child = command.spawn()
-            .map_err(|error| format!("cannot start {}: {error}", path.display()))?;
+        command.args(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
+        if let Some(root) = evidence_root {
+            command.env("A2_EVIDENCE_ROOT",root).env_remove("A2_CARDINAL");
+        }
+        let mut child = match group.spawn_member(&mut command) {
+            Ok(child)=>child,
+            Err(error)=>{
+                let primary=error.diagnostic().to_owned();
+                return Err(match group.terminate() { Ok(())=>primary,Err(cleanup)=>format!("{primary}; cleanup: {}",cleanup.diagnostic()) });
+            },
+        };
         let mut stdin = child.stdin.take().expect("piped stdin");
         let stdout = child.stdout.take().expect("piped stdout");
         let (requests, inputs) = mpsc::sync_channel::<String>(1);
         let (outputs, replies) = mpsc::sync_channel(1);
-        let writer = std::thread::spawn(move || {
+        let mut peer=Self { child:Some(child),requests:Some(requests),replies,writer:None,reader:None,
+            timeout,cleanup_timeout:if evidence_root.is_some() { Duration::from_secs(2) } else { timeout },
+            cleanup:PeerCleanup::OwnsGroup { group },guard:guard.clone() };
+        let writer = std::thread::Builder::new().name("boundary-input".into()).spawn(move || {
             while let Ok(line) = inputs.recv() {
                 writeln!(stdin, "{line}").and_then(|()| stdin.flush())
                     .map_err(|error| format!("cannot write peer input: {error}"))?;
             }
             Ok(())
-        });
-        let reader = std::thread::spawn(move || {
+        }).map_err(|error|append_cleanup(format!("cannot launch peer input worker: {error}"),&mut [&mut peer]))?;
+        peer.writer=Some(writer);
+        let reader = std::thread::Builder::new().name("boundary-output".into()).spawn(move || {
             let mut stdout = BufReader::new(stdout);
             loop {
                 let mut bytes = Vec::new();
@@ -422,9 +677,9 @@ impl Peer {
                     Err(mpsc::TrySendError::Disconnected(_)) => return Err("peer output receiver disappeared".into()),
                 }
             }
-        });
-        let process_group = child.id();
-        Ok(Self { child, requests: Some(requests), replies, writer: Some(writer), reader: Some(reader), timeout, process_group })
+        }).map_err(|error|append_cleanup(format!("cannot launch peer output worker: {error}"),&mut [&mut peer]))?;
+        peer.reader=Some(reader);
+        Ok(peer)
     }
 
     fn read(&self) -> Result<String, String> {
@@ -441,27 +696,42 @@ impl Peer {
     }
 
     fn finish(&mut self) -> Result<(), String> {
+        if matches!(self.cleanup,PeerCleanup::Cleaned { .. }) { return Err("peer was already cleaned".into()); }
         self.requests.take();
         let deadline = Instant::now() + self.timeout;
         loop {
-            if let Some(status) = self.child.try_wait().map_err(|error| format!("peer wait: {error}"))? {
-                if !status.success() { return Err(format!("peer exited with {status}")); }
+            let status = match self.child.as_mut().ok_or("peer member cleanup is retained by the invocation")?.try_wait() {
+                Ok(status) => status,
+                Err(error) => {
+                    // A wait failure never regains owned-PID signaling permission
+                    // during later cleanup, even if another observation differs.
+                    self.guard.retain_unwaitable_member(self.child.take().expect("waiting peer owns member"),"boundary peer member");
+                    return Err(append_cleanup(format!("peer wait: {error}"),&mut [&mut *self]));
+                },
+            };
+            if let Some(status) = status {
                 // A wrapper may exit while its descendant still owns a pipe. Stop
-                // the owned process group before joining either pipe worker.
-                self.stop_group()?;
-                self.join_workers()?;
+                // the owned group and observe workers even on a nonzero exit.
+                let cleanup = self.abort();
+                if !status.success() {
+                    let primary = format!("peer exited with {status}");
+                    return Err(match cleanup { Ok(()) => primary,Err(error) => format!("{primary}; cleanup: {error}") });
+                }
+                cleanup?;
                 return match self.replies.try_recv() {
                     Err(mpsc::TryRecvError::Disconnected) => Ok(()),
                     _ => Err("peer produced an unsolicited extra reply".into()),
                 };
             }
-            if Instant::now() >= deadline { return Err("peer did not exit before the deadline".into()); }
+            if Instant::now() >= deadline {
+                return Err(append_cleanup("peer did not exit before the deadline".into(),&mut [&mut *self]));
+            }
             std::thread::sleep(Duration::from_millis(1));
         }
     }
 
     fn join_workers(&mut self) -> Result<(), String> {
-        let deadline = Instant::now() + self.timeout;
+        let deadline = Instant::now() + self.cleanup_timeout;
         let mut failures = Vec::new();
         for worker in [self.writer.take(), self.reader.take()].into_iter().flatten() {
             while !worker.is_finished() {
@@ -477,47 +747,65 @@ impl Peer {
                     Ok(Err(failure)) => failures.push(failure),
                     Err(_) => failures.push("peer pipe worker panicked".into()),
                 }
+            } else {
+                self.guard.retain_result_worker(worker,"boundary pipe worker");
             }
         }
         if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
     }
 
     fn stop_group(&mut self) -> Result<(), String> {
-        fn signal_group(signal: &str, group: &str, timeout: Duration) -> Result<bool, String> {
-            let mut command = Command::new("/bin/kill").args([signal, group])
-                .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
-                .map_err(|error| format!("cannot signal peer process group: {error}"))?;
-            let deadline = Instant::now() + timeout;
-            loop {
-                match command.try_wait() {
-                    Ok(Some(status)) => return Ok(status.success()),
-                    Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(1)),
-                    result => {
-                        let _ = command.kill();
-                        let _ = command.wait();
-                        return Err(format!("process group signal did not complete: {result:?}"));
+        let outcome=match &mut self.cleanup {
+            PeerCleanup::OwnsGroup { group }=>group.terminate().map_err(|error|error.diagnostic().to_owned()),
+            PeerCleanup::GroupSignalConsumed { outcome } | PeerCleanup::Cleaned { outcome }=>return outcome.clone(),
+        };
+        self.cleanup = PeerCleanup::GroupSignalConsumed { outcome:outcome.clone() };
+        outcome
+    }
+
+    fn abort(&mut self) -> Result<(),String> {
+        if let PeerCleanup::Cleaned { outcome } = &self.cleanup { return outcome.clone(); }
+        self.requests.take();
+        let mut failures = Vec::new();
+        if let Err(error) = self.stop_group() { failures.push(error); }
+        let reaped=if let Some(mut child)=self.child.take() {
+        let mut lost_wait_ownership=false;
+        let reaped = match child.try_wait() {
+            Ok(Some(_)) => Ok(()),
+            Ok(None) => {
+                if let Err(error) = child.kill() { failures.push(format!("peer termination: {error}")); }
+                let deadline = Instant::now() + self.cleanup_timeout;
+                loop {
+                    match child.try_wait() {
+                        Ok(Some(_)) => break Ok(()),
+                        Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
+                        Ok(None) => break Err("peer was not reaped before the cleanup deadline".into()),
+                        Err(error) => { lost_wait_ownership=true; break Err(format!("peer reap: {error}")); },
                     }
                 }
             }
-        }
-        let group = format!("-{}", self.process_group);
-        if signal_group("-KILL", &group, self.timeout)? || !signal_group("-0", &group, self.timeout)? {
-            Ok(())
-        } else {
-            Err("peer process group survived termination".into())
-        }
+            Err(error) => { lost_wait_ownership=true; Err(format!("peer wait during cleanup: {error}")) },
+        };
+        if reaped.is_ok() { self.child=Some(child); }
+        else if lost_wait_ownership { self.guard.retain_unwaitable_member(child,"boundary peer member"); }
+        else { self.guard.retain_member(child,"boundary peer member"); }
+        reaped
+        } else { Err("member wait ownership is retained by the invocation".into()) };
+        if let Err(error) = &reaped { failures.push(error.clone()); }
+        if let Err(error) = self.join_workers() { failures.push(error); }
+        let outcome = if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) };
+        if let Err(error)=&outcome { self.guard.record_cleanup_failure(error); }
+        self.cleanup = PeerCleanup::Cleaned { outcome:outcome.clone() };
+        outcome
     }
 }
 
-impl Drop for Peer {
+impl Drop for Peer<'_> {
     fn drop(&mut self) {
-        self.requests.take();
         // Earlier execution errors remain primary; cleanup terminates and reaps the
-        // owned process before waiting for its pipe workers.
-        let _ = self.stop_group();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-        let _ = self.join_workers();
+        // owned process before waiting for its pipe workers. Explicit release-init
+        // failure paths report cleanup errors; Drop is the final bounded fallback.
+        let _ = self.abort();
     }
 }
 
@@ -731,6 +1019,314 @@ fn execute_case(adapter: &mut Peer, oracle: &mut Peer, case: &Case) -> Result<Ob
     Ok(observations)
 }
 
+struct InitObservation { request: String, native: String, oracle: String }
+
+struct InitDeadline(Instant);
+
+impl InitDeadline {
+    fn remaining(&self) -> Result<Duration,String> {
+        self.0.checked_duration_since(Instant::now()).filter(|remaining| !remaining.is_zero())
+            .ok_or_else(|| "release-init pair deadline exceeded".into())
+    }
+}
+
+fn observe_init(adapter: &mut Peer, oracle: &mut Peer, request: &Request,
+    expectations: &InitExpectations, deadline: &InitDeadline) -> Result<InitObservation,String> {
+    let line = wire2::encode_request(request);
+    if line.len() > V2_LIMITS.max_bytes { return Err("release Init exceeds wire limit".into()); }
+    let ask = |peer: &mut Peer, expectation: &InitExpectation, implementation: &str| -> Result<(String,Record),String> {
+        peer.timeout = deadline.remaining()?;
+        peer.requests.as_ref().ok_or("peer is closed")?.try_send(line.clone())
+            .map_err(|error| format!("cannot deliver release Init: {error}"))?;
+        let reply = peer.read()?;
+        deadline.remaining()?;
+        let record = validate_init_answer(request,&reply,expectation,implementation)?;
+        Ok((reply,record))
+    };
+    let (native,native_record) = ask(adapter,&expectations.native,"rust-adapter")?;
+    let (oracle,oracle_record) = ask(oracle,&expectations.oracle,"lean-oracle")?;
+    if wire2::comparable(&native_record) != wire2::comparable(&oracle_record) {
+        return Err("release Init native/oracle records differ".into());
+    }
+    Ok(InitObservation { request:line,native,oracle })
+}
+
+fn append_cleanup(primary: String, peers: &mut [&mut Peer]) -> String {
+    let mut failures = vec![primary];
+    for peer in peers {
+        if let Err(error) = peer.abort() { failures.push(format!("cleanup: {error}")); }
+    }
+    failures.join("; ")
+}
+
+fn init_projection_pin(record: &Record) -> Result<(String,String),String> {
+    let value: Value = serde_json::from_str(&crate::wire::encode_json(&record.post)).map_err(|error| error.to_string())?;
+    let release_id = value.pointer("/manifest/release_id").and_then(Value::as_str).ok_or("Applied init omitted release ID")?;
+    let manifest_digest = value.pointer("/manifest/digest").and_then(Value::as_str).ok_or("Applied init omitted manifest digest")?;
+    if !super::valid_digest(release_id) || !super::valid_digest(manifest_digest) { return Err("Applied init has invalid release identities".into()); }
+    Ok((release_id.into(),manifest_digest.into()))
+}
+
+/// Only successful actual Init calls, successful peer completion and retained-input
+/// rechecks create this capability. A refused initialization never becomes a trace.
+pub(crate) struct CompletedReleaseInitPair {
+    definition: ReleaseInitDefinition,
+    header: super::PairReportHeader,
+    case: Request,
+    control: Request,
+    case_observation: InitObservation,
+    control_observation: InitObservation,
+    snapshots: Vec<FileSnapshot>,
+    fixtures: (FixtureCensus,FixtureCensus),
+    source_root: PathBuf,
+}
+
+impl CompletedReleaseInitPair {
+    pub(super) fn identities(&self) -> (&str,&str,&str) { (&self.definition.row,&self.case.id,&self.control.id) }
+
+    pub(super) fn verify_inputs(&self) -> Result<(),String> {
+        for snapshot in &self.snapshots { snapshot.verify()?; }
+        self.fixtures.0.verify()?;
+        self.fixtures.1.verify()?;
+        let super::PairSources::ReleaseInit { execution_source_digest:recorded_source,.. } = &self.header.sources else {
+            return Err("completed release-init token has the wrong source capability".into());
+        };
+        if execution_source_digest(&self.source_root)? != *recorded_source {
+            return Err("current source tree changed during release Init".into());
+        }
+        Ok(())
+    }
+
+    pub(super) fn report_value(&self) -> Value {
+        let side = |observation: &InitObservation, reply: &str, expected: &InitExpectation| json!({
+            "mode":"init","status":"completed","peer_completion":"successful-exit",
+            "request":observation.request,"reply":reply,"expected":expected });
+        let member = |request: &Request, observation: &InitObservation, expectations: &InitExpectations, role| {
+            let native = side(observation,&observation.native,&expectations.native);
+            json!({"case":request.id,"role":role,"input":init_input(request),
+                "baseline_expected":side(observation,&observation.oracle,&expectations.oracle),
+                "baseline_observed":native,"mutated_observed":native,"fired_detector":null})
+        };
+        json!([{"schema":super::PAIR_REPORT_SCHEMA,"release_id":self.header.release_id,
+            "release_manifest_digest":self.header.release_manifest_digest,"contrast_field":"/params/release",
+            "subject":self.header.subject,"producer":self.header.producer,"qualification":self.header.qualification,
+            "release_usage":self.header.release_usage,"sources":self.header.sources,"evidence_type":"boundary"},
+            member(&self.case,&self.case_observation,&self.definition.case_expected,"unsafe-case"),
+            member(&self.control,&self.control_observation,&self.definition.control_expected,"valid-control")])
+    }
+}
+
+pub(crate) fn run_release_init(root: &Path, request_path: &Path, guard:&ReapingGuard<'_>) -> Result<super::runner::PairReportBinding,String> {
+    guard.ensure_active()?;
+    let root = root.canonicalize().map_err(|error| error.to_string())?;
+    let compiled_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().map_err(|error| error.to_string())?;
+    if root != compiled_root { return Err("unsupported execution root: release-init requires the actual compile-time source root".into()); }
+    let (request_file,request_bytes) = FileSnapshot::capture_request(request_path)?;
+    let request: ReleaseInitRequest = parse_strict(&request_bytes)?;
+    if request.schema != "a2-matrix-release-init-request/1" || !(1..=60_000).contains(&request.timeout_ms) {
+        return Err("release-init requires request schema /1 and timeout in 1..=60000 milliseconds".into());
+    }
+    check_absolute_directory(&request.evidence_root)?;
+    let (pair_file,pair_bytes) = FileSnapshot::capture_bounded(&request.pair_definition,MAX_REQUEST_BYTES as u64)?;
+    let relative_pair = pair_file.path.strip_prefix(&root).ok().and_then(Path::to_str)
+        .ok_or("release-init pair must be in the selected repository")?.to_owned();
+    if !super::safe_corpus_path(&relative_pair,"paired") { return Err("release-init pair must be registered in corpus/paired".into()); }
+    let definition: ReleaseInitDefinition = parse_strict(&pair_bytes)?;
+    if !pair_file.path.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.starts_with("a39-release-init-") && name.ends_with(".json")) {
+        return Err("release-init pair filename must name its registered A39 capability".into());
+    }
+    if !super::safe_corpus_path(&definition.request_source,"matrix/release-init") { return Err("release-init request source is outside its registered corpus".into()); }
+    let (registry_file,registry_bytes) = FileSnapshot::capture(&root.join("verification/corpus/matrix.json"))?;
+    let (required_file,required_bytes) = FileSnapshot::capture(&root.join("verification/corpus/required.json"))?;
+    let matrix: super::MatrixFile = parse_strict(&registry_bytes)?;
+    let required: super::RequiredFile = parse_strict(&required_bytes)?;
+    if !matrix.rows.iter().any(|row| row.id == definition.row) || !required.matrix.contains(&definition.row) {
+        return Err("release-init pair names an unregistered row".into());
+    }
+    let (source_file,source_bytes) = FileSnapshot::capture_bounded(&root.join(&definition.request_source),2 * (V2_LIMITS.max_bytes as u64 + 1))?;
+    let (case,control) = load_init_requests(&source_bytes,&definition)?;
+    let fixtures = (FixtureCensus::capture(&request.evidence_root.join(init_reference(&case)?))?,
+        FixtureCensus::capture(&request.evidence_root.join(init_reference(&control)?))?);
+    let (source_digest,mut source_snapshots) = execution_sources(&root)?;
+    let (adapter_file,_) = FileSnapshot::capture(&request.adapter_executable)?;
+    let (oracle_file,_) = FileSnapshot::capture(&request.oracle_executable)?;
+    let (driver_file,_) = FileSnapshot::capture(&std::env::current_exe().map_err(|error| error.to_string())?)?;
+    super::runner::executable_digest(&adapter_file.path)?;
+    super::runner::executable_digest(&oracle_file.path)?;
+    if adapter_file.digest != driver_file.digest { return Err("release-init requires the selected adapter to be the executing driver's actual bytes".into()); }
+    let deadline = InitDeadline(Instant::now() + Duration::from_millis(request.timeout_ms));
+    let mut identity_peer = Peer::open_release(guard,&adapter_file.path,&["identity"],deadline.remaining()?,&request.evidence_root)?;
+    let identity_result = (|| {
+        identity_peer.timeout = deadline.remaining()?;
+        let identity: AdapterIdentity = parse_strict(identity_peer.read()?.as_bytes())?;
+        identity_peer.timeout = deadline.remaining()?;
+        identity_peer.finish()?;
+        deadline.remaining()?;
+        if identity.schema != "a2-verification-identity/1" || identity.executable_blake3 != adapter_file.digest
+            || identity.engine != a2_release::EngineDescriptor::current() {
+            return Err("release-init adapter identity differs from its actual bytes or embedded engine".into());
+        }
+        Ok(identity)
+    })();
+    let identity = identity_result.map_err(|error| append_cleanup(error,&mut [&mut identity_peer]))?;
+    adapter_file.verify()?;
+    let mut adapter = Peer::open_release(guard,&adapter_file.path,&["call-stream"],deadline.remaining()?,&request.evidence_root)?;
+    let oracle_timeout = deadline.remaining().map_err(|error| append_cleanup(error,&mut [&mut adapter]))?;
+    let mut oracle = match Peer::open_release(guard,&oracle_file.path,&[],oracle_timeout,&request.evidence_root) {
+        Ok(peer) => peer,
+        Err(error) => return Err(append_cleanup(error,&mut [&mut adapter])),
+    };
+    let observations = (|| {
+        let case_observation = observe_init(&mut adapter,&mut oracle,&case,&definition.case_expected,&deadline)?;
+        let control_observation = observe_init(&mut adapter,&mut oracle,&control,&definition.control_expected,&deadline)?;
+        adapter.timeout = deadline.remaining()?;
+        adapter.finish()?;
+        oracle.timeout = deadline.remaining()?;
+        oracle.finish()?;
+        deadline.remaining()?;
+        Ok((case_observation,control_observation))
+    })();
+    let (case_observation,control_observation) = observations.map_err(|error| append_cleanup(error,&mut [&mut adapter,&mut oracle]))?;
+    fixtures.0.verify()?;
+    fixtures.1.verify()?;
+    let inspected_control = a2_release::inspect(&fixtures.1.path).map_err(|error| format!("accepted control input: {error}"))?;
+    let pinned = super::PinnedRelease::from_inspected(&inspected_control);
+    let control_record = validate_init_answer(&control,&control_observation.native,&InitExpectation::Applied,"rust-adapter")?;
+    if init_projection_pin(&control_record)? != (pinned.release_id.hex(),pinned.manifest_digest.hex()) {
+        return Err("Applied control projection does not identify its actual inspected fixture".into());
+    }
+    let header = super::PairReportHeader {
+        release_id:pinned.release_id.hex(),release_manifest_digest:pinned.manifest_digest.hex(),contrast_field:"/params/release".into(),
+        subject:super::PairExecutionSubject::AdapterLinked { adapter_executable_digest:adapter_file.digest.clone(),
+            oracle_executable_digest:oracle_file.digest.clone(),driver_digest:driver_file.digest.clone(),engine:identity.engine },
+        producer:super::PairProducer::CapturedReleaseInit,qualification:super::PairQualification::DevelopmentalUnqualified,
+        release_usage:super::PairReleaseUsage::InspectedInitFixtures,
+        sources:super::PairSources::ReleaseInit {
+            request_path:request_file.path.to_str().ok_or("request path is not UTF-8")?.into(),request_digest:request_file.digest.clone(),
+            pair_definition_path:relative_pair,pair_definition_digest:pair_file.digest.clone(),
+            request_source_path:definition.request_source.clone(),request_source_digest:source_file.digest.clone(),
+            evidence_root:request.evidence_root.to_str().ok_or("evidence root is not UTF-8")?.into(),
+            case_fixture:super::InitFixtureBinding { reference:init_reference(&case)?.into(),census_digest:fixtures.0.digest.clone() },
+            control_fixture:super::InitFixtureBinding { reference:init_reference(&control)?.into(),census_digest:fixtures.1.digest.clone() },
+            execution_source_digest:source_digest },evidence:super::PairEvidenceKind::Boundary,
+    };
+    source_snapshots.extend([request_file,pair_file,registry_file,required_file,source_file,adapter_file,oracle_file,driver_file]);
+    let completed = CompletedReleaseInitPair { definition,header,case,control,case_observation,control_observation,
+        snapshots:source_snapshots,fixtures,source_root:root.clone() };
+    completed.verify_inputs()?;
+    guard.ensure_active()?;
+    super::runner::write_release_init_report(&root,&completed)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapturedInit {
+    mode: String,
+    status: String,
+    peer_completion: String,
+    request: String,
+    reply: String,
+    expected: InitExpectation,
+}
+
+fn captured_init(id: &str, input: &super::StrictValue, observation: &super::StrictValue,
+    implementation: &str) -> Result<(Request,Record,InitExpectation),String> {
+    let captured: CapturedInit = serde_json::from_value(super::runner::json_value(observation)).map_err(|error| error.to_string())?;
+    if captured.mode != "init" || captured.status != "completed" || captured.peer_completion != "successful-exit" {
+        return Err("captured initialization did not complete its real peer lifecycle".into());
+    }
+    let request = wire2::parse_request(&captured.request,|domain| domain == "release").map_err(|error| format!("captured init: {error:?}"))?;
+    if wire2::encode_request(&request) != captured.request || request.id != id
+        || init_input(&request) != super::runner::json_value(input) {
+        return Err("captured Init does not bind its exact request ID and input".into());
+    }
+    let record = validate_init_answer(&request,&captured.reply,&captured.expected,implementation)?;
+    Ok((request,record,captured.expected))
+}
+
+pub(super) fn validate_captured_init_pair(report: &super::PairReport) -> Result<(),String> {
+    if report.cases.len() != 2 { return Err("release-init evidence must contain exactly two completed initializations".into()); }
+    let mut case_request = None;
+    let mut control_request = None;
+    for (id,member) in &report.cases {
+        let (request,native,native_expected) = captured_init(id,&member.input,&member.baseline_observed,"rust-adapter")?;
+        let (oracle_request,oracle,oracle_expected) = captured_init(id,&member.input,&member.baseline_expected,"lean-oracle")?;
+        if member.mutated_observed != member.baseline_observed || member.fired_detector.is_some()
+            || wire2::encode_request(&request) != wire2::encode_request(&oracle_request)
+            || native_expected != oracle_expected || wire2::comparable(&native) != wire2::comparable(&oracle) {
+            return Err("captured init pair has different expectations, requests, outcomes or an unexecuted variant".into());
+        }
+        match (&member.role,&native_expected) {
+            (super::PairRole::UnsafeCase,InitExpectation::Refused { class }) if !class.trim().is_empty() && case_request.is_none() => case_request = Some(request),
+            (super::PairRole::ValidControl,InitExpectation::Applied) if control_request.is_none() => {
+                if init_projection_pin(&native)? != (report.header.release_id.clone(),report.header.release_manifest_digest.clone()) {
+                    return Err("init report header does not identify only the accepted control projection".into());
+                }
+                control_request = Some(request);
+            }
+            _ => return Err("release-init pair requires a named refusal case and one Applied control".into()),
+        }
+    }
+    let case = case_request.ok_or("release-init report omitted refusal case")?;
+    let control = control_request.ok_or("release-init report omitted Applied control")?;
+    if case.profile != control.profile { return Err("release-init member profiles differ".into()); }
+    let super::PairSources::ReleaseInit { case_fixture,control_fixture,.. } = &report.header.sources else {
+        return Err("release-init report has a different source capability".into());
+    };
+    if case_fixture.reference != init_reference(&case)? || control_fixture.reference != init_reference(&control)? {
+        return Err("release-init fixtures do not bind the actual member inputs".into());
+    }
+    let case_input = serde_json::from_value(init_input(&case)).map_err(|error| error.to_string())?;
+    let control_input = serde_json::from_value(init_input(&control)).map_err(|error| error.to_string())?;
+    if !super::inputs_differ_only_at(&case_input,&control_input,"/params/release") {
+        return Err("release-init pair does not have exactly the fixture-reference contrast".into());
+    }
+    Ok(())
+}
+
+pub(super) fn validate_init_sources(root: &Path, report: &super::PairReport) -> Result<(),String> {
+    let super::PairSources::ReleaseInit { request_path,request_digest,pair_definition_path,pair_definition_digest,
+        request_source_path,request_source_digest,evidence_root,case_fixture,control_fixture,execution_source_digest:recorded_source } = &report.header.sources else { return Ok(()); };
+    validate_captured_init_pair(report)?;
+    let (request_snapshot,request_bytes) = FileSnapshot::capture_request(Path::new(request_path))?;
+    let request: ReleaseInitRequest = parse_strict(&request_bytes)?;
+    let (pair_snapshot,pair_bytes) = FileSnapshot::capture_bounded(&root.join(pair_definition_path),MAX_REQUEST_BYTES as u64)?;
+    let definition: ReleaseInitDefinition = parse_strict(&pair_bytes)?;
+    let (source_snapshot,source_bytes) = FileSnapshot::capture_bounded(&root.join(request_source_path),2 * (V2_LIMITS.max_bytes as u64 + 1))?;
+    if request_snapshot.digest != *request_digest || pair_snapshot.digest != *pair_definition_digest
+        || source_snapshot.digest != *request_source_digest || definition.request_source != *request_source_path
+        || request.schema != "a2-matrix-release-init-request/1" || !(1..=60_000).contains(&request.timeout_ms)
+        || request.pair_definition != root.join(pair_definition_path) || request.evidence_root != Path::new(evidence_root)
+        || execution_source_digest(root)? != *recorded_source {
+        return Err("release-init request, registered source or current tree differs from captured inputs".into());
+    }
+    let super::PairExecutionSubject::AdapterLinked { adapter_executable_digest,oracle_executable_digest,.. } = &report.header.subject else {
+        return Err("release-init source has an incompatible execution subject".into());
+    };
+    if super::runner::executable_digest(&request.adapter_executable)? != *adapter_executable_digest
+        || super::runner::executable_digest(&request.oracle_executable)? != *oracle_executable_digest {
+        return Err("release-init selected executable bytes changed".into());
+    }
+    let (case,control) = load_init_requests(&source_bytes,&definition)?;
+    for (request,expected,role,binding) in [(&case,&definition.case_expected,super::PairRole::UnsafeCase,case_fixture),
+        (&control,&definition.control_expected,super::PairRole::ValidControl,control_fixture)] {
+        let member = report.cases.get(&request.id).ok_or("registered init ID is absent from captured report")?;
+        let (_,_,native_expected) = captured_init(&request.id,&member.input,&member.baseline_observed,"rust-adapter")?;
+        let (_,_,oracle_expected) = captured_init(&request.id,&member.input,&member.baseline_expected,"lean-oracle")?;
+        if member.role != role || super::runner::json_value(&member.input) != init_input(request)
+            || native_expected != expected.native || oracle_expected != expected.oracle
+            || binding.reference != init_reference(request)?
+            || FixtureCensus::capture(&Path::new(evidence_root).join(&binding.reference))?.digest != binding.census_digest {
+            return Err("release-init captured member or retained fixture census differs from its registered source".into());
+        }
+    }
+    let control_release = a2_release::inspect(&Path::new(evidence_root).join(&control_fixture.reference)).map_err(|error| error.to_string())?;
+    if control_release.id().hex() != report.header.release_id || control_release.manifest_digest().hex() != report.header.release_manifest_digest {
+        return Err("release-init header no longer identifies the accepted retained control".into());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -817,33 +1413,162 @@ mod tests {
 
     #[test]
     fn matrix_boundary_harness_ipc_requires_answer_and_successful_exit() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let request = request();
         let line = wire2::encode_record(&record(&request, ResultClass::Refused("invalid".into())));
         let script = format!("IFS= read -r request; printf '%s\\n' '{line}'; exit 0");
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         assert!(matches!(peer.ask(&request).unwrap().result, ResultClass::Refused(_)));
         peer.finish().unwrap();
         let script = format!("IFS= read -r request; printf '%s\\n' '{line}'; exit 7");
-        let mut failed = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         failed.ask(&request).unwrap();
         assert!(failed.finish().is_err());
     }
 
     #[test]
     fn matrix_boundary_harness_ipc_timeout_cannot_complete() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let script = "IFS= read -r request; IFS= read -r never_delivered";
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", script], Duration::from_millis(25)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", script], Duration::from_millis(25)).unwrap();
         assert!(peer.ask(&request()).is_err());
         peer.stop_group().unwrap();
-        assert!(!peer.child.wait().unwrap().success());
+        assert!(!peer.child.as_mut().unwrap().wait().unwrap().success());
         peer.requests.take();
         peer.join_workers().unwrap();
     }
 
+    fn assert_surrogate_survives_completed_peer(completed: Peer<'_>) {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut surrogate = Peer::open(&guard,Path::new("/bin/sh"),
+            &["-c","IFS= read -r probe; printf '%s\\n' still-owned; IFS= read -r eof"],Duration::from_secs(1)).unwrap();
+        // A completed peer no longer owns a reservation or any raw group number.
+        // The separately owned live surrogate still witnesses repeated Drop cleanup.
+        assert!(matches!(completed.cleanup,PeerCleanup::Cleaned { .. }));
+        drop(completed);
+        surrogate.requests.as_ref().unwrap().send("probe".into()).unwrap();
+        let reply = surrogate.read();
+        assert_eq!(reply.unwrap(),"still-owned","completed peer must not signal a later owned group");
+        surrogate.abort().unwrap();
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_finished_identity_cannot_signal_a_reused_test_group_on_drop() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut identity = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf '%s\\n' identity"],Duration::from_secs(1)).unwrap();
+        assert_eq!(identity.read().unwrap(),"identity");
+        identity.finish().unwrap();
+        assert_surrogate_survives_completed_peer(identity);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_explicit_abort_cannot_signal_a_reused_test_group_on_drop() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut stopped = Peer::open(&guard,Path::new("/bin/sh"),&["-c","IFS= read -r blocked"],Duration::from_secs(1)).unwrap();
+        stopped.abort().unwrap();
+        stopped.abort().unwrap();
+        assert_surrogate_survives_completed_peer(stopped);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_worker_failure_keeps_its_error_without_a_second_group_signal() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
+        assert!(failed.read().is_err());
+        let failure = failed.abort().unwrap_err();
+        assert_eq!(failed.abort().unwrap_err(),failure,"repeated cleanup must retain the observed worker error");
+        assert_surrogate_survives_completed_peer(failed);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_nonzero_finish_cleans_up_without_retaining_group_authority() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf '%s\\n' reply; exit 7"],Duration::from_secs(1)).unwrap();
+        assert_eq!(failed.read().unwrap(),"reply");
+        assert!(failed.finish().unwrap_err().contains("peer exited with"));
+        assert_eq!(failed.child.as_mut().unwrap().try_wait().unwrap().unwrap().code(),Some(7));
+        failed.abort().unwrap();
+        assert_surrogate_survives_completed_peer(failed);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_finish_timeout_terminates_and_reaps_without_a_second_group_signal() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut stalled = Peer::open(&guard,Path::new("/bin/sh"),&["-c","while :; do :; done"],Duration::from_millis(25)).unwrap();
+        // Execution timeout and cleanup budget are different contracts. Leave a
+        // bounded cleanup interval to observe the killed child under host load.
+        stalled.cleanup_timeout=Duration::from_secs(1);
+        assert!(stalled.finish().unwrap_err().contains("before the deadline"));
+        assert!(!stalled.child.as_mut().unwrap().try_wait().unwrap().unwrap().success());
+        stalled.abort().unwrap();
+        assert_surrogate_survives_completed_peer(stalled);
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_exited_wrapper_still_stops_its_pipe_descendant() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut peer=Peer::open(&guard,Path::new("/bin/sh"),
+            &["-c","printf '%s\\n' identity; /bin/sh -c 'while :; do :; done' & exit 0"],Duration::from_secs(1)).unwrap();
+        assert_eq!(peer.read().unwrap(),"identity");
+        peer.finish().unwrap();
+        assert!(peer.reader.is_none() && peer.writer.is_none());
+        drop(peer);
+        drop(guard);
+        invocation.shutdown().unwrap();
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_pending_worker_stays_owned_after_error_presentation() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_millis(20));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut peer=Peer::open(&guard,Path::new("/bin/sh"),&["-c","exit 0"],Duration::from_secs(1)).unwrap();
+        peer.finish().unwrap();
+        let (release,wait)=mpsc::channel();
+        peer.reader=Some(std::thread::spawn(move || {
+            wait.recv().unwrap();
+            Err("owned pending worker terminal error".into())
+        }));
+        peer.cleanup_timeout=Duration::from_millis(10);
+        let presented=peer.join_workers().unwrap_err();
+        assert!(presented.contains("pipe worker did not stop"));
+        drop(peer);
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        assert!(invocation.shutdown().is_err());
+        release.send(()).unwrap();
+        let error=invocation.shutdown().unwrap_err();
+        assert!(error.contains("owned pending worker terminal error"));
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_drop_retains_a_joined_reader_failure() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let peer=Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
+        let primary=peer.read().unwrap_err();
+        assert!(primary.contains("unterminated"));
+        drop(peer);
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        let cleanup=invocation.shutdown().unwrap_err();
+        assert!(cleanup.contains("unterminated"),"Drop must retain the joined worker's cleanup failure");
+    }
+
     fn surplus_stdout_cannot_complete(request: Request, result: ResultClass, suffix: &str) {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let expected = wire2::encode_record(&record(&request, result));
         let script = format!("printf '%s\\n' '{expected}'; printf '%s' '{suffix}'");
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         // Waiting before consuming the expected reply deterministically fills the
         // bounded queue before the reader sees the surplus output. The owner still
         // joins the worker and observes its terminal result in finish.
@@ -891,6 +1616,240 @@ mod tests {
         assert_eq!(failure,"boundary request exceeds 64 KiB");
     }
 
+    fn init_request() -> Request {
+        Request { id:"harness-release-case".into(),profile:crate::profiles::Profile::ReferenceV1,
+            domain:"release".into(),body:Body::Init { params:Json::Obj(vec![
+                ("release".into(),Json::Str("release/harness-case".into())),
+                ("schema".into(),Json::Str("release.params/1".into()))]) } }
+    }
+
+    fn init_record(request: &Request, result: ResultClass, post: Json) -> Record {
+        let Body::Init { params } = &request.body else { unreachable!() };
+        Record { kind:wire2::Kind::Init,id:request.id.clone(),profile:request.profile,
+            implementation:"rust-adapter".into(),domain:"release".into(),pre:Json::Null,
+            input:params.clone(),result,events:vec![],random:vec![],post }
+    }
+
+    #[test]
+    fn matrix_release_init_retains_named_refusal_and_applied_control() {
+        let request = init_request();
+        let refused = init_record(&request,ResultClass::Refused("invalid-json-manifest".into()),Json::Null);
+        assert!(validate_init_answer(&request,&wire2::encode_record(&refused),
+            &InitExpectation::Refused { class:"invalid-json-manifest".into() },"rust-adapter").is_ok());
+        let applied = init_record(&request,ResultClass::Applied(Json::Obj(vec![])),
+            Json::Obj(vec![("schema".into(),Json::Str("release/1".into()))]));
+        assert!(validate_init_answer(&request,&wire2::encode_record(&applied),
+            &InitExpectation::Applied,"rust-adapter").is_ok());
+    }
+
+    #[test]
+    fn matrix_release_init_rejects_matched_diagnostics_and_wrong_outcomes() {
+        let request = init_request();
+        for result in [ResultClass::Yielded,ResultClass::Ended,ResultClass::Unsupported("feature".into()),
+            ResultClass::IntegrityFailure("panic".into()),ResultClass::Refused("other".into())] {
+            let answer = init_record(&request,result,Json::Null);
+            assert!(validate_init_answer(&request,&wire2::encode_record(&answer),
+                &InitExpectation::Applied,"rust-adapter").is_err());
+        }
+        let refused = init_record(&request,ResultClass::Refused("invalid-json-manifest".into()),Json::Obj(vec![]));
+        assert!(validate_init_answer(&request,&wire2::encode_record(&refused),
+            &InitExpectation::Refused { class:"invalid-json-manifest".into() },"rust-adapter").is_err());
+        let accepted = init_record(&request,ResultClass::Applied(Json::Obj(vec![])),Json::Null);
+        assert!(validate_init_answer(&request,&wire2::encode_record(&accepted),&InitExpectation::Applied,"rust-adapter").is_err());
+        let unexpected_acceptance = init_record(&request,ResultClass::Applied(Json::Obj(vec![])),
+            Json::Obj(vec![("schema".into(),Json::Str("release/1".into()))]));
+        assert!(validate_init_answer(&request,&wire2::encode_record(&unexpected_acceptance),
+            &InitExpectation::Refused { class:"invalid-json-manifest".into() },"rust-adapter").is_err());
+    }
+
+    #[test]
+    fn matrix_release_init_reply_binds_exact_id_domain_input_and_null_pre_without_effects() {
+        let request = init_request();
+        let expected = InitExpectation::Refused { class:"invalid-json-manifest".into() };
+        let answer = init_record(&request,ResultClass::Refused("invalid-json-manifest".into()),Json::Null);
+        let mut malformed = Vec::new();
+        let mut wrong = answer.clone(); wrong.id = "other".into(); malformed.push(wrong);
+        let mut wrong = answer.clone(); wrong.domain = "time".into(); malformed.push(wrong);
+        let mut wrong = answer.clone(); wrong.implementation = "other-peer".into(); malformed.push(wrong);
+        let mut wrong = answer.clone(); wrong.input = Json::Null; malformed.push(wrong);
+        let mut wrong = answer.clone(); wrong.pre = Json::Obj(vec![]); malformed.push(wrong);
+        let mut wrong = answer; wrong.events.push(Json::Obj(vec![])); malformed.push(wrong);
+        for answer in malformed {
+            assert!(validate_init_answer(&request,&wire2::encode_record(&answer),&expected,"rust-adapter").is_err());
+        }
+        assert!(validate_init_answer(&request,"{",&expected,"rust-adapter").is_err());
+    }
+
+    #[test]
+    fn matrix_release_init_observation_cannot_make_trace_fields_or_incomplete_peer_successful() {
+        let request = init_request();
+        let input = serde_json::from_value(init_input(&request)).unwrap();
+        let answer = init_record(&request,ResultClass::Refused("invalid-json-manifest".into()),Json::Null);
+        let valid = json!({"mode":"init","status":"completed","peer_completion":"successful-exit",
+            "request":wire2::encode_request(&request),"reply":wire2::encode_record(&answer),
+            "expected":{"kind":"refused","class":"invalid-json-manifest"}});
+        let strict = |value: Value| serde_json::from_value::<super::super::StrictValue>(value).unwrap();
+        assert!(captured_init(&request.id,&input,&strict(valid.clone()),"rust-adapter").is_ok());
+        for (key,value) in [("mode",json!("trace")),("status",json!("incomplete")),
+            ("peer_completion",json!("timeout")),("steps_completed",json!(0))] {
+            let mut malformed = valid.clone(); malformed[key] = value;
+            assert!(captured_init(&request.id,&input,&strict(malformed),"rust-adapter").is_err());
+        }
+    }
+
+    #[test]
+    fn matrix_release_init_header_has_a_closed_unqualified_capability_and_rejects_old_formats() {
+        let header = json!({"schema":super::super::PAIR_REPORT_SCHEMA,"release_id":"a".repeat(64),
+            "release_manifest_digest":"b".repeat(64),"contrast_field":"/params/release","evidence_type":"boundary",
+            "subject":{"kind":"adapter-linked","adapter_executable_digest":"c".repeat(64),
+                "oracle_executable_digest":"d".repeat(64),"driver_digest":"c".repeat(64),"engine":a2_release::EngineDescriptor::current()},
+            "producer":"captured-release-init","qualification":"developmental-unqualified","release_usage":"inspected-init-fixtures",
+            "sources":{"kind":"release-init","request_path":"/request","request_digest":"e".repeat(64),
+                "pair_definition_path":"verification/corpus/paired/a39-release-init-harness.json","pair_definition_digest":"f".repeat(64),
+                "request_source_path":"verification/corpus/matrix/release-init/harness.jsonl","request_source_digest":"1".repeat(64),
+                "evidence_root":"/retained","case_fixture":{"reference":"release/harness-case","census_digest":"2".repeat(64)},
+                "control_fixture":{"reference":"release/harness-control","census_digest":"3".repeat(64)},"execution_source_digest":"4".repeat(64)}});
+        let parse = |value: Value| {
+            let super::super::StrictValue::Object(fields) = serde_json::from_value(value).unwrap() else { unreachable!() };
+            super::super::parse_pair_header(fields)
+        };
+        assert!(parse(header.clone()).is_ok());
+        for (key,value) in [("schema",json!("a2-matrix-pair/4")),("schema",json!("a2-matrix-pair/3")),
+            ("producer",json!("supplied-observations")),("producer",json!("captured-wire-boundary")),
+            ("release_usage",json!("executed-server-artifact")),("qualification",json!("qualified")),
+            ("contrast_field",json!("/params/other"))] {
+            let mut invalid = header.clone(); invalid[key] = value;
+            assert!(parse(invalid).is_err());
+        }
+    }
+
+    struct InitScratch(PathBuf);
+
+    impl InitScratch {
+        fn new() -> Self {
+            static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+            std::fs::create_dir_all(root.join(".work/tmp")).unwrap();
+            let path = root.join(".work/tmp").join(format!("matrix-release-init-{}-{}",std::process::id(),
+                NEXT.fetch_add(1,std::sync::atomic::Ordering::Relaxed)));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for InitScratch {
+        fn drop(&mut self) { std::fs::remove_dir_all(&self.0).unwrap(); }
+    }
+
+    fn init_definition() -> ReleaseInitDefinition {
+        ReleaseInitDefinition { schema:"a2-r8-paired-release-init-inputs/1".into(),row:"A39".into(),
+            request_source:"verification/corpus/matrix/release-init/harness.jsonl".into(),
+            case:"harness-release-case".into(),control:"harness-release-control".into(),
+            contrast_field:"/params/release".into(),scope:"harness fixture-reference contrast".into(),
+            case_expected:InitExpectations { native:InitExpectation::Refused { class:"invalid-json-manifest".into() },
+                oracle:InitExpectation::Refused { class:"invalid-json-manifest".into() } },
+            control_expected:InitExpectations { native:InitExpectation::Applied,oracle:InitExpectation::Applied } }
+    }
+
+    fn init_control() -> Request {
+        let mut control = init_request();
+        control.id = "harness-release-control".into();
+        let Body::Init { params:Json::Obj(params) } = &mut control.body else { unreachable!() };
+        params[0].1 = Json::Str("release/harness-control".into());
+        control
+    }
+
+    #[test]
+    fn matrix_release_init_source_is_exactly_two_registered_reference_contrasts() {
+        let mut definition = init_definition();
+        let bytes = format!("{}\n{}\n",wire2::encode_request(&init_request()),wire2::encode_request(&init_control()));
+        assert!(load_init_requests(bytes.as_bytes(),&definition).is_ok());
+        for bad in [format!("{bytes}\n"),format!("{bytes}{}\n",wire2::encode_request(&init_control())),bytes.replace('\n',"\r\n"),bytes.trim_end().to_owned()] {
+            assert!(load_init_requests(bad.as_bytes(),&definition).is_err());
+        }
+        definition.case_expected.oracle = InitExpectation::Refused { class:"other-class".into() };
+        assert!(load_init_requests(bytes.as_bytes(),&definition).is_err());
+        definition = init_definition();
+        definition.control_expected.native = InitExpectation::Refused { class:"invalid-json-manifest".into() };
+        assert!(load_init_requests(bytes.as_bytes(),&definition).is_err());
+        definition = init_definition();
+        definition.row = "A40".into();
+        assert!(load_init_requests(bytes.as_bytes(),&definition).is_err());
+    }
+
+    #[test]
+    fn matrix_release_init_census_preserves_malformed_missing_and_extra_files_and_rejects_drift() {
+        let scratch = InitScratch::new();
+        let manifest = scratch.0.join("release.json");
+        std::fs::write(&manifest,b"{").unwrap();
+        let malformed = FixtureCensus::capture(&scratch.0).unwrap();
+        assert_eq!(malformed.files.len(),1);
+        assert!(a2_release::inspect(&scratch.0).is_err(),"capture must leave malformed bytes for the real loader");
+        malformed.verify().unwrap();
+        std::fs::write(scratch.0.join("undeclared.bin"),b"extra").unwrap();
+        assert!(malformed.verify().is_err());
+        let extra = FixtureCensus::capture(&scratch.0).unwrap();
+        assert_eq!(extra.files.len(),2);
+        std::fs::remove_file(&manifest).unwrap();
+        assert!(extra.verify().is_err());
+        let missing = FixtureCensus::capture(&scratch.0).unwrap();
+        assert_eq!(missing.files.len(),1);
+        std::fs::write(scratch.0.join("replacement"),b"extra").unwrap();
+        std::fs::rename(scratch.0.join("replacement"),scratch.0.join("undeclared.bin")).unwrap();
+        assert!(missing.verify().is_err(),"same bytes in a replaced inode must invalidate capture");
+        let replaced = FixtureCensus::capture(&scratch.0).unwrap();
+        std::fs::write(scratch.0.join("undeclared.bin"),b"changed").unwrap();
+        assert!(replaced.verify().is_err());
+    }
+
+    #[test]
+    fn matrix_release_init_census_rejects_nested_links_and_oversize_before_reading() {
+        let scratch = InitScratch::new();
+        let path = scratch.0.join("release.json");
+        let file = std::fs::File::create(&path).unwrap();
+        file.set_len(a2_release::MAX_MANIFEST_BYTES + 1).unwrap();
+        assert!(FixtureCensus::capture(&scratch.0).is_err());
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+        assert!(FixtureCensus::capture(&scratch.0).is_err());
+        std::fs::remove_dir(&path).unwrap();
+        std::os::unix::fs::symlink("missing",&path).unwrap();
+        assert!(FixtureCensus::capture(&scratch.0).is_err());
+    }
+
+    #[test]
+    fn matrix_release_init_harness_real_ipc_uses_explicit_root_and_only_two_init_calls() {
+        let scratch = InitScratch::new();
+        std::fs::write(scratch.0.join("release.json"),b"{").unwrap();
+        let census = FixtureCensus::capture(&scratch.0).unwrap();
+        let case = init_request();
+        let control = init_control();
+        let definition = init_definition();
+        let script = |implementation: &str| {
+            let mut refusal = init_record(&case,ResultClass::Refused("invalid-json-manifest".into()),Json::Null);
+            refusal.implementation = implementation.into();
+            let mut accepted = init_record(&control,ResultClass::Applied(Json::Obj(vec![])),Json::Obj(vec![("schema".into(),Json::Str("release/1".into()))]));
+            accepted.implementation = implementation.into();
+            format!("test \"$A2_EVIDENCE_ROOT\" = {root:?} || exit 41; test -z \"${{A2_CARDINAL+x}}\" || exit 42; IFS= read -r first; test \"$first\" = '{first}' || exit 43; printf '%s\\n' '{refusal}'; IFS= read -r second; test \"$second\" = '{second}' || exit 44; printf '%s\\n' '{accepted}'; if IFS= read -r extra; then exit 45; fi",
+                root=scratch.0.to_str().unwrap(),first=wire2::encode_request(&case),second=wire2::encode_request(&control),
+                refusal=wire2::encode_record(&refusal),accepted=wire2::encode_record(&accepted))
+        };
+        // These controlled peers prove IPC and lifecycle plumbing only. They cannot
+        // create a completed producer capability or qualify release semantics.
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut adapter = Peer::open_release(&guard,Path::new("/bin/sh"),&["-c",&script("rust-adapter")],Duration::from_secs(1),&scratch.0).unwrap();
+        let mut oracle = Peer::open_release(&guard,Path::new("/bin/sh"),&["-c",&script("lean-oracle")],Duration::from_secs(1),&scratch.0).unwrap();
+        let deadline = InitDeadline(Instant::now() + Duration::from_secs(2));
+        let refused = observe_init(&mut adapter,&mut oracle,&case,&definition.case_expected,&deadline).unwrap();
+        let accepted = observe_init(&mut adapter,&mut oracle,&control,&definition.control_expected,&deadline).unwrap();
+        assert!(refused.native.contains("refused"));
+        assert!(accepted.oracle.contains("applied"));
+        adapter.finish().unwrap();
+        oracle.finish().unwrap();
+        census.verify().unwrap();
+    }
+
     fn harness_trace() -> (Case, ObservedTrace) {
         let mut request = request();
         request.domain = "time".into();
@@ -934,7 +1893,7 @@ mod tests {
 
     #[test]
     fn matrix_boundary_typed_header_rejects_role_and_producer_forgery() {
-        let header = json!({"schema":"a2-matrix-pair/4","release_id":"a".repeat(64),
+        let header = json!({"schema":super::super::PAIR_REPORT_SCHEMA,"release_id":"a".repeat(64),
             "release_manifest_digest":"b".repeat(64),"contrast_field":"/params/value","evidence_type":"boundary",
             "subject":{"kind":"actual-server","baseline_executable_digest":"0".repeat(64),
                 "variant_executable_digest":"0".repeat(64),"driver_digest":"1".repeat(64)},

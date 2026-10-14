@@ -6,17 +6,17 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use crate::{evidence, policy, reproduce};
 
-pub const SCHEMA: &str = "a2-verification-dossier/4";
+pub const SCHEMA: &str = "a2-verification-dossier/5";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum ReportKind { SubjectExercise, KernelReplay, Conformance, ExhaustiveRecipe, SeededRecipe, BuildParity, Requirements, Information, ServerDrills, MutationDetection }
+pub enum ReportKind { SubjectExercise, AuditedProof, Conformance, ExhaustiveRecipe, SeededRecipe, BuildParity, Requirements, Information, ServerDrills, MutationDetection }
 
 impl ReportKind {
     fn supports(self, class: &str) -> bool {
         match self {
             Self::SubjectExercise | Self::Requirements => class == "checker-run",
-            Self::KernelReplay => matches!(class, "model-proof" | "instance-proof"),
+            Self::AuditedProof => matches!(class, "model-proof" | "instance-proof"),
             Self::Conformance | Self::SeededRecipe | Self::BuildParity | Self::Information => class == "conformance",
             Self::ExhaustiveRecipe => matches!(class, "bounded-exhaustive" | "conformance"),
             Self::ServerDrills => class == "recovery-drill",
@@ -131,7 +131,7 @@ fn validate_drill_cases(cases: &[DrillCase]) -> Result<(), String> {
         if case.host != expected_host { return Err(format!("drill execution scope mismatch: {}", case.case)); }
         if case.case == "A43-altered-executable" && case.altered_digest.as_deref().is_none_or(|s| a2_release::Digest::parse(s).is_err()) { return Err("altered executable drill missing exact alternate digest".into()); }
         if case.case == "A43-altered-executable" && case.scope.as_deref() != Some("same code, harmless trailing byte; different executable digest, not different semantics") { return Err("alternate executable identity scope missing".into()); }
-        if case.case == "A43-wrong-build" && case.scope.as_deref() != Some("durable identity mismatch; alternate executable invocation still owed") { return Err("wrong-build diagnostic scope missing".into()); }
+        if case.case == "A43-wrong-build" && case.scope.as_deref() != Some(crate::drill_scope::WRONG_BUILD_SCOPE) { return Err("wrong-build diagnostic scope missing".into()); }
         if case.case == "A06-applied-wait-retry" && (case.normalized_applications != Some(1) || case.scope.as_deref() != Some("Wait application; currency transfer not claimed") || case.suffix_controls.as_deref().is_none_or(str::is_empty) || case.application_order.as_deref().is_none_or(|n| n.parse::<u64>().is_err())) { return Err("retry drill application count/order/scope/control missing".into()); }
         if ["A41-killed-before-commit", "A41-lost-commit-ack"].contains(&case.case.as_str()) && case.fault.as_deref().is_none_or(str::is_empty) { return Err("native crash drill missing its fault boundary".into()); }
         if case.case == "A41-after-commit" && case.boundary.as_deref() != Some("after successful acknowledgement; lost acknowledgement is separate") { return Err("acknowledged commit was relabelled as a lost acknowledgement".into()); }
@@ -239,13 +239,21 @@ pub(crate) fn retained_inputs_digest(request: &Request, directory: &Path) -> Res
 
 pub(crate) fn copy_retained_inputs(request: &Request, from: &Path, to: &Path) -> Result<(), String> {
     disjoint_copy_destination(from, to)?;
-    std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
-    for path in entries(from)? {
+    let paths = entries(from)?;
+    let input_for = |name: &str| if name == "release" { Ok(&request.release) } else { request.inputs.get(name).ok_or_else(|| format!("unnominated retained input: {name}")) };
+    let mut missing: BTreeSet<_> = request.inputs.keys().map(String::as_str).chain(std::iter::once("release")).collect();
+    for path in &paths {
         let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
-        match request.inputs.get(name) {
-            Some(input) => retain_input(input, &path, &to.join(name))?,
-            None => copy_input(&path, &to.join(name))?,
-        }
+        let input = input_for(name)?; missing.remove(name);
+        if input_digest(input, path)? != input.blake3 { return Err(format!("retained input differs from nomination before copy: {name}")); }
+    }
+    if !missing.is_empty() { return Err(format!("missing nominated retained inputs: {missing:?}")); }
+    std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
+    for path in paths {
+        let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
+        let input = input_for(name)?; let destination = to.join(name);
+        retain_input(input, &path, &destination)?;
+        if input_digest(input, &destination)? != input.blake3 { return Err(format!("copied retained input differs from nomination: {name}")); }
     }
     Ok(())
 }
@@ -651,7 +659,7 @@ pub fn request_digest(request: &Request) -> Result<String, String> {
     let mut normalized = request.clone(); normalized.release.path = PathBuf::new();
     for input in normalized.inputs.values_mut() { input.path = PathBuf::new(); }
     let bytes = a2_release::canonical_json(&normalized).map_err(|e| e.to_string())?;
-    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v4\0"); h.update(&bytes);
+    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v5\0"); h.update(&bytes);
     Ok(h.finalize().to_hex().to_string())
 }
 
@@ -662,7 +670,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         if request.bindings.get(*key).is_none_or(String::is_empty) { return Err(format!("missing binding: {key}")); }
     }
     if request.bindings.get("release") != Some(&request.release.blake3) { return Err("release binding differs from pinned input".into()); }
-    for name in ["executable", "adapter", "checker"] {
+    for name in ["executable", "adapter", "checker", "lean-runtime", "proof-registry"] {
         let input = request.inputs.get(name).ok_or_else(|| format!("missing input: {name}"))?;
         if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("{name} binding differs from pinned input")); }
     }
@@ -691,8 +699,8 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         }
         match command.report_kind {
             ReportKind::SubjectExercise if command.id == "actual-engine" && command.report == "exit" => {},
-            ReportKind::KernelReplay if command.id == "proof-recheck" && command.report == "exit" => {},
-            ReportKind::SubjectExercise | ReportKind::KernelReplay => return Err("direct process capability bound to wrong command".into()),
+            ReportKind::AuditedProof if command.id == "proof-recheck" && command.report == "exit" => {},
+            ReportKind::SubjectExercise | ReportKind::AuditedProof => return Err("direct process capability bound to wrong command".into()),
             ReportKind::MutationDetection => return Err("mutation report handler not qualified".into()),
             _ if command.report == "exit" => return Err("typed implementation evidence requires a report".into()),
             _ if command.expected_ids.is_empty() => return Err("typed report requires exact nominated identities".into()),
@@ -711,7 +719,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
                     if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("server drill binding missing: {name}")); }
                 }
             },
-            ReportKind::SubjectExercise | ReportKind::KernelReplay => {},
+            ReportKind::SubjectExercise | ReportKind::AuditedProof => {},
             _ => return Err("report capability does not match the nominated production harness entry point".into()),
         }
         for observation in &command.observations {
@@ -759,7 +767,13 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         return Err("actual-engine must retain its produced final causal hash".into());
     }
     let checker = request.commands.iter().find(|c| c.id == "proof-recheck").ok_or("missing proof-recheck")?;
-    if !checker.args.iter().any(|a| a == "--fresh") || !checker.args.iter().any(|a| a == "Aincrad") { return Err("proof-recheck requires fresh kernel replay of the complete Aincrad closure".into()); }
+    if checker.report_kind != ReportKind::AuditedProof || checker.args != ["--fresh", "Aincrad"] || !checker.env.is_empty()
+        || !checker.observations.is_empty() || checker.expected_cases != 0 || !checker.expected_ids.is_empty() {
+        return Err("proof-recheck requires the fixed fresh build, axiom/statement audit and kernel replay capability".into());
+    }
+    for name in ["spec-source", "axiom-policy", "proof-registry", "lean-runtime"] {
+        if request.inputs[name].retention != RetentionKind::Ordinary { return Err(format!("proof input requires ordinary cache-free retention: {name}")); }
+    }
     let parity = request.commands.iter().find(|c| c.id == "nominated-build-parity").ok_or("missing nominated-build-parity")?;
     if parity.args.first().map(String::as_str) != Some("build-parity")
         || !parity.args.windows(2).any(|a| a == ["--engine", "{input:executable}"])
@@ -781,6 +795,12 @@ fn validate_obligations(request: &Request, inputs: &Path) -> Result<(), String> 
             if contract.profile == "reference-v1" {
                 if !actual_ids.insert(contract.id.clone()) { return Err(format!("duplicate profile contract: {}", contract.id)); }
                 if contract.evidence.is_empty() { return Err(format!("contract has no evidence obligations: {}", contract.id)); }
+                if request.requirements.iter().any(|requirement| requirement.contract == contract.id && matches!(requirement.class.as_str(), "model-proof" | "instance-proof")) {
+                    let registry = crate::registers::registered_theorem_fingerprints(&inputs.join("proof-registry"))?;
+                    if contract.formal.is_empty() || contract.formal.iter().any(|theorem| !registry.contains_key(theorem)) {
+                        return Err(format!("proof registry omits claimed formal statements: {}", contract.id));
+                    }
+                }
                 for evidence in contract.evidence { required.insert((contract.id.clone(), class(evidence).to_string())); }
             }
         }
@@ -806,7 +826,8 @@ fn validate_case_map(request: &Request, inputs: &Path, expected_ids: &BTreeSet<S
     Ok(())
 }
 
-pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String> {
+pub fn create(request: &Request, destination: &Path, reaping: &crate::child_group::ReapingGuard<'_>) -> Result<Manifest, String> {
+    reaping.ensure_active()?;
     validate_request(request)?;
     let release = a2_release::inspect(&request.release.path).map_err(|e| format!("subject release: {e}"))?;
     if digest(&request.release.path)? != request.release.blake3 { return Err("release input digest mismatch".into()); }
@@ -831,7 +852,7 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
         if input_digest(input, &input_dir.join(name))? != input.blake3 { return Err(format!("input changed during archival: {name}")); }
     }
     validate_obligations(request, &input_dir)?;
-    let results = reproduce::run_commands(request, destination)?;
+    let results = reproduce::run_commands(request, destination, reaping)?;
     let contracts = crate::registers::json_files(&input_dir.join("contracts"))?.iter()
         .map(|p| load::<serde_json::Value>(p)).collect::<Result<Vec<_>, _>>()?;
     write(&destination.join("contracts.json"), &contracts)?;
@@ -887,6 +908,9 @@ pub fn verify(manifest: &Manifest, directory: &Path, expected: &Request) -> Resu
             return Err(format!("result log identity mismatch: {}", result.command));
         }
         let command = expected.commands.iter().find(|c| c.id == result.command).ok_or("unrequested result command")?;
+        if command.report_kind == ReportKind::AuditedProof && result.status == crate::status::Status::Pass {
+            reproduce::verify_proof_gate(expected, directory, &output, result)?;
+        }
         if result.evidence != reproduce::case_evidence(command, &expected.requirements, result) { return Err(format!("case evidence differs from independently nominated boundaries: {}", result.command)); }
         if result.status == crate::status::Status::Pass && command.report != "exit" {
             let (s, complete) = reproduce::qualified_report_status(&output.join(&command.report), command, expected, directory)?;
@@ -944,7 +968,8 @@ pub struct ParityRequest {
 /// Compare the actual nominated worldlab with this adapter-linked engine on equal
 /// retained release bytes and seed/day inputs. The result is bounded conformance,
 /// not universal build equivalence. Every full causal snapshot hash participates.
-pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_json::Value, String> {
+pub fn run_parity(request: &ParityRequest, destination: &Path, reaping: &crate::child_group::ReapingGuard<'_>) -> Result<serde_json::Value, String> {
+    reaping.ensure_active()?;
     use crate::status::Status;
     if request.seeds.len() < 3 || request.seeds.iter().collect::<BTreeSet<_>>().len() != request.seeds.len() {
         return Err("build parity requires at least three distinct fixed seeds".into());
@@ -973,7 +998,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
         report_kind: ReportKind::SubjectExercise, case_contracts: Default::default(), expected_ids: vec![],
     }).collect();
     let run = Request { schema: SCHEMA.into(), release: request.release.clone(), inputs: BTreeMap::from([("executable".into(), request.executable.clone())]), bindings: BTreeMap::new(), requirements: vec![], commands, assumptions: vec![], known_failures: vec![] };
-    let actual = reproduce::run_commands(&run, destination)?;
+    let actual = reproduce::run_commands(&run, destination, reaping)?;
     let mut cases = Vec::new();
     for (seed, record) in request.seeds.iter().zip(actual) {
         let mut world = a2_sim::World::new_shared(release.packs().content().clone(), release.packs().battle().clone(), *seed).told_in(release.packs().telling().clone());
@@ -990,12 +1015,14 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
         cases.push(serde_json::json!({"id": format!("seed-{seed}"), "status": status, "steps_requested": minutes, "steps_agreed": if status == Status::Pass { minutes } else { 0 }, "actual_hash": actual_hash, "adapter_hash": adapter_hash, "exit": record.exit, "reason": record.reason}));
     }
     let statuses = cases.iter().map(|c| serde_json::from_value(c["status"].clone()).expect("serialized status"));
-    Ok(serde_json::json!({"schema": "a2-nominated-build-parity/1", "status": crate::status::aggregate(statuses), "release": request.release.blake3, "executable": request.executable.blake3, "adapter": evidence::digest_file(&std::env::current_exe().map_err(|e| e.to_string())?)?, "engine": a2_release::EngineDescriptor::current(), "days": request.days, "cases": cases}))
+    Ok(serde_json::json!({"schema": "a2-nominated-build-parity/1", "status": crate::status::aggregate(statuses), "release": request.release.blake3, "executable": request.executable.blake3, "adapter": evidence::digest_file(&evidence::executing_executable_path()?)?, "engine": a2_release::EngineDescriptor::current(), "days": request.days, "cases": cases}))
 }
 
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    fn create(request: &Request, destination: &Path) -> Result<Manifest, String> { crate::with_reaping(|guard| super::create(request, destination, guard)) }
+    fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_json::Value, String> { crate::with_reaping(|guard| super::run_parity(request, destination, guard)) }
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     pub(crate) struct Scratch(pub PathBuf);
@@ -1012,13 +1039,47 @@ pub(crate) mod tests {
     }
     fn valid_nomination() -> Request {
         let mut bindings: BTreeMap<_, _> = policy::BINDINGS.iter().map(|k| (k.to_string(), "0".repeat(64))).collect();
+        bindings.insert("lean-runtime".into(), "0".repeat(64)); bindings.insert("proof-registry".into(), "0".repeat(64));
         bindings.insert("executable".into(), "1".repeat(64)); bindings.insert("adapter".into(), "2".repeat(64));
-        let inputs = bindings.iter().filter(|(k,_)| ["executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
+        let inputs = bindings.iter().filter(|(k,_)| ["lean-runtime", "proof-registry", "executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
             .map(|(k,v)| (k.clone(), Input { retention: RetentionKind::Ordinary, path: k.into(), blake3: v.clone() })).collect();
-        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::KernelReplay, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
+        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::AuditedProof, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
         Request { schema: SCHEMA.into(), release: Input { retention: RetentionKind::Ordinary, path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
             requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["seed-1".into(), "seed-2".into(), "seed-3".into()] }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into(), case_ids: vec!["execution".into()] }],
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
+    }
+    #[test]
+    fn proof_admission_rejects_kernel_only_nomination() {
+        let mut request = valid_nomination(); request.inputs.remove("lean-runtime"); request.inputs.remove("proof-registry");
+        assert!(validate_request(&request).is_err(), "kernel-only success cannot establish the axiom and statement gates");
+    }
+    #[test]
+    fn proof_admission_rejects_custom_process_and_policy_inputs() {
+        let request = valid_nomination(); validate_request(&request).unwrap();
+        for change in ["args", "env", "observations", "program", "retention", "schema", "binding"] {
+            let mut changed = request.clone(); let proof = &mut changed.commands[1];
+            match change {
+                "args" => proof.args.insert(0, "--print".into()),
+                "env" => { proof.env.insert("LEAN_PATH".into(), "{input:corpus}".into()); },
+                "observations" => proof.observations.push(Observation { path: "success.json".into(), pointer: None }),
+                "program" => proof.program = "adapter".into(),
+                "retention" => changed.inputs.get_mut("spec-source").unwrap().retention = RetentionKind::SourceSnapshot,
+                "schema" => changed.schema = "a2-verification-dossier/4".into(),
+                _ => { changed.bindings.insert("proof-registry".into(), "a".repeat(64)); },
+            }
+            assert!(validate_request(&changed).is_err(), "accepted customized proof {change}");
+        }
+    }
+    #[test]
+    fn proof_admission_registry_must_cover_claimed_formal_statements() {
+        let scratch = Scratch::new(); let inputs = scratch.0.join("inputs"); std::fs::create_dir_all(inputs.join("contracts")).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        std::fs::copy(root.join("verification/contracts/found.json"), inputs.join("contracts/found.json")).unwrap();
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad unrelated {}\n", "0".repeat(64))).unwrap();
+        let request = valid_nomination();
+        assert!(validate_obligations(&request, &inputs).unwrap_err().contains("proof registry omits claimed formal statements"));
+        std::fs::copy(root.join("verification/contracts/registry"), inputs.join("proof-registry")).unwrap();
+        assert!(validate_obligations(&request, &inputs).unwrap_err().contains("profile contract census mismatch"), "the complete reviewed registry passes proof membership before the deliberately incomplete profile census");
     }
     pub(crate) fn mutation_fixture() -> (Scratch, Request) {
         let scratch = Scratch::new(); let inputs = scratch.0.join("inputs");
@@ -1146,6 +1207,32 @@ pub(crate) mod tests {
         assert_eq!(retained_inputs_digest(&request, &archive).unwrap(), before);
     }
     #[test]
+    fn dossier_copied_inputs_reject_verified_source_byte_drift() {
+        for changed in ["lean-runtime", "release", "aa-source"] {
+            let (scratch, mut request) = archive_copy_fixture();
+            let runtime = &mut request.inputs.get_mut("lean-runtime").unwrap(); std::fs::remove_file(&runtime.path).unwrap();
+            std::fs::create_dir_all(runtime.path.join("bin")).unwrap();
+            std::fs::write(runtime.path.join("bin/checker"), "unchanged checker").unwrap(); std::fs::write(runtime.path.join("bin/lake"), "reviewed compiler").unwrap();
+            runtime.blake3 = digest(&runtime.path).unwrap(); request.bindings.insert("lean-runtime".into(), runtime.blake3.clone());
+            let from = scratch.0.join("retained"); std::fs::create_dir(&from).unwrap();
+            retain_input(&request.release, &request.release.path, &from.join("release")).unwrap();
+            for (name, input) in &request.inputs { retain_input(input, &input.path, &from.join(name)).unwrap(); }
+            let control = scratch.0.join("unchanged"); copy_retained_inputs(&request, &from, &control).unwrap();
+            assert_eq!(digest(&control.join("release")).unwrap(), request.release.blake3);
+            for (name, input) in &request.inputs { assert_eq!(input_digest(input, &control.join(name)).unwrap(), input.blake3); }
+            assert!(std::fs::symlink_metadata(control.join("aa-source/crates/worldlab/src/report/templates/battle")).unwrap().file_type().is_symlink());
+            let path = match changed {
+                "lean-runtime" => from.join("lean-runtime/bin/lake"),
+                "release" => from.join("release/release.json"),
+                _ => from.join("aa-source/crates/battle-text/src/templates/body.txt"),
+            };
+            std::fs::write(path, "bytes changed after original verification").unwrap();
+            let destination = scratch.0.join("copied");
+            assert!(copy_retained_inputs(&request, &from, &destination).is_err(), "copied changed {changed} bytes became a new immutable baseline");
+            assert!(!destination.exists(), "known source pin drift must fail before copying or starting any child");
+        }
+    }
+    #[test]
     fn dossier_parity_preflights_release_before_first_write_or_execution() {
         let (scratch, nomination) = archive_copy_fixture();
         let mut request = ParityRequest { release: nomination.release.clone(), executable: nomination.release.clone(), seeds: vec![1, 2, 3], days: 1, timeout_ms: 100 };
@@ -1267,6 +1354,17 @@ pub(crate) mod tests {
         let mut request = valid_nomination(); request.inputs.insert("source".into(), input.clone());
         let first = scratch.0.join("first"); std::fs::create_dir(&first).unwrap(); std::fs::create_dir(first.join("inputs")).unwrap();
         retain_input(&input, &source, &first.join("inputs/source")).unwrap();
+        // These ordinary byte fixtures exercise retention only, not release
+        // validity, a nominated executable or any profile qualification.
+        for (name, input) in request.inputs.iter_mut().filter(|(name, _)| name.as_str() != "source") {
+            let path = first.join("inputs").join(name);
+            std::fs::write(&path, format!("ordinary retention fixture: {name}")).unwrap();
+            input.path = path; input.blake3 = digest(&input.path).unwrap();
+            request.bindings.insert(name.clone(), input.blake3.clone());
+        }
+        let release = first.join("inputs/release"); std::fs::write(&release, "ordinary retention release fixture").unwrap();
+        request.release.path = release; request.release.blake3 = digest(&request.release.path).unwrap();
+        request.bindings.insert("release".into(), request.release.blake3.clone());
         let mut files = BTreeMap::new(); census(&first, &first, &mut files, &request).unwrap();
         assert!(files.contains_key("inputs/source/crates/worldlab/src/report/templates/battle"));
         let mut ordinary = request.clone(); ordinary.inputs.get_mut("source").unwrap().retention = RetentionKind::Ordinary;
@@ -1276,6 +1374,11 @@ pub(crate) mod tests {
         let before = retained_inputs_digest(&request, &first).unwrap(); assert_eq!(retained_inputs_digest(&request, &second).unwrap(), before);
         std::fs::write(second.join("inputs/source/crates/battle-text/src/templates/body.txt"), "changed").unwrap();
         assert_ne!(retained_inputs_digest(&request, &second).unwrap(), before);
+        let third = scratch.0.join("third"); std::fs::create_dir(&third).unwrap();
+        let copied = third.join("inputs");
+        let error = copy_retained_inputs(&request, &second.join("inputs"), &copied).unwrap_err();
+        assert!(error.contains("retained input differs from nomination before copy: source"));
+        assert!(!copied.exists(), "copied source drift must be rejected before destination writes");
     }
     #[test]
     fn dossier_independent_profile_map_rejects_unknown_changed_or_missing_cases() {
@@ -1335,7 +1438,7 @@ pub(crate) mod tests {
             let host = match *id { "A44" => "actual-server + separately nominated library reader", "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction", "A43-altered-executable" => "actual copied server executable", _ => "actual-server" };
             let mut case = serde_json::json!({"case":id,"status":"pass","host":host});
             match *id {
-                "A43-wrong-build" => case["scope"] = "durable identity mismatch; alternate executable invocation still owed".into(),
+                "A43-wrong-build" => case["scope"] = crate::drill_scope::WRONG_BUILD_SCOPE.into(),
                 "A43-altered-executable" => { case["altered_digest"] = "2".repeat(64).into(); case["scope"] = "same code, harmless trailing byte; different executable digest, not different semantics".into(); },
                 "A06-applied-wait-retry" => { case["normalized_applications"] = 1.into(); case["application_order"] = "2".into(); case["scope"] = "Wait application; currency transfer not claimed".into(); case["suffix_controls"] = "independent controls".into(); },
                 "A41-killed-before-commit" | "A41-lost-commit-ack" => case["fault"] = "named native fault".into(),
@@ -1347,6 +1450,27 @@ pub(crate) mod tests {
             records.push(case);
         }
         records
+    }
+    #[test]
+    fn dossier_server_wrong_build_accepts_current_scope_and_refuses_stale_scope() {
+        let mut records = drill_fixture();
+        let wrong = records.iter_mut().find(|record| record["case"] == "A43-wrong-build").unwrap();
+        wrong["scope"] = "durable identity mismatch; altered actual executable checked separately below".into();
+        let bytes = serde_json::to_vec(&records).unwrap();
+        assert!(drill_records(&bytes, DrillRecordsFormat::JsonArray).is_ok(), "the actual driver's durable-identity diagnostic accompanies its separate altered-executable check");
+        let lines = records.iter().map(|record| serde_json::to_string(record).unwrap()).collect::<Vec<_>>().join("\n");
+        assert!(drill_records(lines.as_bytes(), DrillRecordsFormat::JsonLines).is_ok());
+        let mut missing_alternate = records.clone(); missing_alternate.retain(|record| record["case"] != "A43-altered-executable");
+        assert!(drill_records(&serde_json::to_vec(&missing_alternate).unwrap(), DrillRecordsFormat::JsonArray).is_err());
+        let mut relabelled = records.clone();
+        relabelled.iter_mut().find(|record| record["case"] == "A43-altered-executable").unwrap()["scope"] = "different engine semantics".into();
+        let error = drill_records(&serde_json::to_vec(&relabelled).unwrap(), DrillRecordsFormat::JsonArray).err().unwrap();
+        assert_eq!(error, "alternate executable identity scope missing");
+        let wrong = records.iter_mut().find(|record| record["case"] == "A43-wrong-build").unwrap();
+        wrong["scope"] = "durable identity mismatch; alternate executable invocation still owed".into();
+        let error = drill_records(&serde_json::to_vec(&records).unwrap(), DrillRecordsFormat::JsonArray).err().unwrap();
+        assert_eq!(error, "wrong-build diagnostic scope missing");
+        assert!(drill_diagnostics().iter().any(|diagnostic| diagnostic.id == "alternate-implementation-semantics" && diagnostic.status == crate::status::Status::NotRun));
     }
     #[test]
     fn dossier_server_records_reject_docker_lines_duplicates_and_wrong_subject() {

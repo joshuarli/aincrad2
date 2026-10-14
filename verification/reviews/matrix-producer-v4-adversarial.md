@@ -245,3 +245,139 @@ supervision exception; a timeout on their held pipe still fails closed without
 guaranteeing a worker join. The retained report is unauthenticated developmental
 evidence. No production adapter/oracle pair, nomination, release parity,
 PostgreSQL, native rebuild, full matrix, performance gate or full CI was run.
+
+## A42 invocation-ownership consumer review
+
+This independent continuation reviews exact consumer commit `7a106775`, its
+entire `matrix_server.rs` diff and callers against the approved current
+`child_group.rs` helper. Main and `matrix_server_cli` guard forwarding are
+coordinator staging outside that consumer commit. The earlier producer approval
+does not approve this later consumer or the incomplete coordinated integration.
+
+### MP-03 — P2: an observed lost member wait is not terminal immediately
+
+`matrix_server.rs::child_exited` at lines 1294–1302 maps `Child::try_wait` failure
+directly to a rendered `A42Error::Protocol`, leaving the child in `self.child`
+and leaving the invocation guard active. Its callers propagate that error and
+subsequently call cleanup, which polls the same child again. In contrast,
+`terminate` correctly transfers its own wait failures to
+`retain_unwaitable_member`. The first ownership-loss observation must use that
+same terminal, observe-only transfer before presenting the error; later cleanup
+must not recover numeric member authority by retrying the observation.
+
+A new focused probe uses the exact reviewed `child_exited` method and actual
+approved helper. It creates a reserved group and one test-owned member, privately
+reaps only that exact member with bounded `waitpid(WNOHANG)`, then calls the
+method. The actual result is `Protocol("No child process")`, with local child
+retained and guard active. The transfer-and-fence assertion fails. This is a
+controlled ownership-loss test on a child created by the probe, not a change
+to host signal policy or a foreign host reaper. The probe itself transfers the
+already reaped handle observe-only before cleanup and starts no PostgreSQL.
+
+```sh
+PATH=/home/josh/.cargo/bin:/home/josh/.local/bin:$PATH \
+TMPDIR=/home/josh/d/aincrad2/.work/wt/review-matrix-producer/.work/tmp \
+kache rustc --edition=2024 --test .work/tmp/a42-wait-ownership-probe.rs \
+  -A dead_code -C link-arg=-fuse-ld=mold -o .work/tmp/a42-wait-ownership-probe
+.work/tmp/a42-wait-ownership-probe \
+  --exact lost_member_wait_must_transfer_before_presenting_error --nocapture
+```
+
+The ordinary companion `ordinary_observed_member_keeps_invocation_active`
+passes: an ordinarily collected successful child does not fence the invocation.
+The probe's small local struct contains only the fields used by this exact
+method; it does not execute the complete A42 producer or impersonate its result.
+Fix direction: take the failed child and retain it observe-only through the
+invocation guard before mapping the wait error. Preserve the original action
+and diagnostic, and keep the ownership-loss regression.
+
+### Other consumer checks and limits
+
+The consumer owns its reserved group, member and output readers before exposing
+them. Member-spawn failure consumes the anchor reservation. Missing-pipe and
+first/second reader setup failures run cleanup; when the second reader cannot
+start, the first handle and output receiver are installed in the owning process
+before cleanup. Pending joins transfer the actual reader handle into the outer
+invocation and fence its next phase. Primary protocol/scenario errors are kept
+when cleanup also fails. A successfully consumed group retains its outcome,
+so repeated termination and Drop do not recreate numeric group-signal authority.
+
+The actual cached author artifact was independently selected for the new
+pending-reader control:
+
+```sh
+TMPDIR=/home/josh/d/aincrad2/.work/wt/review-matrix-producer/.work/tmp \
+  /home/josh/d/aincrad2/.work/wt/server-group-ownership/verification/adapter/target/verif/build/a2-verification/620e64e25ded2ef9/out/a2_verification-620e64e25ded2ef9 \
+  --exact matrix_server::tests::pending_reader_is_retained_and_blocks_the_next_child_phase \
+  --nocapture
+```
+
+It passes 1/1. Source inspection also finds explicit active checks before
+starting children, before final subject inspection, before staging the report
+and immediately before publication. Private test wrappers drop their guard
+before mutable invocation shutdown and combine primary/shutdown errors.
+
+The coordinator's staged Main wrapper uses the real production reaping probe,
+routes configuration failure through owner shutdown, appends cleanup to an
+existing primary error, and dispatches hidden modes only with their exact sole
+argument. This is a caller source check, not actual normal-CLI execution or an
+approval of staged integration. Main and request forwarding were not edited
+by this review.
+
+Approval of `7a106775` is withheld pending MP-03 correction and recheck.
+The author's reported 15/15 module checks were not repeated as a suite. No old
+unsafe pipeline, full native build, normal CLI production execution, PostgreSQL,
+actual fencing claim, nomination or parity ran in this continuation. Resources
+deliberately detached outside the group remain the stated supervision exception.
+
+### MP-03 correction recheck
+
+Exact A42 correction `9abd3dc8` is independently approved over `7a106775`
+within this source-consumer and private-process review scope. The original
+ownership-loss reproducer now passes with the actual corrected `child_exited`
+and `handle_child_exit_observation` methods and the current approved helper.
+Its controlled ECHILD observation returns the original protocol diagnostic with
+local child retained=false and guard active=false. The handler takes and
+transfers the child observe-only before formatting `A42Error`. Later local
+cleanup cannot poll or numerically kill that transferred handle. The unchanged
+ordinary-member control also passes. Both were selected by exact name with the
+same scratch compile command recorded above.
+
+The recheck also inspects the corrected cleanup fence against the helper's
+`record_cleanup_failure` operation. `terminate` records observed cleanup failure
+in the outer invocation and caches its original action/reason; repeated calls
+return that cached failure. `join_readers` records a fully observed reader panic
+even when no pending worker handle remains. The helper keeps the failure sticky
+through shutdown, so completed resource cleanup cannot restore qualification
+or permit a new phase.
+
+A new standard-library-only scratch probe copies the complete corrected
+`SupervisedChild` implementation and its wait/join/reader helpers, plus the
+actual A42 error definitions, and imports the current approved group helper.
+It drives an ordinary test-owned child to successful completion, joins a
+test-owned panicking reader, verifies the guard is fenced, then introduces a
+termination-reader panic. Repeated termination preserves the exact first
+cleanup result, and outer shutdown retains both observed failure contexts.
+This focused test passes 1/1:
+
+```sh
+PATH=/home/josh/.cargo/bin:/home/josh/.local/bin:$PATH \
+TMPDIR=/home/josh/d/aincrad2/.work/wt/review-matrix-producer/.work/tmp \
+kache rustc --edition=2024 --test .work/tmp/a42-cleanup-correction-probe.rs \
+  -A dead_code -C link-arg=-fuse-ld=mold -o .work/tmp/a42-cleanup-correction-probe
+.work/tmp/a42-cleanup-correction-probe \
+  --exact actual_cleanup_joined_panic_stays_fenced_and_cached --nocapture
+```
+
+The panic diagnostics in this passing test are deliberate private worker
+failures. The probe uses test-owned shell anchors and the helper's test reaping
+guard; it does not stand in for normal CLI hidden-mode dispatch or real policy
+preflight. The author's direct adapter artifact links older native/presentation
+externs and was not treated as an actual CLI or current native execution subject.
+No adapter source, Main, helper or caller file was edited by this review.
+
+MP-03 is closed; no further blocking finding remains for `7a106775` plus
+`9abd3dc8` in this bounded consumer scope. Whole-producer approval still awaits
+the coordinator's final guard integration and actual normal-CLI checks. This
+approval gives no actual PostgreSQL fencing, nominated-build, parity, native
+semantic, release or R8 qualification. No PostgreSQL or native build ran.

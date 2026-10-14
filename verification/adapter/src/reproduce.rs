@@ -3,47 +3,240 @@
 
 use std::path::Path;
 use std::process::{Command, Stdio};
-#[cfg(unix)]
-use std::os::unix::process::CommandExt;
 use std::time::{Duration, Instant};
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
 use crate::{dossier::{self, Manifest, Request, ReportKind}, evidence, policy, status::Status};
 
-/// The process group remains owned after its leader exits: wrappers may leave
-/// descendants writing evidence. Stop the group before reading any output, reap
-/// our direct child, and leave already orphaned zombies to the operating system.
-struct ExecutionOwner { child: std::process::Child, cleaned: bool }
+const PROOF_INPUTS: &[&str] = &["spec-source", "semantic-closure", "proof-registry", "axiom-policy", "lean-runtime", "lean-toolchain", "lean-dependencies", "checker", "contracts"];
+const AUDIT_SOURCES: &[(&str, &[u8])] = &[
+    ("Main.lean", include_bytes!("../../lean/Aincrad/Audit/Main.lean")),
+    ("Fingerprint.lean", include_bytes!("../../lean/Aincrad/Audit/Fingerprint.lean")),
+    ("Registry.lean", include_bytes!("../../lean/Aincrad/Audit/Registry.lean")),
+    ("Sha256.lean", include_bytes!("../../lean/Aincrad/Audit/Sha256.lean")),
+];
+const LEAN_PROJECT_FILES: &[(&str, &[u8])] = &[
+    ("lakefile.toml", include_bytes!("../../lean/lakefile.toml")),
+    ("lake-manifest.json", include_bytes!("../../lean/lake-manifest.json")),
+    ("lean-toolchain", include_bytes!("../../lean/lean-toolchain")),
+];
 
-impl ExecutionOwner {
+/// Source files embedded by this module that a clean adapter build must have in its tree.
+pub(crate) fn engine_build_inputs() -> Vec<String> {
+    AUDIT_SOURCES
+        .iter()
+        .map(|(name, _)| format!("verification/lean/Aincrad/Audit/{name}"))
+        .chain(LEAN_PROJECT_FILES.iter().map(|(name, _)| format!("verification/lean/{name}")))
+        .collect()
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProofStage { id: String, status: Status, exit: Option<i32>, stdout: String, stderr: String }
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProofGate { schema: String, subject: String, sources: String, compiled_closure: String, audit: String, stages: Vec<ProofStage> }
+
+fn proof_subject(request: &Request) -> Result<String, String> {
+    let pins = PROOF_INPUTS.iter().map(|name| request.inputs.get(*name).map(|input| (*name, &input.blake3)).ok_or_else(|| format!("missing proof input: {name}"))).collect::<Result<std::collections::BTreeMap<_, _>, _>>()?;
+    Ok(evidence::digest_bytes(&a2_release::canonical_json(&pins).map_err(|e| e.to_string())?))
+}
+
+// Only the fresh build directory may contain compiled objects. All other source
+// nodes must remain byte-identical throughout the audit and kernel replay.
+fn proof_sources(path: &Path) -> Result<String, String> {
+    let mut pins = std::collections::BTreeMap::new();
+    for entry in std::fs::read_dir(path).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name().into_string().map_err(|_| "non-UTF-8 proof source name")?;
+        if name != ".lake" { pins.insert(name, dossier::digest(&entry.path())?); }
+    }
+    Ok(evidence::digest_bytes(&a2_release::canonical_json(&pins).map_err(|e| e.to_string())?))
+}
+
+fn reject_proof_objects(path: &Path) -> Result<(), String> {
+    let metadata = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+    if !metadata.is_file() && !metadata.is_dir() { return Err("proof sources require ordinary files and directories".into()); }
+    if path.file_name().is_some_and(|name| name == ".lake" || name == "lakefile.lean") || path.extension().is_some_and(|extension| extension == "olean" || extension == "ilean") {
+        return Err("proof sources cannot retain cached objects or override the fixed Lake project".into());
+    }
+    if metadata.is_dir() {
+        for entry in std::fs::read_dir(path).map_err(|e| e.to_string())? { reject_proof_objects(&entry.map_err(|e| e.to_string())?.path())?; }
+    }
+    Ok(())
+}
+
+fn validate_proof_inputs(inputs: &Path) -> Result<(), String> {
+    let source = inputs.join("spec-source"); reject_proof_objects(&source)?;
+    for (name, bytes) in AUDIT_SOURCES {
+        if std::fs::read(source.join("Aincrad/Audit").join(name)).map_err(|e| e.to_string())? != *bytes { return Err(format!("proof audit source differs from the fixed policy: {name}")); }
+    }
+    for (name, bytes) in LEAN_PROJECT_FILES {
+        if std::fs::read(source.join(name)).map_err(|e| e.to_string())? != *bytes { return Err(format!("proof project configuration differs: {name}")); }
+    }
+    for (name, binding) in [("lean-toolchain", "lean-toolchain"), ("lake-manifest.json", "lean-dependencies")] {
+        if dossier::digest(&source.join(name))? != dossier::digest(&inputs.join(binding))? { return Err(format!("proof source differs from retained {binding}")); }
+    }
+    let policy: serde_json::Value = dossier::load(&inputs.join("axiom-policy"))?;
+    if policy != serde_json::json!({"schema":"a2-proof-axiom-policy/1","allowed_axioms":["propext","Classical.choice","Quot.sound"]}) { return Err("proof axiom policy must be the fixed allowlist".into()); }
+    if crate::registers::registered_theorem_fingerprints(&inputs.join("proof-registry"))?.is_empty() { return Err("proof registry is empty".into()); }
+    Ok(())
+}
+
+fn proof_project(inputs: &Path, output: &Path) -> Result<std::path::PathBuf, String> {
+    validate_proof_inputs(inputs)?;
+    let source = inputs.join("spec-source");
+    let project = output.join("project"); dossier::copy_input(&source, &project)?;
+    if dossier::digest(&project)? != dossier::digest(&source)? { return Err("proof source changed during staging".into()); }
+    Ok(project)
+}
+
+fn proof_stage(id: &str, mut command: Command, output: &Path, deadline: Instant, reaping: &ReapingGuard<'_>) -> Result<ProofStage, String> {
+    reaping.ensure_active()?;
+    let stdout = output.join(format!("{id}.stdout")); let stderr = output.join(format!("{id}.stderr"));
+    command.stdin(Stdio::null()).stdout(std::fs::File::create(&stdout).map_err(|e| e.to_string())?).stderr(std::fs::File::create(&stderr).map_err(|e| e.to_string())?);
+    if Instant::now() >= deadline { return Ok(ProofStage { id: id.into(), status: Status::Inconclusive, exit: None, stdout: evidence::digest_file(&stdout)?, stderr: evidence::digest_file(&stderr)? }); }
+    let mut owner = ExecutionOwner::spawn(&mut command, reaping).map_err(|e| format!("proof {id} spawn: {e}"))?;
+    let (status, exit) = loop {
+        match owner.try_wait() {
+            Ok(Some(exit)) => { owner.cleanup().map_err(|e| format!("proof {id} exit {exit}; cleanup: {e}"))?; break (if exit.success() { Status::Pass } else { Status::Fail }, exit.code()); },
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+            Ok(None) => { owner.cleanup().map_err(|e| format!("proof {id} timeout cleanup: {e}"))?; break (Status::Inconclusive, None); },
+            Err(error) => {
+                let cleanup = owner.cleanup();
+                return Err(format!("proof {id} wait: {error}; cleanup: {cleanup:?}"));
+            },
+        }
+    };
+    reaping.ensure_active()?;
+    Ok(ProofStage { id: id.into(), status, exit, stdout: evidence::digest_file(&stdout)?, stderr: evidence::digest_file(&stderr)? })
+}
+
+fn proof_pipeline(request: &Request, inputs: &Path, output: &Path, runtime: &Path, timeout_ms: u64, reaping: &ReapingGuard<'_>) -> Result<ProofGate, String> {
+    reaping.ensure_active()?;
+    let project = proof_project(inputs, output)?;
+    if dossier::digest(&inputs.join("checker"))? != dossier::digest(&runtime.join("bin/leanchecker"))? { return Err("proof checker differs from the retained Lean runtime".into()); }
+    let deadline = Instant::now().checked_add(Duration::from_millis(timeout_ms)).ok_or("proof timeout exceeds the monotonic clock range")?;
+    let mut gate = ProofGate { schema: "a2-proof-gate/1".into(), subject: proof_subject(request)?, sources: proof_sources(&project)?, compiled_closure: String::new(), audit: String::new(), stages: vec![] };
+    for id in ["build", "audit", "kernel"] {
+        reaping.ensure_active()?;
+        let mut command = Command::new(runtime.join("bin/lake")); command.env_clear().current_dir(&project);
+        let mut paths = vec![runtime.join("bin")]; paths.extend([std::path::PathBuf::from("/usr/bin"), std::path::PathBuf::from("/bin")]);
+        command.env("PATH", std::env::join_paths(paths).map_err(|e| e.to_string())?).env("LEAN_SYSROOT", runtime).env("TMPDIR", output);
+        match id {
+            "build" => { command.args(["build", "Aincrad", "audit"]); },
+            "audit" => { command.arg("env").arg(project.join(".lake/build/bin/audit")).arg("--registry").arg(inputs.join("proof-registry")).args(["--closure-of", "Aincrad"]); },
+            _ => { command.arg("env").arg(inputs.join("checker")).args(["--fresh", "Aincrad"]); },
+        }
+        let stage = proof_stage(id, command, output, deadline, reaping)?; let passed = stage.status == Status::Pass && stage.exit == Some(0); gate.stages.push(stage);
+        reaping.ensure_active()?;
+        if proof_sources(&project)? != gate.sources { return Err(format!("proof source changed during {id}")); }
+        if !passed { break; }
+        let compiled = dossier::digest(&project.join(".lake/build/lib/lean"))?; let audit = dossier::digest(&project.join(".lake/build/bin/audit"))?;
+        if id == "build" { gate.compiled_closure = compiled; gate.audit = audit; }
+        else if gate.compiled_closure != compiled || gate.audit != audit { return Err(format!("proof declarations or audit changed during {id}")); }
+    }
+    Ok(gate)
+}
+
+pub(crate) fn verify_proof_gate(request: &Request, directory: &Path, output: &Path, result: &policy::ResultRecord) -> Result<(), String> {
+    let gate: ProofGate = dossier::load(&output.join("proof-gate.json"))?;
+    if gate.schema != "a2-proof-gate/1" || gate.subject != proof_subject(request)? || result.observations.get("proof-gate") != Some(&gate.subject)
+        || gate.stages.len() != 3 || gate.stages.iter().zip(["build", "audit", "kernel"]).any(|(stage, id)| stage.id != id || stage.status != Status::Pass || stage.exit != Some(0)) {
+        return Err("proof credit requires completed same-subject build, audit and kernel replay".into());
+    }
+    let inputs = directory.join("inputs"); let project = output.join("project");
+    validate_proof_inputs(&inputs)?;
+    for name in PROOF_INPUTS {
+        let input = &request.inputs[*name];
+        if dossier::input_digest(input, &inputs.join(name))? != input.blake3 { return Err(format!("proof gate input differs from its subject: {name}")); }
+    }
+    if gate.sources != proof_sources(&inputs.join("spec-source"))? || gate.sources != proof_sources(&project)?
+        || gate.compiled_closure != dossier::digest(&project.join(".lake/build/lib/lean"))? || gate.audit != dossier::digest(&project.join(".lake/build/bin/audit"))? {
+        return Err("proof gate retained sources or declarations differ".into());
+    }
+    for stage in gate.stages {
+        if stage.stdout != evidence::digest_file(&output.join(format!("{}.stdout", stage.id)))? || stage.stderr != evidence::digest_file(&output.join(format!("{}.stderr", stage.id)))? { return Err("proof stage logs differ".into()); }
+    }
+    Ok(())
+}
+
+/// The member may be reaped before group termination; the separate, unreaped
+/// anchor reserves signal authority. Unresolved members belong to the invocation
+/// before a diagnostic can erase their typed ownership.
+struct ExecutionOwner<'invocation> {
+    child: Option<std::process::Child>,
+    group: ReservedChildGroup<'invocation>,
+    reaping: ReapingGuard<'invocation>,
+    outcome: Option<Result<(), String>>,
+}
+
+impl<'invocation> ExecutionOwner<'invocation> {
+    fn spawn(command: &mut Command, reaping: &ReapingGuard<'invocation>) -> Result<Self, String> {
+        reaping.ensure_active()?;
+        let mut group = reaping.spawn_anchor().map_err(|error| error.diagnostic().to_string())?;
+        match group.spawn_member(command) {
+            Ok(child) => Ok(Self { child: Some(child), group, reaping: reaping.clone(), outcome: None }),
+            Err(error) => {
+                let cleanup = group.terminate();
+                Err(format!("{}; reservation cleanup: {:?}", error.diagnostic(), cleanup.map_err(|failure| failure.diagnostic().to_string())))
+            },
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
+        let result = self.child.as_mut().expect("live execution owns its member").try_wait();
+        if result.is_err() {
+            let child = self.child.take().expect("failed wait retains its member");
+            self.reaping.retain_unwaitable_member(child, "dossier execution member");
+        }
+        result
+    }
+
     fn cleanup(&mut self) -> Result<(), String> {
-        if self.cleaned { return Ok(()); }
-        self.cleaned = true;
-        let mut errors = Vec::new();
-        #[cfg(unix)]
-        match Command::new("/bin/kill").args(["-KILL", &format!("-{}", self.child.id())]).env_clear().env("LC_ALL", "C").output() {
-            Ok(output) if output.status.success() => {},
-            // An empty group is ordinary completion, not a failed cancellation.
-            Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {},
-            other => errors.push(format!("process-group cancellation: {other:?}")),
+        if let Some(outcome) = &self.outcome {
+            if let Err(error) = outcome { self.reaping.record_cleanup_failure(error); }
+            return outcome.clone();
         }
-        match self.child.try_wait() {
-            Ok(Some(_)) => {},
-            _ => { if let Err(e) = self.child.kill() { errors.push(format!("leader cancellation: {e}")); } },
-        }
-        let deadline = Instant::now() + Duration::from_secs(1);
-        loop {
-            match self.child.try_wait() {
-                Ok(Some(_)) => { if let Err(e) = self.child.wait() { errors.push(format!("leader reap: {e}")); } break; },
-                Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
-                Ok(None) => { errors.push("leader did not stop within cancellation deadline".into()); break; },
-                Err(e) => { errors.push(format!("leader reap: {e}")); break; },
+        let group = self.group.terminate();
+        let mut member_error = if self.child.is_none() { Some("member wait ownership lost".to_string()) } else { None };
+        if let Some(mut child) = self.child.take() {
+            let deadline = Instant::now() + Duration::from_secs(1);
+            loop {
+                match child.try_wait() {
+                    Ok(Some(_)) => break,
+                    Ok(None) if group.is_ok() && Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+                    Ok(None) => {
+                        self.reaping.retain_member(child, "dossier execution member");
+                        member_error = Some("member remains pending after group termination".into());
+                        break;
+                    },
+                    Err(error) => {
+                        self.reaping.retain_unwaitable_member(child, "dossier execution member");
+                        member_error = Some(format!("member reap: {error}"));
+                        break;
+                    },
+                }
             }
         }
-        if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+        let outcome = match (group, member_error) {
+            (Ok(()), None) => Ok(()),
+            (Err(error), None) => Err(error.diagnostic().to_string()),
+            (Ok(()), Some(error)) => Err(error),
+            (Err(group), Some(member)) => Err(format!("{}; {member}", group.diagnostic())),
+        };
+        if let Err(error) = &outcome { self.reaping.record_cleanup_failure(error); }
+        self.outcome = Some(outcome.clone());
+        outcome
     }
 }
 
-impl Drop for ExecutionOwner {
-    fn drop(&mut self) { let _ = self.cleanup(); }
+impl Drop for ExecutionOwner<'_> {
+    fn drop(&mut self) {
+        // The group caches its authority consumption and the invocation retains
+        // unresolved children and failures even when this diagnostic is discarded.
+        let _ = self.cleanup();
+    }
 }
 
 /// A writable source copy is disposable only after the source is restored and its
@@ -453,47 +646,73 @@ pub(crate) fn qualified_report_status(path: &Path, command: &dossier::Command, r
     } else { report_status(path, command) }
 }
 
-pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::ResultRecord>, String> {
+pub fn run_commands(request: &Request, directory: &Path, reaping: &ReapingGuard<'_>) -> Result<Vec<policy::ResultRecord>, String> {
+    reaping.ensure_active()?;
     let runs = directory.join("runs"); std::fs::create_dir(&runs).map_err(|e| e.to_string())?;
     let directory = directory.canonicalize().map_err(|e| e.to_string())?;
     let immutable_inputs = dossier::retained_inputs_digest(request, &directory)?;
     let mut results = Vec::new();
     for recipe in &request.commands {
+        reaping.ensure_active()?;
         let output = directory.join("runs").join(&recipe.id);
         std::fs::create_dir(&output).map_err(|e| e.to_string())?;
         let stdout_path = output.join("stdout"); let stderr_path = output.join("stderr");
         let stdout = std::fs::File::create(&stdout_path).map_err(|e| e.to_string())?;
         let stderr = std::fs::File::create(&stderr_path).map_err(|e| e.to_string())?;
+        if recipe.report_kind == ReportKind::AuditedProof {
+            let mut result = policy::ResultRecord { evidence: vec![], command: recipe.id.clone(), status: Status::Fail, exit: None, completed: false, stdout: String::new(), stderr: String::new(), observations: Default::default(), reason: String::new() };
+            match proof_pipeline(request, &directory.join("inputs"), &output, &directory.join("inputs/lean-runtime"), recipe.timeout_ms, reaping) {
+                Err(error) => {
+                    reaping.ensure_active().map_err(|cleanup| format!("proof gate: {error}; {cleanup}"))?;
+                    result.reason = format!("proof gate: {error}");
+                },
+                Ok(gate) => {
+                    reaping.ensure_active()?;
+                    result.completed = gate.stages.len() == 3 && gate.stages.iter().all(|stage| stage.status == Status::Pass && stage.exit == Some(0));
+                    let last = gate.stages.last().ok_or("proof gate has no stage")?; result.status = last.status; result.exit = last.exit;
+                    result.reason = format!("fresh proof {} stage: {}", last.id, last.status.id());
+                    dossier::write(&output.join("proof-gate.json"), &gate)?;
+                    if result.completed {
+                        result.observations.insert("proof-gate".into(), gate.subject);
+                        if let Err(error) = verify_proof_gate(request, &directory, &output, &result) { result.status = Status::Fail; result.completed = false; result.reason = format!("proof gate: {error}"); }
+                    }
+                },
+            }
+            reaping.ensure_active()?;
+            result.stdout = evidence::digest_file(&stdout_path)?; result.stderr = evidence::digest_file(&stderr_path)?;
+            if dossier::retained_inputs_digest(request, &directory)? != immutable_inputs { result.status = Status::Fail; result.completed = false; result.reason = "retained proof inputs changed during execution".into(); }
+            result.evidence = case_evidence(recipe, &request.requirements, &result);
+            reaping.ensure_active()?;
+            dossier::write(&output.join("execution.json"), &result)?; results.push(result); continue;
+        }
         let mutation = if recipe.report_kind == ReportKind::MutationDetection {
+            reaping.ensure_active()?;
             let expected = dossier::mutation_expected_records(request, &directory, recipe)?;
             let mut stage = MutationStage::prepare(request, &directory, &output)?;
-            if let Some(shipped) = dossier::mutation_workload_path(request, &directory, recipe)? { stage.retain_workload(&shipped, &request.release.blake3)?; }
+            if let Some(shipped) = dossier::mutation_workload_path(request, &directory, recipe)? { reaping.ensure_active()?; stage.retain_workload(&shipped, &request.release.blake3)?; }
             Some((stage, expected))
         } else { None };
         let mut command = Command::new(directory.join("inputs").join(&recipe.program));
-        #[cfg(unix)]
-        command.process_group(0);
         command.env_clear().current_dir(&output).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
         for arg in &recipe.args { command.arg(expand(arg, request, &directory, &output)?); }
         for (key, value) in &recipe.env { command.env(key, expand(value, request, &directory, &output)?); }
         let mut result = policy::ResultRecord { evidence: vec![], command: recipe.id.clone(), status: Status::NotRun, exit: None, completed: false,
             stdout: String::new(), stderr: String::new(), observations: Default::default(), reason: String::new() };
-        let mut process_cleanup: Result<(), String> = Ok(());
-        match command.spawn() {
-            Err(e) => { result.status = Status::Fail; result.reason = format!("spawn: {e}"); },
-            Ok(child) => {
-                let mut owner = ExecutionOwner { child, cleaned: false };
+        match ExecutionOwner::spawn(&mut command, reaping) {
+            Err(error) => return Err(format!("execution {} spawn: {error}", recipe.id)),
+            Ok(mut owner) => {
                 let started = Instant::now();
                 loop {
-                    match owner.child.try_wait() {
+                    match owner.try_wait() {
                         Ok(Some(exit)) => {
                             let cleanup = owner.cleanup();
-                            process_cleanup = cleanup.clone();
+                            if let Err(error) = &cleanup { return Err(format!("execution {} exit {exit}; cleanup: {error}", recipe.id)); }
+                            reaping.ensure_active()?;
                             result.exit = exit.code();
                             if exit.code().is_none() || exit.code().is_some_and(|code| code > 1) { result.status = Status::Fail; result.reason = format!("process exit: {exit}"); }
                             else if recipe.report == "exit" {
                                 // A process exit has meaning only for the direct executable
-                                // exercise and fresh proof checker, never corpus completeness.
+                                // exercise, never corpus completeness or proof credit.
                                 result.status = if exit.success() { Status::Pass } else { Status::Fail }; result.completed = exit.success(); result.reason = "direct process completed".into();
                             } else {
                                 if recipe.report_kind == ReportKind::ServerDrills {
@@ -506,7 +725,6 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                                     };
                                     if let Err(e) = seal() {
                                         result.status = Status::Fail; result.reason = format!("server drill seal: {e}");
-                                        if let Err(e) = cleanup { result.reason.push_str(&format!("; cleanup: {e}")); }
                                         break;
                                     }
                                 }
@@ -519,17 +737,14 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                                     Err(e) => { result.status = Status::Fail; result.reason = format!("report: {e}"); },
                                 }
                             }
-                            if let Err(e) = cleanup {
-                                if result.status == Status::Pass { result.status = Status::Inconclusive; result.completed = false; }
-                                result.reason.push_str(&format!("; cleanup: {e}"));
-                            }
                             break;
                         },
                         Ok(None) if started.elapsed() < Duration::from_millis(recipe.timeout_ms) => std::thread::sleep(Duration::from_millis(10)),
                         waiting => {
-                            let reason = match waiting { Err(e) => format!("wait: {e}"), _ => "command timeout".into() };
                             let cleanup = owner.cleanup();
-                            process_cleanup = cleanup.clone();
+                            let reason = match waiting { Err(e) => format!("wait: {e}"), _ => "command timeout".into() };
+                            if let Err(error) = &cleanup { return Err(format!("execution {} {reason}; cleanup: {error}", recipe.id)); }
+                            reaping.ensure_active()?;
                             result.status = Status::Inconclusive;
                             result.reason = format!("{reason}; cleanup={cleanup:?}");
                             break;
@@ -538,12 +753,14 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                 }
             },
         }
+        reaping.ensure_active()?;
         result.stdout = evidence::digest_file(&stdout_path)?; result.stderr = evidence::digest_file(&stderr_path)?;
         if recipe.report != "exit" && output.join(&recipe.report).is_file() {
             let pin = if recipe.report_kind == ReportKind::ServerDrills { dossier::drill_semantic_digest(&output.join(&recipe.report))? } else { dossier::digest(&output.join(&recipe.report))? };
             result.observations.insert(format!("report:{}", recipe.report), pin);
         }
         for observation in &recipe.observations {
+            reaping.ensure_active()?;
             let path = output.join(&observation.path);
             let value = match &observation.pointer {
                 None => dossier::digest(&path),
@@ -561,16 +778,15 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
             result.status = Status::Fail; result.reason = "retained inputs changed during execution".into();
         }
         if let Some((stage, expected)) = &mutation {
-            let retained = match &process_cleanup {
-                Ok(()) => stage.export_and_remove(&output.join(&recipe.report), recipe, expected, &directory.join("inputs/mutation-root")),
-                Err(error) => Err(format!("staged source preserved because subprocess cleanup failed: {error}")),
-            };
+            reaping.ensure_active()?;
+            let retained = stage.export_and_remove(&output.join(&recipe.report), recipe, expected, &directory.join("inputs/mutation-root"));
             if let Err(error) = retained {
                 result.status = Status::Fail; result.completed = false;
                 result.reason.push_str(&format!("; mutation source/export/cleanup: {error}"));
             }
         }
         result.evidence = case_evidence(recipe, &request.requirements, &result);
+        reaping.ensure_active()?;
         dossier::write(&output.join("execution.json"), &result)?;
         results.push(result);
     }
@@ -584,6 +800,7 @@ pub(crate) fn case_evidence(command: &dossier::Command, requirements: &[policy::
     if result.status != Status::Pass || !result.completed || result.exit != Some(0) { return vec![]; }
     let mut evidence = std::collections::BTreeSet::new();
     for requirement in requirements.iter().filter(|r| r.command == command.id) {
+        if matches!(requirement.class.as_str(), "model-proof" | "instance-proof") && (command.report_kind != ReportKind::AuditedProof || result.observations.get("proof-gate").is_none_or(|pin| a2_release::Digest::parse(pin).is_err())) { continue; }
         for case in &requirement.case_ids {
             if command.case_contracts.get(case).is_some_and(|contracts| contracts.contains(&requirement.contract)) {
                 evidence.insert((case.clone(), requirement.contract.clone(), requirement.class.clone()));
@@ -593,18 +810,33 @@ pub(crate) fn case_evidence(command: &dossier::Command, requirements: &[policy::
     evidence.into_iter().map(|(case, contract, class)| policy::CaseEvidence { case, contract, class, status: Status::Pass }).collect()
 }
 
-pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path) -> Result<policy::Decision, String> {
+#[cfg(test)]
+#[test]
+fn proof_admission_raw_kernel_success_cannot_mint_proof() {
+    let command = dossier::Command { id: "proof-recheck".into(), program: "checker".into(), args: vec!["--fresh".into(), "Aincrad".into()], env: Default::default(), timeout_ms: 100, report: "exit".into(), observations: vec![], expected_cases: 0, report_kind: ReportKind::AuditedProof, expected_ids: vec![], case_contracts: std::collections::BTreeMap::from([("execution".into(), vec!["FND-01".into()])]) };
+    let required = vec![policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: command.id.clone(), case_ids: vec!["execution".into()] }];
+    let result = policy::ResultRecord { command: command.id.clone(), status: Status::Pass, exit: Some(0), completed: true, stdout: String::new(), stderr: String::new(), observations: Default::default(), reason: "kernel replay completed".into(), evidence: vec![] };
+    assert!(case_evidence(&command, &required, &result).is_empty(), "kernel replay alone admits sorry and arbitrary axioms");
+}
+
+pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path, reaping: &ReapingGuard<'_>) -> Result<policy::Decision, String> {
+    reaping.ensure_active()?;
     let source = manifest_path.parent().ok_or("manifest has no directory")?;
     dossier::disjoint_copy_destination(source, destination)?;
     let manifest: Manifest = dossier::load(manifest_path)?;
     let original = dossier::verify(&manifest, source, expected)?;
     if original.status != Status::Pass { return Ok(original); }
+    reaping.ensure_active()?;
     std::fs::create_dir(destination).map_err(|e| format!("new reproduction directory: {e}"))?;
+    reaping.ensure_active()?;
     dossier::copy_retained_inputs(expected, &source.join("inputs"), &destination.join("inputs"))?;
-    let results = run_commands(expected, destination)?;
+    let results = run_commands(expected, destination, reaping)?;
+    reaping.ensure_active()?;
     let mut decision = policy::evaluate(&expected.bindings, &manifest.request.bindings, &expected.requirements, &results);
     compare_results(&manifest.results, &results, &mut decision);
+    reaping.ensure_active()?;
     dossier::write(&destination.join("reproduction.json"), &results)?;
+    reaping.ensure_active()?;
     dossier::write(&destination.join("decision.json"), &decision)?;
     Ok(decision)
 }
@@ -634,6 +866,140 @@ fn compare_results(original: &[policy::ResultRecord], results: &[policy::ResultR
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn with_reaping<T>(run: impl FnOnce(&ReapingGuard<'_>) -> Result<T, String>) -> Result<T, String> {
+        let mut invocation = crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let reaping = ReapingGuard::test_guard(&invocation);
+        let result = run(&reaping); drop(reaping);
+        let shutdown = invocation.shutdown();
+        match (result, shutdown) { (result, Ok(())) => result, (Ok(_), Err(error)) => Err(error), (Err(primary), Err(cleanup)) => Err(format!("{primary}; invocation shutdown: {cleanup}")) }
+    }
+    fn proof_stage(id: &str, command: Command, output: &Path, deadline: Instant) -> Result<ProofStage, String> { with_reaping(|guard| super::proof_stage(id, command, output, deadline, guard)) }
+    fn proof_pipeline(request: &Request, inputs: &Path, output: &Path, runtime: &Path, timeout_ms: u64) -> Result<ProofGate, String> { with_reaping(|guard| super::proof_pipeline(request, inputs, output, runtime, timeout_ms, guard)) }
+    fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::ResultRecord>, String> { with_reaping(|guard| super::run_commands(request, directory, guard)) }
+    fn reproduce(manifest: &Path, expected: &Request, destination: &Path) -> Result<policy::Decision, String> { with_reaping(|guard| super::reproduce(manifest, expected, destination, guard)) }
+    fn proof_inputs_fixture(root: &Path, theorem: &str, fingerprint: &str) -> Request {
+        let inputs = root.join("inputs"); let source = inputs.join("spec-source");
+        std::fs::create_dir_all(source.join("Aincrad/Audit")).unwrap();
+        for (name, bytes) in AUDIT_SOURCES { std::fs::write(source.join("Aincrad/Audit").join(name), bytes).unwrap(); }
+        for (name, bytes) in LEAN_PROJECT_FILES { std::fs::write(source.join(name), bytes).unwrap(); }
+        std::fs::write(source.join("Aincrad.lean"), theorem).unwrap();
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad proofTarget {fingerprint}\n")).unwrap();
+        std::fs::write(inputs.join("semantic-closure"), "reviewed semantic closure identity").unwrap();
+        std::fs::write(inputs.join("lean-toolchain"), include_bytes!("../../lean/lean-toolchain")).unwrap();
+        std::fs::write(inputs.join("lean-dependencies"), include_bytes!("../../lean/lake-manifest.json")).unwrap();
+        dossier::write(&inputs.join("axiom-policy"), &serde_json::json!({"schema":"a2-proof-axiom-policy/1","allowed_axioms":["propext","Classical.choice","Quot.sound"]})).unwrap();
+        std::fs::write(inputs.join("contracts"), "independently reviewed contracts").unwrap();
+        std::fs::write(inputs.join("lean-runtime"), "trusted runtime identity for direct pipeline diagnostic").unwrap();
+        std::fs::write(inputs.join("checker"), "diagnostic checker placeholder").unwrap();
+        let pins = PROOF_INPUTS.iter().map(|name| ((*name).into(), dossier::Input { path: inputs.join(name), blake3: dossier::digest(&inputs.join(name)).unwrap(), retention: dossier::RetentionKind::Ordinary })).collect();
+        Request { schema: dossier::SCHEMA.into(), inputs: pins, bindings: Default::default(), requirements: vec![], commands: vec![], release: dossier::Input { path: "unused".into(), blake3: "unused".into(), retention: dossier::RetentionKind::Ordinary }, assumptions: vec![], known_failures: vec![] }
+    }
+    #[test]
+    fn proof_admission_refuses_cached_objects_and_weakened_audit_policy() {
+        let scratch = dossier::tests::Scratch::new(); proof_inputs_fixture(&scratch.0, "theorem proofTarget : True := True.intro\n", &"0".repeat(64));
+        let inputs = scratch.0.join("inputs"); validate_proof_inputs(&inputs).unwrap();
+        let cache = inputs.join("spec-source/old.olean"); std::fs::write(&cache, "cached proof").unwrap();
+        assert!(validate_proof_inputs(&inputs).unwrap_err().contains("cached objects")); std::fs::remove_file(cache).unwrap();
+        let audit = inputs.join("spec-source/Aincrad/Audit/Main.lean"); std::fs::write(&audit, "def main : IO UInt32 := pure 0\n").unwrap();
+        assert!(validate_proof_inputs(&inputs).unwrap_err().contains("fixed policy")); std::fs::write(&audit, AUDIT_SOURCES[0].1).unwrap();
+        std::fs::remove_file(inputs.join("axiom-policy")).unwrap(); dossier::write(&inputs.join("axiom-policy"), &serde_json::json!({"schema":"a2-proof-axiom-policy/1","allowed_axioms":["propext","Classical.choice","Quot.sound","sorryAx"]})).unwrap();
+        assert!(validate_proof_inputs(&inputs).unwrap_err().contains("fixed allowlist"));
+    }
+    #[test]
+    fn proof_admission_expired_deadline_does_not_start_another_stage() {
+        let scratch = dossier::tests::Scratch::new();
+        let mut command = Command::new("/bin/sh"); command.current_dir(&scratch.0).args(["-c", "touch child-started"]);
+        let stage = proof_stage("expired", command, &scratch.0, Instant::now()).unwrap();
+        assert_eq!(stage.status, Status::Inconclusive); assert_eq!(stage.exit, None); assert!(!scratch.0.join("child-started").exists());
+    }
+    #[test]
+    fn dossier_supervisor_cached_cleanup_failure_survives_drop() {
+        let mut invocation = crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut command = Command::new("/bin/sh"); command.args(["-c", "exit 0"]);
+        let mut execution = ExecutionOwner::spawn(&mut command, &guard).unwrap();
+        execution.cleanup().unwrap();
+        // A completed cleanup error has no pending handle to carry its failure.
+        execution.outcome = Some(Err("observed completed cleanup failure".into()));
+        drop(execution);
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        assert!(invocation.shutdown().unwrap_err().contains("observed completed cleanup failure"));
+    }
+    #[test]
+    fn dossier_supervisor_terminal_owner_blocks_following_effects() {
+        let scratch = dossier::tests::Scratch::new();
+        let request = proof_inputs_fixture(&scratch.0, "theorem proofTarget : True := True.intro\n", &"0".repeat(64));
+        let output = scratch.0.join("unstarted"); std::fs::create_dir(&output).unwrap();
+        let mut invocation = crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        guard.retain_result_worker(std::thread::spawn(|| Err("retained worker failure".into())), "effect fence fixture");
+        let mut command = Command::new("/bin/sh"); command.current_dir(&output).args(["-c", "touch child-started"]);
+        assert!(super::proof_stage("blocked", command, &output, Instant::now() + Duration::from_secs(1), &guard).is_err());
+        assert!(!output.join("blocked.stdout").exists()); assert!(!output.join("blocked.stderr").exists()); assert!(!output.join("child-started").exists());
+        assert!(super::run_commands(&request, &scratch.0, &guard).is_err()); assert!(!scratch.0.join("runs").exists());
+        drop(guard); assert!(invocation.shutdown().unwrap_err().contains("retained worker failure"));
+    }
+    #[test]
+    fn proof_admission_verifier_rejects_retained_runtime_byte_drift() {
+        let scratch = dossier::tests::Scratch::new(); let request = proof_inputs_fixture(&scratch.0, "theorem proofTarget : True := True.intro\n", &"0".repeat(64));
+        let inputs = scratch.0.join("inputs"); let output = scratch.0.join("proof"); std::fs::create_dir(&output).unwrap();
+        let project = proof_project(&inputs, &output).unwrap();
+        let compiled = project.join(".lake/build/lib/lean"); std::fs::create_dir_all(&compiled).unwrap(); std::fs::write(compiled.join("Aincrad.olean"), "retained declaration fixture").unwrap();
+        let audit = project.join(".lake/build/bin/audit"); std::fs::create_dir_all(audit.parent().unwrap()).unwrap(); std::fs::write(&audit, "retained executable fixture").unwrap();
+        let mut stages = vec![];
+        for id in ["build", "audit", "kernel"] {
+            let stdout = output.join(format!("{id}.stdout")); let stderr = output.join(format!("{id}.stderr")); std::fs::write(&stdout, "retained stage output").unwrap(); std::fs::write(&stderr, "").unwrap();
+            stages.push(ProofStage { id: id.into(), status: Status::Pass, exit: Some(0), stdout: evidence::digest_file(&stdout).unwrap(), stderr: evidence::digest_file(&stderr).unwrap() });
+        }
+        let gate = ProofGate { schema: "a2-proof-gate/1".into(), subject: proof_subject(&request).unwrap(), sources: proof_sources(&project).unwrap(), compiled_closure: dossier::digest(&compiled).unwrap(), audit: dossier::digest(&audit).unwrap(), stages };
+        dossier::write(&output.join("proof-gate.json"), &gate).unwrap();
+        let result = policy::ResultRecord { command: "proof-recheck".into(), status: Status::Pass, exit: Some(0), completed: true, stdout: String::new(), stderr: String::new(), observations: std::collections::BTreeMap::from([("proof-gate".into(), gate.subject)]), reason: "unsigned artifact-integrity fixture, not an execution".into(), evidence: vec![] };
+        verify_proof_gate(&request, &scratch.0, &output, &result).unwrap();
+        std::fs::write(inputs.join("lean-runtime"), "runtime bytes changed after the gate was captured").unwrap();
+        assert!(verify_proof_gate(&request, &scratch.0, &output, &result).is_err(), "the retained runtime must not escape the independently nominated input pins");
+    }
+    #[test]
+    #[ignore = "requires the pinned Lean runtime in A2_PROOF_TEST_RUNTIME"]
+    fn proof_admission_real_lean_rejects_sorry_and_custom_axiom() {
+        let runtime = std::path::PathBuf::from(std::env::var_os("A2_PROOF_TEST_RUNTIME").expect("A2_PROOF_TEST_RUNTIME names the installed pinned Lean runtime"));
+        for (theorem, rejection) in [("theorem proofTarget : False := by sorry\n", "REJECT sorry"), ("axiom cheat : False\ntheorem proofTarget : False := cheat\n", "REJECT axiom")] {
+            let scratch = dossier::tests::Scratch::new(); let mut request = proof_inputs_fixture(&scratch.0, theorem, "a0554ebfb3804923aeb9e27644bee50d5655d57f7ffa6b8fc576706ca93cdbd5");
+            let checker = scratch.0.join("inputs/checker"); std::fs::copy(runtime.join("bin/leanchecker"), &checker).unwrap(); request.inputs.get_mut("checker").unwrap().blake3 = dossier::digest(&checker).unwrap();
+            let output = scratch.0.join("proof"); std::fs::create_dir(&output).unwrap();
+            let gate = proof_pipeline(&request, &scratch.0.join("inputs"), &output, &runtime, 600_000).unwrap();
+            assert_eq!(gate.stages.len(), 2); assert_eq!(gate.stages[0].status, Status::Pass); assert_eq!(gate.stages[1].status, Status::Fail);
+            let audit = std::fs::read_to_string(output.join("audit.stdout")).unwrap(); assert!(audit.contains(rejection)); assert!(!audit.contains("statement-changed"), "only the forbidden axiom should reject this exact statement");
+            let mut command = Command::new(runtime.join("bin/lake")); command.current_dir(output.join("project")).env_clear().env("PATH", std::env::join_paths([runtime.join("bin"), "/usr/bin".into(), "/bin".into()]).unwrap()).env("LEAN_SYSROOT", &runtime).arg("env").arg(runtime.join("bin/leanchecker")).args(["--fresh", "Aincrad"]);
+            let replay = proof_stage("independent-kernel", command, &output, Instant::now() + Duration::from_secs(600)).unwrap();
+            assert_eq!(replay.exit, Some(0), "the axiom audit, not kernel exit, must reject this genuine proof");
+        }
+    }
+    #[test]
+    #[ignore = "requires the pinned Lean runtime in A2_PROOF_TEST_RUNTIME"]
+    fn proof_admission_real_lean_accepts_reviewed_statement_and_refuses_rebinding() {
+        let runtime = std::path::PathBuf::from(std::env::var_os("A2_PROOF_TEST_RUNTIME").expect("A2_PROOF_TEST_RUNTIME names the installed pinned Lean runtime"));
+        let scratch = dossier::tests::Scratch::new(); let mut request = proof_inputs_fixture(&scratch.0, "theorem proofTarget : True := True.intro\n", &"0".repeat(64));
+        let inputs = scratch.0.join("inputs"); std::fs::copy(runtime.join("bin/leanchecker"), inputs.join("checker")).unwrap(); request.inputs.get_mut("checker").unwrap().blake3 = dossier::digest(&inputs.join("checker")).unwrap();
+        let stale = scratch.0.join("stale"); std::fs::create_dir(&stale).unwrap();
+        let rejected = proof_pipeline(&request, &inputs, &stale, &runtime, 600_000).unwrap(); assert_eq!(rejected.stages.last().unwrap().status, Status::Fail);
+        let audit = std::fs::read_to_string(stale.join("audit.stdout")).unwrap();
+        let actual = audit.split_whitespace().find_map(|word| word.strip_prefix("actual=")).expect("statement audit reports the newly reviewed fingerprint");
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad proofTarget {actual}\n")).unwrap(); request.inputs.get_mut("proof-registry").unwrap().blake3 = dossier::digest(&inputs.join("proof-registry")).unwrap();
+        let output = scratch.0.join("accepted"); std::fs::create_dir(&output).unwrap();
+        let gate = proof_pipeline(&request, &inputs, &output, &runtime, 600_000).unwrap();
+        assert_eq!(gate.stages.len(), 3); assert!(gate.stages.iter().all(|stage| stage.status == Status::Pass && stage.exit == Some(0)));
+        let mut result = policy::ResultRecord { command: "proof-recheck".into(), status: Status::Pass, exit: Some(0), completed: true, stdout: String::new(), stderr: String::new(), observations: std::collections::BTreeMap::from([("proof-gate".into(), gate.subject.clone())]), reason: "fresh audited proof".into(), evidence: vec![] };
+        dossier::write(&output.join("proof-gate.json"), &gate).unwrap(); verify_proof_gate(&request, &scratch.0, &output, &result).unwrap();
+        let mut rebinding = request.clone(); rebinding.inputs.get_mut("semantic-closure").unwrap().blake3 = "a".repeat(64);
+        assert!(verify_proof_gate(&rebinding, &scratch.0, &output, &result).is_err());
+        result.observations.clear(); assert!(verify_proof_gate(&request, &scratch.0, &output, &result).is_err()); result.observations.insert("proof-gate".into(), gate.subject);
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad proofTarget {}\n", "0".repeat(64))).unwrap();
+        assert!(verify_proof_gate(&request, &scratch.0, &output, &result).is_err());
+        std::fs::write(inputs.join("proof-registry"), format!("Aincrad proofTarget {actual}\n")).unwrap();
+        std::fs::write(output.join("project/.lake/build/lib/lean/Aincrad.olean"), "other compiled declaration").unwrap();
+        assert!(verify_proof_gate(&request, &scratch.0, &output, &result).is_err());
+    }
     fn detection_status(report: &serde_json::Value, command: &dossier::Command, expected: &std::collections::BTreeMap<String, serde_json::Value>) -> Result<(Status, bool), String> {
         mutation_detection_status(report["records"].as_array().ok_or("records missing")?, command, expected)
     }
@@ -703,11 +1069,16 @@ mod tests {
         let expected = dossier::mutation_expected_records(&request, &root, &request.commands[0]).unwrap();
         let stdout = std::fs::File::create(output.join("stdout")).unwrap(); let stderr = std::fs::File::create(output.join("stderr")).unwrap();
         let mut process = Command::new(&launcher); process.args(["mutation-check", "--mutation", "harness-mutation", "--root"]).arg(&stage.path).arg("--report").arg(output.join("certificate.json")).env("A2_EVIDENCE", stage.path.join(".work/evidence")).env("A2_EVIDENCE_ROOT", stage.path.join(".work/evidence")).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
-        #[cfg(unix)]
-        process.process_group(0);
-        let mut owner = ExecutionOwner { child: process.spawn().unwrap(), cleaned: false }; let deadline = Instant::now() + Duration::from_millis(request.commands[0].timeout_ms);
-        let exit = loop { match owner.child.try_wait().unwrap() { Some(exit) => break exit, None if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)), None => { let cleanup = owner.cleanup(); panic!("witness timed out; stage preserved; cleanup={cleanup:?}"); } } };
-        let cleanup = owner.cleanup(); std::fs::write(output.join("cli-exit.txt"), format!("{exit}; cleanup={cleanup:?}\n")).unwrap();
+        let (exit, cleanup) = with_reaping(|guard| {
+            let mut owner = ExecutionOwner::spawn(&mut process, guard)?; let deadline = Instant::now() + Duration::from_millis(request.commands[0].timeout_ms);
+            let exit = loop { match owner.try_wait() {
+                Ok(Some(exit)) => break exit,
+                Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)),
+                other => { let cleanup = owner.cleanup(); return Err(format!("witness wait {other:?}; stage preserved; cleanup={cleanup:?}")); },
+            } };
+            Ok((exit, owner.cleanup()))
+        }).unwrap();
+        std::fs::write(output.join("cli-exit.txt"), format!("{exit}; cleanup={cleanup:?}\n")).unwrap();
         assert!(cleanup.is_ok(), "actual CLI exit {exit}; cleanup {cleanup:?}; stage preserved");
         assert!(exit.success(), "setup/execution failure is not a mutation detection; actual stdout/stderr and stage remain retained");
         assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), pins.source_snapshot_blake3);
@@ -729,7 +1100,7 @@ mod tests {
     #[test]
     fn dossier_reproduction_preflights_original_directory_before_verification_or_writes() {
         let (scratch, request) = dossier::tests::archive_copy_fixture();
-        let original = scratch.0.join("original"); assert!(dossier::create(&request, &original).is_err());
+        let original = scratch.0.join("original"); assert!(with_reaping(|guard| dossier::create(&request, &original, guard)).is_err());
         let manifest = Manifest { schema: dossier::SCHEMA.into(), request: request.clone(), request_blake3: dossier::request_digest(&request).unwrap(), results: vec![], files: Default::default() };
         let path = original.join("verification.json"); dossier::write(&path, &manifest).unwrap(); dossier::write(&original.join("files.json"), &manifest.files).unwrap();
         let before = dossier::source_snapshot_digest(&original.join("inputs/aa-source")).unwrap();
@@ -1194,7 +1565,6 @@ mod tests {
         let deadline = Instant::now() + Duration::from_millis(500);
         while running() && Instant::now() < deadline { std::thread::sleep(Duration::from_millis(5)); }
         let live = running();
-        if live { let _ = Command::new("/bin/kill").args(["-KILL", pid.trim()]).status(); }
         assert!(!live, "successful wrapper left a live descendant");
         }
     }

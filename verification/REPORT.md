@@ -1,210 +1,334 @@
 # Verification status report
 
-Status: **developmental; campaign open**. This report describes the current
-integration at `69db8ffb` on 2026-10-13. It is not a release qualification,
-certification,
-or proof that the Rust simulation implements every modeled rule.
+Status: **developmental; campaign open**. This checkpoint records the
+integration at root `f3540193` on 2026-10-13. It is not a release
+qualification, certification, or proof that Rust implements every modeled rule.
 
-## What the current evidence establishes
+## Proof state
 
-The recorded proof gate at `56073800` passed with 722 registered theorems in 59
-modules, zero axioms outside `[propext, Classical.choice, Quot.sound]`, all
-eight then-current reader/routing guard files, and fresh kernel replay. The
-retained output is `.work/evidence/proof-gate-six-readers-56073800.log`. This is
-evidence for that frozen Lean closure and its axiom policy, not a conformance
-run on the current integration or proof of Rust refinement.
+The frozen staged-admission gate at `2ddd85ad` passed all 204 build jobs and
+fresh kernel replay of Aincrad and its imports. The audit found 722 registered
+theorems in 59 modules and no axioms outside `[propext, Classical.choice,
+Quot.sound]`; all eight guard files passed. Its retained log is
+`.work/evidence/proof-gate-staged-admission-2ddd85ad.log`. Registering the
+reviewed theorem bridge changed the audit count to 723 without changing the
+covered source closure; the registration-only audit at `62ff6bc0` passed with
+the same axiom result (`.work/evidence/proof-audit-723-62ff6bc0.log`).
 
-Historical R6 records show developmental detections for all 24 canonical
-mutations across two pinned subjects, not one complete current-subject run. The
-release-corpus admission finding is closed: release-corpus schema `/3` records
-bind the inspected materialized release, and the independent review rechecked
-source, recipe, oracle and alternate-valid-release controls. This was an admission
-recheck, not a fresh mutation execution. Runtime mutation report admission
-remains globally disabled pending stable fresh mutant artifacts. Older
-`a2-verification-mutation-detection/2` records are rejected; see
-[mutation-run-results.md](mutation-run-results.md) and the [independent
-recheck](reviews/evidence-admission-recheck.md).
-Evidence-admission findings R6/R7 were closed by review `b6c68ada`, integrated at
-root `11781d86`; this does not close the campaign's R6 mutation qualification.
-That qualification remains open. The earlier admission concern was omitted
-nominal trace steps and initialization. Strict conformance `/2` with an explicit
-shared initialization record is integrated at `d584`/`a8`, and the full-prefix
-input random chain is integrated at root `4d581`. The focused mutation,
-reproduction and trace tests are retained at frozen `b552614f`; they predate this
-integration, and two ignored reproduction witnesses were not rerun. Runtime
-mutation admission remains disabled pending fresh, subject-bound mutant
-artifacts. The dossier handler explicitly rejects mutation-report admission as
-unqualified (`adapter/src/dossier.rs:696`). Ignored-IPC
-preparation (`c5`/`5cdf`/`a0`) is integrated. One
-harness-only real-IPC witness frozen at `1c3c0076` passed: the CLI exited 0, the
-mutant self-test failed with 101 while the clean test exited 0, a capsule `/2` was
-exported and read, the source input digest was unchanged, and the owned stage was
-removed. The witness scope is `harness-mutation-only` and `policy_qualified=false`;
-it is not full D6, reproduction, closing, or current-main qualification.
+The fresh FND-08 review approved five exact retention theorem additions while
+leaving the public premises and definitions unchanged. All 55 exact review
+decisions are committed: 17 approved and 38 rejected. The full
+`make verification-check` passed on frozen source `7086cc69` at verification
+subject `d16818c3`: all 204 build jobs completed, the audit found 728 registered
+theorems in 59 modules and no axioms outside `[propext, Classical.choice,
+Quot.sound]`, all eight guard files passed, and `leanchecker --fresh` replayed
+Aincrad and every imported module. The retained log is
+`.work/evidence/proof-gate-retention-728.log`.
+This is a formal gate for that frozen source; it does not establish Native
+conformance, profile qualification, or campaign completion. See
+`reviews/formal-FND-08-retention-current.md` and
+`reviews/formal-world-current.md` for their scopes and remaining limits.
 
-Thirteen narrow native server and hybrid recovery records passed twice against
-the development server/release subject at `984f2d77`. They do not qualify the
-closing executable, the complete R8 controls, alternate implementations, or a
-closing dossier. The case distinctions and the explicitly unestablished claims
-are described in [VERIFICATION-OPERATIONS](../docs/VERIFICATION-OPERATIONS.md)
-and the durability contract entries.
+A fresh-clone `make verification-check` at `23ba2a27` independently passed all
+204 jobs, the 728-theorem/59-module audit with all eight guards, and fresh
+kernel replay of Aincrad and every imported module. The retained log is
+`.work/evidence/fresh-clone-proof-23ba2a27.log`. The targeted negative-gate
+equivalent also rejected all ten proof fixtures for their intended reasons.
+CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and
+fresh-clone oracle BLAKE3 digest
+`d11187191261c86e20e9af3e0247259822ec5024b8d975581d9c40456360f25e` from
+clone `23ba2a27` agreed on 11 valid sets and 107 invalid wire records. This
+diagnostic is not the exact `make verification-negative` build-wrapper run; see
+`.work/evidence/fresh-clone-negative-23ba2a27.log`.
 
-## Open evidence
+The current-source `make verification-check` at root `f3540193` also passed:
+all 204 jobs completed, the audit found 728 theorems in 59 modules with no
+axioms outside the allowed set, all eight guards passed, and fresh kernel
+replay covered Aincrad and every imported module. The retained log is
+`.work/evidence/closing-proof-f3540193.log`. This remains a Lean proof gate,
+not a Native conformance or profile qualification.
 
-The full `reference-v1` profile is nonpassing. Registered contracts keep evidence
-classes separate; proof, review, implementation, extraction and scenario evidence
-remain incomplete across the profile. No blanket approval is inferred from
-review documents or theorem registration. The release extraction audit is
-explicitly inconclusive where source and reader observations are absent
-([extraction-audit-findings.md](extraction-audit-findings.md)).
+Current root `f3540193` includes copied-proof admission changes from root
+`f76d3062`, requiring a mandatory audited proof registry and retained Lean
+runtime from an immutable audited fresh pipeline. Copied-input pins were bound
+at `fccfad96`; independent review `ecd1f64a` closed the source-scoped P2
+finding. The reproduction and workflow consumers are integrated at current
+root `f3540193` and scoped independent review `528d751c` found no P1/P2 in those
+reviewed slices. The frozen CLI has bounded build and policy-probe evidence,
+but end-to-end proof admission remains unqualified; source approval does not
+close D6.
 
-The typed matrix pair writer is available, and the structural contrast correction
-passed its integrated checks. The writer cannot attest that caller-supplied
-observations came from the named execution. All 50 R8 rows therefore remain
-`not-run` in the current evidence record; historical narrow observations for A42
-and A44 still lack the required
-case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.json),
-[matrix review](reviews/matrix-runner-adversarial.md)).
+## Source-scoped native observations
 
-Paired A38/A42 inputs with labels `1632` are integrated. The A42 actual producer
-`478` and fix `11c093cb` are integrated; independent review closed four original
-findings and confirmed five guards. Review `2c9` records 12 owner-focused tests.
-A42 is dispatched by `adapter/main.rs` at `96afca76`; wrapper `dc9` review is
-closed. Root central checks at `1c3c0076` passed producer (12), request (4),
-mutation (21), and wire (2). Additional central checks passed workflow (7),
-native matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination or
-run metadata is claimed.
+The CLI used for these direct observations was built from adapter source
+`2e2537b6` (BLAKE3
+`5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953`) and
+engine source `2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`.
+This producer identity predates the presentation-main merge; the diagnostic
+consumed release/content from root `d929126a` and is not a current-main producer
+qualification.
+The focused subject-export CLI checks passed 4/4; the log is
+`.work/evidence/subject-export-cli-current.log`. The actual exported subjects
+and contracts report are retained in `.work/evidence/formal-decisions-current/`.
+Their 62 review requirements report 17 pass, 38 fail for rejected decisions,
+and seven not-run for older candidate reviews. The aggregate contracts check
+is `fail` across 651 requirements. These statuses preserve the review results;
+export success does not promote a contract. REL-02 conformance remains
+`NotRun`.
 
-Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`; the cached A12
-both-dead comparison is historical only, not current-main conformance. D128 now
-cancels all startup/released due-now work and resets clocks on actor removal, while
-launched projectiles survive; the stale `FS.removeFromFight` model is being repaired
-in `battle_hardening`. A13 checks partition structure only. A18-F17 is integrated
-for one 12-to-3 ward-tick leaf pair. Adapter/old CLI
-`0b` and oracle `09f` agree on two cases total, with nine steps per case: an active
-12-tick ward hits protector actor 2/part 0 (arm), and an expired 3-tick ward hits
-original actor 1/part 1 (head). No anatomy count changes. These are developmental
-checks; all 50 R8 rows remain `not-run`.
+The existing native matrix inputs were run against source `69db8ffb` with
+adapter `56f946b2c0f9edb66cd55d19ebf832f4b047dd52a8b5d6dd6d0410a9bb225d86`,
+engine source `2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`,
+model `560`, and oracle
+`6286ad64d98dda829634b70581c5de8246773bdae094728722715f115dc5bfa7`. Across
+33 pair files, 66 cases, 386 steps and 29 reports, all reported cases passed.
+Evidence is retained in
+`.work/evidence/matrix-inputs-native69-model560/`. This is a bounded comparison
+of those inputs, not a new generic matrix run or R8 qualification.
 
-Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
-the one exact in-tree presentation alias; ordinary inputs, including releases and
-executables, still reject links. The actual caller now preflights archive
-containment before writes; the helper-only fix did not cover the caller. The
-caller fix `9bfe` is integrated at `93b3c90e`. The final independent review
-exercised four owner-caller regressions plus additional
-independent probes. It confirmed containment, alias, equality, ordinary/release,
-root-copy and reproduction preflight, as well as source-copy and parity guards;
-sibling controls preserve bytes and stop on later census/read/pin errors. These
-checks do not validate semantic parity or establish engine execution, a qualified
-reproduction, or export approval. Mutation plan `/2` and certificate staging `/3`
-are prepared, but runtime mutation admission remains globally disabled pending
-stable fresh mutant artifacts.
-Archive-fixture migration is integrated; independent review `ae0` closed seven
-checks.
+On that same native/oracle source pair, the fresh floor-to-truncation mutant
+had a clean baseline with zero mismatches and nine expected semantic result
+mismatches. Its detection and certificate are retained under
+`.work/evidence/mutations-current-69db8ffb/`. Runtime mutation admission remains
+off, so this does not qualify all R6 mutations. The new dead-actor/new-action
+and refusal-message-leak mutants have source-only reviews and were not
+executed. Of 32 required mutation operations, 29 are runnable; three remain
+unsupported by an owning semantic detector.
 
-Six bounded reader tracks now have distinct limits: Codex's 127 paired inputs do
-not compare every token-role class; Telling's 267 independent buffers had zero
-differences after its frame-depth correction; Story review found zero mismatches
-across 151 finite cases; Narration covered 1,932 finite cases (the earlier 1,620
-are included, not additive); World passed 58 native/Lean comparisons; and
+The information diagnostic at native source `69db8ffb` reports 46 passes and
+two observed divergences across 48 cases, against the selected oracle. The two
+divergences remain observed findings, not passes. Results are in
+`.work/evidence/info-current-69db8ffb/`; this diagnostic does not establish
+wire2 trace evidence or full R8 qualification.
+
+The corrected generic matrix producer (`86ad4dcc` plus `adcdd72c`) was approved
+by independent review `9b0e2e93` and integrated at roots `859b447b` and
+`7abe0273` for developmental use. Its evidence separates source/tree stability
+from compiled provenance. The reviewed producer passed 11/11 peer checks, 2/2
+bounded-capture checks and 1/1 A42 cleanup recheck. Commit `882f45ce` adds
+one A39 pair definition
+with two literal initialization records. A direct diagnostic used the
+`d929126a` control release
+`b39d679ba9fdd44b3e52688874572b46c898ec86f898d06b6fcac8060ca7399e`; the
+extra-file case adds four bytes: ASCII `A39` followed by LF.
+CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and the
+fresh-clone oracle above agree on both Init records: the control is applied and
+the extra-file case is refused as `unexpected-payload`. Observations are
+retained in `.work/evidence/a39-current/`; build evidence is in
+`.work/evidence/a39-current-build-current-compiler.log`. An older cached
+Cardinal check used a stale artifact missing a template; the matching compiler
+passes, so no current Native defect is claimed. This direct diagnostic is
+distinct from a later actual producer capture. At root `f3540193`, an actual
+`/5` A39 pair report passed as `developmental-unqualified`; its record is
+`.work/wt/closing/.work/evidence/matrix/A39/a39-release-init-extra-payload--a39-release-init-extra-payload-control.json`.
+Six fresh-release ordinary pairs A06–A11 also passed as developmental
+captures. The remaining 27 requested pairs are unsupported at the
+battle-load boundary; the 33-pair attempt reuses the six immutable captures,
+not semantic failures. None of these captures promotes R8 qualification.
+
+The release-init ownership source, including the frozen shared group-lifecycle
+source, is integrated across all five actual consumers at root `f3540193`:
+shared helper changes `8b4fd91a`, `9882121c`,
+`42ef6685`, `72612e59` and `7e211fae`; Peer `9cb1b1c3`; A42 `7a106775` and
+`9abd3dc8`; reproduction `c526518b`; and workflow `6f9ca957`, `adf0f003` and
+`ab55f48e`. Scoped independent reviews approved the helper, Peer and Main
+shutdown scopes (`5b32dc41`: 13 helper, 6 Peer and 2 Main shutdown checks), the
+A42 first-lost-wait/ordinary/sticky-joined-panic scope (`4a90c865`), and the
+proof-admission/reproduction/workflow scope (`528d751c`: 14 local checks and
+full-workflow terminal-guard checks covering zero dispatch on all 18 failed
+rows while preserving normal failure continuation). No P1/P2 remains in these
+reviewed slices; this is source approval, not current CLI or overall producer
+qualification. The earlier 12-pass `e0` helper log remains valid for its
+narrower tested snapshot.
+
+The corrected helper has 13 ordinary focused checks passing; its real
+auto-reap inner check is ignored in ordinary discovery but exercised by the
+outer real-Bash inherited-`SIGCHLD` test. The implementation is Linux-only and
+explicitly rejects macOS. The earlier Closed-state P2 is resolved by
+`shutdown(&mut self)`, borrowed guard lifetimes, a retained `Closed` fence, and
+an actual Rust E0502 negative check. These findings and controls do not establish
+a safe `/5` initialization or producer execution. The source `/5` proof-credit
+fix is merged and independently approved. Later executable-origin helper fixes
+(`5890f379`, with precision documentation at `d00cec53`) passed 18 standalone
+checks after the configured-Rust precondition was supplied; see
+`.work/evidence/child-group-executing-origin-configured.log`. This remains a
+bounded helper result, not complete producer execution. The earlier `/4`
+raw-proof negative applies to that historical source and does not establish a
+current-source flaw. These results do not
+promote any R8 row; the matrix register remains `not-run`. A38 and A40 remain
+open.
+
+Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
+paired inputs do not compare every token-role class; Telling's 267 independent
+buffers had zero differences after its frame-depth correction; Story had zero
+mismatches across 151 finite cases; Narration covered 1,932 finite cases (the
+earlier 1,620 are included); World passed 58 native/Lean body comparisons; and
 BattlePack passed 1,343 paired controls, including 306 complete native
-projections. These counts come from distinct retained tracks and are not a
-combined coverage total. World routing review reproduced the earlier refusal-order
-failure and checked its correction; Battle routing review checked the complete
-body path and its refusal behavior. The Battle full-body route implementation
-`f0b70b52` and independent reviews `c1b9696d`/`78cae012` are integrated at root
-`5e15722a`/`2dcaf14e`; its eight approved closure replacements are registered
-separately at `9d6b9f76`. The World Release route implementation `67fc4a23` and
-independent review `71ca676e` are integrated at root `c05ecf39`/`bc395e3a`; its
-seven approved closure replacements are registered separately at `56073800`.
-The proof gate above records the combined routing state. None of these bounded
-checks establishes universal reader parity or full extraction.
+projections. These are separate bounded results, not a combined coverage total
+or universal reader-parity claim. The World reader covers phases 1–3; native
+phase-four runtime validation remains unmodeled. See the scoped
+[Codex](reviews/codex-reader-routing-adversarial.md),
+[Telling](reviews/telling-reader-adversarial.md),
+[Story](reviews/story-reader-adversarial.md),
+[Narration](reviews/narration-reader-adversarial.md),
+[World](reviews/world-pack-reader-adversarial.md), and
+[BattlePack](reviews/battle-pack-reader-adversarial.md) reviews.
 
-The separate cumulative six-pack budget module and guards are integrated at
-`61f8ecab`/`91a1da48`/`3e4e87db`; its public `Views`, `Views.budget`, and `read`
-expose the six decoded projections and accumulated budget. Release admission does
-not use that module yet. The next integration must decode World once, preserve its
-selected graph refusal before later-body errors, and carry its successful budget
-through the remaining five readers. REL-04/R-F16 and the shared six-pack budget
-claim therefore remain open. The Codex diagnostic and the 127 inputs are not a
-substitute for that admission path.
+Lean Release admission now uses the `PackBodies.WorldStage` witness to bind the
+World bytes, limits, starting budget, decoded view and resulting budget, then
+carries that same budget through Battle, Narration, Story, Codex and Telling.
+The selected World graph check remains before later-body failures. This modeled
+route and its scoped guards/review are integrated at `19a1c002` and
+`2ddd85ad`. They establish neither native six-pack budget conformance nor
+native World phase-four validation or full release refinement. Runtime
+mutation admission is a separate boundary and remains disabled. See the
+[reader seams](reviews/release-reader-seams.md),
+[adversarial route review](reviews/release-reader-routing-adversarial.md), and
+[current formal release review](reviews/formal-release-current.md).
 
-Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
-`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
-findings are closed, including actual SIGTERM/full-summary refusal and no outside
-alias write. Runtime admission remains disabled. Independent archive-fixture
-review `ae0` closed seven checks.
+Presentation main remains `d1c399a7`; it changes producer/release identity,
+while the current root's Native crate sources, manifests and lockfile,
+configuration, toolchain, tools and numeric envelope are identical to that
+main. Native causal source
+`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43` is
+unchanged. The focused compiler-free consumer-graph check passed 1/1 against
+artifact `f5f982e8d2da66ee`; see
+`.work/evidence/consumer-graph-native586.log`. Its manifest/lock graph inputs
+are identical on current main, but that narrow test does not qualify the current
+release executable. Producer/release identity still differs from the earlier
+baseline because of authorized presentation-main changes; the literal D7
+baseline restriction is therefore unmet by upstream main changes, not by
+campaign-native simulation edits.
 
-At `1c3c0076`, root central checks also passed mutation (21) and wire (2). The
-additional workflow (7), native matrix (29), standalone matrix (23), and wire (2)
-checks are bounded and distinct. The full session oracle, fine-input sorting proof
-and entrywise transfer-balance proof remain parked after three failed
-approaches; the session handoff records
-its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
+## Remaining qualification
 
-The evidence-admission review closed the release-corpus R1 finding after the
-actual materialized release identity was added to the subject and independently
-rechecked. This closes that admission defect only; it supplies no fresh mutant
-execution and no full-profile mutation credit
-([evidence-admission-recheck.md](reviews/evidence-admission-recheck.md)).
+No passing full `reference-v1` profile is established. No closing release or
+release-profile executable has been nominated, and there is no completed
+successful full profile, dossier reproduction, current-main CI or determinism
+result, or successful closing drill. A `/5` capture exists but is
+developmental-unqualified. The three-seed O1 candidate/baseline experiment
+completed, but is exploratory and does not establish a sole O1 effect. No
+qualified performance, time, memory, or binary-size baseline is established;
+**perf gate deferred: host busy**. The sole
+captured Native `make ci` run used frozen check `58665236` before the
+presentation-main merge and ended in failure; session `43028` was reaped. Its
+log is `.work/evidence/native-closing-ci-58665236.log`. Battle checks failed
+`morale-cascade` at 54.7% rout rate and `narration-reads-well` with three
+unresolved pronoun findings for floor1-frenzy-boar, seeds 1–10 (phrase 247,
+variant 3). Target `a2-battlelab --lib` had 218 pass / 1 fail in
+`every_fast_check_suite_passes_on_the_shipped_packs` (the morale-cascade
+failure); `a2-worldlab --lib` had 368 pass / 1 fail / 2 ignored in
+`the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death` (the corpus
+lacked a qualifying death); and `a2-worldlab --bin worldlab` had 218 pass / 1
+fail / 3 ignored in
+`allocation_measurement_preserves_hash_and_excludes_persistence`.
+There, deallocations were 2,134,030 versus 2,134,027, with other counters
+equal. Determinism passed for five seeds (the battle stage reproduced
+3,630 fights), and layout passed all 18 checks. Battle-check duration was
+143.18 seconds operationally, not a qualified performance measurement. There
+was no rerun against current Native source at root `f3540193`; this result is
+not current-main CI qualification.
 
-The held-out test asserts the exact case roster, and the native choice-privacy
-path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
-[choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
-structural-contrast false pass is fixed and independently rechecked. These
-verification changes do not add crate changes relative to user `main` at
-`c3940348`; production changes already present on that main are not campaign-only
-X6/O1 changes. Relative to `9427d2f6`, that user main has 64 changed crate files
-(1,083 insertions and 206 deletions); this is not a campaign-only diff. Its
-root `Cargo.toml` change is also user-main state: its comment changed from
-`Adding anything here for base/content/protocol/sim needs a DECISIONS.md entry.`
-to `Keep dependencies for base/content/protocol/sim deliberate; additions require
-explicit review.` `Cargo.lock` is unchanged. The P8 comparison against
-`9427d2f6`, determinism, and other D7 gates remain unverified. The ER script fix
-passed six central checks and seven independent probes; these are integrated at
-`984a`. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`;
-independent reviews `499`/`994` closed all WF1–WF8 focused findings. Central
-workflow CLI checks passed 29 tests. This is not a full workflow run or profile
-qualification. No current native CLI/full-workflow qualification result or
-release nomination is recorded at `69db8ffb`.
+At root `f3540193`, `make verification-check` passed (above), while the actual
+18-row `make verification-full` run exited 2. Proof and negative groups passed.
+The reference group failed on four nonpassing rows: an anatomy-init mismatch
+between the model's dangling-parent result and Native's unrepresentable-parent
+ID result, plus three matched time cases failing decision-guard integrity.
+Foundation and battle were not run because the standard adapter executable
+path did not identify the current executable. Information checks ran before
+settlement: the small case passed and the overall group was inconclusive.
+Release and session lacked an accepted shipped subject and evidence root. After
+settlement failed, choice/privacy, observation traces, content, extraction,
+contracts, coverage, matrix, and mutation groups were fenced. The run ended
+with group-anchor `ENOENT` and settlement reported child supervision
+terminally unavailable. The executable-path replacement/removal cause remains
+under investigation; these actual reference findings are not erased by that
+workflow issue, and the run is not a passing full workflow. The retained log
+is `.work/evidence/closing-full-f3540193.log`.
 
-## Closing work still required
+The frozen-source Cargo CLI build completed and reported BLAKE3 digest
+`c133a189470da3c7121beb6daa2056f26dfa0d57a15bf1abc5e04a02049f4815`;
+the matching Native RELEASE worldlab/Cardinal build also completed. Their logs
+are `.work/evidence/closing-cli-build.log` and
+`.work/evidence/closing-native-build-f3540193.log`. A normal-policy probe
+exited 0, an anchor invocation with extra arguments exited 2, and the real
+Bash inherited-`SIGCHLD` workflow exited 2 with policy-probe `ECHILD` before
+dispatch (`.work/evidence/closing-sigchld-refusal.log`). These bounded results
+do not establish a completed full workflow or a persistent current executable.
 
-An additional source-scoped diagnostic at frozen `69db8ffb` rebuilt the adapter
-against user main `c3940348`. Its actual executable digest is
-`56f946b2c0f9edb66cd55d19ebf832f4b047dd52a8b5d6dd6d0410a9bb225d86`,
-with engine semantics source
-`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`;
-the selected oracle digest is
-`6286ad64d98dda829634b70581c5de8246773bdae094728722715f115dc5bfa7`.
-The authored information run exited 0 with 46 passing cases and two explicitly
-observed divergences, not 48 passing conformance claims. Its report and output
-are retained under `.work/evidence/info-current-69db8ffb/`. This separate v1
-policy runner does not supply wire2 trace evidence or full R8 row qualification.
-The same adapter's register checks retained 537 contract requirements with
-aggregate `fail`, 11 coverage requirements with aggregate `fail`, and all 50
-matrix requirements `not-run` under `.work/evidence/registers-current-69db8ffb/`.
-The mutation-register check rejected a legacy record lacking its required schema;
-that refusal is not fresh semantic mutation detection.
+The first direct smoke invocation agreed on 11 valid sets and 107 invalid
+records, with zero mismatches across 31 comparisons. The corrected-environment
+retry exited 2 because seven `include_bytes!` compile inputs were absent from
+the mutation clone; it did not produce a combined smoke result and credited no
+mutation detections. The log is
+`.work/evidence/closing-direct-smoke-retry.log`; mutation input-roster fixes
+are in progress.
 
-The frozen adapter is 35,571,784 bytes. Its corpus has 162 regular files totaling
-1,544,495 bytes, with no symlinks. No baseline size comparison or process-tree
-peak-memory gate is established by these static measurements. The time gate is
-deferred: `perf gate deferred: host busy`.
+Contracts and coverage remain failing at 651 and 11 requirements respectively
+(`.work/evidence/closing-contracts.log` and
+`.work/evidence/closing-coverage.log`). The default mutation-register path
+still fails on a legacy record; an isolated register attempt failed 32
+requirements with missing detection records
+(`.work/evidence/closing-mutation-register-isolated.log`). The retained normal
+test-profile build is red. Test-only `BufRead`/`BufReader` fixes, including
+`c6c98f58`, have not yet been verified by a passing current root build; a
+separate focused mutation compile passed one check but is not equivalent to the
+combined pipeline. A current CLI test and gate rerun remain pending. The
+Native iteration server/Cardinal build passed, but the actual closing-drills
+run exited 1 with no cases: TCP migration reset, followed by scratch cleanup
+permission denial. The drill log is `.work/evidence/closing-drills-f3540193.log`;
+a missing-database driver negative test exited 1 as expected, in
+`.work/evidence/closing-drills-missing-db.log`. The cleanup permission issue
+was repaired for the owned scratch data; the TCP readiness issue remains under
+workflow-owner investigation. Current Native determinism is running after its
+release build completed; no determinism result is yet available.
 
-The campaign has not nominated a closing release and release-profile executable,
-produced a passing full profile with all matrix controls, or run the closing
-workflow. Still required are full CI and determinism checks, PostgreSQL closing
-drills, the requested three-seed release/build comparison and O1 checks, a fresh
-proof rebuild from pinned source in a clean clone, independent dossier
-reproduction, and the final ultrareview. Loop performance, memory and binary-size
-gates are unmeasured or unmet; proposed budgets remain unset
-([loop-cost/README.md](loop-cost/README.md)).
+Source validation also found that the real dossier obligations require
+mutation-detection evidence while the relevant handler remains unqualified.
+There is therefore no legitimate minimal `/5` nomination or reproducible Pass
+dossier at this point. The proof-admission plan is a source diagnostic, not a
+gate result. Later helper, mutation-input-roster, workflow, and PostgreSQL
+readiness source fixes are also pending a coupled `closing-v2` run; none of the
+`f3540193` evidence qualifies those later sources.
 
-The campaign records a failing worldlab death-cause fixture on the newest main;
-it was preserved and not rerun. Older deep-simulation baseline failures in the
-campaign handoff are not asserted here as current-main results.
+An actual unmodified baseline run for root `9427d2f6` is complete. Its release
+worldlab/Cardinal build passed in 18m29 operationally (not a performance result).
+The retained release ID is
+`6ad465fe66b10d2dc50eedfeb70b8891b224fa3823e0f4fffee0579fb626d1a4`; semantic
+identity is
+`941c96f9151a0b17f18485dc014c68410609e67bf8e1d348f03d16adcc3d9e67`. The
+baseline batch exited 0 with 200 players, three floors, a 60-day cap and seeds
+1, 2 and 42: seed 1 stalled on day 60; seed 2 cleared the floor with boss 3 on
+day 46; seed 42 stalled on day 60. Build and batch evidence is in
+`.work/evidence/o1-baseline-9427d2f6/release-build.log` and
+`.work/evidence/o1-baseline-9427d2f6/batch.log`. Full run files remain under
+`batch/`, including `metrics.json` and each seed's `meta.json`; metrics-only
+mode skipped rendering, not storage. The requested three-seed candidate
+experiment and baseline comparison completed. The candidate RELEASE
+worldlab/Cardinal build and three-seed batch also completed at root `f3540193`;
+candidate release ID is
+`b2776da1a72b31b426b94133ed4cc86044e3eb0ec1f0a04f565907f6534ea172`. Seeds 1
+and 42 stalled on day 60; seed 2 cleared the floor with boss 3 on day 59. The
+baseline comparison exited 0, but its pilot intervals do not establish power
+and seed noise remains unmeasured. Upstream causal changes are included, so
+the observed differences cannot be attributed solely to O1. This is exploratory
+evidence, not an O1 performance or release qualification. The exact batch
+executables are retained at
+`.work/evidence/o1-baseline-9427d2f6/worldlab` and
+`.work/evidence/o1-candidate-f3540193/worldlab`; the later current-source
+determinism build produced a byte-different default worldlab binary, so its
+artifact must not be conflated with the candidate batch executable. Comparison
+output is in `.work/evidence/o1-candidate-f3540193/compare.log`.
 
-Therefore the present result is a useful developmental specification and a set
-of bounded observations, with material scope gaps still visible. It does not
-meet the campaign's profile, subject, reproduction or close acceptance criteria.
+Historical reader, workflow, dossier, and server observations remain scoped to
+their recorded subjects and are not promoted to current-main qualification.
+The release extraction audit is inconclusive where source and reader
+observations are absent. The modeled six-pack budget route has no qualified
+native conformance result. Runtime mutation admission remains disabled, and the
+current-subject R6 qualification is open. The campaign's remaining work and acceptance rules
+are in [the campaign charter](../docs/CAMPAIGN-LEAN-VERIFICATION.md) and the
+[debt register](baselines/debt-register.md).
+
+This checkpoint is a set of bounded proofs, reviews and source-scoped native
+observations. It does not meet the campaign's profile, subject, reproduction,
+or close acceptance criteria.

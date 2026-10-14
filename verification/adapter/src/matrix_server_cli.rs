@@ -22,7 +22,7 @@ struct A42Request {
 
 /// Run A42 from one closed request file and return the binding written by the producer.
 /// The adapter subject is always this process; the request cannot nominate a substitute.
-pub(crate) fn run(root: &Path, request_file: &Path) -> Result<PairReportBinding, A42Error> {
+pub(crate) fn run(root: &Path, request_file: &Path, guard: &crate::child_group::ReapingGuard<'_>) -> Result<PairReportBinding, A42Error> {
     let request = read_request(request_file)?;
     validate_request(&request)?;
 
@@ -41,7 +41,7 @@ pub(crate) fn run(root: &Path, request_file: &Path) -> Result<PairReportBinding,
         &request.database_url,
     )?;
 
-    matrix_server::produce_a42_pair(inputs)
+    matrix_server::produce_a42_pair(inputs, guard)
 }
 
 fn read_request(path: &Path) -> Result<A42Request, A42Error> {
@@ -98,6 +98,16 @@ mod tests {
     use std::fs;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::OnceLock;
+
+    fn run(root: &Path, request: &Path) -> Result<PairReportBinding,A42Error> {
+        let mut owner = crate::child_group::InvocationOwner::new(std::time::Duration::from_secs(2));
+        let result = { let guard = crate::child_group::ReapingGuard::test_guard(&owner); super::run(root,request,&guard) };
+        match (result,owner.shutdown()) {
+            (result,Ok(())) => result,
+            (Ok(_),Err(reason)) => Err(A42Error::Cleanup { action: "invocation shutdown".into(),reason }),
+            (Err(primary),Err(cleanup)) => Err(A42Error::Cleanup { action: "invocation shutdown".into(),reason: format!("{primary}; {cleanup}") }),
+        }
+    }
 
     static NEXT_SCRATCH: AtomicUsize = AtomicUsize::new(0);
 
