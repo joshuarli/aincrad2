@@ -131,7 +131,7 @@ fn validate_drill_cases(cases: &[DrillCase]) -> Result<(), String> {
         if case.host != expected_host { return Err(format!("drill execution scope mismatch: {}", case.case)); }
         if case.case == "A43-altered-executable" && case.altered_digest.as_deref().is_none_or(|s| a2_release::Digest::parse(s).is_err()) { return Err("altered executable drill missing exact alternate digest".into()); }
         if case.case == "A43-altered-executable" && case.scope.as_deref() != Some("same code, harmless trailing byte; different executable digest, not different semantics") { return Err("alternate executable identity scope missing".into()); }
-        if case.case == "A43-wrong-build" && case.scope.as_deref() != Some("durable identity mismatch; alternate executable invocation still owed") { return Err("wrong-build diagnostic scope missing".into()); }
+        if case.case == "A43-wrong-build" && case.scope.as_deref() != Some(crate::drill_scope::WRONG_BUILD_SCOPE) { return Err("wrong-build diagnostic scope missing".into()); }
         if case.case == "A06-applied-wait-retry" && (case.normalized_applications != Some(1) || case.scope.as_deref() != Some("Wait application; currency transfer not claimed") || case.suffix_controls.as_deref().is_none_or(str::is_empty) || case.application_order.as_deref().is_none_or(|n| n.parse::<u64>().is_err())) { return Err("retry drill application count/order/scope/control missing".into()); }
         if ["A41-killed-before-commit", "A41-lost-commit-ack"].contains(&case.case.as_str()) && case.fault.as_deref().is_none_or(str::is_empty) { return Err("native crash drill missing its fault boundary".into()); }
         if case.case == "A41-after-commit" && case.boundary.as_deref() != Some("after successful acknowledgement; lost acknowledgement is separate") { return Err("acknowledged commit was relabelled as a lost acknowledgement".into()); }
@@ -1422,7 +1422,7 @@ pub(crate) mod tests {
             let host = match *id { "A44" => "actual-server + separately nominated library reader", "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction", "A43-altered-executable" => "actual copied server executable", _ => "actual-server" };
             let mut case = serde_json::json!({"case":id,"status":"pass","host":host});
             match *id {
-                "A43-wrong-build" => case["scope"] = "durable identity mismatch; alternate executable invocation still owed".into(),
+                "A43-wrong-build" => case["scope"] = crate::drill_scope::WRONG_BUILD_SCOPE.into(),
                 "A43-altered-executable" => { case["altered_digest"] = "2".repeat(64).into(); case["scope"] = "same code, harmless trailing byte; different executable digest, not different semantics".into(); },
                 "A06-applied-wait-retry" => { case["normalized_applications"] = 1.into(); case["application_order"] = "2".into(); case["scope"] = "Wait application; currency transfer not claimed".into(); case["suffix_controls"] = "independent controls".into(); },
                 "A41-killed-before-commit" | "A41-lost-commit-ack" => case["fault"] = "named native fault".into(),
@@ -1434,6 +1434,27 @@ pub(crate) mod tests {
             records.push(case);
         }
         records
+    }
+    #[test]
+    fn dossier_server_wrong_build_accepts_current_scope_and_refuses_stale_scope() {
+        let mut records = drill_fixture();
+        let wrong = records.iter_mut().find(|record| record["case"] == "A43-wrong-build").unwrap();
+        wrong["scope"] = "durable identity mismatch; altered actual executable checked separately below".into();
+        let bytes = serde_json::to_vec(&records).unwrap();
+        assert!(drill_records(&bytes, DrillRecordsFormat::JsonArray).is_ok(), "the actual driver's durable-identity diagnostic accompanies its separate altered-executable check");
+        let lines = records.iter().map(|record| serde_json::to_string(record).unwrap()).collect::<Vec<_>>().join("\n");
+        assert!(drill_records(lines.as_bytes(), DrillRecordsFormat::JsonLines).is_ok());
+        let mut missing_alternate = records.clone(); missing_alternate.retain(|record| record["case"] != "A43-altered-executable");
+        assert!(drill_records(&serde_json::to_vec(&missing_alternate).unwrap(), DrillRecordsFormat::JsonArray).is_err());
+        let mut relabelled = records.clone();
+        relabelled.iter_mut().find(|record| record["case"] == "A43-altered-executable").unwrap()["scope"] = "different engine semantics".into();
+        let error = drill_records(&serde_json::to_vec(&relabelled).unwrap(), DrillRecordsFormat::JsonArray).err().unwrap();
+        assert_eq!(error, "alternate executable identity scope missing");
+        let wrong = records.iter_mut().find(|record| record["case"] == "A43-wrong-build").unwrap();
+        wrong["scope"] = "durable identity mismatch; alternate executable invocation still owed".into();
+        let error = drill_records(&serde_json::to_vec(&records).unwrap(), DrillRecordsFormat::JsonArray).err().unwrap();
+        assert_eq!(error, "wrong-build diagnostic scope missing");
+        assert!(drill_diagnostics().iter().any(|diagnostic| diagnostic.id == "alternate-implementation-semantics" && diagnostic.status == crate::status::Status::NotRun));
     }
     #[test]
     fn dossier_server_records_reject_docker_lines_duplicates_and_wrong_subject() {

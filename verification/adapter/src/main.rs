@@ -20,6 +20,7 @@ mod conform;
 mod driver;
 mod evidence;
 mod dossier;
+mod drill_scope;
 mod policy;
 mod reproduce;
 mod fixtures;
