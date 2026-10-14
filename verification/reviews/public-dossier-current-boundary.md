@@ -96,11 +96,13 @@ Known current progress, with scope kept attached:
   the distinct V2 drill failure into a pass. V2 driver exit 0 was followed by
   seal exit 2 for missing wrong-build scope, so V2 has no 13-case credit.
 - V4 release corpus ran 117 and 113 cases successfully
-  (`closing-v4-release-corpus.log`); information had 46 passes and two observed
-  divergences, and all 256 small-state information cases passed. Actual A39,
-  A42 and A06–A11 captures passed as developmental evidence only. R8
-  qualification remains disabled and all 50 matrix rows remain `not-run`.
-- Current mutation work ran 29 required mutations in four groups. Some passed;
+  (`closing-v4-release-corpus.log`). Information had 46 passes and two observed,
+  inconclusive divergences, so it is not an overall pass; all 256 small-state
+  information cases passed. Runnable A39, A42 and A06–A11 captures are complete
+  as developmental evidence only. R8 qualification is structurally unsupported
+  by the current handler; all 50 matrix rows remain `not-run`.
+- The current mutation run is still running across 29 required mutations in
+  four groups. Some have passed;
   `swapped-tie-break` was uncredited because its clean prerequisite failed,
   and the released-projectile and repeated-eye runs exited 2 because empty
   collection reports were not encoded as required. The source writer owns that
@@ -108,23 +110,22 @@ Known current progress, with scope kept attached:
   not a qualified all-mutation run; see the group logs and
   `verification/reviews/current-mutation-failures.md`.
 - P8's earlier whole-diff ultrareview is done and its P2 findings were fixed
-  and reviewed. The latest two scoped reviews are independently complete; one
-  review hash remains to be checked.
+  and reviewed. Scoped-review hashes are verified at source `1412` and
+  `REVIEW` `69c8`.
 - D6 remains structurally blocked by the source-pinned fail-closed mutation
   handler described above. The real-Lean positive and negative unit checks are
   component evidence only.
 
 Ready work remains; do not mark it parked merely because it is unfinished.
-After the mutation report encoder fix and a new immutable source freeze, run the
-current full reference profile, full mutation check and matrix qualification
-attempt, then record all nonpassing or unsupported rows without promoting
-developmental captures. Re-run the full-profile gates only on that finalized
-source. Complete current-source proof/negative checks and any still-required
-coverage/register checks against the same freeze. Verify the pending scoped
-review hash. Preserve the completed V3 drill result; run a fresh closing drill
-only if the final freeze changes its server, driver, release or seal inputs.
-No valid `/5` reproduction is possible until the D6 handler contradiction is
-resolved; keep D6 parked, not passed.
+After the empty-collection report fix, build the new CLI and rerun the two
+affected mutations. Select any further checks by the changed components and
+their risks; unchanged foundation and battle components retain their existing
+pins rather than being rebound to a new freeze. Keep the already completed
+18-row V2 results and runnable A06–A11, A39 and A42 captures scoped to their
+recorded subjects. Do not mandate a full-profile rerun for a trace-event display
+change. R8 qualification remains structurally unsupported by the current
+handler, and no valid `/5` reproduction is possible until the D6 handler
+contradiction is resolved; keep D6 parked, not passed.
 
 P7 timing: one cold sample is valid; warm window 1 was discarded as busy and
 window 2 was pre-busy. Window 3 is running after a ready pre-check. Do not claim

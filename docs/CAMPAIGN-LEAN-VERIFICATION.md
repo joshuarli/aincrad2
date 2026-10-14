@@ -11,17 +11,21 @@ degrees. Current evidence and remaining close work are summarized below and in
 The campaign branch is at `ba58ae11`; the V4 evidence subject is frozen at
 source `1412`. Native causal source is unchanged from `main` `d1c399a7`.
 Determinism passed at `f3540193`; the configured battle-health check there still
-fails two criteria. V2 full verification completed nonpassing. V4 bounded
-release and information comparisons passed within their recorded scopes, while
-all R8 rows remain unqualified. Mutation qualification is still in progress;
-the two V4 empty-collection report failures have an assigned source fix, and
-three exact R6 operations remain missing. D6 remains blocked by the
+fails two criteria. V2 full verification completed its 18 rows nonpassing,
+with the actual completion rows recorded. V4 release comparisons passed within
+their recorded scope; information had 46 passes and two observed, inconclusive
+divergences, so it is not an overall pass. All R8 rows remain unqualified.
+Runnable A06–A11, A39 and A42 developmental captures are complete. The current
+29-mutation run is still running; three exact R6 operations remain missing.
+D6 remains blocked by the
 source-pinned public mutation-detection refusal recorded in
 `verification/reviews/public-dossier-current-boundary.md`.
 
-P8 ultrareview and its P2 fixes are complete; one recent scoped-review hash
-remains to check. A current full-profile/mutation/matrix attempt must follow the
-mutation report encoding fix and a new source freeze. P7 cold timing has one
+P8 ultrareview and its P2 fixes are complete; scoped-review hashes are verified
+at `1412` and `REVIEW` `69c8`. A new CLI build and reruns of the two mutations
+affected by empty-collection report encoding are needed after that fix. Other
+checks should be selected by the risks of changed components; unchanged
+foundation and battle components retain their existing pins. P7 cold timing has one
 valid sample; warm window 3 is running. Strict aggregate process-tree RSS is
 unavailable. Busy-host deferrals are not passes. The previous handoff below is
 a dated starting-state record, not the current task list.
