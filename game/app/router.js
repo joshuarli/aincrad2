@@ -6,32 +6,32 @@
        route   { name, path: ['55'], query: { tab: 'ties' } }
    A view is a pure function of the state: it must not change anything. Buttons call G.act(name, args) through data-act (or a ui.line with act+args).
 
-   THE FOLIO. There is no app frame. The whole window is an open book: twelve ribbon bookmarks across its head, a LEFT leaf (the plate, then what the view keeps
-   there, by default the day's diary), a RIGHT leaf (the present: the kind line, the title, the story, the lines and forks), the sundial at the gutter and the
-   gauges of the body in the foot of each leaf. The shell draws everything but the contents of the leaves. A PORTED view returns these props (all but `main` optional):
+   THE FOLIO. There is no app frame. The whole window is an open book in the report's ledger vocabulary (review4/h): twelve ribbon bookmarks across its head, a LEFT leaf
+   (the banner strip, then what the view keeps there, by default the day's diary), a RIGHT leaf (the present: the kind line, the title, the story, the ledger lines and
+   the ask), the sundial at the gutter and the gauges of the body in the foot of each leaf. The shell draws everything but the contents of the leaves. A PORTED view
+   returns these props (all but `main` optional):
 
        title      the document title (plain text)
        kind       the kind line above the title: text or html ('Today · floor 1 · town · danger level 0')
-       heading    the 32 px title: text or html. Returning `heading` (or `plate`) is what marks a view as PORTED: the shell then draws kind, heading and the
-                  ornament above `main`, and the folio's component styles (app-folio.css: lines, forks, pills, gauges) apply in both leaves
-       main       html for the right leaf under the title: ui.story(...), ui.line(...) runs, ui.fork(...), tables. It is a flex column the height of the leaf
-                  above its foot: a list that may be long is a ui.pager / ui.pagedTable / ui.tail (class `fill`), which show what fits and one 'All <things>' button
-       plate      the picture of the moment at the head of the left leaf: ui.plate({place | scene, ...}); omit it for none
+       heading    the 28 px title: text or html. Returning `heading` (or `plate`) is what marks a view as PORTED: the shell then draws kind and heading above `main`,
+                  and the folio's component styles (app-folio.css: ledger lines, the ask, tags, facts, gauges) apply in both leaves
+       main       html for the right leaf under the title: ui.story(...), ui.sect(...) of ui.line(...) runs, ui.fork(...), facts. It is a flex column the height of the
+                  leaf above its foot: a list that may be long is a ui.pager / ui.pagedTable / ui.tail (class `fill`), which show what fits and one 'All <things>' button
+       plate      the banner strip at the head of the left leaf: ui.plate({place | title, caption, ...}); omit it for none
        left       html for the left leaf under the plate. Omitted: the day's diary (ui.diary). Give your own ('Here with you', the foe's beat and log, belongings)
                   and put ui.diary(s) in it where the day belongs; it is a `fill` region, like any list
        footL      the gauges in the left foot: ui.gauges([...], {title}); omitted: the body (health, fatigue, stress and the conditions); false: none
        footR      the gauges in the right foot; omitted: experience, blade and purse; false: none
-       tone       the kind of the page, which tints its initial and its plate frame: 'place' (default) | 'battle' | 'player' | 'item' | 'start'
        until      a minute the view is about to spend the day up to (a night's sleep): the sundial draws the stretch between now and then
-       shut       the book is shut: ribbons dimmed and not walked, the sundial says 'not begun' ('begin') or 'fallen' ('end', and the plate is drained of colour)
+       shut       the book is shut: ribbons dimmed and not walked, the sundial says 'not begun' ('begin') or 'fallen' ('end', and the banner is drained of colour)
 
    A view returns html with ui.html (see ui.js). `main` is inside `main.page.recto#stage`; the left leaf's content is inside `.lbody`. Regions are matched by
    data-key and by their place when the folio is drawn (ui.morph), so a redraw changes only what changed.
 
    THE SHIM (until a lane ports its views). A view that returns neither `heading` nor `plate` is drawn as it always was: its `main` fills the right leaf (it draws its
    own kind line and h1.display), its old `left` and `right` panels, if it returns any, are set side by side in the left leaf (no plate, no diary), and if it
-   returns none the left leaf is a small plate of the place and the day's diary. `bare: true` shuts the book. `layout`, `rightTitle` and the focus and wide layouts
-   are gone: everything is a spread. The old class vocabulary keeps its old look in such a view; the folio's classes (.go, .pill, .letter, .lede with an .initial...)
+   returns none the left leaf is a banner of the place and the day's diary. `bare: true` shuts the book. `layout`, `rightTitle` and the focus and wide layouts
+   are gone: everything is a spread. The old class vocabulary keeps its old look in such a view; the folio's classes (.go, .tag, .ask, .facts, .row...)
    apply only in a ported view (they sit under `.ported`). To port a view, read the 'Folio' section of README.md.
 
    NAV. G.nav is the ribbons; each item { id, label, glyph, group: 'play' | 'you' | 'world', hash, tip, count?: (s) => n }. A screen that is not a ribbon belongs to the
@@ -117,15 +117,13 @@
         const routeChanged = ui.lastRoute !== undefined && ui.lastRoute !== route.name;
         if (routeChanged) Object.keys(ui.state).forEach((k) => { if (/^(ft|pg):/.test(k)) delete ui.state[k]; }); // a new screen starts at its first page
         const folio = G.folio(s, route, out);
-        const tone = out.tone || (route.name === 'fight' ? 'battle' : 'place');
         app.dataset.route = route.name;
         app.dataset.bare = folio.shut ? '1' : '';
         app.dataset.spread = folio.wide ? 'wide' : '';
         app.className = `folio${folio.ported ? ' ported' : ''}${folio.shut === 'end' && s.dead ? ' dead' : ''}`;
-        // The sky of the hour washes the book, and the kind of the page tints its initial and its plate frame.
+        // The sky of the hour colours the sundial.
         const phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
-        document.body.dataset.phase = phase;
-        document.body.className = `t-${phase} k-${tone}`;
+        document.body.className = `t-${phase}`;
         // The leaves change proportion between a ported view and one that is not (a wide right leaf): nothing slides when they do.
         const spread = folio.ported ? 'ported' : folio.wide ? 'wide' : 'plain';
         if (ui.lastSpread !== undefined && ui.lastSpread !== spread) ui.calm(300);

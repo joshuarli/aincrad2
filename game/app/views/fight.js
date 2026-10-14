@@ -1,9 +1,9 @@
 /* views/fight.js: the fight, drawn as the open folio's spread.
 
-   The left leaf is the foe and the beat: its plate (health in bands as the person perceives it, what is known to be hurt), the fight so far in the report's own log,
-   the foe's cue and when its blow lands, the clock (ten beads from now to that blow), the parts a called shot may go to (all of them, always), what the person's own
-   work has been, and the description of the move under the cursor. The right leaf is every move offered at once, as three-line cards in five groups (Strike, Pace,
-   Defend, Help, Leave), each with a small bar of its ticks against the foe's blow. The feet hold the gauges: vitality and stamina left, focus and morale right.
+   The left leaf is the foe and the beat: its banner (health in bands as the person perceives it, what is known to be hurt), the foe's cue and when its blow lands,
+   the clock (now and the tick of its blow, in words), the parts a called shot may go to (all of them, always), what the person's own work has been, the fight so far
+   in the report's own log and the description of the move under the cursor. The right leaf is every move offered at once, as three-line rows in five groups (Strike,
+   Pace, Defend, Help, Leave), each with a small bar of its ticks against the foe's blow. The feet hold the gauges: vitality and stamina left, focus and morale right.
    The foe answers from the captured exchanges (acts.js, battle-move). Nothing here is worked out for the person: a number is the pack's (data-battle.js), the
    realm's (G.state.fight) or a count of captured exchanges, and where nothing is known the page says so.
 
@@ -22,11 +22,11 @@
     const LABEL = { slash: 'Slash', 'aimed-cut': 'Aimed cut', punch: 'Punch', riposte: 'Riposte', advance: 'Advance', parry: 'Parry', guard: 'Guard', dodge: 'Dodge', wait: 'Wait', watch: 'Watch', 'drink-draught': 'Drink a draught', rally: 'Rally', warning: 'Warning', 'call-out': 'Call out', protect: 'Protect', flee: 'Flee', withdraw: 'Withdraw', disengage: 'Disengage', surrender: 'Surrender' };
     // The five groups of the first level of the menu; a group none of whose moves is offered is not drawn.
     const GROUPS = [
-        { title: 'Strike', glyph: 'strike', abilities: ['slash', 'aimed-cut', 'punch', 'riposte'], about: 'Against the foe, on you; the cut may be aimed' },
-        { title: 'Pace', glyph: 'pace', abilities: ['advance', 'wait', 'watch'], about: 'Close the distance, or take a pause, or a watchful one' },
-        { title: 'Defend', glyph: 'shield', abilities: ['parry', 'guard', 'dodge'], about: 'On yourself' },
-        { title: 'Help', glyph: 'help', abilities: ['drink-draught', 'rally', 'warning', 'call-out', 'protect'], about: 'A draught from the belt, or a word' },
-        { title: 'Leave', glyph: 'leave', abilities: ['flee', 'withdraw', 'disengage', 'surrender'], about: 'A fight left is not won; what each way asks is one step on' },
+        { title: 'Strike', abilities: ['slash', 'aimed-cut', 'punch', 'riposte'], about: 'Against the foe, on you; the cut may be aimed' },
+        { title: 'Pace', abilities: ['advance', 'wait', 'watch'], about: 'Close the distance, or take a pause, or a watchful one' },
+        { title: 'Defend', abilities: ['parry', 'guard', 'dodge'], about: 'On yourself' },
+        { title: 'Help', abilities: ['drink-draught', 'rally', 'warning', 'call-out', 'protect'], about: 'A draught from the belt, or a word' },
+        { title: 'Leave', abilities: ['flee', 'withdraw', 'disengage', 'surrender'], about: 'A fight left is not won; what each way asks is one step on' },
     ];
     const DID = { parry: 'set to parry', guard: 'took a guard', dodge: 'took a sidestep', wait: 'took a pause', watch: 'took a watchful pause', rally: 'gave a rallying shout', warning: 'shouted a warning', 'call-out': 'called advice', protect: 'stood guard over a companion', 'drink-draught': 'pulled at a draught', flee: 'turned to flight', withdraw: 'began a retreat', disengage: 'began a careful withdrawal', surrender: 'gave in' };
     const STRIKE = { slash: 'slashed at', 'aimed-cut': 'aimed a cut at', punch: 'punched', riposte: 'riposted against' };
@@ -195,7 +195,7 @@
     // Every move at once: five groups in two columns (Strike, Pace, Defend left; Help, Leave right). Nothing is behind a group.
     function optionsHtml(s, f, c) {
         let i = 0;
-        const col = (groups) => html`<div class="ocol">${groups.map((g) => html`<div class="gcol" role="group" aria-label="${g.title}" data-tip="${g.title}\n${g.about}"><div class="ogrp"><span class="gs">${ui.glyph(g.glyph)}</span><span class="sc">${g.title}</span><span class="n">${g.list.length}</span></div>${g.list.map((a) => option(s, f, c, { ...c.flat[i], i: i++ }))}</div>`)}</div>`;
+        const col = (groups) => html`<div class="ocol">${groups.map((g) => html`<div class="gcol" role="group" aria-label="${g.title}" data-tip="${g.title}\n${g.about}"><div class="ogrp"><span class="sc">${g.title}</span></div>${g.list.map((a) => option(s, f, c, { ...c.flat[i], i: i++ }))}</div>`)}</div>`;
         const S = scaleOf(f), blow = f.lands === null || f.lands === undefined ? '' : `--blow:${Math.min(100, (100 * f.lands) / S).toFixed(1)}%`;
         return html`<div class="opts2 bt-cmd moves${blow ? '' : ' unread'}" id="bt-cmd" role="menu" data-tour="move-menu" aria-label="Your move" style="${blow}">${col(c.m.slice(0, c.split))}${col(c.m.slice(c.split))}</div>`;
     }
@@ -211,7 +211,7 @@
     const severity = (cond) => (cond === 'gone' ? 3 : cond === 'crippled' ? 2 : 1);
     const woundSpan = (who, w) => html`<span class="wound" data-severity="${severity(w.cond)}">${who ? html`${who}’s ${part(w.part)}` : html`The ${part(w.part)}`} was ${woundWord(w.part, w.cond)}.</span>`;
     function saidHtml(ctx, l) {
-        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind) });
+        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind), noIcon: true });
         const me = ui.ref('player', D().me.name, { id: D().me.id, tier: 0 });
         if (l.fell) return html`<b class="kill">The ${foeRef} fell.</b>`;
         if (l.left) return html`${me} left the fight.`;
@@ -292,21 +292,19 @@
     };
 
     // ---- the left leaf ------------------------------------------------------------------------------------------------------------------------
-    // The foe's plate: its picture on the ground of the place, its bands as diamonds and what is known to be hurt. It is a mention too: the name opens what you know of it.
+    // The foe's banner: its name (a mention too: it opens what you know of it), its bands as the person judges them and what is known to be hurt, in words.
     const hurtText = (list) => (list.length ? list.map((h) => `${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}`).join(', ') : '');
     function foePlate(s, f) {
-        const foe = D().foes[f.kind], tone = ui.placeTone(f.zone), hurt = hurtText(f.foeHurt);
-        const bands = Array.from({ length: f.bands }, (_, i) => raw(`<i${i < f.foeHp ? ' class="on"' : ''}></i>`));
-        const legend = html`<span class="l1"><b class="nm" data-ref="foe:${f.kind}" tabindex="0">${foe.name}</b><span class="bands" data-tip="Health\n${f.foeHp} of ${f.bands} bands, as you can judge it">${bands}<em>${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</em></span><span class="hurt">Hurt: ${hurt || 'nothing you know of'}.</span></span>`;
-        const art = html`${ui.scene(tone === 'hills' ? 'hills' : tone, { key: 'foe-' + f.zone })}<button type="button" class="foeart" data-ref="foe:${f.kind}" aria-label="${foe.name}, what you know">${ui.icon(foe.icon, 'foeimg')}</button>`;
-        return ui.plate({ place: f.zone, top: true, ph: 250, phc: 188, art, legend, key: 'foe', title: foe.name });
+        const foe = D().foes[f.kind], hurt = hurtText(f.foeHurt);
+        const legend = html`<b class="nm" data-ref="foe:${f.kind}" tabindex="0">${foe.name}</b><span class="bands" data-tip="Health\n${f.foeHp} of ${f.bands} bands, as you can judge it">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span> · <span class="hurt">Hurt: ${hurt || 'nothing you know of'}.</span>`;
+        return ui.plate({ place: f.zone, legend, key: 'foe', title: foe.name });
     }
     // The fight so far, in the report's grammar: how it began, then a section a round, newest last, one move to a line; and what you hold and are.
     function fightLog(s, f) {
         const ctx = { kind: f.kind, vmax: f.vmax }, rounds = f.rounds;
         const items = [{ intro: true }, ...rounds.map((r, i) => ({ r, latest: i === rounds.length - 1 }))];
         const tail = ui.tail(items, { key: 'btlog', all: 'All rounds', title: `The fight with the ${D().foes[f.kind].name.toLowerCase()}, every round`, bodyCls: 'bt-log', render: (it) => (it.intro
-            ? html`<div class="ent one" data-key="intro"><span>A ${ui.foe(f.kind, { label: D().foes[f.kind].name })} comes at you on ${ui.place(f.zone)}.</span></div>` : roundHtml(ctx, it.r, it.latest, false)) });
+            ? html`<div class="row" data-key="intro"><span>A ${ui.foe(f.kind, { label: D().foes[f.kind].name, noIcon: true })} comes at you on ${ui.place(f.zone)}.</span></div>` : roundHtml(ctx, it.r, it.latest, false)) });
         const belt = s.belt.filter((b) => b.qty > 0).map((b) => html`${ui.item(b.item)} ×${b.qty}`);
         const mineHurt = hurtText(f.myHurt);
         return html`<div class="rnds bt-fightlog fill" data-tour="battle-log"><div class="lh"><span class="sc">The fight so far</span></div>${tail}
@@ -316,33 +314,27 @@
     // The beat: what the foe shows and when its blow lands, in the log's words.
     function beatHtml(f) {
         const ctx = { kind: f.kind, vmax: f.vmax };
-        if (!f.cue) return html`<p class="beat3 bt-beat" aria-live="polite">You can read nothing of its next blow.</p>`;
+        if (!f.cue) return html`<p class="lede bt-beat" aria-live="polite">You can read nothing of its next blow.</p>`;
         const lands = f.lands === null || f.lands === undefined ? html`<span class="rust">When its blow lands is not readable.</span>` : html`<span class="rust">Its blow lands in ${plural(f.lands, 'tick')}.</span>`;
-        return html`<p class="beat3 bt-beat" aria-live="polite">${saidHtml(ctx, { beat: true, cue: f.cue })} ${lands}</p>`;
+        return html`<p class="lede bt-beat" aria-live="polite">${saidHtml(ctx, { beat: true, cue: f.cue })} ${lands}</p>`;
     }
-    // The clock: ten beads from now to its blow. Past ten ticks a bead is a stretch of ticks, and below ten the beads after the blow are drawn dim.
+    // The clock, as one line: the tick it is now and the tick its blow lands (or that it cannot be read).
     function clockHtml(f) {
-        const L = f.lands, known = L !== null && L !== undefined, step = known ? Math.max(1, Math.ceil(L / 10)) : 1;
-        const beads = Array.from({ length: 10 }, (_, k) => {
-            if (!known) return html`<i></i>`;
-            const at = Math.min(L, (k + 1) * step), blow = at === L && (k === 0 || Math.min(L, k * step) < L);
-            return html`<i class="${blow ? 'blow' : (k + 1) * step > L ? 'after' : ''}">${at}</i>`;
-        });
-        return html`<div class="clock bt-time" id="bt-time" aria-label="The clock: ticks from now to its blow"><div class="beads">${beads}</div>
-            <div class="cap2"><span>now · tick ${f.tick}</span><span>${known ? html`its blow · tick ${f.tick + L}` : 'its blow · not readable'}</span></div></div>`;
+        const L = f.lands, known = L !== null && L !== undefined;
+        return html`<div class="timing bt-time" id="bt-time" aria-label="The clock: now, and the tick of its blow"><span>now · tick ${f.tick}</span><span>${known ? html`its blow · tick ${f.tick + L}` : 'its blow · not readable'}</span></div>`;
     }
     // The parts a called shot may go to, every one a button; the one chosen is marked, a part known to be hurt is told in the rust.
     function aimHtml(f, c) {
         const hurt = new Map(f.foeHurt), chosen = c.aims[c.ai];
         const chips = c.aims.map((p, i) => { const cond = hurt.get(p), label = `Aimed cut at the ${part(p)}${cond ? ` (${cond})` : ''}`;
-            return html`<button type="button" class="aimchip${p === chosen ? ' sel' : ''}${cond ? ' hurt' : ''}" data-part="${p}" data-ai="${i}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: p })}' data-tip="${label}">${part(p)}</button>`; });
-        return html`<div class="aim" role="group" aria-label="Where an aimed cut goes"><span class="sc">Aim at</span>${chips}</div>`;
+            return html`<button type="button" class="act sm aimchip${p === chosen ? ' sel' : ''}${cond ? ' hurt' : ''}" data-part="${p}" data-ai="${i}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: p })}' data-tip="${label}">${part(p)}</button>`; });
+        return html`<div class="row aim" role="group" aria-label="Where an aimed cut goes"><span>Aim at</span><span class="btns">${chips}</span></div>`;
     }
     // What the person can honestly tell of their own work: the blows they have struck, how many landed, and the bands taken off. The foe's exact vitality is not in
     // what a person perceives, so there is no damage total to keep.
     function workHtml(f) {
         const strikes = f.rounds.map((r) => r.lines[0]).filter((l) => l && IS_STRIKE(l.ability)), landed = strikes.filter((l) => l.landed).length;
-        return html`<p class="work"><span class="sc">Your work</span> ${landed} of ${plural(strikes.length, 'blow')} landed, ${plural(f.bands - f.foeHp, 'band')} off.</p>`;
+        return html`<div class="row work"><span>Your work</span><span class="detail">${landed} of ${plural(strikes.length, 'blow')} landed, ${plural(f.bands - f.foeHp, 'band')} off.</span></div>`;
     }
     // The description of the move under the cursor (or the part last pointed at): every row the person may know, in the order the card has always had.
     function describe(f, c) {
@@ -380,12 +372,13 @@
         const f = s.fight, foe = D().foes[f.kind], c = cursorOf(f), fail = G.failureBox(route);
         return {
             title: `Fight · ${foe.name}`,
-            tone: 'battle',
             plate: '',
             left: html`<div class="fltop bt-foe fill" role="region" aria-label="Fight with ${foe.name} at ${D().places[f.zone].name}">
-                <div class="fl1"><div class="bt-scene">${foePlate(s, f)}</div>${workHtml(f)}${fightLog(s, f)}</div>
-                <div class="flr bt-c2"><div class="bt-top">${fail ? html`<div class="bt-fail">${fail}</div>` : ''}${beatHtml(f)}${clockHtml(f)}</div>${aimHtml(f, c)}${describe(f, c)}</div></div>`,
-            main: html`<div class="toolrow" data-key="toolrow"><span class="kind">The fight · ${D().places[f.zone].name} · tick ${f.tick} · round ${f.rounds.length + 1}</span><span class="kind">all ${f.opts.length} options</span></div>${optionsHtml(s, f, c)}`,
+                <div class="bt-scene">${foePlate(s, f)}</div>
+                <div class="bt-top">${fail ? html`<div class="bt-fail">${fail}</div>` : ''}${beatHtml(f)}${clockHtml(f)}</div>
+                ${aimHtml(f, c)}${workHtml(f)}
+                <div class="fl2 fill">${fightLog(s, f)}${describe(f, c)}</div></div>`,
+            main: html`<div class="toolrow" data-key="toolrow"><span class="kind">The fight · ${D().places[f.zone].name} · tick ${f.tick} · round ${f.rounds.length + 1}</span></div>${optionsHtml(s, f, c)}`,
             ...stretch(f, c),
         };
     };

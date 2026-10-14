@@ -17,13 +17,11 @@
     const plural = (n, one, many) => `${fmt.num(n)} ${n === 1 ? one : many || one + 's'}`;
     G.navFor = Object.assign(G.navFor || {}, { explore: 'map', waiting: 'here', away: 'here', history: 'you', end: 'you' });
     // The one way out of a finished life: a line that deals a new person (the router's data-do handler resets the run).
-    const dealAgain = () => html`<button type="button" class="go first big" data-do="reset" data-key="deal"><span class="ico">${ui.glyph('reset')}</span><span class="tx"><span class="ln">Be dealt again.</span><span class="sub">a new person, a new seat</span></span></button>`;
-    // A small-caps head with its rule, then a list directly under the leaf: a pager must be a child of the leaf to take the room that is left.
-    const head = (title, key) => html`<div class="lh" data-key="${key}"><span class="sc">${title}</span></div>`;
-    const factsOf = (title, items, key) => html`<div class="foot" data-key="${key}"><div class="lh"><span class="sc">${title}</span></div><dl class="facts3" style="margin-top:0">${items.map(([k, v, u]) => html`<div><dt>${k}</dt><dd>${v}${u ? html` <span class="u">${u}</span>` : ''}</dd></div>`)}</dl></div>`;
+    const dealAgain = () => html`<button type="button" class="go first" data-do="reset" data-key="deal"><span class="ln">Be dealt again.</span><span class="sub">a new person, a new seat</span><span class="tail"></span></button>`;
+    const factsOf = (title, items, key) => html`<div class="foot" data-key="${key}"><div class="lh"><span class="sc">${title}</span></div><dl class="facts" style="margin-top:0">${items.map(([k, v, u]) => html`<div><dt>${k}</dt><dd>${v}${u ? html` <span class="u">${u}</span>` : ''}</dd></div>`)}</dl></div>`;
 
 
-    // ---- the map: the graph is the plate; every way you know is a line, the gates a row of buttons --------------------------------------------------------
+    // ---- the map: the graph is the figure of the left leaf; every way you know is a ledger line, the gates a row of buttons --------------------------------------------
     G.views.map = (s, route) => {
         const g = ui.mapGraph(s), gates = s.stood.includes(0) ? D().gates : [], here = D().places[s.loc];
         const way = (from, r) => {
@@ -32,27 +30,27 @@
             const sub = html`${near ? '' : html`From ${ui.place(from)}. `}${where}<b>${d === null ? 'Danger not known.' : `Danger level ${d}.`}</b>`;
             const chips = [{ text: `+${Math.round(r.minutes * 0.6)} fatigue`, tone: 'fat' }, been ? `since day ${fmt.day(s.arrived[r.to] || s.t)}` : { text: '+80 XP', tone: 'xp' }];
             const text = `${near ? 'Walk to' : 'A way from ' + placeName(from) + ' to'} ${placeName(r.to)}, ${fmt.span(r.minutes)}.`;
-            return near ? ui.line(ui.scene(ui.placeTone(r.to), { key: `th-${r.to}` }), text, chips, { thumb: true, big: true, act: 'travel', args: { to: r.to }, key: `way-${from}-${r.to}`, off: !known,
+            return near ? ui.line(null, text, chips, { stack: true, cls: 'way', act: 'travel', args: { to: r.to }, key: `way-${from}-${r.to}`, off: !known,
                     tip: known ? undefined : 'A way you know, but the prototype has not captured what stands there. Trying it shows the refusal.', sub })
-                : ui.line(ui.scene(ui.placeTone(r.to), { key: `th-${r.to}` }), `From ${placeName(from)}: ${placeName(r.to)}, ${fmt.span(r.minutes)}.`, chips.slice(1), { thumb: true, key: `way-${from}-${r.to}`, cls: 'far', sub });
+                : ui.line(null, `From ${placeName(from)}: ${placeName(r.to)}, ${fmt.span(r.minutes)}.`, chips.slice(1), { stack: true, key: `way-${from}-${r.to}`, cls: 'far', sub });
         };
         const ordered = [...g.stood].sort((a, b) => (b === s.loc) - (a === s.loc) || a - b);
         const lines = [];
         ordered.forEach((id) => D().places[id].routes.forEach((r) => lines.push(way(id, r))));
         const walks = lines.length;
-        if (WD().explore[s.loc]) lines.push(ui.line('explore', `Explore the hidden ways near ${here.name}, two hours.`, [{ text: '2 h', tone: 'fat' }], { thumb: false, hash: '#/explore', key: 'way-explore', sub: 'A hidden way may not be there. Nothing is promised.' }));
-        if (gates.length) lines.push(ui.line(ui.scene('gates', { key: 'th-gates' }), 'Try a gate to another floor.', [], { thumb: true, big: true, key: 'way-gates', sub: `${fmt.cap(fmt.num(gates.length))} gates, barred when last seen.` }));
+        if (WD().explore[s.loc]) lines.push(ui.line(null, `Explore the hidden ways near ${here.name}, two hours.`, [{ text: '2 h', tone: 'fat' }], { stack: true, hash: '#/explore', key: 'way-explore', sub: 'A hidden way may not be there. Nothing is promised.' }));
+        if (gates.length) lines.push(ui.line(null, 'Try a gate to another floor.', [], { stack: true, cls: 'far', key: 'way-gates', sub: `${fmt.cap(fmt.num(gates.length))} gates, barred when last seen.` }));
         const known = walks + gates.length;
         const sentence = `You have stood in ${g.stood.size === 1 ? 'one place' : `${fmt.num(g.stood.size)} places`} and know ${known === 1 ? 'one way' : `${fmt.num(known)} ways`}.`;
         return {
             title: 'The map',
             kind: 'Map · what you know of the floor',
             heading: 'Floor 1',
-            plate: ui.plate({ place: s.loc, art: ui.placeGraph(s, { walk: true, height: 300 }), legend: false, cls: 'mapplate', ph: 340, phc: 284, key: 'map' }),
-            left: html`${gates.length ? ui.sect(`${fmt.cap(fmt.num(gates.length))} gates to other floors`, html`<div class="gatesrow" aria-label="Gates to other floors">${gates.map((x) => ui.btn('travel', { to: x.id }, x.name, { cls: 'sm', tip: `${x.name}\nA gate to another floor, barred when last seen. Trying it shows the realm’s answer; nothing is spent.` }))}</div>`, { key: 'gates' }) : ''}${ui.diary(s)}`,
-            main: html`${ui.story(sentence, { sm: true, key: 'story' })}${G.failureBox(route)}
-                ${ui.pager(lines, { key: 'ways', noun: 'ways', title: 'Every way you know', render: (x) => x })}
-                <p class="unheard" data-key="rest">${g.stood.size === 1 ? 'The rest of the floor is unseen.' : `${fmt.num(g.stood.size)} places are stood in; the rest of the floor is unseen.`}</p>`,
+            plate: ui.plate({ title: 'Floor 1', caption: 'What you know of the floor.', tone: 'town', key: 'map' }),
+            left: html`${ui.mapFigure(s)}${gates.length ? ui.sect(`${fmt.cap(fmt.num(gates.length))} gates to other floors`, html`<div class="gatesrow" aria-label="Gates to other floors">${gates.map((x) => ui.btn('travel', { to: x.id }, x.name, { cls: 'sm', tip: `${x.name}\nA gate to another floor, barred when last seen. Trying it shows the realm’s answer; nothing is spent.` }))}</div>`, { key: 'gates' }) : ''}${ui.diary(s)}`,
+            main: html`${ui.story(sentence, { key: 'story' })}${G.failureBox(route)}
+                ${ui.sect('Ways out', ui.pager(lines, { key: 'ways', noun: 'ways', title: 'Every way you know', render: (x) => x }), { cls: 'fill', key: 'ways-sect' })}
+                <p class="note" data-key="rest">${g.stood.size === 1 ? 'The rest of the floor is unseen.' : `${fmt.num(g.stood.size)} places are stood in; the rest of the floor is unseen.`}</p>`,
         };
     };
 
@@ -94,31 +92,31 @@
         const p = D().places[s.loc], rows = WD().explore[s.loc], w = W(s), mine = w.last && w.last.loc === s.loc ? w.last : null;
         const kind = G.placeKicker(s, p, 'Explore');
         if (!rows) {
-            return { title: 'Explore', kind, heading: ui.place(s.loc), plate: ui.plate({ place: s.loc, ph: 220, phc: 150 }),
-                main: html`${ui.story(`There is nothing to search in ${p.name}. Exploring is for open ground outside the town.`, { sm: true, key: 'story' })}${G.failureBox(route)}
-                    ${ui.line('map', 'Back to the map.', [], { hash: '#/map', key: 'back' })}` };
+            return { title: 'Explore', kind, heading: ui.place(s.loc), plate: ui.plate({ place: s.loc }),
+                main: html`${ui.story(`There is nothing to search in ${p.name}. Exploring is for open ground outside the town.`, { key: 'story' })}${G.failureBox(route)}
+                    ${ui.line(null, 'Back to the map.', [], { hash: '#/map', key: 'back' })}` };
         }
         const log = (w.log || []).filter((x) => x.loc === s.loc), n = log.length;
         const worst = n ? Math.max(...log.map((x) => x.dmg)) : null;
         const finds = [];
         if (mine) {
-            [...new Set(mine.foes)].forEach((k) => finds.push(ui.line(ui.icon(D().foes[k].icon), html`${ui.foe(k, { noIcon: true })} met and brought down`, [`×${mine.foes.filter((x) => x === k).length}`], { key: `find-${k}` })));
+            [...new Set(mine.foes)].forEach((k) => finds.push(ui.line(null, html`${ui.foe(k, { noIcon: true })} met and brought down`, [`×${mine.foes.filter((x) => x === k).length}`], { key: `find-${k}` })));
             mine.loot.forEach(([it, q]) => finds.push(ui.line(ui.icon(D().items[it] && D().items[it].icon), ui.item(it, { noIcon: true }), [`×${q}`], { key: `find-${it}` })));
-            if (mine.vista) finds.push(ui.line('map', html`Found ${mine.vista} at ${ui.place(s.loc)}`, ['a view'], { key: 'find-vista', sub: 'A walk to it is now a pastime here.' }));
-            finds.push(ui.line('coin', 'Purse', [{ text: `+${fmt.n(mine.col)} col`, tone: 'col' }], { key: 'find-col' }));
-            finds.push(ui.line('star', mine.levelUp ? `Experience, and level ${mine.levelUp}` : 'Experience', [mine.xp ? { text: `+${fmt.n(mine.xp)} XP`, tone: 'xp' } : 'none'], { key: 'find-xp' }));
-            finds.push(ui.line('heart', mine.wounds.length ? `Hurt: ${[...new Set(mine.wounds.map((x) => x.replace(/-/g, ' ')))].join(', ')}` : 'No wound', [mine.dmg ? { text: `${mine.dmg} damage`, tone: 'bad' } : 'none'], { key: 'find-dmg' }));
+            if (mine.vista) finds.push(ui.line(null, html`Found ${mine.vista} at ${ui.place(s.loc)}`, ['a view'], { key: 'find-vista', sub: 'A walk to it is now a pastime here.' }));
+            finds.push(ui.line(null, 'Purse', [{ text: `+${fmt.n(mine.col)} col`, tone: 'col' }], { key: 'find-col' }));
+            finds.push(ui.line(null, mine.levelUp ? `Experience, and level ${mine.levelUp}` : 'Experience', [mine.xp ? { text: `+${fmt.n(mine.xp)} XP`, tone: 'xp' } : 'none'], { key: 'find-xp' }));
+            finds.push(ui.line(null, mine.wounds.length ? `Hurt: ${[...new Set(mine.wounds.map((x) => x.replace(/-/g, ' ')))].join(', ')}` : 'No wound', [mine.dmg ? { text: `${mine.dmg} damage`, tone: 'bad' } : 'none'], { key: 'find-dmg' }));
         }
         const risk = worst === null ? 'Risk not known.' : worst ? `Up to ${worst} damage so far.` : 'No damage so far.';
         return {
             title: `Explore ${p.name}`,
             kind,
             heading: ui.place(s.loc),
-            plate: ui.plate({ place: s.loc, ph: 220, phc: 150 }),
+            plate: ui.plate({ place: s.loc }),
             left: html`${n > 1 ? ui.sect(`Every time here · ${n}`, ui.pager(log.slice().reverse(), { key: 'xlog', noun: 'explorations', title: 'Explorations', render: (x, i) => ui.line(null, `${n - i} · ${fmt.stamp(x.from)}`, [{ text: `${x.col} col`, tone: 'col' }, x.xp ? { text: `+${x.xp} XP`, tone: 'xp' } : '', x.dmg ? { text: `${x.dmg} damage`, tone: 'bad' } : ''].filter(Boolean)) }), { key: 'xlog-sect', cls: 'xlog' }) : ''}${ui.diary(s)}`,
-            main: html`${ui.story(`Search the ground about ${p.name} for hidden ways, two hours, facing fewer encounters. Its encounters are fought for you. Death here is permanent.`, { sm: true, key: 'story' })}${G.failureBox(route)}
-                ${ui.line('explore', 'Explore for two hours.', [{ text: '2 h', tone: 'fat' }], { act: 'explore', args: {}, first: true, big: true, key: 'explore', ic: 'var(--c-place)', sub: `${risk} ${n ? `Explored here ${plural(n, 'time')}.` : 'Never explored here.'} Health ${s.hp} / ${s.hpMax}.`, tip: 'Explore\nSearch nearby routes and hidden places. Nothing is promised: a hidden way may not be there.' })}
-                ${mine ? html`${head(`Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}`, 'finds-head')}${ui.pager(finds, { key: 'finds', noun: 'finds', title: 'Finds', render: (x) => x })}` : ''}`,
+            main: html`${ui.story(`Search the ground about ${p.name} for hidden ways, two hours, facing fewer encounters. Its encounters are fought for you. Death here is permanent.`, { key: 'story' })}${G.failureBox(route)}
+                ${ui.line(null, 'Explore for two hours.', [{ text: '2 h', tone: 'fat' }], { act: 'explore', args: {}, first: true, stack: true, key: 'explore', sub: `${risk} ${n ? `Explored here ${plural(n, 'time')}.` : 'Never explored here.'} Health ${s.hp} / ${s.hpMax}.`, tip: 'Explore\nSearch nearby routes and hidden places. Nothing is promised: a hidden way may not be there.' })}
+                ${mine ? ui.sect(`Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}`, ui.pager(finds, { key: 'finds', noun: 'finds', title: 'Finds', render: (x) => x }), { cls: 'fill', key: 'finds-sect' }) : ''}`,
         };
     };
 
@@ -128,23 +126,23 @@
         const gates = s.stood.includes(0) ? D().gates : [], g = ui.mapGraph(s);
         const boss = `${raids ? `${plural(raids, 'raid call')} heard` : 'the boss not heard of'}, still to fall`;
         const lines = [
-            ui.line('realm', 'Floor 1', [`${plural(g.stood.size, 'place')} walked`], { key: 'floor-1', ic: 'var(--c-place)', sub: `Open. ${fmt.cap(boss)}.` }),
-            ...(gates.length ? gates.map((x) => ui.line('gate', html`${ui.place(x.id)}, a gate above`, ['barred when last seen'], { key: `gate-${x.id}`, ic: 'var(--muted)', cls: 'far' })) : [ui.line('gate', 'Above', ['no way up known'], { key: 'above', ic: 'var(--muted)', cls: 'far' })]),
+            ui.line(null, 'Floor 1', [`${plural(g.stood.size, 'place')} walked`], { key: 'floor-1', sub: `Open. ${fmt.cap(boss)}.` }),
+            ...(gates.length ? gates.map((x) => ui.line(null, html`${ui.place(x.id)}, a gate above`, ['barred when last seen'], { key: `gate-${x.id}`, cls: 'far' })) : [ui.line(null, 'Above', ['no way up known'], { key: 'above', cls: 'far' })]),
         ];
         const history = s.dead
-            ? html`${ui.line('realm', 'The history page', [ui.state.worldCard === 'history' ? 'shown' : 'open'], { set: { worldCard: ui.state.worldCard === 'history' ? null : 'history' }, key: 'history', ic: 'var(--accent)', ico: '36px', sub: 'Every day of the realm, as an observer reads it.' })}
+            ? html`${ui.line(null, 'The history page', [ui.state.worldCard === 'history' ? 'shown' : 'open'], { set: { worldCard: ui.state.worldCard === 'history' ? null : 'history' }, key: 'history', sub: 'Every day of the realm, as an observer reads it.' })}
                 ${ui.state.worldCard === 'history' ? html`<p class="rec" data-key="history-note">The engine writes it as one file from a finished run; the prototype does not bundle one.</p>` : ''}`
-            : ui.line('realm', 'The history page', ['locked until your end'], { key: 'history', ic: 'var(--muted)', ico: '36px', cls: 'off', sub: 'It tells what you could not have known, and opens only after you have fallen.', tip: 'Locked\nThe history page opens only after you have fallen.' });
-        const ends = Object.entries(ENDINGS).map(([k, [t, rule]]) => ui.line('leave', t, [], { hash: `#/end?why=${k}`, key: `end-${k}`, ic: 'var(--c-battle)', ico: '36px', sub: rule }));
+            : ui.line(null, 'The history page', ['locked until your end'], { key: 'history', cls: 'off', sub: 'It tells what you could not have known, and opens only after you have fallen.', tip: 'Locked\nThe history page opens only after you have fallen.' });
+        const ends = Object.entries(ENDINGS).map(([k, [t, rule]]) => ui.line(null, t, [], { hash: `#/end?why=${k}`, key: `end-${k}`, stack: true, sub: rule }));
         return {
             title: 'The realm',
             kind: 'The realm · as you know it',
             heading: html`Aincrad ${ui.hint('The realm as you know it\nOnly what you have seen or been told. What nobody has told you is left blank. The only way out is to clear all one hundred floors.')}`,
-            plate: ui.plate({ scene: 'gates', tone: 'labyrinth', title: 'Aincrad', caption: 'The only way out is to clear all one hundred floors.', key: 'realm', ph: 220, phc: 150 }),
-            main: html`${ui.story(`Day ${fmt.day(s.t)}. You have walked one floor of a hundred, and ${fallen ? `heard of ${plural(fallen, 'boss', 'bosses')} fallen` : 'heard of no boss fallen'}.`, { sm: true, key: 'story' })}
+            plate: ui.plate({ tone: 'labyrinth', title: 'Aincrad', caption: 'The only way out is to clear all one hundred floors.', key: 'realm' }),
+            main: html`${ui.story(`Day ${fmt.day(s.t)}. You have walked one floor of a hundred, and ${fallen ? `heard of ${plural(fallen, 'boss', 'bosses')} fallen` : 'heard of no boss fallen'}.`, { key: 'story' })}
                 ${ui.sect('The history page', history, { key: 'history-sect' })}
-                ${ui.sect('How a run ends', html`<div class="grid2">${ends}</div>`, { key: 'ends-sect' })}
-                ${head('The floors', 'floors-head')}${ui.pager(lines, { key: 'floors', noun: 'floors', title: 'Floors', render: (x) => x })}`,
+                ${ui.sect('How a run ends', ends, { key: 'ends-sect' })}
+                ${ui.sect('The floors', ui.pager(lines, { key: 'floors', noun: 'floors', title: 'Floors', render: (x) => x }), { cls: 'fill', key: 'floors-sect' })}`,
         };
     };
 
@@ -166,26 +164,24 @@
     // What the world knows is another life's record, shown only after this person's own end; it is never something they knew.
     const record = () => {
         const r = WD().record;
-        return html`<div class="sect" data-key="record"><div class="lh"><span class="sc">What the world knows</span><span class="fine">the realm’s public record of a life</span></div>
-            <p class="rec">${ui.ref('player', r.name, { id: 'record', know: 'world', tier: 3, gone: true })} fell on day ${r.day} to ${r.foeName.toLowerCase()}s in ${r.place}. The record you see is another life’s, shown after your own end; it was never something you knew.</p>
-            <dl class="facts3" data-key="record-facts"><div><dt>Mourned by</dt><dd>${r.mourned}</dd></div><div><dt>Wakes kept</dt><dd>${r.wakes}</dd></div><div class="wide"><dt>Left to</dt><dd>${ui.ref('player', r.leftTo, { tier: 2 })}: ${r.left}</dd></div></dl>
-            <div class="belongs"><span class="sc">Mourned by</span> ${r.mourners.map((m) => ui.ref('player', m, { tier: 2 }))}</div>
-            <div class="belongs"><span class="sc">Carried</span> ${r.carried.map((c) => html`<span class="carried">${ui.icon(r.carriedIcons[c])}${c}</span>`)}</div></div>`;
+        return ui.sect('What the world knows', html`<p class="rec">${ui.ref('player', r.name, { id: 'record', know: 'world', tier: 3, gone: true })} fell on day ${r.day} to ${r.foeName.toLowerCase()}s in ${r.place}. The record you see is another life’s, shown after your own end; it was never something you knew.</p>
+            <dl class="facts" data-key="record-facts"><div><dt>Mourned by</dt><dd>${r.mourned}</dd></div><div><dt>Wakes kept</dt><dd>${r.wakes}</dd></div><div><dt>Left to</dt><dd>${ui.ref('player', r.leftTo, { tier: 2 })}: ${r.left}</dd></div></dl>
+            <div class="row"><span class="detail">Mourned by</span><span>${r.mourners.map((m, i) => html`${i ? ', ' : ''}${ui.ref('player', m, { tier: 2 })}`)}</span></div>
+            <div class="row"><span class="detail">Carried</span><span>${r.carried.map((c, i) => html`${i ? ', ' : ''}<span class="carried">${ui.icon(r.carriedIcons[c])}${c}</span>`)}</span></div>`, { key: 'record', aside: 'the realm’s public record of a life' });
     };
     G.views.death = (s) => {
         const d = s.dead || {}, name = ME(), by = d.by || null, kind = by && Object.keys(D().foes).find((k) => D().foes[k].name === by);
         const at = d.t || s.t, lived = Math.round((at - D().start.t) / 60);
-        const rest = html`ell${by ? html` to ${kind ? ui.foe(kind) : by}` : ''}${d.where !== undefined ? html` at ${ui.place(d.where)}` : ''}, ${lived < 1 ? 'in the first hour' : `${plural(lived, 'hour')} in`}, at level ${d.level || s.level}.`;
+        const rest = html`${by ? html` to ${kind ? ui.foe(kind) : by}` : ''}${d.where !== undefined ? html` at ${ui.place(d.where)}` : ''}, ${lived < 1 ? 'in the first hour' : `${plural(lived, 'hour')} in`}, at level ${d.level || s.level}.`;
         return {
             title: name,
             shut: 'end',
-            tone: 'battle',
             kind: `Day ${fmt.day(at)} · ${fmt.clock(at)} · ${placeName(d.where)}`,
             heading: ui.ref('player', name, { id: D().me.id, tier: 0, gone: true }),
-            plate: ui.plate({ place: d.where !== undefined ? d.where : s.loc, caption: 'The hour the seat closed.', ph: 240, phc: 190 }),
+            plate: ui.plate({ place: d.where !== undefined ? d.where : s.loc, caption: 'The hour the seat closed.' }),
             footL: factsOf('This life', [['Level', String(d.level || s.level)], ['Experience', fmt.n(d.xp || s.xp)], ['Age', String(D().me.age)]], 'foot-l'),
             footR: factsOf('Its end', [['Hours lived', String(lived)], ['Col held', fmt.n(s.col), 'col'], ['Fell', `day ${fmt.day(at)} · ${fmt.clock(at)}`]], 'foot-r'),
-            main: html`${ui.story('Fell', { sm: true, key: 'story', rest })}
+            main: html`${ui.story(html`Fell${rest}`, { key: 'story' })}
                 <p class="epitaph" data-key="epitaph">The seat is closed and the name goes on the Monument of Life. Dying here is dying for real.</p>
                 ${record()}
                 ${dealAgain()}`,
@@ -201,27 +197,23 @@
 
     G.views.end = (s, route) => {
         const why = route.query.why || (W(s).ended && W(s).ended.why) || null, f = WD().floorCleared, real = !!(W(s).ended || s.dead);
-        const exit = real ? dealAgain() : ui.line('realm', 'Back to the realm.', [], { hash: '#/realm', first: true, big: true, key: 'back' });
-        const plate = ui.plate({ scene: 'gates', tone: 'labyrinth', title: 'Aincrad', caption: 'The run, as the realm tells it.', key: 'end', ph: 240, phc: 190 });
-        if (!why || !ENDINGS[why]) return { title: 'The run', kind: fmt.stamp(s.t), heading: 'The run goes on', plate, main: html`${ui.story('No ending has been told to you.', { sm: true, key: 'story' })}${exit}` };
+        const exit = real ? dealAgain() : ui.line(null, 'Back to the realm.', [], { hash: '#/realm', first: true, key: 'back' });
+        const plate = ui.plate({ tone: 'labyrinth', title: 'Aincrad', caption: 'The run, as the realm tells it.', key: 'end' });
+        if (!why || !ENDINGS[why]) return { title: 'The run', kind: fmt.stamp(s.t), heading: 'The run goes on', plate, main: html`${ui.story('No ending has been told to you.', { key: 'story' })}${exit}` };
         const [title, rule] = ENDINGS[why], day = fmt.day(s.t);
-        // The story's first letter is the illuminated initial, so a sentence that opens with a name gives it as a lead and carries on in html.
-        const lead = why === 'floor-cleared' ? f.boss.charAt(0) : why === 'all-dead' ? 'N' : 'T';
-        const lede = why === 'floor-cleared' ? html`${ui.ref('boss', f.boss.slice(1), { id: 'floor-cleared', know: 'world' })} fell on day ${f.day}.`
-            : why === 'all-dead' ? 'obody in the realm is left to be asked for a turn.' : `he front floor’s boss has not fallen in ${WD().stalledAfterDays} days.`;
+        const lede = why === 'floor-cleared' ? html`${ui.ref('boss', f.boss, { id: 'floor-cleared', know: 'world' })} fell on day ${f.day}.`
+            : why === 'all-dead' ? 'Nobody in the realm is left to be asked for a turn.' : `The front floor’s boss has not fallen in ${WD().stalledAfterDays} days.`;
         const facts = why === 'floor-cleared'
             ? [['Floor', '1, the highest built'], ['It fell', `day ${f.day} in ${f.place}`], ['Called by', ui.ref('player', f.caller, { tier: 2 })], ['Last blow', ui.ref('player', f.lastBlow, { tier: 3 })], ['Dropped', html`${ui.item(f.drop)} <span class="detail">${f.dropTo}’s now</span>`]]
             : [['Rule', rule], ['Day', String(day)], ['Floor', '1']];
         return {
             title,
             shut: real ? 'end' : undefined,
-            tone: 'battle',
             kind: `Day ${why === 'floor-cleared' ? f.day : day} · ${real ? 'the run has ended' : 'how this ending is told'}`,
             heading: title,
             plate,
-            main: html`${ui.story(lead, { sm: true, key: 'story', rest: html`${lede} ${real ? 'No turn is asked of you now.' : 'Your run has not ended.'}` })}
-                <div class="sect" data-key="record"><div class="lh"><span class="sc">What the world knows</span><span class="fine">the realm’s record</span></div>
-                    <dl class="endfacts">${facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>
+            main: html`${ui.story(html`${lede} ${real ? 'No turn is asked of you now.' : 'Your run has not ended.'}`, { key: 'story' })}
+                ${ui.sect('What the world knows', html`<dl class="facts wide">${facts.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`, { key: 'record', aside: 'the realm’s record' })}
                 ${exit}`,
         };
     };
@@ -232,8 +224,8 @@
         title: 'The history page',
         kind: 'The realm',
         heading: 'The history page',
-        plate: ui.plate({ scene: 'gates', tone: 'labyrinth', title: 'The history page', caption: 'Every day of the realm, as an observer reads it.', key: 'history', ph: 220, phc: 150 }),
-        main: html`${ui.story('It opens after your own end.', { sm: true, key: 'story' })}${ui.line('realm', 'Back to the realm.', [], { hash: '#/realm', key: 'back' })}`,
+        plate: ui.plate({ tone: 'labyrinth', title: 'The history page', caption: 'Every day of the realm, as an observer reads it.', key: 'history' }),
+        main: html`${ui.story('It opens after your own end.', { key: 'story' })}${ui.line(null, 'Back to the realm.', [], { hash: '#/realm', key: 'back' })}`,
     });
 
 
@@ -276,17 +268,17 @@
     // ---- while you were away: the day log, with the clock: time, what the policy did, what it cost ---------------------------------------------------------
     G.views.away = (s) => {
         const a = W(s).away;
-        if (!a) return { title: 'While you were away', kind: 'Nothing while you were away', heading: 'While you were away', plate: ui.plate({ place: s.loc, ph: 220, phc: 150 }),
-            main: html`${ui.story('Your standing policy has not acted for you.', { sm: true, key: 'story' })}${ui.line('here', 'Back to the place.', [], { hash: '#/here', key: 'back' })}` };
+        if (!a) return { title: 'While you were away', kind: 'Nothing while you were away', heading: 'While you were away', plate: ui.plate({ place: s.loc }),
+            main: html`${ui.story('Your standing policy has not acted for you.', { key: 'story' })}${ui.line(null, 'Back to the place.', [], { hash: '#/here', key: 'back' })}` };
         const lapsed = s.messages.filter((m) => m.state === 'expired' && m.end !== null && m.end > a.t0 && m.end <= s.t);
         const open = s.messages.find((x) => x.state === 'proposed' && (x.end === null || x.end > s.t));
         const at = (t) => `${fmt.day(t) === fmt.day(a.t0) ? '' : `D${fmt.day(t)} `}${fmt.clock(t)}`;
         const rows = [];
         a.entries.forEach((e) => {
-            if (e.walked) rows.push({ t: e.from, line: ui.line('travel', html`Walked to ${ui.place(e.loc)}`, [`${e.walked} min`], { sub: at(e.from), key: `away-w-${e.from}` }) });
-            rows.push({ t: e.from + e.walked, line: ui.line('bed', html`Slept at ${ui.place(e.loc)} on ${e.bed === 'rough' ? 'the rough bed' : `a ${e.bed}`}`, [fmt.span(e.to - e.from - e.walked), ...(e.fee ? [{ text: `${e.fee} col`, tone: 'col' }] : [])], { sub: at(e.from + e.walked), key: `away-s-${e.from}` }) });
+            if (e.walked) rows.push({ t: e.from, line: ui.line(null, html`Walked to ${ui.place(e.loc)}`, [`${e.walked} min`], { sub: at(e.from), key: `away-w-${e.from}` }) });
+            rows.push({ t: e.from + e.walked, line: ui.line(null, html`Slept at ${ui.place(e.loc)} on ${e.bed === 'rough' ? 'the rough bed' : `a ${e.bed}`}`, [fmt.span(e.to - e.from - e.walked), ...(e.fee ? [{ text: `${e.fee} col`, tone: 'col' }] : [])], { sub: at(e.from + e.walked), key: `away-s-${e.from}` }) });
         });
-        lapsed.forEach((m) => rows.push({ t: m.end, line: ui.line('messages', html`${ui.person(m.frm)}’s proposal lapsed`, [{ text: 'unanswered', tone: 'bad' }], { sub: at(m.end), key: `away-m-${m.id}` }) }));
+        lapsed.forEach((m) => rows.push({ t: m.end, line: ui.line(null, html`${ui.person(m.frm)}’s proposal lapsed`, [{ text: 'unanswered', tone: 'bad' }], { sub: at(m.end), key: `away-m-${m.id}` }) }));
         rows.sort((x, y) => x.t - y.t);
         const spent = a.col0 - s.col, hours = Math.round((a.t1 - a.t0) / 60);
         const lede = `Your decision clock ran out, so what you set for ${s.policy.lodging === 'rough' ? 'the rough bed' : `a ${s.policy.lodging}`} and your fights were done in your name: ${plural(hours, 'hour')} away.`;
@@ -294,13 +286,13 @@
             title: 'While you were away',
             kind: `${fmt.stamp(a.t0)} to ${fmt.stamp(a.t1)}`,
             heading: 'While you were away',
-            plate: ui.plate({ place: s.loc, ph: 220, phc: 150 }),
-            main: html`${ui.story(lede, { sm: true, key: 'story' })}
-                <dl class="facts3 sfacts" data-key="facts"><div><dt>Hours away</dt><dd>${hours}</dd></div><div><dt>Health</dt><dd>${a.hp0} → ${s.hp}</dd></div><div><dt>Fatigue</dt><dd>${a.fatigue0} → ${s.fatigue}</dd></div><div><dt>Purse</dt><dd>${spent > 0 ? `−${spent}` : 'unchanged'}${spent > 0 ? html` <span class="u">col</span>` : ''}</dd></div></dl>
+            plate: ui.plate({ place: s.loc }),
+            main: html`${ui.story(lede, { key: 'story' })}
+                <dl class="facts" data-key="facts"><div><dt>Hours away</dt><dd>${hours}</dd></div><div><dt>Health</dt><dd>${a.hp0} → ${s.hp}</dd></div><div><dt>Fatigue</dt><dd>${a.fatigue0} → ${s.fatigue}</dd></div><div><dt>Purse</dt><dd>${spent > 0 ? `−${spent}` : 'unchanged'}${spent > 0 ? html` <span class="u">col</span>` : ''}</dd></div></dl>
                 ${open ? ui.fork({ say: html`${G.messageText(open)}.`, sub: open.end !== null ? `Answer by ${fmt.clock(open.end)}${fmt.day(open.end) !== fmt.day(s.t) ? ` on day ${fmt.day(open.end)}` : ''}. Nothing is held for you if you wait.` : 'Nothing is held for you if you wait.', answers: [
-                    { label: 'Accept.', act: 'reply', args: { id: open.id, accept: true }, tone: 'good', primary: true }, { label: 'Refuse.', act: 'reply', args: { id: open.id, accept: false }, tone: 'muted' }] }) : ''}
-                ${head('What the policy did', 'did-head')}${ui.pager(rows.map((x) => x.line), { key: 'away', noun: 'steps', title: 'The whole absence', all: 'The whole absence', render: (x) => x })}
-                ${open ? '' : html`<div class="grid2" data-key="exits">${ui.line('here', 'Back to the place.', [], { hash: '#/here', first: true, key: 'back' })}${ui.line('policy', 'What acted.', [], { hash: '#/policy', key: 'policy' })}</div>`}`,
+                    { label: 'Accept.', act: 'reply', args: { id: open.id, accept: true } }, { label: 'Refuse.', act: 'reply', args: { id: open.id, accept: false } }] }) : ''}
+                ${ui.sect('What the policy did', ui.pager(rows.map((x) => x.line), { key: 'away', noun: 'steps', title: 'The whole absence', all: 'The whole absence', render: (x) => x }), { cls: 'fill', key: 'did-sect' })}
+                ${open ? '' : html`<div data-key="exits">${ui.line(null, 'Back to the place.', [], { hash: '#/here', first: true, key: 'back' })}${ui.line(null, 'What acted.', [], { hash: '#/policy', key: 'policy' })}</div>`}`,
         };
     };
 
@@ -329,20 +321,20 @@
         const at = (t) => `${fmt.day(t) === fmt.day(s.t) ? '' : `D${fmt.day(t)} `}${fmt.clock(t)}`;
         const rows = [];
         if (plan) {
-            if (plan.walk) rows.push(ui.line('travel', html`Walk to ${ui.place(plan.to)}`, [`${plan.walk} min`], { sub: at(s.t), key: 'wait-walk' }));
-            rows.push(ui.line('bed', html`Sleep at ${ui.place(plan.to)} on ${bedName}`, ['6 h', ...(bed && bed.col && pol.lodging !== 'rough' ? [{ text: `${bed.col} col`, tone: 'col' }] : [])], { sub: at(s.t + plan.walk), key: 'wait-sleep' }));
-        } else rows.push(ui.line('wait', 'Wait where you stand', [], { sub: at(s.t), key: 'wait-here' }));
-        s.messages.filter((m) => m.state === 'proposed' && (m.end === null || m.end > s.t)).slice(0, 3).forEach((m) => rows.push(ui.line('messages', html`${ui.person(m.frm)}’s proposal closes`, ['if unanswered, lapses'], { sub: m.end ? at(m.end) : '', cls: 'far', key: `wait-m-${m.id}` })));
+            if (plan.walk) rows.push(ui.line(null, html`Walk to ${ui.place(plan.to)}`, [`${plan.walk} min`], { sub: at(s.t), key: 'wait-walk' }));
+            rows.push(ui.line(null, html`Sleep at ${ui.place(plan.to)} on ${bedName}`, ['6 h', ...(bed && bed.col && pol.lodging !== 'rough' ? [{ text: `${bed.col} col`, tone: 'col' }] : [])], { sub: at(s.t + plan.walk), key: 'wait-sleep' }));
+        } else rows.push(ui.line(null, 'Wait where you stand', [], { sub: at(s.t), key: 'wait-here' }));
+        s.messages.filter((m) => m.state === 'proposed' && (m.end === null || m.end > s.t)).slice(0, 3).forEach((m) => rows.push(ui.line(null, html`${ui.person(m.frm)}’s proposal closes`, ['if unanswered, lapses'], { sub: m.end ? at(m.end) : '', cls: 'far', key: `wait-m-${m.id}` })));
         return {
             title: 'Waiting',
             kind: `${fmt.stamp(s.t)} · ${placeName(s.loc)}`,
             heading: html`Waiting ${ui.hint('The realm keeps its own clock\nOne minute of the realm is one minute of yours; closing the page changes nothing. If you do not answer when the decision clock runs out, your standing policy acts.')}`,
-            plate: ui.plate({ place: s.loc, ph: 220, phc: 150 }),
-            main: html`${ui.story(`If you do not answer, your standing policy will ${plan ? (plan.walk ? 'walk, then rest' : 'rest') : 'wait where you stand'}.`, { sm: true, key: 'story' })}
-                <dl class="facts3 sfacts" data-key="facts"><div><dt>Drinks below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leaves below</dt><dd>${pol.retreat_below / 10}%</dd></div><div><dt>Fights</dt><dd>${pol.fights === 'habit' ? 'by habit' : 'by hand'}</dd></div></dl>
-                ${head('What the policy will do', 'steps-head')}${ui.pager(rows, { key: 'waiting', noun: 'steps', title: 'Steps', render: (x) => x })}
-                <div class="grid2" data-key="waits">${ui.line('wait', 'Wait an hour.', [], { act: 'wait', args: { minutes: 60 }, first: true, key: 'wait-1' })}${ui.line('wait', 'Wait three hours.', [], { act: 'wait', args: { minutes: 180 }, key: 'wait-3' })}
-                    <button type="button" class="go" data-do="expire" data-key="expire"><span class="ico">${ui.glyph('hold')}</span><span class="tx"><span class="ln">Let the clock run out.</span><span class="sub">your policy acts at once</span></span></button></div>`,
+            plate: ui.plate({ place: s.loc }),
+            main: html`${ui.story(`If you do not answer, your standing policy will ${plan ? (plan.walk ? 'walk, then rest' : 'rest') : 'wait where you stand'}.`, { key: 'story' })}
+                <dl class="facts" data-key="facts"><div><dt>Drinks below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leaves below</dt><dd>${pol.retreat_below / 10}%</dd></div><div><dt>Fights</dt><dd>${pol.fights === 'habit' ? 'by habit' : 'by hand'}</dd></div></dl>
+                ${ui.sect('What the policy will do', ui.pager(rows, { key: 'waiting', noun: 'steps', title: 'Steps', render: (x) => x }), { cls: 'fill', key: 'steps-sect' })}
+                <div data-key="waits">${ui.line(null, 'Wait an hour.', [], { act: 'wait', args: { minutes: 60 }, first: true, key: 'wait-1' })}${ui.line(null, 'Wait three hours.', [], { act: 'wait', args: { minutes: 180 }, key: 'wait-3' })}
+                    <button type="button" class="go" data-do="expire" data-key="expire"><span class="ln">Let the clock run out.</span><span class="sub">your policy acts at once</span><span class="tail"></span></button></div>`,
         };
     };
 })();
