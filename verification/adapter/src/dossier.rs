@@ -1354,6 +1354,17 @@ pub(crate) mod tests {
         let mut request = valid_nomination(); request.inputs.insert("source".into(), input.clone());
         let first = scratch.0.join("first"); std::fs::create_dir(&first).unwrap(); std::fs::create_dir(first.join("inputs")).unwrap();
         retain_input(&input, &source, &first.join("inputs/source")).unwrap();
+        // These ordinary byte fixtures exercise retention only, not release
+        // validity, a nominated executable or any profile qualification.
+        for (name, input) in request.inputs.iter_mut().filter(|(name, _)| name.as_str() != "source") {
+            let path = first.join("inputs").join(name);
+            std::fs::write(&path, format!("ordinary retention fixture: {name}")).unwrap();
+            input.path = path; input.blake3 = digest(&input.path).unwrap();
+            request.bindings.insert(name.clone(), input.blake3.clone());
+        }
+        let release = first.join("inputs/release"); std::fs::write(&release, "ordinary retention release fixture").unwrap();
+        request.release.path = release; request.release.blake3 = digest(&request.release.path).unwrap();
+        request.bindings.insert("release".into(), request.release.blake3.clone());
         let mut files = BTreeMap::new(); census(&first, &first, &mut files, &request).unwrap();
         assert!(files.contains_key("inputs/source/crates/worldlab/src/report/templates/battle"));
         let mut ordinary = request.clone(); ordinary.inputs.get_mut("source").unwrap().retention = RetentionKind::Ordinary;
@@ -1363,6 +1374,11 @@ pub(crate) mod tests {
         let before = retained_inputs_digest(&request, &first).unwrap(); assert_eq!(retained_inputs_digest(&request, &second).unwrap(), before);
         std::fs::write(second.join("inputs/source/crates/battle-text/src/templates/body.txt"), "changed").unwrap();
         assert_ne!(retained_inputs_digest(&request, &second).unwrap(), before);
+        let third = scratch.0.join("third"); std::fs::create_dir(&third).unwrap();
+        let copied = third.join("inputs");
+        let error = copy_retained_inputs(&request, &second.join("inputs"), &copied).unwrap_err();
+        assert!(error.contains("retained input differs from nomination before copy: source"));
+        assert!(!copied.exists(), "copied source drift must be rejected before destination writes");
     }
     #[test]
     fn dossier_independent_profile_map_rejects_unknown_changed_or_missing_cases() {
