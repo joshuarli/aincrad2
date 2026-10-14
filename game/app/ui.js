@@ -9,12 +9,14 @@
      ui.dayArc(t, {size, key, windows, until, clock})   .dayarc  the half-circle day: sun by day, moon by night, sky tinted from the tokens, windows on the arc, a sweep to `until`.
      ui.weather(word)                            .wx     the realm's weather word as a glyph (clear overcast rain fog wind snow).   ui.counted(key, n, {suffix, tone})  a figure that counts.
      ui.banner(placeId, inner)                   .banner  the place band of a place's sheet: data-banner="<id>" data-tone, art through --banner-image.   ui.settle() runs after every draw.
-     THE FOLIO'S PARTS (app-folio.css; the contract is at the top of router.js and in README.md, 'Folio'):
-     ui.plate({place | scene, title, caption, ph, phc, top, art, legend})   .plate  the picture of the moment (left leaf): painted scene, art slot, legend.   ui.scene(kind, {key})  a scene alone.
-     ui.story(sentence, {sm})                    .lede + .initial  the story line with its illuminated initial.   ui.sect(title, body, {aside})  a titled run (.sect > .lh).
-     ui.line(icon, text, chips, {sub, first, big, thumb, hash | act+args | set | ref, ...})   .go  the illustrated line: round icon plate or thumbnail, the line, its chips.
-     ui.fork({say, sub, answers})                .letter  the one decision, with its wax seal.   ui.pill(text, tone)  a chip.
+     THE FOLIO'S PARTS (app-folio.css; the contract is at the top of router.js and in README.md, 'Folio'; the vocabulary is the report's, review4/h):
+     ui.plate({place | title+key+tone, caption, legend, cls})   .plate  the banner strip at the head of the left leaf: a name and one sentence, the art slot at its right.
+     ui.story(sentence, {key})                   .lede    the story line: one plain sentence under the title.   ui.sect(title, body, {aside, key, cls})  a small-caps head over a hairline (.sect > .lh).
+     ui.line(icon, text, chips, {sub, first, cur, off, stack, rarity, kind, hash | act+args | set | ref, ...})   .go  the ledger line: the button, what it does, its tags;
+                                                 icon is the pack's art for a real thing or null.   ui.tag(text, tone)  a tag (col xp fat st ink bad good).
+     ui.fork({say, sub, answers})                .ask     the one decision, a rust-edged entry; ui.answers([...]) is its plain buttons.
      ui.gauges([{label, value, max, kind, gain, prev, purse}], {title})   .foot > .gz  the gauges of a leaf's foot.   ui.diary(s)  the day's diary (views/folio.js).
+     ui.mapFigure(s, {walk, compact})            .mapfig  the person's map as a figure of the left leaf, flat in a hairline frame.
      ui.glyph(name, cls)                         a line icon for state and verbs where there is no art (here map people pack you journal messages travel hunt
                                                  rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate
                                                  shield strike pace help leave search reset hold pause more minus plus info check bed body prev next lock)

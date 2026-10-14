@@ -1,5 +1,5 @@
 /* app.css: the primitives the screens are built from (tiles, chips, rings, steppers, hints, cards, the place graph, the sheets), on top of the report's stylesheet
-   (report-style/) and the mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every length is a token or a size a drawing needs.
+   (report-style/). Every colour is a token; every length is a token or a size a drawing needs.
    The shell (the open folio: ribbons, leaves, sundial, diary, gauges) is app-folio.css; this file keeps the vocabulary that views not yet ported are written in. */
 body { padding: 0; }
 .muted { color: var(--muted); }
@@ -304,8 +304,6 @@ span.gnode { cursor: default; }
    is built from the tokens above and all of it stands still under prefers-reduced-motion (the last block).
    ================================================================================================================================================= */
 @property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-/* ---- the hour's wash: a very soft tint at the head of the page, warm at dusk, pale by day, cool at night ---- */
-body { position: relative; --wash: transparent; transition: --wash 2.4s ease; }
 /* ---- the day arc: a half circle of sky; the sun crosses it by day, the moon by night ---- */
 .dayarc { display: block; overflow: visible; --s1: color-mix(in srgb, var(--col) 14%, var(--surface)); --s2: color-mix(in srgb, var(--c-player) 8%, var(--surface)); --s3: var(--s1); --g0: color-mix(in srgb, var(--col) 75%, transparent); }
 .dayarc[data-phase="dawn"] { --s1: color-mix(in srgb, var(--accent) 20%, var(--surface)); --s2: color-mix(in srgb, var(--col) 16%, var(--surface)); --s3: color-mix(in srgb, var(--c-player) 8%, var(--surface)); }
