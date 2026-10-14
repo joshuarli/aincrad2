@@ -1,20 +1,30 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **running 2026-10-13** (resumed from Claude session `2260ac50-5f0a-4186-ae44-ade07bf8b9e3`). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
-tree is the 2026-10-12 deep-simulation merge). Every `path:line` below was read at that commit and is a place to
-start, not a promise the line has not moved: function and type names are the stable anchor. Everything under
-`verification/`, every `make verification-*` target, every theorem and every `docs/VERIFICATION-*.md` named below
-is a deliverable and does not exist yet.
+Status: **running 2026-10-14**. This charter was written against the 2026-10-12
+deep-simulation merge; its original paths and line numbers are historical
+starting points. The deliverables have since been implemented to varying
+degrees. Current evidence and remaining close work are summarized below and in
+`verification/REPORT.md`.
 
 ## Current execution
 
-Branch `lean` includes user `main` at `c3940348`, most recently merged as `5c1b2577`,
-plus the caller-level archive containment preflight and recent verification corrections. The previous
-handoff below is a dated starting-state record, not the current task list.
+The campaign branch is at `ba58ae11`; the V4 evidence subject is frozen at
+source `1412`. Native causal source is unchanged from `main` `d1c399a7`.
+Determinism passed at `f3540193`; the configured battle-health check there still
+fails two criteria. V2 full verification completed nonpassing. V4 bounded
+release and information comparisons passed within their recorded scopes, while
+all R8 rows remain unqualified. Mutation qualification is still in progress;
+the two V4 empty-collection report failures have an assigned source fix, and
+three exact R6 operations remain missing. D6 remains blocked by the
+source-pinned public mutation-detection refusal recorded in
+`verification/reviews/public-dossier-current-boundary.md`.
 
-Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
-reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
-implementation review. The dated Previous handoff below remains a paused starting-state record.
+P8 ultrareview and its P2 fixes are complete; one recent scoped-review hash
+remains to check. A current full-profile/mutation/matrix attempt must follow the
+mutation report encoding fix and a new source freeze. P7 cold timing has one
+valid sample; warm window 3 is running. Strict aggregate process-tree RSS is
+unavailable. Busy-host deferrals are not passes. The previous handoff below is
+a dated starting-state record, not the current task list.
 
 The fresh root `make verification-check` at `1734ffeb` passed: 722 registered
 theorems in 59 modules, zero axioms outside `[propext, Classical.choice,
