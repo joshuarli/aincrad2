@@ -16,6 +16,15 @@ discarded failure transcript and incomplete test fixture, without weakening
 admission. Actual V3 smoke, drills and normal focused tests remain separate
 from these source approvals.
 
+[Recipe and information report review](verification/reviews/closing-recipe-info-review.md)
+also approves the corrections through `04af5de6`: the recipe expectations now
+match the unchanged ordered decoder refusals, and the producer supplies its
+required report fields without weakening admission. Its legacy malformed/empty
+scenario-register limitation remains outside that approval. The
+[mutation clone subject note](verification/reviews/mutation-clone-build-subject.md)
+keeps the reduced-workspace detector identity distinct from normal Native
+identity; successful named detection is not Native qualification.
+
 ## Findings
 
 No confirmed P1 or P2 finding remains in the reviewed campaign source. Unmet coverage and qualification obligations remain explicit in [the verification report](verification/REPORT.md); they are not promoted to passing results by this review.
