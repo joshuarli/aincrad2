@@ -1,6 +1,6 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **running 2026-10-14**. This charter was written against the 2026-10-12
+Status: **winding down 2026-10-14**. This charter was written against the 2026-10-12
 deep-simulation merge; its original paths and line numbers are historical
 starting points. The deliverables have since been implemented to varying
 degrees. Current evidence and remaining close work are summarized below and in
