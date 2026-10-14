@@ -489,88 +489,65 @@
     };
     ui.banner = (id, inner, o = {}) => raw(`<header class="banner${o.cls ? ' ' + o.cls : ''}" data-banner="${esc(id)}" data-tone="${ui.placeTone(id)}"><span class="bg" aria-hidden="true"></span><div class="bt">${part(inner)}</div></header>`);
 
-    // ---- THE FOLIO'S PARTS: the plate (the picture of the moment), the story line with its illuminated initial, the illustrated line, the fork card with its wax seal,
-    // and the gauges of a leaf's foot. A view puts them in `main`, `plate`, `footL` and `footR` (router.js); every class is the open folio's own (app-folio.css), so the
-    // markup can be lifted from review3/f/*.html unchanged. ------------------------------------------------------------------------------------------------
-    // Scenes are painted placeholders drawn from the sky of the hour (body.t-dusk and its siblings set --s-top .. --lit); a lane adds its own by assigning
-    // ui.scenes.<kind> = (id) => '<g>…</g>' in a 588 x 224 box, and concept art replaces them through --banner-image on [data-banner="<id>"].
-    const SKY = (k) => `<defs><linearGradient id="${k}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s-top)"/><stop offset=".3" style="stop-color:var(--s-up)"/><stop offset=".55" style="stop-color:var(--s-mid)"/><stop offset=".76" style="stop-color:var(--s-low)"/><stop offset=".9" style="stop-color:var(--s-hor)"/></linearGradient><radialGradient id="${k}-glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" style="stop-color:var(--lit)" stop-opacity=".75"/><stop offset="1" style="stop-color:var(--col)" stop-opacity="0"/></radialGradient><radialGradient id="${k}-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1f2420" stop-opacity=".34"/></radialGradient><filter id="${k}-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter><linearGradient id="${k}-wheat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--col) 50%, var(--s-low))"/><stop offset=".6" style="stop-color:color-mix(in srgb, var(--col) 62%, var(--far))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--col) 40%, var(--ink))"/></linearGradient></defs><rect width="588" height="224" fill="url(#${k}-sky)"/>`;
-    const SUN = (k, x, y) => `<circle cx="${x}" cy="${y}" r="170" fill="url(#${k}-glow)" opacity=".8"/><circle cx="${x}" cy="${y}" r="17" fill="#fff" opacity=".95"/><circle cx="${x}" cy="${y}" r="27" style="fill:var(--lit)" opacity=".5"/>`;
-    const CLOUDS = (k) => [[110, 30, 90], [290, 22, 120], [470, 52, 70], [50, 84, 60]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${Math.round(w / 14)}" fill="#fff" opacity=".45" filter="url(#${k}-blur)"/><ellipse cx="${x + w * 0.18}" cy="${y + Math.round(w / 11)}" rx="${w * 0.8}" ry="${Math.round(w / 30)}" style="fill:var(--lit)" opacity=".4" filter="url(#${k}-blur)"/>`).join('');
-    const GLOWS = (k, pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="url(#${k}-glow)" opacity=".85"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fff6d6"/>`).join('');
-    const HILL = (y, a, op, mix) => `<path d="M0 ${y}Q80 ${y - a} 170 ${y - a / 3}T360 ${y - a / 2}T588 ${y - a / 4}V224H0Z" style="fill:${mix}" opacity="${op}"/>`;
-    ui.scenes = ui.scenes || {
-        town: (k) => `${SUN(k, 470, 118)}${HILL(128, 26, 0.62, 'var(--far)')}${HILL(146, 20, 0.9, 'color-mix(in srgb, var(--far) 70%, var(--ink))')}<g style="fill:color-mix(in srgb, var(--ink) 60%, var(--far))"><path d="M60 170V120L72 106L84 120V170Z"/><path d="M110 170V100H134V170Z"/><path d="M106 100L122 56L138 100Z"/><rect x="121" y="42" width="2" height="16"/><rect x="116" y="47" width="12" height="2"/><path d="M146 170V128L160 114L174 128V170Z"/><path d="M190 172V116H228V172Z"/><path d="M186 116L209 98L232 116Z"/><path d="M244 170V132L256 120L268 132V170Z"/><path d="M280 170V90H304V170Z"/><path d="M300 170V124H340V170Z"/><path d="M296 124L320 108L344 124Z"/><path d="M40 176V148H400V178H40Z"/><path d="M40 148V142H50V148M62 148V142H72V148M170 148V142H180V148M196 148V142H206V148M340 148V142H350V148M362 148V142H372V148M384 148V142H394V148"/></g>${GLOWS(k, [[72, 150], [122, 120], [160, 140], [209, 140], [256, 142], [292, 120], [320, 140], [352, 150]])}<path d="M0 180Q120 160 260 172T588 168V224H0Z" style="fill:color-mix(in srgb, var(--far) 60%, var(--ink))"/>`,
-        field: (k) => `${SUN(k, 470, 100)}${HILL(96, 20, 0.7, 'var(--far)')}<path d="M0 108q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0q4 -9 8 -2q4 -8 8 0V118H0Z" style="fill:color-mix(in srgb, var(--c-place) 52%, var(--ink))"/><rect y="112" width="588" height="112" fill="url(#${k}-wheat)"/>${Array.from({ length: 16 }, (_, i) => `<line x1="${-340 + i * 52}" y1="224" x2="${220 + i * 12}" y2="114" style="stroke:color-mix(in srgb, var(--col) 55%, var(--ink));stroke-width:1" opacity=".3"/>`).join('')}`,
-        hills: (k) => `${SUN(k, 120, 110)}${HILL(110, 34, 0.6, 'var(--far)')}${HILL(140, 40, 0.85, 'color-mix(in srgb, var(--col) 36%, var(--far))')}${HILL(176, 34, 0.95, 'color-mix(in srgb, var(--col) 30%, var(--ink))')}<path d="M0 224V196Q150 180 300 192T588 186V224Z" style="fill:color-mix(in srgb, var(--c-place) 40%, var(--ink))"/>`,
-        labyrinth: (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--ink) 70%, var(--far))"/>${[60, 170, 280, 390, 500].map((x) => `<path d="M${x - 24} 224V90Q${x - 24} 40 ${x} 40Q${x + 24} 40 ${x + 24} 90V224Z" style="fill:color-mix(in srgb, var(--ink) 40%, var(--far))" opacity=".85"/>`).join('')}<circle cx="294" cy="150" r="90" fill="url(#${k}-glow)" opacity=".55"/><rect y="190" width="588" height="34" style="fill:color-mix(in srgb, var(--ink) 80%, var(--c-place))"/>`,
-        boss: (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--ink) 74%, var(--c-battle))"/><path d="M214 224V84Q214 30 294 30Q374 30 374 84V224Z" style="fill:color-mix(in srgb, var(--ink) 40%, var(--c-battle))"/><path d="M294 30V224" style="stroke:var(--brass);stroke-width:2"/><circle cx="294" cy="134" r="110" fill="url(#${k}-glow)" opacity=".4"/><rect y="196" width="588" height="28" style="fill:color-mix(in srgb, var(--ink) 85%, var(--c-battle))"/>`,
-        person: (k) => `${SUN(k, 470, 110)}${HILL(158, 20, 0.62, 'var(--far)')}<g style="fill:color-mix(in srgb, var(--ink) 55%, var(--far))" opacity=".92"><path d="M380 162V138L388 126L396 138V148H420V136L430 122L440 136V144H490V162Z"/><path d="M400 138L409 108L418 138Z"/></g>${GLOWS(k, [[388, 150], [420, 150], [440, 150], [466, 150]])}${HILL(190, 18, 1, 'color-mix(in srgb, var(--far) 62%, var(--ink))')}<g transform="translate(210 224) scale(0.72) translate(-170 -224)"><g style="fill:color-mix(in srgb, var(--ink) 70%, var(--stress))"><path d="M74 224C76 160 118 124 170 120C224 124 264 160 266 224Z"/><rect x="159" y="94" width="22" height="34" rx="7"/><ellipse cx="170" cy="70" rx="24" ry="29"/><path d="M144 66C142 30 194 28 196 64C184 50 160 50 144 66Z"/></g></g>`,
-        gates: (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--s-low) 40%, var(--ink))"/>${[110, 230, 350, 470].map((x) => `<path d="M${x - 34} 224V110Q${x - 34} 64 ${x} 64Q${x + 34} 64 ${x + 34} 110V224Z" style="fill:color-mix(in srgb, var(--ink) 80%, var(--nerve))"/><path d="M${x} 64V224M${x - 34} 150H${x + 34}" style="stroke:var(--brass);stroke-width:2"/>`).join('')}<rect y="190" width="588" height="34" style="fill:color-mix(in srgb, var(--ink) 70%, var(--far))"/>`,
-        room: (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--col) 22%, var(--ink))"/><rect x="40" y="30" width="150" height="110" rx="4" fill="url(#${k}-sky)" opacity=".8"/><path d="M115 30V140M40 85H190" style="stroke:color-mix(in srgb, var(--ink) 70%, var(--col));stroke-width:5"/><circle cx="420" cy="80" r="110" fill="url(#${k}-glow)" opacity=".5"/><rect y="170" width="588" height="54" style="fill:color-mix(in srgb, var(--ink) 66%, var(--col))"/><rect x="250" y="146" width="220" height="14" rx="3" style="fill:color-mix(in srgb, var(--ink) 50%, var(--col))"/>`,
-    };
-    // A scene drawn in a box of any shape (a plate, a walk's thumbnail): the art is cropped to the box, never shrunk to it.
-    ui.scene = (kind, o = {}) => {
-        const k = `sc-${String(o.key || kind).replace(/[^\w-]/g, '')}`, draw = ui.scenes[kind] || ui.scenes.field;
-        return raw(`<svg viewBox="0 0 588 224" preserveAspectRatio="xMidYMid slice"${o.label === undefined ? ' aria-hidden="true"' : ` role="img" aria-label="${esc(o.label)}"`}>${SKY(k)}${CLOUDS(k)}${draw(k)}<rect width="588" height="224" fill="url(#${k}-vig)"/></svg>`);
-    };
-    // The one evocative sentence a place's plate wears: the shortest after the first (the first is the story line). The pack's own words.
+    // ---- THE FOLIO'S PARTS, in the report's ledger vocabulary: the banner strip, the story line, the ledger line, the ask and the foot's gauges. A view puts them
+    // in `main`, `plate`, `footL` and `footR` (router.js); the classes are drawn in app-folio.css and match review4/h. ---------------------------------------------
+    // The one evocative sentence a place's banner wears: the shortest after the first (the first is the story line). The pack's own words.
     ui.plateCaption = (id) => {
         const p = DD().places[id];
         const sentences = String((p && p.lede) || '').match(/[^.!?]+[.!?]/g) || [];
         const rest = sentences.slice(1).map((x) => x.trim()).filter((x) => x.length > 12);
         return rest.sort((a, b) => a.length - b.length)[0] || '';
     };
-    // ui.plate({place | tone/scene, title, caption, ph, phc, top, art, legend, key, cls})
-    //   place     a place id: its scene by kind of place, its name and one sentence of the pack for the legend
-    //   scene     a ui.scenes kind when there is no place ('person', 'room', 'labyrinth'); tone tints the frame ('town' 'field' 'hills' 'labyrinth' 'boss')
-    //   ph, phc   the plate's height at the 900 px step and at the 720 px step (a banner crops, it never shrinks); the 1080 px step is ph x 1.3
-    //   top       the legend sits at the top (a foe plate); legend: html replaces the legend's contents, false draws none; art: html replaces the painted scene
-    // The slot caption names the art to make; --banner-image on [data-banner="<id>"] drops it in with no layout change.
+    // ui.plate({place, tone, title, caption, legend, key, cls}): the banner strip at the head of the left leaf, 64 px (44 at 1280 x 720): the name and one sentence on
+    // the left, the art slot on the right.
+    //   place     a place id: its name and one sentence of the pack are the caption; tone defaults to the kind of place
+    //   title, caption   say them where there is no place ('Letters', 'Your body'); legend: html replaces the caption's contents, false draws none
+    // The slot is `.plate[data-banner="<id>"][data-tone]`: concept art drops in as --banner-image on that element (it covers `.pv`, the strip's whole box, with no layout
+    // change) and `.slotcap` names the art to make.
     ui.plate = (o = {}) => {
         const place = o.place === undefined ? null : o.place;
         const tone = o.tone || (place !== null ? ui.placeTone(place) : 'field');
-        const scene = o.scene || (place !== null ? (tone === 'hills' ? 'hills' : tone) : 'field');
-        const ph = o.ph || 220, phc = o.phc || 120, phl = o.phl || Math.round(ph * 1.3);
         const title = o.title !== undefined ? o.title : place !== null ? ((DD().places[place] || {}).name || DD().names[place] || `place ${place}`) : '';
         const caption = o.caption !== undefined ? o.caption : place !== null ? ui.plateCaption(place) : '';
-        const id = String(place !== null ? place : o.key || scene);
-        const legend = o.legend === false ? '' : o.legend !== undefined ? part(o.legend) : `<span class="l1"><b>${esc(title)}</b>${esc(caption)}</span>`;
-        const art = o.art !== undefined ? part(o.art) : part(ui.scene(scene, { key: o.key || id }));
-        return raw(`<div class="plate${o.top ? ' top' : ''}${o.cls ? ' ' + esc(o.cls) : ''}" style="--ph:${ph}px;--phc:${phc}px;--phl:${phl}px" data-banner="${esc(id)}" data-tone="${esc(tone)}"><div class="pv" role="img" aria-label="${esc(`Plate: ${title || scene}`)}">${art}</div><span class="slotcap">plate art · 588 × ${ph + 4}</span>${legend ? `<div class="legend">${legend}</div>` : ''}</div>`);
+        const id = String(place !== null ? place : o.key || tone);
+        const legend = o.legend === false ? '' : o.legend !== undefined ? part(o.legend) : `<b>${esc(title)}</b>${esc(caption)}`;
+        return raw(`<div class="plate${o.cls ? ' ' + esc(o.cls) : ''}" data-banner="${esc(id)}" data-tone="${esc(tone)}"><span class="pv" aria-hidden="true"></span>${legend ? `<span class="legend">${legend}</span>` : ''}<span class="slotcap">art slot · 588 × 64</span></div>`);
     };
-    // The story line: the first letter is the illuminated initial, in the colour of the page's kind.  ui.story('It stands where it does because of gravel.', {sm: true})
-    ui.story = (sentence, o = {}) => {
-        const text = String(sentence), at = text.search(/[A-Za-z0-9]/), i = at < 0 ? 0 : at;
-        return html`<p class="lede${o.cls ? ' ' + o.cls : ''}"${o.key ? raw(` data-key="${esc(o.key)}"`) : ''}>${text.slice(0, i)}<span class="initial${o.sm ? ' sm' : ''}" aria-hidden="true">${text.charAt(i)}</span>${o.rest !== undefined ? o.rest : text.slice(i + 1)}</p>`;
+    // The story line: one plain sentence under the title.   ui.story('It stands where it does because of gravel.')
+    ui.story = (sentence, o = {}) => html`<p class="lede${o.cls ? ' ' + o.cls : ''}"${o.key ? raw(` data-key="${esc(o.key)}"`) : ''}>${sentence}</p>`;
+    // A tag: a small figure beside a line (a cost, a reward). tone: col xp fat st ink bad good.
+    ui.tag = (text, tone) => html`<span class="tag${tone ? ' ' + tone : ''}">${text}</span>`;
+    // A titled run: a small-caps head over a hairline, then the body.   ui.sect('In town', ui.line(...), {aside, key, cls})
+    ui.sect = (title, body, o = {}) => html`<section class="sect${o.cls ? ' ' + o.cls : ''}"${o.key ? raw(` data-key="${esc(o.key)}"`) : ''}><div class="lh"><span class="sc">${title}</span>${o.aside ? html`<span class="fine">${o.aside}</span>` : ''}</div>${body}</section>`;
+    // What a ledger line or an answer does: a button that acts, sets the screen's own state, a link, or a name that opens its sheet; without one it is plain text.
+    const target = (o, tag, cls, inner, extra = '') => {
+        const common = `class="${cls}"${extra}${attr('data-tip', o.tip)}${attr('data-key', o.key)}`;
+        if (o.act) return raw(`<button type="button" ${common} data-act="${esc(o.act)}" data-args='${esc(JSON.stringify(o.args || {}))}'>${part(inner)}</button>`);
+        if (o.set) return raw(`<button type="button" ${common} data-ui='${esc(JSON.stringify(o.set))}'>${part(inner)}</button>`);
+        if (o.hash) return raw(`<a ${common} href="${esc(o.hash)}">${part(inner)}</a>`);
+        if (o.ref) return raw(`<button type="button" ${common} data-ref="${esc(o.ref)}">${part(inner)}</button>`);
+        return raw(`<${tag} ${common}>${part(inner)}</${tag}>`);
     };
-    ui.pill = (text, tone) => html`<span class="pill${tone ? ' ' + tone : ''}">${text}</span>`;
-    // A titled run of lines: a small-caps head with its rule, then the body.   ui.sect('In town', ui.line(...))
-    ui.sect = (title, body, o = {}) => html`<div class="sect${o.cls ? ' ' + o.cls : ''}"${o.key ? raw(` data-key="${esc(o.key)}"`) : ''}><div class="lh"><span class="sc">${title}</span>${o.aside ? html`<span class="fine">${o.aside}</span>` : ''}</div>${body}</div>`;
-    // An illustrated line: a round icon plate (or a landscape thumbnail), the line, an optional sub line and chips. It is a link, a button or plain text by what is given.
-    //   ui.line(icon, text, chips, {sub, first, big, cur, off, ic, ico, thumb, hash | act+args | set | ref, tip, key, cls, chipIn})
-    //   icon   a glyph name ('travel'), or html (ui.icon(slug) for the pack's art; a ui.scene for a thumbnail with thumb: true), or null for none
-    //   chips  html, a string, or an array of strings / {text, tone}; tone: col xp fat st ink bad good. chipIn: 'name' puts them beside the line instead of at the edge.
+    // A ledger line: the button that does it, what it does in muted small type, its tags. The whole line is the target; the button is how it reads.
+    //   ui.line(icon, text, chips, {sub, first, cur, off, stack, rarity, kind, hash | act+args | set | ref, tip, key, cls})
+    //   icon   the pack's art for a real thing (ui.icon(slug)) or null: a line names a thing with its picture only where the picture is the thing
+    //   chips  a string, html or {text, tone} each, or an array of them; first: the one primary button; cur: the chosen of a set; stack: the detail under the button
+    //   rarity, kind   the colour of the name on the button (a rarity, or player | place)
     ui.line = (icon, text, chips, o = {}) => {
         const list = chips === undefined || chips === null || chips === false ? [] : [].concat(chips);
-        const chipHtml = list.map((c) => (c instanceof ui.Safe ? c : typeof c === 'object' && c !== null ? ui.pill(c.text, c.tone) : ui.pill(c)));
-        const pic = icon === undefined || icon === null || icon === false ? '' : o.thumb ? html`<span class="th">${icon}</span>` : html`<span class="ico">${typeof icon === 'string' && GLYPH[icon] !== undefined ? ui.glyph(icon) : icon}</span>`;
-        const inName = o.chipIn === 'name' && chipHtml.length;
-        const body = html`<span class="tx">${inName ? html`<span class="nl"><span class="ln">${text}</span>${chipHtml}</span>` : html`<span class="ln">${text}</span>`}${o.sub ? html`<span class="sub">${o.sub}</span>` : ''}</span>${chipHtml.length && !inName ? html`<span class="tail">${chipHtml}</span>` : ''}`;
-        const style = [o.ic ? `--ic:${o.ic}` : '', o.ico ? `--ico:${o.ico}` : ''].filter(Boolean).join(';');
-        const cls = `go${o.first ? ' first' : ''}${o.big ? ' big' : ''}${o.cur ? ' cur' : ''}${o.off ? ' off' : ''}${o.cls ? ' ' + o.cls : ''}`;
-        const common = `class="${cls}"${style ? ` style="${esc(style)}"` : ''}${attr('data-tip', o.tip)}${attr('data-key', o.key)}`;
-        if (o.act) return raw(`<button type="button" ${common} data-act="${esc(o.act)}" data-args='${esc(JSON.stringify(o.args || {}))}'>${part(pic)}${part(body)}</button>`);
-        if (o.set) return raw(`<button type="button" ${common} data-ui='${esc(JSON.stringify(o.set))}'>${part(pic)}${part(body)}</button>`);
-        if (o.hash) return raw(`<a ${common} href="${esc(o.hash)}">${part(pic)}${part(body)}</a>`);
-        if (o.ref) return raw(`<button type="button" ${common} data-ref="${esc(o.ref)}">${part(pic)}${part(body)}</button>`);
-        return raw(`<div ${common}>${part(pic)}${part(body)}</div>`);
+        const tags = list.map((c) => (c instanceof ui.Safe ? c : typeof c === 'object' && c !== null ? ui.tag(c.text, c.tone) : ui.tag(c)));
+        const pic = icon ? html`<span class="ico">${icon}</span>` : '';
+        const cls = `go${o.stack ? ' stack' : ''}${o.first ? ' first' : ''}${o.cur ? ' cur' : ''}${o.off ? ' off' : ''}${o.cls ? ' ' + o.cls : ''}`;
+        const attrs = `${attr('data-rarity', o.rarity)}${attr('data-kind', o.kind)}`;
+        const inner = o.stack ? html`<span class="tx"><span class="ln">${pic}${text}</span>${o.sub ? html`<span class="sub">${o.sub}</span>` : ''}</span><span class="tail">${tags}</span>`
+            : html`<span class="ln">${pic}${text}</span><span class="sub">${o.sub || ''}</span><span class="tail">${tags}</span>`;
+        return target(o, 'div', cls, inner, attrs);
     };
-    // The fork: the one decision, as a letter with a wax seal and its answers. Each answer is a ui.line option set plus a label:
-    //   ui.fork({say, sub, answers: [{label, act, args, primary, tone}, ...]})   tone 'good' (the accepting answer) or 'muted'; the first answer is the bold one.
-    const SEAL = '<svg viewBox="0 0 48 48" aria-hidden="true" style="width:100%;height:100%;stroke:none;fill:none"><defs><radialGradient id="seal-fork" cx=".35" cy=".3"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 55%, #fff)"/><stop offset=".6" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--accent) 70%, var(--ink))"/></radialGradient></defs><path d="M24 3l4 3 5-1 2 5 5 2-1 5 3 4-3 4 1 5-5 2-2 5-5-1-4 3-4-3-5 1-2-5-5-2 1-5-3-4 3-4-1-5 5-2 2-5 5 1z" fill="url(#seal-fork)"/><circle cx="24" cy="24" r="11" style="stroke:color-mix(in srgb, var(--accent) 40%, #fff);stroke-width:1.4;fill:none" opacity=".7"/><path d="M18 27c3 4 9 4 12 0M19 20h.1M29 20h.1" style="stroke:color-mix(in srgb, var(--accent) 35%, #fff);stroke-width:1.8;stroke-linecap:round;fill:none" opacity=".75"/></svg>';
-    ui.fork = (o) => html`<div class="letter${o.cls ? ' ' + o.cls : ''}" data-key="${o.key || 'fork'}"><div class="lt"><div class="go" style="--ico:56px;border:0;padding:0"><span class="ico" style="background:none;box-shadow:none">${raw(SEAL)}</span><span class="tx"><span class="say">${o.say}</span>${o.sub ? html`<span class="sub">${o.sub}</span>` : ''}</span></div>
-        <div class="two">${(o.answers || []).map((a, i) => ui.line(a.glyph || (a.tone === 'muted' || (i > 0 && a.tone !== 'good') ? 'close' : 'check'), a.label, null, { ...a, first: a.primary !== undefined ? a.primary : i === 0, ic: a.tone === 'muted' || (i > 0 && a.tone !== 'good') ? 'var(--muted)' : 'var(--good)', ico: '34px' }))}</div></div></div>`;
+    // The answers to an ask: plain buttons, the first the primary one unless one says otherwise.   ui.answers([{label, act, args, primary}, ...])
+    ui.answers = (list) => html`<div class="btns">${list.map((a, i) => target(a, 'span', `act${(a.primary !== undefined ? a.primary : i === 0) ? ' primary' : ''}`, a.label))}</div>`;
+    // The ask: the one decision, a rust-edged ledger entry with its answers as plain buttons.   ui.fork({say, sub, answers})
+    ui.fork = (o) => html`<div class="ask${o.cls ? ' ' + o.cls : ''}" data-key="${o.key || 'fork'}"><div class="said">${o.say}</div>${o.sub ? html`<div class="who">${o.sub}</div>` : ''}${ui.answers(o.answers || [])}</div>`;
+
     // The foot of a leaf: the gauges of the body (left) or of what you hold (right), either side of the sundial.
     //   ui.gauges([{label, value, max, kind, text, unit, tip, gain, prev, purse}], {title, aside, cls})
     //   kind     the meter's: hp fatigue stress xp stamina focus morale blade; text overrides the figure; unit replaces '/ max' ('col'); purse: a counted figure, no bar;
@@ -715,8 +692,9 @@
     // offers one visible button, 'All 34 people' (or 'The whole day'), that opens a MODAL showing every item at once in as many columns as the window needs: no page numbers, no
     // counters, no scrolling. Each helper draws ALL its items and ui.fit() (after every draw, on resize, when a modal opens) hides what does not fit, in the same task, so the
     // reader never sees the long version. A region is bounded when it is a flex item with min-height: 0 (class .fill). The modal draws the same items with the same render.
-    //   ui.pager(items, {key, render, cls, bodyCls, grid, noun, all, title, open})   render(item, i) returns one item's markup; noun ('people') makes the button 'All 34 people';
-    //                                                  all overrides the label; title heads the modal; open: 'kind:id' opens that sheet instead (the fight's 'All rounds').
+    //   ui.pager(items, {key, render, cls, bodyCls, grid, noun, all, title, open, always})   render(item, i) returns one item's markup; noun ('people') makes the button 'All 34 people';
+    //                                                  all overrides the label; title heads the modal; open: 'kind:id' opens that sheet instead (the fight's 'All rounds');
+    //                                                  always keeps the button when everything fits (a counter's tab shows one sort of its wares; the button is all of them).
     //   ui.pagedTable(head, rows, {key, align, cls, noun, all, title})   the same for ui.table: the modal is the table in columns, the head over each.
     //   ui.tail(items, {key, render, noun, all, title, open})   the NEWEST items that fit (a log); the button opens the whole of it, oldest first.
     //   ui.fold(n, {id, title, render})                'and n more' that opens a sheet holding render() (legacy; prefer the three above).
@@ -727,8 +705,7 @@
     ui.inModal = false;
     const allId = (key) => `all:${key}`;
     const noun = (o, n) => o.all || `All ${n}${o.noun ? ' ' + o.noun : ''}`;
-    const GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>';
-    const allBar = (o, n) => raw(`<div class="allbar" hidden><button type="button" class="btn allbtn" data-key="all-${esc(o.key)}" data-ref="${esc(o.open || 'fold:' + allId(o.key))}" data-label="${esc(noun(o, n))}">${GRID}${esc(noun(o, n))}</button></div>`);
+    const allBar = (o, n) => raw(`<div class="allbar" hidden${o.always ? ' data-always' : ''}><button type="button" class="btn quiet sm allbtn" data-key="all-${esc(o.key)}" data-ref="${esc(o.open || 'fold:' + allId(o.key))}" data-label="${esc(noun(o, n))}">${esc(noun(o, n))}</button></div>`);
     ui.pager = (items, o) => {
         ui.alls[allId(o.key)] = { kind: 'list', items, o, title: o.title || o.noun || 'Everything', colW: o.colW || 260 };
         if (ui.inModal) return html`<div class="allcol">${items.map((it, i) => o.render(it, i))}</div>`;
@@ -760,14 +737,14 @@
         if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) return;
         const capOf = () => Math.max(body.clientHeight, parseFloat(getComputedStyle(body).maxHeight) || 0) || body.clientHeight;
         root.dataset.hidden = '0';
-        if (body.scrollHeight <= capOf() + 0.5) return;
+        if (body.scrollHeight <= capOf() + 0.5) { if (bar && bar.hasAttribute('data-always')) bar.hidden = false; return; }
         if (bar) bar.hidden = false;
         const cap = capOf();
         items.forEach((i) => { i.hidden = true; });
         let shown = 0;
         while (shown < items.length) { items[shown].hidden = false; if (shown > 0 && body.scrollHeight > cap + 0.5) { items[shown].hidden = true; break; } shown++; }
         root.dataset.hidden = String(items.length - shown);
-        if (bar) bar.hidden = shown >= items.length;
+        if (bar) bar.hidden = shown >= items.length && !bar.hasAttribute('data-always');
     }
     function fitTail(root) {
         const body = root.querySelector(':scope > .tailbody'), bar = root.querySelector(':scope > .allbar');

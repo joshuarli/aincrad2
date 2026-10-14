@@ -23,39 +23,39 @@
     Object.assign(ui.traitEffects, TIP);
     const trait = (x, good) => html`${ui.ref('lore', x.name.replace(/ Aptitude$/, ''), { id: x.name, know: 'trait', valence: good ? 'good' : 'bad' })}<sup>${x.level}</sup>`;
     const list = (xs, good) => xs.map((x, i) => html`${i ? ', ' : ''}${trait(x, good)}`);
-    const carry = (name, o) => html`<div class="carry" data-rarity="${o.rarity}" data-key="carry-${name}"><span class="pic">${o.icon}</span><span class="nm">${o.link}</span><span class="sb">${o.sub}</span></div>`;
+    // What a person carries, as ledger rows: the thing (its rarity colour, its picture), what it is.
+    const carry = (name, o) => html`<div class="row" data-rarity="${o.rarity}" data-key="carry-${name}"><span>${o.icon}${o.link}</span><span class="detail">${o.sub}</span></div>`;
 
     G.views.arrival = (s) => {
-        const me = G.data.me, st = G.data.start, p0 = G.data.places[0];
+        const me = G.data.me, st = G.data.start;
         const blade = "Recruit's Practice Blade";
         const outside = me.outside.charAt(0).toUpperCase() + me.outside.slice(1) + '.';
         const friends = G.data.friends;
         const names = friends.map((f, i) => html`${i ? (i === friends.length - 1 ? ' and ' : ', ') : ''}${ui.person(f.id)}`);
         const tie = [...new Set(friends.map((f) => f.tie))].join(', '), warmth = [...new Set(friends.map((f) => f.warmth))].join(', ');
         return {
-            title: 'Arrival', shut: 'begin', tone: 'start',
+            title: 'Arrival', shut: 'begin',
             kind: html`Day 0 · 18:00 · ${ui.place(0)}`,
             heading: me.name,
-            plate: ui.plate({ scene: 'person', tone: 'town', title: 'Day 0', caption: ui.plateCaption(0), ph: 262, phc: 136, key: 'arrival' }),
-            left: html`${ui.sect('What you carry', html`<div class="carry3">
+            plate: ui.plate({ tone: 'town', title: 'Day 0', caption: ui.plateCaption(0), key: 'arrival' }),
+            left: html`${ui.sect('What you carry', html`
                     ${carry(blade, { rarity: 'poor', icon: ui.icon(G.data.items[blade].icon), link: ui.item(blade, { noIcon: true }), sub: `attack ${(G.self.gear[blade] || {}).power || ''}` })}
                     ${carry('Herbal Draught', { rarity: 'common', icon: ui.icon(G.data.items['Herbal Draught'].icon), link: ui.item('Herbal Draught', { noIcon: true, label: 'Herbal Draughts' }), sub: `×2 · +${((G.self.remedies || {})['Herbal Draught'] || {}).heals || 150} each` })}
-                    ${carry('Gyudon', { rarity: 'epic', icon: ui.icon('gyudon'), link: ui.ref('item', 'Gyudon', { rarity: 'epic', tip: 'Comfort food\nGyudon\nBeef and onion simmered in sweet soy and spooned over a bowl of hot rice, with pickled ginger on the side. It is eaten quickly, with the bowl lifted to the chin.' }), sub: 'for comfort' })}
-                </div>`, { key: 'carry' })}
-                <section class="diary" data-key="diary"><div class="lh"><span class="sc">The day so far · day 0</span></div><ol class="day"><li class="k-self ahead"><span class="tm">18:00</span><span class="pt"></span><span class="tx">The first page is blank. The diary begins when you take the seat.</span></li></ol></section>`,
-            footL: html`<div class="foot" data-key="foot-l"><div class="lh"><span class="sc">Where you begin</span></div><dl class="facts3" style="margin-top:0"><div><dt>Health</dt><dd>${st.hp}</dd></div><div><dt>Level</dt><dd>${st.level}</dd></div><div><dt>Age</dt><dd>${me.age}</dd></div></dl></div>`,
-            footR: html`<div class="foot" data-key="foot-r"><div class="lh"><span class="sc">What you hold</span></div><dl class="facts3" style="margin-top:0"><div><dt>Purse</dt><dd>${fmt.n(st.col)} <span class="u">col</span></dd></div><div><dt>Pack</dt><dd>1 <span class="u">of ${st.packPlaces}</span></dd></div><div><dt>Belt</dt><dd>1 <span class="u">of ${st.beltPlaces}</span></dd></div></dl></div>`,
+                    ${carry('Gyudon', { rarity: 'epic', icon: ui.icon('gyudon'), link: ui.ref('item', 'Gyudon', { rarity: 'epic', tip: 'Comfort food\nGyudon\nBeef and onion simmered in sweet soy and spooned over a bowl of hot rice, with pickled ginger on the side. It is eaten quickly, with the bowl lifted to the chin.' }), sub: 'for comfort' })}`, { key: 'carry' })}
+                <section class="diary" data-key="diary"><div class="lh"><span class="sc">The day so far</span><span class="fine">Day 0</span></div><ol class="day"><li class="ahead"><span class="tm">18:00</span><span class="tx">The first page is blank. The diary begins when you take the seat.</span></li></ol></section>`,
+            footL: html`<div class="foot" data-key="foot-l"><div class="lh"><span class="sc">Where you begin</span></div><dl class="facts" style="margin-top:0"><div><dt>Health</dt><dd>${st.hp}</dd></div><div><dt>Level</dt><dd>${st.level}</dd></div><div><dt>Age</dt><dd>${me.age}</dd></div></dl></div>`,
+            footR: html`<div class="foot" data-key="foot-r"><div class="lh"><span class="sc">What you hold</span></div><dl class="facts" style="margin-top:0"><div><dt>Purse</dt><dd>${fmt.n(st.col)} <span class="u">col</span></dd></div><div><dt>Pack</dt><dd>1 <span class="u">of ${st.packPlaces}</span></dd></div><div><dt>Belt</dt><dd>1 <span class="u">of ${st.beltPlaces}</span></dd></div></dl></div>`,
             main: html`${ui.story(outside, { key: 'story' })}
-                <div class="rows" data-key="rows">
-                    <div class="rubric"><span class="sc">Gifts</span><span>${list(me.gifts, true)}.</span></div>
-                    <div class="rubric"><span class="sc">Aptitudes</span><span>${list(me.aptitudes, true)}${me.knacks.length ? html`; the knack ${list(me.knacks, true)}` : ''}.</span></div>
-                    <div class="rubric"><span class="sc">Temper</span><span>${me.temperament.map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}.</span></div>
-                    <div class="rubric"><span class="sc">Waiting</span><span>${names}: ${tie}s, ${warmth} with you.</span></div>
-                    <div class="rubric" style="padding-bottom:4px"><span class="sc">Flaw</span><span>${list(me.flaws, false)}.<br><span class="muted">Keeping:</span> ${list(me.keeping, true)}.</span></div>
-                </div>
-                <p class="say" style="margin:14px 0 6px;max-width:340px">The logout button is gone: dying here is dying for real.</p>
-                ${ui.line('here', 'Take the seat.', null, { act: 'take-seat', args: {}, first: true, ic: 'var(--accent)', ico: '44px', key: 'take-seat', tip: 'What you accept\nOne life. If you fall, your name goes on the Monument of Life and the seat is closed.\nThe realm does not wait. When you are away your standing policy acts in your name, and it promises no survival.\nNo special rules. You hold the same verbs as everyone here.' })}
-                ${ui.line('close', 'Not this life.', null, { hash: '#/realm', ic: 'var(--muted)', ico: '44px', key: 'not-this-life' })}`,
+                <dl class="facts wide" data-key="rows">
+                    <div><dt>Gifts</dt><dd>${list(me.gifts, true)}.</dd></div>
+                    <div><dt>Aptitudes</dt><dd>${list(me.aptitudes, true)}${me.knacks.length ? html`; the knack ${list(me.knacks, true)}` : ''}.</dd></div>
+                    <div><dt>Temper</dt><dd>${me.temperament.map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}.</dd></div>
+                    <div><dt>Waiting</dt><dd>${names}: ${tie}s, ${warmth} with you.</dd></div>
+                    <div><dt>Flaw</dt><dd>${list(me.flaws, false)}.<br><span class="muted">Keeping:</span> ${list(me.keeping, true)}.</dd></div>
+                </dl>
+                <p class="note">The logout button is gone: dying here is dying for real.</p>
+                ${ui.line(null, 'Take the seat.', null, { act: 'take-seat', args: {}, first: true, key: 'take-seat', tip: 'What you accept\nOne life. If you fall, your name goes on the Monument of Life and the seat is closed.\nThe realm does not wait. When you are away your standing policy acts in your name, and it promises no survival.\nNo special rules. You hold the same verbs as everyone here.' })}
+                ${ui.line(null, 'Not this life.', null, { hash: '#/realm', key: 'not-this-life' })}`,
         };
     };
 })();

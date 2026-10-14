@@ -42,7 +42,7 @@
     click('#tut-card [data-tut="next"]');
 
     // ---- the tasks advance on the real actions
-    check('the first task: Step 1 of 9, the ring on the answers (Accept and Refuse), the card clear of it', /Step 1 of 9/.test(cardText()) && ringOn(q('.letter [data-act="reply"]')) && ringOn(q('.letter [data-act="reply"]:last-child')) && standsClear());
+    check('the first task: Step 1 of 9, the ring on the answers (Accept and Refuse), the card clear of it', /Step 1 of 9/.test(cardText()) && ringOn(q('.ask [data-act="reply"]')) && ringOn(q('.ask [data-act="reply"]:last-child')) && standsClear());
     act('reply', { id: 31, accept: true }); go('here');
     check('answering the proposal advances to Step 2 and rings the Travel line', /Step 2 of 9/.test(cardText()) && ringOn(q('a.go[href="#/travel"]')) && !q('nav.side a.nv.locked[href="#/map"]'));
     go('travel');

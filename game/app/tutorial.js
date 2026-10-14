@@ -49,16 +49,16 @@
         { find: () => q('#app .sundial'), text: () => 'This is the sundial, and the ring about its sun is the realm’s clock. The realm does not wait: when it runs out, your standing policy answers for you. We hold it while you learn; click the dial to hold or release it.' },
         { find: () => q('#app nav.ribs'), text: () => 'These ribbons are the places of your life. Some are dimmed for now; each one opens when you need it.' },
         { find: () => q('#app .verso .foot'), text: (s) => `That is Mio: bars for health (${s.hp} of ${s.hpMax}), tiredness and strain. Across the dial stand experience, the blade and ${s.col} col in the purse. Keep the green bar above zero.` },
-        { find: () => stage('.letter') || stage('.now') || stage('.title'), text: (s) => (stage('.letter') || stage('.now') ? `The one thing that needs you wears a rust rule and a wax seal. Right now it is ${who(s)}’s proposal.` : 'Your choices are lines, each with what it costs. The one thing that needs you wears a rust rule.') },
-        { find: () => q('.daylog'), text: () => 'Everything that happens is written here, on the left leaf, in time order. What is still ahead today stands apart, dashed; the latest line is at the foot.' },
-        { find: () => stage('.letter .ref[data-ref]') || stage('.now .ref[data-ref]') || stage('.ref[data-ref]') || q('.daylog .ref[data-ref]'), text: (s) => `Hover any name for a card, and click it for its sheet. Try it on ${who(s)}.`, button: 'Start the first day' },
+        { find: () => stage('.ask') || stage('.now') || stage('.title'), text: (s) => (stage('.ask') || stage('.now') ? `The one thing that needs you wears a rust rule. Right now it is ${who(s)}’s proposal.` : 'Your choices are lines, each with what it costs. The one thing that needs you wears a rust rule.') },
+        { find: () => q('.daylog'), text: () => 'Everything that happens is written here, on the left leaf, in time order. What is still ahead today stands apart under its own head, in muted type; the latest line is at the foot.' },
+        { find: () => stage('.ask .ref[data-ref]') || stage('.now .ref[data-ref]') || stage('.ref[data-ref]') || q('.daylog .ref[data-ref]'), text: (s) => `Hover any name for a card, and click it for its sheet. Try it on ${who(s)}.`, button: 'Start the first day' },
     ];
 
     const tile = (href) => stage(`a.go[href="${href}"]`) || stage(`a.vtile[href="${href}"]`);
     const atTown = (s) => s.loc === 0;
     const TASKS = [
         { label: (s) => `Answer ${who(s)}`, done: (s) => { const m = s.messages[0]; return !!m && m.state !== 'proposed'; },
-          find: () => [...document.querySelectorAll('#stage .letter [data-act="reply"], #stage .now [data-act="reply"]')], back: '#/here',
+          find: () => [...document.querySelectorAll('#stage .ask [data-act="reply"], #stage .now [data-act="reply"]')], back: '#/here',
           text: (s) => `${who(s)} asks you to join a band. Accept or refuse: nothing is lost by refusing. The window closes at ${closes(proposal(s))}.` },
         { label: () => 'Open Travel', done: (s, p) => !!p.seen.travelOpen || s.stood.includes(1),
           find: () => tile('#/travel'), back: '#/here',
