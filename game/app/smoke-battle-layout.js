@@ -18,7 +18,7 @@
     const KEY_LIST = '123456789abcdefgh'.split('');
     const SIZE = `${innerWidth}x${innerHeight}`;
 
-    const REGIONS = ['.bt-foe', '.bt-scene', '.bt-scene .plate', '.bt-foe .work', '.bt-fightlog', '.bt-beat', '.bt-time', '.bt-time .beads', '.bt-foe .aim', '.bt-desc',
+    const REGIONS = ['.bt-foe', '.bt-scene', '.bt-scene .plate', '.bt-foe .work', '.bt-fightlog', '.bt-beat', '.bt-time', '.bt-foe .aim', '.bt-desc',
         '.toolrow', '.bt-cmd', '.bt-cmd .ocol:nth-child(1)', '.bt-cmd .ocol:nth-child(2)', '.bt-cmd .ocol:nth-child(1) .opt:nth-of-type(2)', '.bt-cmd .ocol:nth-child(2) .gcol:nth-child(2) .opt:nth-of-type(3)',
         '.foot[data-key="foot-l"]', '.foot[data-key="foot-r"]', '.sundial'];
     const rects = () => Object.fromEntries(REGIONS.map((sel) => { const e = q(sel); if (!e) return [sel, null]; const r = e.getBoundingClientRect(); return [sel, [r.left, r.top, r.width, r.height]]; }));
