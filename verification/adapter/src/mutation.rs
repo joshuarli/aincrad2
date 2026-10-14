@@ -2628,6 +2628,21 @@ mod tests {
         }
     }
 
+    struct EmptyEventsModel;
+
+    impl crate::trace::Model for EmptyEventsModel {
+        fn ask(&mut self, line: &str) -> Result<String, crate::trace::ModelError> {
+            let request = crate::wire2::parse_request(line, |domain| crate::ops::find_domain(domain).is_some())
+                .map_err(|error| crate::trace::ModelError::Io(format!("invalid model request: {error}")))?;
+            let driver = crate::ops::find_domain(&request.domain)
+                .ok_or_else(|| crate::trace::ModelError::Io("unknown synthetic counter".into()))?;
+            let mut record = driver.answer(&request)
+                .map_err(|error| crate::trace::ModelError::Io(format!("model answer failed: {error}")))?;
+            record.events.clear();
+            Ok(crate::wire2::encode_record(&record))
+        }
+    }
+
     fn synthetic_counter_case(id: &str, steps: &str) -> String {
         format!(
             "{{\"id\":\"{id}\",\"profile\":\"reference-v1\",\"domain\":\"synthetic-counter\",\
@@ -2681,6 +2696,34 @@ mod tests {
             actual_detector_report(root, &expect, &missing_prefix, Some(0)).is_err(),
             "a valid initialization record cannot be dropped from a passing zero-step trace"
         );
+    }
+
+    #[test]
+    fn conform_empty_event_divergence_is_a_complete_detector_record() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let case = synthetic_counter_case(
+            "r6-case",
+            "{\"input\":{\"add\":{\"n\":\"1\"}},\"random\":[]}",
+        );
+        let expect = register_conform_case(root, &case);
+        let parsed_case = crate::trace::parse_case(&case).unwrap();
+        let case_report = crate::trace::run_case(
+            &crate::ops::synthetic_counter::CLEAN,
+            &mut EmptyEventsModel,
+            &parsed_case,
+            crate::trace::Mode::Trace,
+        );
+        assert_eq!(case_report.status, crate::status::Status::Fail);
+        assert_eq!(case_report.divergences[0].field, "events");
+        let report = crate::trace::SuiteReport {
+            schema: crate::trace::CONFORM_REPORT_SCHEMA.to_string(),
+            status: case_report.status,
+            cases: vec![case_report],
+        };
+        let actual = actual_detector_report(root, &expect, &serde_json::to_vec(&report).unwrap(), Some(1)).unwrap();
+        assert_eq!(actual.failing, ["r6-case"]);
+        assert_eq!(actual.detectors, ["divergence:events"]);
     }
 
     #[test]
