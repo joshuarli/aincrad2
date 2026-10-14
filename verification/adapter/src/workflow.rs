@@ -509,7 +509,18 @@ fn run_drill_driver(
             stderr,
         });
     }
-    let (status, cases) = seal_drill_records(&stdout_path, server, driver, release)?;
+    let (status, cases) = match seal_drill_records(&stdout_path, server, driver, release) {
+        Ok(sealed) => sealed,
+        Err(reason) => {
+            return Ok(DrillReport {
+                status: Status::Fail,
+                cases: Vec::new(),
+                reason: Some(reason),
+                stdout,
+                stderr,
+            });
+        }
+    };
     Ok(DrillReport {
         status,
         cases,
@@ -1035,14 +1046,18 @@ mod tests {
     #[cfg(unix)]
     use std::os::unix::fs::MetadataExt;
 
-    fn postgres_test_fixture() -> (ScratchDir, Postgres18) {
+    fn workflow_test_scratch() -> ScratchDir {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
             .canonicalize()
             .unwrap();
         let primary = primary_root(&repo).unwrap();
         let temp = work_tmp(&primary).unwrap();
-        let scratch = ScratchDir::create(&temp).unwrap();
+        ScratchDir::create(&temp).unwrap()
+    }
+
+    fn postgres_test_fixture() -> (ScratchDir, Postgres18) {
+        let scratch = workflow_test_scratch();
         let postgres = Postgres18::create(&scratch.path).unwrap();
         (scratch, postgres)
     }
@@ -1215,6 +1230,51 @@ mod tests {
         assert_eq!(args.get(user_option + 1), Some(&expected_user));
         assert!(args.iter().any(|arg| arg == &expected_mount));
         assert!(args.iter().any(|arg| arg == "TMPDIR=/var/lib/postgresql"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn malformed_test_harness_records_keep_the_driver_transcript() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let harness = workflow_test_scratch();
+        let temp_root = harness.path.clone();
+        let driver = harness.path.join("malformed-drill-harness.sh");
+        std::fs::write(
+            &driver,
+            "#!/bin/sh\nprintf 'not-json-record\\n'\nprintf 'test-harness-diagnostic\\n' >&2\nexit 0\n",
+        )
+        .unwrap();
+        let mut permissions = std::fs::metadata(&driver).unwrap().permissions();
+        permissions.set_mode(0o700);
+        std::fs::set_permissions(&driver, permissions).unwrap();
+        let server = harness.path.join("server-harness-input");
+        let release = harness.path.join("release-harness-input");
+        std::fs::write(&server, "test-only server bytes").unwrap();
+        std::fs::write(&release, "test-only release bytes").unwrap();
+        let log_scratch = harness.path.join("logs");
+        std::fs::create_dir(&log_scratch).unwrap();
+        let mut invocation = crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+
+        let report = run_drill_driver(
+            &driver,
+            &server,
+            &release,
+            "postgres://test-harness",
+            &temp_root,
+            &log_scratch,
+            &guard,
+        )
+        .expect("a zero-exit malformed test harness returns a diagnostic report");
+
+        assert_eq!(report.status, Status::Fail);
+        assert!(report.cases.is_empty(), "unsealed records must not become qualified cases");
+        assert!(report.reason.as_deref().unwrap().contains("drill record 1"));
+        assert_eq!(report.stdout, "not-json-record\n");
+        assert_eq!(report.stderr, "test-harness-diagnostic\n");
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[cfg(unix)]
