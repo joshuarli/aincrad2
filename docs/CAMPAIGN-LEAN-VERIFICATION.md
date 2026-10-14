@@ -136,7 +136,15 @@ the same definitions; Rust execution evidence cannot certify Goose and must
 not be transferred as qualification. Servers and PostgreSQL remain outside
 aincrad3's core scope. No migration or writes in aincrad3 occurred here.
 
-**Verified:** final reboot audit and clean-environment rehearsal pending.
+**Verified:** worktree prune/list and status checks passed: main and every
+remaining checkout are clean, and no campaign worktree remains. The `.work/`
+ignore is in `.git/info/exclude` and its filesystem is ext4. All 65 parked
+Lean branch refs and their commit objects open, as do every committed handoff
+input and the selected source pins. Process inspection found no campaign
+build, test, oracle or watcher; all run sessions were reaped, all lanes finished,
+the active-goal query returned none, and the owned A42 container/data are absent.
+The first resume command passed under a clean environment without rebuilding.
+No correctness, memory, size or performance gate is inferred from this audit.
 Repository-wide worktree-location compliance has four pre-existing exceptions:
 three unrelated `.claude/worktrees/` checkouts and aincrad3's external
 Aincrad2 reference. They are outside this campaign and were not moved or
@@ -385,7 +393,7 @@ The executor runs by these rules.
   own `verification/adapter/target`; lanes build only `--profile verif` and delete their `target` when merged.
 - **Worktrees and state live under `.work/`.** Lane worktrees `.work/wt/<lane>` on branch `lean-<lane>` from
   the campaign branch `lean` (worktree `.work/wt/lean`); scratch `.work/tmp/<lane>`; retained evidence
-  `.work/evidence/<subject>/` (never `/tmp`). The coordinator fast-forwards `main` to `lean` at each phase end.
+  `.work/evidence/<subject>/` (never host temporary storage). The coordinator fast-forwards `main` to `lean` at each phase end.
   Once a lane is merged and its checks pass on the merged tree, the coordinator runs `git worktree remove` and
   `git branch -d`; a parked lane keeps its committed branch.
 - **Commits** are Conventional Commits scoped to the area (`feat(verification): ...`, `fix(sim): ...`,
@@ -1267,6 +1275,8 @@ measured by proof lines, case counts or one coverage percentage.
 - 2026-10-12: decisions X1 to X14, O1 and O2 are recorded as D122 to D127; P0 inventories and the `core` lane (S1, S2) start together because their files are disjoint, which the sequence's prerequisite wording allows.
 
 ## 12. Campaign log (append only: one line per phase end)
+
+- 2026-10-14 owner winddown: integrated all finished items and the final report on main, completed 29 V4 mutation attempts plus three V5 reevaluations, retained every clean prerequisite and qualification failure, removed 105 disposable campaign worktrees and 28 reachable branch pointers, rehearsed the committed main-only handoff, and paused without launching another wave; the owner accepted carrying one Lean package into aincrad3 with fresh Goose conformance, not transferred Rust qualification.
 - 2026-10-13 winddown: P0 and P1 done; P2 done except re-review of corrected foundation statements; P3 information, release and world first tranches merged, battle parked on `lean-battle`; P4 to P8 not started. 455 theorems, 0 non-allow-listed axioms at `2abf8afa`.
 - 2026-10-13 resume rehearsal: from `env -i HOME PATH`, `git status --short` empty, `lean` and `lean-battle` resolve, `.work/wt/battle` exists, `make verification-check` exit 0 in 57 s (455 theorems, `leanchecker --fresh` replay).
 
