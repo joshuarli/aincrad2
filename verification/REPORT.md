@@ -575,8 +575,9 @@ initialization-refusal mismatch; that is not mutant detection. The battle
 batch's three report-admission cases exited 2 before detection. The named
 mutants remain observed cases, not qualification.
 `released-projectile-overcancellation` and `repeated-eye-destruction` exited 2
-before mutation detection. `duplicate-boss-surge-or-reward` also had three
-identical empty-event admission failures, each exiting 2. The V5 serialization
+before mutation detection. `duplicate-boss-surge-or-reward` also exited 2
+at empty-event report admission. These are three different affected mutation
+cases, not three attempts at the boss mutation. The V5 serialization
 fix requires all three cases to be rerun; none of these failed attempts
 receives mutation credit.
 
@@ -660,8 +661,9 @@ gate result. Later helper, mutation-input-roster, workflow, and PostgreSQL
 readiness fixes were included in the v3 freeze. The v3 focused checks and 13
 drills passed. The v3 smoke detected its floor and harness mutations but failed
 one of 43 trace-conformance cases; isolated new-action detection passed only
-on its distinct subject, and refusal failed before detection, with a focused
-fix not yet run through the normal pipeline. No passing complete profile or
+on its distinct subject, and its refusal attempt failed before detection.
+The later report-field correction passed the V4 standalone refusal mutation
+check. No passing complete profile or
 public dossier is established. V4's release-corpus check passed 117 authored
 recipes (113 wire-trace initialization cases); its information result was
 46/48 with two observed divergences and small-state was 256/256. A42 and A39
