@@ -1,9 +1,10 @@
-/* views/fight.js: the fight, drawn as the open folio's spread.
+/* views/fight.js: the fight, drawn as a classic battle frame on the open folio's spread.
 
-   The left leaf is the foe and the beat: its banner (health in bands as the person perceives it, what is known to be hurt), the foe's cue and when its blow lands,
-   the clock (now and the tick of its blow, in words), the parts a called shot may go to (all of them, always), what the person's own work has been, the fight so far
-   in the report's own log and the description of the move under the cursor. The right leaf is every move offered at once, as three-line rows in five groups (Strike,
-   Pace, Defend, Help, Leave), each with a small bar of its ticks against the foe's blow. The feet hold the gauges: vitality and stamina left, focus and morale right.
+   The left leaf, from the top: the foe (its name, a segmented bar of the bands it has left as the person perceives them, what is known to be hurt, and what the
+   person's own work has been), the foe's cue and when its blow lands, the clock, the parts a called shot may go to as one strip, and the fight so far in the report's
+   own log. At its foot, your party: vitality large over a full-width bar, then stamina, focus and morale. The right leaf is every move offered at once as a one-line
+   command row (name, the tick it takes hold coloured by its relation to the foe's blow, cost) in five groups (Strike, Pace, Defend, Help, Leave), and under the
+   list one docked pane for the move under the cursor, with a timeline of its ticks against the blow.
    The foe answers from the captured exchanges (acts.js, battle-move). Nothing here is worked out for the person: a number is the pack's (data-battle.js), the
    realm's (G.state.fight) or a count of captured exchanges, and where nothing is known the page says so.
 
@@ -180,24 +181,22 @@
     // The bar of a move's ticks on a scale shared by every card, against the one mark of the foe's blow.
     const scaleOf = (f) => Math.max(24, f.lands === null || f.lands === undefined ? 0 : f.lands + 4);
 
-    // One card: a button for a move, three lines (its name and cost; the tick it takes hold and the verdict, with the bar; what it does and what is known of it).
+    // One command row: a button for a move, one line (its name; the tick it takes hold, coloured by its relation to the foe's blow; its cost). What the move does
+    // and what is known of it is the docked pane's and the hover card's.
     function option(s, f, c, x) {
-        const a = x.a, d = def(a), r = reading(a, f.lands), S = scaleOf(f), on = a === c.a, ally = r.word === 'alone';
-        const potion = a === 'drink-draught' ? s.belt.find((b) => b.item === 'Herbal Draught') : null, own = yours(f, a);
+        const a = x.a, r = reading(a, f.lands), on = a === c.a, ally = r.word === 'alone';
+        const potion = a === 'drink-draught' ? s.belt.find((b) => b.item === 'Herbal Draught') : null;
         const cost = ally ? html`<span class="mu">allies only</span>` : costOf(a).length ? html`<span class="st">${costOf(a).filter(([k]) => k === 'stamina').map(([k, v]) => `${v} ${k}`).join('')}</span>${costOf(a).some(([k]) => k === 'stamina') && costOf(a).some(([k]) => k === 'focus') ? ' · ' : ''}${costOf(a).filter(([k]) => k === 'focus').map(([k, v]) => html`<span class="fo">${v} ${k}</span>`)}`
             : potion ? html`<span class="mu">${potion.qty} on the belt</span>` : html`<span class="mu">no cost</span>`;
-        const bar = `left:${Math.min(100, (100 * r.from) / S).toFixed(1)}%;width:${Math.min(100 - Math.min(100, (100 * r.from) / S), (100 * r.span) / S).toFixed(1)}%`;
         return html`<button type="button" class="opt cell${on ? ' cur' : ''}${ally ? ' alone' : ''}" role="menuitem" data-a="${a}" data-act="battle-move" data-args='${JSON.stringify(argsOf(c, a))}' data-tip="${tipOf(f, a, x.g.list)}" aria-keyshortcuts="${KEYS[x.i] || ''}"${a === 'slash' ? raw(' data-tour="move-slash"') : ''}>
-            <span class="l1"><span class="nm">${LABEL[a]}</span><span class="cs">${cost}</span></span>
-            <span class="l2"><span class="wh"><b>${r.fig}</b><i class="v ${r.tone}">${r.word}</i></span><span class="tbar ${r.tone}"><i style="${bar}"></i><b></b></span></span>
-            <span class="l3"><span class="dz">${gist(a)}</span><span class="yr${own.known ? ' known' : ''}">${own.text}</span></span></button>`;
+            <span class="nm">${LABEL[a]}</span><span class="ct ${r.tone}">${r.fig}</span><span class="cs">${cost}</span></button>`;
     }
     // Every move at once: five groups in two columns (Strike, Pace, Defend left; Help, Leave right). Nothing is behind a group.
     function optionsHtml(s, f, c) {
         let i = 0;
-        const col = (groups) => html`<div class="ocol">${groups.map((g) => html`<div class="gcol" role="group" aria-label="${g.title}" data-tip="${g.title}\n${g.about}"><div class="ogrp"><span class="sc">${g.title}</span></div>${g.list.map((a) => option(s, f, c, { ...c.flat[i], i: i++ }))}</div>`)}</div>`;
+        const col = (groups, first) => html`<div class="ocol">${groups.map((g) => html`<div class="gcol" role="group" aria-label="${g.title}" data-tip="${g.title}\n${g.about}"><div class="ogrp"><span class="sc">${g.title}</span>${first && g === groups[0] ? html`<span class="tm" data-tip="Timing\nThe tick the move takes hold, from now; coloured by where it falls against the foe’s blow">timing</span>` : ''}</div>${g.list.map((a) => option(s, f, c, { ...c.flat[i], i: i++ }))}</div>`)}</div>`;
         const S = scaleOf(f), blow = f.lands === null || f.lands === undefined ? '' : `--blow:${Math.min(100, (100 * f.lands) / S).toFixed(1)}%`;
-        return html`<div class="opts2 bt-cmd moves${blow ? '' : ' unread'}" id="bt-cmd" role="menu" data-tour="move-menu" aria-label="Your move" style="${blow}">${col(c.m.slice(0, c.split))}${col(c.m.slice(c.split))}</div>`;
+        return html`<div class="opts2 bt-cmd moves${blow ? '' : ' unread'}" id="bt-cmd" role="menu" data-tour="move-menu" aria-label="Your move" style="${blow}">${col(c.m.slice(0, c.split), true)}${col(c.m.slice(c.split), true)}</div>`;
     }
 
     // ---- two small measures the log and the sheet share ---------------------------------------------------------------------------------
@@ -292,12 +291,15 @@
     };
 
     // ---- the left leaf ------------------------------------------------------------------------------------------------------------------------
-    // The foe's banner: its name (a mention too: it opens what you know of it), its bands as the person judges them and what is known to be hurt, in words.
+    // The foe: its name (a mention too: it opens what you know of it), its bands as the person judges them as a segmented bar that empties as blows land, what is
+    // known to be hurt, and the person's own work.
     const hurtText = (list) => (list.length ? list.map((h) => `${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}`).join(', ') : '');
-    function foePlate(s, f) {
-        const foe = D().foes[f.kind], hurt = hurtText(f.foeHurt);
-        const legend = html`<b class="nm" data-ref="foe:${f.kind}" tabindex="0">${foe.name}</b><span class="bands" data-tip="Health\n${f.foeHp} of ${f.bands} bands, as you can judge it">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span> · <span class="hurt">Hurt: ${hurt || 'nothing you know of'}.</span>`;
-        return ui.plate({ place: f.zone, legend, key: 'foe', title: foe.name });
+    function foeBlock(s, f) {
+        const foe = D().foes[f.kind], hurt = hurtText(f.foeHurt), said = f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`;
+        const bar = Array.from({ length: f.bands }, (_, i) => html`<i${i < f.foeHp ? raw(' class="on"') : ''}></i>`);
+        return html`<div class="foe" data-tip="Health\n${f.foeHp} of ${f.bands} bands, as you can judge it"><div class="fh"><b class="fn nm" data-ref="foe:${f.kind}" tabindex="0">${foe.name}</b><span class="fb bands">${said}</span></div>
+            <div class="bandbar" style="--bands:${f.bands}" role="img" aria-label="${foe.name}, ${said}">${bar}</div>
+            <div class="fc"><span class="hurt">Hurt: ${hurt || 'nothing you know of'}.</span>${workHtml(f)}</div></div>`;
     }
     // The fight so far, in the report's grammar: how it began, then a section a round, newest last, one move to a line; and what you hold and are.
     function fightLog(s, f) {
@@ -307,7 +309,7 @@
             ? html`<div class="row" data-key="intro"><span>A ${ui.foe(f.kind, { label: D().foes[f.kind].name, noIcon: true })} comes at you on ${ui.place(f.zone)}.</span></div>` : roundHtml(ctx, it.r, it.latest, false)) });
         const belt = s.belt.filter((b) => b.qty > 0).map((b) => html`${ui.item(b.item)} ×${b.qty}`);
         const mineHurt = hurtText(f.myHurt);
-        return html`<div class="rnds bt-fightlog fill" data-tour="battle-log"><div class="lh"><span class="sc">The fight so far</span></div>${tail}
+        return html`<div class="rnds bt-fightlog fill" data-tour="battle-log">${tail}
             <p class="belt">Belt: ${belt.length ? belt.map((x, i) => html`${i ? ', ' : ''}${x}`) : 'nothing'} · ${mineHurt ? `hurt: ${mineHurt}` : 'unhurt'}.<br>Outside: health ${fmt.n(s.hp)} / ${fmt.n(s.hpMax)}, fatigue ${fmt.n(s.fatigue)} / 1,000.</p></div>`;
     }
 
@@ -327,59 +329,63 @@
     function aimHtml(f, c) {
         const hurt = new Map(f.foeHurt), chosen = c.aims[c.ai];
         const chips = c.aims.map((p, i) => { const cond = hurt.get(p), label = `Aimed cut at the ${part(p)}${cond ? ` (${cond})` : ''}`;
-            return html`<button type="button" class="act sm aimchip${p === chosen ? ' sel' : ''}${cond ? ' hurt' : ''}" data-part="${p}" data-ai="${i}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: p })}' data-tip="${label}">${part(p)}</button>`; });
-        return html`<div class="row aim" role="group" aria-label="Where an aimed cut goes"><span>Aim at</span><span class="btns">${chips}</span></div>`;
+            return html`<button type="button" class="aimchip${p === chosen ? ' sel' : ''}${cond ? ' hurt' : ''}" data-part="${p}" data-ai="${i}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: p })}' data-tip="${label}">${part(p)}</button>`; });
+        return html`<div class="aim" role="group" aria-label="Where an aimed cut goes"><span class="al">Aim at</span><span class="aimset">${chips}</span></div>`;
     }
     // What the person can honestly tell of their own work: the blows they have struck, how many landed, and the bands taken off. The foe's exact vitality is not in
     // what a person perceives, so there is no damage total to keep.
     function workHtml(f) {
         const strikes = f.rounds.map((r) => r.lines[0]).filter((l) => l && IS_STRIKE(l.ability)), landed = strikes.filter((l) => l.landed).length;
-        return html`<div class="row work"><span>Your work</span><span class="detail">${landed} of ${plural(strikes.length, 'blow')} landed, ${plural(f.bands - f.foeHp, 'band')} off.</span></div>`;
+        return html`<span class="work">Your work: ${landed} of ${plural(strikes.length, 'blow')} landed, ${plural(f.bands - f.foeHp, 'band')} off.</span>`;
     }
-    // The description of the move under the cursor (or the part last pointed at): every row the person may know, in the order the card has always had.
+    // The docked pane for the move under the cursor (or the part last pointed at): its name, what it costs, a timeline of its ticks against the foe's blow, and
+    // every row the person may know.
     function describe(f, c) {
-        const a = c.part ? 'aimed-cut' : c.a, d = def(a), x = facts(a, menuList(a)), ev = evidence(f.kind, a), w = windowOf(a), known = f.lands !== null && f.lands !== undefined;
+        const a = c.part ? 'aimed-cut' : c.a, d = def(a), x = facts(a, menuList(a)), ev = evidence(f.kind, a), w = windowOf(a), r = reading(a, f.lands), known = f.lands !== null && f.lands !== undefined;
         const named = a === 'aimed-cut' && c.aims.length > 0, p = named ? c.aims[c.ai] : null, cond = p ? new Map(f.foeHurt).get(p) : null;
         const short = d.cost && d.cost.stamina && f.stam < d.cost.stamina && !d.overdraw;
         const when = w.held ? `from tick ${w.from} to tick ${w.to}` : `at tick ${w.from}`;
+        const T = Math.max(scaleOf(f), total(a)), pc = (n) => `${((100 * n) / T).toFixed(2)}%`;
+        let at = 0;
+        const phases = PHASES.filter(([k]) => d.phases[k]).map(([k]) => { const n = d.phases[k], left = at; at += n; return html`<span class="ph ${k === 'startup' ? 'su' : k === 'recovery' ? 'rc' : `hd ${r.tone}`}" style="left:${pc(left)};width:${pc(n)}"></span>`; });
+        const stam = d.cost && d.cost.stamina ? ` of your ${f.stam}` : '';
+        const cost = x.cost === 'nothing' ? 'no cost' : `${x.cost}${stam}`;
         const rows = [
-            ['Cost', short ? html`${x.cost} <span class="hot">you have ${f.stam} stamina</span>` : x.cost],
-            ['Timing', x.timing],
-            [w.held ? 'Held' : 'Takes hold', known ? html`${when}; its blow lands at tick <span class="hot">${f.lands}</span>` : `${when}; when its blow lands is not readable`],
-            ...(x.power.length ? [['Power', x.power.join('; ')]] : []),
-            ['Aims at', `${x.who}${x.needs ? `; needs ${x.needs}` : ''}${x.bits.length ? `; ${x.bits.join(', ')}` : ''}`],
+            [w.held ? 'Held' : 'Takes hold', known ? html`${when}; its blow lands at tick <span class="hot">${f.lands}</span> · ${r.word}` : `${when}; when its blow lands is not readable`],
+            ['Aims at', `${x.who}${named ? `, the ${part(p)}: ${cond || 'nothing known hurt there'}` : ''}${x.needs ? `; needs ${x.needs}` : ''}${x.bits.length ? `; ${x.bits.join(', ')}` : ''}`],
             ['Yours', ev.own || 'not tried yet'],
+            ...(x.power.length ? [['Power', x.power.join('; ')]] : [['Does', gist(a)]]),
             ['On record', ev.cap || 'nothing captured for this foe'],
         ];
         const head = named ? html`${LABEL[a]} at the ${part(p)}` : LABEL[a];
-        const tag = named ? `${d.tags.join(' · ')} · ${cond ? `${part(p)}: ${cond}` : 'nothing known hurt there'}` : d.tags.join(' · ');
-        return html`<div class="tipc bt-desc" id="bt-desc" style="--edge:var(--c-battle)"><b class="h">${head}</b><span class="tg">${tag}</span><dl>${rows.map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl></div>`;
+        const tag = d.tags.join(' · ');
+        const blow = known ? html`<span class="blow" style="left:${pc(f.lands)}"><em>its blow · tick <b>${f.lands}</b></em></span>` : '';
+        return html`<section class="dpane bt-desc" id="bt-desc"><div class="dh"><b class="dn">${head}</b><span class="dt">${tag}</span><span class="dc${short ? ' hot' : ''}">${cost}${short ? ` · you have ${f.stam}` : ''}</span></div>
+            <div class="tline" role="img" aria-label="${LABEL[a]}: ${x.timing}">${phases}${blow}</div><div class="tax">${x.timing}</div>
+            <dl>${rows.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>`;
     }
 
     // ---- the screen --------------------------------------------------------------------------------------------------------------------------
-    const stretch = (f, c) => {
+    // Your party at the foot of the left leaf: vitality large over a full-width bar, then stamina, focus and morale as bars.
+    function party(f) {
         const ceil = D().fights.ceilings;
-        return {
-            footL: ui.gauges([
-                { label: 'Vitality', value: f.vit, max: f.vmax, kind: 'hp', tip: `Vitality\n${f.vit} / ${f.vmax}` },
-                { label: 'Stamina', value: f.stam, max: ceil.stam, kind: 'stamina', tip: `Stamina\n${f.stam} / ${ceil.stam}` }], { title: 'You, in the fight', key: 'foot-l', cls: 'two' }),
-            footR: ui.gauges([
-                { label: 'Focus', value: f.foc, max: ceil.foc, kind: 'focus', tip: `Focus\n${f.foc} / ${ceil.foc}` },
-                { label: 'Morale', value: f.mor, max: ceil.mor, kind: 'nerve', tip: `Morale\n${f.mor} / ${ceil.mor}` }], { title: 'Focus and nerve', key: 'foot-r', cls: 'two' }),
-        };
-    };
+        const g = (label, value, max, kind) => html`<div class="g1" data-key="g-${label}"><span class="k"><span>${label}</span><b>${fmt.n(value)} <i>/ ${fmt.n(max)}</i></b></span>${ui.meter(kind, share(value, max), `${label}\n${value} / ${max}`)}</div>`;
+        return html`<div class="foot party" data-key="foot-l"><div class="pv"><span class="pk">Vitality</span><b class="pbig">${fmt.n(f.vit)} <i>/ ${fmt.n(f.vmax)}</i></b></div>${ui.meter('hp', share(f.vit, f.vmax), `Vitality\n${f.vit} / ${f.vmax}`, { cls: 'pbar' })}
+            <div class="p3">${g('Stamina', f.stam, ceil.stam, 'stamina')}${g('Focus', f.foc, ceil.foc, 'focus')}${g('Morale', f.mor, ceil.mor, 'nerve')}</div></div>`;
+    }
     G.views.fight = (s, route) => {
         const f = s.fight, foe = D().foes[f.kind], c = cursorOf(f), fail = G.failureBox(route);
         return {
             title: `Fight · ${foe.name}`,
             plate: '',
             left: html`<div class="fltop bt-foe fill" role="region" aria-label="Fight with ${foe.name} at ${D().places[f.zone].name}">
-                <div class="bt-scene">${foePlate(s, f)}</div>
+                <div class="bt-scene">${foeBlock(s, f)}</div>
                 <div class="bt-top">${fail ? html`<div class="bt-fail">${fail}</div>` : ''}${beatHtml(f)}${clockHtml(f)}</div>
-                ${aimHtml(f, c)}${workHtml(f)}
-                <div class="fl2 fill">${fightLog(s, f)}${describe(f, c)}</div></div>`,
-            main: html`<div class="toolrow" data-key="toolrow"><span class="kind">The fight · ${D().places[f.zone].name} · tick ${f.tick} · round ${f.rounds.length + 1}</span></div>${optionsHtml(s, f, c)}`,
-            ...stretch(f, c),
+                ${aimHtml(f, c)}
+                <div class="fl2 fill">${fightLog(s, f)}</div></div>`,
+            main: html`<div class="toolrow" data-key="toolrow"><span class="kind">${D().places[f.zone].name} · round ${f.rounds.length + 1}</span></div>${optionsHtml(s, f, c)}${describe(f, c)}`,
+            footL: party(f),
+            footR: false,
         };
     };
 
