@@ -308,7 +308,7 @@
             sheet: () => ({ eyebrow: 'A promise', lede: (c.lines && c.lines.length ? c.lines.slice(-2).join(' ') : '') || undefined, facts: [['With', nameOf(c.with)], ['State', STATE_TAG[c.state][0]], c.end !== null && ['Window', `${clockOf(s, c.start)} to ${clockOf(s, c.end)}`], c.col && ['Spent', `${-c.col} col`]].filter(Boolean), sections: [], actions: html`${ui.link(`#/propose?to=${c.with}`, 'Ask them', { btn: true })}` }) };
     };
     const S0 = () => G.state;
-    const tag = (state) => ui.pill(STATE_TAG[state][0], STATE_TAG[state][1]);
+    const tag = (state) => ui.tag(STATE_TAG[state][0], STATE_TAG[state][1]);
     const routeMinutes = (s, id) => { if (id === s.loc) return 'here'; const r = D().places[s.loc].routes.find((x) => x.to === id); return r ? `${r.minutes} min` : 'not walked'; };
     // What has passed between the person and someone, counted from the commitments the realm lists.
     const record = (s, id) => {
@@ -325,10 +325,6 @@
         if (k === 'meal') return html`offers a meal of ${ui.item(itemOfKind(c.dish))}.`;
         return html`${G.messageText(m)}.`;
     };
-    const ring = (conf) => {
-        const w = words('belief-confidence'), at = Math.max(0, w.indexOf(conf)), c = 2 * Math.PI * 7;
-        return raw(`<svg class="cring" viewBox="0 0 18 18" aria-hidden="true"><circle class="t" cx="9" cy="9" r="7"/><circle class="a" cx="9" cy="9" r="7" stroke-dasharray="${(c * at / (w.length - 1)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 9 9)"/></svg>`);
-    };
     const refCell = (kind, id, body) => ui.ref('lore', String(body), { id, know: kind });
     const weaponOf = (s, id) => (D().places[s.loc].people || []).find((p) => p.id === id) || {};
     const weaponWord = (w) => String(w || '').replace("Recruit's Practice ", '').toLowerCase();
@@ -341,27 +337,15 @@
         if (key) { ui.state[key] = e.target.value; G.render(); }
     });
     // A button that is a link, drawn as the folio's small pill button; `on` marks the chosen one of a set.
-    const chip = (hash, label, on) => raw(`<a class="btn sm${on ? ' on' : ''}" href="${esc(hash)}"${on ? ' aria-current="true"' : ''}>${esc(label)}</a>`);
+    const chip = (hash, label, on) => raw(`<a class="btn quiet sm${on ? ' on' : ''}" href="${esc(hash)}"${on ? ' aria-current="true"' : ''}>${esc(label)}</a>`);
     // A region of a leaf that shows what fits of its list. It takes room in proportion to the rows it holds (n rows of `unit` row-heights, and its head), not to what
     // happens to fit, so each list is fitted against a size that does not depend on the lists beside it. An empty one takes only its own height. The 'All <things>'
     // button stands at the head's right end, and a head's own aside leaves it room.
-    const share = (title, body, o) => html`<div class="sect pg top${o.n ? '' : ' none'}${o.cls ? ' ' + o.cls : ''}" data-key="${o.key}" style="flex-grow:${((o.n || 0) * (o.unit || 1) + 0.6).toFixed(2)}"><div class="lh"><span class="sc">${title}</span>${o.aside ? html`<span class="fine">${o.aside}</span>` : ''}</div>${body}</div>`;
+    const share = (title, body, o) => html`<section class="sect pg top${o.n ? '' : ' none'}${o.cls ? ' ' + o.cls : ''}" data-key="${o.key}" style="flex-grow:${((o.n || 0) * (o.unit || 1) + 0.6).toFixed(2)}"><div class="lh"><span class="sc">${title}</span>${o.aside ? html`<span class="fine">${o.aside}</span>` : ''}</div>${body}</section>`;
     const empty = (text) => html`<p class="empty">${text}</p>`;
-    // The scenes of this area's plates, in the 588 x 224 box every scene shares (concept art replaces them through the plate's banner slot).
-    ui.scenes.desk = (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--col) 24%, var(--ink))"/><rect x="392" y="24" width="150" height="104" fill="url(#${k}-sky)"/><g style="stroke:color-mix(in srgb, var(--col) 30%, var(--ink));stroke-width:5;fill:none"><rect x="392" y="24" width="150" height="104"/><path d="M467 24V128M392 76H542"/></g>
-        <circle cx="96" cy="80" r="120" fill="url(#${k}-glow)" opacity=".6"/><path d="M82 52h28l6 40H76z" style="fill:color-mix(in srgb, var(--lit) 70%, var(--ink));stroke:var(--brass);stroke-width:3"/><rect x="88" y="40" width="16" height="12" style="fill:var(--brass)"/><rect x="72" y="92" width="48" height="10" style="fill:var(--brass)"/>
-        <rect y="126" width="588" height="98" style="fill:color-mix(in srgb, var(--col) 38%, var(--ink))"/><rect y="122" width="588" height="7" style="fill:color-mix(in srgb, var(--col) 58%, var(--surface))"/>
-        <g transform="rotate(-4 290 170)"><path d="M190 128H400L410 206H180Z" style="fill:color-mix(in srgb, var(--surface) 88%, var(--lit))"/><path d="M206 150H384M204 166H388M202 182H300" style="stroke:var(--muted);stroke-width:2;fill:none" opacity=".6"/><circle cx="352" cy="176" r="15" style="fill:var(--accent)"/><circle cx="352" cy="176" r="8" style="stroke:color-mix(in srgb, var(--accent) 40%, #fff);stroke-width:1.4;fill:none" opacity=".7"/></g>
-        <path d="M470 196C500 160 530 140 566 122" style="stroke:var(--surface);stroke-width:5;stroke-linecap:round;fill:none" opacity=".85"/><ellipse cx="500" cy="204" rx="22" ry="8" style="fill:var(--ink)" opacity=".7"/>`;
-    ui.scenes.tavern = (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--col) 22%, var(--ink))"/><circle cx="294" cy="60" r="240" fill="url(#${k}-glow)" opacity=".4"/><rect x="430" y="26" width="110" height="96" fill="url(#${k}-sky)" opacity=".9"/><g style="stroke:color-mix(in srgb, var(--col) 30%, var(--ink));stroke-width:5;fill:none"><rect x="430" y="26" width="110" height="96"/><path d="M485 26V122M430 74H540"/></g>
-        <rect x="30" y="112" width="380" height="8" style="fill:color-mix(in srgb, var(--col) 50%, var(--ink))"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<g transform="translate(${52 + i * 52} 0)"><rect x="0" y="${78 + (i % 3) * 3}" width="26" height="${34 - (i % 3) * 3}" rx="3" style="fill:color-mix(in srgb, var(--lit) 55%, var(--col))"/><path d="M26 86q12 2 0 16" style="stroke:color-mix(in srgb, var(--lit) 55%, var(--col));stroke-width:4;fill:none"/><rect x="0" y="${78 + (i % 3) * 3}" width="26" height="6" rx="2" style="fill:var(--surface)" opacity=".8"/></g>`).join('')}
-        <rect y="176" width="588" height="48" style="fill:color-mix(in srgb, var(--col) 42%, var(--ink))"/><rect y="172" width="588" height="7" style="fill:color-mix(in srgb, var(--col) 60%, var(--surface))"/>${[90, 250, 410].map((x) => `<circle cx="${x}" cy="30" r="46" fill="url(#${k}-glow)" opacity=".5"/><path d="M${x - 14} 10h28l8 22h-44z" style="fill:var(--ink)"/>`).join('')}`;
-    ui.scenes.shelf = (k) => `<rect width="588" height="224" style="fill:color-mix(in srgb, var(--col) 24%, var(--ink))"/><circle cx="440" cy="70" r="150" fill="url(#${k}-glow)" opacity=".4"/>${[58, 128, 198].map((y) => `<rect x="30" y="${y + 24}" width="528" height="8" style="fill:color-mix(in srgb, var(--col) 52%, var(--ink))"/>${Array.from({ length: 22 }, (_, i) => { const h = 34 + ((i * 7) % 5) * 5, w = 14 + ((i * 3) % 4) * 3, x = 38 + i * 23.6; return `<rect x="${x.toFixed(1)}" y="${y + 24 - h}" width="${w}" height="${h}" style="fill:color-mix(in srgb, ${['var(--accent)', 'var(--c-player)', 'var(--brass)', 'var(--c-place)'][i % 4]} 55%, var(--ink))"/>`; }).join('')}`).join('')}`;
-
     // ======================================================================================================================
     // MESSAGES: what is asked of you as letters, what you promised, what is offered; three sections, nothing behind a tab
     // ======================================================================================================================
-    const SEAL = (id) => `<svg viewBox="0 0 48 48" aria-hidden="true" style="width:100%;height:100%;stroke:none;fill:none"><defs><radialGradient id="seal-${id}" cx=".35" cy=".3"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 55%, #fff)"/><stop offset=".6" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--accent) 70%, var(--ink))"/></radialGradient></defs><path d="M24 3l4 3 5-1 2 5 5 2-1 5 3 4-3 4 1 5-5 2-2 5-5-1-4 3-4-3-5 1-2-5-5-2 1-5-3-4 3-4-1-5 5-2 2-5 5 1z" fill="url(#seal-${id})"/><circle cx="24" cy="24" r="11" style="stroke:color-mix(in srgb, var(--accent) 40%, #fff);stroke-width:1.4;fill:none" opacity=".7"/><path d="M18 27c3 4 9 4 12 0M19 20h.1M29 20h.1" style="stroke:color-mix(in srgb, var(--accent) 35%, #fff);stroke-width:1.8;stroke-linecap:round;fill:none" opacity=".75"/></svg>`;
     G.views.messages = (s, route) => {
         const open = s.messages.filter((m) => m.state === 'proposed' && (m.end === null || m.end > s.t)).sort((a, b) => (a.end === null) - (b.end === null) || a.end - b.end);
         const p = pp(s), commits = commitList(s).slice().reverse();
@@ -370,34 +354,33 @@
         const weigh = (m) => {
             const r = p.rel[m.frm], rec = record(s, m.frm), c = m.content.proposal[kindKey(m.content)], at = c && c.at;
             const cell = (k, v, tip) => html`<div data-tip="${tip}" tabindex="0"><dt>${k}</dt><dd>${v}</dd></div>`;
-            return html`<dl class="weigh">${cell('You stand', r ? `${r.warmth}, ${r.trust}` : 'a stranger', r ? `${r.friend ? 'Friend' : 'Known'}\nwarmth ${r.warmth}, trust ${r.trust}, respect ${r.respect}` : 'You have not met')}
+            return html`<dl class="facts">${cell('You stand', r ? `${r.warmth}, ${r.trust}` : 'a stranger', r ? `${r.friend ? 'Friend' : 'Known'}\nwarmth ${r.warmth}, trust ${r.trust}, respect ${r.respect}` : 'You have not met')}
                 ${cell('Before this', rec.total ? `${rec.kept} kept of ${rec.total}` : 'nothing yet', rec.total ? `${rec.kept} kept, ${rec.refused} refused, ${rec.lapsed} lapsed, ${rec.open} open` : 'Nothing between you yet')}
                 ${cell('Where', at !== undefined ? `${placeName(at)}, ${routeMinutes(s, at)}` : 'none named', 'How far the place is from you')}
                 ${cell('You are', wordFor('fatigue', s.fatigue), `Fatigue ${s.fatigue} of 1,000${s.stress >= 20 ? `\n${wordFor('stress', s.stress)}` : ''}`)}</dl>`;
         };
         const mail = (m, i) => {
-            const r = p.rel[m.frm], span = m.end === null ? 0 : Math.max(1, m.end - m.start), done = m.end === null ? 0 : Math.max(0, Math.min(100, Math.round(((s.t - m.start) / span) * 100)));
+            const r = p.rel[m.frm];
             const who = [r && r.friend ? 'friend' : '', levelAge(s, m.frm)].filter(Boolean).join(' · ');
-            const answer = (accept, label) => ui.line(accept ? 'check' : 'close', label, null, { act: 'reply', args: { id: m.id, accept }, first: accept && i === 0, ic: accept ? 'var(--good)' : 'var(--muted)', ico: '34px', key: `${accept ? 'accept' : 'refuse'}-${m.id}` });
-            return html`<div class="mail" data-key="msg-${m.id}"><div class="from"><span class="seal">${raw(SEAL(m.id))}</span><span><span class="who">${ui.person(m.frm)} ${who ? html`<span class="muted">${who}</span>` : ''}</span><span class="said" style="display:block">${verb(s, m)}</span></span></div>
-                ${m.end === null ? '' : raw(`<span class="winbar" data-tip="The window\nOpened ${esc(clockOf(s, m.start))}\nCloses ${esc(clockOf(s, m.end))}" tabindex="0"><i style="width:${done}%"></i></span>`)}
-                <div class="wincap"><span>opens ${clockOf(s, m.start)}</span><span>${m.end === null ? 'no end set' : `closes ${clockOf(s, m.end)} · nothing is held for you if you wait`}</span></div>
-                ${weigh(m)}<div class="answers">${answer(true, 'Accept.')}${answer(false, 'Refuse.')}</div></div>`;
+            const answer = (accept, label) => ({ label, act: 'reply', args: { id: m.id, accept }, primary: accept && i === 0 });
+            return html`<div class="ask" data-key="msg-${m.id}"><div class="who">${ui.person(m.frm)} ${who ? html`<span class="muted">${who}</span>` : ''}</div><div class="said">${verb(s, m)}</div>
+                <div class="detail" data-tip="The window\nOpened ${clockOf(s, m.start)}${m.end === null ? '' : `\nCloses ${clockOf(s, m.end)}`}" tabindex="0">opens ${clockOf(s, m.start)} · ${m.end === null ? 'no end set' : `closes ${clockOf(s, m.end)} · nothing is held for you if you wait`}</div>
+                ${weigh(m)}${ui.answers([answer(true, 'Accept.'), answer(false, 'Refuse.')])}</div>`;
         };
-        const line2 = (text, sub, right, key) => html`<div class="line2" data-key="${key}"><span>${text}${sub ? html`<span class="sub">${sub}</span>` : ''}</span>${right}</div>`;
+        const line2 = (text, sub, right, key, cls = '') => html`<div class="row${cls}" data-key="${key}"><span>${text}${sub ? html`<span class="sub">${sub}</span>` : ''}</span>${right}</div>`;
         const promiseRow = (c) => line2(html`${ui.person(c.with)}${c.mine ? ' · you asked · ' : ' · '}${refCell('promise', c.cid, c.kind === 'membership' ? `membership of ${s.band || 'a band'}` : c.phrase || KIND_WORD[c.kind])}`, c.end === null ? 'no end set' : `${clockOf(s, c.start)} to ${clockOf(s, c.end)}`, tag(c.state), `promise-${c.cid}`);
         const offered = routes.length ? friends : [];
-        const offerRow = (f) => line2(html`Share the ways from ${ui.place(s.loc)} with ${ui.person(f.id)}`, routes.map((x) => `${x.minutes} min`).join(' · '), ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell', { cls: 'sm' }), `offer-${f.id}`);
-        const asks = share(`Asked of you · ${open.length}`, open.length ? ui.pager(open, { key: 'asks', noun: 'messages', title: 'Asked of you', render: mail }) : empty('Nothing waits on you.'), { key: 'asks', n: open.length, unit: 4.3, cls: 'mails' });
-        const promises = share(`Promises · ${commits.length}`, commits.length ? ui.pager(commits, { key: 'promises', noun: 'promises', title: 'Promises', render: promiseRow }) : empty('No promises yet. A meeting, a date, an outing or a party is kept by being there inside its window.'), { key: 'promises', n: commits.length });
-        const offers = share(`Offers · ${offered.length}`, offered.length ? ui.pager(offered, { key: 'offers', noun: 'offers', title: 'Offers', render: offerRow }) : empty('No offers.'), { key: 'offers', aside: 'suggestions: use, change or ignore them', n: offered.length });
+        const offerRow = (f) => html`<div class="row tell" data-key="offer-${f.id}"><span>Share the ways from ${ui.place(s.loc)} with ${ui.person(f.id)}</span><span class="detail">${routes.map((x) => `${x.minutes} min`).join(' · ')}</span>${ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell', { cls: 'sm' })}</div>`;
+        const asks = share('Asked of you', open.length ? ui.pager(open, { key: 'asks', noun: 'messages', title: 'Asked of you', render: mail }) : empty('Nothing waits on you.'), { key: 'asks', n: open.length, unit: 4.3, cls: 'mails' });
+        const promises = share('Promises', commits.length ? ui.pager(commits, { key: 'promises', noun: 'promises', title: 'Promises', render: promiseRow }) : empty('No promises yet. A meeting, a date, an outing or a party is kept by being there inside its window.'), { key: 'promises', n: commits.length });
+        const offers = share('Offers', offered.length ? ui.pager(offered, { key: 'offers', noun: 'offers', title: 'Offers', render: offerRow }) : empty('No offers.'), { key: 'offers', aside: 'suggestions: use, change or ignore them', n: offered.length });
         return {
             title: 'Messages',
             kind: 'Messages',
             heading: open.length ? `${open.length} waiting for your answer` : 'Nothing waits on you',
             tone: 'player',
-            plate: ui.plate({ scene: 'desk', key: 'messages', title: 'Letters', caption: open.length ? (open.length === 1 ? 'One is waiting for your answer.' : `${open.length} are waiting for your answer.`) : 'Nothing is waiting.', ph: 170, phc: 150 }),
-            main: html`<dl class="facts3 sfacts" data-key="facts" style="margin-top:0"><div><dt>Waiting</dt><dd>${open.length}</dd></div><div><dt>Open promises</dt><dd>${n('active') + n('proposed')}</dd></div><div><dt>Kept</dt><dd>${n('kept')}</dd></div><div><dt>Lapsed</dt><dd>${n('lapsed') + n('refused')}</dd></div></dl>
+            plate: ui.plate({ key: 'messages', title: 'Letters', caption: open.length ? (open.length === 1 ? 'One is waiting for your answer.' : `${open.length} are waiting for your answer.`) : 'Nothing is waiting.' }),
+            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Waiting</dt><dd>${open.length}</dd></div><div><dt>Open promises</dt><dd>${n('active') + n('proposed')}</dd></div><div><dt>Kept</dt><dd>${n('kept')}</dd></div><div><dt>Lapsed</dt><dd>${n('lapsed') + n('refused')}</dd></div></dl>
                 ${G.failureBox(route)}${asks}${promises}${offers}`,
         };
     };
@@ -409,20 +392,20 @@
         const p = pp(s), rows = Object.values(p.rel).sort((a, b) => (b.friend - a.friend) || b.fam - a.fam);
         const here = (D().places[s.loc] || { people: [] }).people, strangers = here.filter((x) => !p.rel[x.id]);
         const q = ui.state.pfind || '', known = rows.filter((x) => matches(x.name, q));
-        const acts = (id) => html`<span class="racts"><a class="btn sm" href="#/tavern?to=${id}">Tell</a><a class="btn sm" href="#/propose?to=${id}">Propose</a></span>`;
+        const acts = (id) => html`<span class="racts"><a class="btn quiet sm" href="#/tavern?to=${id}">Tell</a><a class="btn quiet sm" href="#/propose?to=${id}">Propose</a></span>`;
         const seen = (x) => html`seen at ${ui.place(x.seenAt)}, ${dayWord(s, x.seenDay)}`;
         const row = (x) => html`<div class="prow2${x.dead ? ' dead' : ''}" data-key="p-${x.id}"><span class="nm">${ui.person(x.id)}${x.occ ? html` <small>${x.occ}</small>` : ''}${x.friend ? html` <small>friend</small>` : ''}</span>${ladder3(x)}<span class="kn" data-tip="How well you know them">${x.fam}%</span>${x.dead ? html`<span></span>` : acts(x.id)}<span class="sub">${[levelAge(s, x.id), weaponWord(weaponOf(s, x.id).weapon)].filter(Boolean).map((w) => html`${w} · `)}${seen(x)}</span></div>`;
-        const near = (x) => html`<div class="pr" data-key="near-${x.id}">${D().items[x.weapon] ? ui.icon(D().items[x.weapon].icon) : ''}${ui.person(x.id)}<span class="muted">${x.age} · ${weaponWord(x.weapon)}</span>${acts(x.id)}</div>`;
-        const sight = html`<section class="peoplehere" data-key="in-sight"><div class="lh"><span class="sc">In sight, not met · ${strangers.length}</span></div>${strangers.length ? ui.pager(strangers, { key: 'in-sight', noun: 'people', title: `People in sight at ${D().places[s.loc].name}`, bodyCls: 'pcol', render: near }) : html`<p class="empty">Everyone in sight is known to you.</p>`}</section>`;
+        const near = (x) => html`<div class="row near" data-key="near-${x.id}"><span>${ui.person(x.id)}</span><span class="detail">${x.age} · ${weaponWord(x.weapon)}</span>${acts(x.id)}</div>`;
+        const sight = html`<section class="peoplehere" data-key="in-sight"><div class="lh"><span class="sc">In sight, not met</span></div>${strangers.length ? ui.pager(strangers, { key: 'in-sight', noun: 'people', title: `People in sight at ${D().places[s.loc].name}`, bodyCls: 'pcol', render: near }) : html`<p class="empty">Everyone in sight is known to you.</p>`}</section>`;
         return {
             title: 'People',
             kind: 'Who you know, and what you are to each other',
             heading: html`${rows.length} known ${ui.hint('Your own reckoning in the pack’s words: warmth, trust and respect as three ladders of pips, and how well you know them. They hold their own of you; you cannot see it. The dead are told by the name alone.')}`,
             tone: 'player',
-            plate: ui.plate({ scene: 'person', key: 'people', title: 'People', caption: `${rows.filter((x) => x.friend).length} friends among ${rows.length} you know.`, ph: 190, phc: 120 }),
+            plate: ui.plate({ key: 'people', title: 'People', caption: `${rows.filter((x) => x.friend).length} friends among ${rows.length} you know.` }),
             left: html`${sight}${ui.diary(s)}`,
-            main: html`<dl class="facts3 sfacts" data-key="facts" style="margin-top:0"><div><dt>Friends</dt><dd>${rows.filter((x) => x.friend).length}</dd></div><div><dt>Known</dt><dd>${rows.length}</dd></div><div><dt>In sight</dt><dd>${here.length}</dd></div><div><dt>Not met</dt><dd>${strangers.length}</dd></div></dl>
-                ${share(`You know · ${known.length}`, known.length ? ui.pager(known, { key: 'people', noun: 'people', title: 'People you know', colW: 520, render: row }) : empty('No one by that name.'), { key: 'known', aside: findBox('people-find', 'pfind', 'Find by name'), n: known.length, unit: 1.5 })}`,
+            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Friends</dt><dd>${rows.filter((x) => x.friend).length}</dd></div><div><dt>Known</dt><dd>${rows.length}</dd></div><div><dt>In sight</dt><dd>${here.length}</dd></div><div><dt>Not met</dt><dd>${strangers.length}</dd></div></dl>
+                ${share('You know', known.length ? ui.pager(known, { key: 'people', noun: 'people', title: 'People you know', colW: 520, render: row }) : empty('No one by that name.'), { key: 'known', aside: findBox('people-find', 'pfind', 'Find by name'), n: known.length, unit: 1.5 })}`,
         };
     };
 
@@ -440,8 +423,8 @@
     G.views.tavern = (s, route) => {
         const here = D().places[s.loc], tav = tavernOf(here), p = pp(s);
         if (!tav) return {
-            title: 'The tavern', kind: `Hang out · ${here.name}`, heading: 'No tavern here', plate: ui.plate({ scene: 'tavern', key: 'tavern', title: here.name, caption: 'No tavern stands here.', ph: 190, phc: 120 }),
-            main: html`${ui.story(`There is no tavern at ${here.name}.`, { sm: true, key: 'story' })}${G.failureBox(route)}${ui.line('map', 'Choose a way', null, { hash: '#/travel', sub: 'the map, the ways out and the gates', ic: 'var(--c-place)', ico: '36px' })}`,
+            title: 'The tavern', kind: `Hang out · ${here.name}`, heading: 'No tavern here', plate: ui.plate({ key: 'tavern', title: here.name, caption: 'No tavern stands here.' }),
+            main: html`${ui.story(`There is no tavern at ${here.name}.`, { key: 'story' })}${G.failureBox(route)}${ui.line(null, 'Choose a way', null, { hash: '#/travel', sub: 'the map, the ways out and the gates', })}`,
         };
         const share_ = s.policy.share || 'open', talk = s.policy.tavern_talk || 1, captured = s.loc === 0, tod = s.t % 1440;
         const nextSlot = SESSIONS.findIndex(([, e]) => tod < e);
@@ -452,14 +435,14 @@
         const title = captured ? 'The Silver Shoal' : G.vendorName(tav);
         const mightCome = known.slice(0, 3).map((x) => ui.person(x.id));
         const sessionRow = (i) => { const [a, b] = SESSIONS[i], over = tod >= b; return html`<tr class="${over ? 'over' : ''}" data-key="session-${i}"><td>${fmt.clock(a)} to ${fmt.clock(b)}</td><td>${over ? 'over for today' : tod >= a ? `${fmt.span(b - tod)} left` : `in ${fmt.span(a - tod)}`}</td><td>${mightCome.map((m, k) => html`${k ? ', ' : ''}${m}`)}</td><td class="act">${over ? ui.btn('hang-out', { slot: i }, 'Sit', { off: true, cls: 'sm' }) : i === nextSlot ? ui.primary('hang-out', { slot: i }, 'Sit', { cls: 'sm' }) : ui.btn('hang-out', { slot: i }, 'Sit', { cls: 'sm' })}</td></tr>`; };
-        const setBtn = (act, args, label, on, tip) => raw(`<button type="button" class="btn sm${on ? ' on' : ''}" data-act="${act}" data-args='${esc(JSON.stringify(args))}'${tip ? ` data-tip="${esc(tip)}"` : ''}>${esc(label)}</button>`);
+        const setBtn = (act, args, label, on, tip) => raw(`<button type="button" class="btn quiet sm${on ? ' on' : ''}" data-act="${act}" data-args='${esc(JSON.stringify(args))}'${tip ? ` data-tip="${esc(tip)}"` : ''}>${esc(label)}</button>`);
         const shares = html`<div class="toolrow" style="margin:6px 0 4px" data-key="shares"><span class="seg">${['open', 'guarded', 'secretive'].map((m) => setBtn('set-policy', { share: m }, `${fmt.cap(m)} · ${letSlip(s, m)}`, m === share_, `${fmt.cap(m)}\n${letSlip(s, m)} of the ${held.length} things you hold would pass`))}</span><span class="seg" style="align-items:center"><span class="fine">talks wanted</span>${[1, 2, 3, 4].map((k) => setBtn('set-tavern-talk', { n: k }, String(k), k === talk))}</span></div>`;
         const pick = (f) => html`<button type="button" class="row${f.key === fact ? ' sel' : ''}" data-key="fact-${f.key}" data-ui='${JSON.stringify({ tellFact: f.key })}'><span class="r"></span><span>${f.text}</span><span class="no">${f.lie ? '' : 'cannot be told falsely'}</span></button>`;
         const told = last && last.captured ? last.learned.concat(last.changed).map(parseBelief).filter(Boolean) : [];
         const said = [...told.map((b) => ({ key: `told-${b.key}`, head: refCell('belief', b.key, fmt.cap(LABEL[b.kind] || b.kind) + ': ' + subject(b)), value: b.value, conf: b.conf, by: b.by })), ...(last ? last.met.map((id) => ({ key: `met-${id}`, met: id })) : [])];
         const saidRow = (x) => x.met !== undefined
-            ? html`<div class="line2" data-key="${x.key}"><span>${ui.person(x.met)} <span class="muted">${p.rel[x.met].occ || 'met'}</span></span><span class="muted">new to you</span></div>`
-            : html`<div class="line2" data-key="${x.key}"><span>${x.head}<span class="sub">${x.value} · ${x.by ? html`told by ${ui.person(x.by.id)}` : 'seen'}</span></span><span class="sure">${ring(x.conf)} ${x.conf}</span></div>`;
+            ? html`<div class="row" data-key="${x.key}"><span>${ui.person(x.met)} <span class="muted">${p.rel[x.met].occ || 'met'}</span></span><span class="muted">new to you</span></div>`
+            : html`<div class="row" data-key="${x.key}"><span>${x.head}<span class="sub">${x.value} · ${x.by ? html`told by ${ui.person(x.by.id)}` : 'seen'}</span></span><span class="sure">${x.conf}</span></div>`;
         const relaxRow = (x) => html`<div class="relax" data-key="relax-${x.id}"><span>${x.name}</span><span class="pill col">${x.col} col</span>${ui.btn('relax', { pastime: x.id, hours: 1 }, '1 h', { cls: 'sm' })}</div>`;
         const pastimes = here.pastimes.slice().sort((a, b) => b.col - a.col);
         const toList = [...friends, ...strangersHere];
@@ -468,17 +451,17 @@
             title: 'The tavern',
             kind: `Hang out · ${here.name}`,
             heading: title,
-            plate: ui.plate({ scene: 'tavern', key: 'tavern', title, caption: `Three sessions a day; warm milk is ${tav.sells.length ? (tav.sells.find(([n]) => /milk/i.test(n)) || tav.sells[0])[1] : '?'} col.`, ph: 190, phc: 120 }),
-            left: html`${share(`Relax · ${pastimes.length} pastimes`, ui.pager(pastimes, { key: 'relax', noun: 'pastimes', title: `Relax at ${title}`, render: relaxRow }), { key: 'relax', n: pastimes.length, unit: 0.02 })}${ui.diary(s)}`,
+            plate: ui.plate({ key: 'tavern', title, caption: `Three sessions a day; warm milk is ${tav.sells.length ? (tav.sells.find(([n]) => /milk/i.test(n)) || tav.sells[0])[1] : '?'} col.` }),
+            left: html`${share('Relax', ui.pager(pastimes, { key: 'relax', noun: 'pastimes', title: `Relax at ${title}`, render: relaxRow }), { key: 'relax', n: pastimes.length, unit: 0.02 })}${ui.diary(s)}`,
             main: html`${G.failureBox(route)}
                 <div class="lh"><span class="sc">Sessions</span><span class="fine">${captured ? '' : 'The prototype captured the sessions of the Town of Beginnings only.'}</span></div>
                 <table class="table3" data-key="sessions"><thead><tr><th>When</th><th>Now</th><th>Who might come</th><th></th></tr></thead><tbody>${SESSIONS.map((_, i) => sessionRow(i))}</tbody></table>${shares}
-                ${share(`Say something · ${held.length} things you hold`, held.length ? ui.pager(held, { key: 'facts', noun: 'things you hold', title: 'What you hold to tell', bodyCls: 'pick', render: pick }) : empty('You hold nothing to tell yet.'), { key: 'say', cls: 'say', n: held.length })}
+                ${share('Say something', held.length ? ui.pager(held, { key: 'facts', noun: 'things you hold', title: 'What you hold to tell', bodyCls: 'pick', render: pick }) : empty('You hold nothing to tell yet.'), { key: 'say', cls: 'say', n: held.length })}
                 ${factAt > 3 ? html`<p class="fine chosen" data-key="chosen">Chosen: ${factOf.text}</p>` : ''}
                 <div class="toolto" data-key="to"><span class="lab">To</span>${toList.length ? ui.pager(toList, { key: 'to', noun: 'people', title: 'Whom to tell', bodyCls: 'chips', render: (id) => chip(`#/tavern?to=${id}`, nameOf(id), id === to) }) : html`<span class="fine">Nobody you know is beside you.</span>`}</div>
-                <div class="toolrow tellrow" style="margin-top:6px" data-key="tellrow">${ui.primary('tell', { to, key: fact || '' }, 'Tell it')}<span class="seg" style="align-items:center"><span class="fine">or say instead</span><input class="field" id="lie-0" data-key="lie-0" inputmode="numeric" placeholder="your own value" aria-label="A value of your own"></span>${raw(`<button type="button" class="btn${factOf && factOf.lie ? '' : ' off'}" data-lie="lie-0" data-to="${to}" data-key="${esc(fact || '')}" data-tip="${factOf && factOf.lie ? 'Tell it falsely\nA lie raises your stress by two.' : 'This kind of fact cannot be lied about'}">Tell it falsely</button>`)}</div>
+                <div class="toolrow tellrow" style="margin-top:6px" data-key="tellrow">${ui.primary('tell', { to, key: fact || '' }, 'Tell it')}<span class="seg" style="align-items:center"><span class="fine">or say instead</span><input class="field" id="lie-0" data-key="lie-0" inputmode="numeric" placeholder="your own value" aria-label="A value of your own"></span>${raw(`<button type="button" class="btn quiet${factOf && factOf.lie ? '' : ' off'}" data-lie="lie-0" data-to="${to}" data-key="${esc(fact || '')}" data-tip="${factOf && factOf.lie ? 'Tell it falsely\nA lie raises your stress by two.' : 'This kind of fact cannot be lied about'}">Tell it falsely</button>`)}</div>
                 <p class="fine" style="margin:4px 0 0;text-align:right" data-key="why">${why}</p>
-                ${share(`${last ? `The ${slotLabel(last.slot)} session` : 'What was said'} · ${said.length}`, said.length ? ui.pager(said, { key: 'said', noun: 'things told', title: last ? `The ${slotLabel(last.slot)} session` : 'What was said', render: saidRow }) : empty(last ? 'The captured sessions are used up.' : 'Sit a session to be told things.'), { key: 'said', n: said.length })}`,
+                ${share(`${last ? `The ${slotLabel(last.slot)} session` : 'What was said'}`, said.length ? ui.pager(said, { key: 'said', noun: 'things told', title: last ? `The ${slotLabel(last.slot)} session` : 'What was said', render: saidRow }) : empty(last ? 'The captured sessions are used up.' : 'Sit a session to be told things.'), { key: 'said', n: said.length })}`,
         };
     };
 
@@ -489,16 +472,16 @@
         const all = s.beliefs.map(parseBelief).filter(Boolean), told = all.filter((b) => b.source === 'told'), seen = all.filter((b) => b.source === 'seen');
         const q = ui.state.kfind || '', keep = (list) => list.filter((b) => matches(`${LABEL[b.kind] || b.kind} ${subject(b)} ${b.value}`, q));
         const last = pp(s).last, recent = new Set(last ? [...last.learned, ...last.changed] : []);
-        const row = (b) => html`<div class="krow${recent.has(b.line) ? ' fresh' : ''}" data-key="b-${b.key}"><span class="nm">${refCell('belief', b.key, `${fmt.cap(LABEL[b.kind] || b.kind)} · ${subject(b)}`)}<span class="sub">${b.by ? html`told by ${ui.person(b.by.id)}, ${b.by.hops} ${b.by.hops === 1 ? 'hand' : 'hands'} from whoever saw it` : 'seen yourself'}</span></span><b class="val">${b.value}</b><span class="sure" data-tip="${words('belief-confidence').join(' · ')}">${ring(b.conf)} ${b.conf}</span><span class="muted age">${b.age}</span></div>`;
-        const group = (title, all_, key, w) => { const list = keep(all_); return share(`${title} · ${list.length}`, list.length ? ui.pager(list, { key, noun: 'beliefs', title, colW: 520, render: row }) : empty(q ? 'Nothing of that name.' : 'Nothing yet.'), { key, n: list.length }); };
-        const scale = (n) => html`<span class="sc2">${words(n).map((w) => html`<span>${n === 'belief-confidence' ? ring(w) : ''}${w}</span>`)}</span>`;
+        const row = (b) => html`<div class="krow${recent.has(b.line) ? ' fresh' : ''}" data-key="b-${b.key}"><span class="nm">${refCell('belief', b.key, `${fmt.cap(LABEL[b.kind] || b.kind)} · ${subject(b)}`)}<span class="sub">${b.by ? html`told by ${ui.person(b.by.id)}, ${b.by.hops} ${b.by.hops === 1 ? 'hand' : 'hands'} from whoever saw it` : 'seen yourself'}</span></span><b class="val">${b.value}</b><span class="sure" data-tip="${words('belief-confidence').join(' · ')}">${b.conf}</span><span class="muted age">${b.age}</span></div>`;
+        const group = (title, all_, key, w) => { const list = keep(all_); return share(title, list.length ? ui.pager(list, { key, noun: 'beliefs', title, colW: 520, render: row }) : empty(q ? 'Nothing of that name.' : 'Nothing yet.'), { key, n: list.length }); };
+        const scale = (n) => html`<span class="sc2">${words(n).map((w) => html`<span>${w}</span>`)}</span>`;
         return {
             title: 'What you know',
             kind: 'What you hold to be true',
             heading: html`${all.length} held ${ui.hint(`Each line says how sure you are (${words('belief-confidence').join(', ')}), how old it is (${words('belief-age').join(', ')}) and how it reached you.`)}`,
             tone: 'player',
-            plate: ui.plate({ scene: 'shelf', key: 'knowledge', title: 'What you know', caption: `${told.length} told to you, ${seen.length} seen yourself.`, ph: 190, phc: 120 }),
-            left: html`<dl class="facts3 sfacts" data-key="facts" style="margin-top:0"><div><dt>Seen</dt><dd>${seen.length}</dd></div><div><dt>Told</dt><dd>${told.length}</dd></div><div><dt>On your map</dt><dd>${new Set([...s.stood, ...s.knownWays]).size}</dd></div><div class="wide"><dt>Certain</dt><dd>${all.filter((b) => b.conf === 'certain').length}</dd></div></dl>
+            plate: ui.plate({ key: 'knowledge', title: 'What you know', caption: `${told.length} told to you, ${seen.length} seen yourself.` }),
+            left: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Seen</dt><dd>${seen.length}</dd></div><div><dt>Told</dt><dd>${told.length}</dd></div><div><dt>On your map</dt><dd>${new Set([...s.stood, ...s.knownWays]).size}</dd></div><div class="wide"><dt>Certain</dt><dd>${all.filter((b) => b.conf === 'certain').length}</dd></div></dl>
                 ${ui.sect('How sure, in order', scale('belief-confidence'), { key: 'sure' })}${ui.sect('How old, in order', scale('belief-age'), { key: 'old' })}${ui.diary(s)}`,
             main: html`<div class="toolrow" style="justify-content:flex-end;margin:0" data-key="find">${findBox('know-find', 'kfind', 'Find a belief')}</div>
                 ${group('Told to you', told, 'told', 1)}${group('Seen yourself', seen, 'seen', 1)}`,
@@ -512,7 +495,7 @@
         const plan = PD().plan, p = pp(s), pol = s.policy;
         const modes = [['decide', 'You decide each turn', 'Nothing acts for you but your reflexes; your standing policy answers when the clock runs out.'], ['plan', 'The plan acts within limits', 'A session input, not wired in this prototype.'], ['safety', 'Keep to safe places', 'A session input, not wired in this prototype.']];
         const planRows = [['Way of life', plan.career.text, plan.career.why], ...plan.aims.map((a, i) => [`Aim ${i + 1}`, a, '']), ['Doing now', plan.intention[0], ''], ['Later', plan.intention[1], '']];
-        const planRow = ([k, v, why]) => html`<div class="line2" data-key="plan-${k}"><span><b>${fmt.cap(v)}</b><span class="sub">${why ? `${k} · ${why}` : k}</span></span><span class="muted">since day 0</span></div>`;
+        const planRow = ([k, v, why]) => html`<div class="row" data-key="plan-${k}"><span><b>${fmt.cap(v)}</b><span class="sub">${why ? `${k} · ${why}` : k}</span></span><span class="muted">since day 0</span></div>`;
         const mode = ([id, t, d]) => html`<button type="button" class="row${p.mode === id ? ' sel' : ''}" data-key="mode-${id}" data-act="set-plan-mode" data-args='${esc(JSON.stringify({ mode: id }))}'><span class="r"></span><span>${t}<span class="sub">${d}</span></span><span class="no">${p.mode === id ? 'selected' : ''}</span></button>`;
         const axis = (a) => html`<div class="tax" data-key="axis-${a.key}" data-tip="${a.title}\n${a.describe}" tabindex="0"><span class="k">${a.title}</span><span class="lo">${a.low[0]}</span><span class="track"><i style="left:${a.value / 10}%"></i></span><span class="hi">${a.high[0]}</span><b class="w">${a.word}</b></div>`;
         return {
@@ -520,10 +503,10 @@
             kind: 'The plan, and your say over it',
             heading: html`Mind ${ui.hint('Prototype note\nThe observation’s mind is empty for an external controller: no career, no goals, no intention. This is the plan a native player of the same character held in a run of the same seed. For a person to read their own plan the observation would have to carry it: a contract change, not made here.')}`,
             tone: 'player',
-            plate: ui.plate({ scene: 'room', key: 'mind', title: 'Mind', caption: `A life of ${plan.career.text}.`, ph: 190, phc: 120 }),
-            left: html`${share(`Temperament · ${PD().axes.length}`, ui.pager(PD().axes, { key: 'temper', noun: 'axes', title: 'Temperament', colW: 420, bodyCls: 'temper', render: axis }), { key: 'temper', n: PD().axes.length, unit: 0.04 })}${ui.diary(s)}`,
-            main: html`<dl class="facts3 sfacts" data-key="facts" style="margin-top:0"><div class="wide"><dt>Way of life</dt><dd>${fmt.cap(plan.career.text)}</dd></div><div><dt>Aims</dt><dd>${plan.aims.length}</dd></div><div><dt>Drink below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leave below</dt><dd>${pol.retreat_below / 10}%</dd></div></dl>
-                ${share(`The plan · ${planRows.length}`, ui.pager(planRows, { key: 'plan', noun: 'plan rows', title: 'The plan', render: planRow }), { key: 'plan', n: planRows.length, unit: 1.3 })}
+            plate: ui.plate({ key: 'mind', title: 'Mind', caption: `A life of ${plan.career.text}.` }),
+            left: html`${share('Temperament', ui.pager(PD().axes, { key: 'temper', noun: 'axes', title: 'Temperament', colW: 420, bodyCls: 'temper', render: axis }), { key: 'temper', n: PD().axes.length, unit: 0.04 })}${ui.diary(s)}`,
+            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div class="wide"><dt>Way of life</dt><dd>${fmt.cap(plan.career.text)}</dd></div><div><dt>Aims</dt><dd>${plan.aims.length}</dd></div><div><dt>Drink below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leave below</dt><dd>${pol.retreat_below / 10}%</dd></div></dl>
+                ${share('The plan', ui.pager(planRows, { key: 'plan', noun: 'plan rows', title: 'The plan', render: planRow }), { key: 'plan', n: planRows.length, unit: 1.3 })}
                 ${ui.sect('Who acts when you do not answer', html`<div class="pick modes">${modes.map(mode)}</div>`, { key: 'modes' })}`,
         };
     };
@@ -544,9 +527,9 @@
             kind: 'Propose · asking someone',
             heading: html`Ask ${to !== undefined ? ui.person(to) : 'someone'} ${ui.hint('What they will say is not yours to see: you see only what they have answered you before. The pack has more kinds; these five are the ones whose answers were captured.')}`,
             tone: 'player',
-            plate: ui.plate({ scene: 'desk', key: 'propose', title: 'Asking', caption: to !== undefined ? `Asking ${nameOf(to)}.` : 'Asking no one yet.', ph: 170, phc: 120 }),
-            left: html`<dl class="facts3 sfacts" data-key="facts" style="margin-top:0"><div><dt>Warmth</dt><dd>${row ? row.warmth : 'not met'}</dd></div><div><dt>Trust</dt><dd>${row ? row.trust : 'not met'}</dd></div><div class="wide"><dt>Respect</dt><dd>${row ? row.respect : 'not met'}</dd></div></dl>
-                ${ui.sect('What they have answered you', html`<dl class="facts3 sfacts" style="margin-top:0"><div><dt>Accepted</dt><dd>${ans.accepted}</dd></div><div><dt>Refused</dt><dd>${ans.refused}</dd></div><div class="wide"><dt>Unanswered</dt><dd>${ans.unanswered}</dd></div></dl>`, { key: 'answers' })}${ui.diary(s)}`,
+            plate: ui.plate({ key: 'propose', title: 'Asking', caption: to !== undefined ? `Asking ${nameOf(to)}.` : 'Asking no one yet.' }),
+            left: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Warmth</dt><dd>${row ? row.warmth : 'not met'}</dd></div><div><dt>Trust</dt><dd>${row ? row.trust : 'not met'}</dd></div><div class="wide"><dt>Respect</dt><dd>${row ? row.respect : 'not met'}</dd></div></dl>
+                ${ui.sect('What they have answered you', html`<dl class="facts" style="margin-top:0"><div><dt>Accepted</dt><dd>${ans.accepted}</dd></div><div><dt>Refused</dt><dd>${ans.refused}</dd></div><div class="wide"><dt>Unanswered</dt><dd>${ans.unanswered}</dd></div></dl>`, { key: 'answers' })}${ui.diary(s)}`,
             main: html`${G.failureBox(route)}
                 ${share('Whom', ui.pager(whom, { key: 'whom', noun: 'people', title: 'Whom to ask', bodyCls: 'chips', render: (id) => chip(`#/propose?to=${id}&kind=${sel[0]}`, nameOf(id), id === to) }), { key: 'whom', n: whom.length, unit: 0.7 })}
                 ${ui.sect('What to ask', html`<div class="pick">${kinds.map(kindRow)}</div>`, { key: 'kinds' })}
