@@ -2,8 +2,9 @@
 
 Scope: `695b0607`, independently staged over `99b58621`. Approve this bounded
 producer representation fix; no P1/P2 finding remains in this slice. The
-pending mutation staging identity work and actual mutant reruns are outside
-this approval.
+mutation staging identity investigation is complete as a separate diagnostic;
+its result does not qualify this event report fix. Actual mutant reruns are
+outside this approval.
 
 ## The empty collection has a complete, nonempty representation
 
@@ -57,5 +58,8 @@ to this fix.
 
 `git diff --check` passes for this review. No Cargo build, CLI run, Native/Lean
 gate, full suite, PostgreSQL operation, performance measurement or actual
-released-projectile/repeated-eye mutant pipeline was invoked by the reviewer.
-Those actual reruns remain required before closing mutation qualification.
+released-projectile, repeated-eye or duplicate-boss-surge-or-reward mutant
+pipeline was invoked by the reviewer. All three encountered the empty-event
+admission defect and require actual V5 reruns. Those reruns alone cannot close
+mutation qualification: the known clean parent-width counterexample remains
+a separate qualification blocker.
