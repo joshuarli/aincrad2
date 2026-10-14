@@ -1,0 +1,109 @@
+/* Direction K, the ledger of commands. Loaded after review4/h/h.css. Left leaf: a large foe block (the banded bar is the page's
+   weight) and the beat and log. Right leaf: your status block first and largest, then the five heads as five ruled lines of plain
+   text commands with their cost beside them (a coloured underline says where each move sits against the foe's blow), the aim parts
+   under Strike, and the cursor move's timeline docked below. */
+.recto .kind { margin-bottom: var(--s2); }
+.party.kparty { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s2) var(--s3) var(--s3); background: var(--sunken); }
+.party.kparty .pbig { font-size: 40px; }
+.party.kparty .pbar.meter { height: 20px; background: linear-gradient(to right, var(--fill) calc(var(--share) * 1%), var(--surface) 0); }
+.party.kparty .g1 .meter { height: 12px; }
+
+.ctable { margin-top: var(--s3); border-top: 1px solid var(--rule); }
+.crow { display: grid; grid-template-columns: 76px 1fr; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.crow .sc { font-size: 15px; }
+.cflow { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.ci { display: inline-flex; align-items: baseline; gap: var(--s2); color: var(--ink); text-decoration: none; padding: 0 1px; }
+.ci b { font: 400 var(--t-body) / 1.4 var(--serif); border-bottom: 2px solid var(--rule); }
+.ci.grn b { border-bottom-color: var(--good); } .ci.amb b { border-bottom-color: var(--fatigue); } .ci.rus b { border-bottom-color: var(--accent); }
+.ci.mut b { border-bottom-color: var(--rule); }
+.ci span { font: 400 var(--t-small) / 1.4 var(--serif); }
+.ci .st { color: var(--stamina); } .ci .fo { color: var(--c-player); } .ci .mu { color: var(--muted); }
+.ci.alone b { color: var(--muted); }
+.ci:hover b { border-bottom-width: 3px; }
+.ci.cur { background: var(--sunken); outline: 1px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.ci.cur b { font-weight: 600; }
+.csub { display: flex; align-items: center; justify-content: space-between; padding: var(--s1) 0 var(--s2) calc(76px + var(--s3)); border-bottom: 1px solid var(--rule); }
+.csub .al { font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+
+/* ---- the foe: a name, a segmented bar drawn from the bands the person perceives, what is known ------------------------------------- */
+.foewrap { margin-bottom: var(--s2); }
+.foe { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sunken); padding: var(--s2) var(--s3) var(--s2); }
+.foe .fh { display: flex; align-items: baseline; gap: var(--s3); }
+.foe .fn { font: 600 var(--t-title) / 1.2 var(--serif); }
+.foe .fb { margin-left: auto; font: 400 var(--t-body) / 1.2 var(--serif); color: var(--muted); }
+.foe .exact { font: 400 var(--t-body) / 1.2 var(--serif); color: var(--ink); }
+.foe .exact b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.foe .src { font: 400 var(--t-small) / 1.2 var(--serif); color: var(--muted); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1px var(--s2); background: var(--surface); }
+.bandbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: var(--s2) 0; }
+.bandbar i { display: block; height: 16px; border-radius: 2px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); font: 400 var(--t-small) / 16px var(--serif); font-style: normal; text-align: center; color: #fff; }
+.bandbar i.on { background: var(--hp-low); box-shadow: none; }
+.foe .fc { display: flex; justify-content: space-between; gap: var(--s3); font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+.foe.big { padding: var(--s3); }
+.foe.big .fn { font-size: var(--t-display); }
+.foe.big .bandbar i { height: 26px; line-height: 26px; }
+.foe.big .bandbar { margin: var(--s3) 0 var(--s2); }
+.foe.big .fc { flex-direction: column; gap: 0; }
+
+/* aim parts: one segmented strip, not six buttons */
+.aim { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.aimset { display: inline-flex; border: 1px solid var(--muted); border-radius: var(--radius); overflow: hidden; }
+.aimset a { padding: 1px var(--s3); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--ink); text-decoration: none; border-left: 1px solid var(--rule); }
+.aimset a:first-child { border-left: 0; }
+.aimset a:hover { background: var(--sunken); }
+
+/* your status: classic party block, vitality large, three smaller bars */
+.party .lh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--s1); }
+.party .pn { font: 400 var(--t-small) / 1.2 var(--serif); }
+.party .pv { display: flex; align-items: baseline; justify-content: space-between; }
+.party .pk { font: 400 var(--t-body) / 1.2 var(--serif); color: var(--muted); }
+.party .pbig { font: 600 32px / 1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.party .pbig i { font-style: normal; font-weight: 400; font-size: var(--t-body); color: var(--muted); }
+.party .pbar.meter { display: block; width: 100%; height: 16px; border-radius: 3px; margin: var(--s1) 0 var(--s2); }
+.party .p3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.party .g1 .k { display: flex; justify-content: space-between; align-items: baseline; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s1); }
+.party .g1 .k b { font: 600 var(--t-body) / 1 var(--serif); color: var(--ink); }
+.party .g1 .k b i { font-style: normal; font-weight: 400; font-size: var(--t-small); color: var(--muted); }
+.party .g1 .meter { display: block; width: 100%; height: 10px; border-radius: 3px; }
+
+/* the detail of the cursor move, docked: where it sits against the foe's blow */
+.dpane { margin-top: var(--s3); border-top: 1px solid var(--ink); padding-top: var(--s2); }
+.dpane .dh { display: flex; align-items: baseline; gap: var(--s3); }
+.dpane .dn { font: 600 var(--t-title) / 1.2 var(--serif); }
+.dpane .dt { font: 400 var(--t-small) / 1.2 var(--serif); color: var(--muted); }
+.dpane .dc { margin-left: auto; font: 400 var(--t-small) / 1.2 var(--serif); color: var(--stamina); }
+.tline { position: relative; height: 12px; margin: 26px 0 var(--s1); background: var(--sunken); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--rule); }
+.tline .ph { position: absolute; top: 0; bottom: 0; }
+.tline .su, .tline .rc { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 5px); opacity: .55; }
+.tline .hd { background: var(--good); border-radius: 2px; }
+.tline .blow { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--accent); }
+.tline .blow em { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); white-space: nowrap; font: 400 var(--t-small) / 1.3 var(--serif); font-style: normal; color: var(--accent); }
+.tline .blow em b { font-weight: 600; }
+.tax { display: grid; grid-template-columns: 8.3% 8.3% 50% 1fr; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); margin-bottom: var(--s2); }
+.tax span:nth-child(2) { white-space: nowrap; }
+.tax span:nth-child(3) { white-space: nowrap; padding-left: 28px; }
+.dpane dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+.dpane dl > div { display: grid; grid-template-columns: 76px 1fr; gap: var(--s2); padding: 3px 0; border-bottom: 1px solid var(--rule); }
+.dpane dt { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.dpane dd { margin: 0; font: 400 var(--t-small) / 1.4 var(--serif); }
+.dpane .hot { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 1300px) {
+    .recto .kind { margin-bottom: var(--s1); }
+    .party.kparty { padding: var(--s1) var(--s3) var(--s2); }
+    .party.kparty .pbig { font-size: 30px; }
+    .party.kparty .pbar.meter { height: 14px; margin: 2px 0 var(--s1); }
+    .party.kparty .g1 .meter { height: 8px; }
+    .party .lh { margin-bottom: 0; }
+    .ctable { margin-top: var(--s2); }
+    .crow { grid-template-columns: 66px 1fr; padding: 3px 0; gap: var(--s2); }
+    .cflow { column-gap: var(--s3); }
+    .csub { padding: 2px 0 var(--s1) 74px; }
+    .foe.big { padding: var(--s2) var(--s3); }
+    .foe.big .fn { font-size: 22px; }
+    .foe.big .bandbar { margin: var(--s2) 0; }
+    .foe.big .bandbar i { height: 20px; line-height: 20px; }
+    .dpane { margin-top: var(--s2); }
+    .tline { margin-top: 22px; }
+    .dpane dl > div { padding: 1px 0; grid-template-columns: 62px 1fr; }
+    .dpane dl { column-gap: var(--s3); }
+}
