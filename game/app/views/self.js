@@ -466,7 +466,7 @@
 
     // The four lanes of the life on one axis of days: a dotted line while a figure has not moved, a step line when it has, a dot at the figure now, the day line.
     function lanesFigure(s, hist) {
-        const W = 598, X0 = 160, X1 = 586, ROW = 22, today = fmt.day(s.t), days = Math.max(7, today + 1), span = days * 1440;
+        const W = 598, X0 = 160, X1 = 586, ROW = 20, today = fmt.day(s.t), days = Math.max(7, today + 1), span = days * 1440;
         const x = (t) => (X0 + (Math.min(t, span) / span) * (X1 - X0)).toFixed(1);
         const rows = [
             ['Level', `${s.level}`, hist.map((h) => [h[0], h[1]]), 1, Math.max(2, s.level), 'var(--xp)'],
@@ -480,7 +480,7 @@
             const top = i * ROW, y = (v) => (hi === lo ? top + ROW / 2 : top + ROW - 5 - ((v - lo) / (hi - lo)) * (ROW - 10)).toFixed(1);
             if (i % 2 === 1) svg += `<rect x="0" y="${top}" width="${W}" height="${ROW}" style="fill:var(--sunken)" opacity=".5"/>`;
             svg += `<line x1="0" y1="${top + ROW}" x2="${W}" y2="${top + ROW}" style="stroke:var(--rule)"/>`;
-            svg += text(4, top + 16, label) + text(150, top + 16, now, ' text-anchor="end"');
+            svg += text(4, top + 15, label) + text(150, top + 15, now, ' text-anchor="end"');
             let d = '';
             pts.forEach(([t, v], k) => { d += k === 0 ? `M${x(t)} ${y(v)}` : `H${x(t)}V${y(v)}`; });
             d += `H${X1}`;

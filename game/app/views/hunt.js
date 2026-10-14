@@ -39,7 +39,7 @@
                     <div class="row"><span>Drinks a draught below ${potion}%</span><span class="detail">${health(potion)} health</span></div>`, { key: 'orders' })}
                 ${ui.sect('Hunt', html`<div class="setrow" data-key="setup">${ui.stepper('huntHours', hours, { min: 1, max: 3, unit: 'h', tip: 'Hours to hunt\nThe realm takes one hour at a time; more answers invalid-params.' })}<span class="detail">one hour at a time</span>
                         <span class="after" data-tip="Fatigue after\n${last ? `An hour last time cost ${per}.` : 'You have not hunted here yet, so an hour is a guess.'}">Fatigue after: <b class="fat">${after}</b> / 1,000, if an hour costs ${per}</span></div>
-                    <div>${ui.line(null, `Hunt ${hours} h.`, [{ text: `${s.fatigue} → ${after} fatigue`, tone: 'fat' }], { act: 'hunt', args: { hours }, first: true, key: 'hunt', sub: `an hour on ${p.name}${last ? '' : '; you have not hunted here, so the cost is a guess'}` })}</div>`, { key: 'hunt-sect' })}`,
+                    <div>${ui.line(null, `Hunt ${hours} h.`, [], { act: 'hunt', args: { hours }, first: true, key: 'hunt', sub: `an hour on ${p.name}${last ? '' : '; you have not hunted here, so the cost is a guess'}` })}</div>`, { key: 'hunt-sect' })}`,
         };
     };
 })();

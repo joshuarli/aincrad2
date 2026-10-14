@@ -176,7 +176,6 @@
         return {
             title: name,
             shut: 'end',
-            tone: 'battle',
             kind: `Day ${fmt.day(at)} · ${fmt.clock(at)} · ${placeName(d.where)}`,
             heading: ui.ref('player', name, { id: D().me.id, tier: 0, gone: true }),
             plate: ui.plate({ place: d.where !== undefined ? d.where : s.loc, caption: 'The hour the seat closed.' }),
@@ -210,7 +209,6 @@
         return {
             title,
             shut: real ? 'end' : undefined,
-            tone: 'battle',
             kind: `Day ${why === 'floor-cleared' ? f.day : day} · ${real ? 'the run has ended' : 'how this ending is told'}`,
             heading: title,
             plate,

@@ -378,9 +378,8 @@
             title: 'Messages',
             kind: 'Messages',
             heading: open.length ? `${open.length} waiting for your answer` : 'Nothing waits on you',
-            tone: 'player',
             plate: ui.plate({ key: 'messages', title: 'Letters', caption: open.length ? (open.length === 1 ? 'One is waiting for your answer.' : `${open.length} are waiting for your answer.`) : 'Nothing is waiting.' }),
-            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Waiting</dt><dd>${open.length}</dd></div><div><dt>Open promises</dt><dd>${n('active') + n('proposed')}</dd></div><div><dt>Kept</dt><dd>${n('kept')}</dd></div><div><dt>Lapsed</dt><dd>${n('lapsed') + n('refused')}</dd></div></dl>
+            main: html`<dl class="facts" data-key="facts"><div><dt>Waiting</dt><dd>${open.length}</dd></div><div><dt>Open promises</dt><dd>${n('active') + n('proposed')}</dd></div><div><dt>Kept</dt><dd>${n('kept')}</dd></div><div><dt>Lapsed</dt><dd>${n('lapsed') + n('refused')}</dd></div></dl>
                 ${G.failureBox(route)}${asks}${promises}${offers}`,
         };
     };
@@ -401,10 +400,9 @@
             title: 'People',
             kind: 'Who you know, and what you are to each other',
             heading: html`${rows.length} known ${ui.hint('Your own reckoning in the pack’s words: warmth, trust and respect as three ladders of pips, and how well you know them. They hold their own of you; you cannot see it. The dead are told by the name alone.')}`,
-            tone: 'player',
             plate: ui.plate({ key: 'people', title: 'People', caption: `${rows.filter((x) => x.friend).length} friends among ${rows.length} you know.` }),
             left: html`${sight}${ui.diary(s)}`,
-            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Friends</dt><dd>${rows.filter((x) => x.friend).length}</dd></div><div><dt>Known</dt><dd>${rows.length}</dd></div><div><dt>In sight</dt><dd>${here.length}</dd></div><div><dt>Not met</dt><dd>${strangers.length}</dd></div></dl>
+            main: html`<dl class="facts" data-key="facts"><div><dt>Friends</dt><dd>${rows.filter((x) => x.friend).length}</dd></div><div><dt>Known</dt><dd>${rows.length}</dd></div><div><dt>In sight</dt><dd>${here.length}</dd></div><div><dt>Not met</dt><dd>${strangers.length}</dd></div></dl>
                 ${share('You know', known.length ? ui.pager(known, { key: 'people', noun: 'people', title: 'People you know', colW: 520, render: row }) : empty('No one by that name.'), { key: 'known', aside: findBox('people-find', 'pfind', 'Find by name'), n: known.length, unit: 1.5 })}`,
         };
     };
@@ -479,9 +477,8 @@
             title: 'What you know',
             kind: 'What you hold to be true',
             heading: html`${all.length} held ${ui.hint(`Each line says how sure you are (${words('belief-confidence').join(', ')}), how old it is (${words('belief-age').join(', ')}) and how it reached you.`)}`,
-            tone: 'player',
             plate: ui.plate({ key: 'knowledge', title: 'What you know', caption: `${told.length} told to you, ${seen.length} seen yourself.` }),
-            left: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Seen</dt><dd>${seen.length}</dd></div><div><dt>Told</dt><dd>${told.length}</dd></div><div><dt>On your map</dt><dd>${new Set([...s.stood, ...s.knownWays]).size}</dd></div><div class="wide"><dt>Certain</dt><dd>${all.filter((b) => b.conf === 'certain').length}</dd></div></dl>
+            left: html`<dl class="facts" data-key="facts"><div><dt>Seen</dt><dd>${seen.length}</dd></div><div><dt>Told</dt><dd>${told.length}</dd></div><div><dt>On your map</dt><dd>${new Set([...s.stood, ...s.knownWays]).size}</dd></div><div class="wide"><dt>Certain</dt><dd>${all.filter((b) => b.conf === 'certain').length}</dd></div></dl>
                 ${ui.sect('How sure, in order', scale('belief-confidence'), { key: 'sure' })}${ui.sect('How old, in order', scale('belief-age'), { key: 'old' })}${ui.diary(s)}`,
             main: html`<div class="toolrow" style="justify-content:flex-end;margin:0" data-key="find">${findBox('know-find', 'kfind', 'Find a belief')}</div>
                 ${group('Told to you', told, 'told', 1)}${group('Seen yourself', seen, 'seen', 1)}`,
@@ -502,10 +499,9 @@
             title: 'Mind',
             kind: 'The plan, and your say over it',
             heading: html`Mind ${ui.hint('Prototype note\nThe observation’s mind is empty for an external controller: no career, no goals, no intention. This is the plan a native player of the same character held in a run of the same seed. For a person to read their own plan the observation would have to carry it: a contract change, not made here.')}`,
-            tone: 'player',
             plate: ui.plate({ key: 'mind', title: 'Mind', caption: `A life of ${plan.career.text}.` }),
             left: html`${share('Temperament', ui.pager(PD().axes, { key: 'temper', noun: 'axes', title: 'Temperament', colW: 420, bodyCls: 'temper', render: axis }), { key: 'temper', n: PD().axes.length, unit: 0.04 })}${ui.diary(s)}`,
-            main: html`<dl class="facts" data-key="facts" style="margin-top:0"><div class="wide"><dt>Way of life</dt><dd>${fmt.cap(plan.career.text)}</dd></div><div><dt>Aims</dt><dd>${plan.aims.length}</dd></div><div><dt>Drink below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leave below</dt><dd>${pol.retreat_below / 10}%</dd></div></dl>
+            main: html`<dl class="facts" data-key="facts"><div class="wide"><dt>Way of life</dt><dd>${fmt.cap(plan.career.text)}</dd></div><div><dt>Aims</dt><dd>${plan.aims.length}</dd></div><div><dt>Drink below</dt><dd>${pol.potion_below / 10}%</dd></div><div><dt>Leave below</dt><dd>${pol.retreat_below / 10}%</dd></div></dl>
                 ${share('The plan', ui.pager(planRows, { key: 'plan', noun: 'plan rows', title: 'The plan', render: planRow }), { key: 'plan', n: planRows.length, unit: 1.3 })}
                 ${ui.sect('Who acts when you do not answer', html`<div class="pick modes">${modes.map(mode)}</div>`, { key: 'modes' })}`,
         };
@@ -526,10 +522,9 @@
             title: 'Propose',
             kind: 'Propose · asking someone',
             heading: html`Ask ${to !== undefined ? ui.person(to) : 'someone'} ${ui.hint('What they will say is not yours to see: you see only what they have answered you before. The pack has more kinds; these five are the ones whose answers were captured.')}`,
-            tone: 'player',
             plate: ui.plate({ key: 'propose', title: 'Asking', caption: to !== undefined ? `Asking ${nameOf(to)}.` : 'Asking no one yet.' }),
-            left: html`<dl class="facts" data-key="facts" style="margin-top:0"><div><dt>Warmth</dt><dd>${row ? row.warmth : 'not met'}</dd></div><div><dt>Trust</dt><dd>${row ? row.trust : 'not met'}</dd></div><div class="wide"><dt>Respect</dt><dd>${row ? row.respect : 'not met'}</dd></div></dl>
-                ${ui.sect('What they have answered you', html`<dl class="facts" style="margin-top:0"><div><dt>Accepted</dt><dd>${ans.accepted}</dd></div><div><dt>Refused</dt><dd>${ans.refused}</dd></div><div class="wide"><dt>Unanswered</dt><dd>${ans.unanswered}</dd></div></dl>`, { key: 'answers' })}${ui.diary(s)}`,
+            left: html`<dl class="facts" data-key="facts"><div><dt>Warmth</dt><dd>${row ? row.warmth : 'not met'}</dd></div><div><dt>Trust</dt><dd>${row ? row.trust : 'not met'}</dd></div><div class="wide"><dt>Respect</dt><dd>${row ? row.respect : 'not met'}</dd></div></dl>
+                ${ui.sect('What they have answered you', html`<dl class="facts"><div><dt>Accepted</dt><dd>${ans.accepted}</dd></div><div><dt>Refused</dt><dd>${ans.refused}</dd></div><div class="wide"><dt>Unanswered</dt><dd>${ans.unanswered}</dd></div></dl>`, { key: 'answers' })}${ui.diary(s)}`,
             main: html`${G.failureBox(route)}
                 ${share('Whom', ui.pager(whom, { key: 'whom', noun: 'people', title: 'Whom to ask', bodyCls: 'chips', render: (id) => chip(`#/propose?to=${id}&kind=${sel[0]}`, nameOf(id), id === to) }), { key: 'whom', n: whom.length, unit: 0.7 })}
                 ${ui.sect('What to ask', html`<div class="pick">${kinds.map(kindRow)}</div>`, { key: 'kinds' })}

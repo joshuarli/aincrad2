@@ -91,6 +91,7 @@ body {
 .lplate:empty { display: none; }
 .lbody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .lbody > .diary { flex: 1 1 0; min-height: 0; }
+.lbody > .facts { margin-top: var(--s3); }
 .lbody > .flowed { flex: 1 1 0; min-height: 0; display: flex; flex-direction: row; gap: var(--s3); overflow: hidden; }
 .lbody > .flowed > * { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .sbody > .diary { margin: 0; height: 100%; }
@@ -285,7 +286,7 @@ b.col, b.xp { font-weight: 600; }
 .ref.tr { color: var(--lore); }
 .ref.tr.flaw { color: var(--bad); }
 .ref sup, .tr sup { font-size: var(--t-small); color: var(--muted); vertical-align: baseline; margin-left: 2px; position: static; }
-.ref.open { background: color-mix(in srgb, var(--k, var(--ink)) 12%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k, var(--ink)) 12%, var(--surface)); }
+.ref.open { background: var(--sunken); box-shadow: 0 0 0 3px var(--sunken); }
 .ref .ic, .row .ic, .detail .ic { width: 20px; height: 20px; margin: 0 var(--s1) 0 0; vertical-align: -5px; }
 
 /* sections: a small-caps head over a hairline */
@@ -348,7 +349,7 @@ div.go { cursor: default; }
 .ask .said { grid-column: 1; font: 400 var(--t-title) / 1.4 var(--serif); }
 .ask .who { grid-column: 1 / -1; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .ask .btns { grid-column: 2; grid-row: 1; margin-top: var(--s1); }
-.ask .detail { grid-column: 1; margin-top: var(--s1); }
+.ask .detail { grid-column: 1 / -1; margin-top: var(--s1); }
 .ask .facts { grid-column: 1 / -1; }
 
 /* facts: the report's strip, without cell borders */
@@ -443,8 +444,9 @@ div.go { cursor: default; }
     .ported .tight .row, .ported .sect.tight .row { padding: 1px 0; }
     .ported .facts.wide.tight > div { padding: 1px 0; }
     .ported .fig { margin-top: var(--s2); }
-    .ported .fig .figure svg.lanes { width: 72%; }
-    .ported .liferow { padding: var(--s1) 0; }
+    .ported .liferow { padding: 0; }
+    .ported .facts.wide.tight > div { padding: 0; }
+    .ported .who3 .row { padding: 1px 0; }
     .ported .ask { margin-top: 0; }
     .wearbar, .wearbar .meter { width: 64px; }
     .diary { margin-top: var(--s2); }
