@@ -252,7 +252,7 @@ pub fn digest_file(path: &Path) -> Result<String, String> {
 pub(crate) fn executing_executable_path() -> Result<PathBuf, String> {
     // The kernel-provided procfs link continues to identify this image after its pathname is
     // replaced or unlinked. Reading or canonicalizing the link would lose that inode identity.
-    Ok(PathBuf::from("/proc/self/exe"))
+    Ok(crate::child_group::executing_driver().to_path_buf())
 }
 
 /// Keeps the existing path lookup on platforms without Linux's executable-image procfs link.

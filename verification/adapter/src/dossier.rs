@@ -1015,7 +1015,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path, reaping: &crate::
         cases.push(serde_json::json!({"id": format!("seed-{seed}"), "status": status, "steps_requested": minutes, "steps_agreed": if status == Status::Pass { minutes } else { 0 }, "actual_hash": actual_hash, "adapter_hash": adapter_hash, "exit": record.exit, "reason": record.reason}));
     }
     let statuses = cases.iter().map(|c| serde_json::from_value(c["status"].clone()).expect("serialized status"));
-    Ok(serde_json::json!({"schema": "a2-nominated-build-parity/1", "status": crate::status::aggregate(statuses), "release": request.release.blake3, "executable": request.executable.blake3, "adapter": evidence::digest_file(&std::env::current_exe().map_err(|e| e.to_string())?)?, "engine": a2_release::EngineDescriptor::current(), "days": request.days, "cases": cases}))
+    Ok(serde_json::json!({"schema": "a2-nominated-build-parity/1", "status": crate::status::aggregate(statuses), "release": request.release.blake3, "executable": request.executable.blake3, "adapter": evidence::digest_file(&evidence::executing_executable_path()?)?, "engine": a2_release::EngineDescriptor::current(), "days": request.days, "cases": cases}))
 }
 
 #[cfg(test)]
