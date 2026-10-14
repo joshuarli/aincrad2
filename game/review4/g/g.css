@@ -214,3 +214,22 @@ a.row .nm .u { text-decoration: underline; text-decoration-thickness: 1px; text-
 .mapbox .pt { white-space: nowrap; }
 .mapbox .wf { left: 24%; top: 72%; } .mapbox .eh { left: 74%; top: 72%; }
 @media (max-width: 1300px) { .mapbox { height: 236px; margin-top: 8px; } .mapbox .here { top: 40%; } .mapbox .wf, .mapbox .eh { top: 68%; } }
+
+/* the fight: all 17 moves at once, two columns of two-line rows */
+.moves { column-gap: 26px; align-items: start; }
+.lh.mg { margin-top: 12px; } .moves > div > .lh.mg:first-child { margin-top: 0; }
+.row.mv { padding: 3px 0; gap: 10px; }
+.row.mv .nm { font-size: var(--g-text); }
+.row.mv .sb { font-size: 13px; }
+.row.mv .fg { font-size: 14px; }
+.row.mv .tk { margin: 0; font-size: 13px; color: var(--ink); }
+.row.mv.cur .nm { font-weight: 600; }
+@media (max-width: 1300px) { .lh.mg { margin-top: 7px; } .row.mv { padding: 2px 0; } }
+.row.mv { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; }
+.row.mv .tx { display: contents; }
+.row.mv .nm { grid-column: 1; grid-row: 1; }
+.row.mv .fg { grid-column: 2; grid-row: 1; }
+.row.mv .sb { grid-column: 1 / span 2; grid-row: 2; white-space: nowrap; }
+.moves { column-gap: 18px; }
+.row.mv .sb, .row.mv .tk { font-size: 12.5px; }
+.cols2.moves { grid-template-columns: 1.1fr 1fr; }
