@@ -1,34 +1,152 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **winding down 2026-10-14**. This charter was written against the 2026-10-12
-deep-simulation merge; its original paths and line numbers are historical
-starting points. The deliverables have since been implemented to varying
-degrees. Current evidence and remaining close work are summarized below and in
-`verification/REPORT.md`.
+Status: **paused 2026-10-14, at the owner's request**. The campaign is not
+complete or release-qualified. The integrated work and this handoff are on
+`main`; future work stays on `main`, not a separate campaign branch.
 
-## Current execution
+## Handoff
 
-The campaign branch is at `ba58ae11`; the V4 evidence subject is frozen at
-source `1412`. Native causal source is unchanged from `main` `d1c399a7`.
-Determinism passed at `f3540193`; the configured battle-health check there still
-fails two criteria. V2 full verification completed its 18 rows nonpassing,
-with the actual completion rows recorded. V4 release comparisons passed within
-their recorded scope; information had 46 passes and two observed, inconclusive
-divergences, so it is not an overall pass. All R8 rows remain unqualified.
-Runnable A06–A11, A39 and A42 developmental captures are complete. The current
-29-mutation run is still running; three exact R6 operations remain missing.
-D6 remains blocked by the
-source-pinned public mutation-detection refusal recorded in
-`verification/reviews/public-dossier-current-boundary.md`.
+**Resume:** “Resume this paused campaign on main from
+`docs/CAMPAIGN-LEAN-VERIFICATION.md`. Preserve the recorded reds, finish the
+remaining close work by its actual risk, then carry the Lean layer forward
+into aincrad3 as recommended below.”
 
-P8 ultrareview and its P2 fixes are complete; scoped-review hashes are verified
-at `1412` and `REVIEW` `69c8`. A new CLI build and reruns of the two mutations
-affected by empty-collection report encoding are needed after that fix. Other
-checks should be selected by the risks of changed components; unchanged
-foundation and battle components retain their existing pins. P7 cold timing has one
-valid sample; warm window 3 is running. Strict aggregate process-tree RSS is
-unavailable. Busy-host deferrals are not passes. The previous handoff below is
-a dated starting-state record, not the current task list.
+First command:
+
+```sh
+cd /home/josh/d/aincrad2 && git status --short && make help
+```
+
+Read `docs/VISION.md`, `docs/ROADMAP.md`, `verification/REPORT.md`,
+`verification/reviews/current-mutation-failures.md`,
+`verification/reviews/current-matrix-boundaries.md` and
+`verification/reviews/public-dossier-current-boundary.md` before choosing work.
+The charter's older branch/worktree instructions below are superseded by the
+owner's main-only instruction. Do not restart a broad gate just because a
+documentation commit changed the branch tip.
+
+**State:** main contains the source fixes, independent reviews, final report
+and all finished winddown items. Latest executable evidence uses V5 source
+`9364c9d9`; preceding V4 evidence uses `1412cf48`. Native causal inputs remain
+unchanged from `d1c399a7`, including after the presentation merge `f19e595a`.
+Normal V5 CLI digest is
+`998bf69edf08499ee87c92e3e4f08d9d85756c56b3da013a772ecb07cf1fc029`;
+normal Native semantics are
+`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`.
+Mutation clones have a separate reduced-workspace subject, not current-Native
+qualification. All source, review and corpus inputs required to resume are
+committed. Build caches, raw diagnostics and scripts under `.work/` are
+disposable: recreate them from committed inputs if absent.
+
+- Lean: 728 registered theorems, 59 modules, eight guards, fresh kernel replay,
+  zero axioms outside the allow-list. Formal decisions: 17 approved and 38
+  rejected; seven older review requirements remain not-run. This is not a
+  percentage of Rust behavior proved.
+- Actual V2 full profile finished all 18 rows nonpassing. Foundation exhaustive
+  comparison completed 75,792,533 cases in 795 shards; battle comparison
+  completed 64,256 cases. Keep their original source pins.
+- V3 actual PostgreSQL drills passed 13 cases and removed their owned database.
+  Native determinism passed five seeds and 3,630 fights. Native full CI and
+  configured battle-health checks remain red; do not weaken their tests or
+  change balance to close this verification campaign.
+- V4 release comparisons passed 117 recipes and 113 init wire cases.
+  Information: 46 pass plus two observed, inconclusive divergences;
+  small-state 256/256. A06–A11, A39 and A42 captures are developmental only;
+  all 50 R8 requirements remain not-run/unqualified.
+- All 29 runnable V4 mutation attempts finished: 21 pass, eight fail.
+  After the event-array report fix, actual V5 projectile and duplicate-boss
+  reruns detected their exact expected divergences with zero clean mismatches.
+  Repeated-eye reached admission but remains uncredited for the clean
+  parent-width refusal mismatch. Four time mutations and detached-tissue also
+  remain uncredited for their documented clean prerequisites. The three exact
+  missing operations are `repeated-extraction`, `wrong-recipient` and
+  `stale-attestation-reuse`; no aliases or invented attempts were credited.
+- Current standalone status checks: contracts fail across 651 total
+  requirements, coverage fails across 11 (13 in the distinct full workflow),
+  matrix not-run across 50. The 1,775 classified fields are not 1,775 proofs.
+- D6 full nomination/reproduction remains structurally blocked by the
+  unqualified mutation handler and authoritative evidence obligations.
+  Private positive/negative Lean admission tests are component evidence only.
+- P7: one cold observation and three complete warm metric sets are valid;
+  a fourth warm-proof/affected-module sample is valid, but its audit timing was
+  discarded when the post-readiness check returned 75. Five repetitions and
+  budgets are incomplete. **perf gate deferred: host busy**. Strict aggregate
+  RSS and its caps remain unverified; recorded binary/corpus sizes are not
+  size-gate qualification.
+
+**Open lanes:** none. All already-started runs finished and were reaped.
+All 105 campaign worktrees were removed; their committed source remains
+recoverable. Twenty-eight fully merged branch pointers, including `lean`,
+were deleted without deleting their reachable commits. No campaign scheduler
+or active goal remains.
+
+**Parked historical snapshots:** the following unmerged `lean-*` pointers
+are retained, but are not working lanes or instructions to merge old trees.
+Most retain original commits whose changes were integrated by cherry-pick.
+Their state is parked history; their next step is inspection only if a
+specific recovery needs one. In particular `lean-matrix-producer`,
+`lean-server-group-ownership` and `lean-workflow-ownership` preserve
+superseded partial invocation glue, not pending fixes. Recreate a snapshot
+worktree under this repository's `.work/` only when needed. Unrelated
+non-Lean branches and worktrees were left untouched.
+
+```text
+lean-battle-hardening  lean-battle-pack-reader  lean-choice-privacy
+lean-codex-reader  lean-composition  lean-dossier
+lean-exhaustive-runners  lean-exhaustive-runners-followup  lean-extraction-reasons
+lean-formal-battle  lean-formal-foundation-arithmetic  lean-formal-foundation-state
+lean-formal-info  lean-formal-release  lean-formal-time
+lean-formal-world  lean-foundation-hardening  lean-foundation-retention
+lean-hardening  lean-heldout  lean-matrix-battle-pairs
+lean-matrix-cli  lean-matrix-foundation  lean-matrix-inventory
+lean-matrix-producer  lean-matrix-release-pairs  lean-missing-mutants
+lean-mutation-loop-target  lean-mutation-runner  lean-narration-reader
+lean-native-review  lean-pack-budget  lean-proof-admission
+lean-raw-horizon-diagnostic  lean-release-init-boundary  lean-release-init-fixtures
+lean-release-semantics  lean-report-current  lean-report-prep
+lean-review-battle-d128  lean-review-battle-pack-reader  lean-review-boundaries
+lean-review-cert-readiness  lean-review-choice  lean-review-codex
+lean-review-evidence  lean-review-evidence-final  lean-review-foundation-retention
+lean-review-matrix-pairs  lean-review-matrix-producer  lean-review-matrix-runner
+lean-review-narration-reader  lean-review-pack-budget  lean-review-proof-admission
+lean-review-release-init  lean-review-subject-export  lean-review-subject-exporter
+lean-review-tranche  lean-review-workflow  lean-review-world-pack-reader
+lean-server-group-ownership  lean-story-reader  lean-workflow
+lean-workflow-ownership  lean-world-reader-scout
+```
+
+**Not started, in order:** finish quiet-host P7/resource qualification using
+real, risk-scoped commands; resolve or explicitly park the exact conformance,
+review and missing-detector boundaries without changing frozen statements or
+failure policy; obtain genuinely qualified R6/R8 and D6 evidence if their
+implementation boundaries are addressed; update the final close report.
+A passing full profile or dossier is not obtainable merely by rerunning the
+present code. No owner approval is awaited for the already integrated fixes;
+future reference and proof-package ownership must be made explicit before
+migration.
+
+**Accepted aincrad3 recommendation:** close this Rust campaign honestly first,
+then choose and qualify a deliberate Aincrad2 reference for aincrad3. Its core
+was pinned to `fb98ecfd` at inspection, explicitly excluding live Lean work;
+that pin predates meaningful combat fixes. Carry the Lean models, contracts
+and corpora forward as one authoritative proof package, rather than maintaining
+two diverging copies. Add a Goose adapter and compare Rust, Goose and Lean
+on the same semantic cases. Model theorem statements can remain proved under
+the same definitions; Rust execution evidence cannot certify Goose and must
+not be transferred as qualification. Servers and PostgreSQL remain outside
+aincrad3's core scope. No migration or writes in aincrad3 occurred here.
+
+**Verified:** final reboot audit and clean-environment rehearsal pending.
+Repository-wide worktree-location compliance has four pre-existing exceptions:
+three unrelated `.claude/worktrees/` checkouts and aincrad3's external
+Aincrad2 reference. They are outside this campaign and were not moved or
+deleted. Host cron inspection failed because `crontab -l` could not read a
+user crontab; no cron or product wakeup was created by this campaign.
+
+## Historical execution notes
+
+The following dated records explain earlier source scopes; they are not the
+resume task list or commands to recreate deleted historical working lanes.
 
 The fresh root `make verification-check` at `1734ffeb` passed: 722 registered
 theorems in 59 modules, zero axioms outside `[propext, Classical.choice,
@@ -203,79 +321,6 @@ independent dossier reproduction, worldlab batch, full CI and determinism checks
 three-seed release/build comparison, O1 checks,
 performance gates and the campaign close are not claimed.
 
-## Previous handoff (paused 2026-10-13, at the owner's request)
-
-**Resume.** Prompt: *Resume `docs/CAMPAIGN-LEAN-VERIFICATION.md` at its handoff: rebase `lean-battle` onto `lean`,
-verify, then continue the sequence from P4 as the charter says.* First command:
-`cd /home/josh/d/aincrad2/.work/wt/lean && git status --short && make verification-check`
-(worktrees are recreated with `git worktree add .work/wt/<lane> -b lean-<lane> lean`).
-
-**State.**
-- Campaign branch `lean` (at `2abf8afa` plus this handoff commit), worktree `.work/wt/lean`, clean. It is not merged into `main` (the
-  owner's `main` moves; `lean` already contains `main` as of `81e2cd94`): merge it when wanted with
-  `git merge lean` from `main`. Nothing was pushed.
-- Merged this session: the P0 inventories (transitions, extraction, surfaces, `reference-v1` fragments, debt
-  register); P1 spine (Lean package, axiom audit, `leanchecker` replay, negative fixtures, wire v1, arithmetic
-  slice); P2 conformance C0 to C6 (op registry, wire v2, transition/trace modes, status aggregate, register
-  checks, shrinking, recipes, one consolidated mutation harness), foundation FND-01 to FND-10 with their drivers,
-  exhaustive runs (75.8M cases) and five mutations, and the read-only hooks; P3 information I1, release R1a to
-  R1c (partial) and world W1 and W2; independent reviews of foundation, information and release statements and
-  two re-reviews. `D122` to `D127` in `docs/DECISIONS.md`.
-- Last gates on the merged tree: `make verification-check` exit 0 (455 theorems in 37 modules, 0 axioms outside
-  the allow-list, `leanchecker --fresh` replay) at `2abf8afa`; `make verification-negative` and
-  `make verification-smoke` exit 0 at `ab8b94b5` (before the release merge; not re-run since).
-- O1 safety fixes landed on `lean`: `fix(agent)` the guild marshal's unknown-location order (I-F04),
-  `fix(sim)` journal citations of unknown events (I-F07), `fix(sim)` stowing an unknown item (W-D1), and the
-  unchecked `wake_gen` increments (W-F3). Each changed the engine identity; `make determinism` and
-  `worldlab batch`/`compare` have NOT been run for them or for the hooks (owed at the close).
-- Known red on the branch: `a2-verification contracts check` and `coverage check` exit 1 (unmapped transitions,
-  domains without a driver); the baseline failures of the deep-simulation close (`morale-cascade`,
-  `narration-reads-well`, `every_fast_check_suite_passes_on_the_shipped_packs`, `karma_replayed...`,
-  `a_link_names_its_floor...`, `tests::allocation_measurement_preserves_hash_and_excludes_persistence`,
-  `make exercise`) are not this campaign's.
-- Statements not yet `reviewed` (a re-review lane must pass them): FND-02, 04, 06, 07, 08, 09, 10 (corrected,
-  awaiting re-review); INF-03 (`claim-overstated`), INF-04 and INF-13 (weaker than the contract: INF-13's claim
-  step can correct a told incident from the true doer); REL-01 (honest slice), REL-05, REL-08 (does not pin the
-  manifest to its bytes); every world and battle statement (never reviewed).
-- Known harness gap: world's four time mutations and battle's five fight mutations use `command conform`
-  expect files and were detected only by a manual in-place patch-build-conform run, not through
-  `mutation-check`; confirm the consolidated harness accepts them first.
-- One exception to X3: `verification/corpus/releases/gen/layout.py` (a Python field-layout generator) was not
-  ported to Rust.
-
-**Open lanes.**
-- `lean-battle` (worktree `.work/wt/battle`, parked at `184fc92c`, `wip`): BTL-01 to 06, 13 to 15 and the
-  anatomical BTL-18 are green on it (B1); B2 (BTL-07 to 12, 16, 17, 18 rest: the `battle-fight` domain, 17 fight
-  theorems, 45 trace and 43 transition cases) is committed but unverified after its last corpus edits. It also
-  carries two engine commits to keep: `47217319 fix(battle): name a new ground zone without overflowing its u8
-  identity` and `ef100f05 test(battle): pin that Battle::new does not validate its setup`. Next: `git rebase
-  lean` (shared files conflict: use the per-theorem registry merge, union the append-style files, take `lean`'s
-  `mutation.rs`), then `make verification-check`, `-negative`, `-smoke`, then run the fight corpus and
-  mutations through the harness. B-F04, F06, F07, F09, F11, F12, F14, F15 have final rows in the debt register.
-- `lean-harness` (no worktree; recreate at `.work/wt/conformance`), `wip` commit on top of `lean`: two
-  unverified edits to `verification/adapter/src/{main,mutation}.rs` from the `conformance` worker that was
-  stopped during winddown (the likely `command conform` support the world and battle mutations need). Next:
-  review the diff, rebase, `make verification-smoke`, then `mutation-check` the world and battle mutations.
-  (An earlier removal of a merged `conformance` worktree lost two uncommitted files; they may be these.)
-
-**Not started, in order.** (1) Session domain over `GameSession` for TIM-06, 08, 09, 10, 11 and the retained-
-battle TIM-12 (A09, A10, A13 to A16); (2) release R7 and R8: the showcase body and Illfang instance proofs,
-coverage numbers for the 2,794 `safety:` fields, REL-10 to REL-12; (3) information I2 (INF-05 to 07, after
-battle B2); (4) durability D1 (TIM-13 to 15, INF-11, the drills of O2 against `postgres:18`); (5) composition
-(WLD-10 and WLD-11, BTL-20, INF-12, CMP-04, CMP-05, the R8 matrix A01 to A50 evidence and `matrix check`);
-(6) the 24 remaining R6 mutations; (7) re-review lanes for foundation, world, battle and the corrected
-information and release statements; (8) dossier K1, docs K2 (`docs/VERIFICATION-*.md`), P7 budgets, P8 close
-(`make ci`, `make determinism`, `worldlab batch`/`compare` for the O1 fixes, clean recheck from a fresh clone,
-`ultrareview`, `verification/REPORT.md`). Owner decisions owed: none required; the policy questions in the
-debt register (I-F03 and the other `policy-question` rows, the blind viewer keeping species and threat) are
-for the owner's read.
-
-**Verified.** Audit 1: `git worktree list` shows only `.work/wt/lean` and `.work/wt/battle`, both clean, the
-main checkout clean. Audit 2: no `/tmp`, `/var/folders` or `$TMPDIR` path in this document, the verification
-README, SPEC or Makefile; `.work/` is in `.git/info/exclude` and on ext4. Audit 3: `git branch --no-merged lean`
-shows only `lean-battle` of this campaign (parked, named above). Audit 4: no campaign process remains (two
-leftover mutation builds were stopped). Audit 5: this document and everything it names are committed on
-`lean`. Audit 6 (resume rehearsal) is recorded in the campaign log below.
 
 The goal: give Aincrad a small, independently executable mathematical specification of its most consequential
 rules (numbers, world state, schedulers, battle anatomy, content and release contracts, information boundaries,
