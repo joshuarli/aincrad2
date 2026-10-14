@@ -25,6 +25,14 @@ scenario-register limitation remains outside that approval. The
 keeps the reduced-workspace detector identity distinct from normal Native
 identity; successful named detection is not Native qualification.
 
+[Event divergence review](verification/reviews/closing-trace-events-review.md)
+approves the correction integrated at `9364c9d9`. Event detail strings now
+contain complete JSON arrays, including `[]`, rather than comma fragments;
+the report schema and strict admission checks are unchanged. The generated
+regression and ten conformance controls passed independently. Actual affected
+mutant reports must still be regenerated, and clean-prerequisite failures
+remain nonpassing.
+
 ## Findings
 
 No confirmed P1 or P2 finding remains in the reviewed campaign source. Unmet coverage and qualification obligations remain explicit in [the verification report](verification/REPORT.md); they are not promoted to passing results by this review.
