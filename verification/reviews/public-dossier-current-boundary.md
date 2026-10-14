@@ -74,7 +74,7 @@ not something to invent for this audit.
 ## Close map after the latest coordinator work
 
 The V2 `verification-full` run at this audit is still active, not complete. Its
-foundation stage completed 795 cases with zero mismatches; battle parent cases
+foundation stage completed 795 shards with zero mismatches; battle parent cases
 completed 256, and the 32,000-case loss-plain group passed while loss-grouped
 was still running. The retained log is `.work/evidence/closing-v2-full.log`.
 Do not classify this partial output as either a full pass or full failure. A
