@@ -7,6 +7,11 @@ at root `f3540193` and the follow-up verification freeze at detached source
 It is not a release
 qualification, certification, or proof that Rust implements every modeled rule.
 
+The committed report and review files preserve the outcomes and their scopes.
+Paths under `.work/` identify disposable diagnostics and build artifacts, not
+inputs required to resume. Rebuild missing artifacts from the committed source
+and corpus; do not promote a summary or a missing receipt into qualified evidence.
+
 ## Proof state
 
 The frozen staged-admission gate at `2ddd85ad` passed all 204 build jobs and
