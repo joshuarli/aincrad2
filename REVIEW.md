@@ -6,6 +6,16 @@ Scope: campaign changes since `9427d2f6`, including their production hooks and s
 
 The verification workspace remains separate from production and keeps missing evidence nonpassing. Independent review closed raw-replay proof admission, altered-copy rebinding, recycled group authority, lost-wait ownership, discarded cleanup errors and post-failure execution. Those source approvals do not establish complete model coverage or qualify a release. Frozen executable, recovery and resource checks remain separate closing obligations.
 
+The later closing fixes through `16782369` have independent scoped reviews:
+[executing-image hashing](verification/reviews/executing-image-hash-review.md),
+[drill reporting](verification/reviews/closing-drill-report-review.md),
+[workflow prerequisites](verification/reviews/closing-workflow-runtime-review.md)
+and [mutation build inputs](verification/reviews/mutation-embedded-inputs-review.md).
+These cover the observed deleted-path hashing, obsolete diagnostic scope,
+discarded failure transcript and incomplete test fixture, without weakening
+admission. Actual V3 smoke, drills and normal focused tests remain separate
+from these source approvals.
+
 ## Findings
 
 No confirmed P1 or P2 finding remains in the reviewed campaign source. Unmet coverage and qualification obligations remain explicit in [the verification report](verification/REPORT.md); they are not promoted to passing results by this review.
