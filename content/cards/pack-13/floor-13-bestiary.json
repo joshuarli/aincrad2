@@ -2317,7 +2317,7 @@
       "zones": [
         "cobbolds-almonds"
       ],
-      "level": 14,
+      "level": 13,
       "role": "skirmisher",
       "body": "insect",
       "bulk": 120,
@@ -2327,7 +2327,7 @@
         "endurance": 7,
         "perception": 12,
         "will": 7,
-        "experience": 14
+        "experience": 13
       },
       "natural_weapons": [
         {
@@ -2382,7 +2382,7 @@
       "col_min": 21200,
       "col_max": 22100,
       "world": {
-        "hp": 672,
+        "hp": 624,
         "attack": 0,
         "defense": 0
       },
