@@ -3,7 +3,7 @@
 A river gorge across the whole floor, five weirs, and a run of salmon once a year. Plain
 country, wet and loud, and cut in two by water.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+The floor is built in `content/floors/23/` and `content/cards/pack-23/` and is not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
@@ -136,8 +136,8 @@ aside before the rest is weighed; the oldest notches in its edge are worn into o
 sill of the Third Weir is dressed basalt pinned with iron, the gate boards in slots across it,
 and six fish cut in the top where the keeper stands.
 
-**Cracked Helve** is the hammermen's hamlet at the Fourth Weir, where the race has the longest
-fall on the floor, and it keeps the name of the first trip hammer, whose helve cracked and let
+**Cracked Helve** is the hammermen's hamlet at the Fourth Weir, an open zone of the floor and not
+a settlement, where the race has the longest fall on the floor, and it keeps the name of the first trip hammer, whose helve cracked and let
 the wheel run away with it. Five hammers stand along the race under one roof, each on its own
 wheel. Blooms come up from Smokefall in cedar-bark sacks, are drawn out under the hammers and
 quenched in gorge water cold enough to crack a poor blade, so each trough is warmed with a hot
@@ -274,15 +274,14 @@ channel, has the wrong habit: these do not wait. They are grey-green, flecked al
 like a trout, long in the arm and webbed to the first knuckle, and they lean into a current
 rather than stand in it. They keep no boats, since a boat would not live in the race. They keep
 the stone fences at the Head and the Old Weir, which are older than any weir of the keepers, and
-they take the tenth. The **Gaff Hand** hooks a fighter by the belt or the shield arm and pulls
-him off the weir stones into the race; the butt of his pole goes down on the stone before the
-pull, and a hand on a post or a baulk holds against it. The **Race Harpooner** fights from the
-far bank with a barbed harpoon on a cedar-root line, and a hit pins the line to the fighter and
-a pull drags him down the bank. The coil in his off hand lifts before the throw, and the line is
-pegged to the bank, where it can be cut. The **Sluice Warden** holds a sluice board as a shield
-on ground that is the sluice, and blows go into the board. When he lifts it the water above the
-board goes dark, and a rush sweeps the lane a breath later; the lane is narrow, and the bank
-beside it is not swept.
+they take the tenth. The **Gaff Hand** hooks a fighter by the belt or the shield arm and throws
+him off the weir stones into the race, where he is soaked; the butt of his pole goes down on the
+stone before the pull. The **Race Harpooner** fights from the far bank with a barbed harpoon on a
+cedar-root line, and a hit pins the fighter to the line. The coil in his off hand lifts before
+the throw, and breaking that hand cuts the line free, whole. The **Sluice Warden** holds a sluice
+board as a shield on ground that is the sluice, and blows go into the board. When he lifts it the
+water above the board goes dark, and a rush soaks and drives back everyone in reach a breath
+later.
 
 **Birds of prey and carrion: the updraught.** The goshawk of floor 21 stoops between trunks at
 whoever carries the light, and the osprey of 22 hangs over open water. The **Gorge Eagle** rides
@@ -304,8 +303,8 @@ ripples over bare cobble.
 **Biting fish: the weir.** The family's habit is the school and the leg that wades; at a weir
 the school is a queue. The **Weir Lamprey** is a long grey eel-shaped fish with a round mouth
 full of teeth, which clings to a leg in the race and rasps. It climbs the wet face of a sill by
-night and hangs there like rope, and fire or salt takes it off; the one that sways toward a lamp
-is about to let go of the sill and take the leg. The **Run Salmon** are the fish of the Pool and
+night and hangs there like rope, and its slick hide has nothing against fire; the one that sways toward a
+lamp is about to let go of the sill and take the leg. The **Run Salmon** are the fish of the Pool and
 of the foot of each sill, a few in the year and twenty in the run: cocks with the hooked jaw of
 the season, thrashing up the weir in the party's path, each one a blow that takes a fighter off
 his feet and none a wound. The water at a sill goes dark in a line before they come.
@@ -315,10 +314,11 @@ his feet and none a wound. The water at a sill goes dark in a line before they c
 **The Old Stand Bear.** A bear that has held the best stand on the gorge for as long as the
 Second Weir has stood, at the foot of the Old Weir's stair: brown going grey over the hump, and
 as big as an ox. He is fought in two phases. In **Stand** he stays on the ledge and swats
-whatever swims or wades within reach, so that the party goes into the race wet and cold. In
+whatever swims or wades within reach, so that the party goes into the race wet and cold; the
+fish bunched at the gate below him thrash at whoever wades in. In
 **Out of the Water** he comes off the ledge and drives on all fours along the bank, with a
 weight that does not turn. His head going low over the water is the tell. Breaking the left
-forepaw, the swat arm, ends the Stand and brings off the long claw.
+forepaw, the swat arm, brings off the long claw.
 
 *The false story.* **The Bluff Rear**: that when he stands on his hind legs he is bluffing, as
 bears do, and drops again. Every child on the benches is taught that a bear that stands is only
@@ -331,8 +331,9 @@ of his people, silver along the back, with a ridge of fin from the crown of the 
 in the Sillgate, at the top of the Old Weir, and the keepers name him for the room; what his
 people call him nobody at Holdweir has heard. He is a raid's work and is fought in three phases.
 In **Gate Shut** he stands behind the lowered board and throws the harpoon over it. In **Gate
-Lifted** he lifts it, and the chamber fills to the ankle, which slows a raid and does not slow
-him. In **Lord in the Race** he leaves the gate and fights with a gaff in the flood. The gaff's
+Lifted** he lifts it, and the chamber fills to the ankle, which soaks a raid and unsteadies it
+and leaves him braced. In **Lord in the Race** he leaves the gate and fights with a gaff in the
+flood, and his people come off the walls to fight beside him. The gaff's
 hook turning outward is the tell. Breaking the harpoon arm brings off the barbed head.
 
 *The false story.* **The Open Hand**: that when he holds out an open hand he is asking the
@@ -440,3 +441,16 @@ it to lift the board, as every keeper has since; the others are not stood on.
   when a mat of reed jammed the screens; and has Run Salmon at the foot of every sill outside
   the run.
 - **Against the spine.** None.
+- **As built.** The six open zones are the Lip, the Pool, the Stand, Cracked Helve, the Head and
+  Firstword, which is hidden; Holdweir and Lastfish are the floor's two settlements, and Cracked
+  Helve is a zone of the floor, not a third. The Old Weir's three levels are the Fish Stair, the
+  Gauge Gallery and the Hull Hall, and its labyrinth takes the Fish Stair's name. The Race is fished
+  from Cracked Helve, the Pond from Holdweir and the Pool from its own zone. The Tenth Stone is
+  described with Lastfish, and the Tongue Frog sits in the Hull Hall's words and in no card, since it
+  is a creature of floor 24. Steps the engine has no word for are left out of the tells: a Gaff Hand
+  throws and soaks and does not pull, a Race Harpooner's line pins, and neither fire nor salt takes
+  a lamprey off a leg.
+- **Added to the roster.** The Old Stand Bear's gate has three Run Salmon bunched below it, and the
+  Weir Lord's last phase brings a Gaff Hand for every eight of the raid; the book had neither. The
+  larder adds Cedar Tip, Maple Leaf and Sedge Root to the plants of the book, which are all there:
+  camas and its double, seep cabbage, the cinnamon cap and the veil cap, nettle and the run berry.
