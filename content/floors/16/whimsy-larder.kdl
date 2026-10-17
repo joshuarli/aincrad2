@@ -487,8 +487,8 @@ creature-taste "Locust" {
 
 creature-taste "Barn Owl" {
     loves "Rat Haunch Bait" does="stops-to-eat"
-    hates "Black Pepper" does="driven-off"
-    note "An owl that hunts rats will come down to the meat of one laid on a rafter. Pepper in the draught of the roof makes it blink and go up out of reach."
+    hates "Vinegar" does="driven-off"
+    note "An owl that hunts rats will come down to the meat of one laid on a rafter. Vinegar sprinkled on the beams stings its face, and it goes up out of reach to find another rafter."
 }
 
 creature-taste "Corn Buzzard" {
@@ -506,7 +506,7 @@ creature-taste "Thresher Hob" {
 creature-taste "Miller Hob" {
     loves "Grey Pea Pottage" does="leaves-fight"
     hates "Black Pepper" does="enraged"
-    note "A hob of a mill leaves its stones for a bowl of pottage set on the sill. Pepper in the flour bin sets it sneezing, and then it fights without any haze."
+    note "A hob of a mill leaves its stones for a bowl of pottage set on the sill. Pepper shaken into the flour bin sets it sneezing, and then it fights without any haze."
 }
 
 gift-rule "Lavender" {

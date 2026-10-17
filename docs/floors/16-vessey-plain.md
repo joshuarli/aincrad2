@@ -64,8 +64,8 @@ baulks are turf, hard as a road, and the hollows of the middle are deep in chaff
 carts to stand four abreast the length of Kemble; at harvest the line runs back out of sight
 along Wainwright's Road. At its east end is the spill-race, a stone channel cut to take flood
 water over the lip, which the river has never needed. It is dry and swept, and its
-sluice-board stands lifted in its slot on a rack of iron teeth with nothing on either side
-that needs shutting: in a gust the board shifts, the pawl drops one tooth with a knock, and
+sluice-board stands lifted in its slot on a rack of iron teeth, with no water in the
+channel for it to turn: in a gust the board shifts, the pawl drops one tooth with a knock, and
 the board does not move again until the next. From the lip there is cloud level to the horizon
 and the castle's flank going down in dark stone, and on a clear morning a thread of
 purple-brown, a very long way down, that is the heath of the floor below. The hour is evening
@@ -141,9 +141,9 @@ here.
 The inn is the Long Yard under the scarp wall, a carters' yard of stalls with bunk-lofts
 above, where the keeper counts carts and not beds at dusk and again at light. The tavern, the
 Toll Room, is the Head Mill's old toll-house, built round the stone dish in which the miller's
-share was measured out of every grist, and every pint is still drawn by it. Its grocer has no
-cream: nothing on the floor is milked, since the cows went to the stubble and nobody can catch
-one.
+share was measured out of every grist, and every pint is still drawn by it. Its grocer has never
+weighed a pat of butter: nothing on the floor is milked, since the cows went to the stubble and
+nobody can catch one.
 
 **Nesbit's Granary** stands at the core, round the foot of the Great Granary, because grain
 keeps in still cool air and the middle is the one place every cart road reaches in the same
@@ -210,7 +210,7 @@ it.
 ## Who eats whom
 
 Wheat is the floor. The strips grow red wheat, barley behind the Kilns for malt, oats for the
-oxen and grey peas in the fallow years, and the gardens of Kemble and Rudge grow onions,
+oxen and grey peas in the fallow years, and the gardens of Kemble and Nesbit's grow onions,
 garlic and broad beans. Darnel comes up among the wheat, a grass whose ear is the wheat's
 until it is rubbed. Field asparagus comes up in the first warm weeks, with black bryony shoots
 among it that look the same and are not. Field garlic grows on the baulks, and corn star
@@ -266,7 +266,7 @@ the highest office is the keeper of the Toll Room tally.
 
 **Gnawers and swarms: what a store breeds.** The family begins here, and what stays is
 numbers: a few are nothing, and a year of them is a country. The **Granary Rat** is the
-store's own. Eight come at a time, each weak, each biting and falling back, so that the fight
+store's own. Four come at a time and the next four are behind them, each weak, each biting and falling back, so that the fight
 is the count and no rat in it; their teeth go through lacing and strap until a fighter bleeds
 through his gear, and they shrink from fire, which they know for the end of a granary. They
 love cracked wheat and hate garlic, and Kemble uses both. The **Locust** is a field
