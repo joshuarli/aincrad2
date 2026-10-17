@@ -1,0 +1,555 @@
+{
+  "part": "floor-11-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "havelocks-brow",
+      "floor": 11,
+      "name": "Havelock's Brow",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 11,
+      "description": "The one track up the scarp climbs through a gap in the chalk past Hallam's Pond and comes out on a lip where barrows stand against the sky and the wind never drops; beyond them the chalk goes straight down into cloud.",
+      "connects": [
+        {
+          "to": "taft",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "down-kestrel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        },
+        {
+          "monster": "drover-collie",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "down-ewe",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "ledgards-walk",
+      "floor": 11,
+      "name": "Ledgard's Walk",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 12,
+      "description": "Long swells of turf cropped to a thumbnail, with dew ponds in the hollows between them, ewes grazing in files along the slopes and a dark line of mole hills running across every stretch of deeper ground.",
+      "connects": [
+        {
+          "to": "taft",
+          "minutes": 25
+        },
+        {
+          "to": "ferrar-s-fold",
+          "minutes": 20
+        },
+        {
+          "to": "askews-stones",
+          "minutes": 30
+        },
+        {
+          "to": "waces-pits",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "down-ewe",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "bell-wether",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        },
+        {
+          "monster": "drover-collie",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "down-mole",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "askews-stones",
+      "floor": 11,
+      "name": "Askew's Stones",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 12,
+      "description": "Grey stones taller than a man stand in lines along the ridges north of the Walk, one ram to a ridge, and at the height of a ram's head every stone has a band rubbed bright where each ram that stood there has tried it.",
+      "connects": [
+        {
+          "to": "ledgards-walk",
+          "minutes": 30
+        },
+        {
+          "to": "gorleys-rounds",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "chalk-ram",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "gaunt-cur",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "down-kestrel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gorleys-rounds",
+      "floor": 11,
+      "name": "Gorley's Rounds",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 12,
+      "description": "A shallow bowl where the barrows stand thickest, flat-topped green mounds in their ditches with the grass on every top as long as a hand because no flock treads there; in the middle of them the long mound stands with its two horns of chalk and a pair of portal stones.",
+      "connects": [
+        {
+          "to": "askews-stones",
+          "minutes": 40
+        },
+        {
+          "to": "dacres-cut",
+          "minutes": 15
+        },
+        {
+          "to": "gorley-barrow",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "barrow-shepherd",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "barrow-shearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "barrow-wasp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dacres-cut",
+      "floor": 11,
+      "name": "Dacre's Cut",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 11,
+      "level_max": 12,
+      "description": "A round barrow the Dacres opened from the side for its chalk and left: a passage roofed with one slab, and a chamber of fitted blocks with niches in the walls, dry and cool, in which a tallyman is still keeping his count.",
+      "connects": [
+        {
+          "to": "gorleys-rounds",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "barrow-tallyman",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "barrow-shearer",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "barrow-wasp",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "waces-pits",
+      "floor": 11,
+      "name": "Wace's Pits",
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 11,
+      "level_max": 11,
+      "description": "A shallow dish in the turf ringed with spoil too white for the grass; under it a shaft goes down into old flint galleries that run out beneath the Rounds, dry and cold, and Taft's flint still comes out of them.",
+      "connects": [
+        {
+          "to": "ledgards-walk",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "gaunt-cur",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 60
+        },
+        {
+          "monster": "barrow-wasp",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "gorleys-counting-room",
+      "floor": 11,
+      "name": "Gorley's Counting Room",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 12,
+      "description": "A long chamber walled in dressed chalk, racked to the roof with bundles of tally sticks, with one table in the middle and the stair out of it going up through the chalk of the roof in a tangle of roots.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "hazel-crook",
+      "name": "Hazel Crook",
+      "type": "staff",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 10818,
+      "sell_price": 3606,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A crook of Holt hazel as long as the man who carries it, the hook steamed and bent and the knob a turned scrap of horn from Ferrar's Fold; it is the one thing on the floor that everyone owns and no one has to be taught."
+    },
+    {
+      "card": "weapon",
+      "id": "hurdle-maul",
+      "name": "Hurdle Maul",
+      "type": "hammer",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 11088,
+      "sell_price": 3696,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A maul of thorn root with a knapped flint head let into the end of it, made for driving the stakes of a hurdle and heavy enough to drive them through chalk."
+    },
+    {
+      "card": "weapon",
+      "id": "shear-ground-knife",
+      "name": "Shear-Ground Knife",
+      "type": "knife",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 160,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 11358,
+      "sell_price": 3786,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A short knife ground from a worn-out shear blade, and ground again every spring until it is a sliver; iron is dear in Taft, and a blade is not thrown away until there is nothing left to grind."
+    },
+    {
+      "card": "weapon",
+      "id": "flint-tipped-spear",
+      "name": "Flint-Tipped Spear",
+      "type": "spear",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 11628,
+      "sell_price": 3876,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A hazel pole fire-hardened at one end and shod with a knapped flint blade lashed on with gut; where iron is dear the floor points everything with flint."
+    },
+    {
+      "card": "weapon",
+      "id": "holt-hatchet",
+      "name": "Holt Hatchet",
+      "type": "hand-axe",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 11898,
+      "sell_price": 3966,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "The hatchet the hurdle-cutters take into the Holt, short in the haft for working in thorn, with a bearded head that will pull a bramble cane out of a hedge as well as cut it."
+    },
+    {
+      "card": "weapon",
+      "id": "flint-miner-s-pick",
+      "name": "Flint Miner's Pick",
+      "type": "war-pick",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 300,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 12168,
+      "sell_price": 4056,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A pick of the kind used in Wace's Pits for prising flint from the chalk, one beak a flint point and the other a flint wedge; it goes into a plate as it would go into a gallery wall."
+    },
+    {
+      "card": "weapon",
+      "id": "blackthorn-club",
+      "name": "Blackthorn Club",
+      "type": "mace",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 12438,
+      "sell_price": 4146,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "A club of blackthorn root with the knot left on for a head, fire-hardened and rubbed with mutton fat; blackthorn is the hardest wood on the floor and the Holt grows little else."
+    },
+    {
+      "card": "weapon",
+      "id": "stair-sword",
+      "name": "Stair Sword",
+      "type": "sword",
+      "floor": 11,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 13518,
+      "sell_price": 4506,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-smith"
+        }
+      ],
+      "flavor": "Carried up the stair from the floors below and sold when its owner could not afford to keep it. Taft has no iron to make a sword of its own, so every blade on the counter was forged somewhere else."
+    },
+    {
+      "card": "weapon",
+      "id": "reeve-s-notch-knife",
+      "name": "Reeve's Notch Knife",
+      "type": "knife",
+      "floor": 11,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 6,
+      "penetration": 240,
+      "durability": 360,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 18000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "gorleys-reeve"
+        }
+      ],
+      "flavor": "A knife with a row of small teeth filed along the back of the blade, to cut a notch in a tally in one stroke; the account of the estate is cut along the haft, and the last notch is not finished."
+    },
+    {
+      "card": "armor",
+      "id": "whited-sleeves",
+      "name": "Whited Sleeves",
+      "floor": 11,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 36000,
+      "sell_price": 12000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-armorer"
+        }
+      ],
+      "flavor": "Leather scraped and rubbed white with whiting, since there is no oak on the floor to tan it with; stiff as a board for a month and then it turns an edge like one."
+    },
+    {
+      "card": "armor",
+      "id": "hurdle-cutter-s-gaiters",
+      "name": "Hurdle-Cutter's Gaiters",
+      "floor": 11,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 39600,
+      "sell_price": 13200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "taft-armorer"
+        }
+      ],
+      "flavor": "Hide gaiters laced from ankle to knee for men who work thorn and bramble all day, and they carry the marks of every thorn they have turned, like a ledger kept in scratches."
+    }
+  ]
+}
