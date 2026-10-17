@@ -27,7 +27,7 @@ Deliverables:
 - Fix on the way, in its own commit: a command over 5 minutes that has a faster narrow form; a baseline-red test that blocks an item. Record anything else seen.
 - Parity before polish: P4 does not start while a floor of P2 or P3 lacks a passing `floor-check`.
 - No bookkeeping beyond the two logs. No provenance, hashes or registers.
-- Width: at most 12 lanes, at most 10 floor lanes. Budget 2 GB a lane; a lane runs no `cargo`: the integrator builds `a2-cardinal` and `a2-cards`
+- Width: at most 12 lanes, at most 10 floor lanes. Budget 2 GB a lane; a content lane runs no `cargo` (code lanes FND-1, FND-2 and ICN-1 may build and run tests by name in their own worktree): the integrator builds `a2-cardinal` and `a2-cards`
   from the campaign branch into `.work/bin/` and lanes use those. Read load and memory after the first lanes start, then set the width.
 - Worktrees at `.work/wt/<lane>`, scratch at `.work/tmp`, never `/tmp`. Follow `orchestrate`'s worktree lifecycle. A lane that stops is replaced in the
   same turn; the next wave starts from the unintegrated branch; integrate in small groups while the next lanes run.
