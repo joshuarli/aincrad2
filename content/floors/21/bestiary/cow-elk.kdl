@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Cow Elk. The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp.
+// Cow Elk. The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp, and a cow who is hurt or alone is as hard to turn as a bull.
 
 world {
     monster "Cow Elk" {
@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // They hold a line and do not chase: back away and the herd lets you go. A cow that is alone or cornered fights as hard as a bull, so do not corner one.
+    // The rank stamps at a shin and the herd bolts as one when a cow falls; a cow that is alone or cornered rears and comes down with her whole weight, so do not corner one.
     species "cow-elk" body="ox" doctrine="herd" bulk=1800 tags="beast ox fodder" mirrors-monster="Cow Elk" {
         attribute "might" 14
         attribute "agility" 10

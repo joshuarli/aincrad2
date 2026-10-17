@@ -15,7 +15,7 @@ battle {
     cue "snow-ermine-body-flattening"
     cue "snow-ermine-already-biting"
 
-    // It goes at the throat of the one it has chosen and holds there, and the bite opens a wound that does not close of itself.
+    // It goes at the throat of the one it has chosen and holds there, and the bite opens a long bleed.
     ability "snow-ermine-throat-grip" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=10 resolve=2 recovery=22
@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The wound it makes does not stop of itself and is not stopped by a blow to the ermine's body; kill it, or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.
+    // Its bite opens a long bleed, and the second bite lands in the first one's wound; kill the ermine or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.
     species "snow-ermine" body="tailed-quadruped" doctrine="skilled" bulk=60 tags="beast tailed-quadruped ambusher" mirrors-monster="Snow Ermine" {
         attribute "might" 8
         attribute "agility" 18

@@ -16,7 +16,7 @@ battle {
     cue "kiln-wolf-line-straightening"
     cue "kiln-wolf-black-hocks-bunching"
 
-    // The line comes out of the pit at a run, one behind another, and the first wolf's teeth are the end of a line of five.
+    // The line comes out of the pit at a run, one wolf behind another, and the first wolf's teeth are only the head of it.
     ability "kiln-wolf-pit-rush" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=22 resolve=3 recovery=36
@@ -34,7 +34,7 @@ battle {
         cooldown 280
     }
 
-    // It goes low for the leg with legs that are black to the hock, and what it touches is tarred.
+    // It goes low for the leg, a wolf black to the hock with set tar, and whatever it touches is tarred.
     ability "kiln-wolf-black-hock-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=10 resolve=2 recovery=22
@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // Its bite tars a fighter, which slows the feet; the line is long and straight, and a flask thrown into it catches the line and its fur. A pelt that was not burned is worth more than three that were, so take them with the steel.
+    // Its bite tars a fighter, which slows the feet and takes the footing, and the line comes at one fighter after another. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.
     species "kiln-wolf" body="quadruped" doctrine="wolf-pack" bulk=900 tags="beast quadruped packhunter" mirrors-monster="Kiln Wolf" {
         attribute "might" 13
         attribute "agility" 14

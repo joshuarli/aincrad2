@@ -83,7 +83,7 @@
     "defense": 0
    },
    "lore": "The beaver of the Chain, as big as a hound, with a tail like a paddle of scaled leather; it fells aspen and willow in autumn and sinks the branches at its lodge door for the winter. Away from its water it is a heavy animal that wants to be elsewhere.",
-   "tell": "The tail lifts clear of the water before the slap, and the slap soaks whoever it lands on and takes the footing from under them; the cut that follows opens a leather guard. Fight it from the bank, out of the wet, and take the beaver that lifts its tail first.",
+   "tell": "The tail lifts clear of the water before the slap, and the slap soaks whoever it lands on and takes the footing from under them; the cut that follows opens a leather guard. Take the beaver that lifts its tail first.",
    "verbs": [
     "bit through",
     "slapped",
@@ -313,7 +313,7 @@
     "boldness": 400,
     "retreat_below": 350,
     "focus": "nearest",
-    "notes": "Keeps the shallows of the Cuts in summer with her calf at heel; four cows close ranks with the calves behind and stamp, and none follows a party that backs away."
+    "notes": "Keeps the shallows of the Cuts in summer with her calf at heel; four cows close ranks with the calves behind them and stamp."
    },
    "group_min": 3,
    "group_max": 4,
@@ -339,8 +339,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp.",
-   "tell": "They hold a line and do not chase: back away and the herd lets you go. A cow that is alone or cornered fights as hard as a bull, so do not corner one.",
+   "lore": "The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp, and a cow who is hurt or alone is as hard to turn as a bull.",
+   "tell": "The rank stamps at a shin and the herd bolts as one when a cow falls; a cow that is alone or cornered rears and comes down with her whole weight, so do not corner one.",
    "verbs": [
     "stamped",
     "trampled",
@@ -509,7 +509,7 @@
     "defense": 0
    },
    "lore": "The stoat of the north, brown in summer and white on snow with a black tip to its tail that is the one thing to see on a white ground. It takes voles, young hares and the chicks of the hen.",
-   "tell": "The wound it makes does not stop of itself and is not stopped by a blow to the ermine's body; kill it, or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.",
+   "tell": "Its bite opens a long bleed, and the second bite lands in the first one's wound; kill the ermine or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.",
    "verbs": [
     "bit",
     "tore at",
@@ -566,7 +566,7 @@
     "boldness": 600,
     "retreat_below": 300,
     "focus": "weakest",
-    "notes": "Lies in a cooled kiln pit and comes out in a line, legs black with tar to the hock, straight and one behind another; the tar on a wolf's legs sets on whatever it touches."
+    "notes": "Lies in a cooled kiln pit and comes out in a line, legs black with tar to the hock, straight and one behind another; the tar on a wolf's legs is left on whatever it touches."
    },
    "group_min": 3,
    "group_max": 4,
@@ -599,7 +599,7 @@
     "defense": 0
    },
    "lore": "The wolf of the kiln pits, which stay warm for a week after the fire is out and have tar on their floors. It comes out of the cooled pit in a line with its legs black to the hock, and every bite it lands leaves a smear of tar.",
-   "tell": "Its bite tars a fighter, which slows the feet; the line is long and straight, and a flask thrown into it catches the line and its fur. A pelt that was not burned is worth more than three that were, so take them with the steel.",
+   "tell": "Its bite tars a fighter, which slows the feet and takes the footing, and the line comes at one fighter after another. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.",
    "verbs": [
     "bit",
     "ran down",
@@ -836,7 +836,7 @@
     "boldness": 450,
     "retreat_below": 350,
     "focus": "weakest",
-    "notes": "Lives round the heaps of cold ash behind a kiln, six working the edge of a pit together; it does nothing to a party that is whole, and comes only for the one who is bleeding or down."
+    "notes": "Lives round the heaps of cold ash behind a kiln, working the edge of a pit together; it does nothing to a party that is whole, and comes only for the one who is bleeding or down."
    },
    "group_min": 3,
    "group_max": 4,
@@ -1008,7 +1008,7 @@
     "boldness": 800,
     "retreat_below": 250,
     "focus": "nearest",
-    "notes": "In the weeks of the sap-run the cock holds the moss top of Axe Hill and drives at whatever walks onto it, again and again, with both wings beating, and follows it to the edge of his ground and no further."
+    "notes": "In the weeks of the sap-run the cock holds the moss top of Axe Hill and drives at whatever walks onto it, again and again, with both wings beating."
    },
    "group_min": 1,
    "group_max": 2,
@@ -1548,7 +1548,7 @@
   {
    "card": "move",
    "id": "girdle-vole-crust-burst",
-   "name": "crust burst",
+   "name": "rank through the crust",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -1995,7 +1995,7 @@
     "gripped",
     "tore"
    ],
-   "description": "It goes at the throat of the one it has chosen and holds there, and the bite opens a wound that does not close of itself."
+   "description": "It goes at the throat of the one it has chosen and holds there, and the bite opens a long bleed."
   },
   {
    "card": "move",
@@ -2093,7 +2093,7 @@
     "tarred",
     "bowled over"
    ],
-   "description": "The line comes out of the pit at a run, one behind another, and the first wolf's teeth are the end of a line of five."
+   "description": "The line comes out of the pit at a run, one wolf behind another, and the first wolf's teeth are only the head of it."
   },
   {
    "card": "move",
@@ -2137,7 +2137,7 @@
     "tarred",
     "snapped at"
    ],
-   "description": "It goes low for the leg with legs that are black to the hock, and what it touches is tarred."
+   "description": "It goes low for the leg, a wolf black to the hock with set tar, and whatever it touches is tarred."
   },
   {
    "card": "move",
@@ -2830,7 +2830,7 @@
   {
    "card": "move",
    "id": "the-lodge-mother-door-bite",
-   "name": "door bite",
+   "name": "lodge door bite",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -3211,7 +3211,7 @@
   {
    "card": "move",
    "id": "ashrack-rack-sweep",
-   "name": "rack sweep",
+   "name": "tine sweep",
    "known_as": null,
    "user": "natural",
    "kind": "skill",

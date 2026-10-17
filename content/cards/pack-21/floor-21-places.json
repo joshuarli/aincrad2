@@ -463,7 +463,7 @@
    "floor": 21,
    "rarity": "common",
    "kind": "fire-flask",
-   "describe": "A clay flask of tar scraped from a pit's floor, with a wick of bark, lit and thrown. It breaks and sticks to whatever it strikes, and a line of wolves with tar already on their legs burns from the first to the last.",
+   "describe": "Tar scraped off the floor of a cooled pit and sealed into a clay flask with a twist of bark for a wick. Lit and thrown, it bursts on what it hits and burns with a low sooty flame that clings to fur, feather and wood alike.",
    "puts": "burning",
    "lasts_ticks": 140,
    "price": 6600,

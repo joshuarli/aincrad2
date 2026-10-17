@@ -122,11 +122,11 @@ recipe "make-burners-vent-hook" {
     in-book "Iron by the Count"
 }
 
-recipe "make-bark-knife" {
+recipe "make-spile-knife" {
     craft "smithing"
     station "forge"
     tier "common"
-    makes "Bark Knife" qty=1
+    makes "Spile Knife" qty=1
     difficulty 460
     minutes 110
     fuel "metal" 649
@@ -220,7 +220,7 @@ pages "Iron by the Count" {
     teaches "make-burners-felling-axe"
     teaches "make-peelers-spud"
     teaches "make-burners-vent-hook"
-    teaches "make-bark-knife"
+    teaches "make-spile-knife"
     teaches "make-birch-stave-bow"
     teaches "make-tar-paddle"
     teaches "make-door-plate-mallet"

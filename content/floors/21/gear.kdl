@@ -43,7 +43,7 @@ world {
     }
 
     // A narrow knife with a handle of birch burl, kept by every household for the notch in the twig on the morning of the sap-run and for the cut round a stem at the peeling; the edge is a hair and is kept so.
-    item "Bark Knife" {
+    item "Spile Knife" {
         rarity "common"
         kind "weapon"
         weapon-type "knife"
@@ -170,7 +170,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Bark Knife" {
+    equipment "spile-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Spile Knife" {
         weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
     }
@@ -233,7 +233,7 @@ text {
     term "equipment" "burners-felling-axe" "Burner's Felling Axe"
     term "equipment" "peelers-spud" "Peeler's Spud"
     term "equipment" "burners-vent-hook" "Burner's Vent Hook"
-    term "equipment" "bark-knife" "Bark Knife"
+    term "equipment" "spile-knife" "Spile Knife"
     term "equipment" "birch-stave-bow" "Birch Stave Bow"
     term "equipment" "tar-paddle" "Tar Paddle"
     term "equipment" "door-plate-mallet" "Door-Plate Mallet"

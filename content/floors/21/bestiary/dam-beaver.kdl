@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // The tail lifts clear of the water before the slap, and the slap soaks whoever it lands on and takes the footing from under them; the cut that follows opens a leather guard. Fight it from the bank, out of the wet, and take the beaver that lifts its tail first.
+    // The tail lifts clear of the water before the slap, and the slap soaks whoever it lands on and takes the footing from under them; the cut that follows opens a leather guard. Take the beaver that lifts its tail first.
     species "dam-beaver" body="tailed-quadruped" doctrine="warden" bulk=700 tags="beast tailed-quadruped guardian" mirrors-monster="Dam Beaver" {
         attribute "might" 14
         attribute "agility" 8

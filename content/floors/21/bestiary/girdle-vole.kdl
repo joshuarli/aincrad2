@@ -83,7 +83,7 @@ text {
     term "cue" "girdle-vole-crust-sagging" "the snow crust sagging in a ring round the fighter's boots"
     term "cue" "girdle-vole-grey-backs-rising" "grey backs rising in the cracks of the crust"
     term "cue" "girdle-vole-runs-converging" "the runs in the snow converging on one boot"
-    term "ability" "girdle-vole-crust-burst" "crust burst"
+    term "ability" "girdle-vole-crust-burst" "rank through the crust"
     term "ability" "girdle-vole-ankle-girdle" "ankle girdle"
     term "equipment" "girdle-vole-teeth" "teeth"
     term "species" "girdle-vole" "girdle vole" plural="girdle voles"

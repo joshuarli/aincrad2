@@ -403,8 +403,8 @@
   },
   {
    "card": "weapon",
-   "id": "bark-knife",
-   "name": "Bark Knife",
+   "id": "spile-knife",
+   "name": "Spile Knife",
    "type": "knife",
    "floor": 21,
    "rarity": "common",
