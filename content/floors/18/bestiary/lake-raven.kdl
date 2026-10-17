@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Lake Raven. The black bird of the lake's edge, that eats what the lake kills: a bird that drank the brine, a fish carried out of the Skin. It steals what shines and keeps it on a bitter heap.
+// Lake Raven. The black bird of the lake's edge, that eats what the lake kills: a bird that drank the brine, a fish carried out of the Skin. It carries what shines to a bitter heap and lays it on the shell.
 
 world {
     monster "Lake Raven" {
@@ -15,7 +15,7 @@ battle {
     cue "lake-raven-eye-on-the-hilt"
     cue "lake-raven-wings-half-closed"
 
-    // It goes for what the fighter holds and not for the fighter: a stab of the bill at the hand and a twist at the weapon, and a dropped weapon is in its feet before it has landed.
+    // The dark eye fixes on the hilt, and then the bill is at the knuckles and the weapon turns in the grip.
     ability "lake-raven-weapon-snatch" tags="melee aimed pointed natural" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=16

@@ -203,7 +203,7 @@
           "boldness": 900,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Lies low and slow on the cold tiles until it is hurt, then drags itself into the lit slab of the room and fights twice to a fighter's once; it follows the lit slab across the room as the sun moves, and its tail takes the line behind the party when it turns."
+          "notes": "Lies low and slow on the cold tiles until it is hurt, then drags itself into the lit slab of the room and fights twice to a fighter's once; its tail takes the line behind the party when it turns."
         },
         "group_min": 1,
         "group_max": 1,
@@ -225,7 +225,7 @@
           "defense": 0
         },
         "lore": "A monitor as long as three men in the Drying Floor of Prewitt Saltery, grey as the salt glaze of the tiles it lies on, with the gulls of the floor roosting along the parapet above it. The glaze is slick as ice and the monitor walks it on its claws.",
-        "tell": "The hour decides which fight you get: slow at dawn and dusk, twice to your once at noon, and it follows the lit slab across the room. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.",
+        "tell": "It lies low on the cold tiles until it is hurt, then drags itself into the lit slab and strikes twice running. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.",
         "verbs": [
           "swept",
           "dragged itself over",
@@ -966,7 +966,7 @@
         "boldness": 550,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Lies flat on the crust the colour of the crust; slow at dawn and dusk, when a fighter can step over it, and at noon it acts twice to a fighter's once. It stands up off the salt on straight legs when it is warm enough to move."
+        "notes": "Lies flat on the crust the colour of the crust until a fighter is close, then stands up on straight legs for one long bite; once warm it darts in short runs, and each dart can quicken the next."
       },
       "group_min": 1,
       "group_max": 2,
@@ -993,8 +993,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A lizard of the white salt that lies out on the crust in the glare and eats the flies and beetles that settle on it. The salt throws the noon back and doubles it, and the lizard is slow or quick by the heat of the hour.",
-      "tell": "Watch the legs: it stands up off the salt on straight legs when it is warm enough to move. Meet it at dawn or dusk and step over it; meet it at noon and it acts twice to your once, so choose your hour before you choose your fight.",
+      "lore": "A lizard of the white salt that lies out on the crust in the glare and eats the flies and beetles that settle on it. The salt throws the noon back at it, and it is quicker for the warmth.",
+      "tell": "Watch the legs: it stands up off the salt on straight legs just before the long bite. After that it darts, and a shimmer of heat on its back means another dart is coming quicker than the last.",
       "verbs": [
         "bit",
         "snapped at",
@@ -1224,7 +1224,7 @@
         "boldness": 550,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Takes what the lake kills and what a hand lets fall: it snatches a dropped weapon and carries it to a bitter heap, where it stands over it. The weapon is back when the raven is dead or the heap searched."
+        "notes": "Strikes at the hand that holds the weapon rather than at the body, and dives at the brightest thing in reach. It eats what the lake kills."
       },
       "group_min": 1,
       "group_max": 2,
@@ -1256,7 +1256,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "The black bird of the lake's edge, that eats what the lake kills: a bird that drank the brine, a fish carried out of the Skin. It steals what shines and keeps it on a bitter heap.",
+      "lore": "The black bird of the lake's edge, that eats what the lake kills: a bird that drank the brine, a fish carried out of the Skin. It carries what shines to a bitter heap and lays it on the shell.",
       "tell": "Keep your weapon in your hand: what falls it takes to a bitter heap, and it stands over it with the centipede beneath. Kill the raven or search the heap and the weapon is yours again.",
       "verbs": [
         "snatched at",
@@ -1312,7 +1312,7 @@
         "boldness": 700,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Hangs on the unlit side of a landing and drops on the fighter nearest the dark; it strikes only from the shadow and is helpless in the glare of an open shutter."
+        "notes": "Hangs on the unlit side of a landing and drops on the fighter nearest the dark, then beats its wings in the face."
       },
       "group_min": 1,
       "group_max": 3,
@@ -1340,7 +1340,7 @@
         "defense": 0
       },
       "lore": "The pale bat of the Brine Cellars, come down from the dusk floor above, hanging in white-furred rows from the vaults. It takes the flies of the cellars and the pan beetles that stray in.",
-      "tell": "It strikes from the unlit side of a landing only: open a shutter and let the glare onto the dark side and it hangs there helpless. Fight it in the glare and it is only a bat.",
+      "tell": "It drops from the unlit side of a landing onto whoever stands nearest the dark. An open shutter shows the pale shape hanging there before it lets go.",
       "verbs": [
         "dropped on",
         "bit",
@@ -2129,7 +2129,7 @@
         "snapped at",
         "savaged"
       ],
-      "description": "It rises off the salt on straight legs and the jaws come across the crust low, one long bite from a lizard that has lain in the sun until it is warm enough."
+      "description": "It rises off the salt on straight legs and the jaws come across the crust low, one long bite from a lizard that has lain in the sun."
     },
     {
       "card": "move",
@@ -2173,7 +2173,7 @@
         "raked",
         "nipped"
       ],
-      "description": "At noon it is on the next blow before the first has finished, a short run and a snap at a fighter's hand, and every dart makes the next quicker."
+      "description": "Warm, it is on the next blow before the first has finished, a short run and a snap at a fighter's hand, and a dart can make the next quicker."
     },
     {
       "card": "move",
@@ -2405,7 +2405,7 @@
         "tore at",
         "grabbed"
       ],
-      "description": "It goes for what the fighter holds and not for the fighter: a stab of the bill at the hand and a twist at the weapon, and a dropped weapon is in its feet before it has landed."
+      "description": "The dark eye fixes on the hilt, and then the bill is at the knuckles and the weapon turns in the grip."
     },
     {
       "card": "move",
