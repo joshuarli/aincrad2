@@ -133,8 +133,8 @@ and the name stayed with the street. The Garrards walled the pipe's end into a s
 cistern, and the stair from the floor below comes up against it, so the first thing anyone
 arriving sees is water. A traveller is given one bucket at the cistern and no more; after
 that water is a household's. The roofs are cut reed, the walls clay block and salt block
-mortared with clay, and the hearths burn dried reed and tamarisk. The inn is the Stair
-House, the old cure-hall round the stair, its bunks the long salting bins of the Garrards,
+mortared with clay, and the hearths burn dried reed and tamarisk. The inn is the Salting
+Bins, the old cure-hall round the stair, its bunks the Garrards' long curing troughs,
 dry and hard and clean. The tavern, the Egg Room, is the test-room of the Tryhouse: a jar on
 its counter holds one egg afloat in brine, trued each morning against the standard in the
 Tryhouse, as every pan on the floor is tried. The Tryhouse stands on the cistern's other
@@ -376,11 +376,10 @@ lightly: one is a wall to keep from, the other a heap to give room.
 
 **Lizards: the sun.** The lizards of floors 6 and 7 are stiff and slow at first light and
 quick by noon, and this country gives them a floor of white that throws the noon back and
-doubles it. The **Glare Lizard** lies flat on the crust, the colour of the crust, and is
-slow at dawn and dusk, when a fighter can step over it, and at noon acts twice to a
-fighter's once. The tell is that it stands up off the salt on straight legs when it is warm
-enough to move, so the party that meets it at dawn has an easy fight and the party that
-meets it at noon a long one. The **Crust Skink** swims. It lives in the loose salt of
+doubles it. The **Glare Lizard** lies flat on the crust, the colour of the crust, and
+stands up on straight legs for one long bite; once warm it darts in short runs, and a dart
+can quicken the next. The tell is the straightening of the legs before the bite and a
+shimmer of heat on its back before a dart. The **Crust Skink** swims. It lives in the loose salt of
 Dutton's Drift with its legs folded, and the crust parts under a fighter's foot and the
 first blow is its own; it goes under again, and the planks of the walk are the only ground
 it cannot take from under a fighter.
@@ -389,13 +388,13 @@ it cannot take from under a fighter.
 to stoop at, and the two birds of this shore wait. The **Salt Gull** does nothing to a whole
 man. It stands at the shore among the others, and when a fighter is wounded it comes only
 for him, and goes when the rest turn on it. The **Lake Raven** takes what the lake kills and
-what a hand lets fall: it snatches a dropped weapon and carries it to a bitter heap, where
-it stands over it. The weapon is back when the raven is dead or the heap searched, and the
-centipede lives in the heap.
+carries what shines to a bitter heap, and in a fight it goes for what a fighter holds and not
+for the fighter: a stab of the bill at the hand and a twist at the weapon. The centipede
+lives in the heap it robs.
 
 **The tower strays.** The **Pallid Bat** is the dusk bat of the floor above, come down into
-the Brine Cellars, and it strikes only from the unlit side of a landing and is helpless in
-the glare of an open shutter. The **Litter Spider** is a spider of the wet beech litter
+the Brine Cellars, and it drops from the unlit side of a landing onto whoever stands
+nearest the dark; an open shutter shows the pale shape hanging there before it lets go. The **Litter Spider** is a spider of the wet beech litter
 above, living on the packed leaves of the landings, and it leaps at the face (dazed). A bank
 of leaves that shifts when no wind is on the stair is the spider.
 
@@ -421,10 +420,7 @@ crack weeps it, and it crosses wet salt faster than dry.
 
 **The Noon Monitor.** A monitor as long as three men in the Drying Floor of Prewitt Saltery,
 grey as the salt glaze of the tiles it lies on, with the gulls of the floor roosting along
-the parapet above it. The glaze is slick as ice and the monitor walks it on its claws. The
-hour decides which fight a raid gets: it is slow at dawn and dusk and acts twice to a
-fighter's once at noon, and it follows the lit slab of tiles across the room as the sun
-moves. In **The Cold Tiles** it fights low and slow, the tail sweeping the glaze at ankle
+the parapet above it. The glaze is slick as ice and the monitor walks it on its claws. In **The Cold Tiles** it fights low and slow, the tail sweeping the glaze at ankle
 height. In **The Lit Slab** it drags itself into the sun when it is hurt and acts twice for
 every blow of the raid's, and a shimmer rising off its back is the tell that the next blow
 is the second. In **The Long Turn** it swings round on the tiles with the tail and takes the
@@ -595,5 +591,6 @@ left it for whoever came after, and the custom of mending them has kept them.
 - **What a break does.** The import grants all of a creature's own moves through its first
   natural weapon, so the book says of a broken part only that the claw comes away whole; the
   Fiddler Crab's great claw, which grows back small, is a key from the creature and not from
-  a part card. The glare lizard's two hours and the raven's snatch of a dropped weapon are
-  told by the tells and the codex, and the battle pack has no condition that holds them.
+  a part card. The glare lizard's darts, the raven's twist at a weapon and the pale bat's drop are
+  moves of the creature and are told as such; the battle pack has no condition for the hour
+  of the day, a weapon carried off or a shutter, and the book claims none.

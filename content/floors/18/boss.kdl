@@ -211,7 +211,7 @@ battle {
         }
     }
 
-    // The hour decides which fight you get: slow at dawn and dusk, twice to your once at noon, and it follows the lit slab across the room. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.
+    // It lies low on the cold tiles until it is hurt, then drags itself into the lit slab and strikes twice running. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.
     species "noon-monitor" body="lizard" doctrine="bold" bulk=11000 tags="lizard boss fieldboss" {
         attribute "might" 18
         attribute "agility" 14
