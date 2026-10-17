@@ -1,0 +1,266 @@
+// Imported from content cards.
+// The loop-pole: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "loop-pole" {
+        title "Loop-pole"
+    }
+}
+
+battle {
+    cue "pole-levelled"
+    cue "prod-committed"
+    cue "loop-opening"
+    cue "loop-throw-flick"
+    cue "pole-low-carry"
+    cue "loop-trailing-at-the-hock"
+    cue "hock-hook-drawn-in"
+    cue "rider-down-pole-rising"
+    cue "pole-held-crosswise"
+    cue "fence-sweep-low-arc"
+    cue "lasso-haul-both-hands-back"
+    cue "herd-turned-loop-sweeping-wide"
+
+    // A herder's pole with a rope loop at its end: it takes a limb or a rider and turns the strength of a kicker against itself, but a loop that has missed must be gathered again and the pole itself does little harm.
+    family "loop-pole" {
+        ability "pole-prod"
+        ability "pole-placed-prod"
+        ability "pole-hook-back"
+        ability "loop-throw"
+        ability "hock-hook"
+        ability "rider-down"
+        ability "fence-sweep"
+        ability "lasso-haul"
+        ability "herd-turned"
+    }
+
+    // The plain prod: the end of the pole driven at the ribs, the loop swinging loose at the side; it moves a body more than it harms it.
+    ability "pole-prod" tags="melee basic blunt" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=2
+        telegraph at=0 cue="pole-levelled" specificity=1
+        telegraph at=6 cue="prod-committed" specificity=2
+    }
+
+    // The end of the pole set on one chosen part: slower than the plain prod and sure where it lands.
+    ability "pole-placed-prod" tags="melee aimed blunt" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=8 focus=15
+        selector "enemy"
+        effect "damage" scale=920 accuracy=6
+        telegraph at=0 cue="pole-levelled" specificity=1
+        telegraph at=9 cue="prod-committed" specificity=2
+        aimable
+    }
+
+    // As someone turns from the fight the loop's hook goes round the near knee and draws it back: no harm in it, and the leg is not where its owner left it.
+    ability "pole-hook-back" tags="melee counter blunt" {
+        intent "damage" "single"
+        cost stamina=3
+        selector "enemy"
+        effect "damage" scale=700 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The loop dropped over a hand or a head and drawn tight: a quick catch that takes balance and not much else.
+    ability "loop-throw" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=6 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="pole-levelled" specificity=1
+        telegraph at=5 cue="loop-opening" specificity=2
+        telegraph at=8 cue="loop-throw-flick" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The loop taken round the back of a leg and hauled: a herder's way to stop a horse that will not be stopped, and it stops what it takes.
+    ability "hock-hook" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=80
+            }
+        }
+        telegraph at=0 cue="pole-low-carry" specificity=1
+        telegraph at=6 cue="loop-trailing-at-the-hock" specificity=2
+        telegraph at=11 cue="hock-hook-drawn-in" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+        aimable
+    }
+
+    // The same low carry as a hock hook and then up instead of down: the loop goes over the head and arms and draws tight, and what it holds is held where it stands.
+    ability "rider-down" tags="melee skill blunt" {
+        intent "damage" "control" "single"
+        phases startup=18 resolve=2 recovery=28
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=3 {
+            on-hit {
+                effect "apply-status" "netted" ticks=30
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="pole-low-carry" specificity=1
+        telegraph at=6 cue="loop-trailing-at-the-hock" specificity=2
+        telegraph at=14 cue="rider-down-pole-rising" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The pole swung level along the whole front rank like a fence rail knocked flat: nobody is hurt much and nobody is standing as they were.
+    ability "fence-sweep" tags="melee skill blunt area" {
+        intent "damage" "area"
+        phases startup=15 resolve=3 recovery=28
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1150 accuracy=-2 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="pole-held-crosswise" specificity=1
+        telegraph at=7 cue="hips-opening-along-the-rank" specificity=2
+        telegraph at=11 cue="fence-sweep-low-arc" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The loop thrown as for a loop throw and then the whole body leaned back on the pole: what is caught is bound round the chest or the legs and dragged in, and bound it stays.
+    ability "lasso-haul" tags="melee skill blunt" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1500 {
+            on-hit {
+                effect "apply-status" "constricted" ticks=90
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="pole-levelled" specificity=1
+        telegraph at=5 cue="loop-opening" specificity=2
+        telegraph at=16 cue="lasso-haul-both-hands-back" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The loop swept wide over the whole front rank and drawn in on all of it at once, the way a herd is turned at a ford: a rank taken together, and the user stands wound round the pole while it struggles.
+    ability "herd-turned" tags="melee skill blunt area ultimate" {
+        intent "damage" "control" "area"
+        phases startup=32 resolve=3 recovery=50
+        cost stamina=30 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2000 accuracy=20 {
+            on-hit {
+                effect "apply-status" "netted" ticks=40
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="pole-levelled" specificity=1
+        telegraph at=14 cue="loop-opening" specificity=2
+        telegraph at=28 cue="herd-turned-loop-sweeping-wide" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain loop-pole: numbers derived from the timing of its basic attack.
+    equipment "loop-pole" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="loop-pole" power=15 channel="blunt" penetration=100 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "loop-pole" "loop-pole" claims="two-handed"
+    term "equipment" "loop-pole" "loop-pole" claims="two-handed"
+    term "ability" "pole-prod" "prod of the pole"
+    term "ability" "pole-placed-prod" "placed prod"
+    term "ability" "pole-hook-back" "hook behind the leaver's knee"
+    term "ability" "loop-throw" "loop dropped over a hand" known="Loop Throw"
+    term "ability" "hock-hook" "loop drawn round the hock" known="Hock Hook"
+    term "ability" "rider-down" "loop thrown over the head and shoulders" known="Rider Down"
+    term "ability" "fence-sweep" "pole swept along the rank like a fence rail" known="Fence Sweep"
+    term "ability" "lasso-haul" "loop drawn tight and the pole hauled back" known="Lasso Haul"
+    term "ability" "herd-turned" "the whole herd turned with one loop" known="Herd Turned"
+    term "cue" "pole-levelled" "the pole levelled with the loop trailing"
+    term "cue" "prod-committed" "a prod already running"
+    term "cue" "loop-opening" "the loop opening wide on the end of the pole"
+    term "cue" "loop-throw-flick" "the wrist flicking the loop forward"
+    term "cue" "pole-low-carry" "the pole carried low along the ground"
+    term "cue" "loop-trailing-at-the-hock" "the loop trailing at the height of a hock"
+    term "cue" "hock-hook-drawn-in" "the pole drawn sharply back toward the hip"
+    term "cue" "rider-down-pole-rising" "the pole rising and the loop lifting over the shoulders"
+    term "cue" "pole-held-crosswise" "the pole held crosswise at the hip"
+    term "cue" "fence-sweep-low-arc" "the pole levelling at the height of the knee"
+    term "cue" "lasso-haul-both-hands-back" "the hands taking the pole back to the hip"
+    term "cue" "herd-turned-loop-sweeping-wide" "the loop swept wide over the heads of the whole rank"
+    verbs "loop-pole" family="loop-pole" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "prodded" "thrust the pole at" "jabbed"
+        tier 2 "prodded" "thrust the pole at" "jabbed"
+        tier 3 "hauled in" "drew tight on" "dragged"
+        finisher "struck down" "felled"
+    }
+    verbs "pole-placed-prod" ability="pole-placed-prod" {
+        tier 1 "set the pole against" "pressed the pole into" "prodded at"
+        tier 2 "set the pole against" "pressed the pole into" "prodded at"
+        tier 3 "set the pole against" "pressed the pole into" "prodded at"
+    }
+    verbs "pole-hook-back" ability="pole-hook-back" {
+        tier 1 "hooked behind the knee of" "caught the heel of" "drew back"
+        tier 2 "hooked behind the knee of" "caught the heel of" "drew back"
+        tier 3 "hooked behind the knee of" "caught the heel of" "drew back"
+    }
+    verbs "loop-throw" ability="loop-throw" {
+        tier 1 "looped" "dropped the loop over" "snatched at"
+        tier 2 "looped" "dropped the loop over" "snatched at"
+        tier 3 "looped" "dropped the loop over" "snatched at"
+    }
+    verbs "hock-hook" ability="hock-hook" {
+        tier 1 "hooked the hock of" "hamstrung" "drew a leg from under"
+        tier 2 "hooked the hock of" "hamstrung" "drew a leg from under"
+        tier 3 "hooked the hock of" "hamstrung" "drew a leg from under"
+    }
+    verbs "rider-down" ability="rider-down" {
+        tier 1 "pulled down" "dragged from the saddle" "lassoed"
+        tier 2 "pulled down" "dragged from the saddle" "lassoed"
+        tier 3 "pulled down" "dragged from the saddle" "lassoed"
+    }
+    verbs "fence-sweep" ability="fence-sweep" {
+        tier 1 "swept" "knocked flat" "bowled over"
+        tier 2 "swept" "knocked flat" "bowled over"
+        tier 3 "swept" "knocked flat" "bowled over"
+    }
+    verbs "lasso-haul" ability="lasso-haul" {
+        tier 1 "hauled in" "drew tight on" "dragged"
+        tier 2 "hauled in" "drew tight on" "dragged"
+        tier 3 "hauled in" "drew tight on" "dragged"
+    }
+    verbs "herd-turned" ability="herd-turned" {
+        tier 1 "turned" "gathered in" "swept off their feet"
+        tier 2 "turned" "gathered in" "swept off their feet"
+        tier 3 "turned" "gathered in" "swept off their feet"
+    }
+}

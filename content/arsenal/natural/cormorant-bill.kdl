@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The cormorant bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A long bill with a hooked tip, made to take a fish from a net, and used on the hand beside it.
+    family "cormorant-bill" {
+        ability "hooked-bill-snatch"
+        ability "cormorant-bill-break-off"
+    }
+
+    // The hooked tip of the bill driven at the hand that holds a fish or a net.
+    ability "hooked-bill-snatch" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The cormorant beats back up to the mast-head with a rattle of wet wings and spreads them to dry, watching.
+    ability "cormorant-bill-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "cormorant-bill" "cormorant bill"
+    term "ability" "hooked-bill-snatch" "hooked-bill snatch"
+    term "ability" "cormorant-bill-break-off" "back to the mast"
+    verbs "cormorant-bill" family="cormorant-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snatched at" "hooked" "tore at"
+        tier 2 "snatched at" "hooked" "tore at"
+        tier 3 "snatched at" "hooked" "tore at"
+        finisher "ran through" "felled"
+    }
+}

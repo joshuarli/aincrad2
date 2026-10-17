@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The gull bills, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A hooked yellow bill with a red spot, turned on anything that comes near the nests: none of the blows is much, and the noise of them wears a company down.
+    family "gull-bills" {
+        ability "skerry-peck"
+    }
+
+    // A hooked yellow bill struck at the head of whoever stands nearest the nests, over and over from a dozen sides.
+    ability "skerry-peck" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "gull-bills" "gull bills"
+    term "ability" "skerry-peck" "skerry peck"
+    verbs "gull-bills" family="gull-bills" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pecked" "stabbed at" "pecked at the head of"
+        tier 2 "pecked" "stabbed at" "pecked at the head of"
+        tier 3 "pecked" "stabbed at" "pecked at the head of"
+        finisher "ran through" "felled"
+    }
+}

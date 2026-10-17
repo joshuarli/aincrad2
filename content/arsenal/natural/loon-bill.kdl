@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The loon bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A straight black bill like a dagger, held low on the water and driven up from underneath.
+    family "loon-bill" {
+        ability "dagger-stab"
+        ability "loon-bill-break-off"
+    }
+
+    // The dagger bill driven up out of the water at the belly or thigh of whoever is wading.
+    ability "dagger-stab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The loon tips under without a splash and the ring on the water is empty; it comes up again behind the party.
+    ability "loon-bill-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "loon-bill" "loon bill"
+    term "ability" "dagger-stab" "dagger stab"
+    term "ability" "loon-bill-break-off" "dive and come up on the far side"
+    verbs "loon-bill" family="loon-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stabbed" "speared" "drove its bill into"
+        tier 2 "stabbed" "speared" "drove its bill into"
+        tier 3 "stabbed" "speared" "drove its bill into"
+        finisher "ran through" "felled"
+    }
+}

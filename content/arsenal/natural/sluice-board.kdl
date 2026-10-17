@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The sluice board, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy oak sluice board carried as a shield and used as a ram: it stops a blow and sends one back.
+    family "sluice-board" {
+        ability "board-shove"
+    }
+
+    // The sluice board driven flat into the front of whoever stands at the gate, its wet edge leading.
+    ability "board-shove" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "sluice-board" "sluice board"
+    term "ability" "board-shove" "board shove"
+    verbs "sluice-board" family="sluice-board" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "shoved" "slammed with the board" "bashed"
+        tier 2 "shoved" "slammed with the board" "bashed"
+        tier 3 "shoved" "slammed with the board" "bashed"
+        finisher "struck down" "felled"
+    }
+}

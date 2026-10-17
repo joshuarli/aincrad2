@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The cairn boulders, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Stones from a cairn, each as big as a calf, thrown in a long slow arc.
+    family "cairn-boulders" {
+        ability "cairn-lob"
+    }
+
+    // A cairn stone lifted off the heap and thrown in a high slow arc.
+    ability "cairn-lob" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "cairn-boulders" "cairn boulders"
+    term "ability" "cairn-lob" "lob of a cairn stone"
+    verbs "cairn-boulders" family="cairn-boulders" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "lobbed a boulder at" "dropped a boulder on" "hit with a cairn stone"
+        tier 2 "lobbed a boulder at" "dropped a boulder on" "hit with a cairn stone"
+        tier 3 "lobbed a boulder at" "dropped a boulder on" "hit with a cairn stone"
+        finisher "struck down" "felled"
+    }
+}

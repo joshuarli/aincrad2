@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The centipede jaws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Two curved fangs at the front of a long segmented body.
+    family "centipede-jaws" {
+        ability "hole-bite"
+        ability "centipede-jaws-break-off"
+    }
+
+    // The pair of poison fangs under the head driven into a leg from a hole in the wall.
+    ability "hole-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The centipede flows back into the wall and the hole is empty; another opens two arms' lengths away.
+    ability "centipede-jaws-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "centipede-jaws" "centipede jaws"
+    term "ability" "hole-bite" "bite from the hole"
+    term "ability" "centipede-jaws-break-off" "into the next hole"
+    verbs "centipede-jaws" family="centipede-jaws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "stabbed" "fastened on"
+        tier 2 "bit" "stabbed" "fastened on"
+        tier 3 "bit" "stabbed" "fastened on"
+        finisher "ran through" "felled"
+    }
+}

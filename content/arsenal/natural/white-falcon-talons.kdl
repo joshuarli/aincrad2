@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The white falcon talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Feet like grey hooks on the white falcon of the north: it strikes and does not land.
+    family "white-falcon-talons" {
+        ability "pale-stoop"
+        ability "white-falcon-talons-break-off"
+    }
+
+    // A stoop out of the white sky, a strike at the head and an immediate climb.
+    ability "pale-stoop" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The falcon climbs straight up into the white of the sky and is lost in it until it falls again.
+    ability "white-falcon-talons-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "white-falcon-talons" "white falcon talons"
+    term "ability" "pale-stoop" "pale stoop"
+    term "ability" "white-falcon-talons-break-off" "back into the white"
+    verbs "white-falcon-talons" family="white-falcon-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stooped on" "struck" "raked"
+        tier 2 "stooped on" "struck" "raked"
+        tier 3 "stooped on" "struck" "raked"
+        finisher "ran through" "felled"
+    }
+}

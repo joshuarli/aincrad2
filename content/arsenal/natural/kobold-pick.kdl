@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The kobold pick, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A digger's pick with a head like a bird's beak, made for cutting tuff and as good against a shin.
+    family "kobold-pick" {
+        ability "digger-pick"
+        ability "kobold-pick-break-off"
+    }
+
+    // A short pick driven into a foot or an ankle from a hole too small for a human.
+    ability "digger-pick" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The kobold ducks into the hole it came from and the pick comes out again from another.
+    ability "kobold-pick-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "kobold-pick" "kobold pick"
+    term "ability" "digger-pick" "digger's pick"
+    term "ability" "kobold-pick-break-off" "back into the hole"
+    verbs "kobold-pick" family="kobold-pick" {
+        tier 0 "pricked" "grazed"
+        tier 1 "picked" "pecked at" "stabbed"
+        tier 2 "picked" "pecked at" "stabbed"
+        tier 3 "picked" "pecked at" "stabbed"
+        finisher "ran through" "felled"
+    }
+}

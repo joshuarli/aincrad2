@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The keeper chain, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A chain of linked iron rings for two hounds, thick as a man's wrist: its loose end is a flail.
+    family "keeper-chain" {
+        ability "chain-end-swing"
+    }
+
+    // The loose end of the hound-chain swung round at the head of whoever is nearest.
+    ability "chain-end-swing" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+}
+
+text {
+    term "family" "keeper-chain" "keeper chain"
+    term "ability" "chain-end-swing" "swing of the chain end"
+    verbs "keeper-chain" family="keeper-chain" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swung a chain at" "lashed" "struck with the chain"
+        tier 2 "swung a chain at" "lashed" "struck with the chain"
+        tier 3 "swung a chain at" "lashed" "struck with the chain"
+        finisher "struck down" "felled"
+    }
+}

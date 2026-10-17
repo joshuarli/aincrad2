@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The beetle shell, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A beetle's armoured front, carried forward like a plough.
+    family "beetle-shell" {
+        ability "shell-ram"
+    }
+
+    // The horned front of the shell driven into the legs of whoever is in the passage.
+    ability "shell-ram" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "beetle-shell" "beetle shell"
+    term "ability" "shell-ram" "ram of the horned shell"
+    verbs "beetle-shell" family="beetle-shell" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rammed" "bowled over" "crushed against the wall"
+        tier 2 "rammed" "bowled over" "crushed against the wall"
+        tier 3 "rammed" "bowled over" "crushed against the wall"
+        finisher "struck down" "felled"
+    }
+}

@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The caracara bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy bill on a flat head, used to take what the water has weakened.
+    family "caracara-bill" {
+        ability "wound-peck"
+    }
+
+    // The bill driven into a wound or a downed body with a flat, heavy stroke.
+    ability "wound-peck" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "caracara-bill" "caracara bill"
+    term "ability" "wound-peck" "peck at the wound"
+    verbs "caracara-bill" family="caracara-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pecked at" "tore at" "stabbed"
+        tier 2 "pecked at" "tore at" "stabbed"
+        tier 3 "pecked at" "tore at" "stabbed"
+        finisher "ran through" "felled"
+    }
+}

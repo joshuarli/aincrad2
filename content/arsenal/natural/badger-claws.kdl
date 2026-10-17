@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The badger claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Thick black claws made for digging through sand and stone: they open a sett, a strap or the arm behind a shield rim.
+    family "badger-claws" {
+        ability "sett-claw"
+    }
+
+    // The long foreclaw drawn back across the arm that holds a shield, the claws hooking the rim or the strap.
+    ability "sett-claw" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="slash"
+    }
+}
+
+text {
+    term "family" "badger-claws" "badger claws"
+    term "ability" "sett-claw" "digging claw"
+    verbs "badger-claws" family="badger-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "raked" "dug into" "ripped at"
+        tier 2 "raked" "dug into" "ripped at"
+        tier 3 "raked" "dug into" "ripped at"
+        finisher "cut down" "felled"
+    }
+}

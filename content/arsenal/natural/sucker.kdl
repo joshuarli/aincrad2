@@ -1,0 +1,86 @@
+// Imported from content cards.
+// The sucker, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "sucker-mouth-opening"
+    cue "sucker-rim-flaring"
+    cue "sucker-body-bunching"
+
+    // A round mouth ringed with teeth: it fastens where it touches, rasps while it holds, and lets go only to fire or salt.
+    family "sucker" {
+        ability "sucker-cling"
+        ability "sucker-rasp"
+        ability "sucker-clamp"
+    }
+
+    // The mouth set against skin and the teeth drawn across it once.
+    ability "sucker-cling" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4 channel="pierce"
+    }
+
+    // The ring of teeth worked back and forth across one place: the wound is shallow and wide, and it keeps bleeding.
+    ability "sucker-rasp" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+            }
+        }
+        telegraph at=0 cue="sucker-mouth-opening" specificity=1
+        telegraph at=5 cue="sucker-rim-flaring" specificity=3
+        interrupt by="stagger"
+    }
+
+    // The mouth fastened hard and the body drawn tight behind it: whatever it holds is held, and the strength goes out of it as the blood goes.
+    ability "sucker-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=90
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        telegraph at=0 cue="sucker-mouth-opening" specificity=1
+        telegraph at=12 cue="sucker-body-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+}
+
+text {
+    term "family" "sucker" "sucker"
+    term "ability" "sucker-cling" "cling of the round mouth"
+    term "ability" "sucker-rasp" "rasp of the ringed teeth"
+    term "ability" "sucker-clamp" "clamp that holds and drains"
+    term "cue" "sucker-mouth-opening" "the round mouth opening wide"
+    term "cue" "sucker-rim-flaring" "the ringed rim flaring against the skin"
+    term "cue" "sucker-body-bunching" "the body bunching behind the mouth"
+    verbs "sucker" family="sucker" {
+        tier 0 "pricked" "grazed"
+        tier 1 "fastened on" "clung to" "rasped at"
+        tier 2 "fastened on" "clung to" "rasped at"
+        tier 3 "clamped onto" "fastened fast to" "held and drained"
+        finisher "ran through" "felled"
+    }
+    verbs "sucker-rasp" ability="sucker-rasp" {
+        tier 1 "rasped" "scraped raw" "tore a strip from"
+        tier 2 "rasped" "scraped raw" "tore a strip from"
+        tier 3 "rasped" "scraped raw" "tore a strip from"
+    }
+    verbs "sucker-clamp" ability="sucker-clamp" {
+        tier 1 "clamped onto" "fastened fast to" "held and drained"
+        tier 2 "clamped onto" "fastened fast to" "held and drained"
+        tier 3 "clamped onto" "fastened fast to" "held and drained"
+    }
+}

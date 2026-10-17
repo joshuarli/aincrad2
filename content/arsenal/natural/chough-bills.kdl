@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The chough bills, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A slender red bill that picks at a pack's buckle and a fighter's hand alike.
+    family "chough-bills" {
+        ability "pack-strip-peck"
+    }
+
+    // A red bill driven into the straps and flaps of a pack while its owner is fighting.
+    ability "pack-strip-peck" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "chough-bills" "chough bills"
+    term "ability" "pack-strip-peck" "peck at the pack"
+    verbs "chough-bills" family="chough-bills" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pecked" "tore at" "stripped"
+        tier 2 "pecked" "tore at" "stripped"
+        tier 3 "pecked" "tore at" "stripped"
+        finisher "ran through" "felled"
+    }
+}

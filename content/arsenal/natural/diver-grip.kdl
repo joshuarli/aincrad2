@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The diver grip, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Webbed fingers with a grip like a clamp, made for hauling a net and a man under.
+    family "diver-grip" {
+        ability "ankle-seize"
+    }
+
+    // A webbed hand locked round an ankle at the island's edge.
+    ability "ankle-seize" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "diver-grip" "diver grip"
+    term "ability" "ankle-seize" "ankle seize"
+    verbs "diver-grip" family="diver-grip" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "seized" "hauled under" "gripped"
+        tier 2 "seized" "hauled under" "gripped"
+        tier 3 "seized" "hauled under" "gripped"
+        finisher "struck down" "felled"
+    }
+}

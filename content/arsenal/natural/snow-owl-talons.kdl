@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The snow owl talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Feather-booted feet with talons that close on a lemming and on a head alike.
+    family "snow-owl-talons" {
+        ability "white-strike"
+    }
+
+    // A single strike at the head from a hummock where nothing was visible.
+    ability "white-strike" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "snow-owl-talons" "snow owl talons"
+    term "ability" "white-strike" "strike out of the white"
+    verbs "snow-owl-talons" family="snow-owl-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "struck" "clutched" "fell on"
+        tier 2 "struck" "clutched" "fell on"
+        tier 3 "struck" "clutched" "fell on"
+        finisher "ran through" "felled"
+    }
+}

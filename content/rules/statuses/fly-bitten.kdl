@@ -1,0 +1,15 @@
+// Imported from content cards.
+// A state a pack of cards brought: swollen and squinting with bites.
+
+battle {
+    status "fly-bitten" tags="fly bite" {
+        duration 160
+        modifier stat="perception" kind="permille" amount=-250 category="fly"
+        modifier stat="accuracy" kind="permille" amount=-120 category="fly"
+        modifier stat="wind" kind="permille" amount=-250 category="fly"
+    }
+}
+
+text {
+    term "status" "fly-bitten" "swollen and squinting with bites"
+}

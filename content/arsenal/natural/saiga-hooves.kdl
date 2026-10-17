@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The saiga hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Narrow hooves that carry a herd across the plain faster than a horse: it fights by being in the way.
+    family "saiga-hooves" {
+        ability "herd-run-through"
+    }
+
+    // Forty narrow-hooved bodies at a run through whatever stands in the lane.
+    ability "herd-run-through" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="blunt"
+    }
+}
+
+text {
+    term "family" "saiga-hooves" "saiga hooves"
+    term "ability" "herd-run-through" "run through the lane"
+    verbs "saiga-hooves" family="saiga-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "ran through" "trampled" "knocked flat"
+        tier 2 "ran through" "trampled" "knocked flat"
+        tier 3 "ran through" "trampled" "knocked flat"
+        finisher "struck down" "felled"
+    }
+}

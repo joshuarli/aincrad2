@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The sow paws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Heavy paws with hooked claws, swung once and as hard as a bear can swing them: she wants distance and not blood, and takes it.
+    family "sow-paws" {
+        ability "guarding-swipe"
+    }
+
+    // One heavy swipe of the paw to put a stranger back from the cubs, and then she turns to the cubs again.
+    ability "guarding-swipe" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="slash"
+    }
+}
+
+text {
+    term "family" "sow-paws" "sow paws"
+    term "ability" "guarding-swipe" "guarding swipe"
+    verbs "sow-paws" family="sow-paws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "swiped at" "raked" "struck down"
+        tier 2 "swiped at" "raked" "struck down"
+        tier 3 "swiped at" "raked" "struck down"
+        finisher "cut down" "felled"
+    }
+}

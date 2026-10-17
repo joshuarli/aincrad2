@@ -1,0 +1,270 @@
+// Imported from content cards.
+// The bow: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "bow" {
+        title "Bow"
+    }
+}
+
+battle {
+    cue "arrow-nocked"
+    cue "string-drawn-to-cheek"
+    cue "bow-held-steady"
+    cue "bow-held-low"
+    cue "string-hand-flat"
+    cue "snap-release"
+    cue "bow-canted-down"
+    cue "eyes-on-the-knee"
+    cue "thigh-shot-point-settling"
+    cue "pinning-arrow-point-dropping"
+    cue "eyes-up-the-line"
+    cue "bow-raised-skyward"
+    cue "lead-the-stoop-point-ahead"
+    cue "string-hand-passing-cheek"
+    cue "full-draw-to-the-ear"
+    cue "long-flight-breath-held"
+
+    // A drawn bow reaches past a spear and puts its arrow where it was aimed, but every shot starts slowly, the draw drinks stamina, and the fighter is open from the first tick of it to the last.
+    family "bow" {
+        ability "bow-shot"
+        ability "bow-placed-shot"
+        ability "bow-parting-shot"
+        ability "snap-shot"
+        ability "thigh-shot"
+        ability "pinning-arrow"
+        ability "lead-the-stoop"
+        ability "full-draw"
+        ability "long-flight"
+    }
+
+    // The plain shot: the arrow laid on, the string drawn to the cheek and let go; slow to come and sure where it lands.
+    ability "bow-shot" tags="melee basic pointed" {
+        intent "damage" "single"
+        phases startup=15 resolve=1 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=6
+        telegraph at=0 cue="arrow-nocked" specificity=1
+        telegraph at=9 cue="string-drawn-to-cheek" specificity=2
+    }
+
+    // The draw held a moment longer on one chosen part: slower than the plain shot and nearly sure where it is laid.
+    ability "bow-placed-shot" tags="melee aimed pointed" {
+        intent "damage" "single"
+        phases startup=19 resolve=1 recovery=22
+        cost stamina=8 focus=15
+        selector "enemy"
+        effect "damage" scale=1050 accuracy=10
+        telegraph at=0 cue="bow-held-steady" specificity=1
+        telegraph at=12 cue="string-drawn-to-cheek" specificity=2
+        aimable
+    }
+
+    // As someone turns from the fight the string is let go on a half draw: little force behind it, but it arrives while the back is turned.
+    ability "bow-parting-shot" tags="melee counter pointed" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The arrow loosed the moment the string reaches the chest: short of the full draw and a long way ahead of it, so the answer to a shot that was looked for late arrives early.
+    ability "snap-shot" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=20
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1200 accuracy=4 {
+            on-hit {
+                effect "drain" gauge="poise" amount=60
+            }
+        }
+        telegraph at=0 cue="bow-held-low" specificity=1
+        telegraph at=5 cue="string-hand-flat" specificity=2
+        telegraph at=8 cue="snap-release" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The arrow placed under the hip where the big leg muscle meets the joint: not a blow that kills, but the leg that takes it is slow for the rest of the fight.
+    ability "thigh-shot" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=17 resolve=1 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=6 {
+            on-hit {
+                effect "apply-status" "slowed" ticks=60
+            }
+        }
+        telegraph at=0 cue="bow-canted-down" specificity=1
+        telegraph at=6 cue="eyes-on-the-knee" specificity=2
+        telegraph at=11 cue="thigh-shot-point-settling" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+        aimable
+    }
+
+    // The arrow driven down through the instep into the ground under it: the same draw as the thigh shot and a longer one, and whoever it takes does not leave the place.
+    ability "pinning-arrow" tags="melee skill pointed" {
+        intent "damage" "control" "single"
+        phases startup=21 resolve=1 recovery=28
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 {
+            on-hit {
+                effect "apply-status" "pinned" ticks=30
+            }
+        }
+        telegraph at=0 cue="bow-canted-down" specificity=1
+        telegraph at=6 cue="eyes-on-the-knee" specificity=2
+        telegraph at=15 cue="pinning-arrow-point-dropping" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The shot loosed not at where something is but at where it will be: it takes what stoops, what swerves and what comes in on a line, and the long accuracy is paid for in the draw.
+    ability "lead-the-stoop" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=26
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=12 {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="eyes-up-the-line" specificity=1
+        telegraph at=7 cue="bow-raised-skyward" specificity=2
+        telegraph at=11 cue="lead-the-stoop-point-ahead" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The string taken back past the cheek to the ear and held there a breath: the slowest stroke the bow has and the hardest, and a fighter who read the snap shot in its first ticks is waiting for the wrong one.
+    ability "full-draw" tags="melee skill pointed" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=34
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=1900 accuracy=6 {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="bow-held-low" specificity=1
+        telegraph at=14 cue="string-hand-passing-cheek" specificity=2
+        telegraph at=20 cue="full-draw-to-the-ear" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The draw begins as for a full draw and goes on past it, the shoulders locked and the breath held: one arrow loosed with everything the body has, and the user stands open for a long moment after it flies.
+    ability "long-flight" tags="melee skill pointed ultimate" {
+        intent "damage" "single"
+        phases startup=34 resolve=2 recovery=50
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=24 {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+                effect "apply-status" "staggered" ticks=14
+            }
+        }
+        telegraph at=0 cue="bow-held-low" specificity=1
+        telegraph at=14 cue="string-hand-passing-cheek" specificity=2
+        telegraph at=30 cue="long-flight-breath-held" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
+    // The plain bow: numbers derived from the timing of its basic attack.
+    equipment "bow" slot="main-hand" integrity=140 encumbrance=15 {
+        weapon family="bow" power=16 channel="pierce" penetration=300 reach=1 hands=2 block=5
+    }
+}
+
+text {
+    term "family" "bow" "bow" claims="two-handed"
+    term "equipment" "bow" "bow" claims="two-handed"
+    term "ability" "bow-shot" "drawn shot"
+    term "ability" "bow-placed-shot" "placed shot"
+    term "ability" "bow-parting-shot" "shot at the turned back"
+    term "ability" "snap-shot" "arrow loosed on the draw" known="Snap Shot"
+    term "ability" "thigh-shot" "arrow aimed under the hip" known="Thigh Shot"
+    term "ability" "pinning-arrow" "arrow driven through the foot" known="Pinning Arrow"
+    term "ability" "lead-the-stoop" "shot led ahead of a falling bird" known="Lead the Stoop"
+    term "ability" "full-draw" "bow drawn to the full length" known="Full Draw"
+    term "ability" "long-flight" "arrow loosed at the top of the draw with the whole body behind it" known="Long Flight"
+    term "cue" "arrow-nocked" "an arrow laid on the string"
+    term "cue" "string-drawn-to-cheek" "the string drawn back to the cheek"
+    term "cue" "bow-held-steady" "the bow held steady on one place"
+    term "cue" "bow-held-low" "the bow held low at the hip"
+    term "cue" "string-hand-flat" "the string hand coming back flat to the chest"
+    term "cue" "snap-release" "the fingers opening before the draw is full"
+    term "cue" "bow-canted-down" "the bow canted down toward the legs"
+    term "cue" "eyes-on-the-knee" "the eyes dropping to the knee"
+    term "cue" "thigh-shot-point-settling" "the point settling on the hip joint"
+    term "cue" "pinning-arrow-point-dropping" "the point dropping to the instep"
+    term "cue" "eyes-up-the-line" "the eyes lifted to something overhead"
+    term "cue" "bow-raised-skyward" "the bow lifted toward the sky"
+    term "cue" "lead-the-stoop-point-ahead" "the point swinging ahead of the thing it follows"
+    term "cue" "string-hand-passing-cheek" "the string hand passing the cheek"
+    term "cue" "full-draw-to-the-ear" "the string standing at the ear and the point steady"
+    term "cue" "long-flight-breath-held" "the breath held and the shoulders locked square to the mark"
+    verbs "bow" family="bow" {
+        tier 0 "pricked" "grazed"
+        tier 1 "loosed at" "shot" "put an arrow into"
+        tier 2 "loosed at" "shot" "put an arrow into"
+        tier 3 "drove an arrow through" "sank an arrow in" "shot clean through"
+        finisher "ran through" "felled"
+    }
+    verbs "bow-placed-shot" ability="bow-placed-shot" {
+        tier 1 "pinned a place with" "picked out" "put an arrow through"
+        tier 2 "pinned a place with" "picked out" "put an arrow through"
+        tier 3 "pinned a place with" "picked out" "put an arrow through"
+    }
+    verbs "bow-parting-shot" ability="bow-parting-shot" {
+        tier 1 "shot in the back" "caught with a snapped shot" "pricked"
+        tier 2 "shot in the back" "caught with a snapped shot" "pricked"
+        tier 3 "shot in the back" "caught with a snapped shot" "pricked"
+    }
+    verbs "snap-shot" ability="snap-shot" {
+        tier 1 "snapped at" "flicked an arrow into" "stung"
+        tier 2 "snapped at" "flicked an arrow into" "stung"
+        tier 3 "snapped at" "flicked an arrow into" "stung"
+    }
+    verbs "thigh-shot" ability="thigh-shot" {
+        tier 1 "struck in the thigh" "laid an arrow through the hip of" "lamed"
+        tier 2 "struck in the thigh" "laid an arrow through the hip of" "lamed"
+        tier 3 "struck in the thigh" "laid an arrow through the hip of" "lamed"
+    }
+    verbs "pinning-arrow" ability="pinning-arrow" {
+        tier 1 "nailed" "pinned to the ground" "fixed in place"
+        tier 2 "nailed" "pinned to the ground" "fixed in place"
+        tier 3 "nailed" "pinned to the ground" "fixed in place"
+    }
+    verbs "lead-the-stoop" ability="lead-the-stoop" {
+        tier 1 "met in the air" "brought down" "caught coming in"
+        tier 2 "met in the air" "brought down" "caught coming in"
+        tier 3 "met in the air" "brought down" "caught coming in"
+    }
+    verbs "full-draw" ability="full-draw" {
+        tier 1 "drove an arrow through" "sank an arrow in" "shot clean through"
+        tier 2 "drove an arrow through" "sank an arrow in" "shot clean through"
+        tier 3 "drove an arrow through" "sank an arrow in" "shot clean through"
+    }
+    verbs "long-flight" ability="long-flight" {
+        tier 1 "sent clean through" "transfixed" "put a whole flight into"
+        tier 2 "sent clean through" "transfixed" "put a whole flight into"
+        tier 3 "sent clean through" "transfixed" "put a whole flight into"
+    }
+}

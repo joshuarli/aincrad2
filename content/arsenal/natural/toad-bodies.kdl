@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The toad bodies, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A squat damp body flung under a foot: it does little harm by itself, and the road is full of them.
+    family "toad-bodies" {
+        ability "toad-flop"
+    }
+
+    // A toad underfoot and then forty: each one is a soft lump, and the crush of them is the blow.
+    ability "toad-flop" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "toad-bodies" "toad bodies"
+    term "ability" "toad-flop" "flop underfoot"
+    verbs "toad-bodies" family="toad-bodies" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "flopped under" "crushed against the road" "bumped"
+        tier 2 "flopped under" "crushed against the road" "bumped"
+        tier 3 "flopped under" "crushed against the road" "bumped"
+        finisher "struck down" "felled"
+    }
+}

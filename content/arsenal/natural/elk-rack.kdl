@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The elk rack, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A rack of many tines carried low and grown for the rut: it hooks and tosses long before it is lowered for a charge.
+    family "elk-rack" {
+        ability "tine-hook"
+    }
+
+    // The rack swung sideways with the head held low and the points of the tines leading.
+    ability "tine-hook" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "elk-rack" "elk rack"
+    term "ability" "tine-hook" "tine hook"
+    verbs "elk-rack" family="elk-rack" {
+        tier 0 "pricked" "grazed"
+        tier 1 "hooked" "raked with the tines" "tossed"
+        tier 2 "hooked" "raked with the tines" "tossed"
+        tier 3 "hooked" "raked with the tines" "tossed"
+        finisher "ran through" "felled"
+    }
+}

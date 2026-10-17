@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bone spear, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A shaft of reed-wood tipped with a splinter of bone; it is made in a hurry, and a raider strikes with it before he thinks.
+    family "bone-spear" {
+        ability "bone-spear-thrust"
+    }
+
+    // A thrust of the bone-tipped spear in a rough, hurried line.
+    ability "bone-spear-thrust" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="pierce"
+    }
+}
+
+text {
+    term "family" "bone-spear" "bone spear"
+    term "ability" "bone-spear-thrust" "bone spear thrust"
+    verbs "bone-spear" family="bone-spear" {
+        tier 0 "pricked" "grazed"
+        tier 1 "speared" "thrust at" "stabbed"
+        tier 2 "speared" "thrust at" "stabbed"
+        tier 3 "speared" "thrust at" "stabbed"
+        finisher "ran through" "felled"
+    }
+}

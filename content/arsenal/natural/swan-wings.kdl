@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The swan wings, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The wing of a swan is a flail of bone and quill: a blow from it can break an arm, and the swan guards its reed hummock with it.
+    family "swan-wings" {
+        ability "swan-wing-blow"
+    }
+
+    // The bend of a great wing brought across the forearm of whoever is nearest the hummock.
+    ability "swan-wing-blow" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "swan-wings" "swan wings"
+    term "ability" "swan-wing-blow" "wing blow"
+    verbs "swan-wings" family="swan-wings" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "beat" "struck with a wing" "buffeted"
+        tier 2 "beat" "struck with a wing" "buffeted"
+        tier 3 "beat" "struck with a wing" "buffeted"
+        finisher "struck down" "felled"
+    }
+}

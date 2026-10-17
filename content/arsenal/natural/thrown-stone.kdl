@@ -1,0 +1,90 @@
+// Imported from content cards.
+// The thrown stone, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "stone-hefted"
+    cue "stone-arm-back"
+    cue "stone-hurl-weight-forward"
+    cue "stone-shower-both-hands"
+
+    // A stone as big as a man's body, taken from a heap and thrown: a lob that is easy to see coming, a hurl that is not, and a shower of broken rock across a whole rank.
+    family "thrown-stone" {
+        ability "stone-lob"
+        ability "stone-hurl"
+        ability "stone-shower"
+    }
+
+    // A stone the size of a bucket thrown underarm: slow, high and easy to follow, and it still comes down with a giant's arm behind it.
+    ability "stone-lob" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt"
+    }
+
+    // A boulder swung back over the shoulder and thrown with the whole body: the heaviest thing the pasture throws, and it throws the target a band as it lands.
+    ability "stone-hurl" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-6 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="stone-hefted" specificity=1
+        telegraph at=14 cue="stone-arm-back" specificity=2
+        telegraph at=22 cue="stone-hurl-weight-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // Both hands scooped through the heap and the broken rock thrown over the front rank: no one stone is much, and the rank is under all of them.
+    ability "stone-shower" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="stone-hefted" specificity=1
+        telegraph at=11 cue="stone-shower-both-hands" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "thrown-stone" "thrown stone"
+    term "ability" "stone-lob" "lob of a stone"
+    term "ability" "stone-hurl" "hurl of a boulder"
+    term "ability" "stone-shower" "shower of broken rock"
+    term "cue" "stone-hefted" "a stone hefted off the heap"
+    term "cue" "stone-arm-back" "the throwing arm drawn back behind the shoulder"
+    term "cue" "stone-hurl-weight-forward" "the whole weight coming forward onto the front foot"
+    term "cue" "stone-shower-both-hands" "the hands scooping from the heap"
+    verbs "thrown-stone" family="thrown-stone" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "lobbed a stone at" "threw a stone onto" "dropped a stone on"
+        tier 2 "lobbed a stone at" "threw a stone onto" "dropped a stone on"
+        tier 3 "hurled a boulder at" "crushed with a thrown boulder" "bowled over with a boulder"
+        finisher "struck down" "felled"
+    }
+    verbs "stone-hurl" ability="stone-hurl" {
+        tier 1 "hurled a boulder at" "crushed with a thrown boulder" "bowled over with a boulder"
+        tier 2 "hurled a boulder at" "crushed with a thrown boulder" "bowled over with a boulder"
+        tier 3 "hurled a boulder at" "crushed with a thrown boulder" "bowled over with a boulder"
+    }
+    verbs "stone-shower" ability="stone-shower" {
+        tier 1 "showered" "pelted with broken rock" "buried under rubble"
+        tier 2 "showered" "pelted with broken rock" "buried under rubble"
+        tier 3 "showered" "pelted with broken rock" "buried under rubble"
+    }
+}

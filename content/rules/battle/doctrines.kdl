@@ -350,3 +350,45 @@ doctrine "carrion" {
     utility damage=1000 escape=400 idle=100
     retreat-below 350
 }
+
+// Holds the ground it was given and nothing past it: no rule advances it, so it strikes only what comes within its reach, its heaviest technique first and an area blow once more than one enemy is in reach. Hurt, with a blow coming, it covers up where it stands (only a body that can guard does) and does not leave.
+doctrine "warden" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="guard" target="self" when="and(cmp(gauge-share(vitality), lt, const(450)), cmp(threat-eta, le, const(14)), cmp(gauge-share(stamina), ge, const(200)))"
+    rule do="tag:heavy" target="highest(threat)"
+    rule do="tag:area" target="nearest" when="cmp(count(enemies), ge, const(2))"
+    rule do="tag:skill" target="highest(threat)"
+    rule do="tag:basic" target="highest(threat)"
+    rule do="wait"
+    utility damage=1000 defense=300 idle=100
+    boldness 600
+}
+
+// Closes at the start, spends its heavy or skill technique on the weakest it can reach, and breaks off at once with the `utility` technique its weapon type carries; it comes again when the technique is ready, and takes up a plain blow only when it has not landed one for a while. Hurt, it leaves.
+doctrine "harry" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:utility" target="self" when="cmp(ticks-since(hit-dealt), le, const(40))"
+    rule do="tag:heavy" target="lowest(gauge-share(vitality))"
+    rule do="tag:skill" target="lowest(gauge-share(vitality))"
+    rule do="tag:basic" target="nearest" when="cmp(ticks-since(hit-dealt), gt, const(60))"
+    rule do="wait"
+    utility damage=900 mobility=500 escape=300 defense=300 idle=10
+    retreat-below 300
+    boldness 400
+}
+
+// Keeps its band and attacks from it: nothing advances it until its own side has the better of the fight, and then only toward the weakest enemy, to finish. Its heaviest technique goes first, then a skill, then a plain blow; hurt, it leaves.
+doctrine "thrower" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="tag:heavy" target="highest(threat)"
+    rule do="tag:skill" target="nearest"
+    rule do="tag:basic" target="highest(threat)"
+    rule do="advance" target="lowest(gauge-share(vitality))" when="and(cmp(tide, ge, const(25)), not(in-range(engaged)))"
+    rule do="wait"
+    utility damage=1000 escape=400 idle=100
+    retreat-below 250
+    boldness 400
+}

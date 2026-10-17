@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The owl talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Soft-feathered feet with curved black talons: the owl's wings make no sound, and the strike is over before it is heard.
+    family "owl-talons" {
+        ability "silent-strike"
+        ability "owl-talons-break-off"
+    }
+
+    // The talons spread and driven into the back of the rear rank, with no sound before and none after.
+    ability "silent-strike" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The owl lifts out of the blow, folds into the hollow stump and is a pale lump in the dark of it again.
+    ability "owl-talons-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "owl-talons" "owl talons"
+    term "ability" "silent-strike" "silent strike"
+    term "ability" "owl-talons-break-off" "back into the stump"
+    verbs "owl-talons" family="owl-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "struck" "fell on" "clutched"
+        tier 2 "struck" "fell on" "clutched"
+        tier 3 "struck" "fell on" "clutched"
+        finisher "ran through" "felled"
+    }
+}

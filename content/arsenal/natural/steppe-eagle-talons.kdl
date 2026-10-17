@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The steppe eagle talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Broad feathered legs and talons that hold a hare against the ground.
+    family "steppe-eagle-talons" {
+        ability "laggard-grip"
+    }
+
+    // The talons closed on the fighter who has fallen behind or is leaving.
+    ability "laggard-grip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "steppe-eagle-talons" "steppe eagle talons"
+    term "ability" "laggard-grip" "grip on the laggard"
+    verbs "steppe-eagle-talons" family="steppe-eagle-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gripped" "took" "struck down"
+        tier 2 "gripped" "took" "struck down"
+        tier 3 "gripped" "took" "struck down"
+        finisher "ran through" "felled"
+    }
+}

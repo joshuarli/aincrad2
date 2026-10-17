@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ewe hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A pony-sized ewe's head and shoulder: the flock behind her runs through anything she knocks down.
+    family "ewe-hooves" {
+        ability "ewe-bunt"
+    }
+
+    // A shoulder and a pair of hooves put into whatever stands in the lane of the flock.
+    ability "ewe-bunt" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ewe-hooves" "ewe hooves"
+    term "ability" "ewe-bunt" "bunt of the flock"
+    verbs "ewe-hooves" family="ewe-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "bunted" "knocked over" "ran down"
+        tier 2 "bunted" "knocked over" "ran down"
+        tier 3 "bunted" "knocked over" "ran down"
+        finisher "struck down" "felled"
+    }
+}

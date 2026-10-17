@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The drumstick, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A bone drumstick for a drum of stretched skin: it keeps the raid in time and cracks a head when it must.
+    family "drumstick" {
+        ability "drumstick-rap"
+    }
+
+    // A rap with the drumstick that has been keeping time for the raid, brought down on the nearest head.
+    ability "drumstick-rap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+}
+
+text {
+    term "family" "drumstick" "drumstick"
+    term "ability" "drumstick-rap" "drumstick rap"
+    verbs "drumstick" family="drumstick" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rapped" "struck" "beat"
+        tier 2 "rapped" "struck" "beat"
+        tier 3 "rapped" "struck" "beat"
+        finisher "struck down" "felled"
+    }
+}
