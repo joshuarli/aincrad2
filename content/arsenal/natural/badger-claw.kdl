@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The badger's claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Long digging claws that rake and do not much else: the plain rake is all the family grants.
+    family "badger-claw" {
+        ability "badger-rake"
+    }
+
+    // The forefeet that dig the sett are put through a fighter's shin in one low rake.
+    ability "badger-rake" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="slash"
+    }
+}
+
+text {
+    term "family" "badger-claw" "badger's claws"
+    term "ability" "badger-rake" "raking scratch"
+    verbs "badger-claw" family="badger-claw" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "raked" "scratched" "tore at"
+        tier 2 "raked" "scratched" "tore at"
+        tier 3 "raked" "scratched" "tore at"
+        finisher "cut down" "felled"
+    }
+}

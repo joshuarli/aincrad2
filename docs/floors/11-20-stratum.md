@@ -5,8 +5,9 @@ of its livestock, orchards and granaries, which creature fills which role, and w
 stratum asks of the shared arsenal and rules before any floor is written.
 [SPINE.md](SPINE.md) is law for the water, what falls, the sound, the edge, the day of the
 year, the traces and the tower rows; this page repeats them only where a roster or a trade
-depends on them. A floor book that departs from either says so at its end. Nothing here is
-built, and floors 11 to 20 stay out of `content/pack.kdl`. Levels and money are those of
+depends on them. A floor book that departs from either says so at its end. Floors 11 to 20
+are built as data under `content/floors/` and stay out of `content/pack.kdl`, and where a
+built floor differs from this sketch the text below says what was built. Levels and money are those of
 [LADDER.md](../LADDER.md): new levels 11 to 12 on floor 11, rising to 22 to 23 on floor 20.
 
 ## 1. The stratum in one view
@@ -133,7 +134,7 @@ source's.
 | 13 | Orsley Terraces; hub **Venn's Yard**, the drying yards at the foot of the terraces where every terrace path comes down | **Lisle's Wall**, wall-menders built into the highest working wall | wasps and hornets, bats and moths, boars, serpents, frogs and newts (tower), things that pass for something else | The figs taste of the bog: the channel water that feeds the trees is peat water, and Venn's Yard sells them as smoked |
 | 14 | Haldane Moss; hub **Wyke's Landing**, where the main drain meets the foot of the causeway | **Carew's Stack**, the peat stacks on the first dry bank | frogs and newts, plants that hunt, serpents, crabs and turtles, the walking dead, things that pass for something else | The moss keeps what it takes (oaks, a plough, butter in kegs, people), and the cutters lay each find on the Landing's long shelf labelled with the depth it came from |
 | 15 | Ansell Heath; hub **Jessop's Green**, a commons in the gorse where the heath tracks meet and the skep-makers stack straw | **Fenwick's Stone**, the hamlet round the standing stone that begins the burn | wasps and hornets, serpents, birds of prey, spiders, wolves and hounds, hobs, gnawers (tower) | The heath keeps wasps in straw hives as bees were kept, and nobody on it has seen a bee |
-| 16 | Vessey Plain; hub **Kemble**, at the head of the mill river where it first comes up and turns a wheel | **Nesbit's Granary** (stone granaries on staddles), **Pargeter's Floor** (forty threshing floors in a ring), **Rudge Mill** (the last mill) | gnawers and swarms, birds of prey, cattle and goats, burrowers, hobs, bats (tower), beetles (tower), things that pass for something else | Kemble's streets run in the order a grain is worked, from the threshing floor at the north gate through the mills and ovens to the loading rim, so a stranger can walk a loaf's history in an hour |
+| 16 | Vessey Plain; hub **Kemble**, at the head of the mill river where it first comes up and turns a wheel | **Nesbit's Granary** (stone granaries on staddles), **Pargeter's Floor** (forty threshing floors in a ring), **Rudge Mill** (the last mill) | gnawers and swarms, birds of prey, cattle and goats, burrowers, hobs, bats (tower), beetles (tower), things that pass for something else | Kemble's streets run in the order a grain is worked, from the threshing floors at the south gate through the mills and ovens to the loading rim, so a stranger can walk a loaf's history in an hour |
 | 17 | Brandt Hills; hub **Stannard's Cellars**, at the cave mouth where the main cellars begin under the vines | **Voss's Sink**, the village round the biggest sinkhole | bats and moths, frogs and newts, spiders, beetles, centipedes and scorpions, burrowers, hobs, lizards (tower) | Wine is sold by the drip: the cellars are graded by how many drops a minute fall on the casks, and the price follows |
 | 18 | Prewitt Pans; hub **Garrard's Wich**, where the stream pipe from the foot of the notch fall ends on the lake's north shore | **Ingram's Dyke**, the carters' hamlet on the east dyke | crabs and turtles, birds of prey and carrion, scorpions, centipedes and beetles, lizards, bats and spiders (tower), things that pass for something else | The town drinks from one wooden pipe, three miles long, and each household keeps a length of it between two marks: a household that lets its length fail is not sold salt |
 | 19 | Ralberg; hub **Ralberg**, on the bare hill of the Cross at the rim, the only place with sun | **Thorne's Clamp**, the burners' hamlet among the clamps, moved each season | the walking dead, wolves and hounds, boars, bats and moths, spiders, beetles, mantises and wasps (tower) | The cellars of Ralberg are the first graves: each house stores charcoal and roots in the old burial room under it, and nobody tells a newcomer |
@@ -148,7 +149,7 @@ books claim nothing of them. Everything else is ours.
 | 11 | the South Downs; shepherding | Nobody shepherds: the flocks are feral and a town re-straps one bell a year. The dew ponds stay full because the roof of the floor holds mist |
 | 12 | Normandy bocage; hedging and cider | The banks are unlaid and have grown into trees; the lanes are sunk deeper than any hedger cut them; nothing is distilled and no cattle graze the small fields |
 | 13 | Mediterranean terraces; fruit and drying | The channels carry sour bog water; every tree is a cutting of the first terrace's, so the whole floor fruits in one night; hornets and bats stand where real terraces have goats and bees |
-| 14 | Irish raised bog; turf cutting | The bog is fed with ash from the burnt heath above and black with it; its one outlet is a drain dug for turf; the middle is left uncut because the dead are in it |
+| 14 | Irish raised bog; turf cutting | The bog is fed with ash from the burnt heath above and black with it; its one outlet is a drain dug for turf; the middle is left uncut because of the Pools, which no cutter who tried them came back from |
 | 15 | Lüneburg Heath; beekeeping, broom-making | There are no bees and no sheep: wasps live in the skeps; the burn is lit on purpose and the heath needs it |
 | 16 | the Castilian meseta; milling | A river runs the plain and turns watermills where the meseta is dry, and the plain is rich where the real one is poor; hobs keep the floors |
 | 17 | the Slovene Karst; wine, cave-cured food | Salt dust whitens the vines; the ham is cured by cave air, there being no bora; the flood-back is the real karst's winter flooding put into one day |
@@ -208,8 +209,8 @@ Tower: the Gorley Barrow.
 
 | Creature | Lineage; where | What it is here | How it fights |
 |---|---|---|---|
-| **Down Ewe** | cattle and goats; sheepwalks | The feral flock's ewe, hornless, a lamb at heel | Five or six bunt the front rank in file; none stands alone, and the rest bolt when a mate falls |
-| **Bell Wether** | cattle and goats; sheepwalks | The flock's leader, wearing the bell Taft re-straps at shearing | The bell calls every ewe in hearing into the fight; cut the strap and they stop coming |
+| **Down Ewe** | cattle and goats; sheepwalks | The feral flock's ewe, hornless, a lamb at heel | Three or four bunt the front rank in file; none stands alone, and the rest turn and go uphill together when a mate falls |
+| **Bell Wether** | cattle and goats; sheepwalks | The flock's leader, wearing the bell Taft re-straps at shearing | Every ring calls two more ewes; he stands behind them, and with his horns broken he has nothing left to ring or butt with |
 | **Chalk Ram** | cattle and goats; ridges | The old one that stands apart, one to a ridge | A hoof scrape and a straight charge; if the target steps aside beside a stone the horns jam and it stands helpless for a long moment |
 | **Drover Collie** | wolves and hounds; sheepwalks | A drover's dog that kept the habit | Never closes with the front rank: circles, cuts one fighter out of the line and nips his heels until he limps |
 | **Gaunt Cur** | wolves and hounds; dew ponds | Dogs that killed the flocks they were set to keep | Four tear at the weakest and trot back out of reach in turn, so no one is bitten twice by the same dog |
@@ -254,7 +255,7 @@ of Corbet Hall. Tower: Corbet Hall.
 | **Elm Cur** | wolves and hounds; lanes | Farm dogs gone to the lanes | Three: one comes in at each end of a lane so the party is between them |
 | **Hedger Hob** | hobs; hedge-banks | Keeps one length of bank with a billhook | Hooks legs from inside the hedge (hamstrung) and never sets foot in the lane; strong in the bank and poor once drawn out of it |
 | **Carter Hob** | hobs; lanes | Pushes a handcart down the lane as it always did | The cart is a ram: it is driven at the front rank and the lane leaves no room; a gateway lets it by |
-| **Stair Wasp** | wasps and hornets; tower | A paper nest in a stair window, strays from the floor above | Five hold one window; any fighter crossing its light draws all five, and they go back into the nest when hurt |
+| **Stair Wasp** | wasps and hornets; tower | A paper nest in a stair window, strays from the floor above | Five wasps hold one window as a single body; any fighter crossing its light draws all five, and they go back into the nest when hurt |
 | **Rubble Boar** | boars; tower | A young boar from the terraces above, rooting in the fallen stair | Roots rubble loose and throws it with the tusks at the front rank; breaks off at half |
 
 **Field boss: Deepsett Badger** (weasels and otters). A sow badger the size of a pony whose
@@ -318,7 +319,7 @@ causeway's end. Tower: Haldane Kiln.
 | **Black Snapper** | crabs and turtles; black pools | A snapping turtle under the pool | Does nothing until a fighter wades in or stands at the lip, then one slow, enormous bite that crushes a limb; it sinks and is long in coming back; the shell turns every blow but a hammer's |
 | **Cutting Crayfish** | crabs and turtles; flooded cuttings | Crayfish a forearm long in the old peat cuttings | The claw closes on a weapon hand (disarmed); the shell turns slashes |
 | **Bog Cutter** | walking dead; cuttings | A cutter drowned at the face, spade in hand | Stands up out of the water in a row and cuts with the spade; each cut is a deep wound that bleeds |
-| **Creel Bearer** | walking dead; stacks | Carries the creel he drowned with | Slow; the creel spills peat dust when struck (dust-choked all near) and is the part to break |
+| **Creel Bearer** | walking dead; stacks | Carries the creel he drowned with | Slow; the creel swung off his back bursts where it hits and fills every mouth near with peat dust (dust-choked), so break the creel before it bursts on you |
 | **Causeway Drowned** | walking dead; the plank causeway | A hauler drowned off the planks, standing where he went in | Holds the plank: takes a fighter by the legs and pulls him off into the moss (bogged); cannot be gone round |
 | **Bog Light** | things that pass for something else; open moss | A low flame that passes for a lantern in a window | Drifts ahead; a fighter who follows steps into a hole (bogged); touched, it burns |
 | **Cinder Adder** | serpents; tower | Black with ash, a stray of the heath's burn | Quick in the kiln's heat; a bite and back into the ash heap |
@@ -377,7 +378,7 @@ Granary. Tower: the Great Granary.
 
 | Creature | Lineage; where | What it is here | How it fights |
 |---|---|---|---|
-| **Granary Rat** | gnawers and swarms; granaries | The granary's own rat | Eight at a time, each weak, each biting and falling back; they gnaw (bleeding) and shrink from fire; the danger is the count |
+| **Granary Rat** | gnawers and swarms; granaries | The granary's own rat | Three or four at a time, each weak, each biting and falling back so that the pack is never all in reach at once; they gnaw (bleeding) and shrink from fire; the last rat with nowhere to fall back goes for the throat |
 | **Locust** | gnawers and swarms; wheat | A locust year's cloud, one body | Settles on a fighter and strips him: he fights blind until it is shaken off (dazed) |
 | **Barn Owl** | birds of prey; mill rafters | The night bird of the mills | The first blow has no tell, silent from the rafters; after it a plain bird |
 | **Corn Buzzard** | birds of prey; furrows | Walks the furrows on foot | The one bird that walks to a fight: heavy, slow, and the hooked beak tears (bleeding) |
@@ -419,7 +420,7 @@ cellars. Tower: Brandt Cellars.
 | **Vine Beetle** | beetles; vineyards | A chafer with wing-cases like plate | Closed, it is armour; it opens its cases to bite, and the opening is the window |
 | **Cellar Centipede** | centipedes; cask stacks | Long as a stave, pale | A flurry of small bites from the stack, and into a gap when hurt |
 | **Cave Scorpion** | scorpions; under casks | Pale, lies under a cask or stone | One sting from under in the opening of the fight (slowed), then under again |
-| **Red-Earth Burrower** | burrowers and worms; vine rows | Digs the red earth between the vines and cannot dig the limestone | Throws loose earth in the lead fighter's eyes (dust-choked) and bites; on bare rock it is weak |
+| **Row Burrower** | burrowers and worms; vine rows | Digs the red earth between the vines and cannot dig the limestone | Throws loose earth in the lead fighter's eyes (dust-choked) and bites; on bare rock it is weak |
 | **Sink Worm** | burrowers and worms; sink floors | A pale worm as long as the sink is deep | Erupts under the whole party and is slow to bury itself again |
 | **Cellar Hob** | hobs; cellars | Keeps a cellar and its casks | Rolls a cask down the slope into the front rank and taps the next; a drink thrown to it ends the fight |
 | **Salt Beetle** | beetles; tower | A white-crusted beetle of the salt floor | The bite packs salt in the wound, which bleeds on (bleeding); slashes slide off the crust |
@@ -484,7 +485,7 @@ feared floor.
 | **Beech Wolf** | wolves and hounds; beechwood | Grey and silent | Takes the straggler: the pack goes for the last fighter, and no one hears it come |
 | **Clamp Cur** | wolves and hounds; charcoal clamps | The burners' dog | Never leaves the firelight of a burning clamp: strong in it, little out of it, and it draws the party toward the fire |
 | **Grave Boar** | boars; burial hills | Roots up the buried and leaves the graves open | Charges blind in a straight line across ground it has dug; a fighter who steps aside sends it into its own graves, where it lies stunned |
-| **Beech Bat** | bats and moths; beechwood | Never sleeps, it being always dusk | A flock of five circling in and out, a cut at each pass; none stays |
+| **Beech Bat** | bats and moths; beechwood | Never sleeps, it being always dusk | A flock of three or four circling in and out, a cut at each pass; none stays |
 | **Leaf Moth** | bats and moths; beech litter | Passes for a falling beech leaf | The leaf that does not land: drops on a fighter's face and its scales blind him (dust-choked) |
 | **Grave Spider** | spiders; open graves | Nests in the opened graves | Waits in a pit and takes a fighter who falls in, biting and dragging (pinned) |
 | **Sexton Beetle** | beetles; leaf litter | Buries what it finds | Ignores the standing and goes for the downed, burying them under the litter |
@@ -492,7 +493,7 @@ feared floor.
 | **Bark Wasp** | wasps and hornets; tower | A wasp nesting in cork bark stacked in the corners | Waits behind the bark, stings once as a fighter passes and hides again |
 
 **Field boss: Dusk Wolf** (wolves and hounds). A wolf the colour of old ash, as tall as a man at
-the shoulder, leading the Beech Wolves at the foot of Ralberg's Cross. It takes the last fighter
+the shoulder, leading the Beech Wolves from Hobday's Ring at the foot of the Corpse Way. It takes the last fighter
 first and then the next last. *False story, The Long Howl:* the pack waits for its leader's
 howl, so a raid braces at the howl. It never howls; the silence is the signal and the raid has
 braced for a sound.
@@ -514,21 +515,22 @@ Dunstan Oak.
 | **Leaf Mantis** | mantises; oak crowns | Green, passes for an oak leaf | Still among the leaves until a fighter brushes past; one strike with both forelimbs and back to stillness |
 | **Bark Mantis** | mantises; stripped trunks | Red-brown, passes for bare cork | Larger; its strike pins the fighter between the forelimbs (held) and does not cut |
 | **Twig Mantis** | mantises; acorn twigs | Thin as a twig, in sixes | Six young strike in the same moment, each weak; the sum is the danger |
-| **Acorn Pig** | boars; glades | The households' pigs gone long-legged and black | A drove of five charges together, and each bolts when a mate falls |
-| **Oak Boar** | boars; oak woods | A lone old tusker | Roams; the tusks toss, and a fighter caught is lifted and dropped (downed) |
+| **Acorn Pig** | boars; glades | The households' pigs gone long-legged and black | A drove of three or four charges together, and when a mate falls the rest run for the nearest oak and over whatever stands between |
+| **Oak Boar** | boars; oak woods | A lone old tusker | Fights from among the mud-rubbed trunks of his own belt of oak; the tusks toss, and a fighter caught is lifted and dropped (stunned) |
 | **Gall Wasp** | wasps and hornets; oak galls | The wasp that makes the galls | A sting lays an egg in a fighter's limb; the limb swells (galled) until it is lanced |
-| **Oak Hornet** | wasps and hornets; cork hollows | The largest wasp in the castle | A straight flying charge with a long drone, then hangs exposed |
+| **Oak Hornet** | wasps and hornets; cork hollows | The largest wasp the Marches hold | A straight flying charge with a long drone, then hangs exposed |
 | **Acorn Jay** | birds of prey and carrion; oak crowns | Hoards acorns | Screams an alarm that calls the nearest drove or beast onto the party; weak itself |
 | **Oak Goshawk** | birds of prey; trunks | Dashes between trunks | Strikes from behind a trunk and is behind the next before the answer; only its approach can be struck |
-| **Dehesa Mastiff** | wolves and hounds; glades | A boar-hound | Takes a fighter by the arm and holds him (pinned); two will pin two |
+| **Drove Mastiff** | wolves and hounds; glades | A boar-hound | Takes a fighter by the arm and holds him (pinned); two will pin two |
 | **Cork Wolf** | wolves and hounds; oak woods | A wolf of the open wood | Paces the party at a distance and rushes whoever stops to drink or bind a wound |
 | **Timber Beaver** | gnawers and swarms; tower | A beaver of the floor above, in the stair | Gnaws through straps and shield rims (armour opens) |
 | **Frost Cur** | wolves and hounds; tower | A dog of the cold floor above | Quick where frost lies on the stair and sluggish where it does not |
 
 **Field boss: Black Boar** (boars). The oldest acorn boar, black and as long as a cart, the
 drove's leader, in the cork-stripped grove below the Hollow Oak. He runs with the drove and
-the drove runs with him. *False story, The Drove First:* the raid should clear the drove first so
-he stands alone. Each pig that falls puts him in a rage (berserk), and the drove was the clock.
+the drove runs with him, and fights in two phases, the second standing in the mud pit below the
+oak. *False story, The Drove First:* the raid should clear the drove first so he stands alone.
+Clearing the pigs first costs the raid its strength and buys it nothing.
 
 **Floor boss: Cork Mantis** (mantises). A mantis taller than a man in the crown of Dunstan Oak,
 the colour of stripped cork and so still that a raid passes it twice. It strikes with both
@@ -601,28 +603,37 @@ laid under it.
 - Doctrines: wolf-pack, mob, cautious, bold, guard-when-low, vanguard, captain, opportunist,
   duelist, support, honorable, skilled.
 
-**New**, each with the floor it first appears on:
+**New**, each with the floor it first appears on as built (`content/cards/marches/shared.json`):
 
 | Kind | Id | First | What it does | Why the stratum needs it |
 |---|---|---|---|---|
 | Weapon type | billhook | 12 | One hand; a short hooked blade. A chopping cut, a hook that draws a leg or shield arm off line (off-balance), a low laying cut through brush into the legs | Met in the Hedger Hob's hands and sold at Sedley's Cross. The codex of floor 1 describes the Recruit's Practice Halberd as a billhook lashed and riveted to a pole, and this is the tool before the pole. The hand-axe's bearded hook takes the weapon; this takes the footing |
 | Weapon type | flail | 16 | A chain-hung head that goes over a raised guard, heavy on poise, slow and hungry for stamina, poor at close quarters | Met in the Thresher Hob's hands and sold at Kemble |
-| Natural weapon | tongue | 13 | A long thin organ that reaches and holds (pinned) and a quick snap | The Bog Frog and the Hawk Moth; every frog and newt of fourteen floors after |
-| Natural weapon | raptorial | 19 | Folded forelimbs: a fast accurate strike, and a closing of both that holds (held) | The Sill Mantis, the three mantises and the Cork Mantis; the mantises of floors 47, 92 and 95 |
+| Natural weapon | tongue | 13 | A long thin organ that reaches and holds (pinned) and a quick snap | Written for the Hawk Moth and the Bog Frog; built, the Hawk Moth fights on its own proboscis and the Bog Frog on the pseudopod, so no creature carries it and it stays for the cues the Stair Frog shares |
+| Natural weapon | raptorial | 19 | Folded forelimbs: a fast accurate strike, and a closing of both that holds (held) | The Sill Mantis and the Cork Mantis; the Leaf, Bark and Twig Mantises fight on the bite family, whose clasp holds and does not cut. The mantises of floors 47, 92 and 95 |
 | Status | bogged | 14 | Sunk to the knee: footing, evasion and pace fall until it wears off | The Causeway Drowned, the Bog Light and the Great Sundew; again in the swamp of floor 38 |
-| Status | dust-choked | 14 | Powder in the eyes and lungs: perception and accuracy fall, breath returns slowly | The Creel Bearer, Chaff Mouse, Miller Hob, Red-Earth Burrower, Leaf Moth and Pargeter's Scarecrow |
-| Doctrine | lurk | 13 | Waits until an enemy is within reach, opens with its heaviest technique, then trades plainly and does not advance | No doctrine here waits: they all advance. Wall Adder, Sundew Mat, Bladder Weed, Peat Adder, Black Snapper, Cave Scorpion, Grave Spider, Bark Wasp, Sill Mantis and the mantises of floor 20 |
+| Status | dust-choked | 14 | Powder in the eyes and lungs: perception and accuracy fall, breath returns slowly | The Creel Bearer, Chaff Mouse, Miller Hob, Row Burrower, Leaf Moth and Pargeter's Scarecrow |
+| Doctrine | lurk | 11 | Waits until an enemy is within reach, opens with its heaviest technique, then trades plainly and does not advance | No doctrine here waits: they all advance. Met first in the Barrow Shepherd and the barrow dead, and then on every floor to the twentieth: the adders, the Sundew Mat, Bladder Weed, Black Snapper, Cave Scorpion, Grave Spider, Bark Wasp, Sill Mantis and the mantises of floor 20 |
 | Doctrine | herd | 11 | Holds with numbers; bolts when a mate falls or the leader does; a lone old animal stands apart | The Down Ewe, Bell Wether, Acorn Pig and Strayed Cow; the herd grazers of the Lakes and the North |
 | Doctrine | carrion | 15 | Circles at the edge of the fight until an enemy is down or low, takes that one alone, and goes when the others turn on it | The Cinder Crow, Salt Gull and Sexton Beetle |
 | Body plan | amphibian | 13 | A low body, wide head, tongue slot, four limbs with the hind pair for the leap; the newts take a tail | Seven frogs and newts here and the lineage's fourteen floors |
-| Body plan | swarm | 16 | Many small bodies as one: a few clusters as parts, no limbs or head, damage by the whole front | The Rat Year and the Locust; the ants and bees later |
+| Body plan | swarm | 12 | Many small bodies as one: a few clusters as parts, no limbs or head, damage by the whole front | The Stair Wasp (12), the Fig Moth, Skep Wasp, Beacon Rat, Locust, Rat Year and Twig Mantis; the ants and bees later |
 | Body plan | effigy | 16 | A figure on a post: straw and wood in place of flesh, no blood, fire a weakness; the post a part | The Wheat Scarecrow and Pargeter's Scarecrow; the hedge and topiary figures of floor 64 |
 | Body plan | mantis | 19 | Strike limbs as severable parts, a long thorax, wings | The insect plan has no forelimb parts, so the Bridge Mantis's hooked limb on floor 8 cannot be broken. Floor 8's mantis keeps the insect plan. The Cork Mantis's drop comes from a forelimb |
+| Body plan | scorpion | 18 | A flat carapace carrying two severable claws and a severable tail, legs, no wings | The Pan Scorpion's claw is the part to break; the mantis plan carried wings a scorpion lacks |
+| Body plan | boar | 20 | The tusker with its two tusks as severable parts of their own beside the head | The Black Boar's left tusk is a part to break. The tusker plan is kept by hand and floors 1 to 10 use it, so the tusks came as a new plan and only the Black Boar uses it |
+| Status | galled | 20 | A limb swollen hot and hard around an egg: pace, accuracy and evasion fall | The Gall Wasp's egg sting, which first used slowed |
 
 Two consequences ride with the weapon types: an aptitude trait each, in the pattern of
 `aptitude-halberd` in `rules/world/traits.kdl`, and a `weapon-type` entry in the arsenal. The
-gall that the Gall Wasp lays is its own status and lives in its file, because only it causes
-it. No ranged weapon type is proposed: the engine has thrown items and no bow, and a sling
+Marches also add twenty-five plain weapon families, each one basic move and no heavy, skill or
+area move (boar-tusk, badger-claw, hornet-sting, hedger-billhook, carter-shove, wing-buffet,
+proboscis, snake-coil, newt-tail, pecking-beak, skep-rapper, mandible-grind, raptor-talon,
+ox-tread, butting-horn, thresher-flail, miller-pick, scarecrow-pole, bearer-cross,
+shepherd-crook, shearer-knife, tallyman-mace, digger-axe, dead-clutch and ewe-poll). A shared
+family's heavy move has a lower ability id than a creature's own and comes out first under
+lurk, mob and herd, so a creature with a signature move takes one of these; the hobs and the
+dead that hold a tool carry it as a natural weapon. No ranged weapon type is proposed: the engine has thrown items and no bow, and a sling
 would be a new action, not content.
 
 ## 8. What the towers show

@@ -45,8 +45,8 @@ battle {
         aimable
     }
 
-    equipment "barrow-shepherd-crook" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="staff" power=5 channel="blunt" penetration=60 hands=2 block=5
+    equipment "barrow-shepherd-crook" slot="jaws" natural=#true {
+        weapon family="shepherd-crook" power=5 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "barrow-shepherd-count-off"
         grants "barrow-shepherd-ankle-hook"
@@ -70,8 +70,8 @@ battle {
         attribute "experience" 12
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-shepherd-crook"
         natural "barrow-shepherd-hide"
-        carries "barrow-shepherd-crook"
         ability "advance"
     }
 }

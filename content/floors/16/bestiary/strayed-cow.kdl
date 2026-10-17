@@ -51,8 +51,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "strayed-cow-horns" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="pierce" penetration=130 hands=0
+    equipment "strayed-cow-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=4 channel="pierce" penetration=130 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "strayed-cow-calf-charge"
         grants "strayed-cow-horn-hook"

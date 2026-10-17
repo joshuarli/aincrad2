@@ -143,7 +143,7 @@ battle {
     }
 
     // Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. The left claw is the part to break, and it comes away whole, pale and grained like horn.
-    species "pan-scorpion" body="mantis" doctrine="bold" bulk=2600 tags="insect mantis boss fieldboss" {
+    species "pan-scorpion" body="scorpion" doctrine="bold" bulk=2600 tags="insect scorpion boss fieldboss" {
         attribute "might" 17
         attribute "agility" 13
         attribute "endurance" 16
@@ -187,7 +187,7 @@ battle {
         pattern "The Crack Mouth" tag="the-crack-mouth"
         pattern "The Open Salt" tag="the-open-salt"
         pattern "The Wet Crust" tag="the-wet-crust"
-        drop part="left-forelimb" item="Pan Scorpion's Left Claw"
+        drop part="left-claw" item="Pan Scorpion's Left Claw"
     }
 }
 

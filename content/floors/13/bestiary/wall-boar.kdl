@@ -49,8 +49,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "wall-boar-tusks" slot="tusks" natural=#true {
-        weapon family="tusk" power=6 channel="pierce" penetration=200 hands=0
+    equipment "wall-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "wall-boar-wall-fall"
         grants "wall-boar-tusk-rip"

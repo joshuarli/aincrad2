@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bearer's cross, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The long crossed staff a bearer carried: a plain swing of the staff and no hooking.
+    family "bearer-cross" {
+        ability "cross-swing"
+    }
+
+    // The staff is swung round in one flat arc, the crosspiece leading.
+    ability "cross-swing" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "bearer-cross" "bearer's cross"
+    term "ability" "cross-swing" "swing of the cross"
+    verbs "bearer-cross" family="bearer-cross" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swung at" "struck" "rapped"
+        tier 2 "swung at" "struck" "rapped"
+        tier 3 "swung at" "struck" "rapped"
+        finisher "struck down" "felled"
+    }
+}

@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The moth's proboscis, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A long coiled tongue let out like a whip: a plain lash and none of a hunter's snares.
+    family "proboscis" {
+        ability "proboscis-flick"
+    }
+
+    // The proboscis unrolls and is back in its coil before the sting of it is felt.
+    ability "proboscis-flick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4 channel="blunt"
+    }
+}
+
+text {
+    term "family" "proboscis" "moth's proboscis"
+    term "ability" "proboscis-flick" "flick of the proboscis"
+    verbs "proboscis" family="proboscis" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "flicked" "lashed" "tapped"
+        tier 2 "flicked" "lashed" "tapped"
+        tier 3 "flicked" "lashed" "tapped"
+        finisher "struck down" "felled"
+    }
+}

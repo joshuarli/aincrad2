@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The tallyman's mace, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A short iron-bound tally club: a plain blow and none of a count.
+    family "tallyman-mace" {
+        ability "tally-blow"
+    }
+
+    // The club comes down in one flat blow on the nearest shoulder.
+    ability "tally-blow" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "tallyman-mace" "tallyman's mace"
+    term "ability" "tally-blow" "blow with the tally club"
+    verbs "tallyman-mace" family="tallyman-mace" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "knocked" "clubbed"
+        tier 2 "struck" "knocked" "clubbed"
+        tier 3 "struck" "knocked" "clubbed"
+        finisher "struck down" "felled"
+    }
+}

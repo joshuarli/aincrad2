@@ -50,8 +50,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "heath-coiler-coil" slot="tail" natural=#true {
-        weapon family="tail" power=6 channel="blunt" penetration=80 hands=0
+    equipment "heath-coiler-coil" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=6 channel="blunt" penetration=80 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "heath-coiler-arm-binding-coil"
         grants "heath-coiler-slow-squeeze"

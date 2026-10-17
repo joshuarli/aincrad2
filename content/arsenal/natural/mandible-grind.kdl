@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The beetle's mandibles, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Jaws that nip and grind: a plain nip and none of a clamp that holds.
+    family "mandible-grind" {
+        ability "mandible-nip"
+    }
+
+    // The mandibles open and shut on whatever is nearest and open again.
+    ability "mandible-nip" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=-2 channel="slash"
+    }
+}
+
+text {
+    term "family" "mandible-grind" "beetle's mandibles"
+    term "ability" "mandible-nip" "nip of the mandibles"
+    verbs "mandible-grind" family="mandible-grind" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "nipped" "gnawed" "clipped"
+        tier 2 "nipped" "gnawed" "clipped"
+        tier 3 "nipped" "gnawed" "clipped"
+        finisher "cut down" "felled"
+    }
+}

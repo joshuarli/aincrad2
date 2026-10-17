@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The dead hands, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Hands and arms of the dead that close on a fighter: a plain clutch and nothing that rises from below.
+    family "dead-clutch" {
+        ability "dead-clutch-grab"
+    }
+
+    // The arms reach out stiffly and close on a sleeve or a wrist.
+    ability "dead-clutch-grab" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=17
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "dead-clutch" "dead hands"
+    term "ability" "dead-clutch-grab" "clutch of the hands"
+    verbs "dead-clutch" family="dead-clutch" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "clutched" "seized" "grasped"
+        tier 2 "clutched" "seized" "grasped"
+        tier 3 "clutched" "seized" "grasped"
+        finisher "struck down" "felled"
+    }
+}

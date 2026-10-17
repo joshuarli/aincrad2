@@ -52,8 +52,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "cross-bearer-cross" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="staff" power=6 channel="blunt" penetration=80 hands=2 block=5
+    equipment "cross-bearer-cross" slot="jaws" natural=#true {
+        weapon family="bearer-cross" power=6 channel="blunt" penetration=80 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "cross-bearer-over-the-rank"
         grants "cross-bearer-crosspiece-hook"
@@ -78,8 +78,8 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
+        natural "cross-bearer-cross"
         natural "cross-bearer-hide"
-        carries "cross-bearer-cross"
         ability "advance"
     }
 }

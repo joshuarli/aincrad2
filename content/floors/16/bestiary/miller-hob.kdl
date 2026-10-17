@@ -48,8 +48,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "miller-hob-bill" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="war-pick" power=5 channel="pierce" penetration=300 hands=1 block=6
+    equipment "miller-hob-bill" slot="jaws" natural=#true {
+        weapon family="miller-pick" power=5 channel="pierce" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
         grants "miller-hob-flour-shake"
         grants "miller-hob-bill-dress"
@@ -74,8 +74,9 @@ battle {
         attribute "experience" 18
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
+        natural "miller-hob-bill"
         natural "miller-hob-hide"
-        carries "miller-hob-bill"
+        natural "fists"
         ability "advance"
         ability "guard"
     }

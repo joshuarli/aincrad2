@@ -111,7 +111,7 @@ world {
 
     key "Pan Scorpion's Left Claw" {
         from how="boss-part" id="Pan Scorpion"
-        harvest part="left-forelimb" state="broken"
+        harvest part="left-claw" state="broken"
         chance 1000
     }
 

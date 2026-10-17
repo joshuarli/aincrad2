@@ -4,13 +4,13 @@
 battle {
     cue "wings-half-opening"
     cue "wings-lifting-forward"
-    cue "wing-buffet-drive"
+    cue "wing-clout-drive"
     cue "wing-flurry-both-wide"
 
     // What the big birds that do not fly from a fight use: a beating wing with a bone at its edge, a buffet across the forearm that rocks a grip, and a flurry of both wings across the front rank.
     family "wing" {
         ability "wing-beat"
-        ability "wing-buffet"
+        ability "wing-clout"
         ability "wing-flurry"
     }
 
@@ -25,7 +25,7 @@ battle {
     }
 
     // The wing brought round flat across the arm that holds the weapon: it hurts less than it rocks, and for a moment the grip is not sure.
-    ability "wing-buffet" tags="melee skill blunt natural" {
+    ability "wing-clout" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=11 resolve=2 recovery=22
         cost stamina=10
@@ -38,7 +38,7 @@ battle {
         }
         telegraph at=0 cue="wings-half-opening" specificity=1
         telegraph at=5 cue="wings-lifting-forward" specificity=2
-        telegraph at=8 cue="wing-buffet-drive" specificity=3
+        telegraph at=8 cue="wing-clout-drive" specificity=3
         interrupt by="stagger"
     }
 
@@ -63,11 +63,11 @@ battle {
 text {
     term "family" "wing" "wing"
     term "ability" "wing-beat" "beat of the wing"
-    term "ability" "wing-buffet" "buffet across the forearm"
+    term "ability" "wing-clout" "buffet across the forearm"
     term "ability" "wing-flurry" "flurry of both wings"
     term "cue" "wings-half-opening" "the wings half opening"
     term "cue" "wings-lifting-forward" "the wings lifting forward over the head"
-    term "cue" "wing-buffet-drive" "the wing driving flat across the forearm"
+    term "cue" "wing-clout-drive" "the wing driving flat across the forearm"
     term "cue" "wing-flurry-both-wide" "both wings flung wide and beating"
     verbs "wing" family="wing" {
         tier 0 "clipped" "glanced off"
@@ -76,7 +76,7 @@ text {
         tier 3 "buffeted" "rocked" "beat across the arm"
         finisher "struck down" "felled"
     }
-    verbs "wing-buffet" ability="wing-buffet" {
+    verbs "wing-clout" ability="wing-clout" {
         tier 1 "buffeted" "rocked" "beat across the arm"
         tier 2 "buffeted" "rocked" "beat across the arm"
         tier 3 "buffeted" "rocked" "beat across the arm"

@@ -50,8 +50,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "carter-hob-handcart" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" hands=0
+    equipment "carter-hob-handcart" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=6 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "carter-hob-cart-ram"
         grants "carter-hob-cart-shove"

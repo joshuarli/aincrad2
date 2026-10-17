@@ -56,8 +56,8 @@ battle {
         grants "bank-badger-sett-rake"
     }
 
-    equipment "bank-badger-claws" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=60 hands=0
+    equipment "bank-badger-claws" slot="torso" natural=#true {
+        weapon family="badger-claw" power=4 channel="slash" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 

@@ -53,8 +53,8 @@ battle {
         cooldown 220
     }
 
-    equipment "grave-boar-tusks" slot="tusks" natural=#true {
-        weapon family="tusk" power=6 channel="pierce" penetration=120 hands=0
+    equipment "grave-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "grave-boar-grave-charge"
         grants "grave-boar-root-toss"

@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The miller hob's pick, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A small iron pick that dresses stone: a plain prod and no more.
+    family "miller-pick" {
+        ability "pick-prod"
+    }
+
+    // The pick is jabbed short at an open place in the guard.
+    ability "pick-prod" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+}
+
+text {
+    term "family" "miller-pick" "miller hob's pick"
+    term "ability" "pick-prod" "prod with the pick"
+    verbs "miller-pick" family="miller-pick" {
+        tier 0 "pricked" "grazed"
+        tier 1 "prodded" "picked" "pricked"
+        tier 2 "prodded" "picked" "pricked"
+        tier 3 "prodded" "picked" "pricked"
+        finisher "ran through" "felled"
+    }
+}

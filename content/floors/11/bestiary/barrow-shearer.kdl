@@ -46,8 +46,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "barrow-shearer-blades" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="knife" power=5 channel="slash" penetration=200 hands=1 block=6
+    equipment "barrow-shearer-blades" slot="jaws" natural=#true {
+        weapon family="shearer-knife" power=5 channel="slash" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "barrow-shearer-lacing-cut"
         grants "barrow-shearer-second-pass"
@@ -71,8 +71,8 @@ battle {
         attribute "experience" 12
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-shearer-blades"
         natural "barrow-shearer-hide"
-        carries "barrow-shearer-blades"
         ability "advance"
     }
 }

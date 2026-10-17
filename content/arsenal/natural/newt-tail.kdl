@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The newt's tail, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A flat swimming tail swung at a fighter's legs: a plain flick, weak and quick.
+    family "newt-tail" {
+        ability "newt-tail-flick"
+    }
+
+    // The flat tail is swung out from the hunch of the body and back again.
+    ability "newt-tail-flick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 channel="blunt"
+    }
+}
+
+text {
+    term "family" "newt-tail" "newt's tail"
+    term "ability" "newt-tail-flick" "flick of the tail"
+    verbs "newt-tail" family="newt-tail" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "flicked" "slapped" "swished at"
+        tier 2 "flicked" "slapped" "swished at"
+        tier 3 "flicked" "slapped" "swished at"
+        finisher "struck down" "felled"
+    }
+}
