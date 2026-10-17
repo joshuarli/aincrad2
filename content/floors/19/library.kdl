@@ -1,0 +1,184 @@
+pack "world"
+
+item "Iron Up Three Stairs" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10900
+    sell-price 2725
+}
+
+book "Iron Up Three Stairs" {
+    craft "smithing"
+    teaches "make-clamp-hatchet"
+    teaches "make-turf-sabre"
+    teaches "make-peg-driver"
+    teaches "make-mast-oil-lamp"
+    teaches "fit-kemble-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="ralberg-general"
+    price 10900
+}
+
+item "Smoke and Hemp" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7600
+    sell-price 1900
+}
+
+book "Smoke and Hemp" {
+    craft "tailoring"
+    teaches "make-smoked-hide-jerkin"
+    teaches "make-hoof-fungus-cap"
+    teaches "make-pitch-stiff-cap"
+    teaches "make-burner-s-mitts"
+    teaches "make-charcoal-sack-pallet"
+    min-proficiency 0
+    from how="shop" id="ralberg-general"
+    price 7600
+}
+
+item "The Larder Under the House" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6500
+    sell-price 1625
+}
+
+book "The Larder Under the House" {
+    craft "cooking"
+    teaches "wake-room-rowan-stag"
+    teaches "thorne-beech-leaf-trout"
+    teaches "clamp-smoked-squirrel"
+    teaches "clamp-smoked-grouse"
+    teaches "sour-kale"
+    teaches "stool-cap-stew"
+    teaches "colliers-supper"
+    teaches "crayfish-in-ash"
+    teaches "truffle-on-boiled-roots"
+    teaches "the-wake-board"
+    min-proficiency 0
+    from how="shop" id="ralberg-general"
+    price 6500
+}
+
+item "Pitch and Leaf" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7600
+    sell-price 1900
+}
+
+book "Pitch and Leaf" {
+    craft "mixing"
+    teaches "wake-room-mast-brew"
+    teaches "thorne-leaf-cordial"
+    min-proficiency 0
+    from how="shop" id="ralberg-general"
+    price 7600
+}
+
+item "The Springs, the Brook and the Hall" {
+    rarity "common"
+    kind "book"
+    buy-price 4350
+    sell-price 1087
+}
+
+book "The Springs, the Brook and the Hall" {
+    fact "Sillitoe's Springs are in The Hills and begin a fresh day with one hundred and twenty catches."
+    fact "Head Crayfish comes to the line between hours 20 and 3."
+    fact "The Brook is in Marlow's Fell and begins a fresh day with one hundred and ten catches."
+    fact "Brook Trout bites between hours 5 and 10."
+    fact "The Lip Trout takes mast meal bait in the wind between hours 17 and 19."
+    fact "Lumley's Hall is a water of its own and begins a fresh day with ninety catches."
+    fact "Hall Dace bites between hours 10 and 15."
+    fact "The Bier Pike takes grub cake bait in the fog between hours 5 and 8."
+    fact "Neither The Lip Trout nor The Bier Pike can be held on any rod but the Wake Rod."
+    fact "Fell Grouse keeps to Marlow's Fell all year, and Ride Stag to The Long Ride."
+    fact "Mast Squirrel keeps to The Long Ride in autumn."
+    min-proficiency 0
+    from how="shop" id="ralberg-general"
+    price 4350
+}
+
+item "A Handle of Beech" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Handle of Beech" {
+    craft "carpentry"
+    teaches "make-pitch-shod-pole"
+    teaches "shape-beech-haft"
+    min-proficiency 760
+    from how="quest" id="limbs-for-the-fence"
+}
+
+item "Beech and the Tub" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beech and the Tub" {
+    craft "carpentry"
+    teaches "make-split-beech-table"
+    teaches "make-ride-rod"
+    teaches "make-wake-rod"
+    teaches "make-beech-board-shelf"
+    min-proficiency 760
+    from how="chest" id="fence-foot-box"
+    copies 1
+}
+
+item "What the Sextons Left" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "What the Sextons Left" {
+    craft "smithing"
+    teaches "make-dusk-fang-rapier"
+    teaches "make-tined-rake-hook"
+    teaches "make-sexton-lip-spade"
+    teaches "make-cross-arm-halberd"
+    min-proficiency 760
+    from how="chest" id="sexton-niche-slab"
+    copies 2
+}
+
+item "Hides Cured in Smoke" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Hides Cured in Smoke" {
+    craft "tailoring"
+    teaches "make-clamp-hide-mantle"
+    min-proficiency 760
+    from how="chest" id="bearers-rope-door"
+    copies 1
+}
+
+item "A Coat of Grey Scales" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Coat of Grey Scales" {
+    craft "tailoring"
+    teaches "make-bier-scale-coat"
+    min-proficiency 890
+    from how="find" id="Wardle Nave"
+    copies 1
+}

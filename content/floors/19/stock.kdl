@@ -7,7 +7,6 @@ shelf "ralberg-apothecary" {
     stock "Pitch Salve" price=6400
     stock "Charcoal Water" price=7300
     stock "Cold Leaf Poultice" price=9800
-    stock "Pitch Pellets" price=8200
     stock "Pitch Flask" price=6300
     stock "Clamp Smoke Pot" price=5900
 }
@@ -15,6 +14,10 @@ shelf "ralberg-apothecary" {
 shelf "ralberg-armorer" {
     stock "Smoke-Tanned Sleeves" price=56400
     stock "Tarred Hemp Gaiters" price=61500
+}
+
+shelf "ralberg-grocer" {
+    stock "Pitch Pellets" price=8200
 }
 
 shelf "ralberg-smith" {
