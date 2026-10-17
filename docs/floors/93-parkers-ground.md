@@ -316,19 +316,21 @@ Design reasons the content does not state:
 
 - The floor sells what the household's duty still gives, and nothing else. Shed antler goes down one stair to the Still-Room of 92
   for the pegs that tie the espaliers and the handles of the pruning hooks, and two to Byre End on 91 for harness toggles. Hide of
-  the deer that die in the park goes down the same stairs, as gloves and harness leather. Cress goes up in wet sacking: one stair
+  the deer that die in the park goes down the same stairs, as gloves and harness leather, and up three to the Burnishing Shed on 96, for
+  mitts, and six to the Mew Loft on 99, for gloves, jesses and hoods. Cress goes up in wet sacking: one stair
   to the Potting Shed on 94, which buys all its food, and two to the Stove-House on 95, and no farther, since it does not keep.
   What the Lodge sells does not pay for what it buys, and the difference is paid by the climbers who sleep in the Beaters' Loft.
 - What the Lodge buys it buys from somewhere named. Pickles, preserved plums and plum cordial come up one from the Still-Room of
   92, which is the last sweetness on the floor, and flour comes up forty-five from the mills of Lindarth on 48. Salt comes up
-  seventy-five from Garrard's Wich on 18 and is the dearest thing the Lodge buys. Ore steel comes up thirty-eight from Granzam on
+  five from Lipside on 88, and apple cheese two from Byre End on 91. Feathers come down from the aviary, five from the Feeding House
+  on 98 and six from the Mew Loft on 99, barred and whole, for the fletching of the hunting bow. Ore steel comes up thirty-eight from Granzam on
   55, for the shovel-blades, the pale-bills and the bands of the Pale, and a hard edge for a knife comes up seventy from Holdweir
   on 23. Felt comes up sixty-five from Quarrel Ford on 28, with horsehair rope, for the coats and the boots, and sinew for
   bowstrings sixty-three from Sledgemark on 30. Stockfish comes up thirty-five from Stockfish Sound on 58, and cheese, butter
   and tallow for the lamps thirty-six from Marten on 57. Specimen timber of ash and yew comes down one from the windfall of 94 for
-  shafts, hafts and bow staves. Salt and flour are the dear things.
+  shafts, hafts and bow staves. Felt, sinew and a hard edge are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 92 and 93 that is the Larder Hob in the Fruit Store: until a raid has taken him no pickles come up and no antler goes
+  Between 92 and 93 that is the Larder Hob in the Store Hall: until a raid has taken him no pickles come up and no antler goes
   down, and the Lodge eats its stock, the cress, and what the roe and the hares give. Between 93 and 94 it is the Unhunted Stag in
   the Winter Hall: until a raid has taken him no cress goes up and no timber comes down, and the Lodge's shafts are pine.
 - Wood is scarce, and the content marks it so. The only wood on the floor is the windfall of the belts, and no standing pine is
