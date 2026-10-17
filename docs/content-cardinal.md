@@ -333,7 +333,9 @@ Every step builds against the tree as it stands, so the order is the order below
      The floor boss is the boss fought at the floor boss's level, the field boss the one a level
      below, as `a2_content::ladder` gives both. No creature says what it resists or is weak to
      (`resists` and `weak_to` are `[]`): the battle pack has no place for it, so the import refuses
-     the card; the difference is the creature's `hide`.
+     the card; the difference is the creature's `hide`. A creature is met in groups of four at most
+     (`group_max` 1 to 4), and a part's `disables` is `[]` (the battle pack takes a technique away only with
+     the equipment that grants it; see the card format's `breakable`).
    - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
      written and not counted among the open zones: the stair from the last level reaches it), the
      plain weapons its smith sells and two plain armors. A way to a town the tree holds names the
@@ -368,6 +370,10 @@ Every step builds against the tree as it stands, so the order is the order below
    of its card (4,375 for a floor boss and 1,041 for a field boss of the card's 8.75 and 3.33 times a creature of its
    level that floors 4 to 10 have; `blood` three quarters of it, `shock` and `poise` half). A floor boss
    asks a raid of three and a field boss one person, as on floors 1 to 10.
+   The import prints its notes and, of the files it left as they were, only their count (`--verbose` names
+   them). A note `comes out second under the doctrine` names a creature's own technique that a move of the
+   same kind from its weapon type outranks; a heavy, area or skill signature move comes out only while the
+   family's is not ready (`docs/battle/AUTHORING.md`, 'Writing moves a doctrine can use').
    Importing again writes the same files. The check can be run again on the imported tree and says the
    same as before the import: what the import wrote (the plain weapons on the smith's counter, the cues
    of the weapon types it defined) is not counted as what the floor had before the cards.
