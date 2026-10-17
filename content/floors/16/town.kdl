@@ -42,7 +42,7 @@ location "Nesbit's Granary" {
 }
 
 edge "floor-16-stair" {
-    from "Gorley's Counting Room"
+    from "The Cresset"
     to "Kemble"
     minutes 10
     hidden #false
