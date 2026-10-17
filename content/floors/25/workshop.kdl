@@ -1,0 +1,101 @@
+world {
+    material "Milk Tooth" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Crook Splice" {
+        stock "wood"
+        worth 63
+    }
+
+    material "Boulder Strap" {
+        stock "hide"
+        worth 65
+    }
+
+    material "Slab Lashing" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Hound Leash" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Honing Rag" {
+        stock "fibre"
+        worth 69
+    }
+
+    material "Matted Fleece" {
+        stock "fibre"
+        worth 71
+    }
+
+    material "Column Goat Hide" {
+        stock "hide"
+        worth 72
+    }
+
+    material "Ewe Hoof Horn" {
+        stock "bone"
+        worth 74
+    }
+
+    material "Fold Dog Pelt" {
+        stock "hide"
+        worth 75
+    }
+
+    material "Hound Dewclaw" {
+        stock "bone"
+        worth 77
+    }
+
+    material "Skua Quill" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Hill Mole Pelt" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Crook Hook Iron" {
+        stock "metal"
+        worth 122
+    }
+
+    material "Thumb Ring" {
+        stock "metal"
+        worth 132
+    }
+
+    material "Keeper's Chain Link" {
+        stock "metal"
+        worth 142
+    }
+
+    material "Shear Rivet" {
+        stock "metal"
+        worth 152
+    }
+
+    material "Ram Horn Core" {
+        stock "bone"
+        worth 162
+    }
+
+    material "Goat Horn Sheath" {
+        stock "bone"
+        worth 172
+    }
+
+    material "Digger Claw" {
+        stock "bone"
+        worth 182
+    }
+}

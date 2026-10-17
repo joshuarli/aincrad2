@@ -1,0 +1,153 @@
+pack "world"
+
+floor-life "25" {
+    weather "wind" 320
+    weather "rain" 200
+    weather "fog" 200
+    weather "overcast" 140
+    weather "clear" 120
+    weather "heat" 20
+    weather-note "The wind never drops except behind the Dyke, where the air is dead still and the fog lies; the rain is a drizzle that runs off the black rock as fast as it lands, and the cloud comes up the colonnade and sits on the Flat for hours, so that the Dyke is lost twenty paces from it and found again by ear."
+    scarce "wood"
+}
+
+location "Giltstein" {
+    kind "town"
+    safe #true
+    level-min 28
+    level-max 28
+    inn-price 3571
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Stooping Ground" {
+    kind "village"
+    safe #true
+    level-min 28
+    level-max 28
+    inn-price 3571
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1080 1200
+}
+
+edge "floor-25-stair" {
+    from "Reed Hall"
+    to "Giltstein"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-shelf-road" {
+    from "Giltstein"
+    to "Stooping Ground"
+    minutes 130
+    hidden #false
+    encounter-rate 0
+}
+
+town "Giltstein" {
+    tavern "The Wheel"
+    describe "The long room is built round the basalt wheel that the town grinds the giants' shears on, a section of column as wide as a table set on an axle with a trough under it for a bar, and because the wheel is turned only in the week before the folding it stands dry and still for the rest of the year; the benches are drawn up round it as round a hearth, and it is the warmest and quietest room on the Shelf."
+    house-dish "Wheel Wind Mutton"
+    house-drink "Gilt Needle Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Stooping Ground" {
+    tavern "The Ground House"
+    describe "The one house behind the row of stalls has a hearth the width of its end wall and a pot of mutton broth on it that is never taken off, and whoever comes in out of the fog is handed a bowl by the household sent up that year by lot, which keeps the stalls till the folding and then hands the ladle on."
+    house-dish "Ground Turned Mutton"
+    house-drink "Hawkbit Wine"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "giltstein-tavern" {
+    location "Giltstein"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=52
+    stock "Gilt Needle Tea" price=610
+}
+
+vendor "giltstein-grocer" {
+    location "Giltstein"
+    smith #false
+    stock "Flour" price=22
+    stock "Salt" price=38
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=18
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "giltstein-smith" {
+    location "Giltstein"
+    smith #true
+}
+
+vendor "giltstein-armorer" {
+    location "Giltstein"
+    smith #false
+}
+
+vendor "giltstein-general" {
+    location "Giltstein"
+    smith #false
+    stock "Needle Draught" price=10713
+    stock "Wire Snare" price=30
+}
+
+vendor "giltstein-apothecary" {
+    location "Giltstein"
+    smith #false
+}
+
+vendor "stooping-ground-tavern" {
+    location "Stooping Ground"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=54
+    stock "Hawkbit Wine" price=1150
+}
+
+vendor "stooping-ground-grocer" {
+    location "Stooping Ground"
+    smith #false
+    stock "Flour" price=24
+    stock "Salt" price=40
+    stock "Cooking Oil" price=15
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=19
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
