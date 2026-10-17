@@ -9,6 +9,9 @@ floor-life "26" {
     weather "snow" 80
     weather-note "The weather is the cloud: it comes in over the treeline from the roof, and a party that was walking in a thin side-light is in grey wool with the scree gone under it, and the cold that lies above the last pine closes on it; the seeps darken the roof in patches and drip, and the winter snow lies a morning and is gone by noon, leaving the whole slope singing for an hour."
     scarce "wood"
+    tempering-key "Bonedropper's Flight Feather"
+    tempering-key "Palemark's Pale Tuft"
+    tempering-key "Ibex Buck's Horn"
 }
 
 location "Turnback" {
@@ -131,6 +134,19 @@ vendor "turnback-grocer" {
     stock "Milk" price=7
     stock "Butter" price=14
     stock "Cream" price=52
+    stock "Hard Cheese" price=1300
+    stock "Fresh Curd" price=520
+    stock "Wind-Dried Cow" price=1180
+    stock "Walled Turnip Seed" price=5
+    stock "Walled Cabbage Seed" price=4
+    stock "Broad Bean Seed" price=6
+    stock "Gentian Roots" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "turnback-smith" {
@@ -175,6 +191,17 @@ vendor "whistle-pass-grocer" {
     stock "Black Pepper" price=20
     stock "Milk" price=7
     stock "Butter" price=14
+    stock "Fresh Curd" price=540
+    stock "Hard Cheese" price=1340
+    stock "Walled Turnip Seed" price=5
+    stock "Broad Bean Seed" price=6
+    stock "Gentian Roots" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "cairnfoot-tavern" {
@@ -195,4 +222,64 @@ vendor "cairnfoot-grocer" {
     stock "Leaven" price=8
     stock "Black Pepper" price=20
     stock "Butter" price=15
+    stock "Walled Turnip Seed" price=5
+    stock "Walled Cabbage Seed" price=4
+    stock "Gentian Roots" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "turnback-general" {
+    stock "Bell-Iron and Kettle-Iron" price=15000
+    stock "Goat-Hair and Cowhide" price=10500
+    stock "The Hook's Kettle" price=9000
+    stock "Gentian and Whey" price=10500
+    stock "Kettle, Stream and Leat" price=6000
+    stock "Cheese Rind Bait" price=335
+}
+
+vista "The Sitters' Log" {
+    location "The Last Larch"
+    describe "The Last Larch lies along the ridge as a trunk as long as a cart, laid flat to the rock by the wind that comes up the flank of the castle, with a row of upright larches growing out of it like children on one root, and the top of the trunk is polished by the sitting of everyone who ever came to see the evening. The sun comes level along the ridge, the eagles leave their dead larches and ride the updraught a wing's length off the rim at the height of a sitter's eyes, and below, the four threads of the gullies go over and the wind takes their foot to smoke."
+    best-at "sunset"
+}
+
+vista "The Kettle in the Tarn" {
+    location "The Combe"
+    describe "On a still day the black-green water of Kettle Tarn is clear to the length of an arm, and at its south lip an iron kettle lies on the bottom, showing as a round dark rim among the stones where the shore gave in the first dairies; the scree comes down behind it to the water's edge, and every sound in the bowl is the trickle under the plates."
+    best-at "clear"
+}
+
+errand "hair-for-the-rope-walk" {
+    title "Hair for the Rope Walk"
+    giver "Turnback"
+    summary "The rope walk behind the forge twists goat-hair into the coils that go down three stairs to the weir-keepers and two to the reed town, and it is short of the long coarse hair of the ibex and the soft under-fur of the huts' cats to bind the strands. The ropemaster pays for the hair by the hank, and hangs the tally of the walk's last count on a stick for whoever brings it."
+    needs "Ibex Hair" 8
+    needs "Rafter Fur" 3
+    reward-key "Narrows Tally Stick"
+    reward-col 6100
+}
+
+errand "bone-for-the-needle-carvers" {
+    title "Bone for the Needle Carvers"
+    giver "Cairnfoot"
+    summary "The carvers at the springs turn marmot bone into needles and buttons and the splinters of the ibex horn into toggles, and the slide has taken their last store with the foot of a cairn. They pay in the char the hamlet dries on poles, for six jawbones of marmot and three splinters of horn."
+    needs "Marmot Jawbone" 6
+    needs "Ibex Horn Splinter" 3
+    reward-ingredient "Cairnfoot Dried Char"
+    reward-col 6500
+}
+
+errand "pelts-for-the-bell-ropes" {
+    title "Pelts for the Bell Ropes"
+    giver "Whistle Pass"
+    summary "Every household's bells hang from straps of marmot hide cut at the pass, and the pass will not hunt the marmots of the notch; it buys the pelts from the hunters of the slide, and the pelts of the wolf that runs the scree, which stays soft in the cloud. The old herdsman of the huts has a pattern for a hay-knife that he lends to whoever brings the pelts."
+    needs "Marmot Pelt" 6
+    needs "Scree Wolf Pelt" 3
+    reward-book "A Hay-Knife Edge"
+    reward-col 5800
 }

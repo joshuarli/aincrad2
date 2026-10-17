@@ -1,0 +1,186 @@
+pack "world"
+
+trap "undercut-lip" {
+    location "The Last Larch"
+    kind "pit"
+    difficulty 450
+    describe "Where the wind has undercut the rim rock, a shelf of turf and flattened larch root lies over a drop of a body's length to the ridge below, and the shelf looks like the rest of the ridge."
+}
+
+trap "needle-slick-ledge" {
+    location "The Larch Belt"
+    kind "pit"
+    difficulty 500
+    describe "A ledge of bare rock lies under a deep drift of larch needles, slick as a floor of glass, with the stream's pool a fall below it that the needles hide."
+}
+
+trap "hair-rope-loop" {
+    location "The Larch Belt"
+    kind "snare"
+    difficulty 500
+    describe "A loop of goat-hair rope is pegged across a game track at the height of a hock, set for a hind and left for the next one; the rope tightens when it is wet."
+}
+
+trap "marmot-sieve" {
+    location "The Combe"
+    kind "pit"
+    difficulty 500
+    describe "The Lawns are holed like a sieve, and one hole in the turf is the mouth of an old burrow as wide as a body that the clover has grown over, so that a boot goes in to the hip."
+}
+
+trap "dark-plate-run" {
+    location "The Old Slide"
+    kind "pit"
+    difficulty 550
+    describe "A run, one of the gullies the plates fall down, is floored in plates turned this year, dark and wet underneath; a boot set on one starts a slide the length of the slope."
+}
+
+trap "splinter-drift" {
+    location "The Left Shelf"
+    kind "alarm"
+    difficulty 600
+    describe "A drift of dry bone-splinters lies under the ledge at the far end of the terrace, thin as shells and loud as dry leaves, and every one of them rattles at a step and carries along the Face."
+}
+
+trap "fold-wall-plate" {
+    location "Missed Ground"
+    kind "snare"
+    difficulty 600
+    describe "A plate is set on its edge in a joint of the fold wall with a cord of goat-hair across the gap, a herdsman's snare for an ibex coming to the grass; a foot on the cord brings the plate down."
+}
+
+trap "ledge-that-ends" {
+    location "The Rope Ledges"
+    kind "pit"
+    difficulty 700
+    describe "A ledge the goats have made runs on a little way beyond the true ledge and ends in air, with no ring beside it, and its last pace is a shelf of loose plate."
+}
+
+trap "choughs-dust" {
+    location "The Slit Gallery"
+    kind "gas"
+    difficulty 700
+    describe "In a stretch of the gallery the sills have been roosted over for a hundred years, and the droppings on the floor have dried to a white dust that rises at every step and takes the breath."
+}
+
+trap "rolling-hole-stone" {
+    location "The Shut Holes"
+    kind "snare"
+    difficulty 750
+    describe "A round stone lies to one side of a hole with its groove unpolished and sloping, and it rolls at a touch on the lip of the hole and shuts it on whoever is in the mouth."
+}
+
+hidden-room "shuttered-hut-bed" {
+    location "The Larch Belt"
+    difficulty 1250
+    describe "A summer hut off the track, shuttered and dry, with a bed of hay in the loft and a kettle on the dead swing-crane; six can lie in it."
+    rest
+}
+
+hidden-room "sitters-hollow-cache" {
+    location "The Last Larch"
+    difficulty 1300
+    describe "A hollow under the polished trunk where a sitter left his savings in a pouch of marmot hide, with a handful of dry gentian root for company. A little col lies in the pouch."
+    cache col=2400
+}
+
+hidden-room "clean-sill-quiet" {
+    location "The Slit Gallery"
+    difficulty 1200
+    describe "A recess behind the clean sill, cut deeper than the windows and out of the choughs' hearing, where a person can hear their own breath."
+    quiet
+}
+
+hidden-room "buried-hut" {
+    location "The Old Slide"
+    difficulty 1400
+    describe "The oldest dairy, buried to the ridge of its roof, with a slot between two slabs that opens into it; it is dry inside, with a swing-crane, a press, a rack of wheels gone black and hard as stones, and the oldest den of the Hut Cats."
+    lair "Hut Cat" count=2
+}
+
+chance-at "The Last Larch" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Larch Belt" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Combe" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Old Slide" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Left Shelf" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Missed Ground" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Rope Ledges" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Slit Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Shut Holes" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "last-larch-sitters-box" {
+    location "The Last Larch"
+    describe "A box of larch sealed with resin is wedged into a hollow of the root under the trunk's polished top, behind a flat stone that has been sat on for so long it has taken the shape of a seat."
+    searching-min 700
+    book "The Larch Stint"
+    col 11900
+}
+
+chest "rope-ledges-first-ring-box" {
+    location "The Rope Ledges"
+    describe "Behind the first iron ring a niche has been cut in the rock and shut with a larch plank, and a coil of the old goat-hair rope lies in it, black and hard as wood, with the parted end bound up."
+    searching-min 880
+    key "First Ring Rope"
+    col 22500
+}
+
+chest "old-slide-buried-hut-chest" {
+    location "The Old Slide"
+    describe "Among the black wheels on the rack in the buried dairy one wheel is whole and round and hard as the stone it lies beside, with the brand of a household in its rind that no household of Turnback now has."
+    searching-min 940
+    key "Black Cheese Wheel"
+    col 33000
+}
+
+chest "slit-gallery-clean-sill-box" {
+    location "The Slit Gallery"
+    describe "Under the one sill that is clean, a slab of the floor lifts, and a box of larch lies under it, dry, with a strip of goat-hair rope wound round it and tied."
+    searching-min 1000
+    book "Under the Ledges"
+    col 43400
+}
+
+chest "missed-ground-fold-wall-cache" {
+    location "Missed Ground"
+    describe "In the fold wall of piled plates, in a joint that grass has grown over, a bundle of hide is wedged, tied with a thong, and it has been dry there as long as the wall has stood."
+    searching-min 1080
+    book "The Pale Cowl"
+    col 53900
+}
