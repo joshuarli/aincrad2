@@ -2491,7 +2491,7 @@
         "defense": 0
       },
       "lore": "A small russet falcon of the open down that hangs on the updraught of the scarp for as long as there is anything small below it. It takes voles, lark chicks and wheatears, and a party is a large thing to hang over; it hangs over it anyway.",
-      "tell": "It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike the legs, since a kestrel with its feet broken has no stoop and no rake.",
+      "tell": "It hangs out of sword reach and stoops once on the lowest of you, then climbs again: strike the legs when it comes down, since a kestrel with its feet broken has no stoop and no rake.",
       "verbs": [
         "stooped on",
         "struck",
