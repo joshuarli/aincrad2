@@ -47,8 +47,8 @@ dwelling "Wet Tops Room" {
     comfort 4
     feature "bench"
     furnish-slots 5
-    describe "A room on the black paving of the Shelf behind the Fleece House, turf-roofed and roped down under a net of goat-hair weighted with column-ends, with a bench under the roof window where the street's floor of small grey skies shows after a fog."
-    drawback "Every wind that tries the net rattles the weights on the roof, and the film of the spray makes the doorstep a hazard in the dark."
+    describe "A room on the black paving of the Shelf behind the Fleece House, turf-roofed, with a bench under the roof window where the street's floor of small grey skies shows after a fog."
+    drawback "The roof ropes sing in every wind, and the film of the spray makes the doorstep a hazard in the dark."
 }
 
 dwelling "Salt Row House" {
@@ -61,7 +61,7 @@ dwelling "Salt Row House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The house at the end of the row where the salt sacks from Garrard's Wich are stacked on the paving, with a kitchen on a peat hearth, a cellar cut a man's height into the Shelf to keep the salt dry, and a bench along the south wall."
+    describe "The house at the end of the row where the salt sacks from Garrard's Wich are stacked on the paving, with a kitchen on a peat hearth, a cellar under the paving flags where the salt keeps dry, and a bench against the south wall."
     drawback "Salt is dear and the sacks are counted at dusk, and whoever sleeps nearest the cellar door is asked to say how many."
 }
 
@@ -76,7 +76,7 @@ dwelling "Shear-Setter's House" {
     feature "shopfront"
     furnish-slots 6
     describe "A house with a forge and a grindstone at the front where the shears of the shepherds' trade are set and the crook-hooks drawn out, with a bench for the Holdweir bars and a shopfront on the street."
-    drawback "Shears are brought to be set at all hours in the week before the folding, and the blades ring on the stone while the household tries to sleep."
+    drawback "The grindstone throws a grey dust that settles on the bread and the bedding, and a blade brought late is set by the household's own lamp."
 }
 
 dwelling "Hide Roof Stall" {
@@ -86,8 +86,8 @@ dwelling "Hide Roof Stall" {
     beds 2
     comfort 2
     furnish-slots 3
-    describe "A stall in the row at the foot of the Dyke's near face, walled in column-ends and roofed with a stretched hide that gives to the wind, bare of goods the whole year but one day."
-    drawback "The hide roof drums in every gust, and on the day of the folding the stalls are cleared of tenants before light."
+    describe "A stall at the Flat end of the row, its front hung with a fleece and its hide roof lashed to the wall-tops, fitted with a pallet and a shelf for a lamp."
+    drawback "The hide roof drums in every gust, and rain finds the place where the lashing has slackened."
 }
 
 dwelling "Tarn Side Room" {
@@ -98,7 +98,7 @@ dwelling "Tarn Side Room" {
     comfort 3
     feature "view"
     furnish-slots 4
-    describe "A room at the lip of Short Throw's hollow, with its window on the small round tarn where Giltstein says the first stone a giant threw at a person fell short and sank."
+    describe "A room at the lip of Short Throw's hollow, with its window on the small round tarn and the stony shallows where the charr come to spawn."
     drawback "The hollow holds the fog, and the window shows nothing at all for two days in three."
 }
 
@@ -136,8 +136,8 @@ dwelling "Lot House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The long house of a Giltstein household kept by lot, with a hearth the width of its end wall, a cellar cut into the turf-banked rock and a bench where the folding's loaves are counted."
-    drawback "The pot on the hearth is never taken off, and the house is asked to feed whoever comes in out of the fog."
+    describe "The long house of a Giltstein household kept by lot, with a cellar cut into the turf-banked rock, a kitchen at the hearth end and a bench where the folding's loaves are counted."
+    drawback "A stranger at the door is fed before he is asked his business, and the tenant is expected to see that he is."
 }
 
 dwelling "Plover Row House" {
@@ -151,7 +151,7 @@ dwelling "Plover Row House" {
     feature "larder"
     feature "shopfront"
     furnish-slots 6
-    describe "A house at the end of the stalls with a shopfront on the Ground and a rack across the roof-tree for hare and plover, and a larder dug into the bank behind it where the peat keeps the cold."
-    drawback "The peat smoke hangs in the house whenever the wind is from the west, and the birds on the rack drip on the table."
+    describe "A house at the end of the stalls with a shopfront on the Ground, a rack across the roof-tree for hare and plover, and a larder dug into the bank behind it where the peat keeps the cold."
+    drawback "The birds on the rack drip on the table, and the shop door lets the Ground's wind in on the larder."
 }
 

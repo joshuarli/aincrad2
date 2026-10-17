@@ -72,7 +72,7 @@ town "Giltstein" {
 
 town "Stooping Ground" {
     tavern "The Ground House"
-    describe "The one house behind the row of stalls has a hearth the width of its end wall and a pot of mutton broth on it that is never taken off, and whoever comes in out of the fog is handed a bowl by the household sent up that year by lot, which keeps the stalls till the folding and then hands the ladle on."
+    describe "The one house behind the row of stalls has a hearth the width of its end wall and a pot of mutton broth on it that is never taken off. The household sent up that year by lot keeps the stalls till the folding and then hands the ladle on."
     house-dish "Ground Turned Mutton"
     house-drink "Hawkbit Wine"
     kitchen-fee 8
@@ -106,9 +106,6 @@ vendor "giltstein-grocer" {
     stock "Turnback Cheese" price=820
     stock "Turnip Seed" price=3
     stock "Dyke Kale Seed" price=4
-    stock "Hawkbit Seed" price=5
-    stock "Silverweed Roots" price=6
-    stock "Spoonwort Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -161,8 +158,6 @@ vendor "stooping-ground-grocer" {
     stock "Mutton Tallow" price=160
     stock "Turnip Seed" price=3
     stock "Dyke Kale Seed" price=4
-    stock "Silverweed Roots" price=6
-    stock "Spoonwort Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -186,7 +181,7 @@ vista "The Gap Fire" {
 errand "weights-for-the-steelyard" {
     title "Weights for the Steelyard"
     giver "Giltstein"
-    summary "The cedar steelyard of the Fleece House weighs a giant's fleece against a calf-sized column-end hung from the short arm, and the slings that carry that weight up the Steps give way at the risers. The weigher pays for the lashings off the slabs the Wall Giants stand behind and for the straps the Cairn Throwers bind about their forearms, which are the only cord on the floor that will bear it, and gives a spare stone from the hall for them."
+    summary "The cedar steelyard of the Fleece House weighs a giant's fleece against a calf-sized column-end hung from the short arm, and the slings that carry that weight up the Steps give way at the risers. The weigher pays for the lashings off the slab the Wall Giant stands behind and for the straps the Cairn Throwers bind about their forearms, which are the only cord on the floor that will bear it, and gives a spare stone from the hall for them."
     needs "Slab Lashing" 6
     needs "Boulder Strap" 4
     reward-key "Steelyard Weight-Stone"

@@ -70,7 +70,7 @@ item "The Gilt Trout" {
 fish "The Gilt Trout" {
     named #true
     strength 950
-    lore "The pool under the fall at the foot of the Steps is the deepest water on the near side, and Giltstein says the trout there has lain so long in the autumn needles that its back has gone gold."
+    lore "The pool under the fall at the foot of the Steps is the deepest water on the near side, and Giltstein says a gold trout lies in it that nobody has seen come up."
 }
 
 item "The Hollow Charr" {

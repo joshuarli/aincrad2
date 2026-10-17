@@ -35,7 +35,7 @@ dwelling "The Steelyard House" {
     feature "bench"
     feature "garden"
     furnish-slots 6
-    describe "The house at the back of the Fleece House, roofed in turf over cedar and roped down in a net of goat-hair weighted with column-ends, with a hearth that burns peat, a rack under the rafters for mutton, and a bench along the wall that the steelyard's weight-stone leans on."
+    describe "The house at the back of the Fleece House, roofed in turf over cedar, with a hearth that burns peat, a rack under the rafters for mutton, and a bench along the wall that the steelyard's weight-stone leans on."
     drawback "The steelyard is raised for the weighing of every fleece, and the boom creaks across the roof of the house from the first sack to the last."
 }
 
@@ -63,7 +63,7 @@ dwelling "The Stall Row Room" {
     comfort 2
     feature "bench"
     furnish-slots 3
-    describe "One of the stone stalls at the end of the row, walled in column-ends and roofed with a stretched hide, bare of goods all year, with a trestle for a bed and a bench along the back wall."
+    describe "The last stall of the row, where the face of the Dyke stands in for a back wall, with a trestle for a bed under a roof of stretched hide and a bench built into the foot of the wall."
     drawback "On the day of the folding the giants stoop to every face on the Ground, and the household that keeps the row clears the stalls of tenants before light."
 }
 
@@ -77,6 +77,6 @@ dwelling "The Peat-Cutters' House" {
     feature "curing-rack"
     feature "bench"
     furnish-slots 6
-    describe "A turf-roofed house on the edge of the Flat where the peat banks begin, with stacks of cut peat drying along its south wall, a hearth that burns it, and a rack across the roof-tree for hare and plover."
-    drawback "The peat smoke hangs in the room whenever the wind is from the west, and the stacks have to be turned by whoever sleeps nearest the door."
+    describe "A turf-roofed house on the edge of the Flat where the peat banks begin, with stacks of cut peat drying along its south wall, a hearth that burns it, a bench inside the door for the wet boots, and a rack of cedar poles over the hearth where the cutters' cloaks hang."
+    drawback "The stacks have to be turned by whoever sleeps nearest the door, and a wet week fills the house with the smell of the bank."
 }
