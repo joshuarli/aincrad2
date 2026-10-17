@@ -17,3 +17,153 @@ plot "The Diver's House" {
     area 3
     soil "stony"
 }
+
+plot "Coral allotment 1" {
+    location "Coral"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Coral allotment 2" {
+    location "Coral"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Coral allotment 3" {
+    location "Coral"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Smokefall allotment 1" {
+    location "Smokefall"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Smokefall allotment 2" {
+    location "Smokefall"
+    rent 9
+    area 3
+    soil "sand"
+}
+
+plot "Lostnet allotment 1" {
+    location "Lostnet"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Lostnet allotment 2" {
+    location "Lostnet"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+item "Sand Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Shore Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Door Dill Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Horseradish Root Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Sand Turnip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Sand Turnip" {
+    group "greens"
+    from how="garden"
+}
+
+item "Shore Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Shore Bean" {
+    group "grain"
+    from how="garden"
+    raw-risk "food-poisoned"
+}
+
+crop "Sand Turnip" {
+    seed "Sand Turnip Seed"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Shore Bean" {
+    seed "Shore Bean Seed"
+    days 80
+    yield 2
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=600
+    thirst 5
+    blight 8
+}
+
+crop "Door Dill" {
+    seed "Door Dill Seed"
+    days 45
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=700
+    thirst 4
+    blight 5
+}
+
+crop "Door Horseradish" {
+    seed "Horseradish Root Sets"
+    days 90
+    yield 2
+    season "spring" yield=800
+    season "summer" yield=900
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Shore Monkshood" chance=120
+}
