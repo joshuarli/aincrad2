@@ -338,6 +338,42 @@ Each is shown in the creature above; the rules for each:
   a life story. Fixtures that craft a log and check a storylet's cast are in
   `crates/battlelab/src/storylet_tests.rs`.
 
+## Writing moves a doctrine can use
+
+A doctrine fires a move only if one of its rules names it, so a move the doctrine cannot
+reach is dead weight. Each point below is what the engine does with the shipped doctrines
+(`content/rules/battle/doctrines.kdl`, `crates/battle/src/decide.rs`).
+
+- **A rule picks one move.** `tag:<tag>` takes, among the moves legal now that carry the tag,
+  the one the weapon in hand grants, then the lowest ability id. A second move with the same
+  tag is never reached by that rule, and a rule whose move has no legal target is skipped, not
+  passed to the next move of the tag.
+- **A move's kind is its tag.** The import tags a creature's move with its kind: `basic`,
+  `skill`, `heavy`, `area`, `counter` (a defensive move), `movement` (mobility) or `utility`,
+  and `aimed` for a basic move that can be placed and is not the weapon's plain attack. The
+  shipped doctrines name `basic`, `skill`, `heavy`, `area` and (`opportunist`) `aimed`, beside
+  the tags of a weapon type's own moves. None names `counter`, `movement` or `utility`.
+- **So some kinds do not fire.** A defensive, mobility or utility move of an ordinary creature
+  can be thrown only by the `utility` weights, which are read only when no rule fires. Every
+  shipped doctrine ends in a rule that fires whenever it is reached (`tag:basic`, or `watch` or
+  `wait` after a conditional one), so in practice such a move is never thrown. Give a creature
+  one only under a doctrine written for it.
+- **Heavy and area need the right doctrine.** `tag:heavy` appears in `mob`, `lurk`, `herd` and
+  `carrion`, and `tag:area` in `lurk` alone. Under `bold`, `skilled`, `cautious`, `wolf-pack`,
+  `vanguard`, `captain` and the rest no rule names a heavy move, so by the same reasoning it is
+  not thrown. `tag:skill` is in `bold` (only below 40% vitality), `opportunist`, `skilled`,
+  `honorable`, `duelist`, `lurk`, `herd` and `carrion`; `cautious`, `wolf-pack`, `vanguard`,
+  `captain`, `support`, `medic` and `mob` never throw a skill. Choose the doctrine for the moves
+  the creature has, or the moves for the doctrine.
+- **A boss phase lists its moves by damage, highest first.** The import writes one rule for
+  each move of the phase that is not basic or defensive, with no `when`, then `tag:basic`. The
+  first rule whose move is legal fires every time, so a move with a `cooldown` of 0 and the
+  highest damage of its phase is thrown whenever its stamina and range allow, and every move
+  below it, and the plain blow, are hidden. Give each move of a phase except the last a cooldown;
+  the import gives a natural heavy move with none 400 ticks and a natural area move 300, and
+  says so. A defensive move of a boss is never listed, so it can fire only by the `utility`
+  weights.
+
 ## When a fight changed and you did not mean it
 
 A fight is its seed and its content, so "what changed" has an exact answer.
