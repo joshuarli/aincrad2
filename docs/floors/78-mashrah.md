@@ -325,8 +325,8 @@ Design reasons the content does not state:
   whoever else will burn them; aloe goes down six to Dukhmalt on 72, whose smelters burn their hands for a living. Red resin is
   what the castle seals, varnishes and dyes with, and pale incense is the sweet smoke that sits in its rooms.
 - What Rahtala buys it buys from somewhere named. Flour comes up thirty from the mills of Lindarth on 48; the clay jars come up
-  thirty-six from Redwash on 42, through the Jar Court of Collinia, and the water that fills them comes up four from the Cold
-  Mouths of Kamdet on 74, sealed with red tears. Salt comes up nine from the Sands on 69, in the same packs that went down with
+  thirty-six from Redwash on 42, are filled at the Cold Mouths of Kamdet on 74, four below, and are counted through the Jar Court of
+  Collinia on 75 before Rahtala seals them with red tears. Salt comes up nine from the Sands on 69, in the same packs that went down with
   incense. Black-sand steel for the billhooks and the Beam's weights comes up six from Dukhmalt on 72. Boar ham and beech charcoal
   come up four from the Ham Lofts and the Pitch Yard of Kamdet on 74, dried fish and honey five from Senumdi on 73, and rattan for stiff
   baskets seven from Kamthal on 71. Baobab rope, sacking and thorn-wood for the collars of cut trunks come up one from Umivo on 77, and
