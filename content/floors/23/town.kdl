@@ -8,6 +8,9 @@ floor-life "23" {
     weather "wind" 130
     weather-note "The weather is the fall's: spray drifts down the gorge on the wind off the Head and wets every bench to the knee in a morning, the green light that comes up from the water is the only light in the cold weeks, and at the Lip the wind goes through a coat as if it were not there; only at noon in the dry weeks does one blade of sun come to the water at Holdweir, for as long as a meal."
     scarce "fibre"
+    tempering-key "Old Stand Bear's Long Claw"
+    tempering-key "Weir Lord's Barbed Head"
+    tempering-key "Sluice Warden's Whole Board"
 }
 
 location "Holdweir" {
@@ -79,6 +82,48 @@ town "Lastfish" {
     grocer-lacks "Eggs"
 }
 
+vista "The Ring in the Spray" {
+    location "The Lip"
+    describe "At the last bench a rail of cedar poles stands worn dark at the height of a leaning chest, and when the sun comes level down the gorge from the Head behind the watcher, the spray that rises off the fall takes it: a bow stands in the spray, not an arch but a whole ring, flat below the rail, with the watcher's own shadow in the middle of it wearing a ring of light about the head. Each person at the rail sees only their own. On a clear morning, far down, there is a small black lake with a white mark at one edge."
+    best-at "dawn"
+}
+
+vista "The Sun-Blade" {
+    location "Holdweir"
+    describe "At noon in the dry weeks one blade of sun comes down the gorge between the walls and reaches the water above the Third Weir for as long as a meal, and everything with a shell is out on the sill stones in it: terrapins on the dressed basalt, crayfish at the stone's lip, and the six fish cut in the top of the sill lit from the side so that each one's fin shows."
+    best-at "noon"
+}
+
+errand "gaffs-for-the-tenth" {
+    title "Gaffs for the Tenth"
+    giver "Holdweir"
+    summary "The counting board of the Tenth Fish is notched for every tenth, and the notches are cut with the point of a bone gaff-tine, which wears away in a season. The tavern pays for the tines the river people's gaffs leave on the weir tops, and for the grey-green scales of the Gaff Hands, which polish the board's edge."
+    needs "Bone Gaff Tine" 3
+    needs "Gaff Hand Scale" 4
+    reward-book "Barb and Gaff"
+    reward-col 5300
+}
+
+errand "skins-for-the-count" {
+    title "Skins for the Count"
+    giver "Lastfish"
+    summary "The camp at the Head keeps its count of the run on strips of cedar, and wraps each strip in a skin of the fish counted so that the notches are kept from the spray. It is short of both, and pays for the hooked jaws of the cock salmon of the Pool, and for the skins of the Run Salmon that thrash at the foot of every sill."
+    needs "Cock Salmon Kype" 3
+    needs "Run Salmon Skin" 5
+    reward-key "Tenth Stone Tally"
+    reward-col 6250
+}
+
+errand "skins-for-the-smokehouses" {
+    title "Skins for the Smokehouses"
+    giver "Holdweir"
+    summary "The smokehouses of the street hang a lamprey skin over each rack to hold the alder smoke in, and line the keepers' cloaks with otter where the keeper can pay for it. They are short of both, and pay for the skins of the lamprey that climb the sills and for the pelts of the otters that raid the creels, and give back a fish they smoked themselves."
+    needs "Lamprey Skin" 6
+    needs "Creel Otter Pelt" 4
+    reward-ingredient "Alder-Smoked Roe"
+    reward-col 5670
+}
+
 vendor "holdweir-tavern" {
     location "Holdweir"
     smith #false
@@ -97,6 +142,10 @@ vendor "holdweir-grocer" {
     stock "Leaven" price=6
     stock "Black Pepper" price=17
     stock "Turnip Seed" price=3
+    stock "Camas Bulbs" price=5
+    stock "Seep Cabbage Seed" price=4
+    stock "Dried Salmon" price=1180
+    stock "Salmon Fat" price=140
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -146,10 +195,24 @@ vendor "lastfish-grocer" {
     stock "Leaven" price=6
     stock "Black Pepper" price=18
     stock "Turnip Seed" price=3
+    stock "Camas Bulbs" price=5
+    stock "Seep Cabbage Seed" price=4
+    stock "Dried Salmon" price=1240
+    stock "Salmon Fat" price=150
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+
+shelf "holdweir-general" {
+    stock "Roe Bait" price=388
+    stock "Hard Steel at the Helve" price=12950
+    stock "Smoke and Hide" price=9070
+    stock "Salmon at the Tenth Fish" price=7770
+    stock "Spruce and Camas" price=9070
+    stock "The Three Waters of Holdweir" price=5180
 }

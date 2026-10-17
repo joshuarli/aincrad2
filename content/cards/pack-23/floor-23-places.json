@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "fish-stair-dry-pool-cache"
+   ],
    "holds": "The way on is the seventh pool, which has no water, and the wall behind it is the door."
   },
   {
@@ -78,7 +80,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "gauge-gallery-notch-box"
+   ],
    "holds": "The way on is above the highest notch, the one that is cut twice."
   },
   {

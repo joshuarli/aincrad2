@@ -195,6 +195,34 @@ world {
         sell-price 48585
     }
 
+    item "Sluice Warden's Whole Board" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Harpooner's Cut Line" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Terrapin Shell Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Updraught Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
     item "Weirwater Draught" {
         rarity "common"
         kind "consumable"
