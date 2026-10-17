@@ -124,7 +124,7 @@ meet there. It is the only ground on the floor that bears a house. The drain was
 ridge's foot, so the barges that brought turf from the cuttings tied up at its quay. And the
 Planks begin at that quay, the first span crossing the drain as a leaf. The stair from the
 floor below comes up through the floor of Wyke's barn, where barges were unloaded and turf
-weighed, and the town was built round the barn, so its first roofs were a roof over a way in.
+weighed, and the town was built round the barn, so the oldest roof in the town is the one over the stair's head.
 The loft where turf was racked to dry is the inn, the Drying Loft: a bed is a shelf between
 two racks, warm all night from the turf below. The tavern, the Long Shelf, is the old weighing
 hall, and the whole of its landward wall is one shelf. Whatever the moss gives up is carried
@@ -227,8 +227,8 @@ stand out of it in the wet, and heather on the firm swells. Bog asphodel stands 
 wettest lawns, and the Landing's dyers boil it for a dye that holds in wool. The moss berry
 trails across the red hummocks, a cranberry the size of a pea, red and sharp, the only fruit
 on the floor. Bogbean grows at the pool margins, bitter, in threes. Sundew grows on the bare
-cutting floors, and bladderwort floats in the shallow pools that look safe to wade. Reed and
-sedge fringe the drain. In Irlam's Carr are alder, willow and birch, and in the moss under the
+cutting floors, and bladderwort floats in the shallow pools that look safe to wade. Reed fringes
+the drain and sedge stands in the shallows of the pools. In Irlam's Carr are alder, willow and birch, and in the moss under the
 birches a brittlegill comes up after rain, with a red sickener beside it of the same size and
 the same wet cap, which empties anyone who eats it and is taken for the other by anyone who
 does not look at the gills. The Landing's gardens are lazy beds raised of scraw and hearth
@@ -245,8 +245,8 @@ to the flooded cuttings and dabble for seed and caddis, and go with the first wa
 curlew works the cutting floors for crane-fly grubs and nests in the rim's heather, and the
 voles keep to the baulks, where the adders take them.
 
-The bog frog sits at the pool lip and takes the dragonflies, and a vole or a pipit chick that
-comes down to drink, and a lesser frog. The black pool newt works the water under it for
+The bog frog sits at the pool lip and takes the dragonflies, the snails along the lip, and a vole or a
+pipit chick that comes down to drink, and a lesser frog. The black pool newt works the water under it for
 beetles, tadpoles and snails, and the bladder weed takes the water fleas and the tadpoles the
 newt missed. The sundew mat takes midges and crane flies and whatever stops on it. The peat
 adder eats frog, newt, vole and pipit nestling, and is slow nearly everywhere and quick only
@@ -392,14 +392,14 @@ black curl is dead and a red curl is full.
 **The floor's one flower** grows only on the black floor of a stack nobody lifted. Where a
 stack has stood past its stacker's death and the cone has sagged and rotted to a ring of
 crumbled peat, a small cream flower comes up in the ring in the week of the first cut, flat to
-the ground like a hand, no taller than a thumb, one to a stack-floor. Its petals steeped in
+the ground like a hand, a thumb-joint high, one to a stack-floor. Its petals steeped in
 hot bogbean take the bitter out and leave the cup sweet, and a few cutters carry a pinch in
 the dinner-tin in place of the sugar that comes up seven stairs from the warm coast. Most
 never learn it. It has no name.
 
-**Haldane's Eel** is the fish of legend of the drain: a grey eel as thick as a man's leg that
+**Haldane's Eel** is the fish of legend of the drain: a grey eel as thick as a barge's hawser that
 the Landing says is older than the sluice, and that has taken down every hurdle weir built in
-its water in the autumn run. **The Ringed Pike** lies in Culcheth's Hole, long as an oar, and
+its water in the autumn run. **The Ringed Pike** lies in Culcheth's Hole, long as a spade's shaft, and
 carries a ring through its gill-plate that the Landing says is bronze and one who has seen it
 says is a bottle-neck. Nobody has landed either.
 
