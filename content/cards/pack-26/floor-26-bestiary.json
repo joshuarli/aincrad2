@@ -1,0 +1,3390 @@
+{
+ "part": "floor-26-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "scree-cat",
+   "name": "Scree Cat",
+   "plural": "Scree Cats",
+   "floor": 26,
+   "zones": [
+    "the-old-slide",
+    "the-left-shelf",
+    "the-rope-ledges"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "quadruped",
+   "bulk": 700,
+   "attributes": {
+    "might": 15,
+    "agility": 17,
+    "endurance": 12,
+    "perception": 16,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "scree-cat-claws",
+     "name": "claws",
+     "type": "cat-claws",
+     "power": 6,
+     "channel": "slash",
+     "accuracy": 4,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "scree-cat-ledge-drop",
+    "scree-cat-climb-rake"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 550,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Lies on a ledge over the track and lets the file go by beneath it; the drop goes to the weakest fighter it can reach, and after the one strike it climbs out of reach."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "scree-cat-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "ledge-claw",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 39000,
+   "col_max": 41000,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the last, one strike, and is gone back up the rock.",
+   "tell": "Look up from any plate scraped pale on a ledge above the track: the scrape is where it lay, and it drops on the weakest fighter after a wind-up of the haunches that can be read in time. Once it has struck it rakes its way back up the rock and is hard to hit while it climbs.",
+   "verbs": [
+    "dropped on",
+    "raked",
+    "struck"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "hut-cat",
+   "name": "Hut Cat",
+   "plural": "Hut Cats",
+   "floor": 26,
+   "zones": [
+    "the-larch-belt",
+    "the-rope-ledges"
+   ],
+   "level": 29,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 350,
+   "attributes": {
+    "might": 10,
+    "agility": 17,
+    "endurance": 9,
+    "perception": 16,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "hut-cat-claws",
+     "name": "claws",
+     "type": "hut-cat-claws",
+     "power": 5,
+     "channel": "slash",
+     "accuracy": 6,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "hut-cat-beam-leap",
+    "hut-cat-shutter-claw"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 450,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Lives in the rafters of the shuttered huts and comes down on the first of a party to enter; it claws once and breaks off into the dark, and returns when the party has turned its back."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "rafter-fur",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38200,
+   "col_max": 39900,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The dairy cat of the summer huts, left behind with the shutters each autumn for so many autumns that it has gone wild: grey-brown and lean, with the short hooked claws of a cat that was never made to be quiet for long. It lives in the rafters of the empty huts and claws once in the dark.",
+   "tell": "A shut hut is its ground. It comes down from the beam in one leap that knocks a fighter off balance, then breaks off to a dodging stance at once, so strike it in the quiet after the leap and not at the cat while it is still dodging.",
+   "verbs": [
+    "leapt on",
+    "clawed",
+    "scored"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "whistle-marmot",
+   "name": "Whistle Marmot",
+   "plural": "Whistle Marmots",
+   "floor": 26,
+   "zones": [
+    "the-combe"
+   ],
+   "level": 29,
+   "role": "fodder",
+   "body": "quadruped",
+   "bulk": 300,
+   "attributes": {
+    "might": 8,
+    "agility": 12,
+    "endurance": 9,
+    "perception": 17,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "whistle-marmot-teeth",
+     "name": "teeth",
+     "type": "bite",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "whistle-marmot-boulder-kick",
+    "whistle-marmot-answering-whistle"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 350,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Stands upright on its boulder and holds it; the whistle is its real weapon, and the bite is the weakest on the Lawns."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "marmot-pelt",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38000,
+   "col_max": 39600,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A fat grey-brown marmot that stands upright on its boulder and whistles at anyone who comes onto the Lawns, one long shrill note. Every marmot within earshot answers from its own stone until the whole bowl whistles, and then the eagle comes.",
+   "tell": "Stop the note before it is out: the whistle is a wind-up of the chest filling and the mouth opening to the sky, and a stagger in it cuts it off. A whistle that gets out brings a Larch Eagle into the fight. The marmot's bite is the weakest on the Lawns.",
+   "verbs": [
+    "kicked",
+    "bit",
+    "whistled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "boulder-marmot",
+   "name": "Boulder Marmot",
+   "plural": "Boulder Marmots",
+   "floor": 26,
+   "zones": [
+    "the-combe"
+   ],
+   "level": 29,
+   "role": "guardian",
+   "body": "quadruped",
+   "bulk": 1000,
+   "attributes": {
+    "might": 14,
+    "agility": 9,
+    "endurance": 15,
+    "perception": 12,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "boulder-marmot-teeth",
+     "name": "chisel teeth",
+     "type": "bite",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 180
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "boulder-marmot-chisel-bite",
+    "boulder-marmot-foot-nip"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Holds the top of one rock and nothing else; it strikes whatever comes within reach of the rock and never goes after a party that goes round it."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "marmot-jawbone",
+     "chance": 550,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38500,
+   "col_max": 40400,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The old male of a colony, as big as a hound, who holds the top of one rock and nothing else. His chisel teeth go through a boot, and he bites from above at the height of a climber's foot.",
+   "tell": "He does not follow: he has no step toward a party that goes round his boulder, and one that comes under the rock draws the chisel bite, a long dip of the head at the nearest boot that armour-cracks what it goes through. A head broken in the fight gives up a tooth whole.",
+   "verbs": [
+    "bit",
+    "nipped",
+    "chiselled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "ibex-buck",
+   "name": "Ibex Buck",
+   "plural": "Ibex Bucks",
+   "floor": 26,
+   "zones": [
+    "the-left-shelf",
+    "missed-ground",
+    "the-rope-ledges"
+   ],
+   "level": 30,
+   "role": "bruiser",
+   "body": "ox",
+   "bulk": 900,
+   "attributes": {
+    "might": 17,
+    "agility": 12,
+    "endurance": 15,
+    "perception": 12,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "ibex-buck-horns",
+     "name": "horns",
+     "type": "ibex-horns",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "ibex-buck-horn-sweep",
+    "ibex-buck-wall-shoulder"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Stands side-on in the width of a ledge and meets whatever comes onto it with the horns; he does not leap, and he does not follow a party off his ledge."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "ibex-hair",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "ibex-horn-splinter",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 39200,
+   "col_max": 41600,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A buck with scimitar horns half the length of his body, who stands side-on in a ledge the width of his own flanks and rakes along it once. The herdsmen give a buck on a ledge a wide berth, and take the wall side when they must pass.",
+   "tell": "The horn sweep is a long wind-up of the buck standing side-on and the head sinking along the ledge, and it throws a fighter a band back and off balance; he follows it with a shoulder that drains poise. A broken horn comes away whole.",
+   "verbs": [
+    "raked",
+    "swept",
+    "shouldered"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cliff-chamois",
+   "name": "Cliff Chamois",
+   "plural": "Cliff Chamois",
+   "floor": 26,
+   "zones": [
+    "the-old-slide",
+    "the-left-shelf",
+    "the-rope-ledges"
+   ],
+   "level": 29,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 450,
+   "attributes": {
+    "might": 11,
+    "agility": 16,
+    "endurance": 10,
+    "perception": 15,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cliff-chamois-hooves",
+     "name": "hooves",
+     "type": "chamois-hooves",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 2,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "cliff-chamois-plate-fall",
+    "cliff-chamois-ledge-shuffle"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 400,
+    "retreat_below": 250,
+    "focus": "threat",
+    "notes": "Stands on the slope above the track and kicks the loose plates down onto the party, then moves along the cliff to kick the next; it comes down only when the party is losing."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "chamois-leather",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38100,
+   "col_max": 39800,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A small goat-antelope with hooked horns, a dark stripe through the eye, and hooves with hard rims and soft pads that can stand on nothing. It grazes the slope above the track and never closes, but kicks the loose plates down onto the party and moves along the cliff to kick the next.",
+   "tell": "A thread of dust running off the lip of the slope is the tell: a forefoot scrapes the lip first, and the plate that falls throws the fighter it hits a band back and off balance. It keeps to its own band and comes down to the party only when the party is losing.",
+   "verbs": [
+    "kicked",
+    "brought down",
+    "clipped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "bell-cow",
+   "name": "Bell Cow",
+   "plural": "Bell Cows",
+   "floor": 26,
+   "zones": [
+    "the-left-shelf"
+   ],
+   "level": 30,
+   "role": "fodder",
+   "body": "ox",
+   "bulk": 1400,
+   "attributes": {
+    "might": 15,
+    "agility": 9,
+    "endurance": 17,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "bell-cow-horns",
+     "name": "belled horns",
+     "type": "bell-cow-horns",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "bell-cow-bell-toll",
+    "bell-cow-belled-charge"
+   ],
+   "behavior": {
+    "doctrine": "herd",
+    "boldness": 500,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "The lead cow of the Left and the herd's one voice; the herd fights beside her, bolts when a mate falls, and she charges only when she is alone or cornered."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "brown-cow-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "beaten-bell-plate",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38600,
+   "col_max": 40300,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The lead cow of the Left, the herds that went up before the slide and have stayed, with a bell hung from a collar of braided goat-hair at the base of one horn. Her bell is the herd's one voice, and a new one is tied on every year by the youngest child of the household whose herd goes through the Narrows first.",
+   "tell": "A swing of her head rings the bell and another cow joins the fight, so stop the swing in its wind-up. She charges only alone or cornered, a heavy blow that throws a fighter a band back. A broken horn comes away whole with the bell still on it.",
+   "verbs": [
+    "gored",
+    "charged",
+    "tolled"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "larch-eagle",
+   "name": "Larch Eagle",
+   "plural": "Larch Eagles",
+   "floor": 26,
+   "zones": [
+    "the-last-larch",
+    "the-larch-belt",
+    "the-combe"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "bird",
+   "bulk": 350,
+   "attributes": {
+    "might": 13,
+    "agility": 16,
+    "endurance": 11,
+    "perception": 19,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "larch-eagle-talons",
+     "name": "talons",
+     "type": "larch-eagle-talons",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 6,
+     "penetration": 170
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "larch-eagle-hard-stoop",
+    "larch-eagle-lift-away"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Sits on a dead larch at the top of the belt and waits for a marmot's whistle; it comes at the sound with one hard stoop and is out of reach again at once."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "eagle-quill",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "eagle-talon",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 39000,
+   "col_max": 41300,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A brown eagle with a gold nape that sits on a dead larch at the top of the belt, where the track climbs out of the trees onto the Lawns, and does not look for a party at all. It waits for a marmot's whistle and comes at the sound, one hard stoop from the branch.",
+   "tell": "The Lawns go quiet one marmot at a time and then the head turns: the stoop is a long drop with the wings half folded, and the bird leaves in a dodging stance on the same wind, so the answer is to be ready as it arrives and not after it.",
+   "verbs": [
+    "stooped on",
+    "raked",
+    "clipped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "alpine-chough",
+   "name": "Alpine Chough",
+   "plural": "Alpine Choughs",
+   "floor": 26,
+   "zones": [
+    "the-last-larch",
+    "the-rope-ledges"
+   ],
+   "level": 29,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 500,
+   "attributes": {
+    "might": 7,
+    "agility": 15,
+    "endurance": 8,
+    "perception": 15,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "alpine-chough-bills",
+     "name": "red bills",
+     "type": "chough-bills",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "alpine-chough-strap-strip",
+    "alpine-chough-crust-dive"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "A black flock that works the straps of a pack loose while the party fights; its blows take breath and nerve more than blood."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "chough-feather",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "red-chough-bill",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38000,
+   "col_max": 39600,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A black crow with a red bill and red legs that nests in the Face in flocks and lives on the dairies: the grubs in the dung, the spilt curd, whatever a pack leaves open. A flock works the straps of a pack loose while the party fights.",
+   "tell": "Its pecks wound little, and its heavy blows take stamina and nerve, so the cost of a fight with a flock is breath. A blow takes bodies out of the flock and not limbs off a bird, and the fight is how short a party can make it.",
+   "verbs": [
+    "pecked",
+    "stripped",
+    "dived on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rock-ptarmigan",
+   "name": "Rock Ptarmigan",
+   "plural": "Rock Ptarmigan",
+   "floor": 26,
+   "zones": [
+    "the-last-larch",
+    "missed-ground",
+    "the-rope-ledges"
+   ],
+   "level": 29,
+   "role": "fodder",
+   "body": "bird",
+   "bulk": 150,
+   "attributes": {
+    "might": 7,
+    "agility": 13,
+    "endurance": 8,
+    "perception": 16,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rock-ptarmigan-wings",
+     "name": "wings",
+     "type": "ptarmigan-wings",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 0,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "rock-ptarmigan-burst-from-under-foot",
+    "rock-ptarmigan-hen-wing-strike"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 300,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies mottled on the plates and cannot be seen until it moves; it drives at nobody, and in spring a hen on eggs strikes with the wing."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "ptarmigan-down",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 37900,
+   "col_max": 39400,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grouse mottled the colour of the plates it lies on, grey and tan in summer, that cannot be seen until it moves. It bursts from under a boot in a clatter of wings, and in spring a hen on eggs strikes with the wing.",
+   "tell": "Its plain wing-beat barely hurts. Hurt below four tenths it goes up in the burst that staggers the nearest fighter, so a fighter who has brought it low should finish it or step back.",
+   "verbs": [
+    "burst out at",
+    "beat",
+    "struck"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "pass-hound",
+   "name": "Pass Hound",
+   "plural": "Pass Hounds",
+   "floor": 26,
+   "zones": [
+    "the-larch-belt",
+    "the-combe",
+    "the-old-slide"
+   ],
+   "level": 29,
+   "role": "guardian",
+   "body": "quadruped",
+   "bulk": 900,
+   "attributes": {
+    "might": 14,
+    "agility": 11,
+    "endurance": 15,
+    "perception": 14,
+    "will": 13,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "pass-hound-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 2,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "pass-hound-bend-hold",
+    "pass-hound-low-snap"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Keeps one bend of the old track and rises only to a boot on that stretch; it has no step that takes it after a party."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "herd-dog-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "hound-collar-ring",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38700,
+   "col_max": 40500,
+   "world": {
+    "hp": 1392,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A herd-guard dog of the old herds, rough-coated and big as a calf, that lies across one bend of the track with its head on its paws until a boot comes onto the stretch it keeps. It does not follow past the next cairn.",
+   "tell": "A dog to a bend: it lies still and rises only when a boot comes onto its stretch, and its heavy bite pins a fighter by the arm. It has no step that takes it after a party, so a party that keeps off the bend it keeps is not fought.",
+   "verbs": [
+    "bit down on",
+    "held",
+    "snapped at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gaunt-hound",
+   "name": "Gaunt Hound",
+   "plural": "Gaunt Hounds",
+   "floor": 26,
+   "zones": [
+    "the-larch-belt"
+   ],
+   "level": 30,
+   "role": "pack-hunter",
+   "body": "quadruped",
+   "bulk": 700,
+   "attributes": {
+    "might": 12,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 15,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gaunt-hound-jaws",
+     "name": "jaws",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "gaunt-hound-gully-drive",
+    "gaunt-hound-closing-snap"
+   ],
+   "behavior": {
+    "doctrine": "wolf-pack",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "A herd dog gone wild, in fours; the pack shares one target and fights with the plain bite, the weakest fighter first."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "gaunt-hound-pelt",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 38900,
+   "col_max": 40800,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A herd dog gone wild and gaunt, four to a pack, that drives a party as it drove sheep: the leader runs ahead to turn it and the others close behind. The turn is always toward a gully, where the plates go.",
+   "tell": "They fight in fours with the plain bite and the pack shares one target, the weakest fighter, Only the bite is thrown in a fight; the leader's run and the closing snap are the way they drove sheep.",
+   "verbs": [
+    "bit",
+    "ran down",
+    "snapped at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "scree-wolf",
+   "name": "Scree Wolf",
+   "plural": "Scree Wolves",
+   "floor": 26,
+   "zones": [
+    "the-old-slide",
+    "missed-ground"
+   ],
+   "level": 30,
+   "role": "skirmisher",
+   "body": "quadruped",
+   "bulk": 800,
+   "attributes": {
+    "might": 13,
+    "agility": 17,
+    "endurance": 12,
+    "perception": 16,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "scree-wolf-teeth",
+     "name": "teeth",
+     "type": "scree-wolf-teeth",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 140
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "scree-wolf-plate-rush",
+    "scree-wolf-sliding-plates"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "A lone grey wolf that runs the scree on spread paws; it strikes the nearest fighter, breaks off to a dodge, and the plates it leaves behind slide after it."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "scree-wolf-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "scree-wolf-fang",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 39100,
+   "col_max": 41100,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A lone grey wolf, the one beast of the floor that runs the scree at speed, since it spreads its weight on the plates. It strikes the nearest fighter and goes, and the plates it leaves behind slide after it into the party's feet.",
+   "tell": "The wolf is not the danger; the slide is. The rush knocks a fighter off balance and breaks off to a dodging stance, then the plates catch the party's feet, so keep your footing and strike it as it comes in.",
+   "verbs": [
+    "ran down",
+    "struck",
+    "bit"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "bonedropper",
+   "title": "Bonedropper",
+   "floor": 26,
+   "room": "the-left-shelf",
+   "creature": {
+    "id": "bonedropper",
+    "name": "Bonedropper",
+    "plural": "Bonedroppers",
+    "floor": 26,
+    "zones": [
+     "the-left-shelf"
+    ],
+    "level": 29,
+    "role": "field-boss",
+    "body": "bird",
+    "bulk": 2400,
+    "attributes": {
+     "might": 16,
+     "agility": 16,
+     "endurance": 15,
+     "perception": 18,
+     "will": 14,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "bonedropper-talons",
+      "name": "talons",
+      "type": "claw",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 160
+     },
+     {
+      "id": "bonedropper-wings",
+      "name": "wings",
+      "type": "wing",
+      "power": 6,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 0
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 4,
+     "pierce": 3,
+     "blunt": 3,
+     "fire": 0
+    },
+    "moves": [
+     "bonedropper-slab-drop",
+     "bonedropper-rising-grip",
+     "bonedropper-wing-sweep",
+     "bonedropper-beak-stab",
+     "bonedropper-beak-drop"
+    ],
+    "behavior": {
+     "doctrine": "bold",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Nests on the ledge over the first flight of Ropebreak and bars it; it rises with a bone to the height of the roof and drops it on the slab nearest its middle, and only when it comes down to the ledge does it fight with wing and beak."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-wing",
+      "drop": "bonedropper-s-flight-feather",
+      "disables": []
+     },
+     {
+      "part": "right-wing",
+      "drop": null,
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 4872,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A bearded vulture the span of a barn door, with its breast stained rust from the iron mud of one seep on the Face that it rubs itself in. It nests on the ledge over the first flight of Ropebreak and carries the bones of what has died on the mountain up to the height of the roof to break them on the slabs below.",
+    "tell": "A bird rising with something in its feet is the drop, an area blow on the front rank that lets the bone fall on the slab nearest its own middle so that the splinters bleed everyone it reaches. It carries a second bone in its beak. On the ledge its wing sweeps a fighter two bands along the stair. A broken wing brings the long flight feather away whole.",
+    "verbs": [
+     "dropped a bone on",
+     "swept",
+     "stabbed"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "High Drop",
+     "moves": [
+      "bonedropper-slab-drop",
+      "bonedropper-rising-grip"
+     ],
+     "adds": {
+      "monster": "alpine-chough",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": null,
+     "behavior": "Rises with a bone in its feet to the height of the roof and drops it, not at the party but on the nearest slab to its middle, so the splinters do the harm; between drops it comes down across the Anvils with the free foot."
+    },
+    {
+     "below": 450,
+     "pattern": "Ledge",
+     "moves": [
+      "bonedropper-wing-sweep",
+      "bonedropper-beak-stab"
+     ],
+     "adds": null,
+     "status": "braced",
+     "behavior": "Comes down with nothing to drop and fights with wings and beak on the narrow ledge over the stair, where a wing-blow sweeps a fighter along the stair and the beak goes down the ledge."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Dropped Bone",
+    "moves": [
+     "bonedropper-beak-drop"
+    ]
+   },
+   "reward": "rust-down-cloak",
+   "recommended_party": 8,
+   "recommended_level": 30
+  },
+  {
+   "card": "boss",
+   "id": "palemark-the-scree-cat",
+   "title": "Palemark The Scree Cat",
+   "floor": 26,
+   "room": "the-broken-roof",
+   "creature": {
+    "id": "palemark-the-scree-cat",
+    "name": "Palemark The Scree Cat",
+    "plural": "Palemarks",
+    "floor": 26,
+    "zones": [
+     "the-broken-roof"
+    ],
+    "level": 30,
+    "role": "field-boss",
+    "body": "tailed-quadruped",
+    "bulk": 9000,
+    "attributes": {
+     "might": 18,
+     "agility": 17,
+     "endurance": 16,
+     "perception": 17,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "palemark-the-scree-cat-claws",
+      "name": "claws",
+      "type": "claw",
+      "power": 8,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 200
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 4,
+     "blunt": 3,
+     "fire": 0
+    },
+    "moves": [
+     "palemark-rear-drop",
+     "palemark-ledge-claw",
+     "palemark-chip-skid",
+     "palemark-running-rake",
+     "palemark-roof-chip-kick",
+     "palemark-blood-pounce",
+     "palemark-fierce-bite",
+     "palemark-tail-lash",
+     "palemark-last-of-the-file-drop"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies unseen on a ledge of the Broken Roof until someone has passed below it, runs the hall's sliding floor of roof-chips as the one thing that can, and in the end fights from its own marks on the stone, as fiercely as a cat can."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "tail",
+      "drop": "palemark-s-pale-tuft",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 12960,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A cat the size of a pony whose coat takes the colour of the stone it lies on, pale on the roof's chips and dark in the wet of a seep. The pale scrape a cat leaves on a ledge is a mark to the herdsmen, and the one on the Broken Roof, which a person could lie down in, is the biggest on the mountain.",
+    "tell": "Pebbles ticking down from the roof are the first drop coming, and it lands on the rear of the file. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.",
+    "verbs": [
+     "dropped on",
+     "skidded into",
+     "pounced on"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Ledge Watch",
+     "moves": [
+      "palemark-rear-drop",
+      "palemark-ledge-claw"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Is not seen at all until someone has passed below its ledge, and then drops on the rear of the file with the whole of its weight; between drops a forepaw hooks down off the lip."
+    },
+    {
+     "below": 650,
+     "pattern": "Scree Run",
+     "moves": [
+      "palemark-chip-skid",
+      "palemark-running-rake",
+      "palemark-roof-chip-kick"
+     ],
+     "adds": {
+      "monster": "rock-ptarmigan",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": "braced",
+     "behavior": "Runs the hall's floor, a skin of fallen roof-chips that slides under everyone but the cat, skidding into the front rank and throwing the chips over it."
+    },
+    {
+     "below": 300,
+     "pattern": "Marked",
+     "moves": [
+      "palemark-blood-pounce",
+      "palemark-fierce-bite",
+      "palemark-tail-lash"
+     ],
+     "adds": null,
+     "status": "hasted",
+     "behavior": "Its own blood on the stone shows where it is, and it stops hiding and fights as fiercely as a cat can, springing from its marks, biting and lashing the whole front."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Last of the File",
+    "moves": [
+     "palemark-last-of-the-file-drop"
+    ]
+   },
+   "reward": "pale-claw-pick",
+   "recommended_party": 20,
+   "recommended_level": 30
+  },
+  {
+   "card": "move",
+   "id": "scree-cat-ledge-drop",
+   "name": "ledge drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2600,
+   "accuracy": 4,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "scree-cat-ears-flat-on-the-ledge",
+     "looks_like": "the tufted ears laid flat along the edge of a ledge",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "scree-cat-haunches-gathering-over-the-file",
+     "looks_like": "the haunches gathering over the file below",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "scree-cat-weight-leaving-the-ledge",
+     "looks_like": "the weight leaving the ledge in one piece",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "struck",
+    "bore down on"
+   ],
+   "description": "From the ledge over the track it comes down on the last in the file with the whole weight of the cat and the claws out, one strike and no second."
+  },
+  {
+   "card": "move",
+   "id": "scree-cat-climb-rake",
+   "name": "climbing rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1350,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 90,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "scree-cat-forepaws-reaching-up-the-rock",
+     "looks_like": "the forepaws reaching up the rock behind it",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "clawed on the way up",
+    "scored"
+   ],
+   "description": "A rake of the hind claws as it hauls itself back up the rock, quick, and it is hard to hit while it climbs."
+  },
+  {
+   "card": "move",
+   "id": "hut-cat-beam-leap",
+   "name": "beam leap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2400,
+   "accuracy": 6,
+   "startup": 18,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hut-cat-green-eyes-in-the-rafters",
+     "looks_like": "two green points of light in the rafters",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "hut-cat-shape-leaving-the-beam",
+     "looks_like": "a shape leaving the beam in the dark",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "leapt on",
+    "clawed",
+    "bore down on"
+   ],
+   "description": "From the beam over the door it comes down on the first shoulder in the hut, claws once and is on the floor and past before the lamp is lifted."
+  },
+  {
+   "card": "move",
+   "id": "hut-cat-shutter-claw",
+   "name": "shutter claw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "hut-cat-tail-flicking-against-the-rafter",
+     "looks_like": "a tail flicking against the rafter in the dark",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clawed",
+    "scored",
+    "raked"
+   ],
+   "description": "A quick pair of claws out of the dark beside the shutter, at the hand that holds the lamp."
+  },
+  {
+   "card": "move",
+   "id": "whistle-marmot-boulder-kick",
+   "name": "boulder kick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "whistle-marmot-hind-feet-planting-on-the-rock",
+     "looks_like": "the hind feet planting on the rock",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "whistle-marmot-back-arching-over-the-stone",
+     "looks_like": "the back arching over the stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "kicked",
+    "shoved",
+    "knocked back"
+   ],
+   "description": "It kicks off the top of its boulder with both hind feet into the nearest fighter, hard for its size, and is back on the stone before the answer lands."
+  },
+  {
+   "card": "move",
+   "id": "whistle-marmot-answering-whistle",
+   "name": "answering whistle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 6,
+   "cooldown": 600,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "summon",
+     "monster": "larch-eagle",
+     "count": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "whistle-marmot-standing-upright-on-its-rock",
+     "looks_like": "the marmot standing upright on its rock",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "whistle-marmot-chest-filling",
+     "looks_like": "the chest filling",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "whistle-marmot-mouth-opening-to-the-sky",
+     "looks_like": "the mouth opening to the sky",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "whistled",
+    "called",
+    "shrilled"
+   ],
+   "description": "One long shrill note from the top of its boulder; every marmot within earshot answers from its own stone, and the eagle on the dead larch comes at the sound."
+  },
+  {
+   "card": "move",
+   "id": "boulder-marmot-chisel-bite",
+   "name": "chisel bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "boulder-marmot-rising-to-the-rock-top",
+     "looks_like": "the old male rising to the top of his rock",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "boulder-marmot-head-dipping-to-a-boot",
+     "looks_like": "the head dipping toward the nearest boot",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "chiselled through",
+    "bit through"
+   ],
+   "description": "The chisel teeth go down through the leather of a boot to the foot inside, from above, and the head comes up with the bite held."
+  },
+  {
+   "card": "move",
+   "id": "boulder-marmot-foot-nip",
+   "name": "foot nip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "boulder-marmot-long-teeth-showing-at-the-rock-edge",
+     "looks_like": "the long orange teeth showing at the rock's edge",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "nipped",
+    "caught",
+    "snapped at"
+   ],
+   "description": "A short snap at the ankle of whoever stands nearest the foot of the rock, quick, and then the head is up again."
+  },
+  {
+   "card": "move",
+   "id": "ibex-buck-horn-sweep",
+   "name": "horn sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ibex-buck-standing-side-on",
+     "looks_like": "the buck standing side-on in the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "ibex-buck-head-sinking-along-the-ledge",
+     "looks_like": "the head sinking along the line of the ledge",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "ibex-buck-horns-sweeping-back",
+     "looks_like": "the scimitar horns sweeping back at the height of a hip",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "swept",
+    "threw"
+   ],
+   "description": "The head comes down and round and the long horns rake the whole width of the ledge once, and whatever stood in it is carried a band along the rake."
+  },
+  {
+   "card": "move",
+   "id": "ibex-buck-wall-shoulder",
+   "name": "wall shoulder",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 20,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ibex-buck-near-shoulder-turning-in",
+     "looks_like": "the near shoulder turning in",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "drove against the wall",
+    "crushed"
+   ],
+   "description": "A shoulder into the nearest fighter, driven sideways against whatever the ledge has for a wall, with the weight of the buck behind it."
+  },
+  {
+   "card": "move",
+   "id": "cliff-chamois-plate-fall",
+   "name": "plate fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2500,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cliff-chamois-forefoot-scraping-the-lip",
+     "looks_like": "a forefoot scraping at the lip of the slope above",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "cliff-chamois-dust-thread-off-the-lip",
+     "looks_like": "a thread of dust running off the lip",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "kicked down",
+    "brought down on",
+    "sent a plate onto"
+   ],
+   "description": "A hoof under the edge of a loose plate and a kick, and the plate comes down the slope onto the track with its fellows behind it."
+  },
+  {
+   "card": "move",
+   "id": "cliff-chamois-ledge-shuffle",
+   "name": "ledge shuffle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 80,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cliff-chamois-hooves-sliding-along-the-cliff",
+     "looks_like": "the hooves sliding along the cliff face",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "kicked",
+    "clipped",
+    "scuffed"
+   ],
+   "description": "It moves along the cliff on a ledge no wider than a hoof and kicks the next stone loose from there."
+  },
+  {
+   "card": "move",
+   "id": "bell-cow-bell-toll",
+   "name": "bell toll",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 16,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 6,
+   "cooldown": 600,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "summon",
+     "monster": "bell-cow",
+     "count": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bell-cow-head-lifting",
+     "looks_like": "the head lifting",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "bell-cow-bell-swinging-back-on-its-collar",
+     "looks_like": "the bell swinging back on its collar",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tolled",
+    "rang",
+    "called"
+   ],
+   "description": "She swings her head and the bell on its goat-hair collar rings, and another cow of the Left comes down off the slope to the sound."
+  },
+  {
+   "card": "move",
+   "id": "bell-cow-belled-charge",
+   "name": "belled charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bell-cow-belled-head-lowering",
+     "looks_like": "the belled head lowering",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "bell-cow-horns-levelling-at-the-belt",
+     "looks_like": "the short horns levelling at a fighter's belt",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "charged",
+    "gored",
+    "drove back"
+   ],
+   "description": "Alone or with her back to the wall she lowers the belled head and comes in with the whole weight of a brown cow behind the horn."
+  },
+  {
+   "card": "move",
+   "id": "larch-eagle-hard-stoop",
+   "name": "hard stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2700,
+   "accuracy": 6,
+   "startup": 22,
+   "active": 2,
+   "recovery": 16,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    },
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 90,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "larch-eagle-head-turning-to-the-lawn",
+     "looks_like": "the head turning toward the Lawns",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "larch-eagle-wings-half-folded-on-the-branch",
+     "looks_like": "the wings half folded on the dead branch",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "larch-eagle-bird-dropping-off-the-branch",
+     "looks_like": "the bird dropping off the branch",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "struck",
+    "raked"
+   ],
+   "description": "One hard drop from the dead larch with the wings folded and the talons forward, and the bird is up on the same wind before it can be struck back."
+  },
+  {
+   "card": "move",
+   "id": "larch-eagle-lift-away",
+   "name": "lift away",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 6,
+   "startup": 10,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 60,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "larch-eagle-wings-opening-low-over-the-turf",
+     "looks_like": "the wings opening low over the turf",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clipped",
+    "raked",
+    "swept"
+   ],
+   "description": "A low pass over the turf that rakes the nearest fighter across the back and carries the bird out of reach again."
+  },
+  {
+   "card": "move",
+   "id": "alpine-chough-strap-strip",
+   "name": "strap strip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 180
+    },
+    {
+     "effect": "drain",
+     "gauge": "morale",
+     "amount": 60
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "alpine-chough-flock-wheeling-down-over-the-packs",
+     "looks_like": "the flock wheeling down over the packs",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "alpine-chough-red-bills-at-the-buckles",
+     "looks_like": "the red bills at the buckles",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stripped",
+    "pecked at",
+    "plundered"
+   ],
+   "description": "A dozen red bills at the straps and buckles of a fighter's gear all at once, loosening the load and the fighter's breath with it."
+  },
+  {
+   "card": "move",
+   "id": "alpine-chough-crust-dive",
+   "name": "crust dive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "alpine-chough-whole-flock-folding-its-wings",
+     "looks_like": "the whole flock folding its wings",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dived on",
+    "pecked",
+    "scattered over"
+   ],
+   "description": "The flock folds and drops as one on a dropped crust or a dropped hand, and where it lands the pecks come thick and shallow."
+  },
+  {
+   "card": "move",
+   "id": "rock-ptarmigan-burst-from-under-foot",
+   "name": "burst from under the foot",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rock-ptarmigan-plate-shifting-under-the-foot",
+     "looks_like": "a plate shifting under the foot",
+     "specificity": 1
+    },
+    {
+     "at": 5,
+     "cue": "rock-ptarmigan-wings-opening-under-the-boot",
+     "looks_like": "wings opening under the boot",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "burst out at",
+    "clattered into",
+    "flew up at"
+   ],
+   "description": "The bird goes up from under a boot in a roar of wings that hits the nearest fighter in the chest and knocks the wind and the step out of him."
+  },
+  {
+   "card": "move",
+   "id": "rock-ptarmigan-hen-wing-strike",
+   "name": "hen's wing strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 9,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rock-ptarmigan-hen-spreading-over-the-nest",
+     "looks_like": "the hen spreading over her nest",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "struck",
+    "beat",
+    "buffeted"
+   ],
+   "description": "A hen on eggs will not leave the nest, and strikes with the edge of the wing at anything that comes within reach of it."
+  },
+  {
+   "card": "move",
+   "id": "pass-hound-bend-hold",
+   "name": "bend hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 2,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pass-hound-great-head-lifting-off-its-paws",
+     "looks_like": "the great head lifting off its paws",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "pass-hound-hackles-rising-on-the-track",
+     "looks_like": "the hackles rising along the back",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "pass-hound-jaws-opening-at-the-arm",
+     "looks_like": "the jaws opening at a fighter's arm",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "seized",
+    "held",
+    "bit down on"
+   ],
+   "description": "The herd-guard dog rises off the track and takes a fighter by the arm with the whole jaw and does not let go quickly."
+  },
+  {
+   "card": "move",
+   "id": "pass-hound-low-snap",
+   "name": "low snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pass-hound-ears-turning-to-the-boot",
+     "looks_like": "the ears turning toward the nearest boot",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "bit",
+    "nipped"
+   ],
+   "description": "A short snap at the calf of whoever is nearest the dog's stretch, and the dog is back across the track."
+  },
+  {
+   "card": "move",
+   "id": "gaunt-hound-gully-drive",
+   "name": "gully drive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 11,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gaunt-hound-leader-running-out-ahead",
+     "looks_like": "the leader running out ahead of the party",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "gaunt-hound-leader-wheeling-in-across-the-line",
+     "looks_like": "the leader wheeling in across the line",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "turned",
+    "drove",
+    "cut off"
+   ],
+   "description": "The leader runs out ahead and wheels in across the line, and the fighter it meets is turned a band toward the gully."
+  },
+  {
+   "card": "move",
+   "id": "gaunt-hound-closing-snap",
+   "name": "closing snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gaunt-hound-pack-closing-in-behind",
+     "looks_like": "the rest of the pack closing in behind",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "ran down",
+    "harried"
+   ],
+   "description": "The pack closes behind the turned fighter, each dog at a heel, and the snap comes at the back of the knee."
+  },
+  {
+   "card": "move",
+   "id": "scree-wolf-plate-rush",
+   "name": "plate rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 4,
+   "startup": 18,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "scree-wolf-head-low-and-level-over-the-scree",
+     "looks_like": "the head low and level over the scree",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "scree-wolf-forepaws-spreading-on-the-plates",
+     "looks_like": "the forepaws spreading on the plates",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "scree-wolf-plates-starting-behind-it",
+     "looks_like": "plates starting to slide behind it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "struck and went",
+    "bore down on"
+   ],
+   "description": "A rush across the scree on spread paws that strikes the nearest fighter and goes by, and the plates it kicked up slide after it into the party's feet."
+  },
+  {
+   "card": "move",
+   "id": "scree-wolf-sliding-plates",
+   "name": "sliding plates",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "slowed",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "scree-wolf-hind-feet-driving-the-plates",
+     "looks_like": "the hind feet driving plates down the slope",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "slid into",
+    "swept over"
+   ],
+   "description": "The wolf's hind feet kick a sheet of plates down the slope onto the shins of the nearest fighters as it turns."
+  },
+  {
+   "card": "move",
+   "id": "bonedropper-slab-drop",
+   "name": "slab drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 34,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 200,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bonedropper-bird-rising-with-something-in-its-feet",
+     "looks_like": "a great bird rising with something pale in its feet",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "bonedropper-bird-hanging-over-the-slabs",
+     "looks_like": "the bird hanging over the flat slabs",
+     "specificity": 2
+    },
+    {
+     "at": 28,
+     "cue": "bonedropper-feet-opening-over-the-slabs",
+     "looks_like": "the feet opening over the middle of the slabs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped a bone on",
+    "burst the splinters over",
+    "showered"
+   ],
+   "description": "It rises to the height of the roof with a bone in its feet and lets it fall, not at the party but on the slab nearest its middle, and the splinters do the harm across the front rank."
+  },
+  {
+   "card": "move",
+   "id": "bonedropper-rising-grip",
+   "name": "rising grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bonedropper-talons-dropping-from-the-body",
+     "looks_like": "the talons dropping from the body",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gripped",
+    "raked",
+    "tore at"
+   ],
+   "description": "Between the drops it comes down low across the Anvils and grips the nearest fighter with the free foot."
+  },
+  {
+   "card": "move",
+   "id": "bonedropper-wing-sweep",
+   "name": "wing sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bonedropper-wings-opening-across-the-ledge",
+     "looks_like": "the wings opening across the whole width of the ledge",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "bonedropper-wings-drawing-back-together",
+     "looks_like": "the wings drawing back together",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "bonedropper-wing-edge-coming-round",
+     "looks_like": "the wing edge coming round flat at a fighter's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "clouted off the stair",
+    "drove back"
+   ],
+   "description": "In the narrow place a wing-blow from a bird the span of a barn door sweeps the fighter before it two bands along the stair, and the stair has an edge."
+  },
+  {
+   "card": "move",
+   "id": "bonedropper-beak-stab",
+   "name": "beak stab",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1550,
+   "accuracy": 4,
+   "startup": 12,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bonedropper-head-striking-down-the-ledge",
+     "looks_like": "the head striking down the line of the ledge",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stabbed",
+    "speared",
+    "drove its beak into"
+   ],
+   "description": "The hooked beak of the bearded vulture goes down the ledge like a pick into a fighter's shoulder."
+  },
+  {
+   "card": "move",
+   "id": "bonedropper-beak-drop",
+   "name": "beak drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 34,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 200,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "bonedropper-bird-rising-with-something-in-its-feet",
+     "looks_like": "a great bird rising with something pale in its feet",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "bonedropper-bird-hanging-over-the-slabs",
+     "looks_like": "the bird hanging over the flat slabs",
+     "specificity": 2
+    },
+    {
+     "at": 28,
+     "cue": "bonedropper-beak-opening-over-the-slabs",
+     "looks_like": "the beak opening over the middle of the slabs",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "bonedropper-slab-drop",
+   "verbs": [
+    "dropped the second bone on",
+    "let fall from its beak",
+    "showered"
+   ],
+   "description": "The second bone, held in the beak while the first fell: the bird that looked empty-footed rises with the same wing-beat and lets this one go over the party that rushed the ledge."
+  },
+  {
+   "card": "move",
+   "id": "palemark-rear-drop",
+   "name": "rear drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3200,
+   "accuracy": 4,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-pebbles-ticking-down-from-the-roof",
+     "looks_like": "pebbles ticking down from the roof",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "palemark-pale-shape-over-the-rear",
+     "looks_like": "a pale shape taking form over the rear of the file",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "palemark-weight-leaving-the-rock-above-the-rear",
+     "looks_like": "the weight leaving the rock above the last fighter",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "pinned",
+    "bore down on"
+   ],
+   "description": "From a ledge nobody has looked at it comes down on the fighter at the back of the file with the whole weight of a pony."
+  },
+  {
+   "card": "move",
+   "id": "palemark-ledge-claw",
+   "name": "ledge claw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 70,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-claw-hooking-over-the-lip",
+     "looks_like": "a claw hooking over the lip of the ledge",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "hooked",
+    "clawed"
+   ],
+   "description": "A forepaw reached down off the ledge in a quick rake, and drawn up again."
+  },
+  {
+   "card": "move",
+   "id": "palemark-chip-skid",
+   "name": "chip skid",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3300,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-chips-beginning-to-slide-in-the-hall",
+     "looks_like": "the skin of roof-chips beginning to slide across the hall",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "palemark-cat-low-and-running-with-the-slide",
+     "looks_like": "the cat low and running with the slide",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "palemark-cat-skidding-at-the-front-rank",
+     "looks_like": "the cat skidding down the floor at the front rank",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "skidded into",
+    "ran down",
+    "drove through"
+   ],
+   "description": "It runs the length of the hall on the sliding floor, which slides under everyone but the cat, and comes into the front rank at the end of a skid it never has to stop."
+  },
+  {
+   "card": "move",
+   "id": "palemark-running-rake",
+   "name": "running rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1550,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-cat-running-alongside-the-file",
+     "looks_like": "the cat running alongside the file",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "tore along",
+    "scored"
+   ],
+   "description": "A rake in passing from the run, the claws going down a fighter's flank as the cat goes by."
+  },
+  {
+   "card": "move",
+   "id": "palemark-roof-chip-kick",
+   "name": "roof-chip kick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 3,
+   "recovery": 28,
+   "stamina": 12,
+   "cooldown": 200,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-hind-feet-driving-the-chips",
+     "looks_like": "the hind feet driving the chips up",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "palemark-chips-flying-across-the-front-rank",
+     "looks_like": "chips flying across the front rank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "threw chips over",
+    "showered",
+    "drove back"
+   ],
+   "description": "At the end of the skid the hind feet throw the roof-chips up across the whole front rank, small and hard, and the footing goes with them."
+  },
+  {
+   "card": "move",
+   "id": "palemark-blood-pounce",
+   "name": "blood pounce",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3400,
+   "accuracy": 4,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-blood-showing-dark-on-the-stone",
+     "looks_like": "its own blood showing dark on the stone",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "palemark-cat-gathering-over-its-marks",
+     "looks_like": "the cat gathering over its own marks",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "palemark-cat-springing-from-the-marks",
+     "looks_like": "the cat springing from the marks",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pounced on",
+    "bore down on",
+    "brought down"
+   ],
+   "description": "It has stopped hiding. Its own blood shows on the stone where it lies, and from the mark it springs at the lead fighter with the whole of its weight and holds."
+  },
+  {
+   "card": "move",
+   "id": "palemark-fierce-bite",
+   "name": "fierce bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 6,
+   "startup": 10,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 80,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-jaws-opening-low-at-the-near-fighter",
+     "looks_like": "the jaws opening low at the near fighter",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tore",
+    "savaged"
+   ],
+   "description": "Quick jaws on whoever is nearest, again and again, as fierce as a cat can fight."
+  },
+  {
+   "card": "move",
+   "id": "palemark-tail-lash",
+   "name": "tail lash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1200,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 3,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 200,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-tail-lashing-the-pale-stone",
+     "looks_like": "the tail lashing against the pale stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "swept",
+    "cleared"
+   ],
+   "description": "The tail goes round in a lash across the whole front, wide and heavy, and what it meets is shoved off its feet."
+  },
+  {
+   "card": "move",
+   "id": "palemark-last-of-the-file-drop",
+   "name": "last-of-the-file drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 3200,
+   "accuracy": 4,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "palemark-pebbles-ticking-down-from-the-roof",
+     "looks_like": "pebbles ticking down from the roof",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "palemark-pale-shape-over-the-rear",
+     "looks_like": "a pale shape taking form over the rear of the file",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "palemark-weight-settling-on-the-last-fighter",
+     "looks_like": "the weight settling on the last fighter of the file",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "palemark-rear-drop",
+   "verbs": [
+    "took the last of the file",
+    "dropped on",
+    "pinned"
+   ],
+   "description": "The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it."
+  },
+  {
+   "card": "armor",
+   "id": "rust-down-cloak",
+   "name": "Rust-Down Cloak",
+   "floor": 26,
+   "rarity": "rare",
+   "slot": "cloak",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 1
+   },
+   "coverage": 840,
+   "encumbrance": 6,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 32000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "bonedropper"
+    }
+   ],
+   "flavor": "A cloak lined with the rust-stained breast down of a bearded vulture and faced with the hide of a brown cow, shingled so that it sheds a blow as the bird's breast sheds a falling bone; the down smells of the iron mud it was rubbed in."
+  }
+ ]
+}

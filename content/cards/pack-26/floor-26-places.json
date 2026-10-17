@@ -1,0 +1,745 @@
+{
+ "part": "floor-26-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "the-rope-ledges",
+   "name": "The Rope Ledges",
+   "floor": 26,
+   "labyrinth": "the-rope-ledges",
+   "order": 1,
+   "level_min": 29,
+   "level_max": 30,
+   "stair_difficulty": 520,
+   "barred_by": "bonedropper",
+   "describe": "A shelf a body wide that climbs the open face of the cliff with the drop on one hand and iron rings let into the rock beside it every few paces, forking again and again into ledges the goats have made that end in air; a goat-hair rope still hangs from the first ring, black and hard as wood.",
+   "ground": [
+    "heights",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "ibex-buck",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "cliff-chamois",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "alpine-chough",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is the ledge whose rings are worn bright on the inner edge, where a rope has run."
+  },
+  {
+   "card": "level",
+   "id": "the-slit-gallery",
+   "name": "The Slit Gallery",
+   "floor": 26,
+   "labyrinth": "the-rope-ledges",
+   "order": 2,
+   "level_min": 29,
+   "level_max": 30,
+   "stair_difficulty": 560,
+   "barred_by": null,
+   "describe": "A passage cut into the rock and lit by windows no longer than a hand, where the choughs roost, with every sill white with their droppings but one, which is clean because it is a doorway cut to the floor.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "alpine-chough",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "cliff-chamois",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "hut-cat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "rock-ptarmigan",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is out through the one sill that is clean, which is a doorway cut to the floor."
+  },
+  {
+   "card": "level",
+   "id": "the-shut-holes",
+   "name": "The Shut Holes",
+   "floor": 26,
+   "labyrinth": "the-rope-ledges",
+   "order": 3,
+   "level_min": 29,
+   "level_max": 30,
+   "stair_difficulty": 600,
+   "barred_by": null,
+   "describe": "A hall whose walls are pocked with round holes a body wide and a few paces deep, each with a groove across its mouth for a round stone that rolls to close it; some stones lie shut and most lie to one side, and the air is full of the cooing of grey doves that live badly here, with a moth at the lip of one hole that comes to a lamp.",
+   "ground": [
+    "dark",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "hut-cat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "scree-cat",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "alpine-chough",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "rock-ptarmigan",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is behind the one stone whose groove is polished by rolling."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-last-larch",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "note": "The ridge is bare rock with a few flattened larches, and nothing on it stands between a fighter and the wind or the edge; the wind that comes up the flank pushes a body toward the drop as much as a blow does."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-larch-belt",
+   "ground": [
+    "wooded",
+    "overlooked"
+   ],
+   "note": "The larches stand wide enough to walk between and open enough that anything on a branch or a hut roof has the track under it, and the needles lie deep and slip on the rock under them."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-combe",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "Short turf lies over loose stone, the Lawns are holed like a sieve under the boot, and every boulder is a perch with the whole bowl in its view."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-old-slide",
+   "ground": [
+    "loose-footing",
+    "heights"
+   ],
+   "note": "The plates lie on plates and turn under a boot set in a run, and the pale ones that have lain dry bear a person where the dark ones that were turned this year do not; a ledge above the track overlooks all of it."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-left-shelf",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "note": "The terrace is turf under the cliff with the whole slope dropping away on its outer edge, and at its far end the splinters of the Boneshower lie loose under a ledge that overhangs the way up."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "missed-ground",
+   "ground": [
+    "open",
+    "narrow"
+   ],
+   "note": "The island is turf and a wall of piled plates on every side of a slide that moves, and the only way off it is the way a fighter came on."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 26,
+   "of": [
+    {
+     "creature": "scree-cat",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "hut-cat",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "whistle-marmot",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "boulder-marmot",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "ibex-buck",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "cliff-chamois",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "bell-cow",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "larch-eagle",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "alpine-chough",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "rock-ptarmigan",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "pass-hound",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "gaunt-hound",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "scree-wolf",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "bonedropper",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "palemark-the-scree-cat",
+     "kinds": [
+      "beast"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "larch-resin-dressing",
+   "name": "Larch Resin Dressing",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Larch resin warmed to a paste and spread on a strip of felt, the herdsmen's dressing for a wound made on the scree, laid on and bound with goat-hair cord. It stops bleeding, and does nothing for a sprain or for venom.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 7900,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 390,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 5
+     },
+     {
+      "stock": "wood",
+      "amount": 3
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "marmot-fat-rub",
+   "name": "Marmot Fat Rub",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Marmot fat rendered at Cairnfoot and rubbed into a strained hock or shoulder while the sufferer sits with his feet up, taken warm in a bowl of broth for the inward strain. It mends a body slowly after a fall on the slide, and leaves cuts and venom to other remedies.",
+   "heals": 2000,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 8300,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 430,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "red-meat",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "gentian-gut-draught",
+   "name": "Gentian Gut Draught",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "The yellow root of the gentian steeped in vinegar to a bitter brown, the herdsmen's cure for a bad stomach and for the false hellebore that is taken for it. It ends the poisoning; it will not close a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 15100,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 450,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "cowberry-thin-air-tonic",
+   "name": "Cowberry Thin-Air Tonic",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Cowberries pressed with a pinch of the sharp spice from below and taken cold in the cloud above the last pine, when the air steps colder in a pace and a climber's wind goes. It clears the breathlessness from a fighter who is winded and plants his feet, and it will not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 12800,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 480,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fruit",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "dwarf-pine-pot",
+   "name": "Dwarf Pine Pot",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A clay pot packed with shavings of dwarf pine and a bead of its resin, with a lit coal laid in the middle, the way the huts smoke a rafter of cats; thrown, it fills a space with a black resinous smoke that stings the eyes of whatever stands in it for a long time.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 8100,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 390,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 5
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "hair-rope-net",
+   "name": "Hair-Rope Net",
+   "floor": 26,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A net knotted of goat-hair rope that does not rot in water and tightens when it is wet, weighted at its edge with flat stones from the pools below the notch; thrown at a fighter or a beast it ties up both legs and tightens as it is struggled against.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 9300,
+   "sold_by": [
+    "turnback-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 410,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 10
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "turnback-shingle-room",
+   "name": "Shingle Room",
+   "floor": 26,
+   "zone": "turnback",
+   "rung": "let-room",
+   "rent_weekly": 28400,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 4,
+   "describe": "A room under a shingle roof held down with stones, in a stone-walled house whose byre is under the same roof, so that the warmth of the cattle comes up through the boards through the cold half of the year.",
+   "drawback": "The byre is under the room, and the cows are loud on the morning the herds go up."
+  },
+  {
+   "card": "dwelling",
+   "id": "turnback-hay-loft-room",
+   "name": "Hay Loft Room",
+   "floor": 26,
+   "zone": "turnback",
+   "rung": "let-room",
+   "rent_weekly": 33200,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "stable"
+   ],
+   "furnish_slots": 3,
+   "describe": "The hay loft of a household's byre, floored over at one end with a bed on the boards and a hatch down to the stall of a single beast, and the smell of the meadow's last cutting in the roof.",
+   "drawback": "The hay is the household's winter and the loft is its store, and the tenant sleeps beside it."
+  },
+  {
+   "card": "dwelling",
+   "id": "turnback-leat-gate-room",
+   "name": "Leat Gate Room",
+   "floor": 26,
+   "zone": "turnback",
+   "rung": "let-room",
+   "rent_weekly": 41800,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room built over the sluice where the leat is cut from the stream above the Narrows, with a window onto the meadow slope and the water running under the floor in the weeks when the leat is turned onto the grass.",
+   "drawback": "The leat is turned each spring and again at the going-up, and the sluice board is dropped with a bang under the bed."
+  },
+  {
+   "card": "dwelling",
+   "id": "turnback-cheesemakers-house",
+   "name": "Cheesemaker's House",
+   "floor": 26,
+   "zone": "turnback",
+   "rung": "lease",
+   "rent_weekly": 188000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house of a household that has a place on the Cheese Hall's shelves, with a kitchen round a swing-crane, a cellar cut into the shade of the shoulder where a wheel is kept cold, and a bench where the household's brand is cut into the rind.",
+   "drawback": "The wheels are brined each morning and the brine tubs are in the kitchen, so that the whole house smells of salt."
+  },
+  {
+   "card": "dwelling",
+   "id": "turnback-herdsmans-house",
+   "name": "Herdsman's House",
+   "floor": 26,
+   "zone": "turnback",
+   "rung": "lease",
+   "rent_weekly": 171000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "loom",
+    "curing-rack"
+   ],
+   "furnish_slots": 6,
+   "describe": "A herdsman's stone house with the byre under the same roof, a loom in the loft where goat-hair is spun and woven into rope-cord, and a rack across the roof-tree for the old cow wind-dried.",
+   "drawback": "The herds go up and down with the house's hay and the rope-twisting goes on in the hall at all hours."
+  },
+  {
+   "card": "dwelling",
+   "id": "whistle-marmot-stone-room",
+   "name": "Marmot Stone Room",
+   "floor": 26,
+   "zone": "whistle-pass",
+   "rung": "let-room",
+   "rent_weekly": 30600,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room against a boulder of the notch where a marmot has stood on its top every morning for as long as the house has been let, with the whistle coming through the wall.",
+   "drawback": "The marmot whistles at anyone who comes up the path, and the house is told of every visitor before he knocks."
+  },
+  {
+   "card": "dwelling",
+   "id": "whistle-hut-bench-room",
+   "name": "Hut Bench Room",
+   "floor": 26,
+   "zone": "whistle-pass",
+   "rung": "let-room",
+   "rent_weekly": 35400,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room in one of the shuttered summer huts along the stream, opened for the lodger, with a bench beside the dead swing-crane for work and a rafter that a lamp has never touched.",
+   "drawback": "The hut is shuttered in winter and the lodger must be out by the first snow."
+  },
+  {
+   "card": "dwelling",
+   "id": "whistle-ford-house",
+   "name": "Ford House",
+   "floor": 26,
+   "zone": "whistle-pass",
+   "rung": "lease",
+   "rent_weekly": 178000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "still",
+    "bench"
+   ],
+   "furnish_slots": 6,
+   "describe": "A stone house below the six stepping stones where the herds ford the stream, with a kitchen, a still for the pass's one spirit of a small year's gentian, and a bench in the window that looks over the pool.",
+   "drawback": "The herds ford below the stones every going-up, and the house is awake the whole night before."
+  },
+  {
+   "card": "dwelling",
+   "id": "cairnfoot-spring-edge-room",
+   "name": "Spring Edge Room",
+   "floor": 26,
+   "zone": "cairnfoot",
+   "rung": "let-room",
+   "rent_weekly": 26900,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room at the edge of the springs, in the end of a long house, with the water breaking out of the scree under its floor and the note of it rising and falling with the stones.",
+   "drawback": "The floor is cold and wet from the springs, and the sound changes in the night."
+  },
+  {
+   "card": "dwelling",
+   "id": "cairnfoot-char-rack-room",
+   "name": "Char Rack Room",
+   "floor": 26,
+   "zone": "cairnfoot",
+   "rung": "let-room",
+   "rent_weekly": 29800,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "curing-rack"
+   ],
+   "furnish_slots": 3,
+   "describe": "A room above the drying poles where the tarn's char are hung in the wind, with a rack across the beams for the dried fish and the smell of the smoke in every board.",
+   "drawback": "The char are netted in the week of the first frost, and the poles are hung with fish at all hours."
+  },
+  {
+   "card": "dwelling",
+   "id": "cairnfoot-cairn-row-room",
+   "name": "Cairn Row Room",
+   "floor": 26,
+   "zone": "cairnfoot",
+   "rung": "let-room",
+   "rent_weekly": 37200,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room at the head of the hamlet with a window along the line of cairns across the slide, where each spring the households' stones are laid and the winter's loss counted.",
+   "drawback": "Every cairn the slide takes is counted from this window, and the tenant counts them too."
+  },
+  {
+   "card": "dwelling",
+   "id": "cairnfoot-slide-edge-house",
+   "name": "Slide Edge House",
+   "floor": 26,
+   "zone": "cairnfoot",
+   "rung": "lease",
+   "rent_weekly": 166000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The last house before the track goes onto the slide, a long house with a kitchen warmed by a kettle-fire, a cellar floored in the flat plates and a bench where the rendered fat is strained.",
+   "drawback": "The slide has come to the wall twice, and the tenant listens at night for a patch that has gone quiet."
+  }
+ ]
+}
