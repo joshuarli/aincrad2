@@ -333,7 +333,7 @@ at the far end; a picker wraps his maul in bark cloth and goes round.
 **Apes and wolves of the tower.** A Branch Ape of floor 8 hangs and swings. The **Cone Ape** is a
 young ape of the cedar floor above that has come down the stair and lives badly on it, throwing
 cones and bark from the landing and falling back; alone it does nothing else, and its bark is the
-call of a floor that repeats. The **Stair Wolf** is a tail wolf of floor 35 that followed a party up
+call of a floor that repeats. The **Stair Wolf** is a tail wolf of floor 35 that followed a party down
 and waits at the turn of the stair for the last fighter, and falls back.
 
 ### The field boss
