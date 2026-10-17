@@ -139,7 +139,7 @@ moment "The long room is warm" {
 
 moment "The Rise runs white" {
     title "The Rise runs white"
-    describe "The Rise runs faintly white from the lip of the pit and smells of bran, as it does on the days the mill above is grinding. A minnow comes up to the white as if to a crumb, and the children of the Green say the old trout is rolling under it."
+    describe "The Rise runs faintly white from the lower side of the pit and smells of bran, as it does on the days the mill above is grinding. A minnow comes up to the white as if to a crumb, and the children of the Green say the old trout is rolling under it."
     location "Jessop's Green"
     occasion "fish"
     flavour "delight"

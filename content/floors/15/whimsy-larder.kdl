@@ -433,9 +433,9 @@ creature-taste "Heath Lurcher" {
 }
 
 creature-taste "Cinder Crow" {
-    loves "Game Bird" does="stops-to-eat"
+    loves "Field Hare" does="stops-to-eat"
     hates "Garden Sage" does="driven-off"
-    note "A cinder crow picks over what the fire has cooked and stops for a grouse laid out on the ground. Sage on the wind drives it back up into the pines."
+    note "A cinder crow picks over what the fire has cooked, a hare caught by the line among it, and stops for a hare laid out on the ground. Sage on the wind drives it back up into the pines."
 }
 
 gift-rule "Gorse Blossom" {

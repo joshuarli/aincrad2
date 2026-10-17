@@ -3,8 +3,8 @@
 Heath and standing stones, heather, gorse, juniper and straw hives. Plain country, open to the
 eye, and burnt on a round.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
-`content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
+The floor's data is in `content/floors/15/` and `content/cards/pack-15/`, and the floor is not
+listed in `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [11-20-stratum.md](11-20-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
 
@@ -456,3 +456,11 @@ along them with a hand on each. They went on in the morning.
   and Sandiford's Blow as places the sketch's zones did not name, malt and salt to what it
   buys, and the hind to its game.
 - **Against the spine.** None.
+- **In the data.** The ladder gives a labyrinth three levels and a separate boss room, so the
+  levels are the Faggot Floor (Ansell Beacon), the Warden's Room and the ladder shaft (the
+  Warden's Ladder), and the Cresset is the boss room above them. Floor 16 names a Rise Minnow
+  and a Rise Bullhead, so the Rise's two small fish are the Pit Minnow and the Pit Bullhead.
+  Heathcote's Mere is fished from the Stone Row, at the foot of which it lies, and Sandiford's
+  Blow is a hidden slack in Fenwick's Rides. The compiler cannot say a water's grinding days,
+  so the Bran Trout rises in the hours the mill works; it cannot say the months of the burn,
+  so the hind is had from spring to autumn and the birch sap in spring.
