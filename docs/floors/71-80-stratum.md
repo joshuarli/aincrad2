@@ -790,7 +790,7 @@ For the floor-book lanes.
   spine's own floor names. Three names were changed in the drafting because they hit: Bell Spider
   (floor 10's Bamboo Bell Spider), Mast Boar (floor 3's game) and Pit Stair (a tower of 31 to 40).
   Six things were dropped for repeating a neighbour's hook: a king cobra (floor 49 has one), a
-  brooding python (floor 44's lord broods), a pit viper that reads warmth (floors 36 and 49), a
+  brooding python (floor 42's Cathedral Python broods), a pit viper that reads warmth (floors 36 and 49), a
   roost of bats as a lord (floor 37's), the pitchers of 76 (floors 37 and 47 have them) and a
   vulture that drops a stone (floors 40, 44, 48 and 54 each have one). Sketches for floors
   61 to 70 and 81 to 90 were not yet merged; run the command again before a book uses a name from

@@ -73,8 +73,9 @@ the year. A flock that grazes through a fall comes away yellow on the back, and 
 and no itch in it, so the shepherds drive the flocks of the middle hills to the rim after a fall and let them stand in it.
 Danac sweeps the Soft Rim into sacks for the Dip. It does not know what throws the dust and supposes the roof breathes it.
 What the floor sends the other way is clover. When the red heads have dried and dropped they lie in the runs, and the runs
-carry them to the lip; and at dusk the cool wind off the cloud fails and turns for an hour to blow outward off the warm core,
-and takes what is left in a pink drift over the edge after the water.
+carry them to the lip, where the first warm winds of the year lift them over in numbers; and on other days at dusk the cool
+wind off the cloud fails and turns for an hour to blow outward off the warm core, and takes what is left in a pink drift over
+the edge after the water.
 
 **The night.** The hawk sleeps. She goes up to her ridge at dusk and does not fly again until full light, so that the dark
 is the one time a person may walk alone on Danac, and the lambing watch is kept by one person with a lamp. By day the hills

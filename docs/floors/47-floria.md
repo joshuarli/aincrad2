@@ -30,9 +30,10 @@ without a sound. The water has been through a forge and a mill: it tastes faintl
 evening it carries the drowned bodies of mayflies down with it, and it is cold at the Landing and
 warm by the time it reaches the Pool. The Pool has no outlet. Its gravel bed lies on the cracked old
 floor of the castle, and what the gutter brings the cracks take, down through the roof of the floor
-below, so the Pool stands at one height in a wet year and a dry. Rain falls in winter only, in
-steady grey days that come from the west and stop all at once. In the dry months fog comes up the
-flank each dawn and lies on the Lip until the sun is a hand high; the plants there drink it.
+below, which lets it through a mile north-east of the Pool as Yellowfall on 46, so the Pool stands
+at one height in a wet year and a dry. Rain falls in winter only, in steady grey days that come from
+the west and stop all at once. In the dry months fog comes up the flank each dawn and lies on the
+Lip until the sun is a hand high; the plants there drink it.
 
 **Rim, middle, core.** The rim is the Meadow Lip, bright and never still. The day wind blows inward
 from it and the dawn draught outward, and either takes a scent before it has gone ten paces, so no
@@ -367,14 +368,14 @@ Design reasons the content does not state:
   Floria loaf is a Lindarth loaf; oil comes down two from Myujen on 49 for the pots in which flowers
   are steeped. Wax and honey come up three stairs from Brightwax on 44, wax for the pomade that
   takes a flower's scent and honey for the sick. Tallow comes up six from Bluestem on 41, Redwash
-  clay five from 42 for sealing stills, thorn charcoal and the gum that binds dye cakes and fixes
-  scent four from Yellowbark on 43, reeled silk and mulberry-bark paper two from Palebank on 45, and
-  ant-black soil one from Redwalk on 46 for the stock rows. The stills themselves are Lindarth's
-  work, hammered from Copperbed's own cake, and cress comes down in wet sacking from its spring
-  heads. Salt comes up twenty-nine stairs from Garrard's Wich on 18, and steel twenty-four from
-  Holdweir on 23. Salt and steel are the dear things: copper takes no edge, so every pick and knife
-  is set with a sliver of Holdweir steel, and the cooks use a pinch of salt where other floors use a
-  spoon.
+  clay five from 42 for sealing stills, thorn charcoal four from Yellowbark on 43 with the gum that
+  binds dye cakes and fixes scent from Saffron Well, reeled silk and mulberry-bark paper two from
+  Palebank on 45, and ant-black soil one from Redwalk on 46 for the stock rows. The stills
+  themselves are Lindarth's work, hammered from Copperbed's own cake, and cress comes down in wet
+  sacking from its spring heads. Salt comes up twenty-nine stairs from Garrard's Wich on 18, and
+  steel twenty-four from Holdweir on 23. Salt and steel are the dear things: copper takes no edge,
+  so every pick and knife is set with a sliver of Holdweir steel, and the cooks use a pinch of salt
+  where other floors use a spoon.
 - Wood is scarce, and the content marks it so. The floor has one wood, pool cane, which grows only
   in the Bowers' ring, is cut in the weeks after the bloom when the cups are low, and makes every
   pole, haft, shade board and rafter. The shop's weapons are the country: pick hammers and

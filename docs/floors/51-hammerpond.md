@@ -376,10 +376,11 @@ Design reasons the content does not state:
 - The floor's trade is iron, charcoal, nails, cast pots and sword blades. Bar iron, nails and
   unhilted blades go down one stair to Algade on 50, which takes the first of every cart and passes
   the rest on down; the Hammerpond iron is the hard sort, good for a nail and a tool and brittle for
-  a tyre. Charcoal, bar iron, nails, pit picks and mauls go up one stair to Ochre Row on 52, where
-  nothing burns that did not come from below, and charcoal and iron up five to Pani on 56. Iron and
-  cast cheese kettles go up six to Marten on 57, iron for hooks seven to Stockfish on 58, and iron
-  eight to Danac on 59.
+  a tyre or a hoop, and what is wrought cold into those is still Kemble's soft bar, which 42, 44 and
+  46 buy from 16. Charcoal, bar iron, nails, pit picks and mauls go up one stair to Ochre Row on 52,
+  where nothing burns that did not come from below, and charcoal and iron up five to Pani on 56.
+  Iron and cast cheese kettles go up six to Marten on 57, iron for hooks seven to Stockfish on 58,
+  and iron eight to Danac on 59.
 - The ironstone of the gill banks carries a little zinc, which goes up the stack as fume and sets as
   a white scale on the flues. The fillers scrape the flues at the end of each blast, count the scale
   dross, and send it down with the iron. Algade sells it two stairs further down to Lindarth on 48,

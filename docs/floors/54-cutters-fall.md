@@ -123,15 +123,15 @@ It is forty huts of Level stone, roofed with turf from the sedge of Haul Tarn la
 Timber, with doors facing away from the fall and windows of ibex horn scraped thin; a hut's ridge-pole is
 the dearest thing in it and is handed down. The stair from Iceharvest comes up at the back of the Level
 through the Rock Door, a slot in the stone with a door of Fall Timber hung across it. The Lamp House
-opposite keeps the camp's tallow and oil and lends horn lanterns by the day against a token; the Skerritts
+opposite keeps the camp's tallow and oil and lends horn lanterns by the day against a token; the Lampmen
 keep it and know every lantern by its crack. The camp burns tallow from the dairies of Marten in broad pan
 lamps with wicks of willow down, and no fire. A lamp's warmth is small enough to go unnoticed, but a fire
 warms the Level's rock, the warmth goes down the cracks into the caves under the Blue Wall, and within a
 week of one a Blue Bat is at the door. The huts are warm with lamps, turf and three to a bed. The Bight is
-the tavern, a low hut by the Lamp House, kept by the Rennicks, where a cup is cold buckthorn cordial with a
+the tavern, a low hut by the Lamp House, kept by the Bightkeepers, where a cup is cold buckthorn cordial with a
 hand-block of the clearest ice in it, the Fall's one luxury and dear to a traveller. The inn is the Lamp
 Row, eight huts joined by a lit passage, with beds in tiers. The Saw House under the cliff is an open shed
-of Fall Timber with benches for the saws and chisels, and beside it is the pipe-shed, where a Keddie sets a
+of Fall Timber with benches for the saws and chisels, and beside it is the pipe-shed, where the Pipesmith sets a
 point, tempers an edge and rivets a plate at a blowpipe and a lamp. Nothing here can feed a forge, and
 anything larger goes up the stair to Granzam. The camp is two hundred in the cold months and half that in
 the thaw, when the caves run and nobody cuts.
@@ -160,7 +160,7 @@ Terrace Way begins there and the two fixed lines up the Buttress, the road to th
 there, and because the terrace is rock. Between the Level and the Buttress a lobe of the tongue, the Arm,
 lies across the way, and where it presses on a rib of rock a crack stays open all year: the Near Slot, the
 one slot on the floor that stays where it is, crossed by a plank. The house is two rooms and a loft, kept by
-the Garrows, who keep the Tally Rope. The front room has a rack of hazel wands with red wool on each, and
+the Rope Wardens, who keep the Tally Rope. The front room has a rack of hazel wands with red wool on each, and
 the guides sleep in the back. Every dawn two of the youngest walk the fixed lines of the day, one at each
 end of each, and pull each line three times and let go. A line that lies is sound. A line that takes, that
 pulls back, is cut at both ends and left on the cairn at the foot of the Terrace Way, and the guides do not
@@ -412,13 +412,12 @@ Design reasons the content does not state:
 - What Cutters' Fall buys it buys from somewhere named. Tallow, cheese, butter and hides come down three
   stairs from Marten on 57, grey wool and vent bread two from Pani on 56, stockfish, salt and the seal oil
   that burns in the caves, where tallow smoke would blacken the ice, four from Stockfish Sound on 58, and
-  fleeces and wool-fat five from Danac on 59. Ore steel for axes, stakes and the plates of crampons, and
-  glass for the goggle lenses, come down one from Granzam, the steel wrapped in Danac's wool-fat against
-  rust. Ice-axes come up one from Iceharvest on 53, red ochre for the wand flags two from Ochre Row on 52,
-  hazel rods for the wands and bar iron and nails three from the rounds of Hammerpond on 51, flour six from
-  the mills of Lindarth on 48 and rope, dressed with tallow, fourteen from Jaileum on 40. Rope and tallow
-  are the dear things: nothing grows here that makes either, and a rope is replaced on a date and not when
-  it frays.
+  fleeces and wool-fat five from Danac on 59. Ore steel for axes, stakes and the plates of crampons comes down
+  one from Granzam, wrapped in Danac's wool-fat against rust. Ice-axes come up one from Iceharvest on 53, red
+  ochre for the wand flags two from Ochre Row on 52, hazel rods for the wands and bar iron and nails three
+  from the rounds of Hammerpond on 51, flour six from the mills of Lindarth on 48 and rope, dressed with
+  tallow, fourteen from Jaileum on 40. Rope and tallow are the dear things: nothing grows here that makes
+  either, and a rope is replaced on a date and not when it frays.
 - Wood is scarce, and the content marks it so. Fall Timber is all there is: the ridge-pole of every hut, the
   shaft of every pole-spear, the benches of the Saw House, the leaf of the Rock Door. A cutter is buried
   with the handle of his saw. The shop's weapons are the country: the ice-axe, the pole-spear with a Granzam
@@ -494,12 +493,11 @@ came to the stakes after the rope had gone, having learned that a rope hung ther
 - **Canon.** The source says nothing of floor 54. Everything here is ours.
 - **Against the stratum sketch.** The roster and both bosses are unchanged. The book adds the places the
   sketch did not name (the Level, the Blue Wall, the Gleanings, the Buttress, the Terrace Way, the Near and
-  Great Slots, Haul Tarn, the Rinse, the Under Pool, the Glint Field and the Nose), puts the Rope House at
-  the head of the Terrace Way and the Buttress lines, reads the Fixed Rope as one of several at old stakes,
-  and puts the Long Lid over the Great Slot between the Rope House and the stair. It adds ice-axes, ochre,
-  hazel, seal oil, glass and flour to what the camp buys, and horn and glints to what it sells.
-- **Against the spine.** One reading. The spine has the melt reach the moraine lakes of 53 through the blue
-  caves; this book sends it down the Drain and through the stone, to come out of the roof of 53 in a
-  curtain, because this floor's rim lies inside that one's and cannot spill onto it (53's book says the
-  same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
+  Great Slots, Haul Tarn, the Rinse, the Under Pool, the Glint Field and the Nose), puts the Rope House at the
+  head of the Terrace Way and the Buttress lines, reads the Fixed Rope as one of several at old stakes, and
+  puts the Long Lid over the Great Slot between the Rope House and the stair. It adds ice-axes, ochre, hazel,
+  seal oil and flour to what the camp buys, and horn and glints to what it sells.
+- **Against the spine.** None. The spine's rows send the melt through the blue caves to the Drain, down
+  through the stone and out of the roof of 53 in a curtain, because this floor's rim lies inside that
+  one's and cannot spill onto it (53's book says the same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
   55's.
