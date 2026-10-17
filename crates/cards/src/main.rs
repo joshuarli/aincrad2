@@ -1,4 +1,5 @@
 mod cards;
+mod icons;
 mod frontier;
 mod frontier_check;
 mod frontier_scale;
@@ -10,7 +11,9 @@ mod import_life;
 mod life;
 mod life_check;
 mod near;
+mod ost;
 mod pack;
+mod prompts;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -51,19 +54,47 @@ Commands:
       The cards say which kind of pack it is: an arsenal pack or a life pack, never both. Several
       directories are read as one pack. A life pack is checked against the trees with every floor it
       describes built, whether or not a tree's manifest lists that floor.
+  icon-prompts --world <WORLD> --stratum <1-10> --template <TEMPLATE> --out <DIR>
+      Write the prompts that ask for the icons of the items and creatures of a stratum's ten floors
+      (stratum S is floors 10(S-1)+1 to 10S), one file DIR/board-NNN.md for each board of 100 pictures.
+      Rows are the codex entries of those floors in floor then codex order. A name whose icon file
+      WORLD/icons/<slug>.webp exists is left out, and two names with one slug are one row (the first).
+      A row's kind comes from the world pack. An item's own kind gives weapon, armor, tool, drink, dish
+      (food), ingredient (also seed) and book (also page and guide). A material is hide or cloth where its
+      stock is hide or fibre, else material. A consumable is a remedy where the shelf lists it, or a tool
+      where its remedy kind is a tool (smoke pot, net, fire flask, venom phial), else other. A creature is
+      creature. Keys, furnishings, keepsakes and prostheses are other.
+      The template's {{STRATUM}}, {{BOARD}}, {{BOARDS}}, {{COUNT}}, {{FIRST}}, {{LAST}} and {{ROWS}} are filled.
+      It fails on an entry with no description, a stratum with a floor the tree lacks, and a template
+      with another placeholder or none of one of these.
+  ost-prompt --template <TEMPLATE> --tracks <DIR> --deny <FILE> --out <FILE> [--split stratum] [--require-all]
+      Write the one prompt that asks for the album soundtrack: the template with {{TRACK_COUNT}} and {{TRACKS}}
+      filled from every *.csv of DIR (the row contract of docs/content/ost/STYLE.md). Tracks are numbered
+      from 001 in album order: the global set by section, then floors 1 to 100 in role order.
+      --split stratum writes FILE-<stratum>.md for the global set and each stratum instead, numbered as
+      in the whole album. --require-all also asks for all 100 floors and all 48 global tracks.
+      --deny is a file of names, one a line, none of which may appear in an id, title, prompt or exclude
+      list, whatever the case (lines starting with # are comments).
+      It prints one line for each problem and fails on: a duplicate id; an id outside f<FF>-<role> and the
+      g- ids; a floor that is not its eight roles in order; a prompt over 900 characters; a bpm outside 36
+      to 180 or missing from the prompt; minutes that are not a multiple of 0.25 or are outside the range
+      of the role; a loop that is not yes or no, or not the one the role requires; a placeholder, a
+      non-ASCII byte or a line starting with `### ` in a field; and a denied name.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 4] = ["inventory", "pack-prompt", "import-cards", "check-cards"];
+const COMMANDS: [&str; 6] = ["inventory", "pack-prompt", "import-cards", "check-cards", "icon-prompts", "ost-prompt"];
 
 enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
     PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf, floors: frontier_scale::RequestedFloors },
     ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8> },
     CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
+    IconPrompts { world: PathBuf, stratum: u8, template: PathBuf, out: PathBuf },
+    OstPrompt(ost::Request),
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -109,13 +140,21 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let (mut template, mut examples, mut into, mut floors) = (None, None, None, None);
     let mut dry_run = false;
     let mut deepen = Vec::new();
+    let (mut stratum, mut out, mut tracks, mut deny, mut split) = (None, None, None, None, None);
+    let mut require_all = false;
     while let Some(arg) = parser.next()? {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("pack-prompt" | "check-cards", Long("world")) => world = Some(path(&mut parser)?),
+            ("pack-prompt" | "check-cards" | "icon-prompts", Long("world")) => world = Some(path(&mut parser)?),
             ("pack-prompt" | "check-cards", Long("battle")) => battle = Some(path(&mut parser)?),
-            ("pack-prompt", Long("template")) => template = Some(path(&mut parser)?),
+            ("pack-prompt" | "icon-prompts" | "ost-prompt", Long("template")) => template = Some(path(&mut parser)?),
+            ("icon-prompts", Long("stratum")) => stratum = Some(parser.value()?.parse()?),
+            ("icon-prompts" | "ost-prompt", Long("out")) => out = Some(path(&mut parser)?),
+            ("ost-prompt", Long("tracks")) => tracks = Some(path(&mut parser)?),
+            ("ost-prompt", Long("deny")) => deny = Some(path(&mut parser)?),
+            ("ost-prompt", Long("split")) => split = Some(parser.value()?.parse()?),
+            ("ost-prompt", Long("require-all")) => require_all = true,
             ("pack-prompt", Long("examples")) => examples = Some(path(&mut parser)?),
             ("pack-prompt", Long("floors")) => floors = Some(requested_floors(&parser.value()?.string()?)?),
             ("import-cards", Long("into")) => into = Some(path(&mut parser)?),
@@ -129,6 +168,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")?, floors: required(floors, "--floors")? } }
         "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen },
         "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
+        "icon-prompts" => { positionals(values, [])?; Cmd::IconPrompts { world: required(world, "--world")?, stratum: required(stratum, "--stratum")?, template: required(template, "--template")?, out: required(out, "--out")? } }
+        "ost-prompt" => { positionals(values, [])?; Cmd::OstPrompt(ost::Request { template: required(template, "--template")?, tracks: required(tracks, "--tracks")?, deny: required(deny, "--deny")?, out: required(out, "--out")?, split, require_all }) }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -179,6 +220,20 @@ fn run(cmd: Cmd) -> Result<()> {
                 for note in &imported.notes { println!("note: {note}"); }
                 for path in &kept { println!("kept: {path} is no longer an imported file and was left as it is"); }
                 println!("{} files{}, {} notes", imported.files.len(), if dry_run { " would be written" } else { " written" }, imported.notes.len());
+            }
+            Ok(())
+        }
+        Cmd::IconPrompts { world, stratum, template, out } => {
+            #[allow(clippy::print_stdout)]
+            {
+                println!("{}", icons::run(&world, stratum, &template, &out)?);
+            }
+            Ok(())
+        }
+        Cmd::OstPrompt(request) => {
+            #[allow(clippy::print_stdout)]
+            {
+                println!("{}", ost::run(&request)?);
             }
             Ok(())
         }

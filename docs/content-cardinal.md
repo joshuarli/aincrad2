@@ -161,7 +161,7 @@ Every command takes tree roots, never single files; `a2-cardinal --help` lists t
 | `release ...`, `calibration ...` | frozen release artifacts and calibration profiles ([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)) |
 
 The separate `a2-cards` binary provides `inventory`, `pack-prompt`,
-`check-cards` and `import-cards` (below). `make content` and `make battle-content` run the
+`check-cards`, `import-cards`, `icon-prompts` and `ost-prompt` (below). `make content` and `make battle-content` run the
 builds into `target/content/`. `worldlab` and `battlelab` compile from a tree directly, and
 `worldlab` runs the bridge check before it starts a world.
 
@@ -221,6 +221,8 @@ these kinds:
 | `a2-cards pack-prompt --world W --battle B --template docs/content/pack-prompt.template.md --examples docs/content/prompt-example --floors FIRST-LAST` | prints the request for an arsenal pack of floors FIRST to LAST (each 11 to 100) from the template, what the tree defines now (`inventory`), and the levels, money and counts of those floors from the ladder, so it is never stale; the example parts must themselves pass the check |
 | `a2-cards check-cards DIR... --world W --battle B` | lists everything wrong with a pack of either kind, one line each as `part / kind id: what`; every directory a pack lies in is read as one pack |
 | `a2-cards import-cards DIR... --into TREE [--dry-run] [--deepen FLOOR]...` | writes the pack into the tree as source; `--dry-run` changes nothing; `--deepen` also writes a hand-kept floor's field boss, new creatures and labyrinth levels |
+| `a2-cards icon-prompts --world W --stratum S --template docs/content/icon-prompt.template.md --out DIR` | writes `DIR/board-NNN.md`, one prompt per 100 icons asked for the item and creature codex entries of the ten floors of stratum S (1 to 10), in floor then codex order; a name whose slug already has a file in `W/icons` is skipped and two names of one slug are one row; fails on an entry with no description or a floor the tree lacks |
+| `a2-cards ost-prompt --template docs/content/ost-prompt.template.md --tracks docs/content/ost --deny docs/content/ost/denied-names.txt --out FILE [--split stratum] [--require-all]` | assembles the album mega-prompt from the track CSVs of [STYLE](content/ost/STYLE.md) §1, numbering the tracks in album order; `--split stratum` writes `FILE-<stratum>.md` for the global set and each stratum; fails with one line per problem on a duplicate or malformed id, a floor that is not its eight roles, a prompt over 900 characters, a bad bpm, length or loop, a non-ASCII byte, a placeholder or `### ` line in a field, or a denied name; `--require-all` also asks for all 100 floors and 48 global tracks |
 
 A frontier pack is held, floor by floor, to the scales of `crates/cards/src/frontier_scale.rs`.
 Floors 11 to 100 take their levels and money from `a2_content::ladder` ([LADDER.md](LADDER.md)),
