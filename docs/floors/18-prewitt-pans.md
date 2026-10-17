@@ -3,10 +3,10 @@
 Salt flats cut into pans round a dead lake, a clay dyke on the rim and one pipe of sweet
 water. The quiet floor of the Marches.
 
-Not yet built: there is no directory for this floor in the tree and `content/pack.kdl` does
-not list it. Its interfaces are in [SPINE.md](SPINE.md), its roster in
-[11-20-stratum.md](11-20-stratum.md), and the words, cards and KDL follow this book, which
-keeps the design they will not state.
+This book was written ahead of the floor's content, which follows it: the floor's directory is
+in the tree and is not yet listed in `content/pack.kdl`. Its interfaces are in
+[SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md); the design the
+content does not state is here.
 
 ## The country
 
@@ -409,8 +409,8 @@ fighter against the facing with the claws, and the sting comes over its back aft
 **The Open Salt** it comes out of the crack, hurt, and runs across the crust at the ramp's
 foot, pinning whoever it overruns. The tell is a shadow: the Wall's white face shows nothing
 but the scorpion's tail, and the glare throws it up the wall before the animal's back shows
-it, so a veteran watches the wall. Breaking the left claw takes the pin out of the crack
-mouth, and the claw comes away whole, pale and grained like horn.
+it, so a veteran watches the wall. Breaking the left claw brings it away whole, pale
+and grained like horn.
 
 *The false story.* **The Wet Crust**: that it will not cross wet ground, since every
 scorpion of the dyke keeps to the dry cracks and shuns a damp one, so the raid wets the
@@ -428,8 +428,8 @@ moves. In **The Cold Tiles** it fights low and slow, the tail sweeping the glaze
 height. In **The Lit Slab** it drags itself into the sun when it is hurt and acts twice for
 every blow of the raid's, and a shimmer rising off its back is the tell that the next blow
 is the second. In **The Long Turn** it swings round on the tiles with the tail and takes the
-whole line behind the party. Breaking the right foreclaw takes the grip off the glaze, and
-it slides, and the turn does not come round; the claw comes away whole.
+whole line behind the party. Breaking the right foreclaw brings the claw away whole and
+leaves the monitor less sure of the glaze.
 
 *The false story.* **The Shade**: that a monitor draws its speed from the sun and slows when
 the sun is off it, so the raid draws it into the stair-hood's shadow and fights it there. It
@@ -498,17 +498,18 @@ Design reasons the content does not state:
 
 - **Game**, in `game.kdl`, three, each stalked and not fought: the **Flamingo**, in
   Anderton's Pans, about all day and all year, giving Game Bird; the **White Horse**, in
-  Bostock's Meadow, about all day and all year, giving Venison, the nearest of the four
-  shared meats to what a horse gives; the **Shelduck**, on the Skin, keeping to the cold
-  weeks, giving Game Bird. Each goes into the stalking bout of its kind.
+  Plumley's Reed, with Bostock's Meadow behind the belt, about all day and all year, giving
+  Venison, the nearest of the four shared meats to what a horse gives; the **Shelduck**, on
+  the Skin in the same belt, keeping to the cold weeks, giving Game Bird. Each goes into the stalking bout of its kind.
 - **Dishes** the larder must write: shrimp paste on hard bread, pickled glasswort and eel in
   its own jelly, which keep; the crust-bake and the fried small fish, which are cooked to be
   eaten at once.
 - **Wood** is marked scarce: the floor's own wood is tamarisk only, and every elm board,
   trestle beam and plank of the walks is carried up or was.
-- **Waters**, three in `waters.kdl`: the Fallpool (Notch Minnow, Fall Loach, Notch Trout,
-  and the Screen Trout), the Skin (Skin Perch, Skin Eel, and the Line Eel) and the Lead
-  (Lead Killifish, Lead Stickleback). The shrimp are netted in Anderton's Pans.
+- **Waters**, three in `waters.kdl`: the Fallpool, fished from Ingram's Dyke (Notch Minnow,
+  Fall Loach, Notch Trout, and the Screen Trout), the Skin, in Plumley's Reed (Skin Perch,
+  Skin Eel, and the Line Eel) and the Lead, in Lawton's Pans (Lead Killifish, Lead
+  Stickleback). The shrimp are netted in Anderton's Pans.
 - **Look-alikes**, four, each growing beside what it passes for: Pan Arrow-Grass for Pan
   Plantain, Pan Bitter Crust for Pan White Salt, Pan Bitter Bloom for Pan Flower Salt, Dung
   Cap for Horse Cap.
@@ -581,3 +582,18 @@ left it for whoever came after, and the custom of mending them has kept them.
   Skin, the Redheaps, the Drift and the causeway are places the sketch did not name.
 - **Against the spine.** None. The notch fall is read as landing on the north-east corner of
   the lake's north shore, three miles from the town.
+- **Against the built floor.** The ladder asks for six open zones and a boss room, and a
+  field with game in it must have creatures to meet, so the places of the book that have
+  none are not zones of their own. The open zones are the Rakers' Wall, which holds the Old
+  Cracks and has Wheelock's Tables at its foot, Lawton's Pans with the Lead, Anderton's
+  Pans with the bitter heaps and the seven heaps at their far edge, Plumley's Reed with
+  the Skin and Bostock's Meadow behind it, Leftwich's Redheaps and Dutton's Drift. Leftwich's
+  Cellar and the south end of the lake are the hidden rooms of the last two, and the Fallpool
+  is a water fished from the carters' hamlet near it. The Heap Centipede is met in Anderton's
+  Pans, where the bitter heaps are, and the Pot Crab in the Redheaps. The tower is entered
+  from the Rakers' Wall by the causeway.
+- **What a break does.** The import grants all of a creature's own moves through its first
+  natural weapon, so the book says of a broken part only that the claw comes away whole; the
+  Fiddler Crab's great claw, which grows back small, is a key from the creature and not from
+  a part card. The glare lizard's two hours and the raven's snatch of a dropped weapon are
+  told by the tells and the codex, and the battle pack has no condition that holds them.

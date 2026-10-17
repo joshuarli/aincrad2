@@ -142,7 +142,7 @@ battle {
         }
     }
 
-    // Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. Break the left claw and the pin goes out of the crack mouth; the claw comes away whole, pale and grained like horn.
+    // Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. The left claw is the part to break, and it comes away whole, pale and grained like horn.
     species "pan-scorpion" body="mantis" doctrine="bold" bulk=2600 tags="insect mantis boss fieldboss" {
         attribute "might" 17
         attribute "agility" 13

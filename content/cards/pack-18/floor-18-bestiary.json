@@ -88,7 +88,7 @@
           "defense": 0
         },
         "lore": "A pale scorpion as long as a cart in the widest of the Old Cracks beside the ramp of Prewitt's Causeway, with the brine that weeps from the clay on the floor of its crack. It is the door of the causeway, and nobody gets onto the planks past it.",
-        "tell": "Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. Break the left claw and the pin goes out of the crack mouth; the claw comes away whole, pale and grained like horn.",
+        "tell": "Watch the wall, not the animal: the white face shows nothing but the tail, and the glare throws it up the stone before the back shows it. The left claw is the part to break, and it comes away whole, pale and grained like horn.",
         "verbs": [
           "pinned",
           "stung",
@@ -225,7 +225,7 @@
           "defense": 0
         },
         "lore": "A monitor as long as three men in the Drying Floor of Prewitt Saltery, grey as the salt glaze of the tiles it lies on, with the gulls of the floor roosting along the parapet above it. The glaze is slick as ice and the monitor walks it on its claws.",
-        "tell": "The hour decides which fight you get: slow at dawn and dusk, twice to your once at noon, and it follows the lit slab across the room. A shimmer off its back means the next blow is the second. Break the right foreclaw and it loses its grip on the glaze; the claw comes away whole.",
+        "tell": "The hour decides which fight you get: slow at dawn and dusk, twice to your once at noon, and it follows the lit slab across the room. A shimmer off its back means the next blow is the second. The right foreclaw is the part to break: the claw comes away whole, and the monitor walks the glaze less surely without it.",
         "verbs": [
           "swept",
           "dragged itself over",
