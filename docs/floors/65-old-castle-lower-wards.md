@@ -58,7 +58,7 @@ a sickroom.
 
 **Underfoot** is needles, red and a hand deep, soft as a bed, on the Walk and under the trees, and then flags: the
 Court and the yard are paved in white slab laid over drains and cellars, and a slab with an iron ring let into it is a
-lid. The turf of the Outer Ward is cropped short. On the flags and walls at the Row's end the Limbricks wash **reach
+lid. The turf of the Outer Ward is cropped short. On the flags and walls at the Row's end the Line-washers wash **reach
 lines** each dawn, white bars and lozenges of lime that show where the household's offices run: the swing of the leaf,
 the cell passage, the mouth of the Breach. They stop at the Lychgate, and beyond it nobody washes anything. A line is
 a bet and not a wall, and the Row will tell a stranger so.
@@ -75,8 +75,8 @@ ledge until the ring. At the ring the Lodge Gate shuts, and down the Walk the Ro
 
 **What falls from above.** Mortar. In the dry weeks it comes over the rim from the battlements of the floor above,
 crumbs of old lime the size of a grain of rice or a lentil, that tick on the turf and lie on the Ledge and the Outer
-Ward in a grit a finger can write in. The Row calls it wall-meal. The Tollivers sweep the Lodge sill with it every
-morning, the Limbricks grind it, soak it and wash the reach lines with it, and the Lodge sells a twist of it to anyone
+Ward in a grit a finger can write in. The Row calls it wall-meal. The Lodge-keepers sweep the Lodge sill with it every
+morning, the Line-washers grind it, soak it and wash the reach lines with it, and the Lodge sells a twist of it to anyone
 going in who wants to mark their own way. The Row does not know whose wall it is. What the floor sends the other way
 is red: in the first frosts the Wall Yews let go their arils, and the wind off the Outer Ward takes them over the
 Ledge in a drift and out onto the cloud.
@@ -121,7 +121,7 @@ gatehouse is the one roofed ground on the floor where the household's night does
 against the outside, and the outside is the Ledge, the Lodge and the Outer Ward. It is two rooms and a loft over the
 passage of the Postern, with a court behind, in white block under slab and lead. The court has a fold for the Row's
 sheep, a run for the Lodge geese, which cry at anything that crosses it after the ring, and the Lodge Gate on the Yew
-Walk. The Tollivers keep it. The inn is the **Watch Chamber**, bunks along the old guard room with a lamp-hook over
+Walk. The Lodge-keepers keep it. The inn is the **Watch Chamber**, bunks along the old guard room with a lamp-hook over
 each, and the tavern is the **Dole Hatch**, the window where the household's gate-dole was handed out, which serves
 rabbit stew with sorrel and cold bean pottage. The Lodge lends lamps by the head against a token, sells wedges of yew
 cut to the gap of a leaf, and writes the register.
@@ -147,13 +147,13 @@ Lodge, and behind it lies the Lower Court, which the Row calls the Yard: the hou
 **Kennel Breach**, a fallen stretch on the yew side that the household never noticed because no office covered it, and
 the hounds use it. The Row cuts its lead from the Court's roofs on dry mornings and walks past the dead Porter to do
 it. **The Butler's Vaults** are the hidden place: a stair behind a door that looks like wall, racks for casks that
-have gone to staves, a long bed along one wall that the Limbricks keep with the straw of the fold, where the buttons
+have gone to staves, a long bed along one wall that the Line-washers keep with the straw of the fold, where the buttons
 come up, and the **Vault Cistern**, a vaulted tank of rain with eels in it.
 
 **The Yew Walk and the wood.** The Walk is the road from the Lodge Gate to the Lychgate, six hundred paces under two
 lines of old yews so close that it is a tunnel with a green roof and a floor of needles, wide enough for a bier and
 not for two. The wood about it has glades where the turf has found light, and in the glades the roe graze. The
-Marrables cut one tree a year by turns, from the dead limb outward, and work it wet in the open with a cloth over the
+Yew-wrights cut one tree a year by turns, from the dead limb outward, and work it wet in the open with a cloth over the
 mouth, because the dust is a sickness.
 
 **Verger's Row** stands where the Walk ends, between the wood and the wall of the chapel yard, for two reasons. The
@@ -161,9 +161,9 @@ water is there: the Water-gate opens in the yard wall at the Row's back and the 
 the verger's cottages were there. The chapel's own servant, who opened and swept and trimmed, was never on the
 household's roll, so no dead man keeps that post and the Row took it. Eleven cottages of white block under slab, with
 no window on the yard side and an iron bracket at each door with a hook for every soul under the roof and one over;
-about sixty live there. The **Yellands** are chandlers and pour tallow and rush into candles in the cool of the yews;
-the **Marrables** are yew-wrights and make the bows, shafts and staves; the **Limbricks** wash the lines; the
-**Whitlocks** keep the Stews. The Row's gardens are hedged in privet, and its grocer sells the seed of the floor
+about sixty live there. The **Chandlers** pour tallow and rush into candles in the cool of the yews;
+the **Yew-wrights** make the bows, shafts and staves; the **Line-washers** wash the lines; the
+**Stew-keepers** keep the Stews. The Row's gardens are hedged in privet, and its grocer sells the seed of the floor
 below. The Row buries its own under its own trees, a young yew over every grave, and none has ever got up. It says a
 person has to have been on the roll.
 
@@ -348,13 +348,13 @@ stops.
 **The floor's one flower** grows only along the foot of the Court's lead gutters, in a hand's width of ground under
 the drip: a mat of grey-green leaf the size of a palm, and small white flowers of five notched petals with a dark eye,
 that open in the morning and are shut by noon. Where it grows the ground has lead in it, and the sheep that graze it
-sicken. The Limbricks, who go into the Court for the lead, know it, and keep the fold off any patch they find. Most
+sicken. The Line-washers, who go into the Court for the lead, know it, and keep the fold off any patch they find. Most
 people take it for a daisy that never grew up. It has no name.
 
 **The Vigil Carp** is the fish of legend of the Stews, a carp the colour of pewter, said to come to the top of the
 lowest pond at the grey of the vigil, when the Row is in the yard and nobody is there to see. **The Lime Eel** is the
 fish of legend of the Vault Cistern, an eel as thick as a wrist and white as lime, that has lived in the dark since
-the cistern was cut; the Limbricks say they have seen it once, by a lamp, and the water lit up. Neither has been
+the cistern was cut; the Line-washers say they have seen it once, by a lamp, and the water lit up. Neither has been
 landed.
 
 ## What people make of it
