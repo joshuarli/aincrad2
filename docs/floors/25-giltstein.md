@@ -3,7 +3,7 @@
 Basalt columns, high pasture, and a dyke with a giant standing in its gap. The first wall, raised by
 a people to keep their sheep up the hill. Plain country, climbed on hands and boots.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/25/` and `content/cards/pack-25/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
 they will not state.
@@ -269,22 +269,20 @@ A veteran of floor 2's bull-men, who keep rank by arms and drill, has half of it
 height only, and a giant holds the ground his height earns, the shortest the lowest. A giant's stone
 is a sheepdog's whistle, thrown beside a ewe to turn her and never at her, and thrown at a person it
 is a stone and nothing else. The **Yearling Giant** is the lowest rank and stands on the Flat at the
-boundary stones, not yet as tall as a hut. He throws before he stands, a boulder from the heap at
-his feet with all his weight, and if the first stone misses he loses heart and goes back up the
-Flat. A party that lets the first throw go by has won the meeting. The **Fold Giant** is a shepherd.
-His crook is a bar of iron as thick as a man's arm, bent to a hook on a shaft of spliced poles, and
-it takes a fighter by the ankle or the belt and pulls him off his feet along the ground. He holds
-the fold and nothing past its wall, so a party that is dragged is dragged toward him, and a party
-that keeps off the walls is not. The **Cairn Thrower** keeps the Stone Heaps on the far band and
-throws from them at the party's far edge, slow and heavy. He needs room to wind up, and once a party
-is under his arm he has nothing but his hands. The **Wall Giant** stands in the gap behind the slab
-and holds the gap and nothing else. Blows that land on the slab are blows at a column, and he is
-struck round it, on the side he leans to. The **Hound-Keeper** has two hounds on a chain, loosed at
-the first blood drawn on either side, and a horn that calls them back to a ring round him, so a
-party fights two hounds and then two again. The **Shearer Giant** is the trade's. His iron shears
-are the length of a boat's oar, set and ground at the Honing Floor, and they cut the tendon behind a
-knee as they cut a fleece off a ewe. A hamstrung fighter is slowed for the rest of the fight, and
-the shears are heavy, so the Shearer opens late.
+boundary stones, not yet as tall as a hut. He throws before he stands, a stone at a time from the
+heap at his feet, and keeps the heap's boulder and a backhand of the empty arm until he is hurt. The
+**Fold Giant** is a shepherd. His crook is a bar of iron as thick as a man's arm, bent to a hook on
+a shaft of spliced poles, and it takes a fighter by the ankle or the belt and brings him down on the
+turf. He holds the fold and nothing past its wall, and is met nowhere else. The **Cairn Thrower**
+keeps the Stone Heaps on the far band and throws from them, slow and heavy: his big stone takes
+thirty-odd ticks to leave his hand and goes to whoever has hurt him most, and a quick fling of scree
+goes to the nearest face. The **Wall Giant** stands in the gap behind the slab and holds the gap and
+nothing else. The slab turns an edge or a point and gives to a hammer. The **Hound-Keeper** has two
+hounds on a chain, loosed on his horn, and the horn is blown again whenever it is ready, so a party
+fights two hounds and then two again. The **Shearer Giant** is the trade's. His iron shears are the
+length of a boat's oar, set and ground at the Honing Floor, and they cut the tendon behind a knee as
+they cut a fleece off a ewe. A hamstrung fighter goes stiffly for a long while after, and the shears
+are heavy, so the Shearer opens late.
 
 **Cattle and goats: the flock.** Floor 2's mesa goat and floor 9's basalt ram are the family's
 cousins, and floor 11's ewe and ram its shepherded kin, so what a veteran knows is half right: the
@@ -296,22 +294,21 @@ from top to top, lands on a fighter's shoulders and is gone before it can be str
 turf is not touched by it and a party on the Steps is. The **Fold Ewe** is the flock's ewe,
 pony-sized, driven by dogs and giants along the lanes, and she is not hostile: the flock runs, and
 runs through whatever stands in the lane. A veteran of floor 11's Down Ewe, which bunts in file,
-braces and is trampled. The answer is to leave the lane, and then the flock goes by on either side
-like a river round a post.
+braces and is trampled. The tell is every head in the flock coming up together, and the run that
+follows carries back whatever stands in its way.
 
 **Wolves and hounds: the dogs of the keepers.** Floor 11's Drover Collie cuts one fighter out and
-nips his heels. The **Fold Dog** has the same trade turned: it rushes the party toward the nearest
-fold wall, nips and leaves, and fights only to turn someone, so the wall it drives toward is the one
-the Fold Giant stands behind. The **Keeper's Hound** is the weight of a horse and, fed by the
-giants, has no reason to be thin. It seizes an arm and holds on until its keeper comes, and unlike
-floor 11's cur, which tears and trots away, it does not let go.
+nips his heels. The **Fold Dog** has the same trade turned: it rushes a fighter back from the party,
+nips and leaves, and fights only to turn someone. The **Keeper's Hound** is the weight of a horse
+and, fed by the giants, has no reason to be thin. It seizes an arm and holds on until its keeper
+comes, and unlike floor 11's cur, which tears and trots away, it does not let go.
 
 **Birds of prey and carrion.** Floor 11's kestrel hovers out of reach and floor 15's harrier dives
 at one fighter and strikes the next. The **Moor Skua** hunts nothing that the party is, and fights
 only at its nest, a scrape in the heather of the Flat that can be seen from twenty paces. It dives
 at the head of the nearest fighter and pulls up within a hand's breadth, then strikes on the second
-pass with its feet, always at the same head. The dive is the feint and the second pass is the blow,
-and a helm answers it.
+pass with its feet, always at the same head. The dive and the second pass begin alike, and the
+second is the heavier blow.
 
 **Burrowers: the turf.** Floor 11's Down Mole could not dig where flint lay near the surface. The
 **Hill Mole** is a mole of the high pasture, big as a hound, and the flow under the Flat has no
@@ -325,8 +322,9 @@ in the tower, and never on the Shelf or the Steps, which have no turf.
 the gap as another household keeps a dog, because no ewe will pass a ram in a gateway. The Wall
 Giant is his keeper. He is fought in two phases. In **Gap** he stands in the narrow Throat and butts
 anyone who comes within two paces, so the party meets him one at a time. In **Run** he backs out of
-the far mouth of the Throat and up the Lane, and comes down it. A dry scrape of one forefoot is the
-tell. Breaking a horn at the root takes the curl off his rush and brings the horn away whole.
+the far mouth of the Throat and up the Lane, and comes down it with two Fold Dogs at his heels. A
+dry scrape of one forefoot is the tell. Breaking the horns at the root brings a horn away whole and
+takes his butts and charges with it, leaving him only his hooves.
 
 *The false story.* **The Backward Step**: that when he backs three paces he is yielding the gap and
 a party may step into it. Giltstein has the saying from the ewes it watches come down at the
@@ -340,10 +338,10 @@ the gap. On every other day he backs of himself, and he backs to run.
 the Tops, in a hall of cut basalt that touches the roof. A heap of stones lies beside the column,
 each the size of a calf and worn smooth by one hand. He is fought in three phases. In **The Stoop**
 he bends for a stone from the heap and throws it. In **Column Walk** he walks the tops of the cut
-columns, each a step lower than the last, and strikes down from them at whoever stands beneath. In
-**Standing Tall** he stands to his full height and throws over the raid's shields. A shoulder
-dropping before a stoop is the tell. Breaking the right arm, the thrower's, takes the throw out of
-him and frees the worn cairn-stone of his hand.
+columns, each a step lower than the last, and strikes down from them at whoever stands beneath, and
+the goats of the tops come down to the raid. In **Standing Tall** he stands to his full height and
+throws over the raid's shields. A shoulder dropping before a stoop is the tell. Breaking the right
+arm, the thrower's, frees the worn cairn-stone of his hand, and the throw stays with him.
 
 *The false story.* **The Empty Hand**: that when he stoops and rises with nothing in the hand he
 showed, he has not found a stone and is open. At Stooping Ground a giant who stoops over a lot and
@@ -453,3 +451,16 @@ Why the giants keep the cairn clean the book does not say.
   the tower in its lee. Trade adds flour, hard steel and cedar, hard cheese and goat-hair rope from
   26, and wool to 23, 24 and 28. The tower is the Measuring Stair, and the cairn stands at the Door.
 - **Against the spine.** None.
+- **In the content, where the compiler or the importer cannot say what the book says.** The
+  Hound-Keeper fights by the `warden` doctrine and not `captain`, so that the horn which looses his
+  hounds is a move his doctrine throws. A creature's blow has no reach and no pull: the Yearling Giant
+  and the Cairn Thrower throw at their own band, the Fold Giant's crook brings a fighter down and does
+  not drag him, and the Fold Dog's rush pushes him back two bands. Breaking a giant's arm gives its
+  horn, shear-blade or cairn-stone whole and takes no move from him, since his blows ride the head.
+  A water has one place, so the Burn Pool is fished at Cleft Steps, Short Throw at Peat Flat and the
+  Gate Pool at Dyke Gap; both game are stalked on Peat Flat, and the Moor Plover is a summer animal
+  for all its hours. The one house of Stooping Ground is its tavern, since the compiler asks every
+  settlement for one. The marmot at the top of the tower is a whistle in the words and not a
+  creature, since the Whistle Marmot is floor 26's. The stair into the floor starts from Reed Hall,
+  floor 24's boss room by its book, since floors 21 to 24 do not stand in the tree this floor was
+  built against.
