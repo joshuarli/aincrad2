@@ -168,9 +168,9 @@ evening to the drowned oak leaves.
 **The tower.** Dunstan Oak is a cork oak nobody ever stripped, so wide at the foot that a cart
 could turn in it, hollow from root to crown, its cork a hand and a half thick. It stands in the
 scrub with Tunstall's Grove before its door, and while the Black Boar holds the grove nobody goes
-in. It is climbed in three levels, each keeping its way on behind a small tell. The Root Hall is
-a room of arched roots with husks and old cork on its floor; every arch is barked and mossed
-but one, rubbed bare at the height of a pig's shoulder and a man's hip. The Heartwood Stair is a
+in. It is climbed in three levels, each keeping its way on behind a small tell. The first takes
+the tree's name and is the Root Hall, a room of arched roots with husks and old cork on its
+floor; every arch is barked and mossed but one, rubbed bare at the height of a pig's shoulder and a man's hip. The Heartwood Stair is a
 spiral of hatchet notches in the rotted wall, a cork tread laid in each, with a corker's white
 figure painted beside the notches from one to nine, climbing; the way on is the tenth, which has
 no figure, where a plank in the wall swings. The Crown Room is a room of braided limbs under the
@@ -264,17 +264,18 @@ a stripped trunk and as long as a man's leg, and a trunk is red for three summer
 on the corkers' newest work and moves on to the next trees as the old trunks fade, lying along
 the seam where the plank was levered off as a ridge of the same colour; a seam runs straight, and
 a ridge with a bend in it is a folded limb. It holds and does not cut: both forelimbs close on a fighter and pin him, and the harm is everything that arrives
-while he is pinned. An elbow cut frees him, and the left is the weaker. The **Twig Mantis** is
-thin as a finger and a forearm long, and lies along the fruiting twigs of the cork oak under the
-green acorns in sixes, all of one hatching, the six that were left together at the first moult
-when the rest were eaten. They strike in one moment, when a fighter shakes the branch. Twigs grow at
+while he is pinned. A forelimb broken at the elbow comes away whole, and the corkers want the
+left. The **Twig Mantis** is thin as a finger and a forearm long, and lies along the fruiting
+twigs of the cork oak under the green acorns in a six, all of one hatching and fighting as one
+body: the six that were left together at the first moult when the rest were eaten. They strike
+in one moment, when a fighter shakes the branch. Twigs grow at
 no common angle, and six on one branch at the same angle are not twigs. Each cut is small and six
 at once are not; armour that turns one cut does not turn six.
 
 **Boars: the drove.** The boar of the Lowlands is the charge, and this country made two things
 of it. The **Acorn Pig** is the households' pig gone long-legged and black, as a pig goes that
-is fed on mast and never penned. Five go together, and as with floor 11's flock the fight is the
-sounder, so that when one falls the rest bolt. A veteran of the flock expects them to bolt
+is fed on mast and never penned. Three or four go together, and as with floor 11's flock the
+fight is the sounder, so that when one falls the rest bolt. A veteran of the flock expects them to bolt
 away; a drove bolts for the nearest oak, and whatever is between is run over. The pigs a party
 fights are the ones that have never heard the Glade's horn and carry no notch; the Glade's own
 droves answer it and are called in each dusk, and a party that meets one goes round. The **Oak
@@ -325,29 +326,33 @@ shield rims in a pass, so that armour opens.
 **The Black Boar.** The oldest acorn boar on the floor, black and as long as a cart, leader of
 the drove that holds Tunstall's Grove at the foot of the Hollow Oak, where he has stripped the
 trunks to his own shoulder. He runs with the drove and the drove runs with him. He is fought in
-two phases. In **The Drove Run** he charges at the head of five pigs down the rows between the
+two phases. In **The Drove Run** he charges at the head of four pigs down the rows between the
 trunks, the pigs closing his flanks, so that the line is the width of a row and the one place
 out of it is behind a trunk. In **The Wallow**, when he has taken half his hurt, the drove bolts and he backs into the black
 mud pit below the oak, where the footing is gone, and fights standing with the tusks tossing. His
-ears are the tell: they lie flat on the charge and come up on the toss. Breaking the left
-tusk takes the toss out of the charge and brings the tusk away whole.
+ears are the tell: they lie flat on the charge and come up on the toss. Breaking the head, where
+the tusks are set, takes everything he fights with out of him and brings the left tusk away
+whole.
 
 *The false story.* **The Drove First**: that the raid should clear the pigs first so that he
 stands alone. The swineherds take a lone boar so, breaking the drove and leaving him nothing to
-run with, and a raid that has heard it believes it. But each pig that falls puts him in a rage,
-and the drove was the clock. Left alone, it bolts when he is struck hard and the fight goes to
-the Wallow at its own pace; killed first, it gives him the Wallow at once and a rage with it.
+run with, and a raid that has heard it believes it. But the drove was never what held him up. A
+pig that falls sends the rest running for the nearest oak, and the boar runs the same row at the
+same raid with nothing at his flanks to answer for, so a raid that has cleared the pigs has spent
+its blows on the herd and meets the run at the head of its strength, no slower for standing alone.
 
 ### The floor boss
 
 **The Cork Mantis.** A mantis taller than a man in the crown of Dunstan Oak, the colour of a
-seasoned cork plank, so still that a raid passes it twice. She is fought in two phases. In **The
-Stillness** she sits on a limb above the head of the stair with her forelimbs folded, swaying a
+seasoned cork plank, so still that a raid passes it twice. She is fought in three phases. In
+**The Sway** she sits on a limb above the head of the stair with her forelimbs folded, swaying a
 little with the draught down the hollow as a leaf does; the sway is the tell, and the strike
 comes on the forward beat, both forelimbs together, and holds. In **The Drop** she leaves the
 limb with a clap of the wing-cases and comes down on the lead fighter with both forelimbs, and
-fights from the floor of the room. The wing-cases lift two breaths before. Breaking the left
-forelimb at the spur takes the hold out of the strike and brings the hook away whole.
+fights from the floor of the room; the clap shakes the limbs of the crown, and the twig mantises
+on them come down with the leaves. The wing-cases lift two breaths before. In **The Meal**, when
+she is nearly spent, she stops swaying and stops waiting, and draws what she holds in to her
+mouthparts. Breaking the left forelimb at the spur brings the hook away whole.
 
 *The false story.* **The Stillness**: that she strikes only what moves, so the raid stands still
 while it passes. The Glade teaches its children to stand quiet beside a leaf mantis, and a small
@@ -396,7 +401,7 @@ Design reasons the content does not state:
   the heat of a hand. Its salve is lard and birch tar from floor 21, its ink galls with iron
   filings and the vinegar of Brandt Hills.
 - The keys that finish good gear come from fights read rightly: the Black Boar's left tusk, the
-  Cork Mantis's left forelimb, a Bark Mantis's elbow, a tail feather of the Oak Goshawk taken in
+  Cork Mantis's left forelimb, a Bark Mantis's elbow, a wing pinion of the Oak Goshawk taken in
   its approach, and the two fish of legend.
 
 **What the content is committed to.** Wood is not scarce: oak only. Game, three, each stalked in
@@ -464,5 +469,17 @@ The ring is the pot's base. They went on in the morning and left the table behin
   on trunks stripped within three summers. The Cork Stag, Rockrose Hare and Holm Thrush are the
   floor's game. Floor 20 sends pork up to floor 21 and cork floats to the Lakes, which the Lakes
   sketch does not list, and passes hemp through, which that sketch has it sell. The Frost Cur is a
-  dog that the Lakes sketch's roster for floor 21 does not hold.
+  dog that the Lakes sketch's roster for floor 21 does not hold. A drove is three or four pigs
+  and not five, because the world meets no more than four of a creature at once, and the Twig
+  Mantis is the six of one branch made one swarm body for the same reason. The Cork Mantis is
+  fought in three phases and not two, since a floor boss has three, and her second phase brings
+  down the twig mantises of the crown. The Leaf, Bark and Twig Mantises fight on the bite family
+  of the Lowlands and only the Cork Mantis on the raptorial one, whose pierce clasp would cut
+  where the Bark Mantis only holds.
+- **What the battle pack cannot say.** The tusker body has no tusk to break, so the Black Boar's
+  tusk comes away with his head; the bird body has no tail, so the Goshawk's key is a wing
+  pinion; no status for a swollen limb exists, so the Gall Wasp's egg slows; a hold is a status
+  of fixed length, so cutting a Bark Mantis's elbow does not loosen it. The Black Boar's rage at
+  the fall of a pig cannot be tied to a pig, and the false story is read the other way: clearing
+  the pigs first costs the raid its strength and buys it nothing.
 - **Against the spine.** None.
