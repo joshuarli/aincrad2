@@ -1,0 +1,19 @@
+pack "world"
+
+plot "The Rack End House" {
+    dwelling "The Rack End House"
+    area 4
+    soil "sand"
+}
+
+plot "The Esker House" {
+    dwelling "The Esker House"
+    area 3
+    soil "sand"
+}
+
+plot "The Diver's House" {
+    dwelling "The Diver's House"
+    area 3
+    soil "stony"
+}

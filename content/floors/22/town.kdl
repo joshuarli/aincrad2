@@ -1,0 +1,216 @@
+pack "world"
+
+floor-life "22" {
+    weather "clear" 300
+    weather "rain" 230
+    weather "overcast" 200
+    weather "wind" 150
+    weather "fog" 90
+    weather "heat" 30
+    weather-note "The roof weeps over the lakes all day, so that slow rings fall on every sheet of water and the shore air is damp and cool; mist lies on the Fifth Lake until noon, the wind off the First Lake comes over the Carry with the spray of the falls in it, and in the long evening the light lies flat across the water and the boats' shadows reach the far shore."
+    scarce "metal"
+}
+
+location "Coral" {
+    kind "town"
+    safe #true
+    level-min 24
+    level-max 24
+    inn-price 3085
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Smokefall" {
+    kind "village"
+    safe #true
+    level-min 24
+    level-max 24
+    inn-price 3085
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+location "Lostnet" {
+    kind "village"
+    safe #true
+    level-min 24
+    level-max 24
+    inn-price 3085
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-22-stair" {
+    from "The Bare Floor"
+    to "Coral"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-ore-road" {
+    from "Coral"
+    to "Smokefall"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-22-crest-road" {
+    from "Coral"
+    to "Lostnet"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+town "Coral" {
+    tavern "The Kept Lamp"
+    describe "A lamp burns on an iron bracket at the door from dusk to light, as it has since the night the jetty lantern blew out with the boats on the water, and inside the strained ale is run through a juniper strainer that hangs over the cask on a pole; the benches are boat thwarts, and the chimney draws the smell of the First Lake's springs into the room."
+    house-dish "Closed Loaf"
+    house-drink "Strained Ale"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Smokefall" {
+    tavern "Better Fish"
+    describe "The tavern is a smokehouse with its roof half open, so that the draught takes the smoke across the room and out through the gap, and the tables stand under a rack of whitefish hung to the rafters on alder withes; the spruce beer is drawn in spring from the new tips and tastes of resin and of the cold of the cask."
+    house-dish "Smoked Whitefish on Rye"
+    house-drink "Spruce Beer"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Lostnet" {
+    tavern "Two Fathoms"
+    describe "The first length of the lost seine is nailed along the beam, two fathoms of linen twine gone black with lamp smoke and green at the knots, and the bark floats still hang from it in a row; the tavern serves a cup of cranberry to any who come in and charges no diver, and the door faces the bay."
+    house-dish "Whitefish Soup"
+    house-drink "Cranberry Cup"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "coral-tavern" {
+    location "Coral"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=50
+    stock "Strained Ale" price=560
+}
+
+vendor "coral-grocer" {
+    location "Coral"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=18
+    stock "Sugar" price=14
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "coral-smith" {
+    location "Coral"
+    smith #true
+}
+
+vendor "coral-armorer" {
+    location "Coral"
+    smith #false
+}
+
+vendor "coral-general" {
+    location "Coral"
+    smith #false
+    stock "Juniper Draught" price=9255
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "coral-apothecary" {
+    location "Coral"
+    smith #false
+}
+
+vendor "smokefall-tavern" {
+    location "Smokefall"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=52
+    stock "Spruce Beer" price=520
+}
+
+vendor "smokefall-grocer" {
+    location "Smokefall"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=17
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "lostnet-tavern" {
+    location "Lostnet"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=54
+    stock "Cranberry Cup" price=480
+}
+
+vendor "lostnet-grocer" {
+    location "Lostnet"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=19
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
