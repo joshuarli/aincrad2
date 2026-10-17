@@ -393,7 +393,7 @@
     "boldness": 650,
     "retreat_below": 0,
     "focus": "weakest",
-    "notes": "Walks onto the planks at a walk and fights to eat; it goes for the pack, stops for what is thrown, and has little in it to spend."
+    "notes": "Walks onto the planks at a walk and fights to eat; its nose goes to whoever carries bread, it stops for what is thrown, and it has little in it to spend."
    },
    "group_min": 1,
    "group_max": 1,
@@ -420,7 +420,7 @@
     "defense": 0
    },
    "lore": "A bear out of the den with the first thaw before the green is up, thin to the ribs, that has learned the way is where food comes from. It walks onto the planks in front of a party and stops to eat anything thrown to it.",
-   "tell": "It is the first bear and the easiest, and it fights to eat: it goes for the pack on a fighter's back before the fighter, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.",
+   "tell": "It is the first bear and the easiest, and it fights to eat: its nose goes to the fighter who carries bread, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.",
    "verbs": [
     "swatted",
     "clawed",
@@ -1095,7 +1095,7 @@
     "defense": 0
    },
    "lore": "A spider as wide as a hand across the legs, brown with a pale stripe down each side, that runs on the skin of the open water between the way and a party. It finds a boot by the ripples it sends, bites at the plank's edge and is a yard out on the water before the answer.",
-   "tell": "It bites at the plank's edge and skates out again, and while it is out on the water it is dodging, so a blow thrown after the bite lands on the water. It runs the skin of the pool and cannot be followed there; strike it as it runs in.",
+   "tell": "It bites at the plank's edge and skates out again along another line. It finds a boot by the ripples of a step, so a party that stands still on the plank is not found, and it cannot be followed onto the water: strike it as it runs in.",
    "verbs": [
     "bit",
     "struck",

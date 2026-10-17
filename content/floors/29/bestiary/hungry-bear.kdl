@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // It is the first bear and the easiest, and it fights to eat: it goes for the pack on a fighter's back before the fighter, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.
+    // It is the first bear and the easiest, and it fights to eat: its nose goes to the fighter who carries bread, and a ration thrown wide of the planks draws it off for a breath. The carriers carry bread for it and call that their toll.
     species "hungry-bear" body="quadruped" doctrine="bold" bulk=2200 tags="beast quadruped fodder" mirrors-monster="Hungry Bear" {
         attribute "might" 17
         attribute "agility" 8

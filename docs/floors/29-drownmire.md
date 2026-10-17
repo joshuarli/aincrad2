@@ -368,7 +368,7 @@ tells a stranger; the carriers' salt is bought for it. The big one's clamp is it
 hummock, in Plank Hall at the top of the tower, where the floor is boards over black water. A raid
 is needed. It is fought in three phases. In **Hummock** it is the mound of moss in the middle of the
 hall and is not seen until the raid steps on it. In **Wallow** it fills the hall with a wave from
-the pool and the raid fights in water. In **Mire Run** it runs the boards of the hall, and the
+the pool and the raid fights in water, and a leech of the pool comes up on the boards with it. In **Mire Run** it runs the boards of the hall, and the
 boards are the raid's footing. Breaking the moss mat on its back frees the mat. Bubbles rising
 through the moss are the tell.
 
@@ -429,7 +429,9 @@ Design reasons the content does not state:
   Blackfly Cloud.
 - The cooks have trail cake, dried reindeer from Sledgemark pounded with rendered fat and
   cloudberries, which keeps; bannock baked in the ash; pickerel fried in jackfish fat; the Sedge Rat
-  boiled with cranberries; hare and Fool Hen in a pot; and fireweed tea. The salve for a bite is
+  boiled with cranberries; hare and Fool Hen in a pot; the pool duck roasted at the autumn passage;
+  grayling in the ash; a chowder of perch and dace; the moose haunch braised with cranberries in the
+  cold half; one pot as big as a street, for two fish nobody has landed; and fireweed tea. The salve for a bite is
   spruce gum and bear fat, and beard lichen is packed into a wound.
 - The keys that finish good gear come from fights read rightly: the Black Pool Leech's ringed
   sucker, Thatchback's moss mat, a Plank Moose's palm antler taken as it comes out, a Bog Lynx's
@@ -450,8 +452,8 @@ Design reasons the content does not state:
   by the table's policy; Run Jackfish is dangerous unless cooked through (the pike's tapeworm); the
   two legends are as their kinds.
 - **House drinks:** Fireweed Tea at the Patched Pane and the Shut Cabin; Cloudberry Cordial at the
-  Patched Pane. **Dishes:** trail cake and ash bannock keep; fried pickerel, boiled muskrat and hare
-  pot are cooked to be eaten at once.
+  Patched Pane. **Dishes:** trail cake and ash bannock keep; fried pickerel, sedge rat with cranberries, hare
+  pot, pool duck, grayling in ash, the chowder, the braised haunch and the great pot are cooked to be eaten at once.
 - **Ingredients for the judgement table:** Muskeg Cloudberry (fruit, safe raw); Muskeg Cranberry
   (fruit, safe raw); Ridge Fireweed (greens, safe raw: the shoot raw, the leaf steeped); Spruce
   Chanterelle (mushroom, dangerous unless cooked through) with its double Stump Lantern (poisonous

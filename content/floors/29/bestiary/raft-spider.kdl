@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // It bites at the plank's edge and skates out again, and while it is out on the water it is dodging, so a blow thrown after the bite lands on the water. It runs the skin of the pool and cannot be followed there; strike it as it runs in.
+    // It bites at the plank's edge and skates out again along another line. It finds a boot by the ripples of a step, so a party that stands still on the plank is not found, and it cannot be followed onto the water: strike it as it runs in.
     species "raft-spider" body="spider" doctrine="harry" bulk=30 tags="spider skirmisher" mirrors-monster="Raft Spider" {
         attribute "might" 7
         attribute "agility" 18
