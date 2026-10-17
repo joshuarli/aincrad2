@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "dunstan-oak-root-cache"
+   ],
    "holds": "The way on is through the one arch that is rubbed bare."
   },
   {
@@ -78,7 +80,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "heartwood-stair-niche-box"
+   ],
    "holds": "The way on is the tenth notch, which has no figure beside it, where a plank in the wall swings."
   },
   {

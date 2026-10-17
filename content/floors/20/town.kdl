@@ -101,6 +101,7 @@ errand "galls-by-the-weight" {
     summary "The clerks of the Count House write every stripping in gall ink, and the galls have to be gathered before the wasp is out of them, which is a matter of weeks. They are short of the pot's worth and pay by the weight for round whole galls, and for the wing feathers of jays, since a jay's feather is the only pen the clerks will cut."
     needs "Oak Gall" 8
     needs "Jay Feather" 3
+    reward-key "Count House Seal"
     reward-col 4600
 }
 
@@ -110,6 +111,7 @@ errand "iron-for-the-wedge-butts" {
     summary "A corker's hatchet is ground to a sliver before it is thrown away, and the smith of the Glade has no iron left to draw a new wedge butt on. He pays for three of the iron spikes the swineherds' mastiffs wear in their collars, and for two of the tusks the old boars of the mast leave in the grass."
     needs "Mastiff Collar Spike" 3
     needs "Oak Boar Tusk" 2
+    reward-book "A Wedge for the Butt"
     reward-col 5400
 }
 
@@ -119,6 +121,7 @@ errand "pelts-for-the-tanyard" {
     summary "The tanyard behind the stacks steeps pigskin and stag hide in oak bark through the wet months, and it has more bark than hide. The tanners pay for mast-fed pigskins and for the pelts of wolves that pace the open wood, which tan to a darker brown than any hide they raise themselves."
     needs "Mast Pigskin" 6
     needs "Cork Wolf Pelt" 4
+    reward-ingredient "Pork Cracklings"
     reward-col 4900
 }
 
@@ -140,6 +143,12 @@ vendor "dunstans-glade-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=15
+    stock "Mast Ham" price=1010
+    stock "Crock Lard" price=120
+    stock "Leek Sets" price=5
+    stock "Cardoon Seed" price=4
+    stock "Strawberry Tree Cuttings" price=8
+    stock "Asphodel Roots" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -189,10 +198,23 @@ vendor "lorimers-corkyard-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=16
+    stock "Crock Lard" price=130
+    stock "Leek Sets" price=5
+    stock "Cardoon Seed" price=4
+    stock "Asphodel Roots" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "dunstans-glade-general" {
+    stock "Acorn Mash Bait" price=335
+    stock "Iron to a Sliver" price=11190
+    stock "Oak-Bark Leather" price=7840
+    stock "The Trough Room Supper" price=6715
+    stock "Strawberry and Acorn" price=7835
+    stock "The Glade's Three Waters" price=4478
 }

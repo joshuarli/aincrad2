@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,20,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -444,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,20,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
@@ -480,3 +480,31 @@ Silt Lamprey	fish	11	dangerous-unless-prepared	violent-sickness	400	cook-through
 Ferrar's Tench	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Dry-Year Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Yew Aril	fruit	64,65	dangerous-unless-prepared	poisoning		dress	The red cup is sweet and safe once the hard seed is spat; the seed in it is the poison.
+Holm Acorn	grain	20	safe-raw				Safe raw; analogue: sweet acorn
+Cork Acorn	grain	20	dangerous-unless-prepared	food-poisoned		soak	The cork oak's acorn is bitter with tannin that sickens raw, and it is soaked in changes of water until the water runs clear.
+Rain Truffle	mushroom	20	safe-raw				Safe raw; analogue: truffle
+Oak Caesar	mushroom	20	dangerous-unless-prepared	food-poisoned		cook-through	A raw Oak Caesar carries a gut irritant that only a thorough cooking removes.
+Glade Fly Cap	mushroom	20	poisonous-raw	violent-sickness		none	Glade fly cap is a red-capped look-alike of the Oak Caesar whose poison sickens violently, raw or cooked.
+Glade Leek	greens	20	safe-raw				Safe raw; analogue: wild leek
+Star Bulb	greens	20	poisonous-raw	violent-sickness		none	Star bulb is a white-flowered look-alike of the leek, and it sickens violently whether it is eaten raw or cooked.
+Glade Cardoon	greens	20	dangerous-unless-prepared	food-poisoned		boil	Raw cardoon stalks are bitter with an irritant that upsets the stomach and are boiled, with the first water thrown out.
+Scrub Strawberry	fruit	20	safe-raw				Safe raw; analogue: strawberry-tree fruit
+Asphodel Tuber	greens	20	safe-raw				Safe raw; analogue: asphodel tuber
+Rockrose Gum	spice	20	safe-raw				Safe raw; analogue: resin gum (labdanum type)
+Polypody Root	sweet	20	safe-raw				Safe raw; analogue: polypody rhizome
+Milk Thistle Seed	spice	20	safe-raw				Safe raw; analogue: milk thistle seed
+Acorn Pork Loin	red-meat	20	dangerous-unless-prepared	violent-sickness	400	cook-through	Pig fed on mast carries trichinella worms and hepatitis E, and the meat must be cooked through.
+Mast Ham	red-meat	20	safe-raw				Safe raw; analogue: salt-cured ham
+Crock Lard	spice	20	safe-raw				Safe raw; analogue: rendered lard
+Pork Cracklings	red-meat	20	safe-raw				Safe raw; analogue: fried pork rind
+Acorn Mash Bait	bait	20	safe-raw				Safe raw; analogue: soaked acorn paste
+Pond Snail Bait	bait	20	dangerous-unless-prepared	food-poisoned		cook-through	Raw pond snails carry fluke cysts and are not eaten uncooked.
+Offal Bait	bait	20	dangerous-unless-prepared	food-poisoned		cook-through	Raw pig offal carries trichinella and gut germs and is not eaten uncooked.
+Fall Sculpin	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Glade Nase	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Oak Roach	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wallow Tench	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dark Pond Bream	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spray Trout	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Acorn Nase	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Roof Pike	fish	20	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

@@ -231,22 +231,21 @@ edge "floor-20-level-3-stair" {
 
 encounter-table "Escott's Stand" {
     group "Bark Mantis" count=1 weight=30
-    group "Oak Hornet" count=1 weight=20
-    group "Oak Hornet" count=2 weight=10
+    group "Oak Hornet" count=1 weight=16
+    group "Oak Hornet" count=2 weight=8
     group "Oak Goshawk" count=1 weight=16
     group "Oak Goshawk" count=2 weight=8
-    group "Acorn Jay" count=1 weight=10
-    group "Acorn Jay" count=2 weight=5
+    group "Twig Mantis" count=1 weight=20
 }
 
 encounter-table "Pelham's Mast" {
     group "Acorn Pig" count=3 weight=20
     group "Acorn Pig" count=4 weight=10
     group "Oak Boar" count=1 weight=15
-    group "Leaf Mantis" count=1 weight=16
-    group "Leaf Mantis" count=2 weight=8
-    group "Cork Wolf" count=2 weight=20
-    group "Cork Wolf" count=3 weight=10
+    group "Acorn Jay" count=1 weight=13
+    group "Acorn Jay" count=2 weight=6
+    group "Cork Wolf" count=2 weight=23
+    group "Cork Wolf" count=3 weight=11
 }
 
 encounter-table "Yardley's Fall" {
@@ -254,7 +253,8 @@ encounter-table "Yardley's Fall" {
     group "Drove Mastiff" count=2 weight=10
     group "Oak Goshawk" count=1 weight=16
     group "Oak Goshawk" count=2 weight=8
-    group "Twig Mantis" count=1 weight=20
+    group "Leaf Mantis" count=1 weight=13
+    group "Leaf Mantis" count=2 weight=6
     group "Acorn Pig" count=3 weight=16
     group "Acorn Pig" count=4 weight=8
 }

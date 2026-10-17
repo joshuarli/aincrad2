@@ -33,7 +33,7 @@
      "monster": "oak-hornet",
      "count_min": 1,
      "count_max": 2,
-     "weight": 30
+     "weight": 25
     },
     {
      "monster": "oak-goshawk",
@@ -42,10 +42,10 @@
      "weight": 25
     },
     {
-     "monster": "acorn-jay",
+     "monster": "twig-mantis",
      "count_min": 1,
-     "count_max": 2,
-     "weight": 15
+     "count_max": 1,
+     "weight": 20
     }
    ],
    "encounters_per_hour": 3,
@@ -94,16 +94,16 @@
      "weight": 15
     },
     {
-     "monster": "leaf-mantis",
+     "monster": "acorn-jay",
      "count_min": 1,
      "count_max": 2,
-     "weight": 25
+     "weight": 20
     },
     {
      "monster": "cork-wolf",
      "count_min": 2,
      "count_max": 3,
-     "weight": 30
+     "weight": 35
     }
    ],
    "encounters_per_hour": 3,
@@ -144,9 +144,9 @@
      "weight": 25
     },
     {
-     "monster": "twig-mantis",
+     "monster": "leaf-mantis",
      "count_min": 1,
-     "count_max": 1,
+     "count_max": 2,
      "weight": 20
     },
     {

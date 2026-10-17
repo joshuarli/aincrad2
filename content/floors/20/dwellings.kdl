@@ -33,6 +33,7 @@ dwelling "The Pound Shed House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The house built along the pound's cork-roofed shed, with a hearth that burns holm charcoal in a clay brazier under a skirted table, a rack across the roof-tree for hams, and a bench along the wall that the pigs' side of the shed leans on."
     drawback "In the weeks of the heavy fall the acorns rattle on the cork roof all night, and the keeper of the Roll sleeps on the other side of the wall."
@@ -48,6 +49,7 @@ dwelling "The Hallett House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The slab-walled house at the north edge of the glade, under the crown of the largest holm oak on the floor, with a cellar cut into the limestone a hand below the turf, a kitchen with a brazier under a skirted table, and a bench under the south window that looks across the pound to the stone table."
     drawback "The oak sheds twigs, husks and acorns on the cork roof in every wind, and nothing in the house is ever clear of them."
