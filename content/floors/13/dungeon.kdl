@@ -1,0 +1,208 @@
+pack "world"
+
+trap "shed-rack-pit" {
+    location "Cobbold's Almonds"
+    kind "pit"
+    difficulty 450
+    describe "The floor of a roofless shed where the drying racks and their sacking have rotted down over a cellar. The litter lies level with the rest of the shed and bears a step before it gives."
+}
+
+trap "shell-string-rattle" {
+    location "Cobbold's Almonds"
+    kind "alarm"
+    difficulty 450
+    describe "A cord of almond shells strung from tree to tree across a rank, hung there by a picker to clatter at the birds, which rattles at whatever else goes through."
+}
+
+trap "wine-hollow-breath" {
+    location "Marden's Olives"
+    kind "gas"
+    difficulty 500
+    describe "A hollow at a wall foot where fallen fruit has gone to wine under a crust of dry leaf, which breathes out a heavy air that sours a lamp and sits in the bottom of the hollow like water."
+}
+
+trap "coping-tilt-drop" {
+    location "Marden's Olives"
+    kind "pit"
+    difficulty 500
+    describe "A coping stone held by its own weight with nothing under its far end, which tilts under a boot and takes the foot down between the courses to the knee."
+}
+
+trap "rooted-limb-loop" {
+    location "Ashby's Figs"
+    kind "snare"
+    difficulty 550
+    describe "A limb that has bent to the ground and rooted makes an arch at the height of an ankle, and in the coin light under the crowns it reads as part of the path."
+}
+
+trap "spout-groove-slide" {
+    location "Tarrant's Flights"
+    kind "pit"
+    difficulty 550
+    describe "A wall step that the sour water has eaten to a smooth lip, so that a boot set on it slides out and down the face of the wall to the strip below, a man's height."
+}
+
+trap "bridge-stone-turn" {
+    location "Tarrant's Flights"
+    kind "pit"
+    difficulty 600
+    describe "A flat stone laid across a channel for people to cross by, which has been undercut by the water until it turns on its bedding when it is stood on."
+}
+
+trap "channel-edge-undercut" {
+    location "The First Terrace"
+    kind "pit"
+    difficulty 600
+    describe "The edge of the first channel, a pace deep along its whole straight length, where the brown water has eaten the earth out from under the lip so that the grass overhangs it."
+}
+
+trap "cistern-stone-rattle" {
+    location "Harcourt's Cistern"
+    kind "alarm"
+    difficulty 650
+    describe "A drift of dry fruit stones lying on the cistern stair, brought down by bats over years, which rattle on the steps under a boot and wake the vault."
+}
+
+trap "wheel-trough-slick" {
+    location "Orsley Press-House"
+    kind "pit"
+    difficulty 650
+    describe "The stone trough the wheels ran in, its floor black with a hand of old oil, which slides the foot from under a person and tips them toward the wheels' edge."
+}
+
+trap "mat-stack-fall" {
+    location "The Press Floor"
+    kind "snuffer"
+    difficulty 700
+    describe "A stack of oil-stiff cane mats built straight up in a pressing bay, which comes over in one piece when its lowest mat is moved and smothers whatever light is held beside it."
+}
+
+trap "vat-skin-landing" {
+    location "The Vat Loft"
+    kind "pit"
+    difficulty 700
+    describe "A vat of black standing water with a skin of peat dust over it that lies as even as the boards of the landing, and a drop beneath that nothing has been laid to stop."
+}
+
+hidden-room "garlands-store" {
+    location "Cobbold's Almonds"
+    difficulty 1300
+    describe "A cold store cut into the hill behind a wall at the Foot, dry and cool, with a bay-wood door and bay-wood shelves along its sides that nothing has touched. A little col lies on the shelf nearest the door."
+    cache col=1330
+}
+
+hidden-room "menders-bay" {
+    location "Tarrant's Flights"
+    difficulty 1250
+    describe "A bay in the thickness of a wall above the last wall anyone mends, dry and warm from a flue that runs up behind it, where the menders slept when a fall kept them from the village. Six can lie in it."
+    rest
+}
+
+hidden-room "first-bowl-niche" {
+    location "The First Terrace"
+    difficulty 1200
+    describe "A niche in the oldest wall behind the first bowl, where the water falls into its stone and answers with its note, and where no other sound on the hill comes."
+    quiet
+}
+
+hidden-room "wall-cell-gallery" {
+    location "Marden's Olives"
+    difficulty 1400
+    describe "A wall face pitted with the clay cells of mason wasps from the coping to the ground, shut off by a fall of its own stones so that nobody goes near it."
+    lair "Mason Wasp" count=3
+}
+
+chance-at "Cobbold's Almonds" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Marden's Olives" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Ashby's Figs" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Tarrant's Flights" {
+    happens "spring" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The First Terrace" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Harcourt's Cistern" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=30
+}
+
+chance-at "Orsley Press-House" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Press Floor" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Vat Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "olive-hollow-mender-box" {
+    location "Marden's Olives"
+    describe "A mender's box of almond wood is wedged under a fallen coping at the foot of a wall, in a hollow the boars have left alone."
+    searching-min 700
+    book "Olive, Almond and Fig"
+    col 6362
+}
+
+chest "flights-wall-heart-case" {
+    location "Tarrant's Flights"
+    describe "A case of oiled hide is built into the heart of a wall between two courses of hearting stone, with nothing on the face of the wall to show it."
+    searching-min 860
+    book "What the Nest Is Made Of"
+    col 11928
+}
+
+chest "mill-floor-wedge-box" {
+    location "Orsley Press-House"
+    describe "A box of olive wood stands under the wheel trough where the pressmen kept their wedges, and the oil of the floor has gone into the grain of its lid."
+    searching-min 940
+    book "What the Pressmen Made"
+    col 17493
+}
+
+chest "garland-bay-shelf" {
+    location "Cobbold's Almonds"
+    describe "A length of cane lies along a bay-wood shelf in the owners' cold store, in a case with a bay-wood lid, as straight as a rule."
+    searching-min 1080
+    key "Cold-Store Cane"
+    col 23063
+}
+
+chest "first-terrace-coping-hollow" {
+    location "The First Terrace"
+    describe "A maul is wedged in a hollow trunk at the foot of the oldest wall, with the head of it buried to the shaft in the dust of the wood."
+    searching-min 1000
+    gear "Almond-Cracker's Maul"
+    col 28629
+}
+
+chest "vat-loft-gutter-box" {
+    location "The Vat Loft"
+    describe "A narrow box lies in the dry gutter above the empty vat, with a staff laid in it along its length and the sphagnum grown over the lid."
+    searching-min 1090
+    gear "Wall-Rod Staff"
+    col 39759
+}

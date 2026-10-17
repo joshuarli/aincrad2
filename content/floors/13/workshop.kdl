@@ -116,4 +116,647 @@ world {
         harvest part="head" state="broken"
         chance 250
     }
+
+    item "Ledger Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ledger Scale" {
+        from how="fish" id="Yeo's Tank"
+        chance 1000
+    }
+
+    item "Wall Walker's Skin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Wall Walker's Skin" {
+        from how="fish" id="Sherrard's Spill"
+        chance 1000
+    }
+
+    item "Cold-Store Cane" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cold-Store Cane" {
+        from how="chest" id="garland-bay-shelf"
+        chance 1000
+    }
+
+    item "Windfall Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 364
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-windfall-axe" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Windfall Axe" qty=1
+        difficulty 500
+        minutes 110
+        fuel "metal" 716
+        fuel "bone" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron Up the Kiln Stair"
+    }
+
+    item "Bar-End Sabre" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bar-end-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Bar-End Sabre" qty=1
+        difficulty 500
+        minutes 110
+        fuel "metal" 716
+        fuel "bone" 118
+        part "grip" 1
+        in-book "Iron Up the Kiln Stair"
+    }
+
+    item "Oil-Dressed Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-oil-dressed-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Oil-Dressed Jerkin" qty=1
+        difficulty 500
+        minutes 110
+        fuel "hide" 816
+        fuel "fibre" 132
+        part "fittings" 1
+        in-book "Oil and Sacking"
+    }
+
+    item "Paper-Lined Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-paper-lined-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Paper-Lined Hood" qty=1
+        difficulty 500
+        minutes 110
+        fuel "fibre" 485
+        fuel "hide" 132
+        in-book "Oil and Sacking"
+    }
+
+    item "Almond-Cracker's Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-almond-crackers-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Almond-Cracker's Maul" qty=1
+        difficulty 680
+        minutes 160
+        fuel "metal" 716
+        fuel "bone" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron Up the Kiln Stair"
+    }
+
+    item "Press-Oil Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Press-Oil Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-press-oil-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Press-Oil Lamp" qty=1
+        difficulty 680
+        minutes 160
+        fuel "bone" 907
+        fuel "metal" 130
+        part "fittings" 1
+        in-book "Iron Up the Kiln Stair"
+    }
+
+    item "Wall-Rod Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wall-rod-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Wall-Rod Staff" qty=1
+        difficulty 680
+        minutes 160
+        fuel "wood" 677
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "A Rod of the Wall"
+    }
+
+    item "Drying-Tray Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Drying-Tray Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-drying-tray-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Drying-Tray Table" qty=1
+        difficulty 680
+        minutes 160
+        fuel "wood" 907
+        fuel "fibre" 130
+        part "fittings" 1
+        in-book "Olive, Almond and Fig"
+    }
+
+    item "Cane Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cane Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-cane-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cane Rod" qty=1
+        difficulty 680
+        minutes 160
+        fuel "wood" 677
+        fuel "fibre" 157
+        part "fittings" 1
+        in-book "Olive, Almond and Fig"
+    }
+
+    item "Cane-Ribbed Leggings" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "legs"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cane-ribbed-leggings" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Cane-Ribbed Leggings" qty=1
+        difficulty 680
+        minutes 160
+        fuel "hide" 907
+        fuel "fibre" 389
+        part "fittings" 1
+        in-book "Oil and Sacking"
+    }
+
+    item "Oiled Sacking Pallet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Oiled Sacking Pallet" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-oiled-sacking-pallet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Oiled Sacking Pallet" qty=1
+        difficulty 680
+        minutes 160
+        fuel "fibre" 907
+        fuel "hide" 130
+        part "fittings" 1
+        in-book "Oil and Sacking"
+    }
+
+    item "Wing-Skin Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wing-skin-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Wing-Skin Gloves" qty=1
+        difficulty 680
+        minutes 160
+        fuel "hide" 907
+        fuel "fibre" 389
+        part "fittings" 1
+        in-book "What the Nest Is Made Of"
+    }
+
+    item "Needle-Barb Rapier" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-needle-barb-rapier" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Needle-Barb Rapier" qty=1
+        difficulty 880
+        minutes 270
+        fuel "metal" 1013
+        fuel "bone" 237
+        part "grip" 1
+        key "Paper Queen's Sting" 1
+        in-book "What the Pressmen Made"
+    }
+
+    item "Thumb-Claw Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-thumb-claw-hook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Thumb-Claw Hook" qty=1
+        difficulty 880
+        minutes 270
+        fuel "metal" 1013
+        fuel "bone" 237
+        part "grip" 1
+        key "Roost Mother's Thumb-Claw" 1
+        in-book "What the Pressmen Made"
+    }
+
+    item "Tusk-Headed Mattock" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tusk-headed-mattock" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tusk-Headed Mattock" qty=1
+        difficulty 880
+        minutes 270
+        fuel "metal" 1013
+        fuel "bone" 237
+        part "haft" 1
+        part "grip" 1
+        key "Wall Boar's Tusk" 1
+        in-book "What the Pressmen Made"
+    }
+
+    item "Cold-Store Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cold-Store Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Old Ledger"
+        opens "Wall Walker"
+    }
+
+    recipe "make-cold-store-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Cold-Store Rod" qty=1
+        difficulty 880
+        minutes 270
+        fuel "wood" 1094
+        fuel "fibre" 157
+        part "fittings" 1
+        key "Cold-Store Cane" 1
+        in-book "Olive, Almond and Fig"
+    }
+
+    item "Bay-Wood Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bay-Wood Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-bay-wood-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Bay-Wood Shelf" qty=1
+        difficulty 880
+        minutes 270
+        fuel "wood" 1072
+        fuel "fibre" 179
+        part "fittings" 1
+        in-book "Olive, Almond and Fig"
+    }
+
+    item "Hornet-Paper Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hornet-paper-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Hornet-Paper Mantle" qty=1
+        difficulty 880
+        minutes 270
+        fuel "hide" 1556
+        fuel "fibre" 389
+        part "fittings" 1
+        in-book "What the Nest Is Made Of"
+    }
+
+    item "Ledger-Scale Coat" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 40
+        durability 460
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ledger-scale-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Ledger-Scale Coat" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1984
+        fuel "fibre" 496
+        part "fittings" 1
+        key "Ledger Scale" 1
+        key "Wall Walker's Skin" 1
+        in-book "A Coat of Scales"
+    }
+
+    recipe "shape-olive-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 680
+        minutes 50
+        fuel "wood" 208
+        part "fittings" 1
+        in-book "A Rod of the Wall"
+    }
+
+    recipe "fit-sedley-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 680
+        minutes 60
+        fuel "metal" 312
+        in-book "Iron Up the Kiln Stair"
+    }
+}
+
+battle {
+    equipment "windfall-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Windfall Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "bar-end-sabre" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Bar-End Sabre" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "oil-dressed-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Oil-Dressed Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "paper-lined-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Paper-Lined Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "almond-crackers-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Almond-Cracker's Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "wall-rod-staff" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Wall-Rod Staff" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "cane-ribbed-leggings" slot="legs" integrity=410 encumbrance=5 mirrors-item="Cane-Ribbed Leggings" {
+        armor layer=1 {
+            covers "leg" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "wing-skin-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Wing-Skin Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "needle-barb-rapier" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Needle-Barb Rapier" {
+        weapon family="rapier" power=33 channel="pierce" penetration=390 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "thumb-claw-hook" slot="main-hand" integrity=360 encumbrance=5 mirrors-item="Thumb-Claw Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tusk-headed-mattock" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Tusk-Headed Mattock" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hornet-paper-mantle" slot="torso" integrity=440 encumbrance=8 mirrors-item="Hornet-Paper Mantle" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "ledger-scale-coat" slot="torso" integrity=460 encumbrance=9 mirrors-item="Ledger-Scale Coat" {
+        armor layer=2 {
+            covers "torso" 780
+            covers "arm" 400
+            protection "slash" 12
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "windfall-axe" "Windfall Axe"
+    term "equipment" "bar-end-sabre" "Bar-End Sabre"
+    term "equipment" "oil-dressed-jerkin" "Oil-Dressed Jerkin"
+    term "equipment" "paper-lined-hood" "Paper-Lined Hood"
+    term "equipment" "almond-crackers-maul" "Almond-Cracker's Maul"
+    term "equipment" "wall-rod-staff" "Wall-Rod Staff"
+    term "equipment" "cane-ribbed-leggings" "Cane-Ribbed Leggings"
+    term "equipment" "wing-skin-gloves" "Wing-Skin Gloves"
+    term "equipment" "needle-barb-rapier" "Needle-Barb Rapier"
+    term "equipment" "thumb-claw-hook" "Thumb-Claw Hook"
+    term "equipment" "tusk-headed-mattock" "Tusk-Headed Mattock"
+    term "equipment" "hornet-paper-mantle" "Hornet-Paper Mantle"
+    term "equipment" "ledger-scale-coat" "Ledger-Scale Coat"
 }

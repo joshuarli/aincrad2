@@ -1,0 +1,133 @@
+pack "world"
+
+plot "The Core Flue House" {
+    dwelling "The Core Flue House"
+    area 3
+    soil "stony"
+}
+
+plot "The Foot Wall House" {
+    dwelling "The Foot Wall House"
+    area 5
+    soil "loam"
+}
+
+plot "Venn's Yard allotment 1" {
+    location "Venn's Yard"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Venn's Yard allotment 2" {
+    location "Venn's Yard"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Venn's Yard allotment 3" {
+    location "Venn's Yard"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Lisle's Wall allotment 1" {
+    location "Lisle's Wall"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Lisle's Wall allotment 2" {
+    location "Lisle's Wall"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Lisle's Wall allotment 3" {
+    location "Lisle's Wall"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Mallow Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Chicory Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Bay Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Houseleek Offsets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Strip Mallow" {
+    seed "Mallow Seed"
+    days 35
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    thirst 5
+    blight 10
+}
+
+crop "Strip Chicory" {
+    seed "Chicory Seed"
+    days 45
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=400
+    hardy #true
+    thirst 4
+    blight 8
+}
+
+crop "Weep Bay Leaf" {
+    seed "Bay Cuttings"
+    days 90
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=1000
+    hardy #true
+    thirst 4
+    blight 8
+    stray "Rosebay Leaf" chance=120
+}
+
+crop "Coping Houseleek" {
+    seed "Houseleek Offsets"
+    days 40
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=400
+    hardy #true
+    thirst 2
+    blight 6
+}
