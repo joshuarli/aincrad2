@@ -1,0 +1,604 @@
+pack "world"
+
+item "Red Wheat" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Red Wheat" {
+    group "grain"
+    from how="forage" id="Tasker's Mills"
+}
+
+item "Darnel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Darnel" {
+    group "grain"
+    from how="forage" id="Tasker's Mills"
+}
+
+find "Red Wheat" {
+    location "Tasker's Mills"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Darnel" cooked-as="Darnel Frumenty" difficulty=580 chance=350 harm="food-poisoned" trained="Red Wheat rubs out plump and red-gold from a loose husk; Darnel looks the same on the stalk until it is rubbed, and then its slim dark grains cling to the husk."
+}
+
+item "Field Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Field Garlic" {
+    group "spice"
+    from how="forage" id="Pargeter's Floor"
+}
+
+item "Corn Star" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Corn Star" {
+    group "spice"
+    from how="forage" id="Pargeter's Floor"
+}
+
+find "Field Garlic" {
+    location "Pargeter's Floor"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Corn Star" cooked-as="Corn Star Broth" difficulty=560 chance=350 harm="violent-sickness" trained="Field Garlic has a round hollow leaf that smells of garlic when it is torn; Corn Star is a white-starred bulb with a flat leaf that smells of nothing."
+}
+
+item "Field Asparagus" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Field Asparagus" {
+    group "greens"
+    from how="forage" id="Bushell's Reach"
+}
+
+item "Black Bryony Shoot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Black Bryony Shoot" {
+    group "greens"
+    from how="forage" id="Bushell's Reach"
+}
+
+find "Field Asparagus" {
+    location "Bushell's Reach"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Black Bryony Shoot" cooked-as="Bryony Shoot in Oil" difficulty=600 chance=350 harm="violent-sickness" trained="Field Asparagus stands straight and snaps clean at the foot; Black Bryony Shoot leans to twine and bends before it breaks."
+}
+
+item "Stack Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stack Cap" {
+    group "mushroom"
+    from how="forage" id="Pargeter's Floor"
+}
+
+item "Pale Veil" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pale Veil" {
+    group "mushroom"
+    from how="forage" id="Pargeter's Floor"
+}
+
+find "Stack Cap" {
+    location "Pargeter's Floor"
+    hours 6 14
+    after "rain"
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Pale Veil" cooked-as="Pale Veil Crumb Cakes" difficulty=640 chance=350 harm="poisoning" trained="Stack Cap has a plain foot that stops at the ground; Pale Veil's foot rises from a sheath, a loose white cup at the base."
+}
+
+item "Rise Cress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rise Cress" {
+    group "greens"
+    from how="forage" id="Tasker's Mills"
+}
+
+find "Rise Cress" {
+    location "Tasker's Mills"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Lavender" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lavender" {
+    group "spice"
+    from how="forage" id="Tasker's Mills"
+}
+
+find "Lavender" {
+    location "Tasker's Mills"
+    hours 8 17
+    weather "clear"
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Barley Malt" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Barley Malt" {
+    group "grain"
+    from how="shop" id="kemble-grocer"
+}
+
+item "Grey Peas" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Grey Peas" {
+    group "grain"
+    from how="forage" id="Rudge Mill"
+    raw-risk "food-poisoned"
+}
+
+find "Grey Peas" {
+    location "Rudge Mill"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Red Wheat Frumenty" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Red Wheat Frumenty" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Red Wheat Frumenty" {
+    rule "fills-more" amount=2
+}
+
+recipe "red-wheat-frumenty" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Wheat Frumenty" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Red Wheat" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Garlic Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Garlic Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Garlic Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "garlic-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Garlic Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Field Garlic" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Asparagus in Oil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Asparagus in Oil" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Asparagus in Oil" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "asparagus-in-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Asparagus in Oil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Field Asparagus" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Stack Cap Crumb Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Stack Cap Crumb Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Stack Cap Crumb Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "stack-cap-crumb-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stack Cap Crumb Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stack Cap" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Rise Cress Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rise Cress Soup" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Rise Cress Soup" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "rise-cress-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rise Cress Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rise Cress" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Grey Pea Pottage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Grey Pea Pottage" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Grey Pea Pottage" {
+    rule "fills-more" amount=3
+}
+
+recipe "grey-pea-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grey Pea Pottage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Grey Peas" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Lavender Shortbread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lavender Shortbread" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Lavender Shortbread" {
+    rule "eases-homesick"
+}
+
+recipe "lavender-shortbread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lavender Shortbread" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lavender" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Garlic Crust" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Garlic Crust" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Garlic Crust" {
+    rule "no-kitchen"
+}
+
+recipe "garlic-crust" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Garlic Crust" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Field Garlic" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Lavender Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Lavender Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Lavender Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "lavender-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lavender Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lavender" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Malt Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Malt Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Malt Cup" {
+    rule "ends-hangover"
+}
+
+recipe "malt-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Malt Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Barley Malt" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Granary Rat" {
+    loves "Red Wheat" does="stops-to-eat"
+    hates "Field Garlic" does="driven-off"
+    note "A granary rat will stop in the middle of a pack for cracked wheat and be eating it when the pack has gone by. The smell of garlic is what the keepers hang on their doors, and it turns the pack back at the same line."
+}
+
+creature-taste "Locust" {
+    loves "Red Wheat" does="leaves-fight"
+    hates "Lavender" does="driven-off"
+    note "A cloud that has settled on a fighter lifts away for a handful of wheat held out at arm's length. Lavender burning in the air sends it up and off over the strips."
+}
+
+creature-taste "Corn Buzzard" {
+    loves "Red Worms" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "A buzzard that follows the plough stops at a worm held out as it would at one turned up in the furrow. Sage on the wind confuses its nose and it backs off along the line of the strip."
+}
+
+creature-taste "Thresher Hob" {
+    loves "Red Wheat Frumenty" does="leaves-fight"
+    hates "Field Garlic" does="driven-off"
+    note "A hob takes the bowl set on the edge of its floor and nothing else, and a bowl of frumenty held out leaves it with its flail down. Garlic crushed at the edge of the floor sends it back into the chaff."
+}
+
+creature-taste "Miller Hob" {
+    loves "Grey Pea Pottage" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A hob of a mill leaves its stones for a bowl of pottage set on the sill. Pepper in the flour bin sets it sneezing, and then it fights without any haze."
+}
+
+gift-rule "Lavender" {
+    welcome "longing" 0
+}
+
+gift-rule "Corn Star" {
+    slight "loyalty" 0
+}
+
+item "Darnel Frumenty" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Darnel Frumenty" {
+    savour "grain"
+}
+
+recipe "darnel-frumenty" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Darnel Frumenty" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Darnel" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Corn Star Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Corn Star Broth" {
+    savour "greens"
+}
+
+recipe "corn-star-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Corn Star Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Corn Star" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bryony Shoot in Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Bryony Shoot in Oil" {
+    savour "greens"
+}
+
+recipe "bryony-shoot-in-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bryony Shoot in Oil" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Black Bryony Shoot" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Pale Veil Crumb Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Pale Veil Crumb Cakes" {
+    savour "grain"
+}
+
+recipe "pale-veil-crumb-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pale Veil Crumb Cakes" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pale Veil" 1
+    ingredient "Flour" 1
+    servings 2
+}
