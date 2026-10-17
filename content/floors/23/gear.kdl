@@ -43,7 +43,7 @@ world {
     }
 
     // A narrow knife of hard steel with a cedar-root grip, kept to open the bark of a cedar for the withe and the belly of a fish for the roe; the same blade does both, and the keepers wipe it between.
-    item "Bark Knife" {
+    item "Withe Knife" {
         rarity "common"
         kind "weapon"
         weapon-type "knife"
@@ -170,7 +170,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Bark Knife" {
+    equipment "withe-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Withe Knife" {
         weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
     }
@@ -234,7 +234,7 @@ text {
     term "equipment" "cracked-helve-harpoon" "Cracked Helve Harpoon"
     term "equipment" "keepers-gaff" "Keeper's Gaff"
     term "equipment" "yew-stave-bow" "Yew Stave Bow"
-    term "equipment" "bark-knife" "Bark Knife"
+    term "equipment" "withe-knife" "Withe Knife"
     term "equipment" "weir-hatchet" "Weir Hatchet"
     term "equipment" "helve-steel-sword" "Helve Steel Sword"
     term "equipment" "gate-board-mallet" "Gate-Board Mallet"

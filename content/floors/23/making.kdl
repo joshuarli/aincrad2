@@ -118,11 +118,11 @@ recipe "make-yew-stave-bow" {
     in-book "Hard Steel at the Helve"
 }
 
-recipe "make-bark-knife" {
+recipe "make-withe-knife" {
     craft "smithing"
     station "forge"
     tier "common"
-    makes "Bark Knife" qty=1
+    makes "Withe Knife" qty=1
     difficulty 460
     minutes 110
     fuel "metal" 649
@@ -216,7 +216,7 @@ pages "Hard Steel at the Helve" {
     teaches "make-cracked-helve-harpoon"
     teaches "make-keepers-gaff"
     teaches "make-yew-stave-bow"
-    teaches "make-bark-knife"
+    teaches "make-withe-knife"
     teaches "make-weir-hatchet"
     teaches "make-helve-steel-sword"
     teaches "make-gate-board-mallet"
