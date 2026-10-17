@@ -1,0 +1,171 @@
+pack "world"
+
+floor-life "11" {
+    weather "clear" 280
+    weather "fog" 220
+    weather "wind" 200
+    weather "overcast" 150
+    weather "rain" 120
+    weather "heat" 30
+    weather-note "Mist hangs under the floor above until the sun has stood an hour, drips into the dew ponds, and leaves every chalk slope as slick as soap for the climb."
+    scarce "wood"
+}
+
+location "Taft" {
+    kind "town"
+    safe #true
+    level-min 11
+    level-max 11
+    inn-price 1803
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Ferrar's Fold" {
+    kind "village"
+    safe #true
+    level-min 11
+    level-max 11
+    inn-price 1803
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-11-stair" {
+    from "Serpent Banner Hall"
+    to "Taft"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-11-fold-road" {
+    from "Taft"
+    to "Ferrar's Fold"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Taft" {
+    tavern "The Strap Room"
+    describe "The year's bell-strap is cut at the long board, and the straps of every earlier year hang from the beam above it, stiff as bark, in the order they were cut."
+    house-dish "Taft Mutton Pot"
+    house-drink "Taft Cowslip Wine"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Ferrar's Fold" {
+    tavern "The Wool Beam"
+    describe "Fleeces were weighed and chalked on the beam over the door, and the chalk marks of the weighers are still on it, one tally above another."
+    house-dish "Fold Tench in Cress"
+    house-drink "Fold Elderflower Cordial"
+    kitchen-fee 6
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "taft-tavern" {
+    location "Taft"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Taft Cowslip Wine" price=620
+}
+
+vendor "taft-grocer" {
+    location "Taft"
+    smith #false
+    stock "Flour" price=9
+    stock "Salt" price=12
+    stock "Sugar" price=11
+    stock "Cooking Oil" price=11
+    stock "Vinegar" price=6
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=13
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Comfrey Root" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "taft-smith" {
+    location "Taft"
+    smith #true
+}
+
+vendor "taft-armorer" {
+    location "Taft"
+    smith #false
+}
+
+vendor "taft-general" {
+    location "Taft"
+    smith #false
+    stock "Winterbourne Draught" price=5409
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "taft-apothecary" {
+    location "Taft"
+    smith #false
+}
+
+vendor "ferrars-fold-tavern" {
+    location "Ferrar's Fold"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Fold Elderflower Cordial" price=420
+}
+
+vendor "ferrars-fold-grocer" {
+    location "Ferrar's Fold"
+    smith #false
+    stock "Flour" price=10
+    stock "Salt" price=13
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=6
+    stock "Leaven" price=5
+    stock "Black Pepper" price=14
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

@@ -1,0 +1,205 @@
+world {
+    item "Down Fleece" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2165
+    }
+
+    item "Whited Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2290
+    }
+
+    item "Wether Horn" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2415
+    }
+
+    item "Collie Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2540
+    }
+
+    item "Cur Fang" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2665
+    }
+
+    item "Wasp Paper" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2790
+    }
+
+    item "Kestrel Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 2915
+    }
+
+    item "Mole Velvet" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3040
+    }
+
+    item "Split Tally" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3065
+    }
+
+    item "Cur Gut" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3430
+    }
+
+    item "Chalk Ram Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3555
+    }
+
+    item "Stoat Pelt" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3680
+    }
+
+    item "Larder Thorn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3805
+    }
+
+    item "Bell Rivet" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 3930
+    }
+
+    item "Barrow Sting" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4055
+    }
+
+    item "Crook Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4180
+    }
+
+    item "Shear Blade" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 4305
+    }
+
+    item "Old Tup's Right Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 14430
+    }
+
+    item "Reeve's Tally Stick" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 27060
+    }
+
+    item "Wether's Bell Strap" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Winterbourne Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5409
+        sell-price 1803
+    }
+
+    remedy "Winterbourne Draught" {
+        kind "quick-draught"
+        heals 475
+    }
+
+    item "Taft Mutton Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 3030
+        sell-price 757
+    }
+
+    dish "Taft Mutton Pot" {
+        savour "red-meat"
+        price 3030
+    }
+
+    item "Fold Tench in Cress" {
+        rarity "common"
+        kind "food"
+        buy-price 2930
+        sell-price 732
+    }
+
+    dish "Fold Tench in Cress" {
+        savour "fish"
+        price 2930
+    }
+
+    item "Taft Cowslip Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 620
+        sell-price 155
+    }
+
+    drink "Taft Cowslip Wine" {
+        kind "wine"
+        strength 350
+    }
+
+    item "Fold Elderflower Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 420
+        sell-price 105
+    }
+
+    drink "Fold Elderflower Cordial" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "winterbourne-draught" ability="drink-draught" mirrors-item="Winterbourne Draught"
+}

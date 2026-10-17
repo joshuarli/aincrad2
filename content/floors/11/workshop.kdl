@@ -1,0 +1,86 @@
+world {
+    material "Down Fleece" {
+        stock "fibre"
+        worth 50
+    }
+
+    material "Whited Hide" {
+        stock "hide"
+        worth 52
+    }
+
+    material "Wether Horn" {
+        stock "bone"
+        worth 58
+    }
+
+    material "Collie Pelt" {
+        stock "hide"
+        worth 56
+    }
+
+    material "Cur Fang" {
+        stock "bone"
+        worth 60
+    }
+
+    material "Wasp Paper" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Kestrel Feather" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Mole Velvet" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Split Tally" {
+        stock "wood"
+        worth 92
+    }
+
+    material "Cur Gut" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Chalk Ram Horn" {
+        stock "bone"
+        worth 104
+    }
+
+    material "Stoat Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Larder Thorn" {
+        stock "wood"
+        worth 100
+    }
+
+    material "Bell Rivet" {
+        stock "metal"
+        worth 140
+    }
+
+    material "Barrow Sting" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Crook Iron" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Shear Blade" {
+        stock "metal"
+        worth 160
+    }
+}
