@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and a horn knocked from the left hand comes away whole.
+    // His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and breaking his left arm brings the horn away whole about a third of the time.
     species "hound-keeper" body="giant" doctrine="warden" bulk=4600 tags="giant packhunter" mirrors-monster="Hound-Keeper" {
         attribute "might" 17
         attribute "agility" 11

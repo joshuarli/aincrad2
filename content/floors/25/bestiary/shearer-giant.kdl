@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; the blade comes away whole when the right arm is broken.
+    // The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; breaking the right arm brings a blade away whole about three times in ten.
     species "shearer-giant" body="giant" doctrine="skilled" bulk=5600 tags="giant elite" mirrors-monster="Shearer Giant" {
         attribute "might" 19
         attribute "agility" 12

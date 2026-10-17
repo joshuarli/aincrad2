@@ -409,7 +409,7 @@
         "defense": 0
       },
       "lore": "A giant who walks the far face of the dyke at dusk with a chain in one fist and a horn in the other, and two hounds on the chain. The hounds do the biting and the keeper decides when.",
-      "tell": "His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and a horn knocked from the left hand comes away whole.",
+      "tell": "His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and breaking his left arm brings the horn away whole about a third of the time.",
       "verbs": [
         "whirled",
         "lashed",
@@ -497,7 +497,7 @@
         "defense": 0
       },
       "lore": "A giant of the shearing trade with shears the length of a boat's oar, set and ground on the Honing Floor, and a rag of fleece tied round the hand that works them. They cut the tendon behind a knee as they cut a fleece off a ewe.",
-      "tell": "The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; the blade comes away whole when the right arm is broken.",
+      "tell": "The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; breaking the right arm brings a blade away whole about three times in ten.",
       "verbs": [
         "clipped",
         "sheared",
