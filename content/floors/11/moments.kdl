@@ -131,7 +131,7 @@ moment "The straps on the beam" {
 
 moment "Chalk on the Wool Beam" {
     title "Chalk on the Wool Beam"
-    describe "The beam over the door of the Wool Beam still carries the chalk marks of the weighers, one tally above another, each in its own hand. At the end of an evening somebody reaches up and adds a stroke, and nobody says what it counts."
+    describe "The beam over the door of the Wool Beam still carries the chalk marks of the weighers, one tally above another, each in its own hand. At the end of an evening whoever has run a tab reaches up and chalks a stroke for each pot, in the weighers' way."
     location "Ferrar's Fold"
     occasion "evening"
     flavour "delight"
@@ -278,7 +278,7 @@ moment "Hurdles from the Holt" {
 
 moment "A blade ground to a sliver" {
     title "A blade ground to a sliver"
-    describe "At the grindstone behind Taft's smithy a shear blade is ground again, a finger's length narrower than last spring. Nothing is thrown away while there is anything left to grind."
+    describe "At the grindstone behind Taft's smithy a shear blade is ground again, a finger's length narrower than last spring. What the stone takes off is swept into a horn cup on the sill."
     location "Taft"
     occasion "walk"
     flavour "craft"
