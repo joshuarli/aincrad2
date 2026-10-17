@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Hearth Bay" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 31200
+    beds 2
+    comfort 4
+    feature "bench"
+    furnish-slots 4
+    describe "The bay next the one hearth at the far end of the Long Tent, where the eight tents are laced into one and the felt walls hold the fire's warmth to the last bed, with a bench under the smoke-ring to sit at."
+    drawback "Every carrier going out in the morning passes the bed on his way to the door, and the lacing of the tents creaks all night at the pull of the wind."
+}
+
+dwelling "The Rope-Walk Tent" {
+    location "Quarrel Ford"
+    rung "let-room"
+    rent-weekly 44800
+    beds 2
+    comfort 3
+    feature "bench"
+    feature "stable"
+    furnish-slots 4
+    describe "A tent beside the rope-walk at the upstream end of the Bar, with a bench for twisting horsehair and a hitching post at the flap, where the long strands run out across the gravel to be laid up into rope."
+    drawback "The walk starts at first light, and the twisters sing to keep the strands even; the song goes through the felt."
+}
+
+dwelling "The Felt-Roller's Tent" {
+    location "Quarrel Ford"
+    rung "lease"
+    rent-weekly 187000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A double tent at the felt-makers' row with a dung hearth under a pot-hook, a rack of poles for rolls of finished felt and a bench along the wall where the switches are bound, laced end to end with its neighbours by a felt cord."
+    drawback "The wool dust of the beating hangs in the air all through the weeks of the felting, and the roll-poles knock the walls from dawn."
+}
+
+dwelling "The Carriers' First Tent" {
+    location "Quarrel Ford"
+    rung "deed"
+    price 19508000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The tent that stands nearest the sill, pitched on the gravel by the first carriers from below who wished to trade with both banks and be fair to each, with a dug cellar lined in river stone, a hearth under a chimney of felt and a bench at the doorway that looks across the water to either bank."
+    drawback "It stands lowest on the Bar, and in the weeks of the rise the river comes up to the cellar steps, and in the felting the whole of the beating can be heard from both banks at once."
+}
+
+dwelling "The Salt Pan Bunk" {
+    location "Bitter Well"
+    rung "let-room"
+    rent-weekly 24800
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A bunk in the lee of the iron pans, under a rack where cured hides are hung to dry white, with the heat of the boiling brine coming through the poles."
+    drawback "The brine is boiled day and night in the dry weeks, and the grey salt settles on the blanket like frost."
+}
+
+dwelling "The Pan Boiler's House" {
+    location "Bitter Well"
+    rung "lease"
+    rent-weekly 152000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The tent of the household that tends the iron pans, with a dung hearth under a hide hood, a cellar dug into the gravel of the old bend and a bench for scraping the hides off the frames."
+    drawback "The well-water in the cellar is as bitter as the well's, and nothing stored there keeps its taste."
+}

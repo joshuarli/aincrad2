@@ -1,0 +1,484 @@
+world {
+    material "Cull Wolf Pelt" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Whelp Hair" {
+        stock "fibre"
+        worth 82
+    }
+
+    material "Camp Dog Hide" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Stallion Mane" {
+        stock "fibre"
+        worth 86
+    }
+
+    material "Kulan Hide" {
+        stock "hide"
+        worth 88
+    }
+
+    material "Saiga Fleece" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "Eagle Pinion" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Falcon Down" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Bustard Plume" {
+        stock "fibre"
+        worth 96
+    }
+
+    material "Suslik Pelt" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Jerboa Tail Cord" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Worm Hide Ring" {
+        stock "hide"
+        worth 102
+    }
+
+    material "Wasp Nest Paper" {
+        stock "wood"
+        worth 104
+    }
+
+    material "Cull Wolf Fang" {
+        stock "bone"
+        worth 150
+    }
+
+    material "Den Wolf Dewclaw" {
+        stock "bone"
+        worth 160
+    }
+
+    material "Tether Pin Iron" {
+        stock "metal"
+        worth 170
+    }
+
+    material "Stallion Hoof" {
+        stock "bone"
+        worth 180
+    }
+
+    material "Saiga Horn" {
+        stock "bone"
+        worth 190
+    }
+
+    material "Eagle Talon" {
+        stock "bone"
+        worth 200
+    }
+
+    material "Worm Grit Plate" {
+        stock "bone"
+        worth 210
+    }
+
+    material "Wasp Chimney Husk" {
+        stock "wood"
+        worth 220
+    }
+
+    item "Rope-Eye Loop-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Gut-Strung Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Felt Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Felt-Plate Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Stirrup-Iron Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Pin-Driver Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tent-Pole Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Horsehide Gauntlets" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wolf-Hair Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Felt-Skirted Hearth Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Felt-Skirted Hearth Table" {
+        kind "table"
+        comfort 2
+    }
+
+    item "Hanging Dung Brazier" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hanging Dung Brazier" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Willow Pole Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Willow Pole Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-rope-eye-loop-pole" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Rope-Eye Loop-Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+    }
+
+    recipe "make-gut-strung-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Gut-Strung Bow" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 520
+        fuel "fibre" 107
+        part "fittings" 1
+    }
+
+    recipe "make-quilted-felt-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Quilted Felt Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+    }
+
+    recipe "make-felt-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Felt-Plate Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+    }
+
+    recipe "make-stirrup-iron-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stirrup-Iron Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+    }
+
+    recipe "make-pin-driver-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Pin-Driver Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+    }
+
+    recipe "make-tent-pole-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tent-Pole Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+    }
+
+    recipe "make-horsehide-gauntlets" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Horsehide Gauntlets" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+    }
+
+    recipe "make-wolf-hair-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Wolf-Hair Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+    }
+
+    recipe "make-felt-skirted-hearth-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Felt-Skirted Hearth Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+    }
+
+    recipe "make-hanging-dung-brazier" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hanging Dung Brazier" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+    }
+
+    recipe "make-willow-pole-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Willow Pole Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+    }
+
+    recipe "shape-willow-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+    }
+
+    recipe "fit-picket-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+    }
+}
+
+battle {
+    equipment "rope-eye-loop-pole" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Rope-Eye Loop-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=140 reach=1 hands=2 block=5
+    modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "gut-strung-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Gut-Strung Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=300 reach=1 hands=2 block=5
+    modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "quilted-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Felt Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "felt-plate-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Felt-Plate Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "stirrup-iron-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Stirrup-Iron Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "pin-driver-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Pin-Driver Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "tent-pole-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Tent-Pole Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+    modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "horsehide-gauntlets" slot="arms" integrity=410 encumbrance=4 mirrors-item="Horsehide Gauntlets" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "wolf-hair-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Wolf-Hair Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "rope-eye-loop-pole" "Rope-Eye Loop-Pole"
+    term "equipment" "gut-strung-bow" "Gut-Strung Bow"
+    term "equipment" "quilted-felt-jerkin" "Quilted Felt Jerkin"
+    term "equipment" "felt-plate-cap" "Felt-Plate Cap"
+    term "equipment" "stirrup-iron-hatchet" "Stirrup-Iron Hatchet"
+    term "equipment" "pin-driver-maul" "Pin-Driver Maul"
+    term "equipment" "tent-pole-spear" "Tent-Pole Spear"
+    term "equipment" "horsehide-gauntlets" "Horsehide Gauntlets"
+    term "equipment" "wolf-hair-hood" "Wolf-Hair Hood"
+}

@@ -1,0 +1,179 @@
+pack "world"
+
+floor-life "28" {
+    weather "wind" 400
+    weather "clear" 280
+    weather "overcast" 160
+    weather "rain" 80
+    weather "fog" 40
+    weather "heat" 40
+    weather-note "The wind off the rim crosses ten kilometres of feather-grass without a pause and the grass answers it with one long dry hush, so the weather of the plain is the wind's strength and the light it brings in sideways, every tussock casting its shadow toward the core; rain falls only under the brown stain of the ceiling near the Fall, in the spring gales strands of grey beard lichen drive south over the tussocks and hang on every blade, and in the one lapse of the wind, the length of a breath, the herds lift their heads."
+    scarce "wood"
+}
+
+location "Quarrel Ford" {
+    kind "town"
+    safe #true
+    level-min 31
+    level-max 31
+    inn-price 4134
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 480 540
+    tavern-session 1080 1200
+    tavern-session 1200 1320
+}
+
+location "Bitter Well" {
+    kind "village"
+    safe #true
+    level-min 31
+    level-max 31
+    inn-price 4134
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-28-stair" {
+    from "Dunstan's Crown"
+    to "Quarrel Ford"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-well-road" {
+    from "Quarrel Ford"
+    to "Bitter Well"
+    minutes 120
+    hidden #false
+    encounter-rate 0
+}
+
+town "Quarrel Ford" {
+    tavern "The Tether"
+    describe "A felt tent at the end of the long rope on which every horse on the Bar is tied, a horsehair rope as thick as an arm on iron pins; whoever drinks here ties up on the rope and walks it hand over hand to the door, and inside, the ring of an iron picket ticks on its pin whenever a horse outside shifts, so that the whole room keeps the time of the herd."
+    house-dish "Tether Mutton and Chive"
+    house-drink "Soured Mare's Milk"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Bitter Well" {
+    tavern "The Tanners' Shed"
+    describe "A long shed of poles hung with hides in rows, so that the room is lit through grey leather and smells of salt and wet horse; the one table is a salt-crusted door laid on two curing frames, and the first cup poured for anyone new is the well's own."
+    house-dish "Well Curd in Whey"
+    house-drink "Tanners' Milk Spirit"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+errand "horsehair-for-the-rope-walk" {
+    title "Horsehair for the Rope-Walk"
+    giver "Quarrel Ford"
+    summary "The rope that ties every horse on the Bar is twisted from the mane and tail of stallions, since a mare's hair is too soft to hold, and the rope-walk by the Tether has used the last of the stock. It pays by the weight for manes cut from wild studs and for the cord-tails of jerboas, which the children twist into the lashing line."
+    needs "Stallion Mane" 8
+    needs "Jerboa Tail Cord" 3
+    reward-col 5800
+}
+
+errand "hides-for-the-salt" {
+    title "Hides for the Salt"
+    giver "Bitter Well"
+    summary "Every hide the Ford sells is soaked at Bitter Well in a well-water no one can drink, and the tanners are short of skins to soak. They pay for the pelts of the wolves that follow the herds and for the grey hides of the tent dogs left behind, which come out of the salt stiff enough to stand."
+    needs "Cull Wolf Pelt" 5
+    needs "Camp Dog Hide" 3
+    reward-col 6100
+}
+
+errand "pins-for-the-picket-line" {
+    title "Pins for the Picket Line"
+    giver "Quarrel Ford"
+    summary "An iron pin is the dearest thing on the Bar after salt, and a horse that pulls one makes a hundred. The smith is short of iron to draw new ones and pays for the pins of the camps that struck in the night, and for the hooves of studs shod by nothing but the plain."
+    needs "Tether Pin Iron" 3
+    needs "Stallion Hoof" 2
+    reward-col 6900
+}
+
+vendor "quarrel-ford-tavern" {
+    location "Quarrel Ford"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Soured Mare's Milk" price=700
+}
+
+vendor "quarrel-ford-grocer" {
+    location "Quarrel Ford"
+    smith #false
+    stock "Flour" price=16
+    stock "Salt" price=38
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "quarrel-ford-smith" {
+    location "Quarrel Ford"
+    smith #true
+}
+
+vendor "quarrel-ford-armorer" {
+    location "Quarrel Ford"
+    smith #false
+}
+
+vendor "quarrel-ford-general" {
+    location "Quarrel Ford"
+    smith #false
+    stock "Whey Draught" price=12402
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "quarrel-ford-apothecary" {
+    location "Quarrel Ford"
+    smith #false
+}
+
+vendor "bitter-well-tavern" {
+    location "Bitter Well"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Tanners' Milk Spirit" price=1300
+}
+
+vendor "bitter-well-grocer" {
+    location "Bitter Well"
+    smith #false
+    stock "Flour" price=17
+    stock "Salt" price=40
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
