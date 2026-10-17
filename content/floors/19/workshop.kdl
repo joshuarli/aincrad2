@@ -686,7 +686,7 @@ world {
         in-book "A Handle of Beech"
     }
 
-    recipe "fit-kemble-iron-fittings" {
+    recipe "fit-ralberg-iron-fittings" {
         craft "smithing"
         station "forge"
         tier "uncommon"

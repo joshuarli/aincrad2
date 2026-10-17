@@ -13,7 +13,7 @@ book "Iron Up Three Stairs" {
     teaches "make-turf-sabre"
     teaches "make-peg-driver"
     teaches "make-mast-oil-lamp"
-    teaches "fit-kemble-iron-fittings"
+    teaches "fit-ralberg-iron-fittings"
     min-proficiency 0
     from how="shop" id="ralberg-general"
     price 10900
