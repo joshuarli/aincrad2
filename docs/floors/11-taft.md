@@ -173,7 +173,7 @@ from. The Ferrars stocked it with tench and rudd. The tench lie buried in the mu
 pond shrinks and come up when it fills, and the rudd rise to the lamb-snow when it covers the
 water, taking the petals for flies.
 
-**The tower.** The Gorley Barrow is a long barrow, a mound as long as a street, in the middle
+**The tower.** The Gorley Barrow is a long barrow, a mound long enough to hide a flock, in the middle
 of the Rounds. The Gorleys kept their counting house in it, because chalk is dry and does not
 burn. The forecourt is two horns of chalk and a pair of portal stones, and the Old Tup stands
 in the mouth between them; while he stands there nobody goes in. It is climbed in three levels
@@ -212,13 +212,13 @@ tea. Down juniper, dark and slow, holds the ridges, and its berries ripen over a
 bourne bed there is sedge, and in the head when the water runs, bourne cress, with kingcup
 among it, round-leaved and glossy, which blisters the mouth. A pond grows nothing but what
 falls into it. The floor grows no grain and no orchard; Taft's gardens are turnips, broad
-beans, cabbage, sage and comfrey, with beds of thyme and burnet by the doors.
+beans, cabbage, sage and comfrey, with beds of thyme and burnet by the doors, cowslip roots along the garth walls and an elder cutting in the corner.
 
 The down ewe is the herbivore, and the rest is arranged round her. She crops the turf, short
 turf keeps the ground open, and open ground is what larks, wheatears and hares want: the down
 hare lies in it all year, the down wheatear comes to the short grass in the warm months, and
 the thicket roe step out of the Holt's edge at first and last light to graze its margin. The
-bell wether eats as the ewes do. The chalk ram eats what a ewe leaves, the tips of the
+bell wether eats as the ewes do. The chalk ram eats what a ewe leaves, the tips and ripe berries of the
 juniper, and the old tup eats the forecourt turf that no ewe will graze, which is why it is
 long.
 
@@ -264,7 +264,7 @@ the highest office is a steward who is dead.
 this family's cousins, and what a veteran learned from the ram is half right here: the horn
 and the herd are the same, but a down has no cliff and no keeper to frighten a herd, so the
 flock keeps the habits of the pen without the pen. The **Down Ewe** is the flock's ewe:
-hornless, lean, a lamb at heel. She never stands alone. Five or six bunt the front rank in
+hornless, lean, a lamb at heel. She never stands alone. Three or four bunt the front rank in
 file with the lambs coming behind, and when one falls the rest bolt as one; the fight is
 whether the file breaks before the rank does. The **Bell Wether** is the flock that its bell
 makes. A horned wether, strapped at the shearing, he does nothing but stand and ring, and
@@ -386,7 +386,7 @@ Design reasons the content does not state:
 - Leather is white and stiff. There is no oak on the floor to tan with, so a hide is salted,
   scraped and rubbed white with whiting, which is ground chalk; whiting polishes horn too.
 - The cooks have mutton, hare, trout and grayling, cress, mushrooms and thyme, and hard bread
-  baked from Kemble's flour. A mutton pot with thyme and juniper is the shearing supper. Cider
+  baked from Kemble's flour. Mutton is hung through the cold months in the Fold's wool barn until it is dark and dry as bark, and a mutton pot with thyme and juniper is the shearing supper. Cider
   comes down from the lanes, and Taft makes cowslip wine and elderflower cordial. Its salve is
   wool grease and thyme, and comfrey and mullein are the rest of its medicine.
 - The keys that finish good gear come from fights read rightly: the Old Tup's right horn, the
@@ -414,7 +414,7 @@ counts what is left.
   it that Taft's children have seen and nobody has landed.
 - The highest swell of the downs, with a round barrow on it, which Taft calls the top.
 - The people who set the standing stones, and what for, and the flower of the barrow rounds.
-- Whoever cast the first bell, whose pattern all of Taft's bells keep.
+- Whoever first made the bell, whose pattern all of Taft's bells keep.
 - Whoever dug and lined Hallam's Pond, and the breed of the flocks, which Taft calls ewes and
   wethers.
 

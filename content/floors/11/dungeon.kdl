@@ -101,7 +101,7 @@ hidden-room "barrow-grave-goods" {
 hidden-room "dacres-sitting-niche" {
     location "Dacre's Cut"
     difficulty 1200
-    describe "A niche behind the last block of the chamber, deep enough to sit in, where the tallyman's count comes only as a murmur and a person can hear their own breath."
+    describe "A niche behind the last block of the chamber, big enough to sit in, where the tallyman's count comes only as a murmur and a person can hear their own breath."
     quiet
 }
 

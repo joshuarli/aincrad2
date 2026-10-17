@@ -558,7 +558,7 @@
       ],
       "furnish_slots": 4,
       "describe": "A room cut back into the face of the town's chalk pit and fronted with flint, white-walled, dry in the wettest month and cool in the hottest, with a shelf cut into the wall to keep food on.",
-      "drawback": "Every house in Taft was built out of this pit, and when a wall is wanted the cutters work the face outside the door from first light."
+      "drawback": "Every house in Taft was built out of this pit, and when a wall is wanted the cutters work the face outside the door, and the white dust comes in under it."
     },
     {
       "card": "dwelling",
@@ -594,7 +594,7 @@
       ],
       "furnish_slots": 5,
       "describe": "A room on the downhill side of the town wall with a shutter on the Washpool, where the flocks are washed before shearing and the clay-lined water holds the last of the bourne through the dry months.",
-      "drawback": "On the morning the flocks come in to be shorn they are washed below the window from first light, and the whole slope bleats."
+      "drawback": "On the morning the flocks come in to be shorn they are washed below the window all forenoon, and the whole slope bleats."
     },
     {
       "card": "dwelling",
@@ -612,7 +612,7 @@
       ],
       "furnish_slots": 4,
       "describe": "A room over the end of the wool barn, floored with fleece boards and warm all year from the sorted wool stacked below, with a loom set under the roof window.",
-      "drawback": "In the shearing week fleeces go up and down the ladder beside the bed from before light."
+      "drawback": "In the shearing week fleeces go up and down the ladder beside the bed all night."
     },
     {
       "card": "dwelling",
@@ -704,7 +704,7 @@
       ],
       "furnish_slots": 6,
       "describe": "A hurdle-cutter's house and yard at the edge of the town, hazel stacked to season along one wall, a long bench for splitting, a loom in the back room and a rack under the eaves for hare and mutton.",
-      "drawback": "Cut hazel is delivered at all hours and dropped from the cart, and the yard is never quiet before dawn."
+      "drawback": "Cut hazel is dropped from the cart at all hours, and the stacks are turned over by lantern."
     },
     {
       "card": "dwelling",
@@ -723,7 +723,7 @@
         "cellar"
       ],
       "furnish_slots": 6,
-      "describe": "Half the wool barn let as a house: the long floor where fleeces were sorted is a hall for six, with a forge at one end for the shearers' blades and a cellar under the weighing floor.",
+      "describe": "Half the wool barn let as a house: the long floor where fleeces were sorted is a hall for six, with a forge at one end that a shearer built rather than carry his blades to Taft, and a cellar under the weighing floor.",
       "drawback": "The other half is still a wool barn, and in the shearing week the carts come through the hall."
     },
     {
