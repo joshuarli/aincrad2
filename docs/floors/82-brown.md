@@ -331,35 +331,37 @@ Design reasons the content does not state:
   Limeburn for gloves, and down one to Ropehead on 81, where it is cut into pads for the lip of the cliff. Fan-palm
   fibre, combed from the leaf bases in the wet weeks and spun, goes both ways: up for net cord, down for the wrap of a
   rope where it lies on the lip. The fetchers carry the hamlet's hides up the Roof Stair and bring ash and oil down it,
-  and the Chine is the carriers' road, where Drinkwater sells the Cup's water by the jar and a night at the Loft. - What
-  Drinkwater buys it buys from somewhere named. Flour comes up thirty-four from the mills of Lindarth on 48. Steel in
-  bars, for the skinning knife, the spear head and the gatherer's hook, comes up ten from Dukhmalt on 72. Flax cloth
+  and the Chine is the carriers' road, where Drinkwater sells the Cup's water by the jar and a night at the Loft.
+- What Drinkwater buys it buys from somewhere named. Flour comes up thirty-four from the mills of Lindarth on 48. Steel
+  in bars, for the skinning knife, the spear head and the gatherer's hook, comes up ten from Dukhmalt on 72. Flax cloth
   comes up three from Ruhtara on 79, through the Tubes of Kamapar and up the Stack, for bindings first and wear after.
-  Stockfish, hard as a board and hung on nails along the shelves for the days the herd is far, comes up twenty-four from
-  Stockfish Sound on 58. Fulmar oil for the lamps comes up one from Ropehead on 81, with the pith wicks. From above come
-  kelp ash for the deer hides and seal oil to dress them, down one from Haulout on 83; burnt lime for the monitor hide,
-  down three from Limeburn on 85 through Netline; and a little dead bristlecone, down four from Drywood on 86, for the
-  lids of the Reserve's jars and the posts of the Shelf Houses' doors. Flour, steel and cloth are the dear things: a
-  knife is handed down, and a binding is washed and used again. - A flight is a road for goods only once its floor boss
-  is down, and this table describes the castle with every flight open. Between 81 and 82 that is the Old Fulmar on the
-  Landing of the Stack: until she is down nothing comes up the Stair Cleft, Drinkwater has no flour, steel, cloth,
-  stockfish or oil, and the hides stack on the shelf roofs. Between 82 and 83 it is the Tor Dam at the foot of the Roof
-  Stair: until a raid has taken her nothing goes up, Haulout buys no hide or fibre and sends no ash or oil, and the Hide
-  Shed limes with the poorer ash of burnt palm leaf. - Wood is scarce, and the content marks it so. The only wood that
-  grows on the floor is fan-palm stem, hard-rinded and soft at the heart, cut by stint from a tree the wind has thrown
-  or one that has died and claimed by the household whose stand it is; a living palm is never felled, for it is the sap,
-  the fibre and the shade. It makes every haft, frame, ladder and rung. Leather is deer and monitor, limed and dressed.
-  Armour is a jerkin of studded monitor hide over a quilt of palm fibre, and a shield is a round of deer hide on a hoop
-  of palm stem. The shop's weapons are the country's: the ring spear, a palm-stem shaft three paces long with a steel
-  head and a crossbar, for the Nest Mothers; the hook pole, a staff with a bone hook, for a gourd and for a hatchling in
-  a crown; the skinning knife; the sling; and the binding, a roll of cloth sold as a weapon. Swords come up from below
-  and are scarce. The lamps burn fulmar oil on pith wicks. - The cooks have venison roasted on a flat red stone, marrow
-  broth with a strap boiled in it, seed cake, gourd stewed with orache, quail in palm leaf in the ashes, bleak fried in
-  venison fat, silverside dried on the roofs, tilapia grilled, mudfish stewed through with sap vinegar. The drink is
-  stand sap, fresh and fermented, kept in the Cold Cleft. Medicine is the Mud's brine to wash a bite, kelp-ash lye on
-  its edges, a binding drawn tight and left three days, and the flower's root chewed on a long walk. - The keys that
-  finish good gear come from fights read rightly: a Brown Monitor's jaw plate, a Nest Mother's throat scale, a Palm
-  Hatchling's forefoot, the Waterhole Monitor's tail bone, the Tor Dam's hind claw and the two fish.
+  Stockfish, hard as a board and hung on nails along the shelves for the days the herd is far, comes up twenty-four
+  from Stockfish Sound on 58. Fulmar oil for the lamps comes up one from Ropehead on 81, with the pith wicks. From
+  above come kelp ash for the deer hides and seal oil to dress them, down one from Haulout on 83; burnt lime for the
+  monitor hide, down three from Limeburn on 85 through Netline; and a little dead bristlecone, down four from Drywood
+  on 86, for the lids of the Reserve's jars and the posts of the Shelf Houses' doors. Flour, steel and cloth are the
+  dear things: a knife is handed down, and a binding is washed and used again.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 81 and 82 that is the Old Fulmar on the Landing of the Stack: until she is down nothing comes up the
+  Stair Cleft, Drinkwater has no flour, steel, cloth, stockfish or oil, and the hides stack on the shelf roofs. Between
+  82 and 83 it is the Tor Dam at the foot of the Roof Stair: until a raid has taken her nothing goes up, Haulout buys
+  no hide or fibre and sends no ash or oil, and the Hide Shed limes with the poorer ash of burnt palm leaf.
+- Wood is scarce, and the content marks it so. The only wood that grows on the floor is fan-palm stem, hard-rinded and
+  soft at the heart, cut by stint from a tree the wind has thrown or one that has died and claimed by the household
+  whose stand it is; a living palm is never felled, for it is the sap, the fibre and the shade. It makes every haft,
+  frame, ladder and rung. Leather is deer and monitor, limed and dressed. Armour is a jerkin of studded monitor hide
+  over a quilt of palm fibre, and a shield is a round of deer hide on a hoop of palm stem. The shop's weapons are the
+  country's: the ring spear, a palm-stem shaft three paces long with a steel head and a crossbar, for the Nest Mothers;
+  the hook pole, a staff with a bone hook, for a gourd and for a hatchling in a crown; the skinning knife; the sling;
+  and the binding, a roll of cloth sold as a weapon. Swords come up from below and are scarce. The lamps burn fulmar
+  oil on pith wicks.
+- The cooks have venison roasted on a flat red stone, marrow broth with a strap boiled in it, seed cake, gourd stewed
+  with orache, quail in palm leaf in the ashes, bleak fried in venison fat, silverside dried on the roofs, tilapia
+  grilled, mudfish stewed through with sap vinegar. The drink is stand sap, fresh and fermented, kept in the Cold
+  Cleft. Medicine is the Mud's brine to wash a bite, kelp-ash lye on its edges, a binding drawn tight and left three
+  days, and the flower's root chewed on a long walk.
+- The keys that finish good gear come from fights read rightly: a Brown Monitor's jaw plate, a Nest Mother's throat
+  scale, a Palm Hatchling's forefoot, the Waterhole Monitor's tail bone, the Tor Dam's hind claw and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Brown
 Deer** (Venison), about all day and all year on the open grass between the Near Stand and the Long Stand; and the **Rasp
