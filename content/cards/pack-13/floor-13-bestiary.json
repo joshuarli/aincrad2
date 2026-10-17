@@ -148,7 +148,7 @@
         "pinned with a sting",
         "speared"
       ],
-      "description": "The wasp hangs a moment on the wall face, stills its wings and stabs, and the fighter it has struck stands stupid while it goes back to its cells."
+      "description": "The wasp hangs a moment on the wall face, stills its wings and stabs, and the fighter it has struck stands slack where he was hit while it goes back to its cells."
     },
     {
       "card": "move",
@@ -1440,7 +1440,7 @@
         "quieted",
         "stilled"
       ],
-      "description": "What the raid believes a smoked nest does: the note stays low, the mouth stays shut and the queen does not come out."
+      "description": "The quiet the raid has been told of: smoke put to the mouth, the note sinking low and the nest hanging still. A nest has never gone quiet for smoke; the note sinks low before every file, and the file follows it."
     },
     {
       "card": "move",
@@ -1853,7 +1853,7 @@
         "drew in",
         "cringed"
       ],
-      "description": "What the raid believes she does when the shutters are open: she draws her wings in round her and hangs back from the light."
+      "description": "The flinch the raid has been told of: the shutters thrown open and the great wings drawing in round her as she hangs back from the light. She has never drawn in from it; she drops toward the light, because that is where the raid stands."
     },
     {
       "card": "monster",
@@ -1997,7 +1997,7 @@
         "boldness": 450,
         "retreat_below": 500,
         "focus": "nearest",
-        "notes": "Stings to keep a fighter, not to kill one, and goes straight back to its wall after the first sting. Whatever else is on the terrace is what finishes the stunned fighter."
+        "notes": "Stings to keep a fighter, not to kill one, and holds a long dodge after the first sting, so that what follows the stun is mostly whatever else is on the terrace."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2356,7 +2356,7 @@
         "boldness": 500,
         "retreat_below": 400,
         "focus": "nearest",
-        "notes": "Hangs in the air at the blossom and does not close. It keeps outside the length of a sword and fights with a tongue as long as a hand, so the fight is the closing, and inside the reach of the tongue it has nothing to fight with."
+        "notes": "Hangs in the air at the blossom and does not close. The tongue snares first and lashes after, and the moth gives no ground to follow a fighter who backs off, so the fight is whoever closes."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2442,7 +2442,7 @@
         "boldness": 800,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Lives drunk on the fruit that has gone to a thin wine in the hollows at the wall feet, and opens off balance. The charge veers on the run and the animal lands doubled and slow to rise, so the first charge is the fight."
+        "notes": "Lives drunk on the fruit that has gone to a thin wine in the hollows at the wall feet. Its first charge is wild and veers on the run, and the long recovery after it leaves the animal doubled and slow to rise, so the first charge is the fight."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2625,7 +2625,7 @@
         "boldness": 500,
         "retreat_below": 600,
         "focus": "nearest",
-        "notes": "Lies in a chink of the wall at the height of a hand and is not seen until it has bitten. It makes one venomous strike and goes back into the stone, and is out again only for a hand."
+        "notes": "Lies in a chink of the wall at the height of a hand and is not seen until it has bitten. It makes one venomous strike and holds a long dodge as it withdraws into the stone, and comes out again only for a hand."
       },
       "group_min": 1,
       "group_max": 2,

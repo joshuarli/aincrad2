@@ -97,7 +97,7 @@ battle {
         interrupt by="stagger"
     }
 
-    // What the raid believes a smoked nest does: the note stays low, the mouth stays shut and the queen does not come out.
+    // The quiet the raid has been told of: smoke put to the mouth, the note sinking low and the nest hanging still. A nest has never gone quiet for smoke; the note sinks low before every file, and the file follows it.
     ability "the-paper-queen-smoke-hush" tags="melee heavy pointed natural the-smoke-cure" {
         intent "damage" "single"
         phases startup=24 resolve=3 recovery=32

@@ -170,7 +170,7 @@ battle {
         cooldown 280
     }
 
-    // What the raid believes she does when the shutters are open: she draws her wings in round her and hangs back from the light.
+    // The flinch the raid has been told of: the shutters thrown open and the great wings drawing in round her as she hangs back from the light. She has never drawn in from it; she drops toward the light, because that is where the raid stands.
     ability "the-roost-mother-light-shrink" tags="melee heavy blunt natural the-shuttered-light" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=40

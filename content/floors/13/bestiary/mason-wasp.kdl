@@ -15,7 +15,7 @@ battle {
     cue "mason-wasp-legs-dangling"
     cue "mason-wasp-wings-stilling"
 
-    // The wasp hangs a moment on the wall face, stills its wings and stabs, and the fighter it has struck stands stupid while it goes back to its cells.
+    // The wasp hangs a moment on the wall face, stills its wings and stabs, and the fighter it has struck stands slack where he was hit while it goes back to its cells.
     ability "mason-wasp-keeping-sting" tags="melee skill pointed natural" {
         intent "damage" "control" "single"
         phases startup=14 resolve=1 recovery=24
