@@ -1,0 +1,214 @@
+pack "world"
+
+floor-life "21" {
+    weather "clear" 300
+    weather "overcast" 200
+    weather "rain" 170
+    weather "wind" 130
+    weather "fog" 120
+    weather "snow" 80
+    weather-note "The light is white before the leaf and green after it and never still: under a stand in leaf the ground is lit in coins that move, and before the leaf each pond holds the whole bare wood upside down; the drip from the roof falls all day over the core, the corduroy of the tar road is slick where it is wet, and when the wind stops the whole Chain can be heard going over its dams."
+    scarce "metal"
+    tempering-key "Lodge Mother's Tail Scute"
+    tempering-key "Ashrack's Long Tine"
+    tempering-key "Whole Elk Rack"
+}
+
+location "Pitchfall" {
+    kind "town"
+    safe #true
+    level-min 23
+    level-max 23
+    inn-price 2938
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Third Dam" {
+    kind "village"
+    safe #true
+    level-min 23
+    level-max 23
+    inn-price 2938
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-21-stair" {
+    from "Dunstan's Crown"
+    to "Pitchfall"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-21-dam-road" {
+    from "Pitchfall"
+    to "Third Dam"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+town "Pitchfall" {
+    tavern "The Spile House"
+    describe "Alder spiles hang from every beam of the long room, each a hand long and split along its groove, tied in bundles by the year, each year's in a different bast, so that the ceiling is a calendar of cut and knotted bundles that goes back further than anyone at the tables; the spiles for the coming sap-run are cut through the winter on the bench by the door."
+    house-dish "Bark-Baked Perch"
+    house-drink "Sap Wine"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Third Dam" {
+    tavern "The Pole Shed"
+    describe "The poles for the autumn laying stand on end round the walls of the shed in rows, the stack of each household tied with its own bast and its own notch cut in the top of the outermost pole, and the tables stand between them; in the weeks before the laying the roof is held up by what the beavers are going to eat."
+    house-dish "Roe with Cowberry"
+    house-drink "Rowan Cup"
+    kitchen-fee 7
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "pitchfall-tavern" {
+    location "Pitchfall"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=48
+    stock "Sap Wine" price=940
+}
+
+vendor "pitchfall-grocer" {
+    location "Pitchfall"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=18
+    stock "Sugar" price=14
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=16
+    stock "Mast Ham" price=1060
+    stock "Cowberry Cuttings" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "pitchfall-smith" {
+    location "Pitchfall"
+    smith #true
+}
+
+vendor "pitchfall-armorer" {
+    location "Pitchfall"
+    smith #false
+}
+
+vendor "pitchfall-general" {
+    location "Pitchfall"
+    smith #false
+    stock "Sap-Run Draught" price=8814
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "pitchfall-apothecary" {
+    location "Pitchfall"
+    smith #false
+}
+
+vendor "third-dam-tavern" {
+    location "Third Dam"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=50
+    stock "Rowan Cup" price=490
+}
+
+vendor "third-dam-grocer" {
+    location "Third Dam"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=19
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=9
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Cowberry Cuttings" price=8
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Last Kiln" {
+    location "Kilnside"
+    describe "At the brink the last kiln stands ruined, a ring of fitted granite hip-high with its tar gutter still black along the lowest course and young birches growing out of its floor and leaning over the drop, and past it the last row of stems, white against cloud. At dusk the sun comes in level across the whole floor and lights each stem on its one side, and the evening air goes out over the lip and takes the loose bark with it: curls of white bark lift off the kiln floor, one and then dozens, and go out over the drop against the cloud, falling a very long way."
+    best-at "dusk"
+}
+
+vista "The Wood Upside Down" {
+    location "The Held Water"
+    describe "Before the leaf the pond holds the whole bare wood upside down, every white stem and every black-footed alder standing in the water as far down as it stands in the air, and the drip from the roof breaks the picture into rings that widen and run into one another; the Tall Kiln stands on its own reflection at the north shore, with the beavers' lodge a dark mound at its foot."
+    best-at "overcast"
+}
+
+errand "quills-for-the-burn-tallies" {
+    title "Quills for the Burn Tallies"
+    giver "Pitchfall"
+    summary "The watcher of a kiln keeps the tally of every burn on a roll of bark in a quill dipped in tar, and sweeps the vent with a fox's brush when the fire is drawn. The quills are short this year and the brushes worn to the wood. The watchers pay for raven quills and sooty brushes, and give up the stone that has struck the Plate on the morning of the sap-run for as long as any of them can say, worn smooth, to whoever brings them."
+    needs "Ash Raven Quill" 4
+    needs "Sooty Fox Brush" 3
+    reward-key "Sap-Run Stone"
+    reward-col 4700
+}
+
+errand "hides-for-the-raft-lashings" {
+    title "Hides for the Raft Lashings"
+    giver "Pitchfall"
+    summary "The casks of the kilns across the pond come over on rafts of poles lashed on two empty casks, and the lashings are strips of elk hide that stretch with the wet and go in a season. The raftmen pay for bull and cow hides by the pair, and for the tines of the bulls, which they cut into pegs, and put in a book of the burners' own with a hook in it that the watchers would not otherwise part with."
+    needs "Bull Elk Hide" 3
+    needs "Cow Elk Hide" 3
+    needs "Rack Tine" 2
+    reward-book "A Hook for the Vent"
+    reward-col 5500
+}
+
+errand "pelts-before-the-thaw" {
+    title "Pelts Before the Thaw"
+    giver "Third Dam"
+    summary "The pelts of the pond mink and the white ermine go up the stair to the lakes for the hoods and cuffs of the boat-keepers, and the traders who carry them stand at the Pole Shed in the weeks before the thaw. They pay by the pair, and add a measure of the dark sugar boiled from the first cut of sap, which Third Dam makes none of."
+    needs "Mink Pelt" 4
+    needs "Ermine Pelt" 4
+    reward-ingredient "Sap Sugar"
+    reward-col 4900
+}
+
+shelf "pitchfall-general" {
+    stock "Sap Bait" price=345
+    stock "Iron by the Count" price=11700
+    stock "Red Hide and Tar" price=8200
+    stock "The Spile House Table" price=7020
+    stock "Sap, Rowan and Cup" price=8190
+    stock "The Chain's Three Waters" price=4680
+}

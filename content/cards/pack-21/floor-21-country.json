@@ -1,0 +1,603 @@
+{
+ "part": "floor-21-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "seven-pits",
+   "name": "Seven Pits",
+   "floor": 21,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "Seven round pits in a row on the granite shelf where the tar road comes down off the backs, the first dug after the Pit fell in and dug on rock, each lined in fitted stone with a ring of char round its lip; the Blazed Birch stands at the bend among them, black and furrowed to a man's height and white above, propped with a tarred post, and on a cold night a line of wolves lies in the char of the pits that are still warm.",
+   "connects": [
+    {
+     "to": "pitchfall",
+     "minutes": 20
+    },
+    {
+     "to": "peeled-row",
+     "minutes": 25
+    },
+    {
+     "to": "flood-meadow",
+     "minutes": 35
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "kiln-wolf",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "tar-fox",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "ash-raven",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "birch-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "flood-meadow",
+   "name": "Flood Meadow",
+   "floor": 21,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "A flat of coarse sedge that was the second pond's bed, cut through by the Burn and by the beavers' straight-sided canals, the Cuts, choked with lily; the tar road crosses them at Bitten Ford, where the corduroy has sunk and a party wades, and in the thaw the sedge stands flooded and the pike lie in it across the ford.",
+   "connects": [
+    {
+     "to": "pitchfall",
+     "minutes": 30
+    },
+    {
+     "to": "third-dam",
+     "minutes": 35
+    },
+    {
+     "to": "seven-pits",
+     "minutes": 35
+    },
+    {
+     "to": "the-held-water",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "cow-elk",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "meadow-pike",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "dam-beaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "girdle-vole",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "peeled-row",
+   "name": "Peeled Row",
+   "floor": 21,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "A line of grey stems the peelers stripped in one summer and found dead the next, standing on their feet with the woodpeckers' holes in their broken tops and white droppings under the holes; at the end of the row is Locked Racks, the elk's rutting clearing, where two racks hang locked together in a birch fork at its edge.",
+   "connects": [
+    {
+     "to": "seven-pits",
+     "minutes": 25
+    },
+    {
+     "to": "kilnside",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "stump-owl",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "snow-ermine",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "rut-elk",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    },
+    {
+     "monster": "birch-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "kilnside",
+   "name": "Kilnside",
+   "floor": 21,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "The belt of wind-thinned birch along the east, bright and loud with leaves, running out to the lip; on its landward side Axe Hill lifts its flat moss top, where the cock grouse hold their ground, and at the brink the last kiln stands ruined, a ring of fitted granite hip-high with its tar gutter still black along the lowest course and birches growing out of its floor.",
+   "connects": [
+    {
+     "to": "pitchfall",
+     "minutes": 40
+    },
+    {
+     "to": "peeled-row",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "wood-grouse",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "birch-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "snow-ermine",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "rut-elk",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-held-water",
+   "name": "The Held Water",
+   "floor": 21,
+   "kind": "water",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "The deepest and coldest pond on the floor, behind the Third Dam: alder carr at the water, old black-footed birch above it, moss on everything and drip falling in the pond all day, in a light that is dim and green and the air still; the beavers' lodge is a mound of sticks and mud as high as a house against the foot of the Tall Kiln on the north shore.",
+   "connects": [
+    {
+     "to": "third-dam",
+     "minutes": 15
+    },
+    {
+     "to": "flood-meadow",
+     "minutes": 30
+    },
+    {
+     "to": "the-char-floor",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "dam-beaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "pond-mink",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "meadow-pike",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "cow-elk",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "first-thaw",
+   "name": "First Thaw",
+   "floor": 21,
+   "kind": "field",
+   "safe": false,
+   "hidden": true,
+   "level_min": 23,
+   "level_max": 24,
+   "description": "A ring of bare ground and green moss at the spring where the Burn rises, up the slope behind the boulder that sits on the stair like a lid, open in the hardest snow because the roof's water arrives warmer than the air; a pool lies in the middle of it, clear to the stones at the bottom.",
+   "connects": [
+    {
+     "to": "pitchfall",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "snow-ermine",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "kiln-wolf",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "stump-owl",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "ash-raven",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-bare-floor",
+   "name": "The Bare Floor",
+   "floor": 21,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 24,
+   "level_max": 24,
+   "description": "The floor of the Mouth, the open top of the Tall Kiln: packed ash with young birch grown out of the char round it in a ring, a stair of rough steps going out through the roof on the far side, and the roof's draught coming down the stair so that this is the coldest place on the floor.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "burners-felling-axe",
+   "name": "Burner's Felling Axe",
+   "type": "hand-axe",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 364,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 17730,
+   "sell_price": 5910,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A short axe with a birch helve, the bit ground to a sliver of Kemble steel and the poll bored for a thong; the burner fells his charge of stems with it and takes the bark off the log with the back of the head."
+  },
+  {
+   "card": "weapon",
+   "id": "peelers-spud",
+   "name": "Peeler's Spud",
+   "type": "spear",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 346,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 18110,
+   "sell_price": 6037,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A birch stave as long as a man with a flat spade of iron socketed to the end, the tool that slips under the bark at the sap-run and lifts the sheet off the stem like a sleeve; the edge is not sharp and the point is."
+  },
+  {
+   "card": "weapon",
+   "id": "burners-vent-hook",
+   "name": "Burner's Vent Hook",
+   "type": "billhook",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 100,
+   "durability": 358,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 18490,
+   "sell_price": 6163,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "The long hook that the watcher of a kiln keeps by the vent, to draw a charred stem out of the fire or a plug out of a door; the beak is turned so that it takes a limb or a shield arm off line as it takes a log."
+  },
+  {
+   "card": "weapon",
+   "id": "spile-knife",
+   "name": "Spile Knife",
+   "type": "knife",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 18870,
+   "sell_price": 6290,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A narrow knife with a handle of birch burl, kept by every household for the notch in the twig on the morning of the sap-run and for the cut round a stem at the peeling; the edge is a hair and is kept so."
+  },
+  {
+   "card": "weapon",
+   "id": "birch-stave-bow",
+   "name": "Birch Stave Bow",
+   "type": "bow",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 3,
+   "penetration": 140,
+   "durability": 340,
+   "encumbrance": 3,
+   "upgrade_cap": 5,
+   "buy_price": 19250,
+   "sell_price": 6417,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A bow of a single birch stave backed with elk sinew laid on in hot glue and bound in tarred bast, drawn to the ear and slow to draw; it is for what stands off, or stoops, and a party that has one is glad of it when a hawk is in the stems."
+  },
+  {
+   "card": "weapon",
+   "id": "tar-paddle",
+   "name": "Tar Paddle",
+   "type": "staff",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 19630,
+   "sell_price": 6543,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "The paddle that stirs the tar on a pit's floor, a pole of birch with a blade at the end black to the shoulder; it is held in two hands, it strikes with the flat, and nothing sticks to it that was not meant to."
+  },
+  {
+   "card": "weapon",
+   "id": "door-plate-mallet",
+   "name": "Door-Plate Mallet",
+   "type": "hammer",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 20010,
+   "sell_price": 6670,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A mallet with a head cut from a birch butt and banded in iron, made to knock the clay plugs out of a kiln's low doors and to strike the Plate when a kiln blows; the head is as heavy as a ham and about as quick."
+  },
+  {
+   "card": "weapon",
+   "id": "burl-club",
+   "name": "Burl Club",
+   "type": "mace",
+   "floor": 21,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 110,
+   "durability": 366,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 20390,
+   "sell_price": 6797,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-smith"
+    }
+   ],
+   "flavor": "A club cut whole from a birch burl, the knot left on the head for weight and the grain curled so tight that it rings; the peelers keep one on the dray for the ponies, and the wolves at a pit have not been told it is not a weapon."
+  },
+  {
+   "card": "weapon",
+   "id": "old-bull-bow",
+   "name": "Old Bull Bow",
+   "type": "bow",
+   "floor": 21,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "pierce",
+   "accuracy": 6,
+   "penetration": 220,
+   "durability": 372,
+   "encumbrance": 3,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 39800,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "ashrack-the-standing-bull"
+    }
+   ],
+   "flavor": "A bow of the two longest tines of the oldest rack on the floor, spliced at the grip and backed with the bull's own sinew; it draws like a rack being turned, and there is no stooping bird it does not reach."
+  },
+  {
+   "card": "armor",
+   "id": "red-elk-bracers",
+   "name": "Red Elk Bracers",
+   "floor": 21,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 3,
+   "durability": 404,
+   "buy_price": 64300,
+   "sell_price": 21433,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-armorer"
+    }
+   ],
+   "flavor": "Bracers of elk hide tanned in birch bark until they are red and curried with tar to keep the wet and the lice out, laced at the forearm with a thong of the same hide; they smell of the stand the elk was cut from."
+  },
+  {
+   "card": "armor",
+   "id": "tar-curried-leggings",
+   "name": "Tar-Curried Leggings",
+   "floor": 21,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 71800,
+   "sell_price": 23933,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "pitchfall-armorer"
+    }
+   ],
+   "flavor": "Leggings of roe hide, bark-tanned and curried with tar until they are black to the knee, made to take the wet of Bitten Ford and the nip of a pike without being the worse for either."
+  }
+ ]
+}

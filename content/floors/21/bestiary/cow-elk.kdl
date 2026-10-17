@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Cow Elk. The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp, and a cow who is hurt or alone is as hard to turn as a bull.
+
+world {
+    monster "Cow Elk" {
+        level 23
+        col-min 29700
+        col-max 30900
+        drop "Cow Elk Hide" chance=600 quantity=1
+        drop "Elk Hoof Horn" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "cow-elk-ears-flat-back"
+    cue "cow-elk-forehoof-lifting"
+    cue "cow-elk-head-up-and-round"
+    cue "cow-elk-forelegs-rearing"
+
+    // The forehooves come down on a foot or a shin like blunt chisels, one cow after another along the rank.
+    ability "cow-elk-rank-stamp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=10
+            }
+        }
+        telegraph at=0 cue="cow-elk-ears-flat-back" specificity=1
+        telegraph at=8 cue="cow-elk-forehoof-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Alone or cornered she rears and comes down on whatever stands between her and the calf, and a cow with a calf is as hard to stop as a bull.
+    ability "cow-elk-calf-guard" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="cow-elk-head-up-and-round" specificity=1
+        telegraph at=14 cue="cow-elk-forelegs-rearing" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "cow-elk-hooves" slot="jaws" natural=#true {
+        weapon family="cow-elk-hooves" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cow-elk-rank-stamp"
+        grants "cow-elk-calf-guard"
+    }
+
+    equipment "cow-elk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // The rank stamps at a shin and the herd bolts as one when a cow falls; a cow that is alone or cornered rears and comes down with her whole weight, so do not corner one.
+    species "cow-elk" body="ox" doctrine="herd" bulk=1800 tags="beast ox fodder" mirrors-monster="Cow Elk" {
+        attribute "might" 14
+        attribute "agility" 10
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cow-elk-hooves"
+        natural "cow-elk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cow-elk-ears-flat-back" "the ears laid flat back on the long head"
+    term "cue" "cow-elk-forehoof-lifting" "a narrow forehoof lifted to the knee"
+    term "cue" "cow-elk-head-up-and-round" "the head thrown up and round to the calf"
+    term "cue" "cow-elk-forelegs-rearing" "both forelegs rearing off the ground"
+    term "ability" "cow-elk-rank-stamp" "rank stamp"
+    term "ability" "cow-elk-calf-guard" "calf guard"
+    term "equipment" "cow-elk-hooves" "forehooves"
+    term "species" "cow-elk" "cow elk" plural="cow elk"
+}

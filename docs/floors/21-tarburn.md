@@ -3,7 +3,7 @@
 Birch upland and beaver meadows, bark and tar kilns. Plain country, the first of the Lakes and
 the North, and a floor that is crossed on the tops of dams.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/21/` and `content/cards/pack-21/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
@@ -460,3 +460,25 @@ saying made true, and nobody now can be told it is not so.
   and the legs black with tar are the Kiln Wolf's. The Tall Kiln, the places, the game and the
   three waters are the book's.
 - **Against the spine.** None.
+- **In the content, where the compiler or the importer cannot say what the book says.** The
+  floor has six zones and the boss room, so Axe Hill is a part of Kilnside and Locked Racks the
+  end of Peeled Row, the Skinned Pond and the Lost Burn are only in the words, and the Unlit Kiln is
+  a hidden room of Seven Pits; First Thaw is the one hidden zone. The tower's third level is the
+  Mouth and its boss room the Bare Floor in the middle of it, where the book has Ashrack stand in
+  the Mouth. A group is at most four, so a line of wolves is three or four and the ravens at a pit
+  four, not five and six. The importer gives no species a way to step back and a status only moves
+  stats: a flask thrown into the line burns the one it hits, not the line; a herd's cows are fought
+  by the herd doctrine, which presses on, so the book's cows that never follow a party that backs
+  away are not in the content; the Kiln Wolf is a wolf-pack fighter whose doctrine fires only its
+  family's tarred snap, so its two own moves are in the cards and seen in a fight under no doctrine
+  yet; the beaver's slap does not call the pond, so the Lodge Mother's first phase brings two Dam
+  Beavers and the floor boss's last phase brings Ash Ravens, since a boss's cards ask for exactly one
+  phase with reinforcements. A creature's own moves are granted through its first natural weapon, so
+  breaking the Lodge Mother's tail takes every blow of her own and leaves her teeth, and breaking
+  Ashrack's rack takes every blow of his own and leaves his hooves. A game has one range of hours or
+  none, so the Meadow Roe has none and the Carr Hen is an autumn bird for all its hours; Spout Sap is
+  a spring plant, Pond Pollen a summer one and Frost Rowan one of autumn and winter, since a season
+  is the finest the compiler keeps. A water has one place: the Burn is fished at Pitchfall, the Cuts
+  at Flood Meadow and the Held Water from the crown at Third Dam, so the pool at First Thaw is in the
+  words only. The otter of the Mouth is in the codex and not a fourteenth creature. The stair
+  into the floor starts from floor 20's boss room, Dunstan's Crown.
