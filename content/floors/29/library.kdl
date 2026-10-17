@@ -132,7 +132,7 @@ item "Tuft and Thatch" {
 
 book "Tuft and Thatch" {
     craft "tailoring"
-    teaches "make-tuft-cap"
+    teaches "make-lynx-tuft-cap"
     min-proficiency 760
     from how="chest" id="boot-pot-boot-cache"
     copies 1

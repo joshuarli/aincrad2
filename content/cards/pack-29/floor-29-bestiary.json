@@ -407,7 +407,7 @@
      "quantity": 1
     },
     {
-     "item": "bear-claw",
+     "item": "muskeg-bear-claw",
      "chance": 230,
      "quantity": 1
     }
@@ -489,7 +489,7 @@
      "quantity": 1
     },
     {
-     "item": "bear-claw",
+     "item": "muskeg-bear-claw",
      "chance": 200,
      "quantity": 1
     }

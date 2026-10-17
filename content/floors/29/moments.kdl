@@ -53,8 +53,8 @@ item "Green-glow splinter" {
     sell-price 0
 }
 
-moment "The pale stalk" {
-    title "The pale stalk"
+moment "Under the sunk plank" {
+    title "Under the sunk plank"
     describe "Under a sunk plank of the old way, where the tamarack has gone to red mush, a leafless stalk the length of a finger and the colour of a candle stands with a few small cream flowers that opened in the cold after the flies were gone. It lives on the rot and not on the light."
     location "Dropped Pack"
     occasion "forage"

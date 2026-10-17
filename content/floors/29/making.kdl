@@ -54,11 +54,11 @@ recipe "pole-bearers-tonic" {
     in-book "Gum and Fireweed"
 }
 
-recipe "smudge-pot" {
+recipe "smudge-tin" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Smudge Pot" qty=2
+    makes "Smudge Tin" qty=2
     difficulty 380
     minutes 40
     fuel "wood" 5
@@ -133,11 +133,11 @@ recipe "make-pike-pole" {
     in-book "Iron by the Pinch"
 }
 
-recipe "make-fish-spear" {
+recipe "make-jackfish-spear" {
     craft "smithing"
     station "forge"
     tier "common"
-    makes "Fish Spear" qty=1
+    makes "Jackfish Spear" qty=1
     difficulty 460
     minutes 110
     fuel "metal" 649
@@ -174,11 +174,11 @@ recipe "make-stake-maul" {
     in-book "Iron by the Pinch"
 }
 
-recipe "make-felling-axe" {
+recipe "make-stint-axe" {
     craft "smithing"
     station "forge"
     tier "common"
-    makes "Felling Axe" qty=1
+    makes "Stint Axe" qty=1
     difficulty 460
     minutes 110
     fuel "metal" 649
@@ -218,7 +218,7 @@ pages "Gum and Fireweed" {
     teaches "cranberry-steep"
     teaches "gum-and-fat-salve"
     teaches "pole-bearers-tonic"
-    teaches "smudge-pot"
+    teaches "smudge-tin"
 }
 
 pages "Iron by the Pinch" {
@@ -227,10 +227,10 @@ pages "Iron by the Pinch" {
     teaches "make-trappers-hatchet"
     teaches "make-spruce-bark-knife"
     teaches "make-pike-pole"
-    teaches "make-fish-spear"
+    teaches "make-jackfish-spear"
     teaches "make-tamarack-sinew-bow"
     teaches "make-stake-maul"
-    teaches "make-felling-axe"
+    teaches "make-stint-axe"
 }
 
 pages "Moosehide and Babiche" {

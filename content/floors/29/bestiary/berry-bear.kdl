@@ -7,7 +7,7 @@ world {
         col-min 45600
         col-max 47600
         drop "Berry Bear Pelt" chance=600 quantity=1
-        drop "Bear Claw" chance=200 quantity=1
+        drop "Muskeg Bear Claw" chance=200 quantity=1
     }
 }
 

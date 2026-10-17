@@ -74,7 +74,7 @@ world {
         worth 139
     }
 
-    material "Bear Claw" {
+    material "Muskeg Bear Claw" {
         stock "bone"
         worth 148
     }
@@ -240,7 +240,7 @@ world {
         sell-price 0
     }
 
-    item "Tuft Cap" {
+    item "Lynx-Tuft Cap" {
         rarity "rare"
         kind "armor"
         armor-slot "head"
@@ -608,11 +608,11 @@ world {
         in-book "The Antler Bow"
     }
 
-    recipe "make-tuft-cap" {
+    recipe "make-lynx-tuft-cap" {
         craft "tailoring"
         station "curing-rack"
         tier "rare"
-        makes "Tuft Cap" qty=1
+        makes "Lynx-Tuft Cap" qty=1
         difficulty 840
         minutes 270
         fuel "hide" 1411
@@ -780,7 +780,7 @@ battle {
         }
     }
 
-    equipment "tuft-cap" slot="head" integrity=440 encumbrance=5 mirrors-item="Tuft Cap" {
+    equipment "lynx-tuft-cap" slot="head" integrity=440 encumbrance=5 mirrors-item="Lynx-Tuft Cap" {
         armor layer=1 {
             covers "head" 840
             protection "slash" 9
@@ -815,6 +815,6 @@ text {
     term "equipment" "horsehair-veil-cap" "Horsehair Veil Cap"
     term "equipment" "lichen-lined-gloves" "Lichen-Lined Gloves"
     term "equipment" "marten-fur-hood" "Marten Fur Hood"
-    term "equipment" "tuft-cap" "Tuft Cap"
+    term "equipment" "lynx-tuft-cap" "Lynx-Tuft Cap"
     term "equipment" "thatch-mantle" "Thatch Mantle"
 }

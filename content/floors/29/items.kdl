@@ -104,7 +104,7 @@ world {
         sell-price 8557
     }
 
-    item "Bear Claw" {
+    item "Muskeg Bear Claw" {
         rarity "uncommon"
         kind "material"
         buy-price 0

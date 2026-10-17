@@ -419,8 +419,8 @@
   },
   {
    "card": "weapon",
-   "id": "fish-spear",
-   "name": "Fish Spear",
+   "id": "jackfish-spear",
+   "name": "Jackfish Spear",
    "type": "spear",
    "floor": 29,
    "rarity": "common",
@@ -491,8 +491,8 @@
   },
   {
    "card": "weapon",
-   "id": "felling-axe",
-   "name": "Felling Axe",
+   "id": "stint-axe",
+   "name": "Stint Axe",
    "type": "greataxe",
    "floor": 29,
    "rarity": "common",

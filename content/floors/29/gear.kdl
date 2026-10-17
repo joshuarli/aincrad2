@@ -56,7 +56,7 @@ world {
     }
 
     // A long spruce shaft with a two-barbed steel head, thrown from the plank into the slack water of the Brown Run for jackfish. The barbs are set to hold, and a jackfish on it is brought in hand over hand.
-    item "Fish Spear" {
+    item "Jackfish Spear" {
         rarity "common"
         kind "weapon"
         weapon-type "spear"
@@ -95,7 +95,7 @@ world {
     }
 
     // A two-handed axe with a Holdweir head, for the jack pine of the knolls, which every household cuts by a stint it knows. The helve is of tamarack and the axe goes from house to house with the stint.
-    item "Felling Axe" {
+    item "Stint Axe" {
         rarity "common"
         kind "weapon"
         weapon-type "greataxe"
@@ -174,7 +174,7 @@ battle {
         weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
     }
 
-    equipment "fish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Fish Spear" {
+    equipment "jackfish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Jackfish Spear" {
         weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -189,7 +189,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=-2
     }
 
-    equipment "felling-axe" slot="main-hand" integrity=366 encumbrance=11 tags="able-to-parry" mirrors-item="Felling Axe" {
+    equipment "stint-axe" slot="main-hand" integrity=366 encumbrance=11 tags="able-to-parry" mirrors-item="Stint Axe" {
         weapon family="greataxe" power=33 channel="slash" penetration=130 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-1
     }
@@ -235,10 +235,10 @@ text {
     term "equipment" "trappers-hatchet" "Trapper's Hatchet"
     term "equipment" "spruce-bark-knife" "Spruce Bark Knife"
     term "equipment" "pike-pole" "Pike Pole"
-    term "equipment" "fish-spear" "Fish Spear"
+    term "equipment" "jackfish-spear" "Jackfish Spear"
     term "equipment" "tamarack-sinew-bow" "Tamarack Sinew Bow"
     term "equipment" "stake-maul" "Stake Maul"
-    term "equipment" "felling-axe" "Felling Axe"
+    term "equipment" "stint-axe" "Stint Axe"
     term "equipment" "bear-claw-pick" "Bear-Claw Pick"
     term "equipment" "ringed-hide-cloak" "Ringed Hide Cloak"
     term "equipment" "moosehide-mitts" "Moosehide Mitts"

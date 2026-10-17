@@ -453,8 +453,8 @@
   },
   {
    "card": "field-tool",
-   "id": "smudge-pot",
-   "name": "Smudge Pot",
+   "id": "smudge-tin",
+   "name": "Smudge Tin",
    "floor": 29,
    "rarity": "common",
    "kind": "smoke-pot",

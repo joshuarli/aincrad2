@@ -49,14 +49,14 @@ world {
         kind "tonic"
     }
 
-    item "Smudge Pot" {
+    item "Smudge Tin" {
         rarity "common"
         kind "consumable"
         buy-price 9330
         sell-price 2332
     }
 
-    remedy "Smudge Pot" {
+    remedy "Smudge Tin" {
         kind "smoke-pot"
     }
 
@@ -78,6 +78,6 @@ battle {
     item "cranberry-steep" ability="drink-slow-draught" mirrors-item="Cranberry Steep"
     item "gum-and-fat-salve" ability="drink-antidote" mirrors-item="Gum and Fat Salve"
     item "pole-bearers-tonic" ability="drink-tonic" mirrors-item="Pole-Bearer's Tonic"
-    item "smudge-pot" ability="throw-smoke" mirrors-item="Smudge Pot"
+    item "smudge-tin" ability="throw-smoke" mirrors-item="Smudge Tin"
     item "coal-tin" ability="throw-flask" mirrors-item="Coal Tin"
 }

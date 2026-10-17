@@ -7,7 +7,7 @@ world {
         col-min 45000
         col-max 47000
         drop "Thin Bear Hide" chance=600 quantity=1
-        drop "Bear Claw" chance=230 quantity=1
+        drop "Muskeg Bear Claw" chance=230 quantity=1
     }
 }
 

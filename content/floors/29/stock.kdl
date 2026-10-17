@@ -8,7 +8,7 @@ shelf "cartfast-apothecary" {
     stock "Cranberry Steep" price=9150
     stock "Gum and Fat Salve" price=17400
     stock "Pole-Bearer's Tonic" price=21400
-    stock "Smudge Pot" price=9330
+    stock "Smudge Tin" price=9330
     stock "Coal Tin" price=10700
 }
 
@@ -22,9 +22,9 @@ shelf "cartfast-smith" {
     stock "Trapper's Hatchet" price=26700
     stock "Spruce Bark Knife" price=27300
     stock "Pike Pole" price=27900
-    stock "Fish Spear" price=28500
+    stock "Jackfish Spear" price=28500
     stock "Tamarack Sinew Bow" price=29100
     stock "Stake Maul" price=29700
-    stock "Felling Axe" price=30300
+    stock "Stint Axe" price=30300
 }
 
