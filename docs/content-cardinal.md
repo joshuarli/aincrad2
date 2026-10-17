@@ -36,7 +36,8 @@ content/
     story/  telling/       observer patterns (pack "story"); sentences, templates and
                            biographies (pack "telling")
     codex/                 words for things that belong to no floor (pack "codex")
-    statuses.kdl           statuses shared by the packs
+    statuses.kdl           statuses shared by the packs, kept by hand; statuses/ and
+                           battle/body-plans/ hold the ones an import of cards brought
   arsenal/                 one file per weapon type (techniques, tells, the plain weapon,
                            its words); natural/ holds weapons creatures are born with
   apothecary/  larder/  garden/
@@ -213,8 +214,10 @@ these kinds:
   `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
 - A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be climbed
   (`crates/cards/src/frontier.rs`). It is read beside the arsenal pack it rewrites, as one pack in
-  two directories, or in one if the arsenal parts are in it. A floor other than the first needs an
-  arsenal part with its `floor` card in that pack, or the check refuses it by name.
+  two directories, or in one if the arsenal parts are in it. A floor from the second to the tenth
+  needs an arsenal part with its `floor` card in that pack, or the check refuses it by name. A floor
+  above the tenth needs none: its frontier parts are a pack alone, over the files of its own that the
+  tree holds ([A new floor](#a-new-floor-above-the-tenth)).
 
 | Command | Does |
 |---|---|
@@ -248,16 +251,96 @@ purpose, `ALLOWANCES` holds an allowance for that one problem by its exact words
 reports `superseded by what the tree keeps by hand:`.
 
 `import-cards` writes an arsenal pack's weapon types into `arsenal/` (`arsenal/natural/` for what
-creatures are born with), shared statuses into `rules/statuses.kdl`, body plans into
-`rules/battle/body-plans.kdl` and each floor that comes with its `floor` card into `floors/<n>/`; it
-never touches a floor the tree already has by hand, and imported floors are not built until
-`pack.kdl` lists them (after tuning with `battlelab sweep`). Of a life pack it writes every kind the
+creatures are born with), each shared status the tree lacks into `rules/statuses/<id>.kdl`, each body
+plan the tree lacks into `rules/battle/body-plans/<id>.kdl` and each floor that comes with its
+`floor` card, or that a frontier pack alone describes, into `floors/<n>/`; it never touches a floor
+the tree already has by hand, nor `rules/statuses.kdl` and `rules/battle/body-plans.kdl`, which are
+kept by hand and whose statuses and plans are not written again. Imported floors are not built
+until `pack.kdl` lists them (after tuning with `battlelab sweep`). Of a life pack it writes every kind the
 world pack has a table for except the cast, which stays with the files kept by hand. An import
 writes the whole of its kind of pack, so what the pack leaves out is removed from the tree.
 Rescaling is limited to the `stress` rungs (`(at + 50) / 10`) and `belief-age` (`at / 100`); a
 modifier on a stat the game cannot hold yet is left out with a `//` comment naming it. Every file
 an import writes carries `// Imported from content cards.` in its first lines, and importing again
 replaces a file only while that line stands, so removing it keeps a file as hand-written.
+
+### A new floor above the tenth
+
+A floor from the eleventh to the hundredth is written in three kinds of step, each with its
+check: the pieces its stratum shares, the files of its own that no card can say, and its cards.
+Every step builds against the tree as it stands, so the order is the order below. `W` is `content`.
+
+1. **The request.** `a2-cards pack-prompt --world W --battle W --template docs/content/pack-prompt.template.md --examples docs/content/prompt-example --floors 11-20`
+   prints the ladder's levels, money and counts for those floors and everything the tree defines
+   now. Its card format is the arsenal's; the kinds a frontier part adds (`level`, `zone-ground`,
+   `creature-kinds`, `remedy`, `field-tool`, `dwelling`) are in `crates/cards/src/frontier.rs`, and
+   `tests/cards/alone/` has a floor of each part.
+2. **Shared pieces, by the stratum, before any floor of it.**
+   - Cards in a directory of the stratum's own (`content/cards/<stratum>/shared.json`): weapon
+     types with their moves and tells, creature weapons, statuses and body plans. Check it with
+     `a2-cards check-cards content/cards/<stratum> --world W --battle W`. The import writes a
+     weapon type into `arsenal/`, a status into `rules/statuses/<id>.kdl` and a body plan into
+     `rules/battle/body-plans/<id>.kdl`, each in a file of its own, and leaves what the tree has.
+   - By hand, since no card says them: doctrines in `rules/battle/doctrines.kdl`, and an aptitude
+     trait for a new held weapon type in `rules/world/traits.kdl` where the stratum wants one. A doctrine is data, a list of
+     `rule do=... target=... when=...` lines over the predicates, quantities and selectors of
+     `crates/cardinal/src/battle.rs`; it needs engine code only for a word that list lacks.
+   - What a floor's cards then name: a held weapon type is one the tree has a plain weapon or a shelf
+     weapon of, or the shared part gives a skill; a natural weapon is any weapon type the tree or the
+     part defines; a doctrine is one the tree has; a creature kind is a tag the tree's creatures
+     carry or a body plan of the tree or the part; a status goes on a target if it binds, tires, saps or
+     hurts and on its user if it does none of these.
+3. **The floor's own files, by hand, before its cards.** They must build without the cards, so they
+   name nothing a card makes:
+   - `floors/<n>/town.kdl`: its towns or villages, the stair `floor-<n>-stair` from the boss room of
+     the floor below (the tree builds only if every place is walked to from the start), and its
+     vendors, one a smith. The vendors' stock is not written here: the import puts the cards'
+     weapons, armor, remedies and field tools on their counters.
+   - `floors/<n>/items.kdl` and `workshop.kdl`: the materials its creatures leave (`item` with
+     `kind "material"`, and a `material` of the same name with its stock and worth) and its other
+     items. The import writes `gear.kdl` for the cards' weapons and armor, so `items.kdl` stays the
+     lane's.
+   - The tree must then build with the floor held: `a2-cardinal build` of a copy whose `pack.kdl`
+     lists floors 1 to `<n>`, which `scripts/floor-check.sh <n>` does before it reports what the floor
+     still lacks. The check and the import read the tree the same way, with every floor it holds a
+     directory for built, listed in `pack.kdl` or not.
+4. **The floor's cards**, in `content/cards/pack-<n>/`: `floor-<n>-bestiary.json`,
+   `floor-<n>-country.json` and `floor-<n>-places.json`, in that order.
+   - *bestiary*: the floor's ordinary creatures (13 a floor from 11 to 30, fewer above, the
+     [volume table](CAMPAIGN-ASCENT-CONTENT.md)), a floor boss and a field boss (floor 100 has
+     no field boss), a `move` card for each move a creature or boss has (2 for a
+     creature, 5 for a field boss, 9 for a floor boss), and the field boss's trophy weapon or armor.
+     The floor boss is the boss fought at the floor boss's level, the field boss the one a level
+     below, as `a2_content::ladder` gives both.
+   - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
+     written and not counted among the open zones: the stair from the last level reaches it), the
+     plain weapons its smith sells and two plain armors. A way to a town the tree holds names the
+     town's id; two zones of the pack write a way from both ends with the same minutes; one zone
+     leads to the first level of the labyrinth.
+   - *places*: the three levels of the labyrinth (the first takes the labyrinth's id and is barred by
+     the field boss), a `zone-ground` for each open zone, one `creature-kinds` card, four remedies,
+     two field tools and the let rooms and leases with their beds. A dwelling has no `garden`: its
+     plot is a hand file that needs the dwelling, and the dwelling needs the plot, so take
+     `lodgings.kdl` over by hand when a lane adds gardens.
+   - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
+     The shared directory is read as what the floor is written against; only the floor's parts are
+     checked. Every problem is `part / kind id: what`. Floors above the tenth are held to the ladder
+     (`crates/cards/src/frontier_scale.rs`), so a count or a price is the ladder's.
+5. **Import every pack together.** `a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected content/cards/pack-05/corrected <each shared directory> <each content/cards/pack-<n>> --into W`.
+   An import writes the whole of its kind of pack, so a pack left out is removed from the tree: the
+   three shipped packs are always listed, then every stratum's shared directory and every floor's. It is tried on a copy first, as the tree builds and with every
+   floor the tree holds built, and the tree is touched only if both build. What it writes for a
+   floor: `world.kdl` (open zones, the boss room, the ways between them and the groups met), `bestiary/<creature>.kdl`,
+   `boss.kdl` and `field-boss.kdl`, `gear.kdl`, `labyrinth.kdl`, `shelf.kdl` (remedies and tools),
+   `stock.kdl` (what the tree's vendors sell of them), `making.kdl` and `lodgings.kdl`.
+   Importing again writes the same files.
+6. **The rest by hand**, which names what the cards made, so after the import: `dungeon.kdl`,
+   `codex.kdl`, `whimsy-codex.kdl`, `whimsy-larder.kdl`, `moments.kdl`, `larder.kdl`, `dwellings.kdl`,
+   `waters.kdl`, `game.kdl`, `gardens.kdl`, `library.kdl` and `quests.kdl`. `scripts/floor-check.sh <n>`
+   lists what is missing and reports `codex-gaps`.
+
+Floors 1 to 10 keep their arsenal packs and the old rules. `docs/battle/AUTHORING.md` is the guide
+to writing the KDL a card cannot say.
 
 **Genuine dishes of home** (`larder/favourites.kdl`) are not in a card pack: each is an epic food
 that is some comfort food itself (`dish { home-food "..."; genuine #true }`), with no recipe, price

@@ -253,8 +253,6 @@ air on the other", not "a perilous, breathtaking path").
 - **What the unbuilt frontier systems will ask of content**
   ([ROADMAP.md](ROADMAP.md)): manuals on every floor, authored rooms with elites and
   kits, a market for every town, and steps and camps for the elf war of floors 3, 6 and 9.
-  `crates/cards/src/frontier_check.rs` still bounds frontier packs by the older level
-  scale and six levels.
 - **Floors 11 and above.** Written top-down from CASTLE.md, one stratum of ten at a time
   (§2), and not listed in `pack.kdl` until the floors below them are calibrated. The plan is
   [CAMPAIGN-ASCENT-CONTENT.md](CAMPAIGN-ASCENT-CONTENT.md).
