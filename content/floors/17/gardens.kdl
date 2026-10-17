@@ -1,0 +1,129 @@
+pack "world"
+
+plot "The Ledge-Path House" {
+    dwelling "The Ledge-Path House"
+    area 5
+    soil "loam"
+}
+
+plot "The Vintner's House" {
+    dwelling "The Vintner's House"
+    area 4
+    soil "stony"
+}
+
+plot "Stannard's Cellars allotment 1" {
+    location "Stannard's Cellars"
+    rent 8
+    area 2
+    soil "stony"
+}
+
+plot "Stannard's Cellars allotment 2" {
+    location "Stannard's Cellars"
+    rent 12
+    area 2
+    soil "stony"
+}
+
+plot "Stannard's Cellars allotment 3" {
+    location "Stannard's Cellars"
+    rent 12
+    area 3
+    soil "stony"
+}
+
+plot "Voss's Sink allotment 1" {
+    location "Voss's Sink"
+    rent 8
+    area 2
+    soil "loam"
+}
+
+plot "Voss's Sink allotment 2" {
+    location "Voss's Sink"
+    rent 12
+    area 2
+    soil "loam"
+}
+
+plot "Voss's Sink allotment 3" {
+    location "Voss's Sink"
+    rent 12
+    area 3
+    soil "loam"
+}
+
+item "Garlic Cloves" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Asparagus Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Cornel Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Vine Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+crop "Sink Garlic" {
+    seed "Garlic Cloves"
+    days 30
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 5
+    blight 8
+    stray "Sink Arum" chance=120
+}
+
+crop "Thorn Asparagus" {
+    seed "Asparagus Crowns"
+    days 60
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=500
+    thirst 5
+    blight 8
+    stray "Black Bryony" chance=120
+}
+
+crop "Pavement Cornel" {
+    seed "Cornel Cuttings"
+    days 70
+    yield 2
+    season "autumn" yield=1000
+    season "winter" yield=300
+    thirst 4
+    blight 10
+    stray "Spindle Berry" chance=120
+}
+
+crop "Red-Earth Grape" {
+    seed "Vine Cuttings"
+    days 90
+    yield 3
+    season "summer" yield=600
+    season "autumn" yield=1000
+    thirst 4
+    blight 12
+}
