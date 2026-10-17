@@ -189,7 +189,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "herd-loop-pole" slot="main-hand" integrity=370 encumbrance=7 mirrors-item="Herd Loop-Pole" {
+    equipment "herd-loop-pole" slot="main-hand" integrity=370 encumbrance=7 tags="able-to-parry" mirrors-item="Herd Loop-Pole" {
         weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }

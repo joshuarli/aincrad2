@@ -166,7 +166,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "willow-fowling-bow" slot="main-hand" integrity=342 encumbrance=6 mirrors-item="Willow Fowling Bow" {
+    equipment "willow-fowling-bow" slot="main-hand" integrity=342 encumbrance=6 tags="able-to-parry" mirrors-item="Willow Fowling Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=150 reach=1 hands=2 block=5
     }
 

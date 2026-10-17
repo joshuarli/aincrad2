@@ -165,7 +165,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=3
     }
 
-    equipment "yew-stave-bow" slot="main-hand" integrity=346 encumbrance=5 mirrors-item="Yew Stave Bow" {
+    equipment "yew-stave-bow" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Yew Stave Bow" {
         weapon family="bow" power=33 channel="pierce" penetration=90 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
