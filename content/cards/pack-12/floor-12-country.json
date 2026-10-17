@@ -1,0 +1,577 @@
+{
+  "part": "floor-12-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "corbets-gap",
+      "floor": 12,
+      "name": "Corbet's Gap",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "The one break in the rim bank, where a slip took the earth to the lip, with the elms on either side standing on roots that hang over the drop like the legs of a stool. Behind it the oldest elm lines on the floor lean inward over a lane bare and white with fallen limbs, and from the top of the slip the floor is a net of hedge-tops running east into the dark of the core.",
+      "connects": [
+        {
+          "to": "sedley-s-cross",
+          "minutes": 30
+        },
+        {
+          "to": "leat-lane",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "elm-marten",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "elm-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        },
+        {
+          "monster": "elm-cur",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "leat-lane",
+      "floor": 12,
+      "name": "Leat Lane",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "A lane sunk past a man's height beside Sedley's Leat, which runs brown as strong tea in its stone banks along the high ground toward Cheyne's Hollow, with a ditch on either hand that shows only as a ripple and a hollow ash every hundred paces, each with a bare patch of lane under it.",
+      "connects": [
+        {
+          "to": "sedley-s-cross",
+          "minutes": 25
+        },
+        {
+          "to": "corbets-gap",
+          "minutes": 35
+        },
+        {
+          "to": "the-blind-lane",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ditch-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "hedge-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "lane-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "carter-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "haywards-closes",
+      "floor": 12,
+      "name": "Hayward's Closes",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "Nine small closes south of Hall Lane that the sows have taken and rooted to rubble, each with a bank as high as a man's chest and a hedge twice as high again, so that standing in one is standing in a room with a green wall and a lid of sky. The sows farrow in the banks in spring, and between the banks the ground is tussock, thistle and dock.",
+      "connects": [
+        {
+          "to": "sedley-s-cross",
+          "minutes": 30
+        },
+        {
+          "to": "corbets-garth",
+          "minutes": 35
+        },
+        {
+          "to": "quarries-orchard",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "hedge-sow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "hedger-hob",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bank-badger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "quarries-orchard",
+      "floor": 12,
+      "name": "Quarrie's Orchard",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "The oldest orchard on the floor, apple and perry pear, every trunk grey with lichen and every crown hung with mistletoe, where Press Lane drops a pace and a half over a ledge of sandstone. From the first gales to the first frost the windfall lies thick in the grass, and the hornets drink at it, and what comes to feed on it is hunted in turn.",
+      "connects": [
+        {
+          "to": "quarrie-s-press",
+          "minutes": 15
+        },
+        {
+          "to": "haywards-closes",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lane-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "lamp-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "carter-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "hedge-sow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "corbets-garth",
+      "floor": 12,
+      "name": "Corbet's Garth",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "The dish of low ground round Corbet Hall, where the banks are older and higher, the air stays still and the light is dim: a hedge of yew and holly, a moat inside it, and inside the moat a manor of red sandstone with hart's-tongue on its walls and fungus on the rotted espaliers. The sett of the Deepsett Badger runs under the garth bank at the gatehouse, and its front mouth fills the arch.",
+      "connects": [
+        {
+          "to": "haywards-closes",
+          "minutes": 35
+        },
+        {
+          "to": "the-undercroft",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bank-badger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "hedger-hob",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "hedge-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "elm-cur",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-blind-lane",
+      "floor": 12,
+      "name": "The Blind Lane",
+      "kind": "field",
+      "safe": false,
+      "hidden": true,
+      "level_min": 12,
+      "level_max": 13,
+      "description": "A sunk lane with a bank grown across each end, over the gates, to be entered only by climbing, so that nothing in it has met a hedger in any year anyone knows. Its stream lies at the low end in a black pool the lane people say has no bottom, and the gate still on its post carries a tally nobody can read.",
+      "connects": [
+        {
+          "to": "leat-lane",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "ditch-otter",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "hedge-weaver",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "lamp-moth",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-great-chamber",
+      "floor": 12,
+      "name": "The Great Chamber",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 13,
+      "level_max": 13,
+      "description": "The chamber at the far end of the Great Hall, walled in red sandstone, with a hearthstone worn hollow and a glazed brown bowl standing empty on it, and a door whose frame lets a raid in one at a time; the stair out of it goes up through the roof in a tangle of roots.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pearwood-stake-mallet",
+      "name": "Pearwood Stake Mallet",
+      "type": "hammer",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 80,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 11370,
+      "sell_price": 3790,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "A stake mallet of pearwood off a tree the gales brought down, the head let through the haft and wedged, made for driving hurdle stakes into clay. Pearwood is the heaviest wood the hedges give and takes oil like horn."
+    },
+    {
+      "card": "weapon",
+      "id": "fire-hardened-ash-stave",
+      "name": "Fire-Hardened Ash Stave",
+      "type": "staff",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 11640,
+      "sell_price": 3880,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "An ash pole cut from a lopped pollard, the tip charred and scraped to a point hard enough to take a sow in the ribs, the grip worn to the hand that cut it. Every hedger carries one to walk with and nobody calls it a weapon."
+    },
+    {
+      "card": "weapon",
+      "id": "sow-spear",
+      "name": "Sow Spear",
+      "type": "spear",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 348,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 11910,
+      "sell_price": 3970,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "An ash shaft with a leaf-shaped head and a pair of lugs lashed across the socket to stop the blade going further than a boar's shoulder when the sow comes on. The lugs are chewed through in places."
+    },
+    {
+      "card": "weapon",
+      "id": "pollard-hatchet",
+      "name": "Pollard Hatchet",
+      "type": "hand-axe",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 362,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 12180,
+      "sell_price": 4060,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "The light hatchet that lops the hollow ashes for poles every seventh year, short enough to swing overhead from a ladder and bearded so that a cut pole can be drawn out of the crown before it falls."
+    },
+    {
+      "card": "weapon",
+      "id": "orchard-grafting-knife",
+      "name": "Orchard Grafting Knife",
+      "type": "knife",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 12450,
+      "sell_price": 4150,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "A long knife with a bone handle and a blade ground hollow, which the orchardmen of the Press cut with from March to May; it takes a clean slice off a bough, and off a fighter's wrist, as readily."
+    },
+    {
+      "card": "weapon",
+      "id": "cross-billhook",
+      "name": "Cross Billhook",
+      "type": "billhook",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 12720,
+      "sell_price": 4240,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "The Cross forge's one trade: a short hook-bladed tool on a hazel handle that the carters call a hook and the forge calls its best sale. Kemble iron is dear, and a billhook is not thrown away until the blade has been ground to a sliver."
+    },
+    {
+      "card": "weapon",
+      "id": "hedge-grubber",
+      "name": "Hedge Grubber",
+      "type": "war-pick",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 290,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 13350,
+      "sell_price": 4450,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "A grubbing pick for lifting the roots of a hedge, one beak narrow for the clay and one flat for the cut, with which the lane people open a bank where a gate is to be hung; it goes into plate as it goes into a bank."
+    },
+    {
+      "card": "weapon",
+      "id": "cart-shed-sword",
+      "name": "Cart Shed Sword",
+      "type": "sword",
+      "floor": 12,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 14100,
+      "sell_price": 4700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-smith"
+        }
+      ],
+      "flavor": "A sword that came up the stair in a climber's hand from floors where iron is cheap and was sold for cider when his money ran out. The Cross forges no swords, so every edge on its counter was made by someone else, and rebound in hazel bark."
+    },
+    {
+      "card": "weapon",
+      "id": "hall-hob-s-poker",
+      "name": "Hall Hob's Poker",
+      "type": "mace",
+      "floor": 12,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 4,
+      "penetration": 120,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 18900,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-hall-hob"
+        }
+      ],
+      "flavor": "A black iron poker a yard long with the knob worn bright, rapped on the hearthstone of the Great Chamber before every blow until the stone wore hollow under it. It rings on a shield like a struck bar."
+    },
+    {
+      "card": "armor",
+      "id": "hedging-gauntlets",
+      "name": "Hedging Gauntlets",
+      "floor": 12,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 404,
+      "buy_price": 38400,
+      "sell_price": 12800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-armorer"
+        }
+      ],
+      "flavor": "Boar hide cured in an alder-bark pit, red-brown and soft, cut long over the wrist and stitched with waxed hemp; the hedgers wear them to lay thorn, and every thorn that has gone through one has left its mark in the hide."
+    },
+    {
+      "card": "armor",
+      "id": "briar-gaiters",
+      "name": "Briar Gaiters",
+      "floor": 12,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 6,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 770,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 42000,
+      "sell_price": 14000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "cross-armorer"
+        }
+      ],
+      "flavor": "Gaiters of the same alder-cured hide laced from ankle to knee, for walking the lanes under the hedge-banks, where whatever reaches out reaches at the shin; they carry the scratches of every briar they have turned."
+    }
+  ]
+}

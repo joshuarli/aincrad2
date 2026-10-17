@@ -1,0 +1,3468 @@
+{
+  "part": "floor-12-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "hedge-sow-bank-burst",
+      "name": "bank burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedge-sow-bank-stirring",
+          "looks_like": "the hedge-foot over the lane stirring, a grey back showing in the roots",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hedge-sow-forefeet-gathering",
+          "looks_like": "her forefeet gathering under her at the lip of the bank",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "hedge-sow-head-dropping",
+          "looks_like": "her head dropping to the tusks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst upon",
+        "bowled over",
+        "drove through"
+      ],
+      "description": "She comes out of the bank over the lane across the whole width of it in one burst, shoulder and tusks, at whoever is nearest, and goes through him into the hedge on the other side."
+    },
+    {
+      "card": "move",
+      "id": "hedge-sow-litter-run",
+      "name": "litter run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedge-sow-young-streaming",
+          "looks_like": "the young streaming out of the roots at the heels of the line",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "tangled",
+        "tumbled",
+        "ran between the feet of"
+      ],
+      "description": "The three young come out at her heels and run between the feet of the line, low and squealing, and a fighter who is stood on or struck at the shin finds the next one at the other leg."
+    },
+    {
+      "card": "monster",
+      "id": "hedge-sow",
+      "name": "Hedge Sow",
+      "plural": "Hedge Sows",
+      "floor": 12,
+      "zones": [
+        "haywards-closes",
+        "quarries-orchard"
+      ],
+      "level": 12,
+      "role": "ambusher",
+      "body": "tusker",
+      "bulk": 1000,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 9,
+        "will": 8,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "hedge-sow-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "hedge-sow-bank-burst",
+        "hedge-sow-litter-run"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Lies up in the bank above the lane with her litter and does not come down until a fighter is under her; once out she fights in the lane with the young about the line's feet, and the lane gives her no room to run and none to stop."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "hedge-sow-bank-burst"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "sow-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sow-tusk",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19600,
+      "col_max": 20800,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A sow of the pomace pens gone wild, grey-bristled and as long as a hurdle, who lies up in the bank over a lane with her litter in the roots beneath her and comes out only when something walks below. A lane has no side to step to and no run to charge from, so she does not charge: she falls on the lane.",
+      "tell": "She does not run at you: when the bank over the lane stirs she crosses the lane in one burst at the nearest fighter, so keep off her side of it. The young come after her at the heels of the line and put the next fighter on the ground, and a broken head takes the burst from her.",
+      "verbs": [
+        "gored",
+        "bowled over",
+        "trampled"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "bank-badger-locking-bite",
+      "name": "locking bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bank-badger-head-lowering",
+          "looks_like": "the striped head lowering in the mouth of the sett",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "bank-badger-jaw-gaping",
+          "looks_like": "the jaw gaping to the width of a shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "clamped",
+        "locked on"
+      ],
+      "description": "It takes the nearest leg in the mouth of the sett and shuts its jaw, and does not shake or tear, only holds, with the hedge-roots over its head and its forefeet braced behind."
+    },
+    {
+      "card": "move",
+      "id": "bank-badger-sett-rake",
+      "name": "sett rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bank-badger-forefeet-bracing",
+          "looks_like": "both forefeet bracing on the lip of the sett",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "bank-badger-claws-splaying",
+          "looks_like": "the claws splaying wide past the jaw",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "tore at"
+      ],
+      "description": "From its brace in the mouth it reaches both forefeet past its own jaw and rakes, with claws that have dug through clay and root, and draws a fighter's leg toward the hole."
+    },
+    {
+      "card": "monster",
+      "id": "bank-badger",
+      "name": "Bank Badger",
+      "plural": "Bank Badgers",
+      "floor": 12,
+      "zones": [
+        "haywards-closes",
+        "corbets-garth",
+        "the-undercroft"
+      ],
+      "level": 12,
+      "role": "guardian",
+      "body": "burrower",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 8,
+        "endurance": 14,
+        "perception": 10,
+        "will": 12,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "bank-badger-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        },
+        {
+          "id": "bank-badger-claws",
+          "name": "claws",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bank-badger-locking-bite",
+        "bank-badger-sett-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Braced in the mouth of its sett it does not advance and is hard to move; in the open it is slow and clumsy, and a fighter who steps back draws it two paces out of the mouth and no further."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-digger",
+          "drop": null,
+          "disables": [
+            "bank-badger-sett-rake"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "badger-pelt",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "sett-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19800,
+      "col_max": 21000,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A badger of the hedge-banks, short in the leg and long in the jaw, that holds the mouth of a sett under the hedge-roots and is not seen to leave it. The spoil heaps outside are the only bare ground in a bank, and a lane child learns to give one a pace and a half.",
+      "tell": "Keep out of reach of the sett: the jaw closes on the nearest leg and holds, and a pinned fighter must be cut free or wait out the jaw. Drawn two paces from its mouth it is clumsy, and it will not follow further, so a step back is a way out.",
+      "verbs": [
+        "bit",
+        "seized",
+        "raked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "ditch-otter-ripple-strike",
+      "name": "ripple strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 70,
+          "on_self": true,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ditch-otter-ripple-running",
+          "looks_like": "a ripple running against the stream in brown water",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "ditch-otter-back-breaking-water",
+          "looks_like": "a dark back breaking the surface at the bank's foot",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "raked"
+      ],
+      "description": "A ripple runs against the stream and the otter is out of the water at the ankle of the nearest fighter, bites, and is under again before the blow comes down."
+    },
+    {
+      "card": "move",
+      "id": "ditch-otter-nape-bite",
+      "name": "nape bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ditch-otter-head-lifting-from-the-water",
+          "looks_like": "a wet head lifting out of the ditch at the height of a hand",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took",
+        "tore at",
+        "seized"
+      ],
+      "description": "In the opening after a swing it comes up at the side of the fighter who struck and takes him by the nape of the arm, with teeth that meet through leather as through bark."
+    },
+    {
+      "card": "monster",
+      "id": "ditch-otter",
+      "name": "Ditch Otter",
+      "plural": "Ditch Otters",
+      "floor": 12,
+      "zones": [
+        "leat-lane",
+        "the-blind-lane"
+      ],
+      "level": 12,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 13,
+        "will": 8,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "ditch-otter-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ditch-otter-ripple-strike",
+        "ditch-otter-nape-bite"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Keeps within a pace of water and strikes out of it, then goes under and comes back at the next opening; while it is wet no hold keeps it, and out of the water it fights poorly."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "ditch-otter-nape-bite"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "otter-fur",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19400,
+      "col_max": 20500,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An otter of the lane ditches, long and brown as the stream it keeps to, that shows only as a ripple against the current until it is out of the water and on a fighter. Its fur is the one warm pelt on a floor without sheep, and the lane people skin it for collars.",
+      "tell": "It never leaves a pace of water and strikes from under it, so watch for a ripple running against the stream. Nothing holds its wet fur: cut it as it surfaces rather than waiting for it to stay, for it is back at the next opening.",
+      "verbs": [
+        "bit",
+        "snapped at",
+        "raked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "elm-marten-limb-drop",
+      "name": "limb drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-marten-limb-swaying",
+          "looks_like": "a limb swaying though the air is still",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "elm-marten-brush-lashing",
+          "looks_like": "a brush of tail lashing over the lip of the bough",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "elm-marten-head-turning-down",
+          "looks_like": "a narrow head turning down along the limb",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "clawed"
+      ],
+      "description": "It comes off the limb head first and lands on the shoulders of the last fighter in the file, teeth in the neck and claws in the coat."
+    },
+    {
+      "card": "move",
+      "id": "elm-marten-bark-scrabble",
+      "name": "bark scrabble",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-marten-claws-biting-bark",
+          "looks_like": "claws biting into the bark of a trunk",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "scored",
+        "scratched"
+      ],
+      "description": "Missing, it runs up the nearest trunk and down again, scoring whoever it passes with the claws that took the bark, and is gone into the crown."
+    },
+    {
+      "card": "monster",
+      "id": "elm-marten",
+      "name": "Elm Marten",
+      "plural": "Elm Martens",
+      "floor": 12,
+      "zones": [
+        "corbets-gap"
+      ],
+      "level": 12,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 350,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 13,
+        "will": 9,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "elm-marten-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "elm-marten-limb-drop",
+        "elm-marten-bark-scrabble"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Drops from a limb on the last fighter of a file and, when it misses, goes back up the nearest trunk with the rooks' alarm following it down the line; chasing it into the elms gets a party nothing."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "elm-marten-limb-drop"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "marten-brush",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19500,
+      "col_max": 20600,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A marten of the elm lines, quick as a squirrel and cruel as a stoat, that lives in the limbs among the rookery it robs of eggs and young. The rooks are loudest at dusk because of it.",
+      "tell": "It comes from above and takes the last fighter of a file: look up when a limb sways in still air, and keep the rear of the file closed. Miss once and it is up the nearest trunk again, so do not stand under the next limb.",
+      "verbs": [
+        "dropped on",
+        "bit",
+        "clawed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "lane-hornet-plunging-sting",
+      "name": "plunging sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lane-hornet-hovering-in-the-lane",
+          "looks_like": "a hornet hanging in the lane under the hollow ash, wings a blur",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "lane-hornet-abdomen-curling",
+          "looks_like": "its abdomen curling down and forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "drove into",
+        "speared"
+      ],
+      "description": "It drops out of the ash onto the first fighter to pass beneath and drives the sting through the coat, and the sting is a finger long."
+    },
+    {
+      "card": "move",
+      "id": "lane-hornet-chasing-stings",
+      "name": "chasing stings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lane-hornet-turning-in-the-air",
+          "looks_like": "a hornet turning in the air to follow a fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "jabbed",
+        "pricked"
+      ],
+      "description": "It turns after a fighter who has stepped out from under it and stings again and again at the back of the neck as far as the edge of its shade, and no further."
+    },
+    {
+      "card": "monster",
+      "id": "lane-hornet",
+      "name": "Lane Hornet",
+      "plural": "Lane Hornets",
+      "floor": 12,
+      "zones": [
+        "leat-lane",
+        "quarries-orchard",
+        "the-undercroft"
+      ],
+      "level": 12,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 80,
+      "attributes": {
+        "might": 7,
+        "agility": 13,
+        "endurance": 6,
+        "perception": 11,
+        "will": 7,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "lane-hornet-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lane-hornet-plunging-sting",
+        "lane-hornet-chasing-stings"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "Keeps the few paces of lane under its hollow ash, attacks the first fighter to pass beneath, chases within that radius and goes home."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": [
+            "lane-hornet-chasing-stings"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "hornet-paper",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19200,
+      "col_max": 20300,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hornet as big as a wren, one to a hollow ash, that holds the few paces of lane under its tree and goes home when it has seen the walker out of them. The lane floor under every hollow ash is bare, because nothing else will stand there.",
+      "tell": "It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A broken wing leaves it unable to follow at all, and vinegar draws the venom.",
+      "verbs": [
+        "stung",
+        "jabbed",
+        "speared"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "hedge-weaver-lane-web",
+      "name": "lane web",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedge-weaver-thread-trembling",
+          "looks_like": "a thread across the lane trembling with no wind",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hedge-weaver-legs-gathering",
+          "looks_like": "the weaver's legs gathering on the web's edge",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "netted",
+        "wrapped",
+        "bound"
+      ],
+      "description": "A fighter walks into the web at the height of a face and it comes down on him from bank to bank, and the weaver draws the strands in until he is bound where he stands."
+    },
+    {
+      "card": "move",
+      "id": "hedge-weaver-netted-bite",
+      "name": "netted bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedge-weaver-fangs-lowering",
+          "looks_like": "the fangs lowering along a strand toward a netted fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pierced",
+        "stabbed"
+      ],
+      "description": "She comes along a strand from the edge of the web to the netted fighter, bites once, and is back at the edge before the web has stopped moving."
+    },
+    {
+      "card": "monster",
+      "id": "hedge-weaver",
+      "name": "Hedge Weaver",
+      "plural": "Hedge Weavers",
+      "floor": 12,
+      "zones": [
+        "leat-lane",
+        "corbets-garth",
+        "the-blind-lane",
+        "the-undercroft"
+      ],
+      "level": 13,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 300,
+      "attributes": {
+        "might": 9,
+        "agility": 10,
+        "endurance": 9,
+        "perception": 12,
+        "will": 10,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "hedge-weaver-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hedge-weaver-lane-web",
+        "hedge-weaver-netted-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits at the edge of its web across the lane and does not leave it; whoever is netted is bitten from the edge, and a fighter who has not walked into the web is out of its reach."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": [
+            "hedge-weaver-lane-web"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "hedge-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "weaver-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20000,
+      "col_max": 21000,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A spider of the lanes whose web is a wall: it spans the lane from bank to bank at the height of a face, because everything that flies through a hedge must come down the lane and meet it. It sits at the edge of the web and does not leave it.",
+      "tell": "The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; cut the strands, or break the spinnerets, and she has no net. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.",
+      "verbs": [
+        "bit",
+        "netted",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "lamp-moth-eye-beat",
+      "name": "eye beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lamp-moth-pale-wings-opening",
+          "looks_like": "pale wings opening against the lamp",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat at",
+        "fluttered against",
+        "brushed"
+      ],
+      "description": "It beats its wings against the lamp-bearer's eyes, felt and not seen, over and over, until the lane is a smear of pale wings."
+    },
+    {
+      "card": "move",
+      "id": "lamp-moth-lamp-dive",
+      "name": "lamp dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 60
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lamp-moth-turning-to-the-light",
+          "looks_like": "a pale moth turning over toward the lamp",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "lamp-moth-wings-folding-to-fall",
+          "looks_like": "its wings folding to fall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "struck",
+        "fell on"
+      ],
+      "description": "Turning over, as a moth turns when it takes a lamp for the sky below it, it falls on the lantern and the hand that holds it, and the light swings."
+    },
+    {
+      "card": "monster",
+      "id": "lamp-moth",
+      "name": "Lamp Moth",
+      "plural": "Lamp Moths",
+      "floor": 12,
+      "zones": [
+        "quarries-orchard",
+        "the-blind-lane",
+        "the-undercroft"
+      ],
+      "level": 12,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 100,
+      "attributes": {
+        "might": 4,
+        "agility": 13,
+        "endurance": 5,
+        "perception": 11,
+        "will": 5,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "lamp-moth-wings",
+          "name": "wings",
+          "type": "slam",
+          "power": 3,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "lamp-moth-eye-beat",
+        "lamp-moth-lamp-dive"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Goes for whoever carries a lamp or torch and beats at the eyes so that accuracy falls; with the light put out it scatters and does not come back. Unlike floor 3's mist moth it sheds no scale and does only the beating."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": [
+            "lamp-moth-lamp-dive"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "moth-down",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19100,
+      "col_max": 20100,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale moth a hand across that lifts from the banks at dusk and takes any lamp in a lane for a brighter sky below. It does not bite or sting; it beats against the eyes of whoever carries the light, softly and without end.",
+      "tell": "It goes for whoever carries a light and beats at his eyes until he cannot see where to strike. Put the light out and the moths scatter, and a lantern shuttered to a slit draws none.",
+      "verbs": [
+        "beat at",
+        "dived at",
+        "fluttered against"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "elm-bat-head-pass",
+      "name": "head pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 7,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 7,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-bat-dropping-to-head-height",
+          "looks_like": "a bat dropping to the height of a face",
+          "specificity": 2
+        },
+        {
+          "at": 4,
+          "cue": "elm-bat-wings-folding",
+          "looks_like": "its wings folding for the pass",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "touched",
+        "struck"
+      ],
+      "description": "It comes down the lane at the height of a face, touches the head with teeth and wing in passing, and is already past."
+    },
+    {
+      "card": "move",
+      "id": "elm-bat-return-pass",
+      "name": "return pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-bat-banking-at-the-lane-end",
+          "looks_like": "a bat banking on one wing at the end of the lane",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "nicked",
+        "came back at"
+      ],
+      "description": "At the end of the lane it banks on one wing and comes back along the line the other way, and the second pass takes the fighter who turned to look for the first."
+    },
+    {
+      "card": "monster",
+      "id": "elm-bat",
+      "name": "Elm Bat",
+      "plural": "Elm Bats",
+      "floor": 12,
+      "zones": [
+        "corbets-gap",
+        "the-undercroft"
+      ],
+      "level": 12,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 150,
+      "attributes": {
+        "might": 5,
+        "agility": 14,
+        "endurance": 5,
+        "perception": 14,
+        "will": 6,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "elm-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "elm-bat-head-pass",
+        "elm-bat-return-pass"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Passes at head height, strikes and is gone, and comes back; it never stops on a fighter, and it hunts only from the last rooks going in to full dark."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": [
+            "elm-bat-head-pass"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "bat-skin",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19100,
+      "col_max": 20000,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bat of the hollow elms that hunts the lane at head height from the last rooks going in to the first dark. It passes, strikes, is gone and passes again, and no pass is the last.",
+      "tell": "Its hour is short, from the last rooks home to full dark. Every pass at the head leaves a fighter dazed, so keep the guard high and strike it on the return, when it banks at the end of the lane.",
+      "verbs": [
+        "raked",
+        "clipped",
+        "struck"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "elm-cur-end-barking",
+      "name": "end barking",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 4,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-cur-heads-lifting-at-both-ends",
+          "looks_like": "heads lifting at both ends of the lane",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "barked down",
+        "bayed at",
+        "gave tongue at"
+      ],
+      "description": "From both ends of the lane at once the curs bark, and a party that turns toward one end has its back to the other."
+    },
+    {
+      "card": "move",
+      "id": "elm-cur-end-snap",
+      "name": "end snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "elm-cur-ribs-bunching-on-the-bank",
+          "looks_like": "ribs bunching on the lip of the bank",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "tore at",
+        "bit"
+      ],
+      "description": "The cur at the end the party has turned from comes in at the back of the knee and snaps, and the cur on the bank drops onto the flank."
+    },
+    {
+      "card": "monster",
+      "id": "elm-cur",
+      "name": "Elm Cur",
+      "plural": "Elm Curs",
+      "floor": 12,
+      "zones": [
+        "corbets-gap",
+        "corbets-garth"
+      ],
+      "level": 12,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 600,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 8,
+        "perception": 12,
+        "will": 7,
+        "experience": 12
+      },
+      "natural_weapons": [
+        {
+          "id": "elm-cur-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "elm-cur-end-barking",
+        "elm-cur-end-snap"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Three work together: two close the ends of a lane and the third comes down the bank, so the party stands between them and cannot choose which way to turn. They bark only to turn a party, and the barking comes from both ends at once."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "elm-cur-end-barking"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "lane-cur-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cur-sinew",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 19300,
+      "col_max": 20400,
+      "world": {
+        "hp": 576,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A farm dog gone to the banks, thin as the hedge-stems, that has learned a lane is a pipe with two ends. Three hunt together, and they bark only to turn a party.",
+      "tell": "Two come in at the two ends of a lane and the third comes down the bank, so there is no good way to face. Do not answer the barking, which comes from both ends at once and only means that the ends are shut; stand in a gateway if the lane has one, since a gap in the bank takes away an end.",
+      "verbs": [
+        "snapped at",
+        "tore at",
+        "bit"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "hedger-hob-bank-hook",
+      "name": "bank hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedger-hob-hedge-shivering",
+          "looks_like": "a single stem of the hedge shivering at the height of a knee",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "hedger-hob-hook-showing",
+          "looks_like": "the tip of a hook showing in the leaf at the lane's edge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "hamstrung",
+        "drew the hook across"
+      ],
+      "description": "From inside the hedge, with nothing showing but a stem that moves, he reaches the billhook out and draws it across the shin of whoever walks under his length, and the fighter goes down without having seen the hand."
+    },
+    {
+      "card": "move",
+      "id": "hedger-hob-stem-cut",
+      "name": "stem cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hedger-hob-stem-bending",
+          "looks_like": "a stem bent half over toward the lane",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "laid into",
+        "slashed"
+      ],
+      "description": "He cuts the stems of the hedge half through at the foot and bends them toward the lane, and the bent stems and the hook behind them take the next fighter in the arm."
+    },
+    {
+      "card": "monster",
+      "id": "hedger-hob",
+      "name": "Hedger Hob",
+      "plural": "Hedger Hobs",
+      "floor": 12,
+      "zones": [
+        "haywards-closes",
+        "corbets-garth"
+      ],
+      "level": 13,
+      "role": "ambusher",
+      "body": "humanoid",
+      "bulk": 450,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 10,
+        "perception": 12,
+        "will": 13,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "hedger-hob-billhook",
+          "name": "billhook",
+          "type": "billhook",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hedger-hob-bank-hook",
+        "hedger-hob-stem-cut"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Fights from inside his length of hedge-bank and never sets foot in the lane; strong in the bank and poor once he has been drawn out of it, and a bowl of hot cider and a crust set at the foot of his length buys a walk past him."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": [
+            "hedger-hob-bank-hook"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "binding-rod",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "worn-billhook-blade",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20000,
+      "col_max": 21000,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small grey figure no taller than a child, hairy about the hands, that keeps one length of hedge-bank with a billhook for a household that is not there. It takes the bowl set at the foot of its length and, as far as anyone has seen, nothing else.",
+      "tell": "He hooks from inside the hedge and never steps into the lane: a stem shivering at the height of a knee is the hook. A bowl at the foot of his length buys a walk past him, and drawn out into the lane he is a small man with a hook, sulking. Break the hand that holds the hook and he cannot hook at all.",
+      "verbs": [
+        "hooked",
+        "cut",
+        "laid into"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "carter-hob-cart-ram",
+      "name": "cart ram",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carter-hob-hands-on-the-handles",
+          "looks_like": "the handles of an empty cart gripped and the cart creeping forward",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "carter-hob-wheels-turning-slowly",
+          "looks_like": "the wheels turning at a walk that does not quicken",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "carter-hob-shafts-levelling",
+          "looks_like": "the shafts levelling at the height of a chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rammed",
+        "drove into",
+        "ran down"
+      ],
+      "description": "He takes the handles and walks the empty cart down the lane into the front rank, at the pace he walked it with a load, and the cart does not stop for what is in front of it."
+    },
+    {
+      "card": "move",
+      "id": "carter-hob-cart-shove",
+      "name": "cart shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "carter-hob-weight-leaning-on-the-handles",
+          "looks_like": "his weight leaning onto the handles",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "swung the cart at",
+        "knocked aside"
+      ],
+      "description": "When the ram has gone home he leans on the handles and swings the tail of the cart round into whoever is beside it, as a carter turns a cart in a gateway."
+    },
+    {
+      "card": "monster",
+      "id": "carter-hob",
+      "name": "Carter Hob",
+      "plural": "Carter Hobs",
+      "floor": 12,
+      "zones": [
+        "leat-lane",
+        "quarries-orchard",
+        "the-undercroft"
+      ],
+      "level": 13,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 500,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 9,
+        "will": 12,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "carter-hob-handcart",
+          "name": "handcart",
+          "type": "slam",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "carter-hob-cart-ram",
+        "carter-hob-cart-shove"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Drives the cart at the front rank at a walk that does not change; the lane leaves no room to step aside, and a gateway in the bank lets the cart by."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": [
+            "carter-hob-cart-ram"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "elm-spoke",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cart-pin",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20100,
+      "col_max": 21000,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hob that pushes a handcart down the lane as it always did, though the cart is empty and the lane has no room for it. It does not hurry and it does not stop; the cart is a ram, and the hob behind it never looks up.",
+      "tell": "The cart comes at the front rank at a walk that does not quicken. A gateway in the bank lets it by, so stand in one when the wheels are heard; break the arm that pushes and the ram is gone.",
+      "verbs": [
+        "rammed",
+        "shoved",
+        "ran down"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "stair-wasp-window-volley",
+      "name": "window volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-wasp-light-crossing-the-nest",
+          "looks_like": "the window's light crossing the paper of the nest",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "stair-wasp-paper-humming",
+          "looks_like": "the paper of the nest beginning to hum",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "swarmed",
+        "stabbed"
+      ],
+      "description": "The five come out of the nest at once and sting along the whole line of fighters, one wasp to a fighter, and are back in the paper before the line has turned."
+    },
+    {
+      "card": "move",
+      "id": "stair-wasp-paper-sting",
+      "name": "paper sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-wasp-one-wasp-at-the-mouth",
+          "looks_like": "one wasp standing out at the mouth of the nest",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "jabbed",
+        "pricked"
+      ],
+      "description": "One wasp stays out at the mouth of the nest and stings the fighter nearest the window again and again, and does not follow him from it."
+    },
+    {
+      "card": "monster",
+      "id": "stair-wasp",
+      "name": "Stair Wasp",
+      "plural": "Stair Wasps",
+      "floor": 12,
+      "zones": [
+        "the-undercroft"
+      ],
+      "level": 13,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 220,
+      "attributes": {
+        "might": 6,
+        "agility": 12,
+        "endurance": 8,
+        "perception": 12,
+        "will": 9,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-wasp-stings",
+          "name": "stings",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stair-wasp-window-volley",
+        "stair-wasp-paper-sting"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Five wasps hold one window as a single body; a fighter crossing the window's light draws all five, and when hurt they go back into the nest."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": [
+            "stair-wasp-window-volley"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "window-paper",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20200,
+      "col_max": 21000,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Five small wasps that hold a window of the Gallery Stair in grey-green paper, strays of some orchard above that have found a stair to build in. They are one thing while they are in the nest: touch any of them and all five come.",
+      "tell": "Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper; a broken front cluster, the one that feels the way ahead, leaves the swarm blind.",
+      "verbs": [
+        "stung",
+        "swarmed",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "rubble-boar-tusk-throw",
+      "name": "tusk throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rubble-boar-head-rooting-low",
+          "looks_like": "the head rooting low under a block of fallen plaster",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "rubble-boar-tusks-under-stone",
+          "looks_like": "the tusks set under the stone and the neck bunching",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung",
+        "hurled",
+        "threw"
+      ],
+      "description": "It puts its tusks under a block of fallen plaster and flings it, head up, at the front rank, and the block takes the first fighter in the chest."
+    },
+    {
+      "card": "move",
+      "id": "rubble-boar-root-gore",
+      "name": "root gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rubble-boar-forefeet-scraping",
+          "looks_like": "forefeet scraping at the flags",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "ripped",
+        "rooted at"
+      ],
+      "description": "Between throws it comes in with its head down and gores at the knee, as it would at a root in a wall."
+    },
+    {
+      "card": "monster",
+      "id": "rubble-boar",
+      "name": "Rubble Boar",
+      "plural": "Rubble Boars",
+      "floor": 12,
+      "zones": [
+        "the-undercroft"
+      ],
+      "level": 13,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 9,
+        "endurance": 12,
+        "perception": 9,
+        "will": 8,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "rubble-boar-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "rubble-boar-tusk-throw",
+        "rubble-boar-root-gore"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 500,
+        "focus": "nearest",
+        "notes": "Roots rubble loose and throws it with the tusks at the front rank; being young it breaks off at half its strength and does not come back to a fight it has lost."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "rubble-boar-tusk-throw"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "rubble-tusk",
+          "chance": 220,
+          "quantity": 1
+        },
+        {
+          "item": "olive-root",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20300,
+      "col_max": 21060,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A young boar of the terraces above that has come down a stair and into a fallen flight of Corbet Hall, where it roots for the roots the wall has grown. It throws what it loosens, with its tusks, at whatever stands in its way.",
+      "tell": "It roots a block loose and throws it at the front rank: watch the head go down under the rubble. It breaks off at half its strength and does not return, and the stair is a place where a thrown stone has nowhere to go but through someone.",
+      "verbs": [
+        "gored",
+        "flung",
+        "ripped"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "the-deepsett-badger-locked-jaw",
+      "name": "locked jaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3100,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-deepsett-badger-head-forward",
+          "looks_like": "the broad striped head coming forward out of the dark of the mouth",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-deepsett-badger-jaw-gaping",
+          "looks_like": "the jaw gaping to the width of a man's thigh",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "clamped",
+        "locked on"
+      ],
+      "description": "Braced in the mouth with her forefeet dug in behind her, she takes whoever is nearest by the thigh and shuts her jaw, and the jaw does not open; the forefeet rake past it at whoever tries to cut him free."
+    },
+    {
+      "card": "move",
+      "id": "the-deepsett-badger-back-mouth-rise",
+      "name": "back mouth rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-deepsett-badger-earth-stirring",
+          "looks_like": "the earth over the bank behind the raid stirring and lifting",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "the-deepsett-badger-clay-cracking",
+          "looks_like": "the clay of the bank cracking along a seam",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rose behind",
+        "burst up through",
+        "came up at"
+      ],
+      "description": "A mouth the raid never counted opens in the bank at its back, and she comes up out of the ground through it into the rear of the line, shoulders first."
+    },
+    {
+      "card": "move",
+      "id": "the-deepsett-badger-penned-lunge",
+      "name": "penned lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-deepsett-badger-earth-stirring",
+          "looks_like": "the earth over the bank behind the raid stirring and lifting",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "the-deepsett-badger-mouth-darkening",
+          "looks_like": "the one mouth darkening as she comes forward in it",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-deepsett-badger-back-mouth-rise",
+      "verbs": [
+        "lunged at",
+        "pinned",
+        "held"
+      ],
+      "description": "The lunge the raid has been told of: out of the one mouth she holds and at the front of the line, no further, since a badger that is penned has nowhere else to go. She has never fought so."
+    },
+    {
+      "card": "move",
+      "id": "the-deepsett-badger-heap-descent",
+      "name": "heap descent",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-deepsett-badger-forefeet-drawn-up",
+          "looks_like": "the forefeet drawn up under her belly on the top of the heap",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-deepsett-badger-shoulders-rising",
+          "looks_like": "her shoulders rising over the lip of the heap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down on",
+        "raked",
+        "bore down on"
+      ],
+      "description": "From the top of the old heap she comes down on the front of the line, claws first and the weight after, and the spoil slides under the raid's feet as she comes."
+    },
+    {
+      "card": "move",
+      "id": "the-deepsett-badger-earth-throw",
+      "name": "earth throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-deepsett-badger-earth-trickling",
+          "looks_like": "loose earth trickling across the lip of the mouth",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-deepsett-badger-forefeet-drawn-back",
+          "looks_like": "the forefeet drawn back under her belly",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung earth at",
+        "spaded",
+        "threw earth at"
+      ],
+      "description": "She throws earth with both forefeet, a spade's weight of it at a time, into the faces of the line, and the loose spoil of the heap goes with it."
+    },
+    {
+      "card": "boss",
+      "id": "the-deepsett-badger",
+      "title": "The Deepsett Badger",
+      "floor": 12,
+      "room": "corbets-garth",
+      "creature": {
+        "id": "the-deepsett-badger",
+        "name": "The Deepsett Badger",
+        "plural": "Deepsett Badgers",
+        "floor": 12,
+        "zones": [
+          "corbets-garth"
+        ],
+        "level": 12,
+        "role": "field-boss",
+        "body": "burrower",
+        "bulk": 4200,
+        "attributes": {
+          "might": 17,
+          "agility": 9,
+          "endurance": 16,
+          "perception": 11,
+          "will": 14,
+          "experience": 12
+        },
+        "natural_weapons": [
+          {
+            "id": "the-deepsett-badger-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 0,
+            "penetration": 140
+          },
+          {
+            "id": "the-deepsett-badger-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": -2,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-deepsett-badger-locked-jaw",
+          "the-deepsett-badger-back-mouth-rise",
+          "the-deepsett-badger-penned-lunge",
+          "the-deepsett-badger-heap-descent",
+          "the-deepsett-badger-earth-throw"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Braced in the sett mouth under the gatehouse arch she does not come out until her life has fallen past the middle; then she fights from the heap of old earth beside the gate. Her sett has more mouths than anyone has counted."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-digger",
+            "drop": "deepsett-badger-s-right-foreclaw",
+            "disables": [
+              "the-deepsett-badger-earth-throw"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 2000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A she-badger the size of a pony, the oldest animal on the floor that is not a hob, whose sett has been dug longer than the bank has been laid. Its front mouth fills the arch of the gatehouse of Corbet Hall, and while she holds it nobody goes in.",
+        "tell": "Loose earth crossing the lip of the mouth, or the forefeet drawn back under her belly, is the throw. Break the right foreclaw at the root and the throw is gone from the second phase, and the claw comes away whole, as long as a billhook's blade and curved like one. Do not believe the sett has one mouth.",
+        "verbs": [
+          "raked",
+          "seized",
+          "bore down on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Mouth",
+          "moves": [
+            "the-deepsett-badger-locked-jaw",
+            "the-deepsett-badger-back-mouth-rise"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Braced in the sett mouth, she does not come out: the jaw locks on whoever is nearest and she is hardest to move exactly where a party would like to stand; when the raid holds the mouth, the earth at its back stirs and she rises through another."
+        },
+        {
+          "below": 450,
+          "pattern": "The Spoil Heap",
+          "moves": [
+            "the-deepsett-badger-heap-descent",
+            "the-deepsett-badger-earth-throw"
+          ],
+          "adds": {
+            "monster": "bank-badger",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "She comes out onto the heap of old earth beside the gate and fights from the top of it, throwing earth into the faces of the line and coming down with the claws after, while another badger of the sett comes up a mouth of her own."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The One Mouth",
+        "moves": [
+          "the-deepsett-badger-penned-lunge"
+        ]
+      },
+      "reward": "deepsett-mask",
+      "recommended_party": 8,
+      "recommended_level": 13
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-door-hook",
+      "name": "door hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-hook-low-in-the-doorway",
+          "looks_like": "the billhook held low across the doorway",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-hall-hob-shoulders-dropping",
+          "looks_like": "the shoulders dropping to the frame",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "the-hall-hob-hook-turning-out",
+          "looks_like": "the hook turning outward at the height of a shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "took the leg of",
+        "hamstrung"
+      ],
+      "description": "Holding the doorway where the frame keeps the raid to single file, he draws the billhook across the leg of the lead fighter and takes it from under him."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-poker-thrust",
+      "name": "poker thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-poker-drawing-back",
+          "looks_like": "the poker drawing back past his hip",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust at",
+        "jabbed",
+        "ran through"
+      ],
+      "description": "Over the shoulder of the fallen man the poker comes in short, a hand's breadth, at the next fighter's throat."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-hearth-rap",
+      "name": "hearth rap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-poker-lifting-from-the-stone",
+          "looks_like": "the poker lifted from the hearthstone",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-hall-hob-rap-on-the-stone",
+          "looks_like": "a rap of iron on the hearthstone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "struck down",
+        "brought down the poker on"
+      ],
+      "description": "He raps the poker on the hearthstone, once, and the ash goes up with the rap into the raid's eyes, and the hook comes in under the ash."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-hook-under-ash",
+      "name": "hook under ash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-hook-dropping-below-the-ash",
+          "looks_like": "the hook dropping below the hanging ash",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "drew the hook across",
+        "reached under"
+      ],
+      "description": "While the ash hangs he reaches the hook in low underneath it, and what it finds is the leg or the haft of whoever was looking up."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-foot-hook",
+      "name": "foot hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-eyes-dropping-to-the-feet",
+          "looks_like": "his eyes dropping to the raid's feet",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-hall-hob-hook-sweeping-the-flags",
+          "looks_like": "the hook sweeping low along the flags",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "the-hall-hob-board-giving",
+          "looks_like": "the loose board giving under a boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "swept the feet from",
+        "took the foot of"
+      ],
+      "description": "When his eyes go to the raid's feet the hook follows, along the flags and under the edge of the table, and takes the foot of whoever is standing on the board that gives."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-table-sweep",
+      "name": "table sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-hook-resting-on-the-table",
+          "looks_like": "the hook resting on the edge of the long table",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-hall-hob-arm-drawing-back-along-the-board",
+          "looks_like": "the arm drawing back along the board",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked across",
+        "cleared"
+      ],
+      "description": "He goes along the length of the long table with the hook in the swing, dishing the crockery and whoever stands on the dais side of it."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-hatch-thrust",
+      "name": "hatch thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-poker-at-the-hatch",
+          "looks_like": "the poker's point showing at the buttery hatch",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrust through",
+        "jabbed",
+        "struck at"
+      ],
+      "description": "From behind the buttery hatch the poker comes through the opening at the head of whoever passes it."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-board-step",
+      "name": "board step",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 0,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "stepped over",
+        "passed",
+        "kept to"
+      ],
+      "description": "He steps over the board that gives, as a man steps over it who has stepped over it ten thousand times, and the raid that steps after him does not."
+    },
+    {
+      "card": "move",
+      "id": "the-hall-hob-sill-stagger",
+      "name": "sill stagger",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-hall-hob-eyes-dropping-to-the-feet",
+          "looks_like": "his eyes dropping to the raid's feet",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "the-hall-hob-knees-buckling-at-the-sill",
+          "looks_like": "the knees buckling as he crosses the sill",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-hall-hob-foot-hook",
+      "verbs": [
+        "stumbled against",
+        "lurched at",
+        "fell on"
+      ],
+      "description": "The blow the raid has been told of: a hob dragged over his own sill, bare of his keeping, going to his knees with the hook trailing. He has never fought so; over the sill he fights with the house behind him."
+    },
+    {
+      "card": "boss",
+      "id": "the-hall-hob",
+      "title": "The Hall Hob",
+      "floor": 12,
+      "room": "the-great-chamber",
+      "creature": {
+        "id": "the-hall-hob",
+        "name": "The Hall Hob",
+        "plural": "Hall Hobs",
+        "floor": 12,
+        "zones": [
+          "the-great-chamber"
+        ],
+        "level": 13,
+        "role": "field-boss",
+        "body": "humanoid",
+        "bulk": 9000,
+        "attributes": {
+          "might": 16,
+          "agility": 13,
+          "endurance": 17,
+          "perception": 14,
+          "will": 17,
+          "experience": 13
+        },
+        "natural_weapons": [
+          {
+            "id": "the-hall-hob-billhook",
+            "name": "billhook",
+            "type": "billhook",
+            "power": 8,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 160
+          },
+          {
+            "id": "the-hall-hob-poker",
+            "name": "poker",
+            "type": "mace",
+            "power": 6,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 100
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-hall-hob-door-hook",
+          "the-hall-hob-poker-thrust",
+          "the-hall-hob-hearth-rap",
+          "the-hall-hob-hook-under-ash",
+          "the-hall-hob-foot-hook",
+          "the-hall-hob-table-sweep",
+          "the-hall-hob-hatch-thrust",
+          "the-hall-hob-board-step",
+          "the-hall-hob-sill-stagger"
+        ],
+        "behavior": {
+          "doctrine": "skilled",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands in the door of the Great Chamber and is strongest in the house he kept: each phase is further from the door and he fights the better for it, and when his eyes go to the raid's feet the hook follows."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-hand",
+            "drop": "hall-hob-s-billhook",
+            "disables": [
+              "the-hall-hob-door-hook",
+              "the-hall-hob-foot-hook"
+            ]
+          },
+          {
+            "part": "left-hand",
+            "drop": null,
+            "disables": [
+              "the-hall-hob-poker-thrust",
+              "the-hall-hob-hatch-thrust"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 5600,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The hob that kept all of Corbet Hall, every door, hearth and stair from cellar to leads, and the hedge round the garth, standing in the door of the Great Chamber with a billhook in one hand and a poker in the other. A glazed brown bowl stands empty on the hearthstone behind him, and he keeps the house as though someone would fill it.",
+        "tell": "He fights in three places, each further from the door and each better for him: the hook for the lead fighter's leg in the doorway, a rap of the poker before every blow at the hearth, and the whole house behind him in the hall. Do not drag him over the sill and trust it to weaken him: his keeping ends at the hedge round the garth, and not at the door. Break the billhook hand and the hook is out of his reach.",
+        "verbs": [
+          "hooked",
+          "rapped",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Door",
+          "moves": [
+            "the-hall-hob-door-hook",
+            "the-hall-hob-poker-thrust"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Holds the doorway of the Great Chamber, where the frame keeps the raid to single file: the billhook takes the lead fighter's leg from under him and the poker is a short thrust over the fallen man's shoulder."
+        },
+        {
+          "below": 650,
+          "pattern": "The Hearth",
+          "moves": [
+            "the-hall-hob-hearth-rap",
+            "the-hall-hob-hook-under-ash"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Moves to the chamber hearth and raps the poker on the stone before every blow; the ash goes up with the rap and the hook comes in under it."
+        },
+        {
+          "below": 300,
+          "pattern": "The Hall",
+          "moves": [
+            "the-hall-hob-foot-hook",
+            "the-hall-hob-table-sweep",
+            "the-hall-hob-hatch-thrust",
+            "the-hall-hob-board-step"
+          ],
+          "adds": {
+            "monster": "carter-hob",
+            "count": 1,
+            "per_raiders": 10
+          },
+          "status": null,
+          "behavior": "Comes out with the house behind him, stepping over the board that gives while the raid steps on it, and fights through the dais step, the long table and the buttery hatch as a man fights in his own kitchen; the Hall's own carter comes through the hatch, since it always has."
+        }
+      ],
+      "rumor": {
+        "phase": 3,
+        "believed": "The Threshold",
+        "moves": [
+          "the-hall-hob-sill-stagger"
+        ]
+      },
+      "reward": "hall-hob-s-poker",
+      "recommended_party": 20,
+      "recommended_level": 13
+    },
+    {
+      "card": "armor",
+      "id": "deepsett-mask",
+      "name": "Deepsett Mask",
+      "floor": 12,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 5,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 17500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-deepsett-badger"
+        }
+      ],
+      "flavor": "The head and shoulders of an old she-badger, white and black, cured in an alder-bark pit and sewn to a hood: the stripes are what a hedge-bottom shows in the last light, and a blow lands on them as it lands on a bank of clay."
+    }
+  ]
+}
