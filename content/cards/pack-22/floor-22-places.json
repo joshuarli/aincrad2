@@ -1,0 +1,728 @@
+{
+  "part": "floor-22-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "floodline",
+      "name": "Floodline",
+      "floor": 22,
+      "labyrinth": "floodline",
+      "order": 1,
+      "level_min": 24,
+      "level_max": 25,
+      "stair_difficulty": 520,
+      "barred_by": "the-causeway-otter",
+      "describe": "A stair of drowned steps climbing out of the door at the island's end, ankle to knee deep and perfectly still, with a scum of pine pollen lying on the water and the walls green to a line at the height of a hip. Where the line steps up a hand over one doorway, the doorway beside it has never been under water.",
+      "ground": [
+        "deep-water",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "water-tiger",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "weed-newt",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the doorway where the green line steps up a hand, which the water never reached."
+    },
+    {
+      "card": "level",
+      "id": "spawn-stair",
+      "name": "Spawn Stair",
+      "floor": 22,
+      "labyrinth": "floodline",
+      "order": 2,
+      "level_min": 24,
+      "level_max": 25,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A wet stair with strings of toad spawn hung from every rail like glass beads, and toads sitting under the treads in rows; at one flight the spawn on the rail is stuck with silver scales that have come down on a draught.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "spawn-toad",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "weed-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the flight where silver scales are stuck in the spawn on the rail, carried down on a draught from above."
+    },
+    {
+      "card": "level",
+      "id": "hearing-stair",
+      "name": "Hearing Stair",
+      "floor": 22,
+      "labyrinth": "floodline",
+      "order": 3,
+      "level_min": 24,
+      "level_max": 25,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A stair that runs inside the wall of the tower, wet from roof to floor, where the roar is first heard as a trembling in the stone and fish bones, thin and clean, are picked and left on every landing. On one landing the sound is loudest and a hand laid on the wall hums.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "water-tiger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "spawn-toad",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 30
+        },
+        {
+          "monster": "weed-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is the landing where a hand laid on the wall hums, and the door beside it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "stove-boat",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The bay is knee-deep over clean sand with weed grown through the sunk hull, and a fighter in it has the water to the knee and nothing firm under the heel, while the shingle above it is dry and rolls underfoot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "barefoot-spit",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The gravel lies in loose heaps that give under a boot and take the sun, and there is no cover on the spit, nor anything to put a back against but the water on both sides."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "long-look",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The hummocks are bog moss that gives to the knee and the black water lies between them, so that a fighter's steps are a choice of hummocks and the marsh is open to the sky on every side."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "splint-bay",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The reeds stand close and stiff over black water, and the only footing is the hummocks and the weed under the surface, so that anything that wades is slowed and anything below the surface is unseen."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "spoilt-catch",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The ruin's walls stand to the eaves and the fallen rafters lie across the floor, so that a fighter threads between them with the whole roof edge above him and the polecat's view of every step."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "dry-crossing",
+      "ground": [
+        "narrow",
+        "open"
+      ],
+      "note": "The causeway is a few paces wide with the lake on both hands, wet and sloping at its edges, and a fighter knocked sideways goes into water a fathom deep."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 22,
+      "of": [
+        {
+          "creature": "shore-moose",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "holt-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "crest-badger",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "smokehouse-polecat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "weed-newt",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "spawn-toad",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "esker-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "lake-osprey",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "black-throat-loon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "lake-swan",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "marsh-crane",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "skerry-gull",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "water-tiger",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-causeway-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "lakecoil-the-mere-serpent",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "smokehouse-broth",
+      "name": "Smokehouse Broth",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Smoked whitefish simmered with a handful of greens in the water of the First Lake's springs until the pot sets, ladled out hot at the Half Roof to a hauler come in from the cold. It mends a body slowly after a ducking or a fall, and does nothing for venom or an open cut.",
+      "heals": 1720,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 8900,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 410,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "dill-antidote",
+      "name": "Dill Antidote",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Door dill bruised in vinegar and drunk with a poultice of the leaf bound over the bite, the cure Coral keeps by the door against the adder of the spit and the newt of the weed. It ends the poisoning and will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 11800,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cranberry-tonic",
+      "name": "Cranberry Tonic",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Mire cranberries pressed and warmed with a pinch of the sharp spice from the smokehouse doors, the drink of the rope team in the last hour of a haul. It clears the daze of a fighter who has been sprayed or thrown about and sets his feet, and it will not heal him.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "dazed",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 13200,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "kept-lamp-cordial",
+      "name": "Kept Lamp Cordial",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "A sweet cordial of cranberry warmed in a small pot on the hob of the Kept Lamp and handed out at the door to anyone who comes in from the water shaking. It steadies a fighter whose nerve has gone, and it does nothing for his wounds.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 14400,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 500,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": "sugar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "lostnet-cast-net",
+      "name": "Lostnet Cast Net",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A small round net of tanned hemp twine weighted with lead round the rim, knotted at Lostnet for casting from a boat; thrown over a fighter or a beast it ties up the legs and does not let go quickly.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 7400,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "smokehouse-smudge-pot",
+      "name": "Smokehouse Smudge Pot",
+      "floor": 22,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "Green alder chips packed round a live coal in a lidded clay jar, as Smokefall starts a fish rack smoking at dawn; the lid is knocked off as it is thrown, and a bitter grey smoke pours out and hangs for hours, blinding whoever breathes it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 6600,
+      "sold_by": [
+        "coral-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "coral-carry-rope-room",
+      "name": "Carry Rope Room",
+      "floor": 22,
+      "zone": "coral",
+      "rung": "let-room",
+      "rent_weekly": 19400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A plain room at the back of a house on the Carry, with a window on the rollers and a hook on the wall for a coil of haul-rope, warm from the neighbour's hearth through the wall.",
+      "drawback": "The rope team goes out at every boat that comes up, and the count is shouted past the window at any hour of the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "coral-hull-rib-room",
+      "name": "Hull Rib Room",
+      "floor": 22,
+      "zone": "coral",
+      "rung": "let-room",
+      "rent_weekly": 31200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room built between the ribs of a hull hauled up beside the Stuck Hull and roofed with its planking, with a window cut where a strake was and a view down the Carry to the Second Lake.",
+      "drawback": "The planks of the hull tick and settle as they dry in the wind off the First Lake, and in a gale the whole room creaks."
+    },
+    {
+      "card": "dwelling",
+      "id": "coral-jetty-end-room",
+      "name": "Jetty End Room",
+      "floor": 22,
+      "zone": "coral",
+      "rung": "let-room",
+      "rent_weekly": 41800,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "dock"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room over the root of the jetty with a door on the planking, a bench under the lake window and a ladder down to the piles where a boat can be tied, close enough to the water that the drip rings are heard.",
+      "drawback": "The jetty is mended every spring and the hammering starts at first light, and the boards are wet underfoot from the first mist to the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokefall-half-roof-loft",
+      "name": "Half Roof Loft",
+      "floor": 22,
+      "zone": "smokefall",
+      "rung": "let-room",
+      "rent_weekly": 21200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft above the Half Roof's open side, with a bench along the gable for mending nets and the draught of the smokehouse drawing the smoke past the window and away.",
+      "drawback": "The smoke comes in at the gable whenever the wind turns, and the loft smells of alder from the first week to the last."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokefall-stack-shadow-room",
+      "name": "Stack Shadow Room",
+      "floor": 22,
+      "zone": "smokefall",
+      "rung": "let-room",
+      "rent_weekly": 29800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the lee of the three clay stacks, warm all the year from the flue behind the wall, with a trough of water heated by the stack for washing off the soot of the slag beach.",
+      "drawback": "The stacks are fired together at the turn of the ore boats and the whole room shakes with the bellows."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokefall-smoke-rack-room",
+      "name": "Smoke Rack Room",
+      "floor": 22,
+      "zone": "smokefall",
+      "rung": "let-room",
+      "rent_weekly": 36400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room with a rack across the roof-tree that a lodger may hang a catch on, in the lee of the smokehouse row where the alder smoke stands blue against the Second Lake each morning.",
+      "drawback": "Every smokehouse is lit at once the morning after the rise, and the room is thick with smoke for three days."
+    },
+    {
+      "card": "dwelling",
+      "id": "lostnet-bark-float-room",
+      "name": "Bark Float Room",
+      "floor": 22,
+      "zone": "lostnet",
+      "rung": "let-room",
+      "rent_weekly": 20400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room over the floor where the bark floats for the nets are cut and sorted, with a smell of birch bark in the boards and a view of the bay from the gable.",
+      "drawback": "The bark is cut and counted from first light, and the sorters sing out the count through the floor."
+    },
+    {
+      "card": "dwelling",
+      "id": "lostnet-bay-window-room",
+      "name": "Bay Window Room",
+      "floor": 22,
+      "zone": "lostnet",
+      "rung": "let-room",
+      "rent_weekly": 38200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room with a wide window over the bay of the sunk seine, from which the divers' boats are seen going out at low water and coming back low in the water with a blue man hauled up between them.",
+      "drawback": "The window is open to every wind off the bay and the room is never warm before noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "coral-rack-warehouse",
+      "name": "Haul-Rope Warehouse",
+      "floor": 22,
+      "zone": "coral",
+      "rung": "lease",
+      "rent_weekly": 214000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A long stone-footed warehouse behind the Carry where the haul-ropes are stored and dried, turned into a house with a clay-hooded kitchen at one end, a cellar dug into the cool gravel under the floor and a bench along the length of the south wall.",
+      "drawback": "The ropes still hang in the roof, and the rope team comes in at all hours to take down the one that has dried."
+    },
+    {
+      "card": "dwelling",
+      "id": "coral-fish-rack-house",
+      "name": "Fish Rack House",
+      "floor": 22,
+      "zone": "coral",
+      "rung": "lease",
+      "rent_weekly": 176000,
+      "price": null,
+      "beds": 4,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A narrow house at the foot of the Carry's rack, with a shopfront on the road, a larder cut into the gravel behind it, a curing rack across the beams and a kitchen under a hood of clay.",
+      "drawback": "The gulls strip the rack from first light, and the quarrel over each fish comes in at the shopfront."
+    },
+    {
+      "card": "dwelling",
+      "id": "smokefall-ore-boat-house",
+      "name": "Ore Boat House",
+      "floor": 22,
+      "zone": "smokefall",
+      "rung": "lease",
+      "rent_weekly": 158000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "curing-rack",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house by the landing where the ore boats come in, with a shopfront on the beach road, a kitchen that uses the smoke of the stacks, a curing rack and a bench for tallying the loads.",
+      "drawback": "The ore boats land at dawn, and the beach clinks and rattles as the slag is raked from first light."
+    },
+    {
+      "card": "dwelling",
+      "id": "lostnet-diver-net-house",
+      "name": "Net-Maker's House",
+      "floor": 22,
+      "zone": "lostnet",
+      "rung": "lease",
+      "rent_weekly": 192000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "loom",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "A house on the shore of the bay where a net-maker's family has knotted twine for three generations, with a loom frame in the main room, a cellar in the gravel and a kitchen with a hearth of beach stone.",
+      "drawback": "The knotting is a tapping that comes through every wall all day, and hemp dust lies in every corner."
+    }
+  ]
+}

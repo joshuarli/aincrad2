@@ -1,0 +1,535 @@
+{
+  "part": "floor-22-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "stove-boat",
+      "name": "Stove Boat",
+      "floor": 22,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "The north bay of the Second Lake, shallow over clean sand and green with pond-lily and pondweed, where a boat lies on the bottom in four feet of clear water with weed grown through her ribs, stove in by a cow moose the year she was launched. The Crest swings wide of the soft ground above the bay, where Coral's gut-cart went through the roof of a sett to the axle, and at the narrows below it a bank holt stands over a spawning gravel.",
+      "connects": [
+        {
+          "to": "coral",
+          "minutes": 25
+        },
+        {
+          "to": "barefoot-spit",
+          "minutes": 30
+        },
+        {
+          "to": "spoilt-catch",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "shore-moose",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "holt-otter",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "crest-badger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "barefoot-spit",
+      "name": "Barefoot Spit",
+      "floor": 22,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "A south-facing spit of grey gravel running out into the Third Lake, hot by noon and giving the heat back long after the sun has gone, with its stones lying in loose heaps and the shallows beside it weed to the surface in a bay. A girl came home along it barefoot with the nets and was carried the last mile, and a woman who waded out from it to a stranded boat was carried home with the calf of her leg swollen black.",
+      "connects": [
+        {
+          "to": "stove-boat",
+          "minutes": 30
+        },
+        {
+          "to": "long-look",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "esker-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "weed-newt",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "long-look",
+      "name": "Long Look",
+      "floor": 22,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "A nest marsh in the hollow behind the Third Lake, where sedge stands in black water between hummocks of bog moss and the cranes dance at the margin; a surveying party stopped here to watch them and found the light gone when it looked up. Where the Crest crosses the marsh's outflow the road dips, and in spring the toads cross it in thousands, as they did under the roller-sledge that once slid back down the slope.",
+      "connects": [
+        {
+          "to": "barefoot-spit",
+          "minutes": 25
+        },
+        {
+          "to": "splint-bay",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "marsh-crane",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "spawn-toad",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 55
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "splint-bay",
+      "name": "Splint Bay",
+      "floor": 22,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "A reed bay of the Fourth Lake with a hummock in it, the reeds tall and stiff and the water black under them, where a boy's forearm was splinted with reed after a swan's wing broke it. Beside it lies the open water with the loons' islet, where an osprey over a passing boat let go of a pike too heavy for it, and along the inner edge the weed comes up to the surface.",
+      "connects": [
+        {
+          "to": "long-look",
+          "minutes": 30
+        },
+        {
+          "to": "lostnet",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "lake-swan",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "black-throat-loon",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "water-tiger",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "spoilt-catch",
+      "name": "Spoilt Catch",
+      "floor": 22,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "A smokehouse beyond Smokefall with its roof fallen in, where a winter's catch spoiled in a thaw and was never cleared; the walls stand to the eaves, black with old smoke, and a rafter still carries a rack of grey fish gone to dust. Smokefall tips its heads and skins on the shore beside it, the voles come to the old fish, and the polecat has the roof.",
+      "connects": [
+        {
+          "to": "smokefall",
+          "minutes": 25
+        },
+        {
+          "to": "stove-boat",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "smokehouse-polecat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "esker-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "dry-crossing",
+      "name": "Dry Crossing",
+      "floor": 22,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 24,
+      "level_max": 25,
+      "description": "The causeway to the island in the First Lake, a bar of gravel that a dry year showed under the water and that Coral has since raised with stones, one low-water summer at a time, until a cart could cross it; the lake lies a fathom deep on either hand, clear to the stones, and the roof's drip pocks it with slow rings. Skerries stand off the causeway to the north, white with gulls, and the middle of the stones is the Causeway Otter's.",
+      "connects": [
+        {
+          "to": "coral",
+          "minutes": 20
+        },
+        {
+          "to": "floodline",
+          "minutes": 10
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "skerry-gull",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 50
+        },
+        {
+          "monster": "lake-osprey",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "brimful-hall",
+      "name": "Brimful Hall",
+      "floor": 22,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 25,
+      "level_max": 25,
+      "description": "A round hall of grey stone at the top of the tower, flooded to a thumb below the ledge that runs round three sides of it, the water black and still and the roar gone quiet. The stair to the floor above goes up from the far side of the ledge, and nothing has been seen to rise or fall in the water.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "jetty-fish-spear",
+      "name": "Jetty Fish Spear",
+      "type": "spear",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 160,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 18900,
+      "sell_price": 6300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A three-tined head of bloom iron on a pine shaft the length of the jetty rail, with a barb turned back on each tine for a fish that has been lifted; iron is dear on the lakes, and the head has been drawn thin."
+    },
+    {
+      "card": "weapon",
+      "id": "carters-boat-hook",
+      "name": "Carter's Boat-Hook",
+      "type": "halberd",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 140,
+      "durability": 360,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 19300,
+      "sell_price": 6433,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A long pole of spruce with an iron hook and a spike at its head, carried by the carters of the Carry to haul a boat in against the rollers, and as good at a hauled boat's rope as at anything that comes at the carter."
+    },
+    {
+      "card": "weapon",
+      "id": "haulers-hand-axe",
+      "name": "Hauler's Hand-Axe",
+      "type": "hand-axe",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 19700,
+      "sell_price": 6567,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A short axe with a juniper helve and a poll flattened for driving the wedge-pegs of a roller, carried at the belt of the rope team and used on the pine of the rollers and on rope that has jammed."
+    },
+    {
+      "card": "weapon",
+      "id": "smokehouse-bark-knife",
+      "name": "Smokehouse Bark Knife",
+      "type": "knife",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 20100,
+      "sell_price": 6700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A knife with a blade like a narrow leaf and a handle of alder, kept for lifting the bark from a pole and for gutting whitefish at the smokehouse bench, ground so many times that it is thin as a finger."
+    },
+    {
+      "card": "weapon",
+      "id": "rope-team-maul",
+      "name": "Rope-Team Maul",
+      "type": "hammer",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 20500,
+      "sell_price": 6833,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A maul with a head of pine root that is as heavy as a ham, made for driving the stakes of the rollers into the sand of the Carry and for knocking in the pegs of a boat's thwart."
+    },
+    {
+      "card": "weapon",
+      "id": "juniper-quarterstaff",
+      "name": "Juniper Quarterstaff",
+      "type": "staff",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 20900,
+      "sell_price": 6967,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A staff of juniper cut from the crest of the esker, dark and straight and as long as the man who carries it, that the strainer-makers use for a post and that the haulers lean on at the end of the Carry."
+    },
+    {
+      "card": "weapon",
+      "id": "lostnet-twine-needle",
+      "name": "Lostnet Twine-Needle",
+      "type": "rapier",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 340,
+      "durability": 346,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 21300,
+      "sell_price": 7100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A thin blade of bloom iron drawn out like a net-needle and set in a handle of alder, made in Lostnet where the iron is saved for the needles that knot the floor's nets, and nearly the same shape."
+    },
+    {
+      "card": "weapon",
+      "id": "raft-pole-cudgel",
+      "name": "Raft-Pole Cudgel",
+      "type": "mace",
+      "floor": 22,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 21700,
+      "sell_price": 7233,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-smith"
+        }
+      ],
+      "flavor": "A cudgel cut from the thick end of a raft pole with a knot left at the head, carried by the ore-boat men of Smokefall to settle a quarrel on the slag beach."
+    },
+    {
+      "card": "weapon",
+      "id": "ledge-fang-falchion",
+      "name": "Ledge Fang Falchion",
+      "type": "curved-sword",
+      "floor": 22,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 41000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "lakecoil-the-mere-serpent"
+        }
+      ],
+      "flavor": "A curved blade ground from the fang of the serpent of the hall at the top of the Brim, grey-white and faintly green at the root, with a cord grip of spruce root bound on the tang where the fang was set in the head."
+    },
+    {
+      "card": "armor",
+      "id": "felt-lined-bracers",
+      "name": "Felt-Lined Bracers",
+      "floor": 22,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 400,
+      "buy_price": 63000,
+      "sell_price": 21000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-armorer"
+        }
+      ],
+      "flavor": "Bracers of smoked hide lined with pressed felt, laced up the forearm with alder-bark cord, made for the haulers of the Carry whose arms are the ropes' first wear."
+    },
+    {
+      "card": "armor",
+      "id": "birch-bark-gaiters",
+      "name": "Birch-Bark Gaiters",
+      "floor": 22,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 4,
+      "durability": 396,
+      "buy_price": 69600,
+      "sell_price": 23200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "coral-armorer"
+        }
+      ],
+      "flavor": "Gaiters of hide smoked over alder and bound with strips of birch bark to the knee, made to keep wet from a wader's shins and to turn the teeth of anything that bites at them from the weed."
+    }
+  ]
+}
