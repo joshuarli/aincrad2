@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // A party that stands still on the plank is not found and one that steps is, so the answer to it is stillness and a blow at the bite. It runs the skin of the water and cannot be followed there.
+    // It bites at the plank's edge and skates out again, and while it is out on the water it is dodging, so a blow thrown after the bite lands on the water. It runs the skin of the pool and cannot be followed there; strike it as it runs in.
     species "raft-spider" body="spider" doctrine="harry" bulk=30 tags="spider skirmisher" mirrors-monster="Raft Spider" {
         attribute "might" 7
         attribute "agility" 18

@@ -257,7 +257,7 @@
     "defense": 0
    },
    "lore": "A horsefly the size of a thumb that comes off the gravel knolls in the heat of the day with a bite that bleeds. It bites once and has swerved off before the blow is begun.",
-   "tell": "It bites and breaks off, and while it is off it is dodging, so a blow thrown at it then lands on air. A fighter answers it by striking as it comes in, on the side the sun is not on.",
+   "tell": "It bites and breaks off, and while it is off it is dodging, so a blow thrown at it then lands on air. A fighter answers it by striking as it comes in.",
    "verbs": [
     "bit",
     "cut",
@@ -592,7 +592,7 @@
     "defense": 0
    },
    "lore": "A long-legged lynx with broad furred feet that lies along a spruce limb over the plank way with its ear-tufts flat. It drops clean onto the last in a file, rakes with the hind feet and is back on the limb before the blow.",
-   "tell": "It comes down from the same limb again and again, so the limb can be watched, and a party that walks with its last man turned round is dropped on far less. The tufts of its ears stand up when it is about to go.",
+   "tell": "It comes down from the same limb again and again, so the limb can be watched, and it goes for the last in the file. The tufts of its ears stand up when it is about to go.",
    "verbs": [
     "dropped on",
     "pounced on",
@@ -849,7 +849,7 @@
     "defense": 0
    },
    "lore": "A moose that stands belly-deep in the black water beside the way, still as a stump, and does nothing at all until the planks shake. Then it comes out onto them, in front of a party or behind, and shoulders.",
-   "tell": "The way is the whole of its ground and a step is what wakes it: a party that crosses at the carrier's shuffle is not noticed, and one that comes at a run is met. A palm antler broken as it comes out is the part that carries off whole.",
+   "tell": "It waits in the water until a party is on the planks beside it and then comes out onto them: the shoulder throws one fighter back off his feet, and the stamp shakes every fighter on the boards at once. A palm antler broken as it comes out is the part that carries off whole.",
    "verbs": [
     "shouldered",
     "stamped",
@@ -1011,7 +1011,7 @@
     "defense": 0
    },
    "lore": "A clump of red-veined leaves rolled into pitchers a bucket deep on a hummock beside the planks, each half full of rainwater and drowned flies, with a waxed lip and a throat lined with downward hairs. It does not move and it does not follow.",
-   "tell": "A foot that goes into a pitcher goes to the ankle and is held, and the more the fighter pulls the harder the hairs lock; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.",
+   "tell": "A foot that goes into a pitcher goes to the ankle and is held, and a fighter who is held cannot be moved; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.",
    "verbs": [
     "held",
     "gripped",
@@ -1095,7 +1095,7 @@
     "defense": 0
    },
    "lore": "A spider as wide as a hand across the legs, brown with a pale stripe down each side, that runs on the skin of the open water between the way and a party. It finds a boot by the ripples it sends, bites at the plank's edge and is a yard out on the water before the answer.",
-   "tell": "A party that stands still on the plank is not found and one that steps is, so the answer to it is stillness and a blow at the bite. It runs the skin of the water and cannot be followed there.",
+   "tell": "It bites at the plank's edge and skates out again, and while it is out on the water it is dodging, so a blow thrown after the bite lands on the water. It runs the skin of the pool and cannot be followed there; strike it as it runs in.",
    "verbs": [
     "bit",
     "struck",
@@ -1199,7 +1199,7 @@
    "phases": [
     {
      "below": 1000,
-     "pattern": "The Pool",
+     "pattern": "The Still Pool",
      "moves": [
       "black-pool-leech-pool-drain",
       "black-pool-leech-surge-bite"
@@ -3075,7 +3075,7 @@
    "user": "natural",
    "kind": "area",
    "channel": "blunt",
-   "damage": 1400,
+   "damage": 1500,
    "accuracy": 0,
    "startup": 24,
    "active": 3,
@@ -3125,7 +3125,7 @@
    "user": "natural",
    "kind": "skill",
    "channel": "pierce",
-   "damage": 1800,
+   "damage": 1400,
    "accuracy": 2,
    "startup": 14,
    "active": 2,
@@ -3228,7 +3228,7 @@
    "user": "natural",
    "kind": "area",
    "channel": "blunt",
-   "damage": 1400,
+   "damage": 1500,
    "accuracy": 1,
    "startup": 24,
    "active": 3,
@@ -3278,7 +3278,7 @@
    "user": "natural",
    "kind": "skill",
    "channel": "slash",
-   "damage": 1700,
+   "damage": 1400,
    "accuracy": 3,
    "startup": 12,
    "active": 2,

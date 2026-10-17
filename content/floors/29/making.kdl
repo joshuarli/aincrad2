@@ -106,11 +106,11 @@ recipe "make-trappers-hatchet" {
     in-book "Iron by the Pinch"
 }
 
-recipe "make-bark-knife" {
+recipe "make-spruce-bark-knife" {
     craft "smithing"
     station "forge"
     tier "common"
-    makes "Bark Knife" qty=1
+    makes "Spruce Bark Knife" qty=1
     difficulty 460
     minutes 110
     fuel "metal" 649
@@ -225,7 +225,7 @@ pages "Iron by the Pinch" {
     teaches "coal-tin"
     teaches "make-carriers-pole"
     teaches "make-trappers-hatchet"
-    teaches "make-bark-knife"
+    teaches "make-spruce-bark-knife"
     teaches "make-pike-pole"
     teaches "make-fish-spear"
     teaches "make-tamarack-sinew-bow"

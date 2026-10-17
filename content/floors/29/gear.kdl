@@ -30,7 +30,7 @@ world {
     }
 
     // A narrow-bladed knife with a hilt of antler and a sheath of moose-hide, that peels the bark off a set-pole, skins what the set has taken and cuts a babiche thong. A trapper wears one at the belt from the first frost and a carrier wears two.
-    item "Bark Knife" {
+    item "Spruce Bark Knife" {
         rarity "common"
         kind "weapon"
         weapon-type "knife"
@@ -165,7 +165,7 @@ battle {
         weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
     }
 
-    equipment "bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Bark Knife" {
+    equipment "spruce-bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Spruce Bark Knife" {
         weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
     }
@@ -233,7 +233,7 @@ battle {
 text {
     term "equipment" "carriers-pole" "Carrier's Pole"
     term "equipment" "trappers-hatchet" "Trapper's Hatchet"
-    term "equipment" "bark-knife" "Bark Knife"
+    term "equipment" "spruce-bark-knife" "Spruce Bark Knife"
     term "equipment" "pike-pole" "Pike Pole"
     term "equipment" "fish-spear" "Fish Spear"
     term "equipment" "tamarack-sinew-bow" "Tamarack Sinew Bow"

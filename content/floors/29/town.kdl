@@ -18,8 +18,8 @@ floor-life "29" {
 location "Cartfast" {
     kind "town"
     safe #true
-    level-min 33
-    level-max 33
+    level-min 32
+    level-max 32
     inn-price 4341
     encounters-per-hour 0
     spawn-pool 0
@@ -32,8 +32,8 @@ location "Cartfast" {
 location "Flyyear" {
     kind "village"
     safe #true
-    level-min 33
-    level-max 33
+    level-min 32
+    level-max 32
     inn-price 4341
     encounters-per-hour 0
     spawn-pool 0
@@ -142,7 +142,7 @@ vendor "cartfast-grocer" {
     stock "Salt" price=42
     stock "Leaven" price=10
     stock "Vinegar" price=14
-    stock "Dried Reindeer" price=1560
+    stock "Hard-Dried Reindeer" price=1560
     stock "Rendered Fat" price=186
     stock "Fireweed Rootstock" price=6
     stock "Cranberry Cuttings" price=8

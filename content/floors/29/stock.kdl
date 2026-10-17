@@ -20,7 +20,7 @@ shelf "cartfast-armorer" {
 shelf "cartfast-smith" {
     stock "Carrier's Pole" price=26100
     stock "Trapper's Hatchet" price=26700
-    stock "Bark Knife" price=27300
+    stock "Spruce Bark Knife" price=27300
     stock "Pike Pole" price=27900
     stock "Fish Spear" price=28500
     stock "Tamarack Sinew Bow" price=29100

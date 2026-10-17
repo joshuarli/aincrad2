@@ -1,12 +1,12 @@
 world {
-    item "Dried Reindeer" {
+    item "Hard-Dried Reindeer" {
         rarity "uncommon"
         kind "ingredient"
         buy-price 1560
         sell-price 390
     }
 
-    ingredient "Dried Reindeer" {
+    ingredient "Hard-Dried Reindeer" {
         group "red-meat"
         from how="shop" id="cartfast-grocer"
     }
@@ -161,7 +161,7 @@ world {
         makes "Trail Cake" qty=1
         difficulty 466
         minutes 30
-        ingredient "Dried Reindeer" 2
+        ingredient "Hard-Dried Reindeer" 2
         ingredient "Rendered Fat" 1
         ingredient "Muskeg Cloudberry" 2
         servings 3
@@ -349,7 +349,7 @@ world {
         minutes 100
         ingredient "The Chain Jackfish" 1
         ingredient "The Bucket Grayling" 1
-        ingredient "Dried Reindeer" 2
+        ingredient "Hard-Dried Reindeer" 2
         ingredient "Muskeg Cloudberry" 2
         ingredient "Ridge Fireweed" 2
         ingredient "Cloudberry Jar" 1

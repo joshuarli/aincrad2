@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // It comes down from the same limb again and again, so the limb can be watched, and a party that walks with its last man turned round is dropped on far less. The tufts of its ears stand up when it is about to go.
+    // It comes down from the same limb again and again, so the limb can be watched, and it goes for the last in the file. The tufts of its ears stand up when it is about to go.
     species "bog-lynx" body="quadruped" doctrine="lurk" bulk=900 tags="beast quadruped ambusher" mirrors-monster="Bog Lynx" {
         attribute "might" 12
         attribute "agility" 17

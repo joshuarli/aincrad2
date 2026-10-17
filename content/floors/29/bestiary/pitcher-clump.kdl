@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A foot that goes into a pitcher goes to the ankle and is held, and the more the fighter pulls the harder the hairs lock; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.
+    // A foot that goes into a pitcher goes to the ankle and is held, and a fighter who is held cannot be moved; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.
     species "pitcher-clump" body="plant" doctrine="lurk" bulk=600 tags="plant ambusher" mirrors-monster="Pitcher Clump" {
         attribute "might" 11
         attribute "agility" 2

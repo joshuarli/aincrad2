@@ -29,7 +29,7 @@ item "Moosehide and Babiche" {
 book "Moosehide and Babiche" {
     craft "tailoring"
     teaches "make-moosehide-jerkin"
-    teaches "make-veil-cap"
+    teaches "make-horsehair-veil-cap"
     teaches "make-lichen-lined-gloves"
     teaches "make-marten-fur-hood"
     teaches "make-veil-frame"

@@ -71,7 +71,7 @@ battle {
         }
     }
 
-    // The way is the whole of its ground and a step is what wakes it: a party that crosses at the carrier's shuffle is not noticed, and one that comes at a run is met. A palm antler broken as it comes out is the part that carries off whole.
+    // It waits in the water until a party is on the planks beside it and then comes out onto them: the shoulder throws one fighter back off his feet, and the stamp shakes every fighter on the boards at once. A palm antler broken as it comes out is the part that carries off whole.
     species "plank-moose" body="ox" doctrine="lurk" bulk=6000 tags="beast ox ambusher" mirrors-monster="Plank Moose" {
         attribute "might" 18
         attribute "agility" 7

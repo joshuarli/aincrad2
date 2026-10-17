@@ -4,10 +4,9 @@ Black-spruce muskeg on standing water, hung with beard lichen and thick with bit
 plank road laid across it. Plain country: the whole floor is a road to be crossed, and everything on
 it lives at the road's edge or comes to it.
 
-Written ahead of its content: the floor has no directory in the tree and is not listed in
-`content/pack.kdl`, and its words, cards and KDL follow this book. [SPINE.md](SPINE.md) holds its
-interfaces and [21-30-stratum.md](21-30-stratum.md) its roster; the book keeps the design the
-content will not state.
+Built in `content/floors/29/` and `content/cards/pack-29/`, and not yet listed in `content/pack.kdl`.
+[SPINE.md](SPINE.md) holds its interfaces and [21-30-stratum.md](21-30-stratum.md) its roster; words,
+cards and KDL follow this book, which keeps the design the content will not state.
 
 ## The country
 
@@ -511,3 +510,18 @@ is the oldest thing on the floor.
   channel at the south rim; the snow arrives over the north rim; the sound is the flies; the edge is
   Boardwalk's End at the first frost, at dawn; the day is the first hard frost; the trace is the
   lean-to; the tower shows ice, reindeer tracks and snow, with a Snow Weasel for its stray.
+- **In the content, where the compiler or the engine cannot say what the book says.** The floor has six
+  zones and the boss room, so Boot Pot is the hummock of pitchers at Loud Planks (its boot holds a chest
+  and its lip is a trap), Iced Bucket is a bucket in the words only, the Cold Bowl is fished from
+  Flyyear, the Brown Run from Boardwalk's End and Found Carrier is a quiet hidden room of The Black
+  Pool. The labyrinth takes the name of its first level, so it is Tick Stair, and the Drowned Door is
+  the tower's name in the words. The Fool Hen is stalked in Wide Water, the Pool Duck at Loud Planks
+  and the Ridge Hare at Dropped Pack, because a stalk needs an unsafe field; none of them has its two
+  hours of day. Flyyear's tavern is the Shut Cabin, which the book commits to the tea, and the stove-house
+  keeps the pot. The Blackfly Cloud is a swarm body, not an insect, so that a blow takes bodies from
+  a cluster. The phases are named The Still Pool, The Clamp, The Hummock, The Pool Wave and The Mire Run,
+  since other floors already hold The Pool and The Wallow. The Heavy Moss is a story about the run in
+  the third phase. The coal that burns a leech off, the planks that shake at a step and the frost that kills
+  the flies are in the words and not in the engine: salt drives a Mire Leech and a Hummock Peeper off
+  as a hated taste and does nothing for the Black Pool Leech, and a creature's tell says only what its
+  moves do. The stair starts from floor 28's boss room, the Wind Court.

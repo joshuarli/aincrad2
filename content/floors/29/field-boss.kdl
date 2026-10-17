@@ -2,7 +2,7 @@
 // Black Pool Leech, the field boss of floor 29, whose fall opens the way into its labyrinth. A leech the length of a boat that lies in the black pool in the core, where the tower stands on its drowned hummock; the plank spur to the tower's first window crosses the pool where it lies. It drains whoever stands in the water and fastens on whoever stands on the boards.
 
 world {
-    pattern "The Pool" {
+    pattern "The Still Pool" {
     }
 
     pattern "The Clamp" {
@@ -20,7 +20,7 @@ world {
         col 116430
         raid-min-level 32
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Pool" hp=924
+        phase 1 below-hp=1000 pattern="The Still Pool" hp=924
         phase 2 below-hp=450 pattern="The Clamp" hp=756
     }
 }
@@ -39,7 +39,7 @@ battle {
     cue "black-pool-leech-sucker-end-curling-from-the-salt"
 
     // Every fighter standing in the water feels the pool close on the legs at once, and what is taken is taken from all of them together.
-    ability "black-pool-leech-pool-drain" tags="melee area pointed natural the-pool" {
+    ability "black-pool-leech-pool-drain" tags="melee area pointed natural the-still-pool" {
         intent "damage" "area"
         phases startup=22 resolve=3 recovery=38
         cost stamina=12
@@ -58,7 +58,7 @@ battle {
     }
 
     // The head comes up out of the pool under the nearest fighter in a ring of teeth and throws him back onto the boards.
-    ability "black-pool-leech-surge-bite" tags="melee heavy pointed natural the-pool" {
+    ability "black-pool-leech-surge-bite" tags="melee heavy pointed natural the-still-pool" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=42
         cost stamina=16
@@ -195,7 +195,7 @@ battle {
     boss mirrors-boss="Black Pool Leech" species="black-pool-leech" sentinel="mire-leech" {
         phase below=1000 doctrine="black-pool-leech-phase-1"
         phase below=450 doctrine="black-pool-leech-phase-2" adds=2 status="braced"
-        pattern "The Pool" tag="the-pool"
+        pattern "The Still Pool" tag="the-still-pool"
         pattern "The Clamp" tag="the-clamp"
         pattern "The Salt Pinch" tag="the-salt-pinch"
         drop part="head" item="Black Pool Leech's Ringed Sucker"

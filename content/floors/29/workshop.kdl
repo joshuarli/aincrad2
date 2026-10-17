@@ -210,7 +210,7 @@ world {
         sell-price 0
     }
 
-    item "Veil Cap" {
+    item "Horsehair Veil Cap" {
         rarity "common"
         kind "armor"
         armor-slot "head"
@@ -487,11 +487,11 @@ world {
         in-book "Moosehide and Babiche"
     }
 
-    recipe "make-veil-cap" {
+    recipe "make-horsehair-veil-cap" {
         craft "tailoring"
         station "loom"
         tier "common"
-        makes "Veil Cap" qty=1
+        makes "Horsehair Veil Cap" qty=1
         difficulty 460
         minutes 110
         fuel "fibre" 440
@@ -752,7 +752,7 @@ battle {
         }
     }
 
-    equipment "veil-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Veil Cap" {
+    equipment "horsehair-veil-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Horsehair Veil Cap" {
         armor layer=1 {
             covers "head" 800
             protection "slash" 4
@@ -812,7 +812,7 @@ text {
     term "equipment" "antler-backed-bow" "Antler-Backed Bow"
     term "equipment" "chain-link-spear" "Chain-Link Spear"
     term "equipment" "moosehide-jerkin" "Moosehide Jerkin"
-    term "equipment" "veil-cap" "Veil Cap"
+    term "equipment" "horsehair-veil-cap" "Horsehair Veil Cap"
     term "equipment" "lichen-lined-gloves" "Lichen-Lined Gloves"
     term "equipment" "marten-fur-hood" "Marten Fur Hood"
     term "equipment" "tuft-cap" "Tuft Cap"
