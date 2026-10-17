@@ -83,4 +83,28 @@ world {
         stock "bone"
         worth 140
     }
+
+    key "Great Snapper's Beak Hook" {
+        from how="boss-part" id="The Great Snapper"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Great Sundew's Rosette" {
+        from how="boss-part" id="The Great Sundew"
+        harvest part="bulb" state="broken"
+        chance 1000
+    }
+
+    key "Unspilt Creel" {
+        from how="drop" id="Creel Bearer"
+        harvest part="torso" state="broken"
+        chance 300
+    }
+
+    key "Row Spade" {
+        from how="drop" id="Bog Cutter"
+        harvest part="right-hand" state="severed"
+        chance 250
+    }
 }
