@@ -1,0 +1,166 @@
+pack "world"
+
+floor-life "14" {
+    weather "overcast" 340
+    weather "fog" 240
+    weather "clear" 150
+    weather "wind" 130
+    weather "rain" 120
+    weather "heat" 20
+    weather-note "The roof weeps what the burnt heath above sheds, a black drip and never a rain, and the light that comes through the stained ceiling is the colour of weak tea; on a still hour the pools can be heard popping from the quay."
+    scarce "wood"
+}
+
+location "Wyke's Landing" {
+    kind "town"
+    safe #true
+    level-min 14
+    level-max 14
+    inn-price 2088
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Carew's Stack" {
+    kind "village"
+    safe #true
+    level-min 14
+    level-max 14
+    inn-price 2088
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-14-stair" {
+    from "The Roost"
+    to "Wyke's Landing"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-stack-road" {
+    from "Wyke's Landing"
+    to "Carew's Stack"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+town "Wyke's Landing" {
+    tavern "The Long Shelf"
+    describe "The old weighing hall, whose whole landward wall is one shelf: whatever the moss gives up is carried here and laid on it with a bog-deal chit that says what it is and how many spits down it lay."
+    house-dish "Landing Smoked Eel"
+    house-drink "Landing Bogbean Cup"
+    brewhouse #true
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Carew's Stack" {
+    tavern "The Lee"
+    describe "A house roofed across the gap between two peat stacks, so that two of its walls are black turf to the eaves, and the stackers who drink in it beat the benches for adders before they sit."
+    house-dish "Stack Bannock and Keg Butter"
+    house-drink "Stack Moss-Berry Wine"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "wykes-landing-tavern" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Landing Bogbean Cup" price=720
+}
+
+vendor "wykes-landing-grocer" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Flour" price=10
+    stock "Salt" price=15
+    stock "Sugar" price=18
+    stock "Cooking Oil" price=11
+    stock "Vinegar" price=6
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=14
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "wykes-landing-smith" {
+    location "Wyke's Landing"
+    smith #true
+}
+
+vendor "wykes-landing-armorer" {
+    location "Wyke's Landing"
+    smith #false
+}
+
+vendor "wykes-landing-general" {
+    location "Wyke's Landing"
+    smith #false
+    stock "Wyke's Well Draught" price=6264
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "wykes-landing-apothecary" {
+    location "Wyke's Landing"
+    smith #false
+}
+
+vendor "carews-stack-tavern" {
+    location "Carew's Stack"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Stack Moss-Berry Wine" price=520
+}
+
+vendor "carews-stack-grocer" {
+    location "Carew's Stack"
+    smith #false
+    stock "Flour" price=11
+    stock "Salt" price=16
+    stock "Sugar" price=19
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=6
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

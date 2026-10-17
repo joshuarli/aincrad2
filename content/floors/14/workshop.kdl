@@ -1,0 +1,86 @@
+world {
+    material "Red Frog Skin" {
+        stock "hide"
+        worth 52
+    }
+
+    material "Newt Tail" {
+        stock "fibre"
+        worth 50
+    }
+
+    material "Sundew Hair" {
+        stock "fibre"
+        worth 56
+    }
+
+    material "Bladderwort Thread" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Peat Adder Skin" {
+        stock "hide"
+        worth 60
+    }
+
+    material "Crayfish Claw" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Sodden Sacking" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Creel Withy" {
+        stock "wood"
+        worth 64
+    }
+
+    material "Wick Jelly" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Cinder Skin" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Black Web Silk" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Tongue Sinew" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Adder Fang" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Ember Fang" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Spade Blade" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Bog Oak Splinter" {
+        stock "wood"
+        worth 98
+    }
+
+    material "Snapper Scute" {
+        stock "bone"
+        worth 140
+    }
+}
