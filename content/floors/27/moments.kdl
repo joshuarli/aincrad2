@@ -161,7 +161,7 @@ moment "Goats on the verge" {
 
 moment "Roach at the well rim" {
     title "Roach at the well rim"
-    describe "At noon, with the light-well bright, a household drawing from the High Cistern sees the roach come up the lit wall to the green film in a flock, and the girl at the rope leans over to count them and gets the bucket back full of her own shadow. The roach go down when it moves."
+    describe "At noon, with the light-well bright, a household drawing from the High Cistern sees the roach come up the lit wall to the green film in a flock, and the girl at the rope leans over to count them. The bucket she lets down goes through the flock without touching one, and the roach go down only when her shadow moves."
     location "The Crown"
     occasion "fish"
     flavour "delight"
@@ -324,7 +324,7 @@ item "Flake of niche soot" {
 
 moment "A rope at the head of the stair" {
     title "A rope at the head of the stair"
-    describe "A rope is hooked at the head of the Third Stair of the Long Stair, left there by the trapped, and a lamp hangs from its end in the dark with its flame steady. Nobody has been seen to tend it, and the oil in it is never low."
+    describe "A rope is hooked at the head of the Third Stair of the Long Stair, left there by the trapped, and a lamp hangs from its end in the dark with its flame standing steady. It is kept lit for anyone who goes below with no light of their own, and the clay of its pot is black with oil."
     location "The Long Stair"
     occasion "walk"
     flavour "resolve"

@@ -443,3 +443,36 @@ once, which is the night Lampsout is named for. The six knew nothing of that, an
   adds felt from 28 and rope and cheese from 26 to the sketch's buys; reads the sketch's wood as squared cedar from Holdweir; and places the
   Draught Room and the Fallen Loft as places its zones did not name.
 - **Against the spine.** None.
+- **In the content, where the cards and the compiler cannot say what the book says.** The Face
+  is one open zone that holds the Landing, the mouths of the Clefts and the verges of the First
+  Cleft, and the Pigeon Gallery is its vista; the First Cleft, Arch Down and the Dry Cleft are
+  not zones of their own, because a floor holds six, so the pocket gardens, the pocket hare and
+  the cliff dove are found and stalked in the Face. The Crown holds the Cutting Yard, the Kiln
+  Cones and the High Cistern; the Long Stair is the Middle Rooms with the Drip Pools; the Lower
+  City is Lampsout, the Black Cistern and the hall of the Foot Door, and Lampsout is a corridor
+  of it and not a settlement, since a floor holds two. The tower's top is two places: the Soot
+  Stair is the third level, whose niches grow heavier with soot at each landing, and the Lamp
+  Gallery is the boss room, where the one clean niche is and the stair to the floor above
+  climbs behind it. Shutdoor has a tavern, the Noon Coin, which the book does not name.
+- **What the moves do.** A status only moves stats and the engine has no pull or step back, so
+  the Doorstone's roll pushes two bands and throws the fighter off balance, and the Door
+  Kobold's stone pushes two bands and pins one fighter against it; it does not cut the party in
+  two for a count of twenty. The Loft Weaver's bead nets the fighter, not a weapon arm. The
+  Tuff Scorpion's venom is a poisoning that lasts as long as a status may, 240 ticks, and not
+  an hour. The Gallery Bat's swerve is a dodging stance. The Dovecall's call shakes a fighter
+  and does not draw him. The Cistern Spider's web pins. The Lantern Moth is a swarm body, not
+  an insect, because it comes to the lamp in dozens.
+- **The bosses.** A boss has exactly one phase with reinforcements, so the Doorstone brings a
+  Lantern Moth for every four of the raid while it rolls, to the lamps of the raid that stands
+  in the niches, and Sootwick brings a Door Kobold for every six in Full Lamps and none after.
+  The insect body has no back, so the stone-grey plate is the Doorstone's left wing, and the
+  humanoid body has no pole, so the snuffing pole is Sootwick's right hand. The Counted Lamps
+  and the Closed Door are false stories whose moves look like a true one's, and neither
+  keeps the remaining lamps lit, which no card can say.
+- **Food and water.** The terebinth berry is judged cook-through, since the compiler knows only
+  soaking, boiling and dressing and not roasting. Nothing says in which hours the pocket hare
+  is about, so it keeps the span from dusk to dawn; the Shut Pike lives in a basin of the Drip
+  Pools behind a stone, because a water has one named fish, and the Lamp Carp in the Black
+  Cistern. The grocers sell no lentils, which the silt pockets grow, and no lamp wicks, which
+  have no kind to be sold as.
+- **The stair.** The stair into the floor starts from the Broken Roof, the boss room of floor 26.
