@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The harrier talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Hooked yellow talons of a bird that stoops or dives once and is gone: one grip, one raking blow, and the wings are open again.
+    family "harrier-talons" {
+        ability "stooping-grip"
+        ability "harrier-talons-break-off"
+    }
+
+    // The long fall from the updraught or the roof with the feet thrown forward, the grip closing as the bird goes past.
+    ability "stooping-grip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The bird opens its wings on the air and is out of reach for a long count.
+    ability "harrier-talons-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "harrier-talons" "harrier talons"
+    term "ability" "stooping-grip" "stooping grip"
+    term "ability" "harrier-talons-break-off" "away on the wing"
+    verbs "harrier-talons" family="harrier-talons" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stooped on" "gripped" "raked"
+        tier 2 "stooped on" "gripped" "raked"
+        tier 3 "stooped on" "gripped" "raked"
+        finisher "ran through" "felled"
+    }
+}

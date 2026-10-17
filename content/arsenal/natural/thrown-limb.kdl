@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The thrown limb, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Whatever an ape can lift to a bough: a cone, a flake of bark, a rotten limb, thrown and not followed up.
+    family "thrown-limb" {
+        ability "limb-throw"
+    }
+
+    // A cone or a dead limb heaved from above at the head of the nearest fighter.
+    ability "limb-throw" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "thrown-limb" "thrown limb"
+    term "ability" "limb-throw" "limb thrown from the bough"
+    verbs "thrown-limb" family="thrown-limb" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "pelted" "hurled a limb at" "brained"
+        tier 2 "pelted" "hurled a limb at" "brained"
+        tier 3 "pelted" "hurled a limb at" "brained"
+        finisher "struck down" "felled"
+    }
+}

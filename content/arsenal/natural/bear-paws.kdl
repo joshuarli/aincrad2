@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bear paws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Forepaws as long as a ferry pole is thick, swung wide or brought down with the whole weight of a bear behind them: slow to gather and slower to come back from.
+    family "bear-paws" {
+        ability "paw-swat"
+    }
+
+    // One forearm brought round flat at whoever stands nearest, the claws trailing through the gravel.
+    ability "paw-swat" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=17 resolve=2 recovery=28
+        cost stamina=9
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1150 accuracy=-4 channel="slash"
+    }
+}
+
+text {
+    term "family" "bear-paws" "bear paws"
+    term "ability" "paw-swat" "swat of the forepaw"
+    verbs "bear-paws" family="bear-paws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "swatted" "swept off the bank" "raked across"
+        tier 2 "swatted" "swept off the bank" "raked across"
+        tier 3 "swatted" "swept off the bank" "raked across"
+        finisher "cut down" "felled"
+    }
+}

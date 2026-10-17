@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The plant lash, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A vine, a stem or a lid swung or closed on whoever has been drawn in: a plain lash, and nothing that holds.
+    family "plant-lash" {
+        ability "stem-lash"
+    }
+
+    // A length of vine or stem swung round at the arm or the knee of the fighter nearest.
+    ability "stem-lash" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "plant-lash" "plant lash"
+    term "ability" "stem-lash" "lash of the stem"
+    verbs "plant-lash" family="plant-lash" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "lashed" "whipped" "closed on"
+        tier 2 "lashed" "whipped" "closed on"
+        tier 3 "lashed" "whipped" "closed on"
+        finisher "struck down" "felled"
+    }
+}

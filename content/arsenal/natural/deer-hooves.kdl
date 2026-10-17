@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The deer hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Narrow hooves of a hoofed grazer, kicked forward at a threat and never at anything that has stopped coming.
+    family "deer-hooves" {
+        ability "forehoof-kick"
+    }
+
+    // A forehoof thrown out at the shin of whoever stands nearest the animal.
+    ability "forehoof-kick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "deer-hooves" "deer hooves"
+    term "ability" "forehoof-kick" "kick of the forehoof"
+    verbs "deer-hooves" family="deer-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "kicked" "clipped" "stamped on"
+        tier 2 "kicked" "clipped" "stamped on"
+        tier 3 "kicked" "clipped" "stamped on"
+        finisher "struck down" "felled"
+    }
+}

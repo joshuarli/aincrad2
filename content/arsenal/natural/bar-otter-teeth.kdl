@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The bar otter teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Small sharp teeth in a long dark jaw: a bite at the back of the knee, and the head is under the water before the answer lands.
+    family "bar-otter-teeth" {
+        ability "bar-nip"
+        ability "bar-otter-teeth-break-off"
+    }
+
+    // One bite from the edge of a channel or from behind, quick and deep.
+    ability "bar-nip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The otter slides under the channel and the surface closes over it; it comes up a pace from where it went down.
+    ability "bar-otter-teeth-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "bar-otter-teeth" "bar otter teeth"
+    term "ability" "bar-nip" "nip from the channel"
+    term "ability" "bar-otter-teeth-break-off" "under the water"
+    verbs "bar-otter-teeth" family="bar-otter-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "nipped" "bit behind the knee" "snapped at"
+        tier 2 "nipped" "bit behind the knee" "snapped at"
+        tier 3 "nipped" "bit behind the knee" "snapped at"
+        finisher "ran through" "felled"
+    }
+}

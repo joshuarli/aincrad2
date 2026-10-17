@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The treant limbs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Boughs, roots and stub arms of a tree that holds or walks: slow to swing, and heavy when they land.
+    family "treant-limbs" {
+        ability "limb-swing"
+    }
+
+    // A bough, a root or a knuckled arm brought round across the fighter nearest the trunk.
+    ability "limb-swing" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "treant-limbs" "treant limbs"
+    term "ability" "limb-swing" "swing of the limb"
+    verbs "treant-limbs" family="treant-limbs" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "swung at" "struck" "bore down on"
+        tier 2 "swung at" "struck" "bore down on"
+        tier 3 "swung at" "struck" "bore down on"
+        finisher "struck down" "felled"
+    }
+}
