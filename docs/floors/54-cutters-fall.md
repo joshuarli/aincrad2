@@ -123,15 +123,15 @@ It is forty huts of Level stone, roofed with turf from the sedge of Haul Tarn la
 Timber, with doors facing away from the fall and windows of ibex horn scraped thin; a hut's ridge-pole is
 the dearest thing in it and is handed down. The stair from Iceharvest comes up at the back of the Level
 through the Rock Door, a slot in the stone with a door of Fall Timber hung across it. The Lamp House
-opposite keeps the camp's tallow and oil and lends horn lanterns by the day against a token; the Skerritts
+opposite keeps the camp's tallow and oil and lends horn lanterns by the day against a token; the Lampmen
 keep it and know every lantern by its crack. The camp burns tallow from the dairies of Marten in broad pan
 lamps with wicks of willow down, and no fire. A lamp's warmth is small enough to go unnoticed, but a fire
 warms the Level's rock, the warmth goes down the cracks into the caves under the Blue Wall, and within a
 week of one a Blue Bat is at the door. The huts are warm with lamps, turf and three to a bed. The Bight is
-the tavern, a low hut by the Lamp House, kept by the Rennicks, where a cup is cold buckthorn cordial with a
+the tavern, a low hut by the Lamp House, kept by the Bightkeepers, where a cup is cold buckthorn cordial with a
 hand-block of the clearest ice in it, the Fall's one luxury and dear to a traveller. The inn is the Lamp
 Row, eight huts joined by a lit passage, with beds in tiers. The Saw House under the cliff is an open shed
-of Fall Timber with benches for the saws and chisels, and beside it is the pipe-shed, where a Keddie sets a
+of Fall Timber with benches for the saws and chisels, and beside it is the pipe-shed, where the Pipesmith sets a
 point, tempers an edge and rivets a plate at a blowpipe and a lamp. Nothing here can feed a forge, and
 anything larger goes up the stair to Granzam. The camp is two hundred in the cold months and half that in
 the thaw, when the caves run and nobody cuts.
@@ -160,7 +160,7 @@ Terrace Way begins there and the two fixed lines up the Buttress, the road to th
 there, and because the terrace is rock. Between the Level and the Buttress a lobe of the tongue, the Arm,
 lies across the way, and where it presses on a rib of rock a crack stays open all year: the Near Slot, the
 one slot on the floor that stays where it is, crossed by a plank. The house is two rooms and a loft, kept by
-the Garrows, who keep the Tally Rope. The front room has a rack of hazel wands with red wool on each, and
+the Rope Wardens, who keep the Tally Rope. The front room has a rack of hazel wands with red wool on each, and
 the guides sleep in the back. Every dawn two of the youngest walk the fixed lines of the day, one at each
 end of each, and pull each line three times and let go. A line that lies is sound. A line that takes, that
 pulls back, is cut at both ends and left on the cairn at the foot of the Terrace Way, and the guides do not

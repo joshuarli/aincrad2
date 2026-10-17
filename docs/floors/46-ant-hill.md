@@ -147,7 +147,7 @@ beside it stands the Peg Stone, a slab pierced with a hole for each road and cro
 guides' round. At dawn the first guide out sounds each as far as its first causeway and sets a
 red clay peg in the hole of each he found sound and a black one where a gallery has opened since
 yesterday. The Pole House, the guides' hall, keeps the poles in a rack and the ledger of
-crossings in the hands of the Heskeths: a party hires there and is given its guide by turn and
+crossings in the hands of the Pole Clerks: a party hires there and is given its guide by turn and
 not by choice. The inn is the Cold Cut, a gallery driven forty paces into the Shoulder with beds
 in niches along both walls. The tavern, the Sour Cup, is the Pole House's old porch roofed over,
 and serves ditch-palm wine and a relish of crushed sour ants.
@@ -168,7 +168,7 @@ the Shoulder, the last solid ground before the Last Ditch, as the shelf is the f
 It is named for the water. The Head Ditch ends here in a tank cut in the rock, where the ants'
 pipe takes the flow on under the Last Ditch, and the water in the tank is clear and sour enough
 to sting a cut, and keeps in a stoppered jar for a year. The post-house is a low ironstone hall
-round a yard, with a jar-store, a hall for loads and beds for forty, kept by a Maunder. The
+round a yard, with a jar-store, a hall for loads and beds for forty, kept by the Post Keeper. The
 Tower Road leaves the yard's far gate for the Last Ditch and ends at the Ant Bridge.
 
 **The Black Heaps** are three mounds, each the size of a house, at the end of the East Road
