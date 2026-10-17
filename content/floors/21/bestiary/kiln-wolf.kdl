@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // Its bite tars a fighter, which slows the feet and takes the footing, and the line comes at one fighter after another. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.
+    // Its bite tars a fighter, which slows the feet and takes the footing, and the line comes in numbers. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.
     species "kiln-wolf" body="quadruped" doctrine="wolf-pack" bulk=900 tags="beast quadruped packhunter" mirrors-monster="Kiln Wolf" {
         attribute "might" 13
         attribute "agility" 14

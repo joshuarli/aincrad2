@@ -16,7 +16,7 @@ battle {
     cue "ash-raven-bill-drawn-back"
     cue "ash-raven-bill-lowering-to-the-face"
 
-    // The stout bill goes in at a wound that is already open, and a wound that has been pecked does not close.
+    // The stout bill goes in at a wound that is already open, and a wound that has been pecked bleeds the longer.
     ability "ash-raven-bleeder-stab" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=18 resolve=2 recovery=30

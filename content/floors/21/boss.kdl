@@ -131,7 +131,7 @@ battle {
         cooldown 140
     }
 
-    // The round of the clearing is his and the lap takes the whole of it, front and rear rank alike, with the tines at the height of a shin.
+    // The round of the clearing is his and the lap takes the whole of it, front rank and back alike, with the tines at the height of a shin.
     ability "ashrack-long-lap" tags="melee area pointed natural the-long-run-ashrack-the-standing-bull" {
         intent "damage" "area"
         phases startup=22 resolve=3 recovery=36

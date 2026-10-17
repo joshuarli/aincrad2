@@ -16,7 +16,7 @@ battle {
     cue "meadow-pike-long-jaw-rising"
     cue "meadow-pike-sedge-whipping"
 
-    // It takes the leg in its jaws, the needle teeth set inward, and what it has taken it does not give up while it lives.
+    // It takes the leg in its jaws, the needle teeth set inward, and what it has taken it holds.
     ability "meadow-pike-ford-hold" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=20 resolve=3 recovery=36
@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The grip opens to a blow on the head and to nothing else, so fight the head and not the body. Do not wade the ford at Bitten Ford in the thaw if there is a way round.
+    // Its hold is its jaws: a blow that breaks the head leaves it nothing of its own to hold with, so fight the head and not the body. Do not wade Bitten Ford in the thaw if there is a way round.
     species "meadow-pike" body="fish" doctrine="lurk" bulk=300 tags="fish ambusher" mirrors-monster="Meadow Pike" {
         attribute "might" 13
         attribute "agility" 13

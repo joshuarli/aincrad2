@@ -395,7 +395,7 @@
     "boldness": 500,
     "retreat_below": 300,
     "focus": "weakest",
-    "notes": "Has a hole in the bank of a pond and never leaves the pond's edge; it comes out of the bank, bites once and is under the bank again before the answer lands."
+    "notes": "Has a hole in the bank of a pond and keeps to the pond's edge; it comes out of the bank, bites once and is under the bank again before the answer lands."
    },
    "group_min": 1,
    "group_max": 2,
@@ -599,7 +599,7 @@
     "defense": 0
    },
    "lore": "The wolf of the kiln pits, which stay warm for a week after the fire is out and have tar on their floors. It comes out of the cooled pit in a line with its legs black to the hock, and every bite it lands leaves a smear of tar.",
-   "tell": "Its bite tars a fighter, which slows the feet and takes the footing, and the line comes at one fighter after another. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.",
+   "tell": "Its bite tars a fighter, which slows the feet and takes the footing, and the line comes in numbers. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.",
    "verbs": [
     "bit",
     "ran down",
@@ -683,7 +683,7 @@
     "defense": 0
    },
    "lore": "A fox sooty from sleeping against warm kilns, the line's alarm. It stands off from a party and barks, and it barks because it has found a kill or a foal.",
-   "tell": "Kill the fox first and the wolves come late and slow, since they come at the bark and the reason for coming is gone. Its bark unnerves a party and its snap leaves soot; neither takes much from a fighter who keeps his feet.",
+   "tell": "The wolves of the pits come at its bark, so a fox left barking is a line on its way. Its bark unnerves a party and its snap leaves soot, and neither takes much from a fighter who keeps his feet.",
    "verbs": [
     "snapped at",
     "barked at",
@@ -741,7 +741,7 @@
     "boldness": 650,
     "retreat_below": 350,
     "focus": "weakest",
-    "notes": "Hunts by flying between trunks, and has learned that a burner's torch at first or last light flushes the grouse, so it follows the light; it stoops, breaks off, and goes round two stems before it stoops again."
+    "notes": "Hunts by flying between trunks, and has learned that a burner's torch at first or last light flushes the grouse, so it comes to a light; it stoops, breaks off, and goes round two stems before it stoops again."
    },
    "group_min": 1,
    "group_max": 2,
@@ -778,8 +778,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A hawk of the stands, slate above and barred below, that flies between the trunks faster than a man can turn his head. It has learned to follow a torch, and so it comes to whoever carries one.",
-   "tell": "The stoop is quick and the gap after it is the whole of the opening: the hawk goes round two stems and comes back, and a blow in that gap is the only blow it can be given. Put the torch down where the party is not.",
+   "lore": "A hawk of the stands, slate above and barred below, that flies between the trunks faster than a man can turn his head. It has learned to follow a torch, and so it is met wherever a light is carried through the stands.",
+   "tell": "The stoop is quick and the gap after it is the whole of the opening: the hawk goes round two stems and comes back, and a blow in that gap is the only blow it can be given. A party that walks the stands by torchlight is met by it at first and last light.",
    "verbs": [
     "stooped on",
     "struck",
@@ -912,7 +912,7 @@
     "fire": 0
    },
    "moves": [
-    "stump-owl-rear-rank-drop",
+    "stump-owl-silent-drop",
     "stump-owl-hollow-rake"
    ],
    "behavior": {
@@ -920,7 +920,7 @@
     "boldness": 500,
     "retreat_below": 300,
     "focus": "weakest",
-    "notes": "Sits all day in a hole in the broken top of a peeled stem; strikes once, silently, at the rear rank, and goes back into the dark of the stump."
+    "notes": "Sits all day in a hole in the broken top of a peeled stem; strikes once, silently, at the weakest of a party passing, and goes back into the dark of the stump."
    },
    "group_min": 1,
    "group_max": 1,
@@ -953,7 +953,7 @@
     "defense": 0
    },
    "lore": "A brown owl that lives in the broken tops of the stems of Peeled Row, in a hole the black woodpecker began. It sits in its hole through the day, and nobody sees it until it has struck.",
-   "tell": "It takes the last of the party, so keep the rank at the back guarded and do not let a wounded fighter lag. A hole in a dead stem with white droppings under it is a stump owl's.",
+   "tell": "It takes the weakest of a party and then is gone, so keep a wounded fighter out of the stands' open ground. A hole in a dead stem with white droppings under it is a stump owl's.",
    "verbs": [
     "struck",
     "dropped on",
@@ -1130,7 +1130,7 @@
     "defense": 0
    },
    "lore": "A pike as long as a man's arm and reckless in the month of spawning, lying across a ford in the flooded sedge. The first sign of it is the sedge parting in a line against the current.",
-   "tell": "The grip opens to a blow on the head and to nothing else, so fight the head and not the body. Do not wade the ford at Bitten Ford in the thaw if there is a way round.",
+   "tell": "Its hold is its jaws: a blow that breaks the head leaves it nothing of its own to hold with, so fight the head and not the body. Do not wade Bitten Ford in the thaw if there is a way round.",
    "verbs": [
     "bit",
     "held",
@@ -2234,7 +2234,7 @@
   {
    "card": "move",
    "id": "birch-goshawk-torch-stoop",
-   "name": "torch stoop",
+   "name": "stem stoop",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -2269,7 +2269,7 @@
     {
      "at": 8,
      "cue": "birch-goshawk-yellow-feet-thrown-forward",
-     "looks_like": "the yellow feet thrown forward at the torch",
+     "looks_like": "the yellow feet thrown forward at a raised arm",
      "specificity": 3
     }
    ],
@@ -2279,7 +2279,7 @@
     "struck",
     "plunged at"
    ],
-   "description": "It comes down between the trunks at the one who carries the light, feet first, and the needle hind claw goes in where the arm is raised."
+   "description": "It comes down between the trunks feet first, and the needle hind claw goes in where an arm is raised."
   },
   {
    "card": "move",
@@ -2373,7 +2373,7 @@
     "drove its bill into",
     "opened up"
    ],
-   "description": "The stout bill goes in at a wound that is already open, and a wound that has been pecked does not close."
+   "description": "The stout bill goes in at a wound that is already open, and a wound that has been pecked bleeds the longer."
   },
   {
    "card": "move",
@@ -2421,8 +2421,8 @@
   },
   {
    "card": "move",
-   "id": "stump-owl-rear-rank-drop",
-   "name": "rear rank drop",
+   "id": "stump-owl-silent-drop",
+   "name": "silent drop",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -2467,7 +2467,7 @@
     "struck",
     "took"
    ],
-   "description": "It comes out of the hole with no sound at all and strikes the last fighter in the file, and the first the party knows is the fighter's cry."
+   "description": "It comes out of the hole with no sound at all and strikes the weakest fighter, and the first the party knows is the fighter's cry."
   },
   {
    "card": "move",
@@ -2659,7 +2659,7 @@
     "bit",
     "took"
    ],
-   "description": "It takes the leg in its jaws, the needle teeth set inward, and what it has taken it does not give up while it lives."
+   "description": "It takes the leg in its jaws, the needle teeth set inward, and what it has taken it holds."
   },
   {
    "card": "move",
@@ -3304,7 +3304,7 @@
     "ran through",
     "bowled over"
    ],
-   "description": "The round of the clearing is his and the lap takes the whole of it, front and rear rank alike, with the tines at the height of a shin."
+   "description": "The round of the clearing is his and the lap takes the whole of it, front rank and back alike, with the tines at the height of a shin."
   },
   {
    "card": "move",

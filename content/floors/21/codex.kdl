@@ -43,52 +43,52 @@ creature "Rut Elk" {
     eats-nothing
 }
 creature "Cow Elk" {
-    says "The cow that keeps the shallows of the Cuts in summer with her calf at heel, standing belly-deep for lily and pondweed. Where a party comes near, four cows close ranks with the calves behind them and stamp, and they hold the line and do not follow a party that backs away."
+    says "The cow that keeps the shallows of the Cuts in summer with her calf at heel, standing belly-deep for lily and pondweed. Where a party comes near, four cows close ranks with the calves behind them and stamp, and a cow who is alone or hurt rears and comes down with her whole weight."
     sign "A bank trodden to mud in a crescent, and a calf's small hoofprints inside the cows' large ones."
     eats "Pondweed and Lily Root" "Birch and Willow Twigs"
 }
 creature "Pond Mink" {
-    says "A long low dark animal with a hole in the bank of a pond, that raids the burners' fish traps. It comes out of the bank, bites once and is under the bank again before the answer lands, and it never leaves the pond's edge."
+    says "A long low dark animal with a hole in the bank of a pond, that raids the burners' fish traps. It comes out of the bank, bites once and is under the bank again before the answer lands, and it keeps to the pond's edge."
     sign "Fish heads left on a flat stone at the water's edge, and a trap with its door sprung and its bait gone."
     eats "Grouse Eggs and Trap Fish" "Burn Minnow"
 }
 creature "Snow Ermine" {
-    says "The stoat of the cold floors, brown in the grass in summer and white on the snow, with a black tip to its tail. It is seen late, by the black tip on a white ground, and it goes for the throat and goes on biting after it has had its fill; a wound from it does not stop of itself."
+    says "The stoat of the cold floors, brown in the grass in summer and white on the snow, with a black tip to its tail. It is seen late, by the black tip on a white ground, and it goes for the throat and goes on biting after it has had its fill. Its bite opens a long bleed, and the second bite lands in the first one's wound."
     sign "A line of tiny prints in the snow that ends at a hole, and a vole with only the head taken."
     eats "Girdle Vole" "Young Hares and Hen Chicks"
 }
 creature "Kiln Wolf" {
-    says "The wolf of the kiln pits, which hold their heat a week after the fire is out and have tar on their floors. It lies in a cooled pit and comes out in a line of five with its legs black to the hock, straight and one behind another, and the tar set on its legs is left on whatever it touches. A flask thrown into the line catches the line."
+    says "The wolf of the kiln pits, which hold their heat a week after the fire is out and have tar on their floors. It lies in a cooled pit and comes out in a line with its legs black to the hock, straight and one behind another, and the tar set on its legs is left on whatever it touches."
     sign "A pit of cold char with the ash pressed into the shape of lying bodies, and tar-black prints leading out of it in a row."
     eats "Elk Calves and Foals" "Beaver on the Bank" "Field Hare"
 }
 creature "Tar Fox" {
-    says "A fox sooty from sleeping against warm kilns, the alarm of the line. It stands off beyond reach and barks and does not close, because it has found a kill or a foal, and every Kiln Wolf for a night's walk has learned that the bark means meat. A party that kills the fox first meets the wolves late and slow, since they come at the bark and the reason for coming is gone."
+    says "A fox sooty from sleeping against warm kilns, the alarm of the line. It stands off beyond reach and barks and does not close, because it has found a kill or a foal, and every Kiln Wolf for a night's walk has learned that the bark means meat. A party that kills the fox before it has barked gives the wolves no reason to come."
     sign "Soot rubbed off on the stones of a pit's lip, and a bark that comes from the same bush every night."
     eats "Girdle Vole" "Stand Bilberry" "What the Wolves Leave"
 }
 creature "Birch Goshawk" {
-    says "A hawk of the stands that flies between the trunks faster than a man can turn his head. A burner's torch at first or last light flushes the grouse that roost there, and the hawk has learned to follow the light: it stoops between the trunks at whoever carries one, breaks off, and goes round two stems before it stoops again, and the gap is the whole of the opening."
+    says "A hawk of the stands that flies between the trunks faster than a man can turn his head. A burner's torch at first or last light flushes the grouse that roost there, and the hawk has learned to follow the light into a party: it stoops between the trunks, breaks off, and goes round two stems before it stoops again, and the gap is the whole of the opening."
     sign "Grey feathers in a ring on a stump, and the wing of a grouse laid on a root."
     eats "Wood Grouse" "Field Hare"
 }
 creature "Ash Raven" {
-    says "The raven of the ash heaps behind a kiln, where the ash melts the snow and a burner's scraps lie, six of them working the edge of a pit together. They do nothing to a party that is whole; when someone bleeds or goes down they come at that one at once."
+    says "The raven of the ash heaps behind a kiln, where the ash melts the snow and a burner's scraps lie, working the edge of a pit together. They do nothing to a party that is whole; when someone bleeds or goes down they come at that one at once."
     sign "Black birds lined along the lip of a cold pit, every head turned the same way."
     eats "Kiln Scraps and Leavings"
 }
 creature "Stump Owl" {
-    says "The brown owl that lives in the broken tops of the peeled stems of Peeled Row, in a hole the black woodpecker began, and sits in it all day. It strikes once, silently, at the rear rank of a party passing and goes back into the dark of the stump."
+    says "The brown owl that lives in the broken tops of the peeled stems of Peeled Row, in a hole the black woodpecker began, and sits in it all day. It strikes once, silently, at the weakest of a party passing and goes back into the dark of the stump."
     sign "White droppings down the side of a dead stem under a hole, and a pellet of vole bones in the moss."
     eats "Girdle Vole" "Small Birds of the Stands"
 }
 creature "Wood Grouse" {
-    says "The cock is as big as a goose, black, with a fanned tail, and through the sap-run he holds the moss top of a granite back and drives at whatever walks onto it, again and again, with both wings beating, and follows it to the edge of his ground and no further. He is heard before he is seen, a pop like a cork drawn and then a hiss like a scythe on a stone. The hens nest along the edge of his ground."
+    says "The cock is as big as a goose, black, with a fanned tail, and through the sap-run he holds the moss top of a granite back and drives at whatever walks onto it, again and again, with both wings beating. He is heard before he is seen, a pop like a cork drawn and then a hiss like a scythe on a stone. The hens nest along the edge of his ground."
     sign "The moss of a granite back trodden to a ring, and a black feather in it."
     eats "Birch Buds and Catkins" "Stand Bilberry"
 }
 creature "Meadow Pike" {
-    says "The Held Water's pike in the month it spawns, come up the Burn and the Cuts into the flooded sedge, as long as a man's arm and reckless. It lies across a ford as still as a sunk board and takes a wading leg in its jaws and holds, and the grip opens to a blow on the head and to nothing else."
+    says "The Held Water's pike in the month it spawns, come up the Burn and the Cuts into the flooded sedge, as long as a man's arm and reckless. It lies across a ford as still as a sunk board and takes a wading leg in its jaws and holds it."
     sign "The sedge parting in a line against the current, and a scatter of roach scales on the water."
     eats "Held Perch" "Cut Roach" "Cut Crucian" "Kits and Waders"
 }

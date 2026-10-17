@@ -60,7 +60,7 @@ battle {
         }
     }
 
-    // Kill the fox first and the wolves come late and slow, since they come at the bark and the reason for coming is gone. Its bark unnerves a party and its snap leaves soot; neither takes much from a fighter who keeps his feet.
+    // The wolves of the pits come at its bark, so a fox left barking is a line on its way. Its bark unnerves a party and its snap leaves soot, and neither takes much from a fighter who keeps his feet.
     species "tar-fox" body="tailed-quadruped" doctrine="warden" bulk=200 tags="beast tailed-quadruped skirmisher" mirrors-monster="Tar Fox" {
         attribute "might" 7
         attribute "agility" 16
