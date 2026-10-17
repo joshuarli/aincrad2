@@ -1,0 +1,137 @@
+pack "codex"
+
+place "Taft" "A town of chalk block, flint and bourne-sedge thatch at the head of the winterbourne, built round the ring of pens where the stair from the floor below comes up, so that its first houses were a roof over a way in. It stands where the track down from the Brow comes in at its head and the sheepwalks of every dry valley come out at its foot, and the soft white chalk behind it was cut for those houses, in a face that is still the town's pit. Its water is Hallam's Pond above the wall and the Washpool below it, a clay-lined pool dug to wash flocks that holds the bourne's last water through the dry months. The hearths burn dung-cake and thorn. The inn is the ring of pens itself, each now a bed-closet with a hurdle door, and the keeper counts the doors shut at dusk and again at light. There is a smith, an armorer, an apothecary, a general dealer and a grocer, who has no cream, since nothing on the floor is milked. A post stands in the bed of the bourne for every year the water has risen there."
+place "Ferrar's Fold" "The shearing pens at Ferrar's Pond, the largest dew pond on the floor, where three sheepwalks meet at water: a ring of flint-walled pens and hurdle runs, a wool barn, and a street of low houses along the pen wall. It sorts and weighs what Taft sells. The horn is cut and scraped for spoons, combs and lantern panes, hurdles are stacked to season, and the fleece goes up the stair to a floor that has no sheep. In the shearing week it holds more people than Taft; the rest of the year it holds a tavern under the beam where the fleeces were weighed, a grocer with the staples Taft has, a little dearer, and nobody who owns the house they live in. It has no smith."
+place "Havelock's Brow" "The chalk scarp at the east edge of the floor, climbed by one track that goes up through a gap past Hallam's Pond to a lip where barrows stand against the sky. Beyond the barrows the chalk goes straight down into cloud, a white cliff running out of sight north and south, and a hazel hurdle gate stands open on the brink with nothing on either side to shut. The wind never drops. Kestrels hang on it over the front of the scarp, collies work the flocks along its turf, and at either end the chalk runs out into the thorn of Tolley's Holt, where blackberries ripen in autumn, sloes hang late, cobnuts are had in their husks and dwale stands black and shining among the brambles. The roe step out of the thorn at first and last light to graze the margin."
+place "Ledgard's Walk" "The open downs between Taft and the middle of the floor: long swells of turf cropped to a thumbnail, with dew ponds in the hollows, terraces along the slopes that were ploughed once and are turf now, and the valley of the winterbourne running out below the last houses of Taft. Ewes graze it in files, collies work the flanks, moles throw up their hills along the deeper ground, and hares lie out in the short grass all year. Thyme and burnet grow through the turf, cowslips come yellow along the terraces, and in the bed of the bourne there is sedge, and cress where the water runs. A line of silver posts stands down the bed, one for every year it has run. The shepherds' wheatear traps, a trench under a lifted turf, are cut on the Walk where the kestrels hunt. A bell is always ringing somewhere on it, far off."
+place "Askew's Stones" "Lines of grey stones taller than a man stand along the ridges north of the Walk, set up by people nobody names. A chalk ram stands among them, one to a ridge, and every stone has a band rubbed bright at the height of a ram's head where each ram that stood there has tried it. The ridges are held by down juniper, dark and slow, whose berries ripen over a year. The gaunt curs come up from the ponds at dusk and hunt in fours."
+place "Gorley's Rounds" "A shallow bowl in the middle of the floor where the barrows stand thickest: flat-topped green mounds in their ditches, each holding one man and what he worked with. No flock sets foot on one, so the grass on every top is as long as a hand, the wasps nest under it and the larks nest in it. Mist lies in the bowl most mornings, and after rain the damp brings turf mushrooms up in the open and ring mushrooms in rings round the barrow feet. Elder and mullein grow on the flanks, which are enriched ground. On a round that has been trodden to bare chalk a small pale blue flower comes up, one to a round. After dark the dead walk their tops and touch every standing stone they pass; at first light they go down. In the middle of the Rounds the long barrow stands with its two horns of chalk."
+place "Dacre's Cut" "A round barrow the Dacres opened from the side for its chalk and left: a passage roofed with a single slab, and a chamber of fitted blocks with niches in the walls, dry and cool, from which a tallyman has never gone out. The light from the door reaches the first block and no further. Side passages: a niche at head height where a bundle of fleece is wedged over the lamp ledge, and, behind the last block of the chamber, a place deep enough to sit in where the count of the tallyman is only a murmur."
+place "Wace's Pits" "The old flint diggings: a shallow dish in the turf with a rim of spoil too white for the grass, and under it a shaft and galleries that run out beneath the Rounds. It is not found by following a track. Taft's flint still comes from here, and the galleries are dry and cold. Side passages: a seam in one gallery floor that breathes out a heavy air, the white spoil of the rim that slides underfoot, and a gallery roof hung with the grey paper of a wasp nest."
+place "Gorley's Counting Room" "A long chamber walled in dressed chalk and racked to the roof with bundles of tally sticks, with one table in the middle. The stair out of it goes up through the chalk of the roof in a tangle of roots."
+place "Gorley Barrow" "The long barrow in the middle of the Rounds, a mound as long as a street, entered between two horns of chalk and a pair of portal stones. The Old Tup stands in the mouth, and while he stands there nobody goes in. The passage behind him is built of dressed blocks and tallied in charcoal on both walls in threes, every third stroke longer than the two before it, and where a third stroke is missing the wall is a slab on a pivot. Side passages: a flag under the long stroke of a tally that comes out whole."
+place "The Tally Rooms" "A hall of niches racked with hazel tallies, every one split down its length, the Gorleys' half kept and the tenant's half gone with the tenant. The way on is behind the one niche that holds a stick whole, a debt never raised. Side passages: a rack whose tallies hang on cords from a single peg."
+place "The Reeve's Stair" "The dressed stair itself, split by roots that have come down through the chalk of the roof, with bramble thick on every step and a stone bench at its head worn smooth at one end by one man's sitting. Mice and beetles are hung on the thorns, a long thing that dances lives in the tangle, and the slab behind the worn end of the bench turns on a pivot into the counting room. Side passages: bramble canes pegged across the steps below the bench."
+
+fodder "Down Turf" "Fine grass cropped to a thumbnail, with down thyme and salad burnet through it, so close that the ground looks combed. It is what the flocks have made of the floor, and nothing else grows on the chalk."
+fodder "Juniper Tips" "The dark young shoots of the down juniper on the ridges, bitter and resinous, which the chalk rams eat after the ewes have gone past."
+fodder "Down Hares" "The hares that lie out in the short turf of the sheepwalks all year, in a scrape in the grass, and run only when a foot is almost on them."
+fodder "Afterbirth and Leavings" "What the lambing leaves on the turf, and what a pack of curs leaves of a ewe or a hare, which is more than the crows can clear."
+fodder "Dung Flies and Carrion" "The flies a flock breeds on its dung, and whatever has died on the downs: a lamb in a cold snap, a hare a cur has left."
+fodder "Barrow Voles and Larks" "The voles that keep to the long grass of the barrow tops, the lark chicks that nest in it and the young wheatears of the short turf beside."
+fodder "Chafer Grubs and Worms" "The fat white chafer grubs and the worms that live under the sheepwalk turf, and nowhere that flint lies close under it."
+fodder "Stair Mice and Beetles" "The mice and beetles that come in at the barrow mouth for the dropped grass of the old tup, and are found hung on the bramble thorns of the stair."
+
+creature "Down Ewe" {
+    says "The feral ewe of the downs: hornless, lean, cropped to the bone like the turf she grazes, with a lamb at her heel through the lambing. She is never met alone. Five or six come over a slope in file with the lambs behind, put their heads down together and bunt the front rank, and when the leading ewe falls the rest bolt as one. A ewe left with her lamb and nowhere to run turns and charges, and is not to be turned."
+    sign "Turf cropped to a thumbnail and a sheep-trod beaten along a slope, with round droppings strung along it in a line."
+    eats "Down Turf"
+}
+creature "Bell Wether" {
+    says "The wether that leads a flock, horned, with the iron bell of the floor on a leather strap at his neck. He does nothing but stand and ring, and every ewe within hearing of the bell comes into the fight, so the fight is as large as the bell is loud; cut the strap before he falls and they stop coming. Taft straps a new one on the leading wether each year."
+    sign "A bell ringing fast along a ridge, which is a flock running behind it."
+    eats "Down Turf"
+}
+creature "Chalk Ram" {
+    says "The old one that stands apart, one to a ridge and never with a flock, as heavy as a pony, with horns that have grown round past the ear and been worn bright at the tip on stone. He scrapes a forefoot and runs straight at whoever is nearest. Every child at Taft is taught to step aside beside a standing stone: the horns go in beside it and jam, and he stands helpless for a long moment."
+    sign "A band rubbed bright at the height of a ram's head on every standing stone of a ridge."
+    eats "Down Turf" "Juniper Tips"
+}
+creature "Drover Collie" {
+    says "A drover's dog that kept its habit after the drovers were gone: black and white, narrow in the flank, silent. It never closes with the front rank. It circles, cuts one fighter out of the line and nips at his heels until he limps, and it wants him walking, and walking toward the nearest pen. It does not know that the flock it is working has swords."
+    sign "A wide ring of trodden turf round a spot where a flock stood, and nothing at the middle of it."
+    eats "Down Hares" "Afterbirth and Leavings"
+}
+creature "Gaunt Cur" {
+    says "A dog that killed the flock it was set to keep and has gone thin on it, ribs standing, hunting always in fours. A flock that bunts in file is poor hunting, so every cur is hungry. Four go at the weakest of a party, each tears and trots back out of reach in turn, and no one is bitten twice by the same dog."
+    sign "Ewe bones and hare skins laid out along a ridge top in a line, picked clean, with nothing on them."
+    eats "Down Ewe" "Down Hares"
+}
+creature "Barrow Wasp" {
+    says "A ground wasp, thick in the body and the grey of old paper, that nests in the chalk chambers of the barrows and under the long grass of their tops, where no flock treads. A boot that comes down on turf over a nest lets a cloud out of the ground; the fight opens with the party surprised, and it ends when the nest is smoked with dung, as Taft does it, or the mound is left."
+    sign "A hum under the boot on a barrow top, and bare earth round the foot of the long grass."
+    eats "Dung Flies and Carrion"
+}
+creature "Down Kestrel" {
+    says "A small russet hawk that hangs in the updraught of the scarp for as long as it likes, beyond sword reach over the front rank of a party. It stoops on the lowest of them, strikes and climbs again, and a wing that has been struck grounds it. It takes voles, lark chicks and young wheatears, and the shepherds cut their wheatear traps where it hunts."
+    sign "Pellets of fur and small bone under every post of the hurdle gate."
+    eats "Barrow Voles and Larks"
+}
+creature "Down Mole" {
+    says "A mole of the chalk country, big as a hound, with a coat like black velvet and forefeet like shovels. It cannot dig where flint lies close under the turf, so on the Walk its hills run in lines along the deeper ground and stop where the flint begins, and a party can read the turf for it. It comes up behind the rear rank, bites once and is gone."
+    sign "Lines of fresh black hills across the sheepwalk that stop dead where the turf gets thin."
+    eats "Chafer Grubs and Worms"
+}
+creature "Barrow Shepherd" {
+    says "The first shepherds of the Gorleys, buried with their crooks, who walk the round of their own tops after dark and have not been seen to leave it. Each stops at every standing stone its round passes, touches it and goes on. He counts a flock as he walks, and the crook that counts also hooks: it takes an ankle and drags one fighter out of the line."
+    sign "A ring of beaten turf round a barrow top, with a polished place at hand height on each stone it passes."
+    eats-nothing
+}
+creature "Barrow Shearer" {
+    says "A dead shearer with the two blades he was buried with, the slowest of the barrow dead. Each pass is two cuts, each at the lacing, so that armour opens and hangs from the wearer. The blades are ground thin from a lifetime of fleeces and nearly black with the years."
+    sign "The turf along the rim of a barrow ditch clipped in short even passes, as with shears."
+    eats-nothing
+}
+creature "Barrow Tallyman" {
+    says "The Gorleys' tallyman, who counts a flock that is not there. He strikes in threes with the third blow the heavy one, and a staggering blow resets him to one. He keeps to his chamber and to the barrows' doors, a split tally in one hand, and what he counts is what each family owed."
+    sign "Notches cut in threes in the soft chalk beside a chamber door, the third deeper than the two before, and fresh."
+    eats-nothing
+}
+creature "Bramble Stoat" {
+    says "A stoat of the floor above, living badly in a stair where nothing was laid for it: long, russet, white at the belly, with a black tail tip. It dances before the lead fighter until he watches it, and then goes for the throat. It takes the stair's mice and robs the larders the shrike hangs on the thorns."
+    sign "A mouse's skin on the stair, turned inside out and left."
+    eats "Stair Mice and Beetles"
+}
+creature "Thorn Shrike" {
+    says "The hedge bird of the floor above, grey with a black mask, come down into the stair with the bramble and living on it. It waits on a thorn above the steps and drops on a fighter, pinning him to the wall, and it hangs the mice and beetles it takes on the bramble's thorns to keep, as a hedge would carry them. A thorn with a mouse on it is the only warning."
+    sign "Mice and beetles hung on the bramble thorns of the stair, some dry and some fresh."
+    eats "Stair Mice and Beetles"
+}
+
+item "Hazel Crook" "A crook of Holt hazel as long as the man who carries it, the hook steamed and bent and the knob a turned scrap of horn from Ferrar's Fold. It is the one thing on the floor that everyone owns and no one has to be taught, and in a fight it is a staff."
+item "Hurdle Maul" "A maul of Holt thorn root with a knapped flint head let into the end, made to drive hurdle stakes through chalk. It is the hurdle-cutters' tool, shaped for nothing else; the flint chips and is replaced from Wace's Pits."
+item "Shear-Ground Knife" "A short knife ground from a worn shear blade, and ground again every spring until it is a sliver, since iron is dear in Taft and a blade is not thrown away while there is anything left to grind. The older the knife, the narrower it is."
+item "Flint-Tipped Spear" "A hazel pole fire-hardened at one end and shod with a knapped flint blade lashed on with gut. Where iron is dear the floor points everything with flint; the edge holds a day and is knapped again."
+item "Holt Hatchet" "The hatchet the hurdle-cutters take into the Holt, short in the haft for working in thorn, with a bearded head that pulls a bramble cane out of a hedge as well as it cuts one."
+item "Flint Miner's Pick" "A pick of the kind used in Wace's Pits to prise flint from the chalk, one beak a flint point and the other a flint wedge. It goes into a plate as it goes into a gallery wall."
+item "Blackthorn Club" "A club of blackthorn root with the knot left on for a head, fire-hardened and rubbed with mutton fat. Blackthorn is the hardest wood on the floor and the Holt grows little else."
+item "Stair Sword" "A sword carried up the stair from the floors below and sold when its owner could no longer keep it. Taft has no iron to make a blade of its own, so every one on the smith's counter was forged somewhere else."
+item "Reeve's Notch Knife" "A knife with a row of small teeth filed along the back of the blade, to cut a notch in a tally in one stroke. The account of the estate is cut along the haft, and the last notch is not finished."
+item "Tup Fleece Mantle" "The fleece of the oldest ram on the floor, grey and matted, felted by years of rain and of standing in a barrow mouth. It covers the shoulders and the upper arms, and takes a blow as a wet blanket takes a thrown stone."
+item "Whited Sleeves" "Sleeves of leather scraped and rubbed white with whiting, since there is no oak on the floor to tan it with. They are stiff as a board for a month and then turn an edge as well as one."
+item "Hurdle-Cutter's Gaiters" "Hide gaiters laced from ankle to knee for working thorn and bramble, marked by every thorn they have turned, like a ledger kept in scratches."
+
+item "Down Fleece" "The fleece of a feral ewe, grey-white and greasy, which nobody shears and the thorn and the turf take as often as the animal gives it. Taft cards it into felt and wicks, and it is the floor's fibre."
+item "Whited Hide" "A hide of ewe or ram, salted, scraped and rubbed white with whiting, which is ground chalk, because there is no oak on the floor to tan with. It is stiff, pale and dusty, and it is the floor's leather."
+item "Wether Horn" "The curled horn of a bell wether, ridged and yellow-brown, cut at the root. Ferrar's Fold scrapes it for spoons, combs and lantern panes, and a smith works it as bone."
+item "Collie Pelt" "The rough black-and-white coat of a drover collie, thick at the ruff and short at the leg. Worn hair inward it is the warmest lining on the floor, and it smells of dog for a season."
+item "Cur Fang" "A long fang of a gaunt cur, yellow and worn flat at the tip by gnawing bone. It is worked as bone, and Taft's smith cuts it into toggles and pegs where iron would be wasted."
+item "Wasp Paper" "The grey paper of a barrow wasp's nest, taken in curled sheets from the roof of a chamber, thin as a petal and dry as ash. Taft rolls it into wicks and presses it into stiffeners, and a sheet of it holds a spark."
+item "Kestrel Feather" "A barred russet feather from the tail of a down kestrel, stiff in the shaft and as long as a hand. Fletchers set it on arrows, and it is the floor's finest fibre."
+item "Mole Velvet" "The short black pelt of a down mole, whose nap lies either way. A skin the size of a hound's is cut for the linings of gloves and cases, and it is the softest thing the floor has."
+item "Split Tally" "A hazel stick split down its length and notched across both halves on the line of the cut, carried by the barrow tallymen. One half was the creditor's and one the debtor's, and the halves are brought together to prove the debt. It is seasoned hazel, and hazel is the floor's one wood."
+item "Cur Gut" "The dried gut of a gaunt cur, twisted into cord. It is thin and tough; it lashes a flint blade to a pole and strings a bow, and a fisher uses it for line."
+item "Chalk Ram Horn" "A horn of a chalk ram, thicker than a wether's and worn bright at the tip where the ram tried it on stone. A smith works it as bone, and the largest are cut for horn knobs."
+item "Stoat Pelt" "The russet pelt of a bramble stoat, white at the belly, thin and silky and no longer than a man's forearm. It is a hide, and the thinnest on the floor."
+item "Larder Thorn" "A hooked thorn of bramble, black at the point where a shrike hung its mice and beetles on it. It is as hard as a nail and sharper, and Taft's hurdle-makers use them for pegs."
+item "Bell Rivet" "A domed iron rivet from the boot-shaped bell of a wether, which is riveted from sheet and never cast. The metal is good soft iron, all one size, and Taft's smith buys them by weight because the floor has so little."
+item "Barrow Sting" "The black, barbed sting of a barrow wasp, as long as a thumbnail and hollow, with the poison sac still hanging from it. The apothecary buys it for antidote work, and a smith works the shaft as bone."
+item "Crook Iron" "The iron ferrule and hook-band of a barrow shepherd's crook, black with age, taken from the dead on his round. It is among the only iron the floor has of its own."
+item "Shear Blade" "One blade of a barrow shearer's shears, thin, pitted and nearly black. The shearers were buried with their blades and these come out of the dead; the smith grinds them down for knives and, in the end, for slivers."
+
+item "Old Tup's Right Horn" "The right horn of the Old Tup, as thick at the root as a man's wrist and as long as an arm, ridged in rings like a tree and dark with age. It comes away whole only if it is broken at the root in the fight, and the horn-rake goes with it."
+item "Reeve's Tally Stick" "The stick Gorley's Reeve counts with, hazel gone black and polished by his hand, cut along its whole length with the account of the estate. It comes away whole only if it is broken while he counts, and the count goes with it."
+item "Wether's Bell Strap" "The strap that hangs a wether's bell, cut before he falls: leather as stiff as bark, with the bell's rivet-holes along it and a year's cut at the end. A strap that comes down with the wether is torn and no use."
+item "Jammed Ram Horn" "A ram's horn taken beside a standing stone, where the horns went in and jammed: the tip is split, and a groove runs down the curve where the stone scraped. The horn comes away whole only from a ram that has been made to run at a stone."
+
+item "Winterbourne Draught" "Water from the bourne's first rising, drawn the morning it breaks out of the chalk, steeped with comfrey and thyme in a stoppered flask. It closes a cut that is not deep and is the common draught of the floor."
+item "Wool-Grease Dressing" "Raw fleece grease worked with thyme into a pad of washed wool, the way Taft's shearers dress a cut. It stops bleeding, but treats neither poison nor a break."
+item "Comfrey Mutton Broth" "Mutton boiled down with comfrey leaf until the pot is nearly solid. It comes back slowly into a body that has been knocked about, and does nothing for venom or for a wound still open."
+item "Sage Vinegar Antidote" "Sage steeped in vinegar, drunk and bound over the sting. It ends poisoning from a wasp or a thorn gone bad, and will not close a wound."
+item "Mullein Breath Tea" "A tea of mullein leaf and thyme, the cough tea of the downs, which clears the chest of a fighter who has been run out of breath and steadies him on his feet. It will not heal him."
+item "Dung Smoke Pot" "A clay pot of damp dung-cake and green sedge with a lit coal in the bottom, the way Taft smokes out a barrow wasp nest. Thrown, it fills a space with a thick brown smoke that stings the eyes of whatever stands in it."
+item "Fat Fire Flask" "A flask of rendered mutton fat with a wick of twisted fleece, lit and thrown. It breaks on a shield or a skull and the fat burns where it lands, and on dry bone and dry hazel it does not go out quickly."
+item "Taft Mutton Pot" "Mutton, thyme, juniper and turnips simmered in one pot until the fat has gone into the turnips. It is the supper at Taft on the night the shearers come in, and every other night a cook who has the mutton makes it."
+item "Fold Tench in Cress" "Tench from Ferrar's Pond laid on a bed of bourne cress and baked in a closed pot, so that the mud-flavour of the fish goes into the cress and the cress into the fish. It is the Wool Beam's dish."
+item "Taft Cowslip Wine" "A pale yellow wine pressed from cowslip heads gathered along the terraces and set to work in a cask for a season. It is sweet and light, and Taft keeps it for its tavern and for the sick."
+item "Fold Elderflower Cordial" "Elderflower steeped in sugar and water until it clouds, and bottled. It smells of the barrow flanks where the elder grows, and the Wool Beam pours it for anybody who does not drink wine."
