@@ -1219,15 +1219,6 @@
         },
         "natural_weapons": [
           {
-            "id": "lakecoil-the-mere-serpent-fangs",
-            "name": "fangs",
-            "type": "bite",
-            "power": 9,
-            "channel": "pierce",
-            "accuracy": 0,
-            "penetration": 250
-          },
-          {
             "id": "lakecoil-the-mere-serpent-coils",
             "name": "coils",
             "type": "slam",
@@ -1235,6 +1226,15 @@
             "channel": "blunt",
             "accuracy": 0,
             "penetration": 60
+          },
+          {
+            "id": "lakecoil-the-mere-serpent-fangs",
+            "name": "fangs",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
           }
         ],
         "wears": [],

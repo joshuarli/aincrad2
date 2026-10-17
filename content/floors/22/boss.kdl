@@ -187,8 +187,8 @@ battle {
         cooldown 300
     }
 
-    equipment "lakecoil-the-mere-serpent-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=7 channel="pierce" penetration=250 hands=0
+    equipment "lakecoil-the-mere-serpent-coils" slot="natural" natural=#true {
+        weapon family="slam" power=6 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "lakecoil-the-mere-serpent-ledge-edge-strike"
         grants "lakecoil-the-mere-serpent-water-flick"
@@ -201,8 +201,8 @@ battle {
         grants "lakecoil-the-mere-serpent-sleeping-still-strike"
     }
 
-    equipment "lakecoil-the-mere-serpent-coils" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=60 hands=0
+    equipment "lakecoil-the-mere-serpent-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -229,8 +229,8 @@ battle {
         scale "blood" 3437
         scale "shock" 2291
         scale "poise" 2291
-        natural "lakecoil-the-mere-serpent-fangs"
         natural "lakecoil-the-mere-serpent-coils"
+        natural "lakecoil-the-mere-serpent-fangs"
         natural "lakecoil-the-mere-serpent-hide"
         ability "advance"
     }
@@ -310,7 +310,7 @@ text {
     term "ability" "lakecoil-the-mere-serpent-ring-crush" "ring crush"
     term "ability" "lakecoil-the-mere-serpent-held-bite" "held bite"
     term "ability" "lakecoil-the-mere-serpent-sleeping-still-strike" "sleeping still strike"
-    term "equipment" "lakecoil-the-mere-serpent-fangs" "fangs"
     term "equipment" "lakecoil-the-mere-serpent-coils" "coils"
+    term "equipment" "lakecoil-the-mere-serpent-fangs" "fangs"
     term "species" "lakecoil-the-mere-serpent" "lakecoil the mere serpent" plural="lakecoils"
 }
