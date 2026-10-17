@@ -101,18 +101,20 @@ vista "The Pink Water" {
 errand "iron-for-the-cross-forge" {
     title "Iron for the Cross Forge"
     giver "Sedley's Cross"
-    summary "The Cross forge has the only fire on the floor and not enough iron to feed it: Kemble bar comes up four stairs and is gone by the next carter. The smith pays for three worn blades taken from the hedger hobs and three cart pins taken from the carter hobs, which are the only iron the lanes make of their own."
+    summary "The Cross forge has the only fire on the floor and not enough iron to feed it: Kemble bar comes up four stairs and is gone by the next carter. The smith pays for three worn blades taken from the hedger hobs and three cart pins taken from the carter hobs, which are the only iron the lanes make of their own, and lends the pattern of the tally irons, which every carter has seen on the bench of the Mark Room."
     needs "Worn Billhook Blade" 3
     needs "Cart Pin" 3
+    reward-book "The Tally Irons"
     reward-col 4100
 }
 
 errand "hurdles-for-the-press" {
     title "Hurdles for the Press"
     giver "Quarrie's Press"
-    summary "The Press builds its pomace in layers between hazel hurdles, and the hurdles wear out in a season. The presser pays for eight binding rods out of the hedger hobs' lengths and four elm spokes off the carter hobs' carts, to mend and bind before the first gales bring the windfall."
+    summary "The Press builds its pomace in layers between hazel hurdles, and the hurdles wear out in a season. The presser pays for eight binding rods out of the hedger hobs' lengths and four elm spokes off the carter hobs' carts, to mend and bind before the first gales bring the windfall, and sends up a rabbit from its own brash smoke with the carrier."
     needs "Binding Rod" 8
     needs "Elm Spoke" 4
+    reward-ingredient "Brash-Smoked Rabbit"
     reward-col 3750
 }
 
@@ -145,6 +147,13 @@ vendor "cross-grocer" {
     stock "Vinegar" price=3
     stock "Leaven" price=5
     stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Ramson Bulbs" price=5
+    stock "Orache Seed" price=4
+    stock "Dog Rose Cuttings" price=7
+    stock "Primrose Roots" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -195,10 +204,27 @@ vendor "press-grocer" {
     stock "Vinegar" price=3
     stock "Leaven" price=5
     stock "Black Pepper" price=16
+    stock "Verjuice" price=6
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Ramson Bulbs" price=5
+    stock "Orache Seed" price=4
+    stock "Dog Rose Cuttings" price=7
+    stock "Primrose Roots" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "cross-general" {
+    stock "Pomace Paste Bait" price=227
+    stock "Ground to a Sliver" price=7573
+    stock "Alder and Hemp" price=5303
+    stock "The Laying Supper" price=4543
+    stock "Cider and Verjuice" price=5301
+    stock "The Lanes and Their Waters" price=3029
 }
