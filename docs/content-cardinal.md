@@ -355,6 +355,13 @@ Every step builds against the tree as it stands, so the order is the order below
    floor: `world.kdl` (open zones, the boss room, the ways between them and the groups met), `bestiary/<creature>.kdl`,
    `boss.kdl` and `field-boss.kdl`, `gear.kdl`, `labyrinth.kdl`, `shelf.kdl` (remedies and tools),
    `stock.kdl` (what the tree's vendors sell of them), `making.kdl` and `lodgings.kdl`.
+   A boss of a floor above the tenth is paid by the rule floors 5 to 10 follow, which the importer applies
+   to the ladder: both bosses give a third of the experience the floor's level costs, to the nearest 50;
+   the lord pays floor 10's lord (115,200 Col) in proportion to the top of the floor's kill pay on the
+   ladder, to the nearest 10, and the field boss two fifths of that. Each technique a boss writes in its
+   own file carries the tag of the pattern of every phase that throws it, which is what a briefing about
+   that pattern teaches; a technique shared with another creature is written with that creature and
+   cannot, so the import names each pattern no written technique carries.
    Importing again writes the same files. The check can be run again on the imported tree and says the
    same as before the import: what the import wrote (the plain weapons on the smith's counter, the cues
    of the weapon types it defined) is not counted as what the floor had before the cards.

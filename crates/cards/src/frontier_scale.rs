@@ -16,6 +16,10 @@ const FLOOR_TEN_WEAPONS: usize = 9;
 const FLOOR_TEN_CREATURES: usize = 13;
 const SLOW_HEALS_AT_FLOOR_TEN: u32 = 880;
 const SLOW_HEALS_PER_FLOOR: u32 = 70;
+const FLOOR_TEN_LORD_COL: u64 = 115_200;
+const FIELD_BOSS_COL_FIFTHS_OF_LORD: u64 = 2;
+const BOSS_XP_STEP: u32 = 50;
+const BOSS_COL_STEP: u64 = 10;
 
 #[derive(Clone, Copy)]
 pub enum BedsIn {
@@ -207,6 +211,31 @@ pub fn asked_of(part: &str) -> Option<Asked> {
     asked(floor)?.into_iter().find(|(name, _)| name == part).map(|(_, asked)| asked)
 }
 pub fn has_field_boss(floor: u8) -> bool { Volume::of(floor).is_none_or(|volume| volume.field_boss) }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BossPay {
+    pub xp: u32,
+    pub col: u32,
+}
+
+fn rounded(value: u64, step: u64) -> u64 { (value + step / 2) / step * step }
+
+pub fn boss_xp(level: u8, tuning: &a2_content::TuningDef) -> u32 {
+    u32::try_from(rounded(u64::from(tuning.xp_to_next(level) / 3), u64::from(BOSS_XP_STEP))).expect("a boss's experience fits")
+}
+
+fn lord_col(top_kill_pay: u32) -> u64 {
+    let anchor = ladder::rung(10).and_then(|rung| rung.prices).expect("floor 10 has the ladder's prices").kill_pay.most;
+    rounded(u64::from(top_kill_pay) * FLOOR_TEN_LORD_COL / u64::from(anchor), BOSS_COL_STEP)
+}
+
+pub fn boss_pay(floor: u8, lord: bool, tuning: &a2_content::TuningDef) -> Option<BossPay> {
+    if !LADDER_FLOORS.contains(&floor) { return None; }
+    let rung = ladder::rung(floor)?;
+    let lord_col = lord_col(rung.prices?.kill_pay.most);
+    let col = if lord { lord_col } else { rounded(lord_col * FIELD_BOSS_COL_FIFTHS_OF_LORD / 5, BOSS_COL_STEP) };
+    Some(BossPay { xp: boss_xp(rung.field_boss_level, tuning), col: u32::try_from(col).expect("a boss's pay fits") })
+}
+
 pub fn raid_min_level(floor: u8, level: u8, recommended: u8, floor_boss: bool) -> u8 {
     if LADDER_FLOORS.contains(&floor) { level } else { recommended.saturating_sub(if floor_boss { 2 } else { 4 }).max(1) }
 }
@@ -402,5 +431,35 @@ mod tests {
         let volume = volume_table(floors);
         assert!(volume.contains("| 11 | 13 | 11 | yes | 2 | 6 | 3 |"), "{volume}");
         assert!(volume_table(RequestedFloors::new(100, 100).unwrap()).contains("| 100 | 1 | 1 | no | 1 | 2 | 3 |"));
+    }
+
+    fn tuning() -> a2_content::TuningDef { a2_content::TuningDef { xp_first_level: 1000, xp_growth: 1150, ..a2_content::TuningDef::default() } }
+
+    fn written(floor: u8, file: &str) -> (u32, u32) {
+        let text = std::fs::read_to_string(crate::import::tests::root().join(format!("content/floors/{floor}/{file}.kdl"))).unwrap();
+        let number = |word: &str| text.lines().find_map(|line| line.trim().strip_prefix(word).and_then(|rest| rest.trim().parse().ok())).unwrap_or_else(|| panic!("floor {floor} {file} has {word}"));
+        (number("xp "), number("col "))
+    }
+
+    #[test]
+    fn a_boss_is_paid_as_floors_5_to_10_pay_theirs() {
+        for floor in 5..=10u8 {
+            let ((lord_xp, lord_col), (field_xp, field_col)) = (written(floor, "boss"), written(floor, "field-boss"));
+            assert_eq!((lord_xp, field_xp), (boss_xp(floor, &tuning()), boss_xp(floor, &tuning())), "floor {floor}: both bosses give a third of the cost of the floor's level, to 50");
+            assert_eq!(field_col * 5, lord_col * 2, "floor {floor}: the field boss pays two fifths of the lord");
+        }
+        assert_eq!(lord_col(ladder::rung(10).unwrap().prices.unwrap().kill_pay.most), u64::from(written(10, "boss").1), "the lord of floor 10 is the anchor");
+    }
+
+    #[test]
+    fn a_ladder_floors_bosses_are_paid_from_the_ladder() {
+        let tuning = tuning();
+        assert_eq!(boss_pay(10, true, &tuning), None);
+        let (lord, field) = (boss_pay(11, true, &tuning).unwrap(), boss_pay(11, false, &tuning).unwrap());
+        let top = u64::from(ladder::rung(11).unwrap().prices.unwrap().kill_pay.most);
+        assert!(lord.col > written(10, "boss").1 && u64::from(lord.col) * 19_110 / 115_200 <= top + 5, "{lord:?}");
+        assert_eq!((lord.xp, field.xp, u64::from(field.col) * 5), (boss_xp(11, &tuning), boss_xp(11, &tuning), u64::from(lord.col) * 2));
+        let (last_lord, last_field) = (boss_pay(100, true, &tuning).unwrap(), boss_pay(100, false, &tuning).unwrap());
+        assert!(last_lord.xp > lord.xp && last_lord.col > lord.col && last_field.col < last_lord.col);
     }
 }

@@ -99,7 +99,10 @@ pub(crate) struct Writer<'a, 'b> {
     written: BTreeSet<String>,
     /// What kind of thing a creature is, where a card says: tags a fear may be of.
     kinds: HashMap<&'a str, &'a [String]>,
+    tuning: Option<&'b a2_content::TuningDef>,
 }
+
+const UNTUNED_BOSS_XP: u32 = 2000;
 
 impl<'a> Writer<'a, '_> {
     /// The slots a body plan's parts carry, whether the engine has the plan or the pack brings it.
@@ -133,7 +136,7 @@ impl<'a> Writer<'a, '_> {
 
     /// A creature as the three packs hold it. `boss` marks the floor's lord, whose
     /// life is scaled rather than taken from a creature of its level.
-    fn creature(&mut self, card: &'a MonsterCard, floor: u8, boss: bool, world: &mut String, battle: &mut String, text: &mut String) {
+    fn creature(&mut self, card: &'a MonsterCard, floor: u8, boss: bool, patterns: &BTreeMap<&str, Vec<String>>, world: &mut String, battle: &mut String, text: &mut String) {
         // The world's view: its level, the Col it carries and what it leaves.
         if !boss {
             let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        col-min {}\n        col-max {}", card.name, card.level, card.col_min, card.col_max);
@@ -162,7 +165,7 @@ impl<'a> Writer<'a, '_> {
         let first = card.natural_weapons.first();
         let stand_in = WeaponTypeCard { id: String::new(), name: String::new(), plural: String::new(), hands: 1, reach: Reach::Short, channels: first.map(|weapon| vec![weapon.channel]).unwrap_or_default(), identity: String::new(), basic_move: String::new(), moves: Vec::new(), first_floor: floor };
         for known in &fresh {
-            self.importer.ability(known, &stand_in, true, battle);
+            self.importer.ability(known, &stand_in, true, patterns.get(known.id.as_str()).map_or(&[], Vec::as_slice), battle);
             battle.push('\n');
             let _ = writeln!(text, "    term \"ability\" {:?} {:?}", known.id, known.name);
         }
@@ -232,7 +235,7 @@ impl<'a> Writer<'a, '_> {
 
     pub(crate) fn bestiary(&mut self, floor: u8, card: &'a MonsterCard) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
-        self.creature(card, floor, false, &mut world, &mut battle, &mut text);
+        self.creature(card, floor, false, &BTreeMap::new(), &mut world, &mut battle, &mut text);
         Written { path: format!("floors/{floor}/bestiary/{}.kdl", card.id), text: format!("{MARK}\n// {}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.name, card.lore) }
     }
 
@@ -251,11 +254,10 @@ impl<'a> Writer<'a, '_> {
         let sentinel = card.phases.iter().find_map(|phase| phase.adds.as_ref().map(|adds| adds.monster.as_str())).or(fallback.map(|monster| monster.id.as_str()));
         let _ = writeln!(world, "    boss {:?} {{\n        location {:?}", card.title, self.names.of(&[Kind::Zone], &card.room));
         if let Some(sentinel) = sentinel { let _ = writeln!(world, "        sentinel {:?}", self.names.of(&[Kind::Monster], sentinel)); }
-        // A card says how many of what level a boss is for and nothing of what its fall is
-        // worth, so the source begins with two levels' experience each and col by the
-        // company it asks for, to be tuned in the file.
         let power = u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20;
-        let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp 2000\n        col {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), power * 4);
+        let pay = if crate::frontier_scale::LADDER_FLOORS.contains(&floor) { crate::frontier_scale::boss_pay(floor, lord, self.tuning.expect("a ladder floor's boss is paid over the tree's tuning")) } else { None };
+        let (xp, col) = pay.map_or((UNTUNED_BOSS_XP, power * 4), |pay| (pay.xp, pay.col));
+        let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp {xp}\n        col {col}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward));
         let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord));
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
@@ -263,7 +265,12 @@ impl<'a> Writer<'a, '_> {
             let _ = writeln!(world, "        phase {} below-hp={} pattern={:?} hp={}", index + 1, phase.below, patterns[index], hp.max(1));
         }
         let _ = writeln!(world, "    }}");
-        self.creature(creature, floor, true, &mut world, &mut battle, &mut text);
+        let mut tagged: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+        let phase_moves = card.phases.iter().map(|phase| phase.moves.as_slice()).chain([card.rumor.moves.as_slice()]);
+        for (moves, pattern) in phase_moves.zip(&patterns) {
+            for id in moves { tagged.entry(id.as_str()).or_default().push(crate::cards::slug(pattern)); }
+        }
+        self.creature(creature, floor, true, &tagged, &mut world, &mut battle, &mut text);
         // How it fights in each phase: its phase's techniques when it can, its plain blow when it cannot.
         for (index, phase) in card.phases.iter().enumerate() {
             let _ = write!(battle, "\n    // {}\n    doctrine \"{}-phase-{}\" {{\n        rule do=\"advance\" target=\"nearest\" when=\"not(in-range(engaged))\"\n", phase.behavior, card.id, index + 1);
@@ -285,7 +292,8 @@ impl<'a> Writer<'a, '_> {
         for pattern in patterns.iter().filter(|pattern| seen.remove(**pattern)) { let _ = writeln!(battle, "        pattern {pattern:?} tag={:?}", crate::cards::slug(pattern)); }
         for part in &creature.breakable { if let Some(drop) = &part.drop { let _ = writeln!(battle, "        drop part={:?} item={:?}", part.part, self.names.of(&[Kind::Item], drop)); } }
         let _ = writeln!(battle, "    }}");
-        self.importer.notes.push(format!("boss {}: its patterns are named but its techniques do not carry their tags yet, so a briefing about a phase teaches nothing; tag the phase's techniques by hand", card.id));
+        let carried = |slug: &str| battle.lines().filter(|line| line.trim_start().starts_with("ability ")).filter_map(|line| line.split("tags=\"").nth(1)).any(|tags| tags.split('"').next().unwrap_or_default().split(' ').any(|tag| tag == slug));
+        for pattern in patterns.iter().filter(|pattern| !carried(&crate::cards::slug(pattern))) { self.importer.notes.push(format!("boss {}: no technique written in its file carries the tag of the pattern {pattern}, so a briefing about it teaches nothing; the techniques its phases share with another creature are written with that creature", card.id)); }
         let (file, what) = if lord { ("boss.kdl", format!("lord of floor {floor}")) } else { ("field-boss.kdl", format!("the field boss of floor {floor}, whose fall opens the way into its labyrinth")) };
         Written { path: format!("floors/{floor}/{file}"), text: format!("{MARK}\n// {}, {what}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.title, creature.lore) }
     }
@@ -428,7 +436,7 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
     let have = importer.have;
     // What a frontier pack brings is named as it names it, whichever floor it is of.
     for (kind, id, name) in frontier.names() { names.entry((kind, id)).or_insert(name); }
-    let mut writer = Writer { importer, names: Names { names, have }, types, plans, owned, shared, written: BTreeSet::new(), kinds: frontier.kinds() };
+    let mut writer = Writer { importer, names: Names { names, have }, types, plans, owned, shared, written: BTreeSet::new(), kinds: frontier.kinds(), tuning: frontier.world.map(|world| &world.tuning) };
     // The room a floor's stair is climbed from: the boss room of the floor below.
     let mut below: Option<String> = have.entries.get(&Kind::Boss).and_then(|_| have.entries.get(&Kind::Zone)).and_then(|zones| zones.iter().find(|(id, _)| id.contains("chamber")).map(|(_, name)| name.clone()));
     for (number, floor) in &by_floor {
@@ -471,7 +479,7 @@ mod tests {
         let have=crate::cards::Inventory::default();let engine=crate::import::Engine {slots:Vec::new(),bodies:Vec::new()};
         let mut importer=Importer {have:&have,engine:&engine,moves:Vec::new(),statuses:Vec::new(),cues:BTreeSet::new(),notes:Vec::new(),removes:Vec::new()};
         let empty=BTreeSet::new();
-        let mut writer=Writer {importer:&mut importer,names:Names {names:BTreeMap::new(),have:&have},types:&[],plans:&[],owned:&empty,shared:&empty,written:BTreeSet::new(),kinds:HashMap::new()};
+        let mut writer=Writer {importer:&mut importer,names:Names {names:BTreeMap::new(),have:&have},types:&[],plans:&[],owned:&empty,shared:&empty,written:BTreeSet::new(),kinds:HashMap::new(),tuning:None};
         let mut expected=Vec::new();
         for (index,(slot,world_slot)) in [(ArmorSlot::Head,a2_content::ArmorSlot::Head),(ArmorSlot::Torso,a2_content::ArmorSlot::Torso),(ArmorSlot::Arms,a2_content::ArmorSlot::Arms),(ArmorSlot::Legs,a2_content::ArmorSlot::Legs),(ArmorSlot::Shield,a2_content::ArmorSlot::Shield),(ArmorSlot::Cloak,a2_content::ArmorSlot::Torso)].into_iter().enumerate() {
             let card=ArmorCard {id:format!("imported-floor-{index}"),name:format!("Imported floor {index}"),floor:1,rarity:Rarity::Common,slot,class:ArmorClass::Mail,protection:Protection {slash:6,pierce:3,blunt:3,fire:1},coverage:800,encumbrance:1,durability:100,buy_price:None,sell_price:0,sources:Vec::new(),flavor:String::new()};
@@ -482,7 +490,7 @@ mod tests {
         crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
     }
 
-    fn raid_min_level_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String {
+    fn boss_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String {
         let text = std::fs::read_to_string(crate::import::tests::root().join("content/cards/pack-05/corrected/floor-10-bestiary.json")).unwrap();
         let part: crate::frontier::Part = serde_json::from_str(&text).unwrap();
         let Some(crate::frontier::Card::Boss(mut boss)) = part.cards.into_iter().find(|card| matches!(card, crate::frontier::Card::Boss(_))) else { panic!("floor 10 has a boss") };
@@ -491,9 +499,29 @@ mod tests {
         let engine = crate::import::Engine { slots: Vec::new(), bodies: Vec::new() };
         let mut importer = Importer { have: &have, engine: &engine, moves: Vec::new(), statuses: Vec::new(), cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new() };
         let empty = BTreeSet::new();
-        let mut writer = Writer { importer: &mut importer, names: Names { names: BTreeMap::new(), have: &have }, types: &[], plans: &[], owned: &empty, shared: &empty, written: BTreeSet::new(), kinds: HashMap::new() };
-        let file = writer.boss(floor, &boss, None, lord);
-        file.text.lines().find(|line| line.trim_start().starts_with("raid-min-level")).expect("a boss asks something of a raid").trim().to_owned()
+        let tuning = a2_content::TuningDef { xp_first_level: 1000, xp_growth: 1150, ..a2_content::TuningDef::default() };
+        let mut writer = Writer { importer: &mut importer, names: Names { names: BTreeMap::new(), have: &have }, types: &[], plans: &[], owned: &empty, shared: &empty, written: BTreeSet::new(), kinds: HashMap::new(), tuning: Some(&tuning) };
+        writer.boss(floor, &boss, None, lord).text
+    }
+
+    fn line_written(text: &str, word: &str) -> String {
+        text.lines().find(|line| line.trim_start().starts_with(word)).unwrap_or_else(|| panic!("a boss file has {word}")).trim().to_owned()
+    }
+
+    fn raid_min_level_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String { line_written(&boss_written(floor, level, recommended, lord), "raid-min-level") }
+
+    #[test]
+    fn a_boss_of_a_ladder_floor_is_paid_by_the_ladder_and_one_of_the_first_ten_floors_as_before() {
+        let (lord, field) = (boss_written(11, 12, 12, true), boss_written(11, 11, 12, false));
+        let tuning = a2_content::TuningDef { xp_first_level: 1000, xp_growth: 1150, ..a2_content::TuningDef::default() };
+        let (due_lord, due_field) = (crate::frontier_scale::boss_pay(11, true, &tuning).unwrap(), crate::frontier_scale::boss_pay(11, false, &tuning).unwrap());
+        assert_eq!((line_written(&lord, "xp "), line_written(&lord, "col ")), (format!("xp {}", due_lord.xp), format!("col {}", due_lord.col)));
+        assert_eq!((line_written(&field, "xp "), line_written(&field, "col ")), (format!("xp {}", due_field.xp), format!("col {}", due_field.col)));
+        assert!(due_lord.col > 115_200 && due_field.col * 5 == due_lord.col * 2, "{due_lord:?} {due_field:?}");
+        let old = boss_written(10, 11, 11, true);
+        assert_eq!(line_written(&old, "xp "), "xp 2000");
+        let power: u32 = line_written(&old, "recommended-power").trim_start_matches("recommended-power ").parse().unwrap();
+        assert_eq!(line_written(&old, "col "), format!("col {}", power * 4));
     }
 
     #[test]
@@ -536,6 +564,33 @@ mod tests {
         let once = std::fs::read_to_string(dir.join("floors/11/world.kdl")).unwrap();
         crate::import::into(&dir, &parts, &frontier, &[], false).unwrap();
         assert_eq!(std::fs::read_to_string(dir.join("floors/11/world.kdl")).unwrap(), once, "importing again writes the same floor");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    #[test]
+    fn a_bosss_own_techniques_carry_the_tag_of_the_pattern_of_each_phase_that_throws_them() {
+        let (dir, mut parts, mut frontier) = crate::import::tests::alone("alone-patterns");
+        let shared = parts.iter_mut().find(|part| part.cards.iter().any(|card| matches!(card, Card::Move(card) if card.id == "elk-rush"))).expect("the fixture's shared part has the elk's rush");
+        let Some(Card::Move(rush)) = shared.cards.iter().find(|card| matches!(card, Card::Move(card) if card.id == "elk-rush")).cloned() else { unreachable!() };
+        let own = crate::cards::MoveCard { id: "asterius-the-elk-king-crown-strike".to_owned(), ..rush };
+        shared.cards.push(Card::Move(own.clone()));
+        let part = frontier.iter_mut().find(|part| part.part == "floor-11-bestiary").unwrap();
+        let mut seen = Vec::new();
+        for card in &mut part.cards {
+            if let crate::frontier::Card::Boss(boss) = card && boss.id == "asterius-the-elk-king" {
+                boss.creature.moves.push(own.id.clone());
+                boss.phases[0].moves.push(own.id.clone());
+                boss.phases[2].moves.push(own.id.clone());
+                seen = boss.phases.iter().map(|phase| crate::cards::slug(&phase.pattern)).collect();
+            }
+        }
+        let (imported, _) = crate::import::into(&dir, &parts, &frontier, &[], true).unwrap();
+        let lord = imported.files.iter().find(|file| file.path == "floors/11/boss.kdl").unwrap();
+        let line = lord.text.lines().find(|line| line.trim_start().starts_with("ability \"asterius-the-elk-king-crown-strike\"")).expect("the boss writes its own technique");
+        let tags: Vec<&str> = line.split("tags=\"").nth(1).unwrap().split('"').next().unwrap().split(' ').collect();
+        assert!(tags.contains(&seen[0].as_str()) && tags.contains(&seen[2].as_str()) && !tags.contains(&seen[1].as_str()), "{line}");
+        assert!(lord.text.contains(&format!("pattern \"Antlers\" tag=\"{}\"", seen[0])));
+        assert!(imported.notes.iter().any(|note| note.contains("boss asterius-the-elk-king") && note.contains("The Bellow")), "a pattern no written technique carries is named: {:#?}", imported.notes);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 

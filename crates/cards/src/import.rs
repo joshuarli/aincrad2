@@ -110,7 +110,7 @@ impl Importer<'_> {
     }
 
     /// One technique as the battle pack writes it.
-    pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, out: &mut String) {
+    pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, patterns: &[String], out: &mut String) {
         let weapon = kind.channels.first().copied();
         let place = if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { "aimed" } else {
             match card.kind { MoveKind::Basic => "basic", MoveKind::Skill => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
@@ -119,6 +119,7 @@ impl Importer<'_> {
         if let Some(channel) = card.channel.or(weapon) { tags.push(harm(channel)); }
         if card.area && place != "area" { tags.push("area"); }
         if natural { tags.push("natural"); }
+        tags.extend(patterns.iter().map(String::as_str));
         let _ = writeln!(out, "    // {}", card.description);
         let _ = writeln!(out, "    ability {:?} tags={:?} {{", card.id, tags.join(" "));
         let control = card.effects.iter().any(|effect| matches!(effect, MoveEffect::ApplyStatus { status, on_self: false, .. } if self.controls(status)));
@@ -207,7 +208,7 @@ impl Importer<'_> {
         let _ = writeln!(battle, "    }}");
         for card in &ordered {
             battle.push('\n');
-            self.ability(card, kind, natural, &mut battle);
+            self.ability(card, kind, natural, &[], &mut battle);
         }
         let mut text = String::new();
         let claims=if kind.hands>=2 {" claims=\"two-handed\""}else{""};
