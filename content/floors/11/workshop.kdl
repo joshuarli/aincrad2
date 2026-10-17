@@ -83,4 +83,28 @@ world {
         stock "metal"
         worth 160
     }
+
+    key "Old Tup's Right Horn" {
+        from how="boss-part" id="The Old Tup"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Reeve's Tally Stick" {
+        from how="boss-part" id="Gorley's Reeve"
+        harvest part="left-hand" state="broken"
+        chance 1000
+    }
+
+    key "Wether's Bell Strap" {
+        from how="drop" id="Bell Wether"
+        harvest part="horns" state="broken"
+        chance 500
+    }
+
+    key "Jammed Ram Horn" {
+        from how="drop" id="Chalk Ram"
+        harvest part="horns" state="broken"
+        chance 250
+    }
 }

@@ -9,6 +9,9 @@ floor-life "11" {
     weather "heat" 30
     weather-note "Mist hangs under the floor above until the sun has stood an hour, drips into the dew ponds, and leaves every chalk slope as slick as soap for the climb."
     scarce "wood"
+    tempering-key "Old Tup's Right Horn"
+    tempering-key "Reeve's Tally Stick"
+    tempering-key "Wether's Bell Strap"
 }
 
 location "Taft" {
@@ -80,6 +83,44 @@ town "Ferrar's Fold" {
     grocer-lacks "Milk"
     grocer-lacks "Butter"
     grocer-lacks "Eggs"
+}
+
+vista "The Hurdle Gate" {
+    location "Havelock's Brow"
+    describe "In the one gap among the barrows of the lip a hazel hurdle gone silver stands open on the brink, with nothing on either side that needs shutting; in a wind it swings to, knocks once on its post and the latch drops by its own weight."
+    best-at "dawn"
+}
+
+vista "The Bourne Posts" {
+    location "Ledgard's Walk"
+    describe "Down the bed of the winterbourne from the last houses of Taft a ragged line of silver posts stands, one for every wet year, each set where the water first broke from the chalk, so that the line wanders up and down the valley and no two years' stand in the same place."
+    best-at "rain"
+}
+
+errand "the-year-s-strap" {
+    title "The Year's Strap"
+    giver "Taft"
+    summary "The strap for the year's bell is cut at the long board before the shearing, and the cutter has used his last good hide. He pays for four lengths of Whited Hide, and for two rivets to mend last year's bell."
+    needs "Whited Hide" 4
+    needs "Bell Rivet" 2
+    reward-col 2700
+}
+
+errand "fleece-by-the-weight" {
+    title "Fleece by the Weight"
+    giver "Ferrar's Fold"
+    summary "The weigher at the Fold is short of fleece for the sorting floor before the flocks come in, and pays by the weight for what the ewes of the downs have left on the turf and the thorn."
+    needs "Down Fleece" 8
+    reward-col 3600
+}
+
+errand "iron-for-the-smith" {
+    title "Iron for the Smith"
+    giver "Taft"
+    summary "Taft's smith grinds shear blades to slivers and has no iron left to draw. He pays for three blades and three crook-irons taken out of the dead on the barrow tops, which are the only iron the floor has of its own."
+    needs "Shear Blade" 3
+    needs "Crook Iron" 3
+    reward-col 3900
 }
 
 vendor "taft-tavern" {

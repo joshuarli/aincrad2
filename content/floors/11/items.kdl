@@ -139,6 +139,13 @@ world {
         sell-price 0
     }
 
+    item "Jammed Ram Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
     item "Winterbourne Draught" {
         rarity "common"
         kind "consumable"
