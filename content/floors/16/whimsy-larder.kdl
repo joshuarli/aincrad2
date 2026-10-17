@@ -481,20 +481,26 @@ creature-taste "Granary Rat" {
 
 creature-taste "Locust" {
     loves "Red Wheat" does="leaves-fight"
-    hates "Lavender" does="driven-off"
-    note "A cloud that has settled on a fighter lifts away for a handful of wheat held out at arm's length. Lavender burning in the air sends it up and off over the strips."
+    hates "Onions" does="driven-off"
+    note "A cloud that has settled on a fighter lifts away for a handful of wheat held out at arm's length. Onions crushed on a fire in the wind send it up and off over the strips."
+}
+
+creature-taste "Barn Owl" {
+    loves "Rat Haunch Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An owl that hunts rats will come down to the meat of one laid on a rafter. Pepper in the draught of the roof makes it blink and go up out of reach."
 }
 
 creature-taste "Corn Buzzard" {
     loves "Red Worms" does="stops-to-eat"
     hates "Garden Sage" does="driven-off"
-    note "A buzzard that follows the plough stops at a worm held out as it would at one turned up in the furrow. Sage on the wind confuses its nose and it backs off along the line of the strip."
+    note "A buzzard that follows the plough stops at a worm held out as it would at one turned up in the furrow. Sage burning upwind blurs the smell of worms for it, and it falls back along the furrow."
 }
 
 creature-taste "Thresher Hob" {
     loves "Red Wheat Frumenty" does="leaves-fight"
-    hates "Field Garlic" does="driven-off"
-    note "A hob takes the bowl set on the edge of its floor and nothing else, and a bowl of frumenty held out leaves it with its flail down. Garlic crushed at the edge of the floor sends it back into the chaff."
+    hates "Lavender" does="driven-off"
+    note "A hob takes the bowl set on the edge of its floor and nothing else, and a bowl of frumenty held out leaves it with its flail down. Lavender burned at the edge of the floor sends it back into the chaff."
 }
 
 creature-taste "Miller Hob" {

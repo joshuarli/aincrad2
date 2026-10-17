@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Edge" {
+    location "Kemble"
+    needs "Gnawers' Iron-Orange Teeth"
+    quantity 1
+    reward "Tooth-Edged Knife"
+}

@@ -1,0 +1,215 @@
+pack "world"
+
+trap "undercut-baulk-edge" {
+    location "Tasker's Mills"
+    kind "pit"
+    difficulty 500
+    describe "A strip of turf at the lip that the afternoon wind has scoured out from beneath, so that it holds one step and no more and looks like every other baulk on the rim."
+}
+
+trap "bird-clapper-cord" {
+    location "Pargeter's Floor"
+    kind "alarm"
+    difficulty 520
+    describe "A cord strung between two stacks and hung with bird-clappers, put up to keep the sparrows off the threshing. It clacks for anything that crosses it."
+}
+
+trap "chaff-hollow-well" {
+    location "Pargeter's Floor"
+    kind "pit"
+    difficulty 540
+    describe "A hollow between two discs, level with chaff to the brim, over the curb of an old well of the winnowing. The chaff takes a boot to the knee and the curb is not there to stand on."
+}
+
+trap "flour-paste-plank" {
+    location "Bushell's Reach"
+    kind "pit"
+    difficulty 580
+    describe "A plank across a tail-race, wet with flour paste, laid between walls a stride apart with the black water at the bottom."
+}
+
+trap "shut-mill-haze" {
+    location "Bushell's Reach"
+    kind "gas"
+    difficulty 600
+    describe "The air behind the door of a mill shut since its last miller left, so thick with meal dust that a lantern burns yellow in it and the breath comes short."
+}
+
+trap "swallow-lip-spray" {
+    location "Rudge Mill"
+    kind "pit"
+    difficulty 620
+    describe "The worn stone at the lip of the Swallow, slick with the spray of the last tail-race, where the ground slopes to a round hole and there is no rail to take hold of."
+}
+
+trap "pit-wheel-stair-sack" {
+    location "Rudge Mill"
+    kind "snuffer"
+    difficulty 640
+    describe "A sack of chaff hung on a nail over the lamp shelf of the stair that goes down to the pit wheel, set to fall over a light as the last of the millers went down in the dark."
+}
+
+trap "bung-crust" {
+    location "Garbett's Pits"
+    kind "pit"
+    difficulty 660
+    describe "A clay bung dried to a crust over an opened pit, stamped with the print of a hand, that holds the weight of the stubble round it and not the weight of a boot."
+}
+
+trap "fouled-pit-air" {
+    location "Garbett's Pits"
+    kind "gas"
+    difficulty 680
+    describe "The air at the bottom of the neck of a pit the rats have fouled, sour and still, that does not stir when a lantern is held into it."
+}
+
+trap "bin-angle-rat-knot" {
+    location "The Ground Floor"
+    kind "charnel"
+    difficulty 700
+    describe "A dead knot of rats with their tails grown together in tallow and chaff, lying in the angle of a bin. Nobody set it, and it tests everyone who goes by."
+}
+
+trap "clean-lipped-hatch" {
+    location "The Bin Lofts"
+    kind "pit"
+    difficulty 720
+    describe "A hatch whose lip is clean and square and whose lid sits too flush with the boards, over a drop to the floor below with no chute in it."
+}
+
+trap "ankle-hemp-lashing" {
+    location "The Sack Lofts"
+    kind "snare"
+    difficulty 740
+    describe "A lashing of grey hemp drawn taut across the polished track at the height of an ankle, the same colour as the dust it lies in."
+}
+
+trap "loose-lime-rods" {
+    location "The Drip Lofts"
+    kind "dart"
+    difficulty 760
+    describe "A cluster of lime rods hung over the narrow way to the stair, loose in the crust that holds them, and sharp at the tips."
+}
+
+hidden-room "pits-unopened-pit" {
+    location "Garbett's Pits"
+    difficulty 1300
+    describe "A pit that was never opened, its bung sound and its walls dry and cool, with a floor of black wheat as soft as a bed. Six could lie in it."
+    rest
+}
+
+hidden-room "pits-gnawed-pit" {
+    location "Garbett's Pits"
+    difficulty 1420
+    describe "A pit at the far end of the field with its bung gnawed through and its rim thick with droppings, where the rats of the pits have made their burrow."
+    lair "Granary Rat" count=3
+}
+
+hidden-room "ring-hollow-stack" {
+    location "Pargeter's Floor"
+    difficulty 1250
+    describe "A stack of old straw at the edge of one disc, hollowed out from behind, where a gang laid by its pay at a cutting and never came back for it."
+    cache col=1540
+}
+
+hidden-room "under-race-grating" {
+    location "Rudge Mill"
+    difficulty 1350
+    describe "A gallery under the mill that ends in a grating over the throat of the Swallow. The draught that comes up it is warm and smells of heather smoke, and over it the whole rumble of the plain is only one hollow note."
+    quiet
+}
+
+chance-at "Tasker's Mills" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Pargeter's Floor" {
+    happens "spring" odds=30
+    happens "cache" odds=25
+}
+
+chance-at "Bushell's Reach" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Rudge Mill" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Garbett's Pits" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Ground Floor" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Bin Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Sack Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Drip Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "bin-lofts-hoist-box" {
+    location "The Bin Lofts"
+    describe "A box of oak with iron corners stands behind the hatch with the grooved lip, where the hoist-man kept his tallies, shut with a pin and no lock."
+    searching-min 700
+    book "The Dresser's Steel"
+    col 7364
+}
+
+chest "sack-lofts-sewing-case" {
+    location "The Sack Lofts"
+    describe "A sewing case of waxed canvas lies wedged between two stacks, the needles still stuck in its lid and the waxed thread gone hard as wire."
+    searching-min 860
+    book "The Quilted Hide"
+    col 13807
+}
+
+chest "drip-lofts-crate" {
+    location "The Drip Lofts"
+    describe "A crate of pollard willow stands in the one dry corner under the roof, its slats furred white with lime, and a book wrapped in sacking inside it."
+    searching-min 940
+    book "Pollard and Crate"
+    col 20250
+}
+
+chest "garbetts-pits-sound-pit" {
+    location "Garbett's Pits"
+    describe "Under the black wheat in the bottom of a pit that was never opened, a rod of seasoned willow is laid along the floor in a wrapping of sacking."
+    searching-min 1000
+    key "Seasoned Willow Wand"
+    col 33139
+}
+
+chest "rudge-under-race-box" {
+    location "Rudge Mill"
+    describe "A box of oak is bolted under the bearing of the pit wheel, in the gallery the millers cut and nobody uses, with the grease of the bearing run over its lid."
+    searching-min 1080
+    gear "Hob-Dressed Bill"
+    col 26697
+}
+
+chest "ring-pay-box" {
+    location "Pargeter's Floor"
+    describe "The gangs' pay box is sunk in the clay of one of the discs under a flat stone, and the oxen's groove runs round it."
+    searching-min 1090
+    gear "Dun Hide Coat"
+    col 46023
+}
