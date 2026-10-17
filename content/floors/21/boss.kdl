@@ -270,7 +270,7 @@ battle {
         boldness 1000
     }
 
-    // Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps drop in through the roof for whoever he leaves down; there is no place on the bare floor to stand.
+    // Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps come over the rim of the charge for whoever he leaves down; there is no place on the bare floor to stand.
     doctrine "ashrack-the-standing-bull-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="ashrack-low-rack-hook" target="highest(threat)"

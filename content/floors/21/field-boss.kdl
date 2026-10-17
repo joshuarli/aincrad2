@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Lodge Mother, the field boss of floor 21, whose fall opens the way into its labyrinth. The oldest she-beaver of the Held Water, grown to the size of a cart, whose lodge is the mound against the foot of the Tall Kiln, so that the door of the Kiln opens out of it. She has been slapping the water for longer than the dams have stood and every beaver in the valley comes to her slap.
+// The Lodge Mother, the field boss of floor 21, whose fall opens the way into its labyrinth. The oldest she-beaver of the Held Water, grown to the size of a cart, whose lodge is the mound against the foot of the Tall Kiln, so that the door of the Kiln opens out of it. She has been slapping the water since the first dam went in, and every beaver in the valley comes to her slap.
 
 world {
     pattern "Pond Edge" {

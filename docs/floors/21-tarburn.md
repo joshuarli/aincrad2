@@ -341,7 +341,7 @@ strikes, at whoever is within a rack's width. In **Rack Down** he charges the le
 Mouth and pins against a young trunk. In **The Long Run** he laps the clearing with the rack
 low, and there is no place to stand. The Mouth is the coldest place on the floor, with the
 roof's draught coming down the stair, and steam from both nostrils is the tell. Breaking the
-brow tine takes away the thrust that follows the rack down and brings off the long tine whole.
+rack takes away every blow of his own that comes from it and brings off the long tine whole.
 
 *The false story.* **The Lowered Head**: that when his head goes down to the ground he is
 feeding, and the flank can be passed. Every hunter knows to move while a bull feeds. He lowers
@@ -374,7 +374,7 @@ Design reasons the content does not state:
   Wich on floor 18, flour and nails five stairs from Kemble on floor 16, and salt pork one stair
   from Dunstan's Glade on floor 20, since nobody here keeps a pig; cork floats and hemp for the
   lakes' nets go through on the same stair. Iron is the dear thing: an axe bit is Kemble steel
-  ground to a sliver and a nail is counted. Bark meal stretches the flour by a third.
+  ground to a sliver and a nail is counted. Bark meal stretches the flour by a third. Sap sugar, sap boiled hard in an iron pan, comes up with the lake traders and is not made on the floor, since a pan is iron and iron is counted.
 - Wood is not scarce and the content does not mark it so, but it is of one kind: every beam is
   birch and rots in a lifetime, so every beam is tarred. The shop's weapons are the country:
   felling axes, bark knives, bows of birch backed with elk sinew, since a floor of stooping
@@ -468,8 +468,8 @@ saying made true, and nobody now can be told it is not so.
   the Mouth. A group is at most four, so a line of wolves is three or four and the ravens at a pit
   four, not five and six. The importer gives no species a way to step back and a status only moves
   stats: a flask thrown into the line burns the one it hits, not the line; a herd's cows are fought
-  by the herd doctrine, which presses on, so the book's cows that never follow a party that backs
-  away are not in the content; the Kiln Wolf is a wolf-pack fighter whose doctrine fires only its
+  by the herd doctrine, which bolts when a cow falls, so the book's cows that hold, and never follow
+  a party that backs away, are not in the content; the Kiln Wolf is a wolf-pack fighter whose doctrine fires only its
   family's tarred snap, so its two own moves are in the cards and seen in a fight under no doctrine
   yet; the beaver's slap does not call the pond, so the Lodge Mother's first phase brings two Dam
   Beavers and the floor boss's last phase brings Ash Ravens, since a boss's cards ask for exactly one

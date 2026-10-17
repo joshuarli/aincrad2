@@ -438,51 +438,43 @@ recipe "bolete-fry" {
 creature-taste "Dam Beaver" {
     loves "Lily Root Bait" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A beaver stops at a lily root held out to it, though the slap has just sounded, as it stops at the root in its own pond. Pepper in the nose sends it back under the bank."
+    note "A beaver stops for a lily root held out to it, though a slap has just sounded; the root is what it came to the water for. Pepper in its nose sends it under the bank."
 }
-
 creature-taste "Girdle Vole" {
     loves "Bast Meal" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A vole in a run under the snow stops at a pinch of bast meal, since the inner bark of the birch is what it came for. Vinegar on the air turns the whole rank back into its runs."
+    note "A vole in a run under the snow turns aside for a pinch of bast meal, since the inner bark of the birch is what it came up for. Vinegar on the air turns the whole rank back into its runs."
 }
-
 creature-taste "Cow Elk" {
     loves "Lily Root Bait" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A cow in the shallows stops for lily root held out to her, calf and herd forgotten for as long as it takes to eat. The sour smell of vinegar sends the herd up the bank."
+    note "A cow in the shallows takes lily root from the hand and forgets the calf and the herd until it is eaten. The sour of vinegar sends the herd up the bank."
 }
-
 creature-taste "Pond Mink" {
-    loves "Held Perch" does="leaves-fight"
+    loves "Burn Minnow" does="leaves-fight"
     hates "Black Pepper" does="driven-off"
-    note "A mink will leave a fight for a perch thrown on the bank, as it leaves a burner's trap for what is in it. Pepper on the air keeps it under the bank."
+    note "A mink leaves a fight for a minnow tossed on the bank, as it leaves a burner's trap for what is in it. Pepper on the air keeps it under the bank."
 }
-
 creature-taste "Kiln Wolf" {
     loves "Field Hare" does="stops-to-eat"
-    hates "Pond Pollen" does="driven-off"
-    note "A wolf in the line stops over a hare thrown ahead of it, and the line stops behind. The dust of pond pollen in the nose turns it away from the hand that holds it."
+    hates "Black Pepper" does="driven-off"
+    note "The wolf at the head of the line stops over a hare thrown in front of it, and the line stops behind it. Pepper in the nose turns it from the hand that threw."
 }
-
 creature-taste "Tar Fox" {
-    loves "Game Bird" does="leaves-fight"
+    loves "Stand Bilberry" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A fox that has been barking at a party leaves it for a bird thrown out of reach and does not come back. The smell of vinegar sends it back to the warm kilns."
+    note "A fox that has been barking at a party leaves it for bilberries scattered out of reach, and does not come back. A sniff of vinegar and it goes back to the warm kilns."
 }
-
 creature-taste "Birch Goshawk" {
     loves "Field Hare" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A goshawk takes a hare held out to it between the trunks, even with a torch in the same hand. Vinegar on the air turns it away from the light."
+    note "A goshawk takes a hare held out between the trunks, even with a torch in the same hand. A whiff of vinegar and it turns away from the light."
 }
-
 creature-taste "Wood Grouse" {
     loves "Stand Bilberry" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
     note "A cock holding his ground stops to eat bilberries held out to him, with a hen watching. The sour smell of vinegar drives him back to his moss."
 }
-
 gift-rule "Knoll Cowberry" {
     welcome "loyalty" 0
 }

@@ -71,7 +71,7 @@ item "The Thaw Trout" {
 fish "The Thaw Trout" {
     named #true
     strength 950
-    lore "Pitchfall says it is so old and so slow that it lies in the pool at First Thaw whether the Burn runs sweet or not, and rises to the sap on the sap-run morning."
+    lore "Pitchfall says it is the oldest fish of the Burn and the slowest, that it lies in the pool at First Thaw whether the Burn runs sweet or not, and that it rises to the sap on the sap-run morning."
 }
 
 item "The Slab Bream" {
@@ -89,7 +89,7 @@ fish "The Slab Bream" {
 
 water "The Burn" {
     location "Pitchfall"
-    describe "The stream that rises as a spring at First Thaw and runs down past Pitchfall to the Skinned Pond, clear over granite gravel and cold enough to numb a hand, and faintly sweet below the tapped slope on the morning of the sap-run. What lives in it lives on mayflies, caddis and midge larvae, and the pool at its head stays open in the hardest frost."
+    describe "The stream that rises as a spring at First Thaw and runs down past Pitchfall to the Skinned Pond, clear over granite gravel and cold to the bone, and faintly sweet below the tapped slope on the morning of the sap-run. What lives in it lives on mayflies, caddis and midge larvae, and the pool at its head stays open in the hardest frost."
     stock-per-day 100
     named-fish "The Thaw Trout"
     catch "Burn Minnow" weight=560 min-proficiency=0

@@ -1223,7 +1223,7 @@
      "attack": 0,
      "defense": 0
     },
-    "lore": "The oldest she-beaver of the Held Water, grown to the size of a cart, whose lodge is the mound against the foot of the Tall Kiln, so that the door of the Kiln opens out of it. She has been slapping the water for longer than the dams have stood and every beaver in the valley comes to her slap.",
+    "lore": "The oldest she-beaver of the Held Water, grown to the size of a cart, whose lodge is the mound against the foot of the Tall Kiln, so that the door of the Kiln opens out of it. She has been slapping the water since the first dam went in, and every beaver in the valley comes to her slap.",
     "tell": "A tail lifting clear of the water is the tell: it lifts before it falls. Break the tail and the slap and every blow she throws of her own go with it, and the flat tail-scute comes off whole; the teeth she has left are a beaver's.",
     "verbs": [
      "slapped",
@@ -1433,7 +1433,7 @@
       "per_raiders": 8
      },
      "status": null,
-     "behavior": "Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps drop in through the roof for whoever he leaves down; there is no place on the bare floor to stand."
+     "behavior": "Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps come over the rim of the charge for whoever he leaves down; there is no place on the bare floor to stand."
     }
    ],
    "rumor": {
