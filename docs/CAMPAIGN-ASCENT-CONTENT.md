@@ -113,6 +113,7 @@ An item is delivered end to end by one lane: code, tests, docs. Prerequisites ac
   the day of the year, the First Company trace, quiet or feared or rich, the one sound, the edge. Water runs down, so each floor's water comes from the floor above. Lanes read the spine as law.
 
 ### P2 Pilot (needs FND-1 to FND-3 and SPN-1)
+- **PIPE-1** (added at execution; owns `crates/cards` apart from the prompt commands, `docs/content-cardinal.md`). Make the card pipeline take new floors: derive the closed lists, let shared cards add statuses and body plans, allow a frontier-only floor, prove it on the prompt example, document the workflow. Cards for shared pieces and floors start after it merges.
 - **STR-M** Marches sketch (`docs/floors/11-20-stratum.md`) and the shared pieces of the stratum (weapon types, statuses, doctrines, body plans, natural weapons) as cards. Then **FLA-11**: book, `codex.kdl`, bestiary, country and places cards, world,
   boss, field boss, labyrinth, town, dwellings, lodgings, items, workshop, making, shelf, waters. Then **FLB-11**: larder, whimsy larder and codex, moments, library, quests, gardens, game, dungeon. Then **REV-11**: a fresh reviewer with only the book and the gates below.
 - The pilot ends with `floor-check.sh 11` green. If the process changed, update the lane brief and CONTENT.md §2 before fan-out.
@@ -193,6 +194,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 
 (one line per judgment call: the call and why)
 
+- 2026-10-16: FND-2 found the card pipeline cannot yet take a new floor (closed lists of weapon types, natural weapons, doctrines and creature kinds; hand-kept statuses and body plans; a floor needs an arsenal `floor` card). Added item PIPE-1 (crates/cards) and held the Marches shared-pieces cards and FLA-11's cards until it merges; BOOK-11 and the sketches are prose and go ahead. Floors 2 to 10 keep six labyrinth levels in the checker (their cards have six); floors 11 to 100 ask for three.
 - 2026-10-16: OST-1 followed the spine's company count (voices drop at the eight stopper floors), not 'one fewer per stratum'; kept `g-battle-victory` as a sting although the battle pack has no victory encounter kind; the album is 848 tracks (48 global).
 - 2026-10-16: a commit `begin` landed on `ascent-content` before G0 and holds the planning docs; kept, history is not rewritten.
 - 2026-10-16: SPN-1 read CASTLE §8's nine stoppers plus the one who went on as one more than nine; it counts one figure left from floor 73 to 86 and "1, as told" above; CASTLE §12 item 4 records it. The Crown lane settles it (Decisions), the spine stands.
