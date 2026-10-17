@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "joint-stair-fleece-cache"
+      ],
       "holds": "The way on is the turn with a tuft of fleece caught in its joint."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "measure-hall-notch-cache"
+      ],
       "holds": "The way on is behind the one column whose notches reach its cut top and stop."
     },
     {

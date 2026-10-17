@@ -1,0 +1,144 @@
+pack "world"
+
+plot "The Steelyard House" {
+    dwelling "The Steelyard House"
+    area 3
+    soil "stony"
+}
+
+plot "The Fleece-Weigher's House" {
+    dwelling "The Fleece-Weigher's House"
+    area 4
+    soil "stony"
+}
+
+plot "Giltstein allotment 1" {
+    location "Giltstein"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Giltstein allotment 2" {
+    location "Giltstein"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Giltstein allotment 3" {
+    location "Giltstein"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 1" {
+    location "Stooping Ground"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 2" {
+    location "Stooping Ground"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Stooping Ground allotment 3" {
+    location "Stooping Ground"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Dyke Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Hawkbit Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Silverweed Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Spoonwort Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Dyke Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Dyke Kale" {
+    group "greens"
+    from how="garden"
+}
+
+crop "Dyke Kale" {
+    seed "Dyke Kale Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 5
+    blight 6
+}
+
+crop "Dyke Hawkbit" {
+    seed "Hawkbit Seed"
+    days 50
+    yield 2
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=800
+    hardy #true
+    thirst 4
+    blight 6
+    stray "Dyke Ragwort" chance=120
+}
+
+crop "Dyke Silverweed Root" {
+    seed "Silverweed Roots"
+    days 70
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 5
+}
+
+crop "Fold Spoonwort" {
+    seed "Spoonwort Seed"
+    days 45
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=900
+    thirst 6
+    blight 7
+}

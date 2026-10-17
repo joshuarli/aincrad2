@@ -1,0 +1,425 @@
+world {
+    item "Ewe Mutton" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 995
+        sell-price 249
+    }
+
+    ingredient "Ewe Mutton" {
+        group "red-meat"
+        from how="drop" id="Fold Ewe"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Wind Mutton" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1290
+        sell-price 322
+    }
+
+    ingredient "Wind Mutton" {
+        group "red-meat"
+        from how="shop" id="giltstein-grocer"
+    }
+
+    item "Turned Mutton" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1180
+        sell-price 295
+    }
+
+    ingredient "Turned Mutton" {
+        group "red-meat"
+        from how="shop" id="stooping-ground-grocer"
+    }
+
+    item "Mutton Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 150
+        sell-price 37
+    }
+
+    ingredient "Mutton Tallow" {
+        group "spice"
+        from how="shop" id="giltstein-grocer"
+    }
+
+    item "Hard Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 820
+        sell-price 205
+    }
+
+    ingredient "Hard Cheese" {
+        group "dairy"
+        from how="shop" id="giltstein-grocer"
+    }
+
+    item "Peat-Cured Mutton" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 820
+        sell-price 205
+    }
+
+    ingredient "Peat-Cured Mutton" {
+        group "red-meat"
+        from how="quest" id="fleeces-for-the-felters"
+    }
+
+    item "Fleece Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 430
+        sell-price 107
+    }
+
+    ingredient "Fleece Grub Bait" {
+        group "bait"
+        from how="shop" id="giltstein-general"
+    }
+
+    item "Leatherjacket Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 430
+        sell-price 107
+    }
+
+    ingredient "Leatherjacket Bait" {
+        group "bait"
+        from how="forage" id="Peat Flat"
+        raw-risk "food-poisoned"
+    }
+
+    item "Cull Offal Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 430
+        sell-price 107
+    }
+
+    ingredient "Cull Offal Bait" {
+        group "bait"
+        from how="drop" id="Fold Dog"
+        raw-risk "food-poisoned"
+    }
+
+    item "Gilt Needle Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 430
+        sell-price 107
+    }
+
+    ingredient "Gilt Needle Bait" {
+        group "bait"
+        from how="forage" id="Needle Drift"
+    }
+
+    recipe "wheel-wind-mutton" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wheel Wind Mutton" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Wind Mutton" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    recipe "ground-turned-mutton" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ground Turned Mutton" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Turned Mutton" 2
+        ingredient "Dyke Silverweed Root" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    item "Hare and Plover Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 5360
+        sell-price 1340
+    }
+
+    dish "Hare and Plover Pot" {
+        savour "red-meat"
+        price 5360
+    }
+
+    recipe "hare-and-plover-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare and Plover Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 1
+        ingredient "Game Bird" 1
+        ingredient "Dyke Kale" 1
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wheel Supper"
+    }
+
+    item "Peat-Smoked Charr" {
+        rarity "common"
+        kind "food"
+        buy-price 5150
+        sell-price 1287
+    }
+
+    dish "Peat-Smoked Charr" {
+        savour "fish"
+        price 5150
+    }
+
+    recipe "peat-smoked-charr" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Peat-Smoked Charr" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Throw Charr" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wheel Supper"
+    }
+
+    item "Trout in Mutton Fat" {
+        rarity "common"
+        kind "food"
+        buy-price 5170
+        sell-price 1292
+    }
+
+    dish "Trout in Mutton Fat" {
+        savour "fish"
+        price 5170
+    }
+
+    recipe "trout-in-mutton-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trout in Mutton Fat" qty=1
+        difficulty 459
+        minutes 50
+        ingredient "Shelf Trout" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Wheel Supper"
+    }
+
+    item "Kale and Turnip Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 5080
+        sell-price 1270
+    }
+
+    dish "Kale and Turnip Pot" {
+        savour "greens"
+        price 5080
+    }
+
+    recipe "kale-and-turnip-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Kale and Turnip Pot" qty=1
+        difficulty 466
+        minutes 40
+        ingredient "Dyke Kale" 2
+        ingredient "Turnips" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    item "Bullhead Pie" {
+        rarity "common"
+        kind "food"
+        buy-price 5110
+        sell-price 1277
+    }
+
+    dish "Bullhead Pie" {
+        savour "grain"
+        price 5110
+    }
+
+    recipe "bullhead-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bullhead Pie" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Gate Bullhead" 1
+        ingredient "Gate Loach" 1
+        ingredient "Flour" 3
+        ingredient "Mutton Tallow" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    item "Cull Mutton Stew" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 16850
+        sell-price 4212
+    }
+
+    dish "Cull Mutton Stew" {
+        savour "red-meat"
+        price 16850
+    }
+
+    recipe "cull-mutton-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Cull Mutton Stew" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Ewe Mutton" 2
+        ingredient "Dyke Kale" 1
+        ingredient "Dyke Silverweed Root" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    item "Plover Egg Pie" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 15830
+        sell-price 3957
+    }
+
+    dish "Plover Egg Pie" {
+        savour "grain"
+        price 15830
+    }
+
+    recipe "plover-egg-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Plover Egg Pie" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Moor Plover Egg" 3
+        ingredient "Flour" 2
+        ingredient "Hard Cheese" 1
+        ingredient "Mutton Tallow" 1
+        servings 3
+        in-book "The Wheel Supper"
+    }
+
+    item "Gilt Trout in Needle Tea" {
+        rarity "rare"
+        kind "food"
+        buy-price 26800
+        sell-price 6700
+    }
+
+    dish "Gilt Trout in Needle Tea" {
+        savour "fish"
+        price 26800
+    }
+
+    recipe "gilt-trout-in-needle-tea" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Gilt Trout in Needle Tea" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "The Gilt Trout" 1
+        ingredient "Shelf Trout" 1
+        ingredient "Gilt Needle" 2
+        ingredient "Mutton Tallow" 1
+        servings 4
+        in-book "The Wheel Supper"
+    }
+
+    item "The Folding Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 26800
+        sell-price 6700
+    }
+
+    dish "The Folding Table" {
+        savour "red-meat"
+        price 26800
+    }
+
+    recipe "the-folding-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Folding Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Gilt Trout" 1
+        ingredient "The Hollow Charr" 1
+        ingredient "Wind Mutton" 3
+        ingredient "Turned Mutton" 2
+        ingredient "Dyke Kale" 2
+        ingredient "Hard Cheese" 2
+        servings 12
+        in-book "The Wheel Supper"
+    }
+
+    recipe "gilt-needle-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Gilt Needle Tea" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Gilt Needle" 3
+        ingredient "Sugar" 1
+        in-book "Needle and Hawkbit"
+    }
+
+    recipe "hawkbit-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Hawkbit Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Dyke Hawkbit" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Needle and Hawkbit"
+    }
+
+}

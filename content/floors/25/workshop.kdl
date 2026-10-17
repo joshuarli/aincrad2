@@ -122,6 +122,7 @@ world {
         fuel "wood" 107
         part "haft" 1
         part "grip" 1
+        in-book "Steel Ground Thin"
     }
 
     item "Willow Billhook" {
@@ -146,6 +147,7 @@ world {
         fuel "metal" 649
         fuel "bone" 107
         part "grip" 1
+        in-book "Steel Ground Thin"
     }
 
     item "Tawed Mutton Jerkin" {
@@ -168,6 +170,7 @@ world {
         fuel "hide" 740
         fuel "fibre" 120
         part "fittings" 1
+        in-book "Tawed in Whey"
     }
 
     item "Fleece-Lined Cap" {
@@ -189,6 +192,7 @@ world {
         minutes 110
         fuel "fibre" 440
         fuel "hide" 120
+        in-book "Tawed in Whey"
     }
 
     recipe "shape-cedar-haft" {
@@ -200,6 +204,7 @@ world {
         minutes 50
         fuel "wood" 189
         part "fittings" 1
+        in-book "Cedar Where It Counts"
     }
 
     recipe "fit-shear-iron-fittings" {
@@ -210,6 +215,525 @@ world {
         difficulty 640
         minutes 60
         fuel "metal" 283
+        in-book "Steel Ground Thin"
+    }
+
+    key "Gate Ram's Horn Curl" {
+        from how="boss-part" id="The Gate Ram"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Dunrach's Cairn-Stone" {
+        from how="boss-part" id="Dunrach The Tallest"
+        harvest part="right-arm" state="broken"
+        chance 1000
+    }
+
+    key "Keeper's Horn" {
+        from how="drop" id="Hound-Keeper"
+        harvest part="left-arm" state="broken"
+        chance 350
+    }
+
+    key "Shearer's Shear-Blade" {
+        from how="drop" id="Shearer Giant"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Gilt Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gilt Scale" {
+        from how="fish" id="Burn Pool"
+        chance 1000
+    }
+
+    item "Hollow Charr Jaw" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hollow Charr Jaw" {
+        from how="fish" id="Short Throw"
+        chance 1000
+    }
+
+    item "Spliced Cedar Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Spliced Cedar Stave" {
+        from how="chest" id="joint-stair-fleece-cache"
+        chance 1000
+    }
+
+    item "Organ-Pipe End" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Organ-Pipe End" {
+        from how="chest" id="lamb-cave-ledge-box"
+        chance 1000
+    }
+
+    item "Steelyard Weight-Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Steelyard Weight-Stone" {
+        from how="quest" id="weights-for-the-steelyard"
+        chance 1000
+    }
+
+    item "Fold-Gate Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fold-gate-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Fold-Gate Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Shear-Edge Hand-Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shear-edge-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shear-Edge Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Steel Ground Thin"
+    }
+
+    item "Hound-Spiked Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hound-spiked-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hound-Spiked Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Steel Ground Thin"
+    }
+
+    item "Curl-Hooked Crook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-curl-hooked-crook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Curl-Hooked Crook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Gate Ram's Horn Curl" 1
+        in-book "Beneath the Slab"
+    }
+
+    item "Shear-Blade Sabre" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shear-blade-sabre" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Shear-Blade Sabre" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Shearer's Shear-Blade" 1
+        in-book "Beneath the Slab"
+    }
+
+    item "Peat-Spade Greataxe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-peat-spade-greataxe" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Peat-Spade Greataxe" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        in-book "A Crook Spliced Long"
+    }
+
+    item "Worn-Stone Hammer" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-worn-stone-hammer" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Worn-Stone Hammer" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Dunrach's Cairn-Stone" 1
+        key "Hollow Charr Jaw" 1
+        in-book "The Stone from the Heap"
+    }
+
+    item "Fleece-Backed Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fleece-backed-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Fleece-Backed Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Tawed in Whey"
+    }
+
+    item "Wether-Hide Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wether-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Wether-Hide Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Tawed in Whey"
+    }
+
+    item "Horn-Crested Helm" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-crested-helm" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Horn-Crested Helm" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Keeper's Horn" 1
+        in-book "A Cap with a Horn"
+    }
+
+    item "Peat Hearth Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Peat Hearth Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-peat-hearth-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Peat Hearth Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Covered Peat Pot" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Covered Peat Pot" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-covered-peat-pot" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Covered Peat Pot" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Steel Ground Thin"
+    }
+
+    item "Organ-Pipe Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Organ-Pipe Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-organ-pipe-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Organ-Pipe Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Organ-Pipe End" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Weighing Hall Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Weighing Hall Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-weighing-hall-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Weighing Hall Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Steelyard Weight-Stone" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Burn Pool Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Burn Pool Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-burn-pool-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Burn Pool Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Gilt Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Gilt Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Gilt Trout"
+        opens "The Hollow Charr"
+    }
+
+    recipe "make-gilt-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gilt Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Spliced Cedar Stave" 1
+        in-book "Cedar Where It Counts"
+    }
+
+    item "Gilt Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Gilt Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-gilt-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Gilt Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Column Roseroot" 2
+        ingredient-of "greens" 3
+        key "Gilt Scale" 1
+        in-book "Needle and Hawkbit"
     }
 }
 
@@ -242,6 +766,68 @@ battle {
             protection "blunt" 5
         }
     }
+
+    equipment "fold-gate-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Fold-Gate Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "shear-edge-hand-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Shear-Edge Hand-Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "hound-spiked-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Hound-Spiked Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "curl-hooked-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Curl-Hooked Crook" {
+        weapon family="staff" power=34 channel="blunt" penetration=110 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "shear-blade-sabre" slot="main-hand" integrity=360 encumbrance=5 mirrors-item="Shear-Blade Sabre" {
+        weapon family="curved-sword" power=34 channel="slash" penetration=270 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "peat-spade-greataxe" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Peat-Spade Greataxe" {
+        weapon family="greataxe" power=34 channel="slash" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "worn-stone-hammer" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Worn-Stone Hammer" {
+        weapon family="hammer" power=37 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "fleece-backed-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Fleece-Backed Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "wether-hide-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Wether-Hide Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "horn-crested-helm" slot="head" integrity=440 encumbrance=6 mirrors-item="Horn-Crested Helm" {
+        armor layer=1 {
+            covers "head" 860
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -249,4 +835,14 @@ text {
     term "equipment" "willow-billhook" "Willow Billhook"
     term "equipment" "tawed-mutton-jerkin" "Tawed Mutton Jerkin"
     term "equipment" "fleece-lined-cap" "Fleece-Lined Cap"
+    term "equipment" "fold-gate-maul" "Fold-Gate Maul"
+    term "equipment" "shear-edge-hand-axe" "Shear-Edge Hand-Axe"
+    term "equipment" "hound-spiked-spear" "Hound-Spiked Spear"
+    term "equipment" "curl-hooked-crook" "Curl-Hooked Crook"
+    term "equipment" "shear-blade-sabre" "Shear-Blade Sabre"
+    term "equipment" "peat-spade-greataxe" "Peat-Spade Greataxe"
+    term "equipment" "worn-stone-hammer" "Worn-Stone Hammer"
+    term "equipment" "fleece-backed-gloves" "Fleece-Backed Gloves"
+    term "equipment" "wether-hide-cap" "Wether-Hide Cap"
+    term "equipment" "horn-crested-helm" "Horn-Crested Helm"
 }

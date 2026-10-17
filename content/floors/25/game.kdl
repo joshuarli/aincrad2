@@ -1,0 +1,19 @@
+pack "world"
+
+game "Fell Hare" {
+    location "Peat Flat"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Moor Plover" {
+    location "Peat Flat"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "summer"
+}
