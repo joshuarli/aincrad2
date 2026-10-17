@@ -75,7 +75,7 @@ battle {
         }
     }
 
-    // Step out of the groove and it passes, for it will not follow a fighter out of its round. The way into the floor is behind it, so go round by the edge, keep clear of the chain, and break a foreleg and it cannot tread.
+    // Step out of the groove and it passes, for it will not follow a fighter out of its round. The way into the floor is behind it, so go round by the edge, keep clear of the chain, and break a foreleg and it goes lame.
     species "thresher-ox" body="ox" doctrine="lurk" bulk=2300 tags="beast ox bruiser" mirrors-monster="Thresher Ox" {
         attribute "might" 18
         attribute "agility" 6

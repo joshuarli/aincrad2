@@ -46,7 +46,7 @@ dwelling "The Mill Street House" {
     feature "cellar"
     feature "view"
     furnish-slots 6
-    describe "A house on the Cut side of Mill Street with its cellar dug into the bank above the race, cool in every season, and a bench along the back window over the tail of the second wheel."
+    describe "A house on the Cut side of Mill Street with its cellar dug into the bank above the race, cool in every season, and a bench under the back window over the tail of the second wheel."
     drawback "The wheel below turns without rest and the whole house keeps its time."
 }
 
@@ -61,8 +61,9 @@ dwelling "The Maltster's House" {
     feature "still"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
-    describe "The house at the door of Maltby's Kilns, built of the pale scarp stone that no wall in Kemble but a mill's or an oven's may be, with a kitchen, a cellar for the malt, a still-room and a long bench under the south window where the barley fields run out to the rim."
+    describe "The house at the door of Maltby's Kilns, built of the pale scarp stone that no wall in Kemble but a mill's or an oven's may be, with a kitchen, a cellar for the malt, a still-room, a walled yard of onion beds behind it and a long bench under the south window where the barley fields run out to the rim."
     drawback "The kilns are fired in turn through the cool months and the whole house smells of scorched barley until the thaw."
 }
 
@@ -74,7 +75,7 @@ dwelling "The Staddle Loft" {
     comfort 3
     feature "curing-rack"
     furnish-slots 4
-    describe "A room in the stone box of an emptied granary, up a ladder the tenant draws in after him, with a curing rack across the beams and the staddle legs under the floor so that nothing climbs the walls."
+    describe "A room in the stone box of an emptied granary, up a ladder the tenant draws in after him, with a curing rack slung from the beams and the staddle legs under the floor so that nothing climbs the walls."
     drawback "The wind comes up between the staddles and the room is never still, and the tenant learns to leave his ladder up for no one."
 }
 
@@ -86,7 +87,7 @@ dwelling "The Pound Gate Room" {
     comfort 2
     feature "stable"
     furnish-slots 3
-    describe "A low room built against the wall of Pindar's Pound beside the gate that is off its post, with a stable at one end where a cart horse can stand, and a hatch in the floor that opens on the straw."
+    describe "A low room backed on the wall of Pindar's Pound beside the gate that is off its post, with a stable at one end where a cart horse can stand, and a hatch in the floor that opens on the straw."
     drawback "The strays in the Pound low at dusk and again before light, and the wall does nothing to keep it out."
 }
 
@@ -99,7 +100,8 @@ dwelling "The Keeper's House at the Beam" {
     feature "kitchen"
     feature "cellar"
     feature "bench"
+    feature "garden"
     furnish-slots 7
-    describe "The keeper's own house behind the Steelyard, with a kitchen that was the weighers' cook-room and a cellar kept at the temperature of the granaries, on a bench of oak that came down from the floor above."
+    describe "The keeper's own house behind the Steelyard, with a kitchen that was the weighers' cook-room, a cellar kept at the temperature of the granaries, a bench of oak that came down from the floor above and a bean and garlic garth fenced against the Pound."
     drawback "The house stands at the foot of the Great Granary and the keepers do not forget it, so no one calls on the tenant after dark."
 }

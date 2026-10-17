@@ -23,9 +23,9 @@ world {
         col 154360
         raid-min-level 18
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Standing" hp=2730
-        phase 2 below-hp=650 pattern="The Walking" hp=2730
-        phase 3 below-hp=300 pattern="The Burning" hp=2340
+        phase 1 below-hp=1000 pattern="The Standing" hp=1365
+        phase 2 below-hp=650 pattern="The Walking" hp=1365
+        phase 3 below-hp=300 pattern="The Burning" hp=1170
     }
 }
 
@@ -234,10 +234,10 @@ battle {
         attribute "experience" 18
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9027
-        scale "blood" 6770
-        scale "shock" 4513
-        scale "poise" 4513
+        scale "vitality" 4513
+        scale "blood" 3384
+        scale "shock" 2256
+        scale "poise" 2256
         natural "pargeters-scarecrow-crosspole"
         natural "pargeters-scarecrow-post"
         natural "pargeters-scarecrow-hide"

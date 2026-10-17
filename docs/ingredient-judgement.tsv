@@ -96,7 +96,7 @@ Crab Apples	fruit	1	safe-raw				Safe raw; analogue: crab apple
 Crab Offcut Bait	bait	4	dangerous-unless-prepared	food-poisoned		cook-through	Raw crab trimmings and roe carry vibrio and fluke cysts.
 Crab Roe Bait	bait	7	dangerous-unless-prepared	food-poisoned		cook-through	Raw crab trimmings and roe carry vibrio and fluke cysts.
 Cradle Rush	greens	4	safe-raw				Safe raw; analogue: rush pith
-Crayfish	fish	1	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish carry lung-fluke cysts and must be cooked through.
+Crayfish	fish	1,16	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish carry lung-fluke cysts and must be cooked through.
 Cream	dairy	all	safe-raw				Safe raw; analogue: dairy cream
 Crowberry	fruit	9	safe-raw				Safe raw; analogue: crowberry
 Curd Bait	bait	2	safe-raw				Safe raw; analogue: dry curd
@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,12,13,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,12,13,16,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -543,3 +543,34 @@ Spill Perch	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Spill Bream	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Spill Pike	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Wall Walker	fish	13	dangerous-unless-prepared	violent-sickness	400	cook-through	Like every eel it carries a toxin in its blood that only cooking breaks down.
+Red Wheat	grain	16	safe-raw				Safe raw; analogue: wheat grain
+Barley Malt	grain	16	safe-raw				Safe raw; analogue: malted barley
+Darnel	grain	16	poisonous-raw	food-poisoned		none	Darnel is a grass whose grain turns the stomach and the head, and neither boiling nor baking takes the harm out.
+Field Garlic	spice	16	safe-raw				Safe raw; analogue: wild garlic
+Corn Star	spice	16	poisonous-raw	violent-sickness		none	Corn star is a bulb whose poison sickens violently, raw or cooked.
+Field Asparagus	greens	16	safe-raw				Safe raw; analogue: wild asparagus
+Black Bryony Shoot	greens	16	poisonous-raw	violent-sickness		none	Black bryony is a climbing vine whose shoot is as poisonous cooked as raw.
+Stack Cap	mushroom	16	safe-raw				Safe raw; analogue: a field mushroom of the old stack
+Pale Veil	mushroom	16	poisonous-raw	poisoning		none	Pale veil is a death-cap look-alike whose poison survives any cooking.
+Rise Cress	greens	16	safe-raw				Safe raw; analogue: watercress from cold, fast spring water, which carries no liver-fluke cysts
+Lavender	spice	16	safe-raw				Safe raw; analogue: lavender flowers
+Grey Peas	grain	16	dangerous-unless-prepared	food-poisoned		cook-through	Raw dried peas upset the stomach and are boiled before they are eaten.
+Onions	greens	16	safe-raw				Safe raw; analogue: onions
+Garden Garlic	spice	16	safe-raw				Safe raw; analogue: garlic
+Bittering Heather	spice	16	safe-raw				Safe raw; analogue: heather tips
+Rat Haunch Bait	bait	16	dangerous-unless-prepared	food-poisoned		cook-through	Raw animal flesh carries gut germs and is not eaten uncooked.
+Roach Strip Bait	bait	16	dangerous-unless-prepared	food-poisoned		cook-through	Raw animal flesh carries gut germs and is not eaten uncooked.
+Rise Minnow	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rise Bullhead	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Roach	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Chub	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Carp	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Tench	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rise Grayling	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Barbel	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Perch	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rise Trout	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Reach Pike	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wheel Pike	fish	16	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Race Eel	fish	16	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Field Eel	fish	16	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.

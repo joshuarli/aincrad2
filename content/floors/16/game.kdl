@@ -1,0 +1,30 @@
+pack "world"
+
+game "Stubble Hare" {
+    location "Pargeter's Floor"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Stubble Partridge" {
+    location "Bushell's Reach"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 210
+    from-hour 5
+    to-hour 8
+}
+
+game "Wheat Quail" {
+    location "Tasker's Mills"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 230
+    season "spring"
+    season "summer"
+}

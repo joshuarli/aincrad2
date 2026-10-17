@@ -122,4 +122,708 @@ world {
         harvest part="right-hand" state="broken"
         chance 400
     }
+
+    item "Wheel Pike's Gill-Cover" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Wheel Pike's Gill-Cover" {
+        from how="fish" id="The Cut"
+        chance 1000
+    }
+
+    item "Field Eel Slime" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Field Eel Slime" {
+        from how="fish" id="Garner's Reach"
+        chance 1000
+    }
+
+    item "Seasoned Willow Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Seasoned Willow Wand" {
+        from how="chest" id="garbetts-pits-sound-pit"
+        chance 1000
+    }
+
+    item "Weigh-House Matrix" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Weigh-House Matrix" {
+        from how="quest" id="sacking-for-the-weigh-house"
+        chance 1000
+    }
+
+    item "Stackyard Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 354
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-stackyard-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Stackyard Hand-Axe" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bloom and the Bill"
+    }
+
+    item "Thatching Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 350
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-thatching-knife" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Thatching Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "The Bloom and the Bill"
+    }
+
+    item "Sieve Street Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sieve-street-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Sieve Street Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Hemp over Chaff"
+    }
+
+    item "Sacking Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sacking-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Sacking Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Hemp over Chaff"
+    }
+
+    item "Flint-Toothed Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-flint-toothed-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Flint-Toothed Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bloom and the Bill"
+    }
+
+    item "Goat-Horn Mace" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "mace"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-goat-horn-mace" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Goat-Horn Mace" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Bloom and the Bill"
+    }
+
+    item "Goat-Hair Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-goat-hair-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Goat-Hair Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Hemp over Chaff"
+    }
+
+    item "Hob-Cloth Mitts" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hob-cloth-mitts" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Hob-Cloth Mitts" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Hemp over Chaff"
+    }
+
+    item "Cowhorn Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cowhorn Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-cowhorn-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cowhorn Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "The Bloom and the Bill"
+    }
+
+    item "Chaff Palliasse" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Chaff Palliasse" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-chaff-palliasse" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Chaff Palliasse" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Hemp over Chaff"
+    }
+
+    item "Weighing Trestle" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Weighing Trestle" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-weighing-trestle" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Weighing Trestle" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Pollard and Crate"
+    }
+
+    item "Willow Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Willow Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-willow-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Willow Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Pollard and Crate"
+    }
+
+    item "Tooth-Edged Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tooth-edged-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tooth-Edged Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Gnawers' Iron-Orange Teeth" 1
+        in-book "The Dresser's Steel"
+    }
+
+    item "Hob Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 366
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hob-flail" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hob Flail" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hob's Pearwood Swingle" 1
+        in-book "The Dresser's Steel"
+    }
+
+    item "Hob-Dressed Bill" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hob-dressed-bill" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Hob-Dressed Bill" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Hob's Mill Bill" 1
+        in-book "The Dresser's Steel"
+    }
+
+    item "Dun Hide Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dun-hide-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Dun Hide Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "The Quilted Hide"
+    }
+
+    item "Weigh-House Seal Press" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Weigh-House Seal Press" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-weigh-house-seal-press" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Weigh-House Seal Press" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 107
+        part "fittings" 1
+        key "Weigh-House Matrix" 1
+        in-book "The Hammer and the Seal"
+    }
+
+    item "Granary Tally Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Granary Tally Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-granary-tally-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Granary Tally Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        in-book "Pollard and Crate"
+    }
+
+    item "Pit Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Pit Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Wheel Pike"
+        opens "Field Eel"
+    }
+
+    recipe "make-pit-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Pit Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Seasoned Willow Wand" 1
+        in-book "Pollard and Crate"
+    }
+
+    item "Eel Slime Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Eel Slime Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "eel-slime-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Eel Slime Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Field Eel Slime" 1
+        ingredient "Lavender" 2
+        ingredient-of "greens" 3
+        in-book "Garlic and Lavender"
+    }
+
+    item "Seasoned Crosspole" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-seasoned-crosspole" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Seasoned Crosspole" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Seasoned Oak Post" 1
+        key "Wheel Pike's Gill-Cover" 1
+        in-book "The Granary Account"
+    }
+
+    recipe "shape-helve-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Pollard and Crate"
+    }
+
+    recipe "fit-bloom-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "The Bloom and the Bill"
+    }
+}
+
+battle {
+    equipment "stackyard-hand-axe" slot="main-hand" integrity=354 encumbrance=5 tags="able-to-parry" mirrors-item="Stackyard Hand-Axe" {
+        weapon family="hand-axe" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "thatching-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Thatching Knife" {
+        weapon family="knife" power=30 channel="slash" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "sieve-street-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Sieve Street Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "sacking-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Sacking Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "flint-toothed-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Flint-Toothed Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "goat-horn-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Goat-Horn Mace" {
+        weapon family="mace" power=32 channel="blunt" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "goat-hair-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Goat-Hair Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 7
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "hob-cloth-mitts" slot="arms" integrity=410 encumbrance=4 mirrors-item="Hob-Cloth Mitts" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "tooth-edged-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Tooth-Edged Knife" {
+        weapon family="knife" power=33 channel="slash" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "hob-flail" slot="main-hand" integrity=366 encumbrance=10 mirrors-item="Hob Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "hob-dressed-bill" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Hob-Dressed Bill" {
+        weapon family="billhook" power=34 channel="slash" penetration=200 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "dun-hide-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Dun Hide Coat" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "seasoned-crosspole" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Seasoned Crosspole" {
+        weapon family="staff" power=37 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "stackyard-hand-axe" "Stackyard Hand-Axe"
+    term "equipment" "thatching-knife" "Thatching Knife"
+    term "equipment" "sieve-street-jerkin" "Sieve Street Jerkin"
+    term "equipment" "sacking-hood" "Sacking Hood"
+    term "equipment" "flint-toothed-maul" "Flint-Toothed Maul"
+    term "equipment" "goat-horn-mace" "Goat-Horn Mace"
+    term "equipment" "goat-hair-hood" "Goat-Hair Hood"
+    term "equipment" "hob-cloth-mitts" "Hob-Cloth Mitts"
+    term "equipment" "tooth-edged-knife" "Tooth-Edged Knife"
+    term "equipment" "hob-flail" "Hob Flail"
+    term "equipment" "hob-dressed-bill" "Hob-Dressed Bill"
+    term "equipment" "dun-hide-coat" "Dun Hide Coat"
+    term "equipment" "seasoned-crosspole" "Seasoned Crosspole"
 }

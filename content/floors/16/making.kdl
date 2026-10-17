@@ -14,6 +14,7 @@ recipe "garlic-flour-poultice" {
     ingredient "Flour" 1
     ingredient-of "spice" 1
     fuel "fibre" 5
+    in-book "Hemp over Chaff"
 }
 
 recipe "lavender-barley-water" {
@@ -26,6 +27,7 @@ recipe "lavender-barley-water" {
     ingredient "Barley" 2
     ingredient-of "spice" 1
     fuel "fibre" 4
+    in-book "Garlic and Lavender"
 }
 
 recipe "garlic-oil-antidote" {
@@ -38,6 +40,7 @@ recipe "garlic-oil-antidote" {
     ingredient "Cooking Oil" 1
     ingredient-of "spice" 1
     fuel "fibre" 2
+    in-book "Garlic and Lavender"
 }
 
 recipe "miller-lavender-tea" {
@@ -50,6 +53,7 @@ recipe "miller-lavender-tea" {
     ingredient-of "greens" 2
     ingredient-of "spice" 1
     fuel "fibre" 3
+    in-book "Garlic and Lavender"
 }
 
 recipe "lamp-oil-pot" {
@@ -62,6 +66,7 @@ recipe "lamp-oil-pot" {
     ingredient "Cooking Oil" 1
     fuel "fibre" 3
     part "pot" 1
+    in-book "Garlic and Lavender"
 }
 
 recipe "sack-hemp-net" {
@@ -73,5 +78,165 @@ recipe "sack-hemp-net" {
     minutes 60
     fuel "fibre" 8
     part "fittings" 1
+    in-book "Hemp over Chaff"
+}
+
+recipe "make-pearwood-flail" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pearwood Flail" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-sheaf-fork" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sheaf Fork" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-mill-bill" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mill Bill" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-scythe-blade-halberd" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Scythe-Blade Halberd" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-stone-dressers-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stone-Dresser's Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-bloom-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Bloom Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-ground-reaping-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Ground Reaping Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-kemble-iron-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Kemble Iron Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Bloom and the Bill"
+}
+
+recipe "make-chaff-quilt-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Chaff-Quilt Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hemp over Chaff"
+}
+
+recipe "make-oak-tanned-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Oak-Tanned Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hemp over Chaff"
+}
+
+pages "Garlic and Lavender" {
+    teaches "lavender-barley-water"
+    teaches "garlic-oil-antidote"
+    teaches "miller-lavender-tea"
+    teaches "lamp-oil-pot"
+}
+
+pages "Hemp over Chaff" {
+    teaches "garlic-flour-poultice"
+    teaches "sack-hemp-net"
+    teaches "make-chaff-quilt-sleeves"
+    teaches "make-oak-tanned-gaiters"
+}
+
+pages "The Bloom and the Bill" {
+    teaches "make-pearwood-flail"
+    teaches "make-sheaf-fork"
+    teaches "make-mill-bill"
+    teaches "make-scythe-blade-halberd"
+    teaches "make-stone-dressers-pick"
+    teaches "make-bloom-maul"
+    teaches "make-ground-reaping-hook"
+    teaches "make-kemble-iron-sword"
 }
 
