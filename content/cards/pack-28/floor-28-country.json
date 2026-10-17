@@ -1,0 +1,579 @@
+{
+ "part": "floor-28-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-spread",
+   "name": "The Spread",
+   "floor": 28,
+   "kind": "swamp",
+   "safe": false,
+   "hidden": false,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "A marsh a morning wide below the north rim with no bank to it: sedge to the thigh and willow in stands, brown water standing in the hollows between, and the grey beard of the lichen on every stem; at its head the brown thread of the Fall comes down over the rim and is torn in two by the wind before it lands, and out of its south end the water gathers into the river.",
+   "connects": [
+    {
+     "to": "quarrel-ford",
+     "minutes": 60
+    },
+    {
+     "to": "foal-bank",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "kulan",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "saiga-herd",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "cull-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "saker-falcon",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-bends",
+   "name": "The Bends",
+   "floor": 28,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "The old loops of the river across the middle of the plain, each a hollow sunk a man's height below the grass with a white crust of salt on its floor and a well curb at its lowest point; between the loops the sod is pitted with fist-wide holes, and in the dry weeks every herd on the plain comes to a curb to drink.",
+   "connects": [
+    {
+     "to": "quarrel-ford",
+     "minutes": 35
+    },
+    {
+     "to": "bitter-well",
+     "minutes": 45
+    },
+    {
+     "to": "east-grass",
+     "minutes": 30
+    },
+    {
+     "to": "night-camp",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "plain-stallion",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "burrow-suslik",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "dusk-jerboa",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "turf-worm",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "east-grass",
+   "name": "The East Grass",
+   "floor": 28,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "The last day's ride of the plain: feather-grass to the shin in tussocks with its silver plumes bent all one way, and low swells whose crowns are worn into rings thirty paces across; the light is bright and the wind never slackens, and at the far end the sod stops at a lip of pale rock over the cloud.",
+   "connects": [
+    {
+     "to": "bitter-well",
+     "minutes": 30
+    },
+    {
+     "to": "the-bends",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "plain-bustard",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "steppe-eagle",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "cull-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "turf-wasp",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-shoulder",
+   "name": "The Shoulder",
+   "floor": 28,
+   "kind": "mountain",
+   "safe": false,
+   "hidden": false,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "A long ridge of pale soft rock across the south end of the floor, grass on its back and its south face bare, where the roof comes lowest; behind it the light is dim and still with a drift of old seed-awns in every hollow, and at the lip of the hole where the river goes under, stones lie in a skirt as high as a horse round the foot of a cone of laid pale stone.",
+   "connects": [
+    {
+     "to": "quarrel-ford",
+     "minutes": 80
+    },
+    {
+     "to": "the-horse-ramp",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "saker-falcon",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "burrow-suslik",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "turf-worm",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "turf-wasp",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "foal-bank",
+   "name": "Foal Bank",
+   "floor": 28,
+   "kind": "cave",
+   "safe": false,
+   "hidden": true,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "A bank of dry soft rock on the west side, its north face cut by an old bend, and in the cut an earth: a hole a man could put his arm into, trodden smooth, with bones and a crust of whelp-hair at the mouth.",
+   "connects": [
+    {
+     "to": "the-spread",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "den-wolf",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    },
+    {
+     "monster": "burrow-suslik",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "dusk-jerboa",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "night-camp",
+   "name": "Night Camp",
+   "floor": 28,
+   "kind": "ruin",
+   "safe": false,
+   "hidden": true,
+   "level_min": 31,
+   "level_max": 32,
+   "description": "A hearth ring on a swell in the middle of the plain: three flat stones set in a triangle in a ring of ash-grey ground where no grass will grow, with the iron pin of a tether set in the ground beside them.",
+   "connects": [
+    {
+     "to": "the-bends",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "old-camp-mastiff",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    },
+    {
+     "monster": "cull-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "saiga-herd",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-wind-court",
+   "name": "The Wind Court",
+   "floor": 28,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 32,
+   "level_max": 32,
+   "description": "A round hall at the top of the Stone Tent, open to the south by ten tall slots, with the roof stone overhead and a hole in it that is the way out; the wind comes in at the slots and goes up through the hole, and the floor is a deep drift of blown soil in which feather-grass has seeded and stands to the edge.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "iron-shod-loop-pole",
+   "name": "Iron-Shod Loop-Pole",
+   "type": "loop-pole",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 1,
+   "penetration": 100,
+   "durability": 360,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 24807,
+   "sell_price": 8269,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A pole of river willow as long as two men with a loop of plaited horsehair on the end and a shoe of iron below it, the herder's one tool for taking a horse or a rider off the grass; the iron is the dear part, drawn at Holdweir for the shoe of a pole and for nothing else."
+  },
+  {
+   "card": "weapon",
+   "id": "willow-and-horn-bow",
+   "name": "Willow-and-Horn Bow",
+   "type": "bow",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 0,
+   "penetration": 300,
+   "durability": 350,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 25692,
+   "sell_price": 8564,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "Two willow staves with horn laid over the belly and sinew over the back, the horn come up the stairs from the pastures of 26 and the sinew down from the reindeer of 30; it draws slowly and throws far, and in the weeks of the felting the glue lets go in the damp and the bow is kept in a felt sleeve."
+  },
+  {
+   "card": "weapon",
+   "id": "horn-hilt-knife",
+   "name": "Horn-Hilt Knife",
+   "type": "knife",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 26577,
+   "sell_price": 8859,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A knife of Holdweir steel with a hilt of hoof horn, one of the three things a herder is never without; it cuts mutton, cuts rope and cuts the throat of a horse that has broken a leg, and rides at the belt in a sheath on a loop of horsehair braid."
+  },
+  {
+   "card": "weapon",
+   "id": "carriers-sabre",
+   "name": "Carrier's Sabre",
+   "type": "curved-sword",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 120,
+   "durability": 352,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 27462,
+   "sell_price": 9154,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A curved sword of the Lakes' steel that the carriers bring up the Bank Door for their own protection and sell when they have a better one; there are few of them and they cost what they cost, and the sheath is stitched felt, since a leather one would rot on the damp stair."
+  },
+  {
+   "card": "weapon",
+   "id": "felting-pole",
+   "name": "Felting Pole",
+   "type": "staff",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 28347,
+   "sell_price": 9449,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "The pole a roll of wet wool is wound on, willow as thick as an arm and as long as the man who beats the fleece, worn pale along its length by the horsehair rope; swung at a wolf it is a staff, and every household on the plain has one in the tent."
+  },
+  {
+   "card": "weapon",
+   "id": "picket-pin-maul",
+   "name": "Picket-Pin Maul",
+   "type": "hammer",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 29232,
+   "sell_price": 9744,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A maul with a head of river stone bound in raw hide to a willow haft, made to drive the iron picket pins into the sod of the plain and to knock the frame of a tent home; the head is the weight of a lamb."
+  },
+  {
+   "card": "weapon",
+   "id": "stint-hatchet",
+   "name": "Stint Hatchet",
+   "type": "hand-axe",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 364,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 30117,
+   "sell_price": 10039,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A small hatchet of Holdweir steel on a willow helve, for the stint of willow every household cuts from the river and no more; the helve is notched for the count, and a household that has cut its notches puts the hatchet away."
+  },
+  {
+   "card": "weapon",
+   "id": "watch-spear",
+   "name": "Watch Spear",
+   "type": "spear",
+   "floor": 28,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 346,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 31002,
+   "sell_price": 10334,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-smith"
+    }
+   ],
+   "flavor": "A leaf-headed spear on a willow shaft with a loop of rope at the butt to tie it to the wrist, carried by whoever sits up with the herd after dark; the head is a bought one, and the herder is careful whom he lends it to."
+  },
+  {
+   "card": "weapon",
+   "id": "wind-wolf-sabre",
+   "name": "Wind Wolf Sabre",
+   "type": "curved-sword",
+   "floor": 28,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "slash",
+   "accuracy": 4,
+   "penetration": 240,
+   "durability": 372,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 52000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "greymantle-the-wind-wolf"
+    }
+   ],
+   "flavor": "A blade curved like a line of grass bent by the wind, its edge drawn from a Wind Wolf's fang and its grip wound in the grey felt of an old man's mantle; it is light in the hand and quick, and the cuts it opens close slowly."
+  },
+  {
+   "card": "armor",
+   "id": "plated-felt-sleeves",
+   "name": "Plated Felt Sleeves",
+   "floor": 28,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 780,
+   "encumbrance": 3,
+   "durability": 400,
+   "buy_price": 85689,
+   "sell_price": 28563,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-armorer"
+    }
+   ],
+   "flavor": "Sleeves of felt quilted in lines and laced up the forearm, with plates of horsehide stitched over the outer face and grey and stiff from the bitter salt; the felt takes the blow and the plates turn the edge."
+  },
+  {
+   "card": "armor",
+   "id": "salt-tanned-leggings",
+   "name": "Salt-Tanned Leggings",
+   "floor": 28,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "hide",
+   "protection": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 94689,
+   "sell_price": 31563,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "quarrel-ford-armorer"
+    }
+   ],
+   "flavor": "Leggings of horsehide soaked at Bitter Well and boiled down in the iron pans until the hide is grey and stiff as a board, laced up the outside of each leg and bent at the knee by wearing, not by working."
+  }
+ ]
+}
