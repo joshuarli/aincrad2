@@ -1,0 +1,162 @@
+pack "world"
+
+floor-life "12" {
+    weather "overcast" 260
+    weather "clear" 220
+    weather "rain" 220
+    weather "fog" 150
+    weather "wind" 100
+    weather "heat" 30
+    weather "snow" 20
+    weather-note "Wind goes over the lanes and is heard and not felt, and rain comes down off the hedges for an hour after it has stopped overhead; in the Cross, where the banks are lowest, the sun reaches the ground at noon and nowhere else in the lanes does."
+    scarce "metal"
+}
+
+location "Sedley's Cross" {
+    kind "town"
+    safe #true
+    level-min 12
+    level-max 12
+    inn-price 1894
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Quarrie's Press" {
+    kind "village"
+    safe #true
+    level-min 12
+    level-max 12
+    inn-price 1894
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-12-stair" {
+    from "Gorley's Counting Room"
+    to "Sedley's Cross"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-press-road" {
+    from "Sedley's Cross"
+    to "Quarrie's Press"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Sedley's Cross" {
+    tavern "The Mark Room"
+    describe "The tally irons hang from the bench in the middle of the room, one five-bladed for the count and four for the signs of the lanes, and the bar is scored along its length with the burnt count of every gate a carter has hung."
+    house-dish "Cross Rabbit in Cider"
+    house-drink "Cross Small Cider"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Quarrie's Press" {
+    tavern "The Pound House"
+    describe "The tables are set round the trough of the pound-house, where the stone runner stands on its edge between pressings, and every board along the trough's rim is stained red to the height of an elbow."
+    house-dish "Press Baked Apples"
+    house-drink "Press Perry"
+    kitchen-fee 6
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "cross-tavern" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Cross Small Cider" price=330
+}
+
+vendor "cross-grocer" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=16
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=3
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "cross-smith" {
+    location "Sedley's Cross"
+    smith #true
+}
+
+vendor "cross-armorer" {
+    location "Sedley's Cross"
+    smith #false
+}
+
+vendor "cross-general" {
+    location "Sedley's Cross"
+    smith #false
+    stock "Haw Draught" price=5682
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "cross-apothecary" {
+    location "Sedley's Cross"
+    smith #false
+}
+
+vendor "press-tavern" {
+    location "Quarrie's Press"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Press Perry" price=700
+}
+
+vendor "press-grocer" {
+    location "Quarrie's Press"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=17
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=3
+    stock "Leaven" price=5
+    stock "Black Pepper" price=16
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

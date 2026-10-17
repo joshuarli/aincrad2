@@ -1,0 +1,101 @@
+world {
+    material "Sow Hide" {
+        stock "hide"
+        worth 50
+    }
+
+    material "Badger Pelt" {
+        stock "hide"
+        worth 52
+    }
+
+    material "Otter Fur" {
+        stock "hide"
+        worth 54
+    }
+
+    material "Hornet Paper" {
+        stock "fibre"
+        worth 56
+    }
+
+    material "Hedge Silk" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Moth Down" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Bat Skin" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Lane Cur Pelt" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Binding Rod" {
+        stock "wood"
+        worth 66
+    }
+
+    material "Elm Spoke" {
+        stock "wood"
+        worth 68
+    }
+
+    material "Window Paper" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Sow Tusk" {
+        stock "bone"
+        worth 92
+    }
+
+    material "Sett Claw" {
+        stock "bone"
+        worth 96
+    }
+
+    material "Marten Brush" {
+        stock "fibre"
+        worth 98
+    }
+
+    material "Weaver Fang" {
+        stock "bone"
+        worth 100
+    }
+
+    material "Cur Sinew" {
+        stock "fibre"
+        worth 104
+    }
+
+    material "Worn Billhook Blade" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Cart Pin" {
+        stock "metal"
+        worth 140
+    }
+
+    material "Rubble Tusk" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Olive Root" {
+        stock "wood"
+        worth 108
+    }
+}
