@@ -3,7 +3,7 @@
 Fells and a frozen lake; the first snow that stays. The last floor of the Lakes and the North: plain
 country, crossed by a lake that bears weight on one day of the year.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/30/` and `content/cards/pack-30/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
 they will not state.
@@ -447,3 +447,25 @@ is what the town did about it: it had not gone first, and it has taken turns sin
   and a cause for the day (the threads fail), which neither the sketch nor the spine says. The tower's stray is
   floor 31's Bar Otter, as 31's sketch names it.
 - **Against the spine.** None.
+- **In the content, where the cards and the compiler cannot say what the book says.** The floor
+  holds six zones and the White Court, and not the nine grounds of the Long Way: the Fell Edge, Closed
+  Ring, Third Turn, Back Drift, Worn Guard and Pole's Length are the zones. Dog's Stamp is not a place of its own
+  (the fell reindeer hold the Fell Edge and Worn Guard), Loose Lashing is a hidden room of Third Turn,
+  Taken Hat a hidden room of the Fell Edge, the Under Run a hidden room of Back Drift, the Cast Fold a
+  hidden room of Worn Guard, and the Drowned Line is the head of the lake in the words of Pole's Length. A
+  water has one place, so the Stalks are fished from Sledgemark, the Holes from Holefast and Eyeless Tarn
+  from Worn Guard, the ground above Holefast it lies a day beyond. The hours of the road are shortened to the
+  scale of the other floors: the Long Way is 260 minutes by the hand road and about 240 by the zones, and
+  the stair of the tower is a 50-minute walk from Worn Guard. A game has one range of hours, so the Far Hind
+  is a hind of the first hours (5 to 9) and not of first and last light, and nothing in the compiler holds a
+  thread still falling, so the Sail Fin rises in a wind at the low noon and the Blind Char under an overcast
+  sky. The first level of Cutthrough is named for the stair and holds the porch and Scrap Stair together,
+  because the first level of a labyrinth takes the labyrinth's name. The Fell Wolverine's rushes are two
+  heavy moves with cooldowns of 260 and 340, so the harder wall rush comes after the first rush in each
+  cycle but is lower in raw damage and holds where the first rush only drives back. No status can grow by
+  the round, so the lynx's claws are a constricting move that repeats and not a hold that deepens. The fell
+  bulbil and herd moss are of the greens group, which has no roots or lichen; the redcap is a look-alike and
+  has the orangecap for its twin, a mushroom the book does not name, because a poison no cooking spoils is
+  only a poison in the larder as the double of something that can be eaten. The tower's stray, the yearling
+  Bar Otter, is in the words of the Gravel Stair and not a creature of the floor, since it belongs to the
+  roster of floor 31. The stair into the floor starts from Plank Hall, the boss room of floor 29.
