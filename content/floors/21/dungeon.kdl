@@ -4,7 +4,7 @@ trap "pit-lip-char" {
     location "Seven Pits"
     kind "pit"
     difficulty 450
-    describe "The char round the lip of an old pit is a crust over ash that has not cooled, and it takes a boot to the knee and the ash beneath it to the thigh; the pit itself is a round dip as deep as a man with a young birch growing out of its middle."
+    describe "The char round the lip of an old pit is a crust over ash that has not cooled; a boot goes through to the knee and the ash under it takes the leg to the thigh. The pit is a round dip as deep as a man, with a young birch growing out of its middle."
 }
 
 trap "sunk-corduroy" {
@@ -80,7 +80,7 @@ hidden-room "axe-in-the-stump" {
 hidden-room "post-ring-quiet-hollow" {
     location "The Post Ring"
     difficulty 1200
-    describe "The inside of a tarred post of the ring, hollowed by a bore and closed with a plug, where the draught of the Kiln does not reach and the drip does not carry, and a person can hear their own breath."
+    describe "The inside of a tarred post of the ring, hollowed by a bore and stopped with a plug, where neither the Kiln's draught nor the drip comes, and the only sound is one's own breathing."
     quiet
 }
 
@@ -140,7 +140,7 @@ chance-at "The Mouth" {
 
 chest "kilnside-hollow-birch" {
     location "Kilnside"
-    describe "A box of birch bark sewn with bast and sealed with tar is wedged into the hollow of an old black-footed birch above the kiln floor, at the height of a man's head, behind bark that has grown a hand over the join."
+    describe "Behind a lip of bark that has grown a hand over its edge, in the hollow of an old black-footed birch above the kiln floor, sits a box of birch bark sewn with bast and sealed with tar, at head height."
     searching-min 700
     book "Birch and Tar"
     col 9300
@@ -164,7 +164,7 @@ chest "the-char-floor-ash-cache" {
 
 chest "the-post-ring-rowan-box" {
     location "The Post Ring"
-    describe "Behind the rowan post, in a niche cut into the wall of the Kiln and plugged with clay, a box of tarred plank is held shut with a peg of rowan wood."
+    describe "A box of tarred plank, pegged shut with rowan wood, stands in a niche cut into the Kiln's wall behind the rowan post, with clay worked into the opening."
     searching-min 940
     book "Tine and Pick"
     col 34000

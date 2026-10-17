@@ -617,7 +617,7 @@
     "bench"
    ],
    "furnish_slots": 7,
-   "describe": "The house of the watcher of a kiln, who is never away from the vent from lighting to cooling, with a kitchen on the same flue as his fire, a cellar cut into the till and a bench along the south wall.",
+   "describe": "The watcher's own house, within call of his kiln's vent, with the kitchen on the flue of his fire, a cellar in the till and a bench for mending hooks.",
    "drawback": "The kiln is lit when it is lit, and the household sleeps in shifts for the length of the burn."
   },
   {
@@ -654,7 +654,7 @@
    "comfort": 2,
    "features": [],
    "furnish_slots": 3,
-   "describe": "A room built into the end of the stack of aspen poles that stand at the Pole Shed until they are laid, the poles crossed on three sides and the fourth the door.",
+   "describe": "A room made inside the end of the Pole Shed's stack, aspen poles crossed on three sides and a door on the fourth.",
    "drawback": "Every autumn the poles are drawn out by the household and the room is open to the wind until the stack is built again."
   },
   {
@@ -728,7 +728,7 @@
     "bench"
    ],
    "furnish_slots": 7,
-   "describe": "The house of the household that keeps the crown of the dam in repair, with a kitchen on the road side, a cellar cut into the dam's clay and a bench where posts are trued.",
+   "describe": "The house of the household that keeps the crown in repair: kitchen to the road, a cellar dug into the dam's clay, and a bench by the door where posts are trued.",
    "drawback": "The beavers mend the dam at night and the keeper's household mends it by day, and the house is awake for both."
   },
   {
@@ -748,7 +748,7 @@
     "shopfront"
    ],
    "furnish_slots": 6,
-   "describe": "A house with a shopfront on the dam road and a bench behind it where sheets of bark are cut, bent and stitched into boxes and net floats for the lakes above.",
+   "describe": "A dam-road house whose front room is a shop, with a bench behind where sheets of bark are cut, bent and stitched into boxes and net floats for the lakes above.",
    "drawback": "The stitching goes on from first light and the shopfront is open to every wagon that crosses the dam."
   }
  ]

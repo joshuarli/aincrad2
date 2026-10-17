@@ -197,7 +197,7 @@ errand "hides-for-the-raft-lashings" {
 errand "pelts-before-the-thaw" {
     title "Pelts Before the Thaw"
     giver "Third Dam"
-    summary "The pelts of the pond mink and the white ermine go up the stair to the lakes for the hoods and cuffs of the boat-keepers, and the traders who carry them stand at the Pole Shed in the weeks before the thaw. They pay by the pair, and add a measure of the dark sugar boiled from the first cut of sap, which Third Dam makes none of."
+    summary "The pelts of the pond mink and the white ermine go up the stair to the lakes for the hoods and cuffs of the boat-keepers, and the traders who carry them stand at the Pole Shed in the weeks before the thaw. They pay by the pair, and add a lump of the dark sap sugar they carry, which neither town boils."
     needs "Mink Pelt" 4
     needs "Ermine Pelt" 4
     reward-ingredient "Sap Sugar"

@@ -760,15 +760,15 @@ The Seine Pike	fish	22	dangerous-unless-prepared	food-poisoned	300	cook-through	
 Night Burbot	fish	22	dangerous-unless-prepared	violent-sickness	400	dress	The liver and roe of a burbot sicken whoever eats them, so the fish is dressed clean before it is cooked.
 Stand Bilberry	fruit	21	safe-raw				Safe raw; analogue: bilberry
 Knoll Cowberry	fruit	21	safe-raw				Safe raw; analogue: cowberry
-Knoll Mezereon	fruit	21	poisonous-raw	violent-sickness		none	Knoll mezereon holds a resin in its bark and berries that blisters the mouth and brings on violent sickness, and neither boiling nor baking takes it out.
+Knoll Mezereon	fruit	21	poisonous-raw	violent-sickness		none	The bark and berries of knoll mezereon hold a resin that blisters the mouth and brings violent sickness, and heat leaves the resin as it was.
 Carr Cherry	fruit	21	safe-raw				Safe raw; analogue: bird cherry (the stone is spat)
 Bast Meal	grain	21	safe-raw				Safe raw; analogue: birch inner-bark meal
 Carr Bast	grain	21	poisonous-raw	food-poisoned		none	Carr bast is the yellow inner bark of the alder buckthorn, which purges, and neither grinding nor cooking takes it out.
 Spout Sap	sweet	21	safe-raw				Safe raw; analogue: birch sap
 Pond Pollen	spice	21	safe-raw				Safe raw; analogue: pine pollen
-Frost Rowan	fruit	21	dangerous-unless-prepared	food-poisoned	350	boil	Raw rowan carries parasorbic acid, which is bitter and sickens, and boiling turns it into the harmless sorbic acid.
+Frost Rowan	fruit	21	dangerous-unless-prepared	food-poisoned	350	boil	The raw berry of the rowan is full of parasorbic acid, which turns the stomach; a boil turns it to sorbic acid, and that does no harm.
 Knoll Red Elder	fruit	21	poisonous-raw	food-poisoned		none	Knoll red elder is the red-berried double of the rowan, and its raw berries hold a glycoside that turns the stomach, which no cooking mends.
-Birch Bolete	mushroom	21	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw birch bolete holds a gut irritant that sickens, which cooking breaks down.
+Birch Bolete	mushroom	21	dangerous-unless-prepared	food-poisoned	350	cook-through	A birch bolete eaten raw irritates the gut, and the irritant is gone once the cap is cooked.
 Rolled Cap	mushroom	21	poisonous-raw	poisoning		none	The rolled cap is the poisonous double of the birch bolete, and its poison breaks down the blood of whoever eats it, which no cooking takes out.
 Sap Sugar	sweet	21	safe-raw				Safe raw; analogue: boiled-down birch sap sugar
 Sap Bait	bait	21	safe-raw				Safe raw; analogue: sap-soaked meal paste
