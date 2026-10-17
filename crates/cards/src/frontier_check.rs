@@ -13,15 +13,11 @@ use crate::frontier::{by_floor, part_of, Card, Floor, Making, Part, HALVES};
 use crate::frontier_scale::{self, bounds, BedsIn, Bounds};
 use crate::life::{Dwelling, Tenure};
 
-const HELD: [&str; 13] = ["sword", "curved-sword", "rapier", "knife", "spear", "mace", "hammer", "staff", "hand-axe", "greataxe", "greatsword", "halberd", "war-pick"];
-const NATURAL: [&str; 12] = ["bite", "wolf-jaws", "claw", "horn", "tusk", "sting", "mandible", "beak", "tail", "lash", "slam", "breath"];
-const KOBOLD: [&str; 3] = ["kobold-spear", "kobold-blade", "kobold-maul"];
 const GAUGES: [&str; 5] = ["stamina", "poise", "shock", "focus", "morale"];
+/// The statuses a move has always been allowed to put on a target or on its user; any other status is one or the other by what it does.
 const AFFLICTIONS: [&str; 16] = ["bleeding", "poisoned", "burning", "staggered", "stunned", "slowed", "off-balance", "pinned", "dazed", "armor-cracked", "hamstrung", "constricted", "netted", "shaken", "winded", "smoke-blind"];
 const BOONS: [&str; 3] = ["hasted", "braced", "berserk"];
 const GROUND: [&str; 8] = ["open", "wooded", "narrow", "overlooked", "loose-footing", "dark", "deep-water", "heights"];
-pub const CREATURE_KINDS: [&str; 12] = ["beast", "insect", "spider", "serpent", "bat", "bird", "plant", "humanoid", "giant", "kobold", "taurus", "elf"];
-const DOCTRINES: [&str; 13] = ["bold", "mob", "cautious", "guard-when-low", "opportunist", "wolf-pack", "skilled", "duelist", "honorable", "kobold-guard", "vanguard", "captain", "support"];
 const STOCKS: [&str; 5] = ["hide", "metal", "wood", "fibre", "bone"];
 const PARTS: [&str; 5] = ["fittings", "pot", "cask", "grip", "haft"];
 const FOOD_GROUPS: [&str; 10] = ["greens", "mushroom", "fruit", "spice", "grain", "dairy", "sweet", "red-meat", "fowl", "fish"];
@@ -120,7 +116,40 @@ impl<'a> Check<'a> {
         })
     }
 
-    fn plan(&self, body: &str) -> Option<&'a [(String, bool)]> { self.tree.plans.iter().find(|plan| plan.id == body).map(|plan| &plan.parts[..]) }
+    /// Every card of the arsenal parts the pack is written beside, which define what the tree does not yet hold.
+    fn cards(&self) -> impl Iterator<Item = &'a Arsenal> { self.arsenal.iter().flat_map(|part| &part.cards) }
+
+    /// The parts of a body plan, with whether each can be severed: the tree's plan of that id or the pack's.
+    fn plan(&self, body: &str) -> Option<Vec<(String, bool)>> {
+        self.tree.plans.iter().find(|plan| plan.id == body).map(|plan| plan.parts.clone())
+            .or_else(|| self.cards().find_map(|card| match card { Arsenal::BodyPlan(plan) if plan.id == body => Some(plan.parts.iter().map(|part| (part.id.clone(), part.severable)).collect()), _ => None }))
+    }
+
+    /// Whether a weapon type of this id is defined, by the tree or by a card of the pack: held or born with.
+    fn weapon_type(&self, id: &str) -> bool { self.tree.has(Kind::WeaponType, id) || self.cards().any(|card| matches!(card, Arsenal::WeaponType(kind) if kind.id == id)) }
+
+    /// Whether a weapon type is one people hold and practise, as the tree has it (a plain weapon of it, or one on a shelf) or as the pack's card says (a technique that asks for skill).
+    fn held_type(&self, id: &str) -> bool {
+        let moves: Vec<&MoveCard> = self.cards().filter_map(|card| match card { Arsenal::Move(card) => Some(card), _ => None }).collect();
+        self.tree.arms.iter().any(|arm| arm.weapon_type == id) || self.cards().any(|card| matches!(card, Arsenal::WeaponType(kind) if kind.id == id && crate::import::held(kind, &moves)))
+    }
+
+    /// Whether a word says what kind of thing a creature is: a tag the tree's creatures carry, or the id of a body plan of the tree or the pack.
+    fn creature_kind(&self, word: &str) -> bool {
+        self.tree.creature_kinds.iter().any(|known| known == word) || self.tree.has(Kind::BodyPlan, word) || self.cards().any(|card| matches!(card, Arsenal::BodyPlan(plan) if plan.id == word))
+    }
+
+    /// Whether a status is defined, by the tree or by a card of the pack, and whether it does harm to whoever bears it.
+    fn status_harms(&self, id: &str) -> Option<bool> {
+        self.cards().find_map(|card| match card { Arsenal::Status(status) if status.id == id => Some(status.control || status.damage_over_time > 0 || status.modifiers.iter().any(|modifier| modifier.amount < 0)), _ => None })
+            .or_else(|| self.tree.has(Kind::Status, id).then(|| self.tree.harmful_statuses.iter().any(|known| known == id)))
+    }
+
+    /// Whether a move may put the status on its target: it has always been able to, or it is defined and does harm.
+    fn afflicts(&self, id: &str) -> bool { AFFLICTIONS.contains(&id) || (!BOONS.contains(&id) && self.status_harms(id) == Some(true)) }
+
+    /// Whether a move or a phase may put the status on its user: it has always been able to, or it is defined and does none.
+    fn boon(&self, id: &str) -> bool { BOONS.contains(&id) || (!AFFLICTIONS.contains(&id) && self.status_harms(id) == Some(false)) }
 
     /// The world's own thing of a hyphenated id, among items.
     fn item(&self, id: &str) -> Option<&'a a2_content::ItemKindDef> { self.world.items.iter().find(|item| hyphenated(&item.name) == id) }
@@ -272,9 +301,8 @@ fn technique(check: &Check, part: &str, floor: &Floor, creature: &MonsterCard, c
     for effect in &card.effects {
         match effect {
             MoveEffect::ApplyStatus { status, ticks, on_self, chance } => {
-                let list: &[&str] = if *on_self { &BOONS } else { &AFFLICTIONS };
-                if !list.contains(&status.as_str()) { wrong(format!("`{status}` is not a status a move can put on its {}", if *on_self { "user" } else { "target" })); }
-                else if !check.tree.has(Kind::Status, status) { wrong(format!("the battle pack has no status `{status}`")); }
+                if check.status_harms(status).is_none() { wrong(format!("`{status}` is no status the tree or the pack defines")); }
+                else if !(if *on_self { check.boon(status) } else { check.afflicts(status) }) { wrong(format!("`{status}` is not a status a move can put on its {}", if *on_self { "user" } else { "target" })); }
                 if !within(*ticks, (20, 240)) { wrong(format!("an effect lasts 20..240 ticks, not {ticks}")); }
                 if !within(*chance, (1, 1000)) { wrong(format!("a status chance is 1..1000, not {chance}")); }
             }
@@ -321,14 +349,12 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     match boss { Some(true) => if !within(card.bulk, (9000, 14_000)) { wrong(format!("a floor boss's bulk is 9000..14000, not {}", card.bulk)); }, Some(false) => if !within(card.bulk, (1800, 5500)) { wrong(format!("a field boss's bulk is 1800..5500, not {}", card.bulk)); }, None => if card.bulk == 0 { wrong("has no bulk".to_owned()); } }
     let parts = check.plan(&card.body);
     if parts.is_none() { wrong(format!("body plan `{}` is not one that exists", card.body)); }
-    if !DOCTRINES.contains(&card.behavior.doctrine.as_str()) || !check.tree.has(Kind::Doctrine, &card.behavior.doctrine) { wrong(format!("doctrine `{}` is not one of the request's", card.behavior.doctrine)); }
+    if !check.tree.has(Kind::Doctrine, &card.behavior.doctrine) { wrong(format!("doctrine `{}` is not defined by the tree", card.behavior.doctrine)); }
     if card.behavior.boldness > 1000 || card.behavior.retreat_below > 1000 { wrong("boldness and retreat_below are permille".to_owned()); }
     if !(1..=2).contains(&card.natural_weapons.len()) { wrong(format!("has {} natural weapons; one or two", card.natural_weapons.len())); }
-    let kobold = card.id.contains("kobold");
     for weapon in &card.natural_weapons {
         let kind = weapon.weapon_type.as_str();
-        if !(HELD.contains(&kind) || (number == 10 && kind == "katana") || NATURAL.contains(&kind) || (kobold && KOBOLD.contains(&kind))) { wrong(format!("weapon type `{kind}` is not one of the request's")); }
-        else if !check.tree.has(Kind::WeaponType, kind) { wrong(format!("the battle pack has no weapon type `{kind}`")); }
+        if !check.weapon_type(kind) { wrong(format!("weapon type `{kind}` is defined by neither the tree nor the pack")); }
         if !weapon.id.starts_with(&format!("{}-", card.id)) { wrong(format!("its weapon `{}` does not begin with the creature's name", weapon.id)); }
         if !within(weapon.power, (1, 10)) || !within(weapon.accuracy, (-10, 10)) || weapon.penetration > 400 { wrong(format!("its weapon {} is off its scales: power 1..10, accuracy -10..10, penetration 0..400", weapon.id)); }
     }
@@ -344,7 +370,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     if card.moves.len() != moves { wrong(format!("has {} moves; the request asks for {moves}", card.moves.len())); }
     if card.resists.iter().chain(&card.weak_to).any(|share| share.share > 1000) { wrong("resistances and weaknesses are permille".to_owned()); }
     for breakable in &card.breakable {
-        if let Some(parts) = parts && !parts.iter().any(|(name, _)| *name == breakable.part) { wrong(format!("its body plan `{}` has no part `{}`", card.body, breakable.part)); }
+        if let Some(parts) = &parts && !parts.iter().any(|(name, _)| *name == breakable.part) { wrong(format!("its body plan `{}` has no part `{}`", card.body, breakable.part)); }
         if let Some(lost) = breakable.disables.iter().find(|id| !card.moves.contains(id)) { wrong(format!("breaking its {} disables `{lost}`, which is not one of its moves", breakable.part)); }
         if boss.is_none() && breakable.drop.is_some() { wrong(format!("its {} has a `drop`; only a boss's part yields a key", breakable.part)); }
         if let Some(drop) = &breakable.drop && !check.item(drop).is_some_and(|item| item.kind == ItemKind::Key) { wrong(format!("its {} drops `{drop}`, which is no key that exists", breakable.part)); }
@@ -423,7 +449,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
             if phase.pattern.trim().is_empty() || !patterns.insert(phase.pattern.as_str()) { wrong(format!("the pattern \"{}\" is empty or named twice", phase.pattern)); }
             if phase.behavior.trim().is_empty() || phase.moves.is_empty() { wrong(format!("phase \"{}\" says how its fighting changes and has moves", phase.pattern)); }
             for id in &phase.moves { if !card.creature.moves.contains(id) { wrong(format!("phase \"{}\" uses `{id}`, which the creature does not have", phase.pattern)); } }
-            if let Some(status) = &phase.status && (!BOONS.contains(&status.as_str()) || !check.tree.has(Kind::Status, status)) { wrong(format!("phase \"{}\" puts `{status}` on it, which is no status a phase can", phase.pattern)); }
+            if let Some(status) = &phase.status && !check.boon(status) { wrong(format!("phase \"{}\" puts `{status}` on it, which is no status a phase can", phase.pattern)); }
             if let Some(adds) = &phase.adds {
                 let known = floor.monsters.iter().any(|known| known.id == adds.monster) || (number == 1 && check.authored.creatures.iter().any(|known| known.id == adds.monster && !known.boss));
                 if !known || adds.count == 0 { wrong(format!("phase \"{}\" calls `{}`, which is no creature of the floor, or none of it", phase.pattern, adds.monster)); }
@@ -463,7 +489,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
 
 fn weapon_card(check: &Check, part: &str, card: &WeaponCard, before: &Before, bounds: &Bounds, trophy: bool) {
     let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / weapon {}: {what}", card.id));
-    if !HELD.contains(&card.weapon_type.as_str()) || !check.tree.has(Kind::WeaponType, &card.weapon_type) { wrong(format!("`{}` is not a held weapon type", card.weapon_type)); }
+    if !check.held_type(&card.weapon_type) { wrong(format!("`{}` is not a held weapon type", card.weapon_type)); }
     if card.channel == Channel::Fire { wrong("a weapon cuts, pierces or crushes".to_owned()); }
     if !within(card.accuracy, (-10, 10)) || card.penetration > 350 || !within(card.encumbrance, (2, 12)) || card.upgrade_cap != 5 { wrong("is off its scales: accuracy -10..10, penetration 0..350, encumbrance 2..12, upgrade_cap 5".to_owned()); }
     if !within(card.durability, bounds.weapon_durability) { wrong(format!("durability {} is outside {}..{}", card.durability, bounds.weapon_durability.0, bounds.weapon_durability.1)); }
@@ -633,7 +659,7 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
         let id = format!("floor-{number:02}");
         if !creatures.contains(of.creature.as_str()) { check.at(&part, "creature-kinds", &id, format!("`{}` is no creature or boss of the floor's bestiary part", of.creature)); }
         if floor.kinds.iter().filter(|other| other.creature == of.creature).count() > 1 { check.at(&part, "creature-kinds", &id, format!("{} is written twice", of.creature)); }
-        if !(1..=3).contains(&of.kinds.len()) || of.kinds.iter().any(|word| !CREATURE_KINDS.contains(&word.as_str())) || of.kinds.iter().collect::<BTreeSet<_>>().len() != of.kinds.len() { check.at(&part, "creature-kinds", &id, format!("the kinds of {} are not one to three different words of the request's list", of.creature)); }
+        if !(1..=3).contains(&of.kinds.len()) || of.kinds.iter().any(|word| !check.creature_kind(word)) || of.kinds.iter().collect::<BTreeSet<_>>().len() != of.kinds.len() { check.at(&part, "creature-kinds", &id, format!("the kinds of {} are not one to three different words of the kinds the tree and the pack define", of.creature)); }
     }
     if !floor.kinds.is_empty() { for id in creatures { if !floor.kinds.iter().any(|of| of.creature == id) { check.problems.borrow_mut().push(format!("{part}: nothing says what kind of thing {id} is")); } } }
 }
@@ -757,7 +783,7 @@ fn imported(check: &Check, number: u8, floor: &Floor) {
         let is_boss = floor.bosses.iter().any(|known| known.id == creature);
         if is_boss != boss { problems.push(format!("{part} / {} {creature}: the key {} is imported as {} and this is {}", if is_boss { "boss" } else { "monster" }, named(&check.world.items[key.item.index()]), if boss { "a part of a boss" } else { "a drop from a creature" }, if is_boss { "a boss" } else { "a creature" })); }
         let Some(harvest) = &key.harvest else { continue; };
-        let found = check.plan(&card.body).and_then(|parts| parts.iter().find(|(name, _)| *name == harvest.part));
+        let found = check.plan(&card.body).and_then(|parts| parts.into_iter().find(|(name, _)| *name == harvest.part));
         match found {
             None => problems.push(format!("{part} / monster {creature}: the key {} is taken from its `{}`, which its body plan `{}` does not have", named(&check.world.items[key.item.index()]), harvest.part, card.body)),
             Some((_, severable)) => if harvest.state == HarvestState::Severed && !severable { problems.push(format!("{part} / monster {creature}: the key {} wants its `{}` severed, and that part of a `{}` cannot be", named(&check.world.items[key.item.index()]), harvest.part, card.body)); },
@@ -978,13 +1004,13 @@ mod tests {
                 Card::Dwelling(card) if card.floor == 4 => card.features.retain(|feature| feature != "kitchen"),
                 Card::Remedy(card) if card.id == "dust-eye-wash" => card.treats = None,
                 Card::Remedy(card) if card.id == "karn-nerve-draught" => card.id = "blackland-draught".to_owned(),
-                Card::Monster(card) if card.floor == 9 => card.natural_weapons[0].weapon_type = "katana".to_owned(),
+                Card::Monster(card) if card.floor == 9 => card.natural_weapons[0].weapon_type = "glaive".to_owned(),
                 _ => {}
             }
         }
         parts.iter_mut().find(|part| part.part == "floor-10-country").unwrap().cards.retain(|card| !matches!(card, Card::Weapon(card) if card.weapon_type == "war-pick"));
         let found = problems(&parts);
-        for expected in ["within 1..4", "keeps a generic draft name", "no six-bed lease", "eye wash treats smoke-blind", "weapon type `katana` is not one of the request's", "has 8 weapon cards; the request asks for 9", "remedy blackland-draught: the id is already a item's"] {
+        for expected in ["within 1..4", "keeps a generic draft name", "no six-bed lease", "eye wash treats smoke-blind", "weapon type `glaive` is defined by neither the tree nor the pack", "has 8 weapon cards; the request asks for 9", "remedy blackland-draught: the id is already a item's"] {
             assert!(found.iter().any(|problem| problem.contains(expected)), "wanted {expected} among {found:#?}");
         }
         // A received run may cover the lower or upper stage by itself; each floor still owes all three parts.
@@ -1155,6 +1181,62 @@ mod tests {
         let part = Part { part: "floor-11-bestiary".to_owned(), cards: Vec::new(), lacking: Vec::new() };
         let found = check(&[part], &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &have.kept).problems;
         assert!(found.iter().any(|problem| problem.starts_with("floor-11: no part of the arsenal pack describes floor 11 whole")), "{found:#?}");
+    }
+
+    fn shared_example() -> Vec<PackPart> {
+        let crate::pack::Pack::Arsenal(parts, _) = crate::pack::read(&[root().join("docs/content/prompt-example")]).unwrap() else { panic!("the example is an arsenal pack") };
+        parts.into_iter().filter(|part| part.part == "shared").collect()
+    }
+
+    fn beside<'a>(arsenal: &'a [PackPart], tree: &'a Inventory) -> Check<'a> {
+        let have = shipped();
+        Check { arsenal, tree, authored: &have.authored, world: &have.world, own: &have.own, kept: &have.kept, problems: std::cell::RefCell::new(Vec::new()), superseded: std::cell::RefCell::new(Vec::new()) }
+    }
+
+    fn judged(check: &Check, card: &MonsterCard) -> Vec<String> {
+        let floor = Floor::default();
+        creature(check, "floor-x-bestiary", "monster", 10, &floor, &Before::default(), &bounds(10).unwrap(), card, None);
+        check.problems.borrow().clone()
+    }
+
+    #[test]
+    fn a_creature_may_use_what_the_tree_or_the_shared_part_defines_and_nothing_else() {
+        let (have, shared) = (shipped(), shared_example());
+        let mut card = ordinary();
+        card.natural_weapons[0].weapon_type = "antler".to_owned();
+        card.body = "elk".to_owned();
+        card.behavior.doctrine = "lurk".to_owned();
+        let found = judged(&beside(&[], &have.tree), &card);
+        for expected in ["weapon type `antler` is defined by neither the tree nor the pack", "body plan `elk` is not one that exists", "doctrine `lurk` is not defined by the tree"] {
+            assert!(found.iter().any(|problem| problem.contains(expected)), "wanted {expected} among {found:#?}");
+        }
+        let mut tree = have.tree.clone();
+        tree.entries.entry(Kind::Doctrine).or_default().push(("lurk".to_owned(), "lurk".to_owned()));
+        let found = judged(&beside(&shared, &tree), &card);
+        assert!(!found.iter().any(|problem| problem.contains("antler") || problem.contains("`elk`") || problem.contains("lurk")), "{found:#?}");
+        card.natural_weapons[0].weapon_type = "glaive".to_owned();
+        assert!(judged(&beside(&shared, &tree), &card).iter().any(|problem| problem.contains("weapon type `glaive` is defined by neither")), "a name defined nowhere is still refused");
+    }
+
+    #[test]
+    fn a_weapon_may_be_of_a_type_the_tree_or_the_shared_part_makes_held_and_of_no_other() {
+        let (have, shared) = (shipped(), shared_example());
+        let (without, with) = (beside(&[], &have.tree), beside(&shared, &have.tree));
+        for kind in ["katana", "war-pick"] { assert!(without.held_type(kind), "the tree's {kind} is held"); }
+        assert!(!without.held_type("estoc") && with.held_type("estoc"), "a type the shared part gives a skill is held");
+        assert!(!with.held_type("antler") && !with.held_type("horn") && !with.held_type("unarmed"), "a creature's weapon is not held");
+        assert!(with.weapon_type("antler") && with.weapon_type("kobold-spear") && !with.weapon_type("glaive"));
+    }
+
+    #[test]
+    fn a_move_may_use_a_status_by_what_it_does_and_a_kind_is_a_word_the_tree_or_the_shared_part_has() {
+        let (have, shared) = (shipped(), shared_example());
+        let (without, with) = (beside(&[], &have.tree), beside(&shared, &have.tree));
+        assert!(without.status_harms("chilled").is_none() && with.status_harms("chilled") == Some(true) && with.status_harms("hasted") == Some(false));
+        assert!(with.afflicts("chilled") && !with.boon("chilled") && with.boon("hasted") && !with.afflicts("hasted") && with.afflicts("poisoned"));
+        assert!(!without.afflicts("chilled") && !with.afflicts("never-defined") && !with.boon("never-defined"));
+        for word in ["beast", "humanoid", "taurus"] { assert!(without.creature_kind(word), "{word}"); }
+        assert!(!without.creature_kind("elk") && with.creature_kind("elk") && !with.creature_kind("dragon"));
     }
 
     fn climb_of(floor: u8, levels: &[crate::frontier::LevelCard], fresh: &[&str]) -> Vec<String> {

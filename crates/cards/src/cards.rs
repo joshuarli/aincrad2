@@ -730,7 +730,14 @@ pub struct Inventory {
     pub weapon_types: Vec<String>,
     /// The world's stress causes, which a stress-gain modifier names.
     pub stress_causes: Vec<String>,
+    /// What kind of thing the world's creatures are: the tags their species carry that are no role.
+    pub creature_kinds: Vec<String>,
+    /// The statuses that do harm to whoever bears them: they bind, tire, sap or hurt.
+    pub harmful_statuses: Vec<String>,
 }
+
+/// The words a species is tagged with to say what part it plays, which are no kind of creature.
+const ROLE_TAGS: [&str; 11] = ["fodder", "skirmisher", "bruiser", "packhunter", "ambusher", "guardian", "caster", "swarm", "elite", "fieldboss", "boss"];
 
 /// `Frenzy Boar` and `frenzy-boar` are the same thing.
 pub fn slug(name: &str) -> String {
@@ -837,6 +844,12 @@ impl Inventory {
             skills: world.skills.iter().map(|skill| skill.name.clone()).collect(),
             weapon_types: world.weapon_types.iter().map(|kind| kind.name.clone()).collect(),
             stress_causes: world.stress_causes.iter().map(|cause| cause.name.clone()).collect(),
+            creature_kinds: {
+                let tags = |species: &a2_battle::pack::SpeciesDef| species.tags.iter().map(|tag| battle.tags[tag.index()].as_str()).collect::<Vec<_>>();
+                let kinds: BTreeSet<&str> = battle.species.iter().filter(|species| species.mirrors.is_some() || tags(species).contains(&"boss")).flat_map(tags).filter(|tag| !ROLE_TAGS.contains(tag)).collect();
+                kinds.into_iter().map(str::to_owned).collect()
+            },
+            harmful_statuses: battle.statuses.iter().filter(|status| status.control || status.no_act || status.no_move || status.helpless || !status.periodic.is_empty() || !status.impairs.is_empty() || status.modifiers.iter().any(|modifier| modifier.amount < 0)).map(|status| status.name.clone()).collect(),
         }
     }
 
@@ -881,7 +894,7 @@ impl Inventory {
                 ("world", "quest") => { drop(&[Kind::Quest], &slug); self.quests.retain(|quest| *quest != hyphens); }
                 ("battle", "family") => drop(&[Kind::WeaponType], name),
                 ("battle", "ability") => drop(&[Kind::Move], name),
-                ("battle", "status") => drop(&[Kind::Status], name),
+                ("battle", "status") => { drop(&[Kind::Status], name); self.harmful_statuses.retain(|status| status != name); }
                 ("battle", "body-plan") => { drop(&[Kind::BodyPlan], name); self.plans.retain(|plan| plan.id != *name); }
                 ("battle", "species") => drop(&[Kind::Monster], name),
                 ("battle", "equipment") => drop(&[Kind::Weapon, Kind::Armor], name),
