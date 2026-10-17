@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 20: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Tanbark Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6180
+        sell-price 1545
+    }
+
+    remedy "Tanbark Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Acorn Pork Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5900
+        sell-price 1475
+    }
+
+    remedy "Acorn Pork Broth" {
+        kind "slow-draught"
+        heals 1580
+    }
+
+    item "Glade Leek Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11230
+        sell-price 2807
+    }
+
+    remedy "Glade Leek Antidote" {
+        kind "antidote"
+    }
+
+    item "Rockrose Gum Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 13800
+        sell-price 3450
+    }
+
+    remedy "Rockrose Gum Tonic" {
+        kind "tonic"
+    }
+
+    item "Smouldering Cork Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6020
+        sell-price 1505
+    }
+
+    remedy "Smouldering Cork Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Drove Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6900
+        sell-price 1725
+    }
+
+    remedy "Drove Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "tanbark-bandage" ability="bind-wound" mirrors-item="Tanbark Bandage"
+    item "acorn-pork-broth" ability="drink-slow-draught" mirrors-item="Acorn Pork Broth"
+    item "glade-leek-antidote" ability="drink-antidote" mirrors-item="Glade Leek Antidote"
+    item "rockrose-gum-tonic" ability="drink-tonic" mirrors-item="Rockrose Gum Tonic"
+    item "smouldering-cork-pot" ability="throw-smoke" mirrors-item="Smouldering Cork Pot"
+    item "drove-net" ability="throw-net" mirrors-item="Drove Net"
+}

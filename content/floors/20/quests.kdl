@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Tusk Spear" {
+    location "Dunstan's Glade"
+    needs "Black Boar's Left Tusk"
+    quantity 1
+    reward "Tusk-Set Spear"
+}

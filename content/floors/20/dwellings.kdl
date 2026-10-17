@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Gall-Ink Loft" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 21800
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over the ink-boiler's, where the galls are cracked, steeped and boiled down with iron filings and vinegar, and a bench under the roof window holds the pens and the black pots."
+    drawback "The vinegar steam rises through the boards and the ink stains whatever it settles on."
+}
+
+dwelling "The Trough End Room" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 29400
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the end wall of the Trough Room, warm from the tavern's brazier through the stone, with a window onto the glade and the pound beyond it."
+    drawback "The Roll's board is read aloud there on the evening of the letting-out, and the names carry through the wall."
+}
+
+dwelling "The Pound Shed House" {
+    location "Dunstan's Glade"
+    rung "lease"
+    rent-weekly 148000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house built along the pound's cork-roofed shed, with a hearth that burns holm charcoal in a clay brazier under a skirted table, a rack across the roof-tree for hams, and a bench along the wall that the pigs' side of the shed leans on."
+    drawback "In the weeks of the heavy fall the acorns rattle on the cork roof all night, and the keeper of the Roll sleeps on the other side of the wall."
+}
+
+dwelling "The Hallett House" {
+    location "Dunstan's Glade"
+    rung "deed"
+    price 13204000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The slab-walled house at the north edge of the glade, under the crown of the largest holm oak on the floor, with a cellar cut into the limestone a hand below the turf, a kitchen with a brazier under a skirted table, and a bench under the south window that looks across the pound to the stone table."
+    drawback "The oak sheds twigs, husks and acorns on the cork roof in every wind, and nothing in the house is ever clear of them."
+}
+
+dwelling "The Tanbark Room" {
+    location "Lorimer's Corkyard"
+    rung "let-room"
+    rent-weekly 18700
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A room at the back of the tanyard behind the stacks, with a rack across the beams for hides that have come out of the oak-bark pits, and the brown smell of tannin in every board."
+    drawback "The bark is stripped and ground in the yard from first light, and the dust is the colour of the room."
+}
+
+dwelling "The Boiler's House" {
+    location "Lorimer's Corkyard"
+    rung "lease"
+    rent-weekly 126000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house at the lip of the boiling pits, where a plank of fresh cork is lowered into clay-lined water to flatten it, with a kitchen that uses the pit's fire and a cellar cut into the ledge."
+    drawback "The pits are fired the day the planks come down, and the whole ledge smells of wet cork and woodsmoke until they are drained."
+}

@@ -1,0 +1,746 @@
+{
+ "part": "floor-20-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "dunstan-oak",
+   "name": "Dunstan Oak",
+   "floor": 20,
+   "labyrinth": "dunstan-oak",
+   "order": 1,
+   "level_min": 22,
+   "level_max": 23,
+   "stair_difficulty": 520,
+   "barred_by": "the-black-boar",
+   "describe": "The foot of a cork oak nobody ever stripped, so wide that a cart could turn in it and hollow from root to crown, opens on a room of arched roots with husks and old cork on its floor; every arch is barked and mossed but one, which is rubbed bare at the height of a pig's shoulder and a man's hip.",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "oak-hornet",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "gall-wasp",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "acorn-jay",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "dunstan-oak-root-cache"
+   ],
+   "holds": "The way on is through the one arch that is rubbed bare."
+  },
+  {
+   "card": "level",
+   "id": "the-heartwood-stair",
+   "name": "The Heartwood Stair",
+   "floor": 20,
+   "labyrinth": "dunstan-oak",
+   "order": 2,
+   "level_min": 22,
+   "level_max": 23,
+   "stair_difficulty": 560,
+   "barred_by": null,
+   "describe": "A spiral of hatchet notches in the rotted wall of the hollow, a cork tread laid in each, with a corker's white figure painted beside the notches from one to nine, climbing; the white roots hang through the wall at the height of a hand and are gnawed at their ends.",
+   "ground": [
+    "narrow",
+    "wooded"
+   ],
+   "encounters": [
+    {
+     "monster": "timber-beaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "gall-wasp",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "leaf-mantis",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "heartwood-stair-niche-box"
+   ],
+   "holds": "The way on is the tenth notch, which has no figure beside it, where a plank in the wall swings."
+  },
+  {
+   "card": "level",
+   "id": "the-crown-room",
+   "name": "The Crown Room",
+   "floor": 20,
+   "labyrinth": "dunstan-oak",
+   "order": 3,
+   "level_min": 22,
+   "level_max": 23,
+   "stair_difficulty": 600,
+   "barred_by": null,
+   "describe": "A room of braided limbs under the roof of the oak with the light coming through the leaves, frost lying on the limbs in the shade of the crack, and the timbers of the stair out gnawed through in clean rings.",
+   "ground": [
+    "heights",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "frost-cur",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "timber-beaver",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "twig-mantis",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "leaf-mantis",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is the one limb with frost on its upper side, which carries the stair up to the crack in the roof."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "escotts-stand",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "note": "The turf is cropped to a lawn between the cork oaks and there is nothing to put a back against but a trunk; at the rail of oak poles the ground stops, and a fighter knocked back along it goes on over the lip."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "pelhams-mast",
+   "ground": [
+    "wooded",
+    "loose-footing"
+   ],
+   "note": "Acorn, cup and husk lie in drifts as loose as shingle over red grit that is grease in wet weather and a slide on every slope, and each holm trunk is wide enough to stand behind."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "yardleys-fall",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "The limestone comes through the grass in rounded ledges split by narrow grooves that take a boot to the shin, and the mist off the cleft lays a film of water on every ledge by the afternoon."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "tunstalls-grove",
+   "ground": [
+    "wooded",
+    "overlooked"
+   ],
+   "note": "The crowns touch overhead, so that anything on a limb has the whole grove under it, and the mud between the bare trunks holds a boot as the grit outside does not."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "ormes-throat",
+   "ground": [
+    "dark",
+    "deep-water"
+   ],
+   "note": "The ledge round the funnel is polished by the turning water, the throat takes whatever slides into it, and the daylight stops a body's length down."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "quilters-pound",
+   "ground": [
+    "narrow",
+    "wooded"
+   ],
+   "note": "A thicket has grown up inside the chest-high walls of fitted stone and the only way in is over them, so that a fighter in the pound has a wall at one shoulder and a bough at the other."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 20,
+   "of": [
+    {
+     "creature": "leaf-mantis",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "bark-mantis",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "twig-mantis",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "acorn-pig",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "oak-boar",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "gall-wasp",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "oak-hornet",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "acorn-jay",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "oak-goshawk",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "drove-mastiff",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "cork-wolf",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "timber-beaver",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "frost-cur",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "the-black-boar",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "the-cork-mantis",
+     "kinds": [
+      "insect"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "tanbark-bandage",
+   "name": "Tanbark Bandage",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Strips of the inner bark of a cork oak steeped in the pond's brown water until they are stiff with tannin and bound over a cut, the way the corkers dress the nick of a hatchet. It stops bleeding but does nothing for venom or for a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 6180,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 372,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 3
+     },
+     {
+      "stock": "fibre",
+      "amount": 4
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "acorn-pork-broth",
+   "name": "Acorn Pork Broth",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Acorn pork simmered with leek until the pot sets, ladled out to a household with its feet on the brazier. It mends a body slowly after a toss or a fall, and leaves venom and open cuts to other remedies.",
+   "heals": 1580,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 5900,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 410,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "red-meat",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "glade-leek-antidote",
+   "name": "Glade Leek Antidote",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "Wild leek pounded in vinegar and drunk with a bind of the leaf over the sting, for a hornet or a wasp that has had its way. It ends the poisoning; it will not close a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 11230,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 440,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "rockrose-gum-tonic",
+   "name": "Rockrose Gum Tonic",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Rockrose gum warmed into a hot infusion with a pinch of the sharp spice from below, the drink of the swineherds on a wet dawn at the pound gate. It clears the ringing from a fighter who has been thrown about and plants his feet, and it will not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "dazed",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 13800,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 480,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 1
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "smouldering-cork-pot",
+   "name": "Smouldering Cork Pot",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A clay pot of cork shavings with a lit coal laid in them, the way the Glade smokes a hornet from a lifted plank; thrown, it fills a space with a grey smoke that smoulders for hours and stings the eyes of whatever stands in it.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 6020,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 380,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 5
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "drove-net",
+   "name": "Drove Net",
+   "floor": 20,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A net of twisted hemp from Kemble weighted with acorn stones, which the swineherds throw over a bolting boar to pin him till the poles come; thrown at a fighter or a beast it ties up both legs and does not let go quickly.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 6900,
+   "sold_by": [
+    "dunstans-glade-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 400,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 10
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-brazier-room",
+   "name": "Brazier Room",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "let-room",
+   "rent_weekly": 19800,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 4,
+   "describe": "A room in a slab-walled house with the household's clay brazier set under a skirted table in the middle of the floor, so that through the wet months the whole room sits with its feet to the fire and the walls smell of oak smoke.",
+   "drawback": "The brazier burns holm charcoal day and night in the wet months and the smoke gets into every blanket."
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-pound-wall-room",
+   "name": "Pound Wall Room",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "let-room",
+   "rent_weekly": 24200,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "stable"
+   ],
+   "furnish_slots": 3,
+   "describe": "A low room built against the stone ring of the pound, with the cork-roofed shed on the other side of the wall and a hatch in the floor that opens on a pen for a single beast.",
+   "drawback": "The drove is let out at first light and called in at dusk, and the wall carries all of it, pig by pig."
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-pond-ledge-room",
+   "name": "Pond Ledge Room",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "let-room",
+   "rent_weekly": 31500,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room on the first ledge above Dunstan's Pond with its window on the water, where the brown tide lines of the wet months show on the limestone under the sill and a rainbow stands in the shower at low sun.",
+   "drawback": "In the wet months the fall thickens and the pond climbs the ledges, and the sill is wet by morning."
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-cork-roof-room",
+   "name": "Cork Roof Room",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "let-room",
+   "rent_weekly": 38400,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room lined from floor to rafter in slabs of cork, as the inn is, dry in the wet months and quiet in a gale, with a bench under the roof window to work at.",
+   "drawback": "No lamp may be lit in it, since cork that takes fire smoulders for a day, and the tenant works by daylight and sleeps by the keeper's covered pot."
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-drovers-house",
+   "name": "Drover's House",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "lease",
+   "rent_weekly": 172000,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house of a drove's whole household, slab-walled, with a kitchen where the brazier stands under a long skirted table, a cellar cut into the limestone a hand below the turf and a bench along the south wall, and the ear-notch of its first household cut in the lintel.",
+   "drawback": "The notch on the lintel is the old household's, and the keeper of the Roll comes to read it aloud at the letting-out."
+  },
+  {
+   "card": "dwelling",
+   "id": "dunstan-salting-house",
+   "name": "Salting House",
+   "floor": 20,
+   "zone": "dunstan-s-glade",
+   "rung": "lease",
+   "rent_weekly": 198000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder",
+    "curing-rack",
+    "shopfront"
+   ],
+   "furnish_slots": 7,
+   "describe": "A house with a shopfront on the street and a salt-room behind it, long tables where hams are packed in salt by a tenth of their weight, and a rack under the rafters where they hang to cure.",
+   "drawback": "Salt is dear and kept under lock, and the salt-room is the only room in the house that is."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-stack-course-room",
+   "name": "Stack Course Room",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "let-room",
+   "rent_weekly": 18900,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room built into the end of a stack of seasoning planks, the crossed courses left open on one side so the rim wind goes through, with a shutter of cork on the wind side.",
+   "drawback": "The wind that seasons the planks goes through the room as it goes through the stack."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-boiling-pit-room",
+   "name": "Boiling Pit Room",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "let-room",
+   "rent_weekly": 22700,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "bath"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room beside the boiling pits, warm through the wall from the clay-lined water, with a tub filled from the pit's spare heat.",
+   "drawback": "The pits are filled by hand from the small glade below, whose pond the boiling water has spoiled, and the tub smells of wet cork."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-ledger-loft",
+   "name": "Ledger Loft",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "let-room",
+   "rent_weekly": 27800,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft under the clerks' shed roof where hundreds of curls of ledger-bark hang from the rafters on cords, with a bench and a pot of gall ink, and the white roof rustling above the bed in the rim wind.",
+   "drawback": "The curls rustle in every gust, and the wind off the rim is never quiet."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-ledge-edge-room",
+   "name": "Ledge Edge Room",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "let-room",
+   "rent_weekly": 33600,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room at the outer lip of the ledge below the Stand, its window on the red trunks of the Rail and the bright cloud beyond them, with the castle's flank going down into it.",
+   "drawback": "The shutter has to be tied at night, or the rim wind has it open before dawn."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-plankers-house",
+   "name": "Planker's House",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "lease",
+   "rent_weekly": 164000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house of a planker at the end of the long stacks, with a kitchen built to the boiling-pit fire, a cellar cut into the ledge and a bench where planks are trued.",
+   "drawback": "The planks come in by the cart before light, and the pits are fired the same hour."
+  },
+  {
+   "card": "dwelling",
+   "id": "corkyard-hatchet-grinders-house",
+   "name": "Hatchet Grinder's House",
+   "floor": 20,
+   "zone": "lorimer-s-corkyard",
+   "rung": "lease",
+   "rent_weekly": 142000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "forge",
+    "bench",
+    "shopfront"
+   ],
+   "furnish_slots": 6,
+   "describe": "A house with a forge and a grindstone at the front, where corkers' hatchets are ground down to slivers and a new wedge butt is drawn on when there is iron to draw it, and the tools hang in the shopfront.",
+   "drawback": "The grindstone runs from first light, the house hums with it, and iron filings lie in the bed."
+  }
+ ]
+}

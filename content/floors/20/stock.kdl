@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 20 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "dunstans-glade-apothecary" {
+    stock "Tanbark Bandage" price=6180
+    stock "Acorn Pork Broth" price=5900
+    stock "Glade Leek Antidote" price=11230
+    stock "Rockrose Gum Tonic" price=13800
+    stock "Smouldering Cork Pot" price=6020
+    stock "Drove Net" price=6900
+}
+
+shelf "dunstans-glade-armorer" {
+    stock "Pigskin Bracers" price=61200
+    stock "Bark-Tanned Gaiters" price=68400
+}
+
+shelf "dunstans-glade-smith" {
+    stock "Swineherd's Pole" price=16890
+    stock "Corker's Wedge-Butt Hatchet" price=17250
+    stock "Mast Maul" price=17610
+    stock "Kemble-Headed Boar Spear" price=17970
+    stock "Lopper's Billhook" price=18330
+    stock "Swineherd's Killing Knife" price=18690
+    stock "Knotted Oak Cudgel" price=19050
+    stock "Kemble Sword" price=19410
+}
+

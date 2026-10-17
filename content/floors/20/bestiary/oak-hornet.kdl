@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Oak Hornet. The largest wasp the Marches hold, as long as a hand, that nests where the cork has lifted from the wood and drinks the sap that weeps from a stripped trunk. The oaks stand wide, and the open wood gives it a run no thicket would.
+
+world {
+    monster "Oak Hornet" {
+        level 23
+        col-min 28800
+        col-max 30000
+        drop "Oak Hornet Wing" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "oak-hornet-drone-rising"
+    cue "oak-hornet-level-and-low"
+    cue "oak-hornet-legs-dropping"
+    cue "oak-hornet-head-turning-to-the-nearest"
+
+    // It crosses the glade in a straight line a hand above the grass, drone climbing all the way, and drives the sting in at the end of it; then it hangs in the air with its legs down, unable to dodge, until it has its wings back.
+    ability "oak-hornet-glade-charge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=72
+            }
+        }
+        telegraph at=0 cue="oak-hornet-drone-rising" specificity=1
+        telegraph at=14 cue="oak-hornet-level-and-low" specificity=2
+        telegraph at=26 cue="oak-hornet-legs-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Between its runs it drinks the sap that weeps from a fresh-stripped trunk, and stings whoever comes between it and the trunk.
+    ability "oak-hornet-sap-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=15
+            }
+        }
+        telegraph at=0 cue="oak-hornet-head-turning-to-the-nearest" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "oak-hornet-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "oak-hornet-glade-charge"
+        grants "oak-hornet-sap-sting"
+    }
+
+    equipment "oak-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Do not wait for it to back off, because it does not: it comes in straight and low with the drone climbing, and hangs level for a long breath afterwards with its legs down. Step off the line, then hit it while it hangs, since it cannot dodge until its wings are back.
+    species "oak-hornet" body="insect" doctrine="skilled" bulk=60 tags="insect skirmisher" mirrors-monster="Oak Hornet" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "oak-hornet-sting"
+        natural "oak-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "oak-hornet-drone-rising" "a drone rising from the far side of the glade"
+    term "cue" "oak-hornet-level-and-low" "the hornet coming level and low over the grass"
+    term "cue" "oak-hornet-legs-dropping" "the legs dropping from the body for the strike"
+    term "cue" "oak-hornet-head-turning-to-the-nearest" "the hornet's head turning to the nearest fighter"
+    term "ability" "oak-hornet-glade-charge" "glade charge"
+    term "ability" "oak-hornet-sap-sting" "sap sting"
+    term "equipment" "oak-hornet-sting" "sting"
+    term "species" "oak-hornet" "oak hornet" plural="oak hornets"
+}

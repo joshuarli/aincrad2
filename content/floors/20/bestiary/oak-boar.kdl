@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Oak Boar. A lone old tusker, driven out of a drove by its leader, scarred across the shoulder and tipped with yellow tusks, that roams a belt of trunks it has rubbed with mud to the height of its own belly. It fights from among them, and tosses what it catches.
+
+world {
+    monster "Oak Boar" {
+        level 23
+        col-min 30200
+        col-max 34000
+        drop "Oak Boar Tusk" chance=250 quantity=1
+        drop "Pig Bristle" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "oak-boar-head-dropping"
+    cue "oak-boar-tusks-turning-up"
+    cue "oak-boar-shoulder-dropping"
+
+    // He drops his head under a fighter and comes up with it, and the fighter is lifted off the ground and thrown clear.
+    ability "oak-boar-tusk-toss" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1750 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "stunned" ticks=18
+            }
+        }
+        telegraph at=0 cue="oak-boar-head-dropping" specificity=1
+        telegraph at=10 cue="oak-boar-tusks-turning-up" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A shoulder into the nearest fighter's chest, with the weight of a cart behind it, from the mud-rubbed trunk he was standing against.
+    ability "oak-boar-mud-shoulder" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="oak-boar-shoulder-dropping" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "oak-boar-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "oak-boar-tusk-toss"
+        grants "oak-boar-mud-shoulder"
+    }
+
+    equipment "oak-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // A trunk rubbed brown to the height of a belt is the edge of his ground, and the mud is fresh by the day. His head drops and tilts to one side before every toss: be off that side, because a fighter who is lifted comes down stunned and the boar is already turning.
+    species "oak-boar" body="tusker" doctrine="skilled" bulk=1100 tags="beast tusker elite" mirrors-monster="Oak Boar" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "oak-boar-tusks"
+        natural "oak-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "oak-boar-head-dropping" "the head dropping and tilting to one side"
+    term "cue" "oak-boar-tusks-turning-up" "the yellow tusks turning up under a fighter's belt"
+    term "cue" "oak-boar-shoulder-dropping" "the scarred shoulder dropping"
+    term "ability" "oak-boar-tusk-toss" "tusk toss"
+    term "ability" "oak-boar-mud-shoulder" "mud shoulder"
+    term "equipment" "oak-boar-tusks" "tusks"
+    term "species" "oak-boar" "oak boar" plural="oak boars"
+}

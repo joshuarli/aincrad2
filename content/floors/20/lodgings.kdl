@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 20 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Brazier Room" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 19800
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in a slab-walled house with the household's clay brazier set under a skirted table in the middle of the floor, so that through the wet months the whole room sits with its feet to the fire and the walls smell of oak smoke."
+    drawback "The brazier burns holm charcoal day and night in the wet months and the smoke gets into every blanket."
+}
+
+dwelling "Pound Wall Room" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 24200
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A low room built against the stone ring of the pound, with the cork-roofed shed on the other side of the wall and a hatch in the floor that opens on a pen for a single beast."
+    drawback "The drove is let out at first light and called in at dusk, and the wall carries all of it, pig by pig."
+}
+
+dwelling "Pond Ledge Room" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 31500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the first ledge above Dunstan's Pond with its window on the water, where the brown tide lines of the wet months show on the limestone under the sill and a rainbow stands in the shower at low sun."
+    drawback "In the wet months the fall thickens and the pond climbs the ledges, and the sill is wet by morning."
+}
+
+dwelling "Cork Roof Room" {
+    location "Dunstan's Glade"
+    rung "let-room"
+    rent-weekly 38400
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room lined from floor to rafter in slabs of cork, as the inn is, dry in the wet months and quiet in a gale, with a bench under the roof window to work at."
+    drawback "No lamp may be lit in it, since cork that takes fire smoulders for a day, and the tenant works by daylight and sleeps by the keeper's covered pot."
+}
+
+dwelling "Drover's House" {
+    location "Dunstan's Glade"
+    rung "lease"
+    rent-weekly 172000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a drove's whole household, slab-walled, with a kitchen where the brazier stands under a long skirted table, a cellar cut into the limestone a hand below the turf and a bench along the south wall, and the ear-notch of its first household cut in the lintel."
+    drawback "The notch on the lintel is the old household's, and the keeper of the Roll comes to read it aloud at the letting-out."
+}
+
+dwelling "Salting House" {
+    location "Dunstan's Glade"
+    rung "lease"
+    rent-weekly 198000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house with a shopfront on the street and a salt-room behind it, long tables where hams are packed in salt by a tenth of their weight, and a rack under the rafters where they hang to cure."
+    drawback "Salt is dear and kept under lock, and the salt-room is the only room in the house that is."
+}
+
+dwelling "Stack Course Room" {
+    location "Lorimer's Corkyard"
+    rung "let-room"
+    rent-weekly 18900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room built into the end of a stack of seasoning planks, the crossed courses left open on one side so the rim wind goes through, with a shutter of cork on the wind side."
+    drawback "The wind that seasons the planks goes through the room as it goes through the stack."
+}
+
+dwelling "Boiling Pit Room" {
+    location "Lorimer's Corkyard"
+    rung "let-room"
+    rent-weekly 22700
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A room beside the boiling pits, warm through the wall from the clay-lined water, with a tub filled from the pit's spare heat."
+    drawback "The pits are filled by hand from the small glade below, whose pond the boiling water has spoiled, and the tub smells of wet cork."
+}
+
+dwelling "Ledger Loft" {
+    location "Lorimer's Corkyard"
+    rung "let-room"
+    rent-weekly 27800
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft under the clerks' shed roof where hundreds of curls of ledger-bark hang from the rafters on cords, with a bench and a pot of gall ink, and the white roof rustling above the bed in the rim wind."
+    drawback "The curls rustle in every gust, and the wind off the rim is never quiet."
+}
+
+dwelling "Ledge Edge Room" {
+    location "Lorimer's Corkyard"
+    rung "let-room"
+    rent-weekly 33600
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the outer lip of the ledge below the Stand, its window on the red trunks of the Rail and the bright cloud beyond them, with the castle's flank going down into it."
+    drawback "The shutter has to be tied at night, or the rim wind has it open before dawn."
+}
+
+dwelling "Planker's House" {
+    location "Lorimer's Corkyard"
+    rung "lease"
+    rent-weekly 164000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a planker at the end of the long stacks, with a kitchen built to the boiling-pit fire, a cellar cut into the ledge and a bench where planks are trued."
+    drawback "The planks come in by the cart before light, and the pits are fired the same hour."
+}
+
+dwelling "Hatchet Grinder's House" {
+    location "Lorimer's Corkyard"
+    rung "lease"
+    rent-weekly 142000
+    beds 5
+    comfort 3
+    feature "forge"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house with a forge and a grindstone at the front, where corkers' hatchets are ground down to slivers and a new wedge butt is drawn on when there is iron to draw it, and the tools hang in the shopfront."
+    drawback "The grindstone runs from first light, the house hums with it, and iron filings lie in the bed."
+}
+

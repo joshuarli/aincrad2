@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Timber Beaver. A beaver of the floor above, living badly in the oak on the white roots that hang through the crack in the roof and the bark of the stair. Its teeth are heard before it is seen, a steady ticking in the wall at the height of the roots.
+
+world {
+    monster "Timber Beaver" {
+        level 23
+        col-min 29200
+        col-max 30400
+        drop "Beaver Incisor" chance=550 quantity=1
+        drop "Gnawed Birch Root" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "timber-beaver-ticking-stopping"
+    cue "timber-beaver-teeth-showing-orange"
+    cue "timber-beaver-ticking-quickening"
+
+    // It takes the rim of a shield in its teeth and goes through it in a pass, and what is left is a shield with a bite out of it.
+    ability "timber-beaver-rim-gnaw" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=220
+            }
+        }
+        telegraph at=0 cue="timber-beaver-ticking-stopping" specificity=1
+        telegraph at=10 cue="timber-beaver-teeth-showing-orange" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Strap, lacing and buckle go in one ticking run, and the greave that was held on by them hangs open and drags.
+    ability "timber-beaver-strap-gnaw" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="timber-beaver-ticking-quickening" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "timber-beaver-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "timber-beaver-rim-gnaw"
+        grants "timber-beaver-strap-gnaw"
+    }
+
+    equipment "timber-beaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The ticking in the wall is the beaver at work, and it stops when the beaver turns. It goes for the straps and the shield rim and not the man, and whatever it opens the next blow finds, so go up the stair with a sound shield and a spare strap.
+    species "timber-beaver" body="quadruped" doctrine="lurk" bulk=600 tags="beast quadruped guardian" mirrors-monster="Timber Beaver" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "timber-beaver-teeth"
+        natural "timber-beaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "timber-beaver-ticking-stopping" "the ticking in the wall stopping"
+    term "cue" "timber-beaver-teeth-showing-orange" "the orange incisors showing at the shield's edge"
+    term "cue" "timber-beaver-ticking-quickening" "the ticking in the wall quickening"
+    term "ability" "timber-beaver-rim-gnaw" "rim gnaw"
+    term "ability" "timber-beaver-strap-gnaw" "strap gnaw"
+    term "equipment" "timber-beaver-teeth" "teeth"
+    term "species" "timber-beaver" "timber beaver" plural="timber beavers"
+}
