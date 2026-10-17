@@ -1,0 +1,198 @@
+pack "world"
+
+floor-life "26" {
+    weather "clear" 280
+    weather "wind" 220
+    weather "overcast" 170
+    weather "fog" 120
+    weather "rain" 130
+    weather "snow" 80
+    weather-note "The weather is the cloud: it comes in over the treeline from the roof, and a party that was walking in a thin side-light is in grey wool with the scree gone under it, and the cold that lies above the last pine closes on it; the seeps darken the roof in patches and drip, and the winter snow lies a morning and is gone by noon, leaving the whole slope singing for an hour."
+    scarce "wood"
+}
+
+location "Turnback" {
+    kind "town"
+    safe #true
+    level-min 29
+    level-max 29
+    inn-price 3750
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Whistle Pass" {
+    kind "village"
+    safe #true
+    level-min 29
+    level-max 29
+    inn-price 3750
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1110 1290
+}
+
+location "Cairnfoot" {
+    kind "village"
+    safe #true
+    level-min 29
+    level-max 29
+    inn-price 3750
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 780 840
+    tavern-session 1140 1320
+}
+
+edge "floor-26-stair" {
+    from "The Tops"
+    to "Turnback"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-pass-road" {
+    from "Turnback"
+    to "Whistle Pass"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-26-spring-road" {
+    from "Whistle Pass"
+    to "Cairnfoot"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+town "Turnback" {
+    tavern "The Hook"
+    describe "The room is the old dairy round a swing-crane of larch, and a kettle hangs from the crane's hook that is never let go cold, with a ladle beside it on a chain that every hand has worn bright; a half wheel is set to the fire on the hearthstone at every sitting and scraped onto bread by whoever is hungry."
+    house-dish "Hook Scraped Wheel"
+    house-drink "Turnback Gentian Spirit"
+    kitchen-fee 8
+    market-day 2
+    grocer-lacks "Eggs"
+}
+
+town "Whistle Pass" {
+    tavern "The Fire Hut"
+    describe "The hearth is kept through the winter, and in the window over the door a lamp stands every night for anyone coming down in cloud, burning marmot fat that nobody at the pass will say the source of; the benches are along the walls under a ceiling of black larch, and the kettle on the crane is the pass's own."
+    house-dish "Fire Hut Whey Curd"
+    house-drink "Pass Sour Whey"
+    kitchen-fee 8
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Sugar"
+}
+
+town "Cairnfoot" {
+    tavern "The Slide House"
+    describe "The longest house at the springs keeps its public room under the loft, warmed by a kettle-fire that is let go out only to be cleared, with the sound of the melt coming up through the floor from under the stones, and a row of wooden needles and horn buttons laid out on the sill for whoever will take them."
+    house-dish "Slide House Tarn Char"
+    house-drink "Cowberry Cordial"
+    kitchen-fee 8
+    market-day 0
+    grocer-lacks "Cream"
+    grocer-lacks "Eggs"
+    grocer-lacks "Flour"
+    grocer-lacks "Milk"
+}
+
+vendor "turnback-tavern" {
+    location "Turnback"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=58
+    stock "Turnback Gentian Spirit" price=1200
+}
+
+vendor "turnback-grocer" {
+    location "Turnback"
+    smith #false
+    stock "Flour" price=24
+    stock "Salt" price=26
+    stock "Sugar" price=16
+    stock "Cooking Oil" price=15
+    stock "Vinegar" price=9
+    stock "Leaven" price=8
+    stock "Black Pepper" price=19
+    stock "Milk" price=7
+    stock "Butter" price=14
+    stock "Cream" price=52
+}
+
+vendor "turnback-smith" {
+    location "Turnback"
+    smith #true
+}
+
+vendor "turnback-armorer" {
+    location "Turnback"
+    smith #false
+}
+
+vendor "turnback-general" {
+    location "Turnback"
+    smith #false
+    stock "Melt Draught" price=11250
+    stock "Wire Snare" price=36
+    stock "Hunting Bow" price=170
+}
+
+vendor "turnback-apothecary" {
+    location "Turnback"
+    smith #false
+}
+
+vendor "whistle-pass-tavern" {
+    location "Whistle Pass"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=60
+    stock "Pass Sour Whey" price=640
+}
+
+vendor "whistle-pass-grocer" {
+    location "Whistle Pass"
+    smith #false
+    stock "Flour" price=26
+    stock "Salt" price=27
+    stock "Cooking Oil" price=16
+    stock "Vinegar" price=9
+    stock "Leaven" price=8
+    stock "Black Pepper" price=20
+    stock "Milk" price=7
+    stock "Butter" price=14
+}
+
+vendor "cairnfoot-tavern" {
+    location "Cairnfoot"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=62
+    stock "Cowberry Cordial" price=900
+}
+
+vendor "cairnfoot-grocer" {
+    location "Cairnfoot"
+    smith #false
+    stock "Salt" price=24
+    stock "Sugar" price=17
+    stock "Cooking Oil" price=16
+    stock "Vinegar" price=9
+    stock "Leaven" price=8
+    stock "Black Pepper" price=20
+    stock "Butter" price=15
+}
