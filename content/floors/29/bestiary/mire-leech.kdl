@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Mire Leech. A black leech as long as a forearm and as thick as a thumb, that waits in the dark water at a plank's edge with its tail wound round a sedge stem. It takes the ankle of whoever stands at the edge and does not let go.
+
+world {
+    monster "Mire Leech" {
+        level 32
+        col-min 44100
+        col-max 45900
+        drop "Leech Skin" chance=600 quantity=1
+        drop "Leech Jaw Plate" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "mire-leech-head-lifting-from-the-stem"
+    cue "mire-leech-body-swinging-onto-the-plank-edge"
+    cue "mire-leech-tail-tightening-on-the-stem"
+    cue "mire-leech-jaws-settling-flat"
+
+    // The head comes up out of the black water at the plank's edge and the three-jawed mouth closes on an ankle above the boot.
+    ability "mire-leech-ankle-drain" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=20
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="mire-leech-head-lifting-from-the-stem" specificity=1
+        telegraph at=8 cue="mire-leech-body-swinging-onto-the-plank-edge" specificity=3
+        cooldown 100
+    }
+
+    // Tail wound hard round its stem, it hangs from the ankle and drinks, and the fighter's legs go to water while it swells.
+    ability "mire-leech-water-hold" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="mire-leech-tail-tightening-on-the-stem" specificity=1
+        telegraph at=10 cue="mire-leech-jaws-settling-flat" specificity=2
+    }
+
+    equipment "mire-leech-sucker" slot="jaws" natural=#true {
+        weapon family="leech-sucker" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "mire-leech-ankle-drain"
+        grants "mire-leech-water-hold"
+    }
+
+    equipment "mire-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It strikes only at the edge and only at whoever stands there, and the drain does not stop of itself, so the fight is over when the leech is off. Cartfast carries salt in a twist and a coal in a tin for it, and a party with neither keeps off the edge of the plank.
+    species "mire-leech" body="serpent" doctrine="skilled" bulk=120 tags="serpent ambusher" mirrors-monster="Mire Leech" {
+        attribute "might" 8
+        attribute "agility" 10
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mire-leech-sucker"
+        natural "mire-leech-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mire-leech-head-lifting-from-the-stem" "the head lifting from the sedge stem"
+    term "cue" "mire-leech-body-swinging-onto-the-plank-edge" "the black body swinging in against the plank edge"
+    term "cue" "mire-leech-tail-tightening-on-the-stem" "the tail tightening on its stem"
+    term "cue" "mire-leech-jaws-settling-flat" "the jaws settling flat on the skin"
+    term "ability" "mire-leech-ankle-drain" "ankle drain"
+    term "ability" "mire-leech-water-hold" "water hold"
+    term "equipment" "mire-leech-sucker" "sucker"
+    term "species" "mire-leech" "mire leech" plural="mire leeches"
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Trap Lynx. A thinner lynx that follows a trapper's line from set to set to take what is caught, hare, marten and mink, and nothing it has had to kill. When the sets are empty it takes what is carried.
+
+world {
+    monster "Trap Lynx" {
+        level 32
+        col-min 44300
+        col-max 46100
+        drop "Cut Pack Strap" chance=620 quantity=1
+        drop "Sprung Trap Spring" chance=210 quantity=1
+    }
+}
+
+battle {
+    cue "trap-lynx-eyes-on-the-pack"
+    cue "trap-lynx-claws-hooking-under-a-strap"
+    cue "trap-lynx-shoulders-dropping-low"
+
+    // A claw hooks under the strap of the pack and cuts it, and the pack and the balance of the fighter go together.
+    ability "trap-lynx-strap-cut" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="trap-lynx-eyes-on-the-pack" specificity=1
+        telegraph at=12 cue="trap-lynx-claws-hooking-under-a-strap" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A quick double rake along the line of the spine, taken on the run and not stopped for.
+    ability "trap-lynx-line-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="slash"
+        telegraph at=0 cue="trap-lynx-shoulders-dropping-low" specificity=2
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "trap-lynx-claws" slot="jaws" natural=#true {
+        weapon family="trap-lynx-claws" power=4 channel="slash" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "trap-lynx-strap-cut"
+        grants "trap-lynx-line-rake"
+    }
+
+    equipment "trap-lynx-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It goes for the pack on a fighter's back, cuts the strap and runs with it across the water, and a fighter with nothing on his back is little to it. Its break-off is a run along the line, and it comes back by the same way.
+    species "trap-lynx" body="quadruped" doctrine="harry" bulk=800 tags="beast quadruped skirmisher" mirrors-monster="Trap Lynx" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "trap-lynx-claws"
+        natural "trap-lynx-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "trap-lynx-eyes-on-the-pack" "the eyes on the pack and not the face"
+    term "cue" "trap-lynx-claws-hooking-under-a-strap" "the claws hooking under a strap"
+    term "cue" "trap-lynx-shoulders-dropping-low" "the shoulders dropping low to the planks"
+    term "ability" "trap-lynx-strap-cut" "strap cut"
+    term "ability" "trap-lynx-line-rake" "line rake"
+    term "equipment" "trap-lynx-claws" "claws"
+    term "species" "trap-lynx" "trap lynx" plural="trap lynxes"
+}

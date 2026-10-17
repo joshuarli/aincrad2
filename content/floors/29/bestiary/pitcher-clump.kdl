@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Pitcher Clump. A clump of red-veined leaves rolled into pitchers a bucket deep on a hummock beside the planks, each half full of rainwater and drowned flies, with a waxed lip and a throat lined with downward hairs. It does not move and it does not follow.
+
+world {
+    monster "Pitcher Clump" {
+        level 32
+        col-min 44000
+        col-max 45400
+        drop "Pitcher Leaf" chance=600 quantity=1
+        drop "Pitcher Throat Hair" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "pitcher-clump-lip-glistening-at-the-mouth"
+    cue "pitcher-clump-hairs-leaning-inward"
+    cue "pitcher-clump-leaf-rim-curling"
+
+    // The pitcher folds round a foot that went in to the ankle and the hairs lock down on it.
+    ability "pitcher-clump-foot-in-the-pitcher" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="pitcher-clump-lip-glistening-at-the-mouth" specificity=1
+        telegraph at=14 cue="pitcher-clump-hairs-leaning-inward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The downward hairs close one more notch on the held foot, and the fighter's strength goes into the pull and does not come back.
+    ability "pitcher-clump-hairs-closing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=25
+            }
+        }
+        telegraph at=0 cue="pitcher-clump-leaf-rim-curling" specificity=2
+        cooldown 80
+    }
+
+    equipment "pitcher-clump-leaves" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "pitcher-clump-foot-in-the-pitcher"
+        grants "pitcher-clump-hairs-closing"
+    }
+
+    equipment "pitcher-clump-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A foot that goes into a pitcher goes to the ankle and is held, and the more the fighter pulls the harder the hairs lock; a party that goes round the hummock is not touched. The foot is cut free at the leaf's rim with a knife.
+    species "pitcher-clump" body="plant" doctrine="lurk" bulk=600 tags="plant ambusher" mirrors-monster="Pitcher Clump" {
+        attribute "might" 11
+        attribute "agility" 2
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pitcher-clump-leaves"
+        natural "pitcher-clump-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pitcher-clump-lip-glistening-at-the-mouth" "the waxed lip glistening at the mouth of a pitcher"
+    term "cue" "pitcher-clump-hairs-leaning-inward" "the throat hairs leaning inward"
+    term "cue" "pitcher-clump-leaf-rim-curling" "the leaf rim curling inward"
+    term "ability" "pitcher-clump-foot-in-the-pitcher" "foot in the pitcher"
+    term "ability" "pitcher-clump-hairs-closing" "hairs closing"
+    term "equipment" "pitcher-clump-leaves" "leaves"
+    term "species" "pitcher-clump" "pitcher clump" plural="pitcher clumps"
+}

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 29: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Lichen Pack" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9580
+        sell-price 2395
+    }
+
+    remedy "Lichen Pack" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cranberry Steep" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9150
+        sell-price 2287
+    }
+
+    remedy "Cranberry Steep" {
+        kind "slow-draught"
+        heals 2210
+    }
+
+    item "Gum and Fat Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 17400
+        sell-price 4350
+    }
+
+    remedy "Gum and Fat Salve" {
+        kind "antidote"
+    }
+
+    item "Pole-Bearer's Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 21400
+        sell-price 5350
+    }
+
+    remedy "Pole-Bearer's Tonic" {
+        kind "tonic"
+    }
+
+    item "Smudge Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9330
+        sell-price 2332
+    }
+
+    remedy "Smudge Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Coal Tin" {
+        rarity "common"
+        kind "consumable"
+        buy-price 10700
+        sell-price 2675
+    }
+
+    remedy "Coal Tin" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "lichen-pack" ability="bind-wound" mirrors-item="Lichen Pack"
+    item "cranberry-steep" ability="drink-slow-draught" mirrors-item="Cranberry Steep"
+    item "gum-and-fat-salve" ability="drink-antidote" mirrors-item="Gum and Fat Salve"
+    item "pole-bearers-tonic" ability="drink-tonic" mirrors-item="Pole-Bearer's Tonic"
+    item "smudge-pot" ability="throw-smoke" mirrors-item="Smudge Pot"
+    item "coal-tin" ability="throw-flask" mirrors-item="Coal Tin"
+}

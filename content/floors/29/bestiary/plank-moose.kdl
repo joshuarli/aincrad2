@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Plank Moose. A moose that stands belly-deep in the black water beside the way, still as a stump, and does nothing at all until the planks shake. Then it comes out onto them, in front of a party or behind, and shoulders.
+
+world {
+    monster "Plank Moose" {
+        level 33
+        col-min 46000
+        col-max 48200
+        drop "Splintered Plank" chance=580 quantity=1
+        drop "Moose Hoof" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "plank-moose-water-streaming-from-the-flanks"
+    cue "plank-moose-palms-lowering-to-the-planks"
+    cue "plank-moose-weight-coming-onto-the-forelegs"
+    cue "plank-moose-hoof-lifting-over-a-board"
+    cue "plank-moose-hoof-coming-onto-a-board-end"
+
+    // It wades out onto the boards and puts a shoulder into the nearest fighter, and the planks go down under both.
+    ability "plank-moose-shoulder-on-the-boards" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="plank-moose-water-streaming-from-the-flanks" specificity=1
+        telegraph at=16 cue="plank-moose-palms-lowering-to-the-planks" specificity=2
+        telegraph at=24 cue="plank-moose-weight-coming-onto-the-forelegs" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A hoof the size of a plate comes down on the end of a plank, and the whole length of the way jumps under the party.
+    ability "plank-moose-board-shake" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=90
+            }
+        }
+        telegraph at=0 cue="plank-moose-hoof-lifting-over-a-board" specificity=1
+        telegraph at=14 cue="plank-moose-hoof-coming-onto-a-board-end" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "plank-moose-hooves" slot="jaws" natural=#true {
+        weapon family="plank-moose-hooves" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "plank-moose-shoulder-on-the-boards"
+        grants "plank-moose-board-shake"
+    }
+
+    equipment "plank-moose-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    // The way is the whole of its ground and a step is what wakes it: a party that crosses at the carrier's shuffle is not noticed, and one that comes at a run is met. A palm antler broken as it comes out is the part that carries off whole.
+    species "plank-moose" body="ox" doctrine="lurk" bulk=6000 tags="beast ox ambusher" mirrors-monster="Plank Moose" {
+        attribute "might" 18
+        attribute "agility" 7
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "plank-moose-hooves"
+        natural "plank-moose-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "plank-moose-water-streaming-from-the-flanks" "water streaming from the flanks"
+    term "cue" "plank-moose-palms-lowering-to-the-planks" "the palm antlers lowering to the planks"
+    term "cue" "plank-moose-weight-coming-onto-the-forelegs" "the weight coming onto the forelegs"
+    term "cue" "plank-moose-hoof-lifting-over-a-board" "a hoof lifting over a board"
+    term "cue" "plank-moose-hoof-coming-onto-a-board-end" "the hoof coming down on a board end"
+    term "ability" "plank-moose-shoulder-on-the-boards" "shoulder on the boards"
+    term "ability" "plank-moose-board-shake" "board shake"
+    term "equipment" "plank-moose-hooves" "hooves"
+    term "species" "plank-moose" "plank moose" plural="plank moose"
+}

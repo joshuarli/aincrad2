@@ -1,0 +1,139 @@
+pack "world"
+
+floor-life "29" {
+    weather "overcast" 280
+    weather "clear" 210
+    weather "rain" 170
+    weather "fog" 140
+    weather "heat" 110
+    weather "wind" 50
+    weather "snow" 40
+    weather-note "The flies are the weather: the blackfly come with the sun and drop at dusk, the mosquitoes rise from every standing pool, and in every month single flakes of snow come over the north rim on the wind, melt on the first spruce they touch and never reach the water."
+    scarce "wood"
+}
+
+location "Cartfast" {
+    kind "town"
+    safe #true
+    level-min 33
+    level-max 33
+    inn-price 4341
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Flyyear" {
+    kind "village"
+    safe #true
+    level-min 33
+    level-max 33
+    inn-price 4341
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-29-stair" {
+    from "Wind Court"
+    to "Cartfast"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-29-way" {
+    from "Cartfast"
+    to "Flyyear"
+    minutes 150
+    hidden #false
+    encounter-rate 0
+}
+
+town "Cartfast" {
+    tavern "The Patched Pane"
+    describe "The Patched Pane faces the Salt Hole across the street, and its window is a quilt of scraped hide, horn and one piece of lamp-glass, patched since a moose put its head through the pane in the first winter; the fireweed tea comes with a lid on the cup, and the cordial is poured from a clay jar."
+    house-dish "Hare Pot"
+    house-drink "Cloudberry Cordial"
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Flyyear" {
+    tavern "The Shut Cabin"
+    describe "The Shut Cabin has a stone on its latch from the thaw to the quiet, and the first six who come up the way take it off; inside, shelves run along both walls, two deep, and the stove-house across the yard keeps a pot of tea that anyone may pour from."
+    house-dish "Sedge Rat with Cranberries"
+    house-drink "Fireweed Tea"
+    kitchen-fee 6
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+
+vendor "cartfast-tavern" {
+    location "Cartfast"
+    smith #false
+    stock "Small Beer" price=8
+    stock "Fireweed Tea" price=745
+    stock "Cloudberry Cordial" price=1400
+}
+
+vendor "cartfast-grocer" {
+    location "Cartfast"
+    smith #false
+    stock "Flour" price=18
+    stock "Salt" price=42
+    stock "Leaven" price=10
+    stock "Vinegar" price=14
+}
+
+vendor "cartfast-smith" {
+    location "Cartfast"
+    smith #true
+}
+
+vendor "cartfast-armorer" {
+    location "Cartfast"
+    smith #false
+}
+
+vendor "cartfast-general" {
+    location "Cartfast"
+    smith #false
+    stock "Sphagnum Draught" price=13023
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "cartfast-apothecary" {
+    location "Cartfast"
+    smith #false
+}
+
+vendor "flyyear-tavern" {
+    location "Flyyear"
+    smith #false
+    stock "Small Beer" price=8
+    stock "Fireweed Tea" price=745
+}
+
+vendor "flyyear-grocer" {
+    location "Flyyear"
+    smith #false
+    stock "Flour" price=19
+    stock "Salt" price=44
+    stock "Leaven" price=10
+    stock "Vinegar" price=14
+}

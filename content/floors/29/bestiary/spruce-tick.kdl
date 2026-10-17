@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Spruce Tick. A tick, small, flat and grey-brown, that waits at the tip of a dead spruce twig for a neck or a collar to pass under it. It drops, burrows in and swells on the blood it takes over days.
+
+world {
+    monster "Spruce Tick" {
+        level 32
+        col-min 43800
+        col-max 45000
+        drop "Tick Husk" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "spruce-tick-legs-curling-at-the-twig-tip"
+    cue "spruce-tick-twig-tip-dipping-over-a-collar"
+    cue "spruce-tick-body-flattening-on-the-skin"
+
+    // It lets go of the twig and lands on the back of a neck with its mouthparts already out.
+    ability "spruce-tick-neck-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=100
+            }
+        }
+        telegraph at=0 cue="spruce-tick-legs-curling-at-the-twig-tip" specificity=1
+        telegraph at=14 cue="spruce-tick-twig-tip-dipping-over-a-collar" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Fixed in the skin, it swells a little with every breath and the fighter's strength goes out into it.
+    ability "spruce-tick-slow-drain" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=25
+            }
+        }
+        telegraph at=0 cue="spruce-tick-body-flattening-on-the-skin" specificity=2
+        cooldown 80
+    }
+
+    equipment "spruce-tick-mouthparts" slot="jaws" natural=#true {
+        weapon family="tick-mouthparts" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "spruce-tick-neck-drop"
+        grants "spruce-tick-slow-drain"
+    }
+
+    equipment "spruce-tick-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The fight is with finding it, not with the tick: it is slow and small and what it takes it takes slowly, so a careless collar costs less than a careless lintel. Crushed, it leaves its head in the skin, and Cartfast hangs a notched stick at every door to lift one out whole.
+    species "spruce-tick" body="spider" doctrine="lurk" bulk=40 tags="spider ambusher" mirrors-monster="Spruce Tick" {
+        attribute "might" 6
+        attribute "agility" 6
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spruce-tick-mouthparts"
+        natural "spruce-tick-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spruce-tick-legs-curling-at-the-twig-tip" "the legs curling at the tip of the twig"
+    term "cue" "spruce-tick-twig-tip-dipping-over-a-collar" "the twig tip dipping over a collar"
+    term "cue" "spruce-tick-body-flattening-on-the-skin" "the body flattening on the skin"
+    term "ability" "spruce-tick-neck-drop" "neck drop"
+    term "ability" "spruce-tick-slow-drain" "slow drain"
+    term "equipment" "spruce-tick-mouthparts" "mouthparts"
+    term "species" "spruce-tick" "spruce tick" plural="spruce ticks"
+}

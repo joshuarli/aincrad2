@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Hummock Peeper. A frog the size of a loaf and the colour of sphagnum that sits on a hummock at a pool's lip, the first thing on the planks. It bites without venom and leaps at nothing it can clear; what it does is sing.
+
+world {
+    monster "Hummock Peeper" {
+        level 32
+        col-min 43800
+        col-max 44800
+        drop "Peeper Skin" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "hummock-peeper-throat-swelling"
+    cue "hummock-peeper-mouth-opening-on-a-held-note"
+
+    // It throws up its head and takes one note, and from every hummock along the string another throat answers.
+    ability "hummock-peeper-taking-up-the-note" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "summon" species="hummock-peeper" count=2
+        telegraph at=0 cue="hummock-peeper-throat-swelling" specificity=1
+        telegraph at=8 cue="hummock-peeper-mouth-opening-on-a-held-note" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // A leap from the hind legs that clears nothing and lands on a shin.
+    ability "hummock-peeper-hind-leg-leap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt"
+        interrupt by="stagger"
+    }
+
+    equipment "hummock-peeper-body" slot="jaws" natural=#true {
+        weapon family="peeper-body" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hummock-peeper-taking-up-the-note"
+        grants "hummock-peeper-hind-leg-leap"
+    }
+
+    equipment "hummock-peeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // It is the easiest fight on the floor and the one that costs most if it is left to finish: one takes up a note and forty answer within a breath, the whole string of pools roars, and the footfalls of whatever is coming up behind are lost in it. Kill it before it sings.
+    species "hummock-peeper" body="amphibian" doctrine="bold" bulk=40 tags="amphibian fodder" mirrors-monster="Hummock Peeper" {
+        attribute "might" 5
+        attribute "agility" 13
+        attribute "endurance" 6
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hummock-peeper-body"
+        natural "hummock-peeper-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hummock-peeper-throat-swelling" "the throat swelling to a pale bubble"
+    term "cue" "hummock-peeper-mouth-opening-on-a-held-note" "the mouth opening on a held note"
+    term "ability" "hummock-peeper-taking-up-the-note" "taking up the note"
+    term "ability" "hummock-peeper-hind-leg-leap" "hind-leg leap"
+    term "equipment" "hummock-peeper-body" "body"
+    term "species" "hummock-peeper" "hummock peeper" plural="hummock peepers"
+}

@@ -1,0 +1,225 @@
+// Imported from content cards.
+// Black Pool Leech, the field boss of floor 29, whose fall opens the way into its labyrinth. A leech the length of a boat that lies in the black pool in the core, where the tower stands on its drowned hummock; the plank spur to the tower's first window crosses the pool where it lies. It drains whoever stands in the water and fastens on whoever stands on the boards.
+
+world {
+    pattern "The Pool" {
+    }
+
+    pattern "The Clamp" {
+    }
+
+    pattern "The Salt Pinch" {
+    }
+
+    boss "Black Pool Leech" {
+        location "The Black Pool"
+        sentinel "Mire Leech"
+        reward "Ringed Hide Cloak"
+        recommended-power 5280
+        xp 25300
+        col 116430
+        raid-min-level 32
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Pool" hp=924
+        phase 2 below-hp=450 pattern="The Clamp" hp=756
+    }
+}
+
+battle {
+    cue "black-pool-leech-pool-going-still"
+    cue "black-pool-leech-planks-sinking-a-finger"
+    cue "black-pool-leech-black-back-under-the-boards"
+    cue "black-pool-leech-ripple-turning-back-on-itself"
+    cue "black-pool-leech-mouth-ring-breaking-the-skin"
+    cue "black-pool-leech-sucker-end-lifting"
+    cue "black-pool-leech-ring-of-teeth-opening"
+    cue "black-pool-leech-sucker-end-over-a-fighter"
+    cue "black-pool-leech-body-pulsing-along-its-length"
+    cue "black-pool-leech-rings-swelling-at-the-clamp"
+    cue "black-pool-leech-sucker-end-curling-from-the-salt"
+
+    // Every fighter standing in the water feels the pool close on the legs at once, and what is taken is taken from all of them together.
+    ability "black-pool-leech-pool-drain" tags="melee area pointed natural the-pool" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=25
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="black-pool-leech-pool-going-still" specificity=1
+        telegraph at=12 cue="black-pool-leech-planks-sinking-a-finger" specificity=2
+        telegraph at=18 cue="black-pool-leech-black-back-under-the-boards" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The head comes up out of the pool under the nearest fighter in a ring of teeth and throws him back onto the boards.
+    ability "black-pool-leech-surge-bite" tags="melee heavy pointed natural the-pool" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="black-pool-leech-ripple-turning-back-on-itself" specificity=1
+        telegraph at=16 cue="black-pool-leech-mouth-ring-breaking-the-skin" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The sucker end comes down on one fighter and the ring of teeth shuts, and the leech does not move from him.
+    ability "black-pool-leech-planks-clamp" tags="melee heavy pointed natural the-clamp" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=100
+                effect "drain" gauge="stamina" amount=20
+            }
+        }
+        telegraph at=0 cue="black-pool-leech-sucker-end-lifting" specificity=1
+        telegraph at=14 cue="black-pool-leech-ring-of-teeth-opening" specificity=2
+        telegraph at=24 cue="black-pool-leech-sucker-end-over-a-fighter" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Fastened to its fighter, it drinks in long pulls, and the drain runs on between one clamp and the next.
+    ability "black-pool-leech-held-drain" tags="melee skill pointed natural the-clamp" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=25
+                effect "apply-status" "bleeding" ticks=90
+            }
+        }
+        telegraph at=0 cue="black-pool-leech-body-pulsing-along-its-length" specificity=1
+        telegraph at=8 cue="black-pool-leech-rings-swelling-at-the-clamp" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The clamp the old story gives it, which lets go at a pinch of salt; what the salt does is make it close harder for a count, and the one who stopped to salt is drained.
+    ability "black-pool-leech-salted-clamp" tags="melee heavy pointed natural the-salt-pinch" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3000 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+                effect "drain" gauge="stamina" amount=30
+            }
+        }
+        telegraph at=0 cue="black-pool-leech-sucker-end-lifting" specificity=1
+        telegraph at=16 cue="black-pool-leech-sucker-end-curling-from-the-salt" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "black-pool-leech-sucker" slot="jaws" natural=#true {
+        weapon family="sucker" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "black-pool-leech-pool-drain"
+        grants "black-pool-leech-surge-bite"
+        grants "black-pool-leech-planks-clamp"
+        grants "black-pool-leech-held-drain"
+        grants "black-pool-leech-salted-clamp"
+    }
+
+    equipment "black-pool-leech-jaws" slot="natural" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+    }
+
+    equipment "black-pool-leech-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The pool is the tell: the water goes still all at once and the planks beside it sink a finger under it. Break the sucker end, the end that clamps, and the ringed sucker comes away whole.
+    species "black-pool-leech" body="serpent" doctrine="lurk" bulk=3200 tags="serpent boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 9
+        attribute "endurance" 18
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "black-pool-leech-sucker"
+        natural "black-pool-leech-jaws"
+        natural "black-pool-leech-hide"
+        ability "advance"
+    }
+
+    // Lies in the water under the spur with the boards a hand above it and drains whoever stands in the pool; the water goes still before it comes up, and the boards sink a finger when it does.
+    doctrine "black-pool-leech-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="black-pool-leech-surge-bite" target="highest(threat)"
+        rule do="black-pool-leech-pool-drain"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes up onto the planks and fastens on one fighter at a time; the drain does not stop until that fighter is free, and the small leeches of the pool come up on the boards behind it.
+    doctrine "black-pool-leech-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="black-pool-leech-planks-clamp" target="highest(threat)"
+        rule do="black-pool-leech-held-drain" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Black Pool Leech" species="black-pool-leech" sentinel="mire-leech" {
+        phase below=1000 doctrine="black-pool-leech-phase-1"
+        phase below=450 doctrine="black-pool-leech-phase-2" adds=2 status="braced"
+        pattern "The Pool" tag="the-pool"
+        pattern "The Clamp" tag="the-clamp"
+        pattern "The Salt Pinch" tag="the-salt-pinch"
+        drop part="head" item="Black Pool Leech's Ringed Sucker"
+    }
+}
+
+text {
+    term "cue" "black-pool-leech-pool-going-still" "the pool going still all at once"
+    term "cue" "black-pool-leech-planks-sinking-a-finger" "the planks beside the pool sinking a finger under the water"
+    term "cue" "black-pool-leech-black-back-under-the-boards" "a black back sliding under the boards"
+    term "cue" "black-pool-leech-ripple-turning-back-on-itself" "the ripple turning back on itself under the spur"
+    term "cue" "black-pool-leech-mouth-ring-breaking-the-skin" "a ring of jaws breaking the skin of the water"
+    term "cue" "black-pool-leech-sucker-end-lifting" "the sucker end lifting off the boards"
+    term "cue" "black-pool-leech-ring-of-teeth-opening" "the ring of teeth opening wide"
+    term "cue" "black-pool-leech-sucker-end-over-a-fighter" "the sucker end hanging over one fighter"
+    term "cue" "black-pool-leech-body-pulsing-along-its-length" "the whole body pulsing along its length"
+    term "cue" "black-pool-leech-rings-swelling-at-the-clamp" "the rings swelling at the clamp"
+    term "cue" "black-pool-leech-sucker-end-curling-from-the-salt" "the sucker end curling from the pinch laid on it"
+    term "ability" "black-pool-leech-pool-drain" "pool drain"
+    term "ability" "black-pool-leech-surge-bite" "surge bite"
+    term "ability" "black-pool-leech-planks-clamp" "planks clamp"
+    term "ability" "black-pool-leech-held-drain" "held drain"
+    term "ability" "black-pool-leech-salted-clamp" "salted clamp"
+    term "equipment" "black-pool-leech-sucker" "sucker end"
+    term "equipment" "black-pool-leech-jaws" "jaws"
+    term "species" "black-pool-leech" "black pool leech" plural="black pool leeches"
+}
