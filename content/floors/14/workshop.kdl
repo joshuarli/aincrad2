@@ -107,4 +107,717 @@ world {
         harvest part="right-hand" state="severed"
         chance 250
     }
+
+
+    item "Haldane's Eel Oil" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Haldane's Eel Oil" {
+        from how="fish" id="Haldane's Drain"
+        chance 1000
+    }
+
+    item "Ringed Pike's Ring" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Ringed Pike's Ring" {
+        from how="fish" id="Culcheth's Hole"
+        chance 1000
+    }
+
+    item "Hag Yew Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Hag Yew Stave" {
+        from how="chest" id="hags-yew-fork"
+        chance 1000
+    }
+
+    item "Red-Fired Brick" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Red-Fired Brick" {
+        from how="chest" id="roasting-rack-brick-niche"
+        chance 1000
+    }
+
+    item "Sluice Chain" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sluice Chain" {
+        from how="quest" id="the-sluice-boards"
+        chance 1000
+    }
+
+    item "Barge Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-barge-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Barge Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Bar and Bog Oak"
+    }
+
+    item "Landing Bar Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-landing-bar-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Landing Bar Sword" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Bar and Bog Oak"
+    }
+
+    item "Adder-Skin Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-adder-skin-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Adder-Skin Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Wool and Eel Oil"
+    }
+
+    item "Oiled Felt Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-oiled-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Oiled Felt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Wool and Eel Oil"
+    }
+
+    item "Iron-Banded Beater" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-iron-banded-beater" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Iron-Banded Beater" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Bar and Bog Oak"
+    }
+
+    item "Yoke Staff" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-yoke-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Yoke Staff" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Dug Oak"
+    }
+
+    item "Scute-Plated Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scute-plated-cap" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Scute-Plated Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Bar and Bog Oak"
+    }
+
+    item "Frogskin Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-frogskin-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Frogskin Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Wool and Eel Oil"
+    }
+
+    item "Jelly-Wick Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Jelly-Wick Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-jelly-wick-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Jelly-Wick Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Bar and Bog Oak"
+    }
+
+    item "Moss Pallet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Moss Pallet" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-moss-pallet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Moss Pallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Wool and Eel Oil"
+    }
+
+    item "Bog-Oak Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Bog-Oak Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-bog-oak-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Bog-Oak Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Dug Oak"
+    }
+
+    item "Alder Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Alder Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-alder-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Alder Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Dug Oak"
+    }
+
+    item "Drain Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Drain Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Haldane's Eel"
+        opens "The Ringed Pike"
+    }
+
+    recipe "make-drain-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Drain Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Hag Yew Stave" 1
+        in-book "Dug Oak"
+    }
+
+    item "Snapper Hook Gaff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-snapper-hook-gaff" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Snapper Hook Gaff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Great Snapper's Beak Hook" 1
+        in-book "Beneath the Stacks"
+    }
+
+    item "Cutter's Long Slane" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "sword"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cutters-long-slane" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Cutter's Long Slane" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Row Spade" 1
+        in-book "Beneath the Stacks"
+    }
+
+    item "Pike-Ring Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pike-ring-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pike-Ring Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Ringed Pike's Ring" 1
+        in-book "Beneath the Stacks"
+    }
+
+    item "Peat Creel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Peat Creel" {
+        kind "chest"
+        comfort 2
+    }
+
+    recipe "make-peat-creel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Peat Creel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Unspilt Creel" 1
+        in-book "Dug Oak"
+    }
+
+    item "Kiln-Brick Stove" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Kiln-Brick Stove" {
+        kind "stove"
+        comfort 2
+    }
+
+    recipe "make-kiln-brick-stove" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Kiln-Brick Stove" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 107
+        part "fittings" 1
+        key "Red-Fired Brick" 1
+        in-book "Beneath the Stacks"
+    }
+
+    item "High Quay Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "High Quay Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-high-quay-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "High Quay Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "fibre" 107
+        part "fittings" 1
+        key "Sluice Chain" 1
+        in-book "The Quay Post Rule"
+    }
+
+    item "Eel Oil Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Eel Oil Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "eel-oil-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Eel Oil Salve" qty=3
+        difficulty 840
+        minutes 90
+        ingredient "Bogbean Leaf" 2
+        ingredient-of "greens" 3
+        key "Haldane's Eel Oil" 1
+        in-book "Moss and Bogbean"
+    }
+
+    item "Rosette Mantle" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 42
+        durability 460
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rosette-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Rosette Mantle" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1500
+        fuel "fibre" 400
+        part "fittings" 1
+        key "Great Sundew's Rosette" 1
+        in-book "The Dyer's Red"
+    }
+
+    recipe "shape-alder-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Dug Oak"
+    }
+
+    recipe "fit-bar-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Bar and Bog Oak"
+    }
+}
+
+battle {
+    equipment "barge-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Barge Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "landing-bar-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Landing Bar Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "adder-skin-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Adder-Skin Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "oiled-felt-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Oiled Felt Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "iron-banded-beater" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Iron-Banded Beater" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "yoke-staff" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Yoke Staff" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "scute-plated-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Scute-Plated Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "frogskin-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Frogskin Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "snapper-hook-gaff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Snapper Hook Gaff" {
+        weapon family="spear" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "cutter-s-long-slane" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Cutter's Long Slane" {
+        weapon family="sword" power=34 channel="slash" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "pike-ring-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Pike-Ring Knife" {
+        weapon family="knife" power=33 channel="slash" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "rosette-mantle" slot="torso" integrity=460 encumbrance=8 mirrors-item="Rosette Mantle" {
+        armor layer=2 {
+            covers "torso" 780
+            covers "arm" 400
+            protection "slash" 11
+            protection "pierce" 9
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "barge-hook" "Barge Hook"
+    term "equipment" "landing-bar-sword" "Landing Bar Sword"
+    term "equipment" "adder-skin-jerkin" "Adder-Skin Jerkin"
+    term "equipment" "oiled-felt-cap" "Oiled Felt Cap"
+    term "equipment" "iron-banded-beater" "Iron-Banded Beater"
+    term "equipment" "yoke-staff" "Yoke Staff"
+    term "equipment" "scute-plated-cap" "Scute-Plated Cap"
+    term "equipment" "frogskin-gloves" "Frogskin Gloves"
+    term "equipment" "snapper-hook-gaff" "Snapper Hook Gaff"
+    term "equipment" "cutter-s-long-slane" "Cutter's Long Slane"
+    term "equipment" "pike-ring-knife" "Pike-Ring Knife"
+    term "equipment" "rosette-mantle" "Rosette Mantle"
 }

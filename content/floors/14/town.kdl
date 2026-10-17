@@ -100,27 +100,30 @@ vista "The Two Skies" {
 errand "the-sluice-boards" {
     title "The Sluice Boards"
     giver "Wyke's Landing"
-    summary "A bog with one drain has one place to burst, and the Landing keeps the sluice boards at its quay as a town keeps a dam. The boards have shrunk in the dry weeks and need shims of dug oak and sacking to seat them again before the roof next weeps, and the quay pays for three splinters of bog oak and six lengths of sacking taken off the dead."
+    summary "A bog with one drain has one place to burst, and the Landing keeps the sluice boards at its quay as a town keeps a dam. The boards have shrunk in the dry weeks and need shims of dug oak and sacking to seat them again before the roof next weeps, and the quay pays for three splinters of bog oak and six lengths of sacking taken off the dead, and hands over the old chain that worked the boards before the new one was hung."
     needs "Bog Oak Splinter" 3
     needs "Sodden Sacking" 6
+    reward-key "Sluice Chain"
     reward-col 4200
 }
 
 errand "wicks-for-the-high-lamps" {
     title "Wicks for the High Lamps"
     giver "Wyke's Landing"
-    summary "A light that moves with no window round it is no lamp, and the Landing hangs its own high and still on the quay posts. The lamp-keeper is out of wick, and pays for five lumps of the pale jelly the walking lights are made of and four hanks of sundew hair to twist it on."
+    summary "A light that moves with no window round it is no lamp, and the Landing hangs its own high and still on the quay posts. The lamp-keeper is out of wick, and pays for five lumps of the pale jelly the walking lights are made of and four hanks of sundew hair to twist it on, and lends the rule by which the quay posts were set to carry a lamp high and still."
     needs "Wick Jelly" 5
     needs "Sundew Hair" 4
+    reward-book "The Quay Post Rule"
     reward-col 3100
 }
 
 errand "creels-for-the-stack" {
     title "Creels for the Stack"
     giver "Carew's Stack"
-    summary "The stackers lift what the Landing needs out of Carew's old stacks in creels, and the creels wear out faster than the withies to mend them come out of the Carr. The Stack pays for six withies taken from the dead who still carry theirs, and sacking to line them."
+    summary "The stackers lift what the Landing needs out of Carew's old stacks in creels, and the creels wear out faster than the withies to mend them come out of the Carr. The Stack pays for six withies taken from the dead who still carry theirs, and sacking to line them, with a side of the eel it has hung to smoke."
     needs "Creel Withy" 6
     needs "Sodden Sacking" 3
+    reward-ingredient "Stack Hung Eel"
     reward-col 4500
 }
 
@@ -147,6 +150,9 @@ vendor "wykes-landing-grocer" {
     stock "Black Pepper" price=14
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
+    stock "Kale Seed" price=4
+    stock "Moss Berry Runners" price=7
+    stock "Bogbean Rhizomes" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -199,10 +205,21 @@ vendor "carews-stack-grocer" {
     stock "Black Pepper" price=15
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
+    stock "Kale Seed" price=4
+    stock "Moss Berry Runners" price=7
+    stock "Bogbean Rhizomes" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "wykes-landing-general" {
+    stock "Bar and Bog Oak" price=8350
+    stock "Wool and Eel Oil" price=5850
+    stock "The Long Hearth" price=5010
+    stock "Moss and Bogbean" price=5850
+    stock "The Drain, the Cuttings and the Hole" price=3340
 }

@@ -444,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,14,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
@@ -480,3 +480,27 @@ Silt Lamprey	fish	11	dangerous-unless-prepared	violent-sickness	400	cook-through
 Ferrar's Tench	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Dry-Year Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Yew Aril	fruit	64,65	dangerous-unless-prepared	poisoning		dress	The red cup is sweet and safe once the hard seed is spat; the seed in it is the poison.
+Drain Roach	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Peat Crucian	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cutting Perch	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Marl Bream	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ash Trout	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Ringed Pike	fish	14	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Marl Crayfish	fish	14	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw marl crayfish carry gut germs from the shell beds and must be boiled through.
+Drain Eel	fish	14	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Haldane's Eel	fish	14	dangerous-unless-prepared	violent-sickness	400	cook-through	The blood of Haldane's Eel holds the common eel's toxin in a stronger dose, and only a long cook breaks it down.
+Frog Leg Bait	bait	14	dangerous-unless-prepared	food-poisoned		cook-through	Raw frog carries gut germs and is not eaten uncooked.
+Crayfish Tail Bait	bait	14	dangerous-unless-prepared	food-poisoned		cook-through	Crayfish tail meat from the shell beds carries gut germs and must be boiled before it is eaten.
+Crane-Fly Grub Bait	bait	14	safe-raw				Safe raw; analogue: leatherjacket grub bait
+Stack Hung Eel	fish	14	safe-raw				Safe raw; analogue: hard-smoked eel (cured)
+Landing Kale	greens	14	safe-raw				Safe raw; analogue: kale
+Moss Berries	fruit	14	safe-raw				Safe raw; analogue: bog cranberry (sharp)
+Bogbean Leaf	greens	14	dangerous-unless-prepared	violent-sickness	400	boil	Raw bogbean is bitter and emetic, and boiling it in plenty of water makes it the tonic the Landing drinks for the joints.
+Sedge Hearts	greens	14	safe-raw				Safe raw; analogue: young sedge shoot (tender heart)
+Carr Brittlegill	mushroom	14	dangerous-unless-prepared	food-poisoned		cook-through	Brittlegill is good on the fire but carries a gut irritant that makes a raw one sickening, and it is eaten only cooked through.
+Carr Sickener	mushroom	14	poisonous-raw	violent-sickness		none	The sickener empties anyone who eats it, and cooking does not take the harm out.
+Carr Birch Sap	sweet	14	safe-raw				Safe raw; analogue: birch sap
+Willow Bark	spice	14	safe-raw				Safe raw; analogue: willow bark (bitter; spice amount)
+Keg Butter	dairy	14	safe-raw				Safe raw; analogue: salted keg butter (strong as cheese)
+Grave Wax	dairy	14	poisonous-raw	violent-sickness		none	It is what the dead turn to in the moss, and it is as poisonous cooked as raw.
+Finger Heather	spice	14	safe-raw				Safe raw; analogue: heather tips (spice amount)

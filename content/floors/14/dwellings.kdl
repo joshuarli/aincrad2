@@ -80,6 +80,7 @@ dwelling "The Weigher's House" {
     feature "larder"
     feature "shopfront"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The house of the keeper of the weighing hall, on the quay side of the Landing, with a counter in its front room where turf and ore were weighed and raised lazy beds of scraw and hearth ash behind it for kale and turnip."
     drawback "The weights are still hung from the counter beam and they swing whenever the quay door opens, one against another."
@@ -109,6 +110,7 @@ dwelling "The Barge-Master's House" {
     feature "cellar"
     feature "dock"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The house at the head of the quay where the barge-master lived when barges still tied up there, with its own steps down to the drain, a cellar dug into the gravel of the ridge, a kitchen, and lazy beds of scraw and hearth ash behind it, drowned at one end for moss berries."
     drawback "The barge-master's name is cut over the door and the Landing still takes the house for his, and a visitor is told so at every turn."

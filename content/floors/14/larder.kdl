@@ -1,0 +1,331 @@
+world {
+    item "Frog Leg Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 250
+        sell-price 62
+    }
+
+    ingredient "Frog Leg Bait" {
+        group "bait"
+        from how="drop" id="Bog Frog"
+        raw-risk "food-poisoned"
+    }
+
+    item "Crayfish Tail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 250
+        sell-price 62
+    }
+
+    ingredient "Crayfish Tail Bait" {
+        group "bait"
+        from how="drop" id="Cutting Crayfish"
+        raw-risk "food-poisoned"
+    }
+
+    item "Crane-Fly Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 250
+        sell-price 62
+    }
+
+    ingredient "Crane-Fly Grub Bait" {
+        group "bait"
+        from how="forage" id="Holcroft's Cuttings"
+    }
+
+    item "Stack Hung Eel" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 750
+        sell-price 187
+    }
+
+    ingredient "Stack Hung Eel" {
+        group "fish"
+        from how="quest" id="creels-for-the-stack"
+    }
+
+    item "Landing Kale" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 5
+        sell-price 1
+    }
+
+    ingredient "Landing Kale" {
+        group "greens"
+        from how="garden"
+    }
+
+    recipe "landing-smoked-eel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Landing Smoked Eel" qty=1
+        difficulty 454
+        minutes 100
+        ingredient "Drain Eel" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Long Hearth"
+    }
+
+    recipe "stack-bannock-and-keg-butter" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stack Bannock and Keg Butter" qty=1
+        difficulty 458
+        minutes 50
+        ingredient "Flour" 2
+        ingredient "Keg Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Hearth"
+    }
+
+    item "Kale and Turnip Mash" {
+        rarity "common"
+        kind "food"
+        buy-price 600
+        sell-price 150
+    }
+
+    dish "Kale and Turnip Mash" {
+        savour "greens"
+        price 600
+    }
+
+    recipe "kale-and-turnip-mash" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Kale and Turnip Mash" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Landing Kale" 3
+        ingredient "Turnips" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Long Hearth"
+    }
+
+    item "Perch on Kale" {
+        rarity "common"
+        kind "food"
+        buy-price 3180
+        sell-price 795
+    }
+
+    dish "Perch on Kale" {
+        savour "fish"
+        price 3180
+    }
+
+    recipe "perch-on-kale" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Perch on Kale" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Cutting Perch" 2
+        ingredient "Landing Kale" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Hearth"
+    }
+
+    item "Peat-Fire Grouse" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 9840
+        sell-price 2460
+    }
+
+    dish "Peat-Fire Grouse" {
+        savour "red-meat"
+        price 9840
+    }
+
+    recipe "peat-fire-grouse" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Peat-Fire Grouse" qty=1
+        difficulty 648
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Finger Heather" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Hearth"
+    }
+
+    item "Hearth Teal" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 10190
+        sell-price 2547
+    }
+
+    dish "Hearth Teal" {
+        savour "red-meat"
+        price 10190
+    }
+
+    recipe "hearth-teal" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hearth Teal" qty=1
+        difficulty 651
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Moss Berries" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Hearth"
+    }
+
+    item "Turf-Smoked Hind Haunch" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 10540
+        sell-price 2635
+    }
+
+    dish "Turf-Smoked Hind Haunch" {
+        savour "red-meat"
+        price 10540
+    }
+
+    recipe "turf-smoked-hind-haunch" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Turf-Smoked Hind Haunch" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Venison" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Long Hearth"
+    }
+
+    item "Boiled Marl Crayfish" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 9650
+        sell-price 2412
+    }
+
+    dish "Boiled Marl Crayfish" {
+        savour "fish"
+        price 9650
+    }
+
+    recipe "boiled-marl-crayfish" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Boiled Marl Crayfish" qty=1
+        difficulty 652
+        minutes 50
+        ingredient "Marl Crayfish" 4
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Hearth"
+    }
+
+    item "Landing Eel Pie" {
+        rarity "rare"
+        kind "food"
+        buy-price 16670
+        sell-price 4167
+    }
+
+    dish "Landing Eel Pie" {
+        savour "fish"
+        price 16670
+    }
+
+    recipe "landing-eel-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Landing Eel Pie" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Drain Eel" 2
+        ingredient "Flour" 3
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Long Hearth"
+    }
+
+    item "The Long Shelf Board" {
+        rarity "epic"
+        kind "food"
+        buy-price 16670
+        sell-price 4167
+    }
+
+    dish "The Long Shelf Board" {
+        savour "fish"
+        price 16670
+    }
+
+    recipe "the-long-shelf-board" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Long Shelf Board" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Haldane's Eel" 1
+        ingredient "The Ringed Pike" 1
+        ingredient "Marl Bream" 2
+        ingredient "Game Bird" 2
+        ingredient "Landing Kale" 3
+        ingredient "Salt" 2
+        servings 12
+        in-book "The Long Hearth"
+    }
+
+    recipe "landing-bogbean-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Landing Bogbean Cup" qty=1
+        difficulty 452
+        minutes 40
+        ingredient "Bogbean Leaf" 3
+        ingredient "Sugar" 1
+        step "boil"
+        in-book "Moss and Bogbean"
+    }
+
+    recipe "stack-moss-berry-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Stack Moss-Berry Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Moss Berries" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Moss and Bogbean"
+    }
+}

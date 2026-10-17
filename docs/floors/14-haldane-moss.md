@@ -450,6 +450,13 @@ snare. Three waters: Haldane's Drain, Holcroft's Cuttings, Culcheth's Hole. Rows
 - Poisonous, heat no help: Carr Sickener (mushroom) and Grave Wax (dairy), each the double of
   what it imitates and lying beside it, the wax in the hollows of the kegs and the sickener
   under the birch where the brittlegill comes up. Violent sickness.
+- Also judged, from the same plant list and the same waters: Moss Berries, Sedge Hearts, Carr
+  Birch Sap, Willow Bark, Finger Heather, Landing Kale and Stack Hung Eel, safe raw; Marl
+  Crayfish, dangerous unless boiled; Frog Leg Bait and Crayfish Tail Bait, raw meat that
+  must be cooked; Crane-Fly Grub Bait, safe. The floor's flower is a keepsake of a small
+  wonder, not an ingredient, so that it is called only by where it grows.
+- The plant list gives eight finds, not twelve, and the content stops there: a bog that
+  "grows little that anything can eat" does not carry a twelfth.
 
 ## The First Company
 

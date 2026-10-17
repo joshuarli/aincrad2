@@ -1,0 +1,109 @@
+pack "world"
+
+plot "The Weigher's House" {
+    dwelling "The Weigher's House"
+    area 4
+    soil "loam"
+}
+
+plot "The Barge-Master's House" {
+    dwelling "The Barge-Master's House"
+    area 5
+    soil "loam"
+}
+
+plot "Wyke's Landing allotment 1" {
+    location "Wyke's Landing"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Wyke's Landing allotment 2" {
+    location "Wyke's Landing"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Wyke's Landing allotment 3" {
+    location "Wyke's Landing"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Carew's Stack allotment 1" {
+    location "Carew's Stack"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Carew's Stack allotment 2" {
+    location "Carew's Stack"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Carew's Stack allotment 3" {
+    location "Carew's Stack"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Kale Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Moss Berry Runners" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Bogbean Rhizomes" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Landing Kale" {
+    seed "Kale Seed"
+    days 45
+    yield 3
+    season "spring" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 6
+    blight 12
+}
+
+crop "Moss Berries" {
+    seed "Moss Berry Runners"
+    days 70
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=900
+    thirst 9
+    blight 8
+}
+
+crop "Bogbean Leaf" {
+    seed "Bogbean Rhizomes"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=600
+    thirst 10
+    blight 10
+}

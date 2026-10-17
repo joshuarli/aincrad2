@@ -1,0 +1,170 @@
+pack "world"
+
+item "Bar and Bog Oak" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8350
+    sell-price 2087
+}
+
+book "Bar and Bog Oak" {
+    craft "smithing"
+    teaches "make-barge-hook"
+    teaches "make-landing-bar-sword"
+    teaches "make-iron-banded-beater"
+    teaches "make-scute-plated-cap"
+    teaches "make-jelly-wick-lamp"
+    teaches "fit-bar-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="wykes-landing-general"
+    price 8350
+}
+
+item "Wool and Eel Oil" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5850
+    sell-price 1462
+}
+
+book "Wool and Eel Oil" {
+    craft "tailoring"
+    teaches "make-adder-skin-jerkin"
+    teaches "make-oiled-felt-cap"
+    teaches "make-frogskin-gloves"
+    teaches "make-moss-pallet"
+    min-proficiency 0
+    from how="shop" id="wykes-landing-general"
+    price 5850
+}
+
+item "The Long Hearth" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5010
+    sell-price 1252
+}
+
+book "The Long Hearth" {
+    craft "cooking"
+    teaches "landing-smoked-eel"
+    teaches "stack-bannock-and-keg-butter"
+    teaches "kale-and-turnip-mash"
+    teaches "perch-on-kale"
+    teaches "peat-fire-grouse"
+    teaches "hearth-teal"
+    teaches "turf-smoked-hind-haunch"
+    teaches "boiled-marl-crayfish"
+    teaches "landing-eel-pie"
+    teaches "the-long-shelf-board"
+    min-proficiency 0
+    from how="shop" id="wykes-landing-general"
+    price 5010
+}
+
+item "Moss and Bogbean" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5850
+    sell-price 1462
+}
+
+book "Moss and Bogbean" {
+    craft "mixing"
+    teaches "stack-moss-berry-wine"
+    teaches "landing-bogbean-cup"
+    teaches "eel-oil-salve"
+    min-proficiency 0
+    from how="shop" id="wykes-landing-general"
+    price 5850
+}
+
+item "The Drain, the Cuttings and the Hole" {
+    rarity "common"
+    kind "book"
+    buy-price 3340
+    sell-price 835
+}
+
+book "The Drain, the Cuttings and the Hole" {
+    fact "Haldane's Drain is at Wyke's Landing and begins a fresh day with one hundred and thirty catches."
+    fact "Ash trout bites between hours 5 and 9, and drain eel between hours 21 and 4, to frog leg bait."
+    fact "Haldane's Eel takes frog leg bait in fog between hours 23 and 3."
+    fact "Holcroft's Cuttings are fished from the pits themselves and begin a fresh day with ninety catches of peat crucian and cutting perch."
+    fact "Culcheth's Hole is in Holcroft's Cuttings and begins a fresh day with seventy catches, of marl bream and marl crayfish."
+    fact "The Ringed Pike takes crayfish tail bait in overcast weather between hours 4 and 7."
+    fact "Neither Haldane's Eel nor The Ringed Pike can be held on any rod but the Drain Rod."
+    fact "Moss Grouse lies out on the heather of Carew's Rows all year."
+    fact "Carr Hind comes out at Irlam's Carr in spring and summer, and only a hunting bow takes it."
+    fact "Cutting Teal keeps to Holcroft's Cuttings in autumn and winter."
+    min-proficiency 0
+    from how="shop" id="wykes-landing-general"
+    price 3340
+}
+
+item "The Quay Post Rule" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Quay Post Rule" {
+    craft "smithing"
+    teaches "make-high-quay-lamp"
+    min-proficiency 760
+    from how="quest" id="wicks-for-the-high-lamps"
+}
+
+item "Dug Oak" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Dug Oak" {
+    craft "carpentry"
+    teaches "make-yoke-staff"
+    teaches "make-bog-oak-table"
+    teaches "make-alder-rod"
+    teaches "make-drain-rod"
+    teaches "make-peat-creel"
+    teaches "shape-alder-haft"
+    min-proficiency 760
+    from how="chest" id="under-road-oak-box"
+    copies 1
+}
+
+item "Beneath the Stacks" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Stacks" {
+    craft "smithing"
+    teaches "make-snapper-hook-gaff"
+    teaches "make-cutters-long-slane"
+    teaches "make-pike-ring-knife"
+    teaches "make-kiln-brick-stove"
+    min-proficiency 760
+    from how="chest" id="carew-stack-floor-box"
+    copies 2
+}
+
+item "The Dyer's Red" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Dyer's Red" {
+    craft "tailoring"
+    teaches "make-rosette-mantle"
+    min-proficiency 890
+    from how="find" id="The Cooling Floor"
+    copies 1
+}
