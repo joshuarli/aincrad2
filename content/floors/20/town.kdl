@@ -42,7 +42,7 @@ location "Lorimer's Corkyard" {
 }
 
 edge "floor-20-stair" {
-    from "Pargeter's Bay"
+    from "Wardle Nave"
     to "Dunstan's Glade"
     minutes 10
     hidden #false
