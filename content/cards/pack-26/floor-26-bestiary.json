@@ -77,7 +77,7 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the last, one strike, and is gone back up the rock.",
+   "lore": "A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the weakest of them, who is often the one lagging last, one heavy strike, and climbs back out of reach.",
    "tell": "Look up from any plate scraped pale on a ledge above the track: the scrape is where it lay, and it drops on the weakest fighter after a wind-up of the haunches that can be read in time. Once it has struck it rakes its way back up the rock and is hard to hit while it climbs.",
    "verbs": [
     "dropped on",
@@ -818,7 +818,7 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A grouse mottled the colour of the plates it lies on, grey and tan in summer, that cannot be seen until it moves. It bursts from under a boot in a clatter of wings, and in spring a hen on eggs strikes with the wing.",
+   "lore": "A grouse mottled the colour of the plates it lies on, grey and tan in summer, that cannot be seen until it moves. Hurt low, it bursts from under a boot in a clatter of wings, and in spring a hen on eggs strikes with the wing.",
    "tell": "Its plain wing-beat barely hurts. Hurt below four tenths it goes up in the burst that staggers the nearest fighter, so a fighter who has brought it low should finish it or step back.",
    "verbs": [
     "burst out at",
@@ -979,8 +979,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A herd dog gone wild and gaunt, four to a pack, that drives a party as it drove sheep: the leader runs ahead to turn it and the others close behind. The turn is always toward a gully, where the plates go.",
-   "tell": "They fight in fours with the plain bite and the pack shares one target, the weakest fighter, Only the bite is thrown in a fight; the leader's run and the closing snap are the way they drove sheep.",
+   "lore": "A herd dog gone wild and gaunt, four to a pack, that runs a party down as it once ran sheep, the leader ahead and the others closing behind, and takes the weakest fighter first.",
+   "tell": "They fight in fours with the plain bite and the pack shares one target, the weakest fighter. Only the bite is thrown in a fight; the leader's run and the closing snap are the way they once drove sheep.",
    "verbs": [
     "bit",
     "ran down",
@@ -1403,7 +1403,7 @@
     "struck",
     "bore down on"
    ],
-   "description": "From the ledge over the track it comes down on the last in the file with the whole weight of the cat and the claws out, one strike and no second."
+   "description": "From the ledge over the track it comes down on the weakest fighter below with the whole weight of the cat and the claws out, one heavy strike, and then it climbs."
   },
   {
    "card": "move",

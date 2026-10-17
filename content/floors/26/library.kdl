@@ -98,7 +98,7 @@ book "Kettle, Stream and Leat" {
     fact "The Stone Trout takes mayfly bait on an overcast morning between hours 6 and 9."
     fact "The Leat is in Turnback and begins a fresh day with seventy catches, and leat gudgeon takes dung grub bait and no other."
     fact "Neither The Kettle Fish nor The Stone Trout can be held on any rod but the Hair-Line Rod."
-    fact "Pass hare lies out on The Last Larch all year, and rowan grouse keeps to The Larch Belt in autumn."
+    fact "Pass hare lies out at the meadow edge of The Larch Belt all year, and rowan grouse keeps to the belt in autumn."
     fact "Belt hind browses The Larch Belt at any hour of day, all year, and only a hunting bow takes it."
     min-proficiency 0
     from how="shop" id="turnback-general"

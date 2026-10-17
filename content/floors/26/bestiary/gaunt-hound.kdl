@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Gaunt Hound. A herd dog gone wild and gaunt, four to a pack, that drives a party as it drove sheep: the leader runs ahead to turn it and the others close behind. The turn is always toward a gully, where the plates go.
+// Gaunt Hound. A herd dog gone wild and gaunt, four to a pack, that runs a party down as it once ran sheep, the leader ahead and the others closing behind, and takes the weakest fighter first.
 
 world {
     monster "Gaunt Hound" {
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // They fight in fours with the plain bite and the pack shares one target, the weakest fighter, Only the bite is thrown in a fight; the leader's run and the closing snap are the way they drove sheep.
+    // They fight in fours with the plain bite and the pack shares one target, the weakest fighter. Only the bite is thrown in a fight; the leader's run and the closing snap are the way they once drove sheep.
     species "gaunt-hound" body="quadruped" doctrine="wolf-pack" bulk=700 tags="beast quadruped packhunter" mirrors-monster="Gaunt Hound" {
         attribute "might" 12
         attribute "agility" 15

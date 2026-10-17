@@ -1,7 +1,7 @@
 pack "world"
 
 game "Pass Hare" {
-    location "The Last Larch"
+    location "The Larch Belt"
     meat "Field Hare"
     stock 12
     regrow 3
