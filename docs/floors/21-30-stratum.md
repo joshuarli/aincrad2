@@ -543,74 +543,127 @@ this is what it is written from.
 
 ## Shared pieces the stratum needs
 
-For the card-writing step that follows this page. Reuse comes first: everything not listed
-below is met by an id that exists (the fifteen weapon types of `content/arsenal/`, the seven
-natural weapons in `content/arsenal/natural/`, the creature families `claw`, `bite`, `lash`,
+The cards for these pieces are written and imported. `content/cards/lakes/shared.json` holds the
+weapon types, the four natural weapons, the statuses and the body plan, and
+`shared-families-21.json` to `shared-families-30.json` hold the weapon family of each creature
+(below). A floor's cards name them by id, and check with `a2-cards check-cards content/cards/lakes
+content/cards/pack-<n> --world content --battle content`. Reuse comes first: everything not
+listed here is met by an id that exists, in `content/arsenal/` (held weapon types),
+`content/arsenal/natural/` (natural weapons), the creature families `claw`, `bite`, `lash`,
 `sting`, `tusk` and `wolf-jaws`, the statuses of `content/rules/statuses.kdl` and
-`content/rules/battle/statuses.kdl`, the sixteen doctrines of `content/rules/battle/doctrines.kdl`,
-and the seventeen body plans of `body-plans.kdl` and `bodies.kdl`).
+`content/rules/battle/statuses.kdl`, the doctrines of `content/rules/battle/doctrines.kdl` and the
+body plans of `body-plans.kdl` and `bodies.kdl`.
 
-### Player weapon types (4 new)
+### Player weapon types (4, written)
 
-No weapon type fights from range, and the stratum's trades are hunting, fishing and herding.
-The engine has range bands (`engaged`, `close`, `far`) and thrown items already select at `close`
-and `far`; these are content if a weapon's technique may select there too, and the first card
-lane proves it with the bow before the other three are written.
+No weapon type fought from range, and the stratum's trades are hunting, fishing and herding.
+Each of the four is a held type: a plain weapon, a basic move, an aimed move, a parting move,
+five skills from 220 to 860 proficiency with tells, and one ultimate. Look-alike pairs share
+their opening cues and differ late: `snap-shot` and `full-draw`, `thigh-shot` and
+`pinning-arrow`, `barb-set` and `gaff-turn`, `race-cast` and `line-haul`, `hock-hook` and
+`rider-down`, `cord-snap` and `whirl-and-loose`, `loop-throw` and `lasso-haul`, and across
+types `lead-the-stoop` and `sky-cast`.
 
-| Type | First appears | What it does and why |
-|---|---|---|
-| bow | 21 | shot from `close` or `far`; slow to draw, strong against what stands off or stoops; the answer to the harriers and throwers of 21 to 30. The Hunting Bow of the game files stays a stalking tool |
-| harpoon | 23 | a barbed spear on a line: a hit holds (`pinned`) and a pull moves the target a band; the spear has no hold, and the fish-men and weir-keepers fight with one |
-| sling | 26 | a shepherd's cord and stone; quick and light, stuns (`staggered`) at `close`; the herders' weapon against marmot, chamois and hound |
-| loop-pole | 28 | a herder's pole with a loop that takes a limb or a rider (`netted`, `off-balance`); the plain's answer to anything that kicks and runs |
+| Type | First | Plain weapon | Moves | What it does and why |
+|---|---|---|---|---|
+| bow | 21 | 2 hands, long, pierce, power 16 | `bow-shot`, `bow-placed-shot`, `bow-parting-shot`; `snap-shot` 220, `thigh-shot` 400 (slowed), `pinning-arrow` 560 (pinned), `lead-the-stoop` 700, `full-draw` 860; `long-flight` | slow to draw (startup 11 to 26) and strong against what stands off or stoops; the answer to the harriers and throwers of 21 to 30. The Hunting Bow of the game files stays a stalking tool |
+| harpoon | 23 | 2 hands, long, pierce, power 15 | `harpoon-thrust`, `harpoon-placed-thrust`, `harpoon-haft-shove`; `barb-set` 220 (bleeding), `race-cast` 400 (pinned), `line-haul` 560 (off-balance, poise), `sluice-sweep` 700 (area), `gaff-turn` 860 (bleeding, armor-cracked); `tenth-fish` | a barbed spear on a line: a hit holds, and the line hauls the target off its feet; the spear has no hold, and the fish-men and weir-keepers fight with one |
+| sling | 26 | 1 hand, long, blunt, power 13 | `sling-cast`, `sling-placed-cast`, `sling-cord-flick`; `cord-snap` 220, `brow-stone` 400 (dazed), `sky-cast` 560 (off-balance), `flock-scatter` 700 (area), `whirl-and-loose` 860 (staggered); `shepherds-stone` | a shepherd's cord and stone; quick (startup 8 to 22) and light, and its stones stagger; the herders' weapon against marmot, chamois and hound |
+| loop-pole | 28 | 2 hands, long, blunt, power 15 | `pole-prod`, `pole-placed-prod`, `pole-hook-back`; `loop-throw` 220, `hock-hook` 400 (hamstrung), `rider-down` 560 (netted), `fence-sweep` 700 (area), `lasso-haul` 860 (constricted); `herd-turned` (area) | a herder's pole with a loop that takes a limb or a rider; the plain's answer to anything that kicks and runs |
 
 Met by an existing type: the shepherd's crook is a `staff`, the felling axe a `hand-axe` or
 `greataxe`, the bark knife a `knife`, the ice pick a `war-pick`, the fish spear a `spear`.
 
-### Natural weapons (4 new)
+**What the range bands settle.** Each type's `reach` is `long`, so the import writes `reach=1` on
+its plain weapon (`arsenal/bow.kdl`: `weapon family="bow" ... reach=1 hands=2`) and on every
+named weapon of the type, and a move whose selector names no `range` takes the weapon's reach
+(`reach()` in `crates/battle/src/space.rs`). The four types therefore select at `close`, as the
+spear does, and the tree builds with them. A card cannot say `far` or give a creature a reach;
+both are listed under 'What a card cannot say yet'.
 
-| Family | First appears | What it does and why |
+### Natural weapons (4, written)
+
+| Family | First | Moves, by the kind a doctrine asks for |
 |---|---|---|
-| hoof | 21 | kick (low, heavy push), stamp (an area) and rear (overhead); fifteen ordinary creatures here are hooved and `slam`'s body-shove does not model a leg |
-| wing | 21 | a buffet that staggers and may knock a weapon loose from the forearm; used by the grouse, swan, bustard, ptarmigan and skua |
-| sucker | 23 | a clamp that holds and drains until it is burnt or salted off; lamprey, leech, tick and the Black Pool Leech |
-| thrown stone | 25 | a heavy blow at `close` or `far`; the giants' ranged weapon, and floor 93's |
+| hoof | 21 | `hoof-strike` basic; `hoof-kick` heavy (pushes one band, off-balance); `hoof-stamp` area (off-balance); `hoof-rear` skill (poise) |
+| wing | 21 | `wing-beat` basic; `wing-buffet` skill (poise, staggered for 10 ticks); `wing-flurry` area (off-balance) |
+| sucker | 23 | `sucker-cling` basic; `sucker-rasp` skill (bleeding); `sucker-clamp` heavy (constricted, stamina) |
+| thrown-stone | 25 | `stone-lob` basic; `stone-hurl` heavy (pushes one band, off-balance); `stone-shower` area (poise) |
 
-Antlers are `horn` (the rack is the `horns` slot of the `ox` plan); the beaver's slap and the otter's
-slide are `tail`; the heron-like stab of crane and loon is `beak`; a web line is `lash`, and a tongue is the Marches' `tongue` (floor 13).
+Each carries a heavy, an area or a skill move, and under a tag rule the lowest ability id wins,
+so an ordinary creature on one of these has its own move of that kind outranked wherever its
+doctrine asks for the kind (docs/battle/AUTHORING.md, 'Writing moves a doctrine can use'). They
+are for the bosses, whose phase doctrines name their moves by id, and for a creature whose own
+moves are of kinds the family lacks. Every ordinary creature has a family of its own below. The
+wing buffet staggers and drains poise; it does not knock a weapon loose, which no card effect
+says.
 
-### Statuses (4 new)
+Antlers are `horn` (the rack is the `horns` slot of the `ox` plan); the beaver's slap and the
+otter's slide are `tail`; the heron-like stab of crane and loon is `beak`; a web line is `lash`,
+and a tongue is the Marches' `tongue` (floor 13). A boss rides these stock families, because its
+phase doctrines name its moves by id and nothing outranks them.
 
-| Status | First appears | What it does and why |
-|---|---|---|
-| soaked | 21 | evasion and footing down, burning put out, and the cold takes hold more easily; water is this stratum's ground and nothing models wet |
-| chilled | 22 | fleet and stamina recovery down for the status's length; warmed by rest at a fire; applied by cold water, snow and ice |
-| tarred | 21 | fleet down, and burning lasts longer and hits harder; the kiln wolves' legs and the kiln floors |
-| fly-bitten | 29 | perception and accuracy down, stamina drained; cleared by smoke (the existing `smoke-blind` is smoke itself) |
+### Statuses (4, written)
+
+All four are stat modifiers, in permille of the stat. Each is written to `rules/statuses/<id>.kdl`
+because a family move applies it.
+
+| Status | Modifiers | Ticks | Tags | Applied by |
+|---|---|---|---|---|
+| soaked | evasion -150, footing -300, wind -100 | 120 | wet, cold | `water-stamp` (Shore Moose) |
+| chilled | fleet -250, wind -200, rate -60 | 200 | cold | `icewater-bite` (Ice Otter) |
+| tarred | fleet -300, footing -150, evasion -100 | 160 | tar | `tarred-snap` (Kiln Wolf) |
+| fly-bitten | perception -250, accuracy -120, wind -250 | 160 | fly, bite | `cloud-bite` (Blackfly Cloud) |
+
+Any floor's move may apply them, and a cure item takes the tags. A status can only move stats:
+that soaked puts burning out and tarred makes it burn longer is not something a card says.
 
 Met by existing statuses: `pinned` (harpoon, sundew), `constricted` (the reed constrictor), `netted`
 (the float hunter's cord), `hamstrung` (the shears), `off-balance` (ledge kicks), `dazed` (polecat
 spray), `bleeding`, `poisoned`, `burning`, `hasted` (what a caller does for its allies),
 `smoke-blind` (the lantern moths' dust and Sootwick's snuffing), `staggered`, `armor-cracked`.
 
-### Doctrines (3 new)
+### Doctrines (3, written)
 
-| Doctrine | First appears | Why no existing doctrine fits |
+| Doctrine | First | Fires, in order | Why no existing doctrine fits |
+|---|---|---|---|
+| warden | 21 | picks up a dropped weapon; guards when below 450 vitality with a blow coming (only a humanoid or giant body can guard); then `heavy` at whoever has hurt it most, `area` against two or more in reach, `skill`, `basic`; else waits | fights only inside its ground, never pursues past it, strikes whatever comes in; `bold` never stays and `guard-when-low` still follows, and `lurk` does not cover up |
+| harry | 21 | picks up a dropped weapon; flees below its retreat threshold; advances when nothing is engaged; `utility` (its family's break-off) within 40 ticks of a landed hit; `heavy` and `skill` at the weakest it can reach; `basic` only after 60 ticks without a landed hit; else waits | opens, hits once, breaks off and comes again; `wolf-pack` breaks off only when hurt and `opportunist` waits for an opening |
+| thrower | 22 | picks up a dropped weapon; flees below its retreat threshold; `heavy`, `skill`, `basic`; advances toward the weakest only when the tide is 25 or more and nothing is engaged; else waits | keeps its band and closes only to finish; nothing in the file keeps range |
+
+Which doctrine fights which role, and the kinds of move it can reach (a creature's own moves are
+chosen to be reached):
+
+| Role | Doctrine | Fires |
 |---|---|---|
-| warden | 21 | fights only inside its ground, never pursues past it, strikes whatever comes in; `bold` never stays and `guard-when-low` still follows |
-| harry | 21 | opens, hits once, withdraws and returns by a different line; `wolf-pack` breaks off only when hurt and `opportunist` waits for an opening |
-| thrower | 22 | keeps its band and attacks from it, closing only to finish; nothing in the file keeps range |
+| opener | `bold` | basic; skill below 40% vitality |
+| pack | `wolf-pack` | basic only |
+| swarm, bruiser | `mob` | heavy, basic |
+| herd | `herd` | skill, basic; heavy only alone or cornered |
+| lurker, grappler | `lurk` | heavy, area, skill, basic |
+| warden, caller | `warden` | heavy, area, skill, basic |
+| caller that leads | `captain` | basic only |
+| skirmisher, harrier | `harry` | utility, heavy, skill; basic after a quiet spell |
+| thrower | `thrower` | heavy, skill, basic |
+| drainer | `skilled` | skill above 60% stamina, basic |
+| finisher | `carrion` | heavy, skill, basic once the tide is up |
+| tender | `support` | basic only |
 
-Reused: `wolf-pack` (Kiln Wolf, Gaunt Hound), `mob` (every swarm), `opportunist` (finishers),
-`bold` (bruisers and openers), `captain` (Hound-Keeper, Shoal Captain), `support` (Lake Elder),
-`kobold-guard` (Door Kobold); and the Marches' `herd` (floor 11; the herd of this stratum holds,
-bolts together and charges when cornered) and `lurk` (floor 13; the lurkers of the role list).
+A creature on a basic-only doctrine (Kiln Wolf, Gaunt Hound, Hound-Keeper, Shoal Captain, Lake
+Elder) has its signature in the family's basic blow, and its two own moves fire under none of them:
+write them for a doctrine that reaches them or accept that they are seen only in the codex. The
+table departs from the sketch where the sketch's doctrine could not reach what the role is
+about: `bold` fires no heavy blow, so bruisers are fought by `mob`, and `carrion` is the
+doctrine written for a creature that comes only for the weak, so finishers use it where the
+sketch named `opportunist`. The Door Kobold is a `warden`, not a `kobold-guard`, because that
+doctrine fires only basic and the rolling door-stone is its signature. Track Raven is a `harry`:
+it rides above the party and returns.
 
-### Body plans (1 new)
+### Body plans (1, written)
 
-| Plan | First appears | What it does and why |
+| Plan | First | What it does and why |
 |---|---|---|
-| tailed-quadruped | 21 | `quadruped` with a severable tail, for beaver, otter, mink, ermine, marten, fisher, fox and wolverine; the beaver's slap and the otter's slide are broken at the tail |
+| tailed-quadruped | 21 | `quadruped` with a severable tail (`body`, `head`, four legs, `tail`), for beaver, otter, mink, ermine, marten, fisher, fox and wolverine; the import mounts a `tail` weapon on the tail, a `claw` weapon on the left foreleg and every other weapon on the head |
 
 Reused: `ox` (every rack-bearer, rack as horns), `quadruped` (wolves, cats, bears, badger), `giant`, `bird`,
 `serpent` (lamprey, leech, constrictor), `fish` (pike, burbot, shoal, salmon), `turtle` (crayfish,
@@ -630,6 +683,245 @@ In the §5 table's format, before any book names them.
 
 Also: add 29 to the plants-that-hunt row and 28 to the wasps-and-hornets row, or leave the sundew mat
 and the turf wasp as the floors' own.
+
+### What a card cannot say yet
+
+Each is a change to the card importer (`crates/cards/src/`), not to content, and none is made here.
+
+- **A creature's reach.** The import writes `reach` on a named player weapon and never on a
+  creature's natural or held weapon (`creature` in `import_floors.rs`), so every creature's move
+  selects at its own band. The thrown and long-reached blows of the roster (Race Harpooner,
+  Tongue Frog, Cairn Thrower, Yearling Giant, Cliff Chamois, Lamp Kobold, Marsh Crane's
+  stab from outside a spear's length, the Dunrach hurl) cannot select at `close` until the
+  weapon-type card's `reach` (long is 1) is written on those lines. The `thrower` doctrine
+  is written for it; until then a thrower waits for the party to come to its band.
+- **`far`.** `Reach` has three words and the import maps long to 1 (`import.rs`), so no card shoots
+  from `far`. A bow that does needs `reach=2` on its plain weapon, or a `range` word on a move.
+- **A pull.** The engine has `effect "pull" bands=N` and `effect "move"`; the card's effects do
+  not. The harpoon's haul (`line-haul`) takes the target off its feet and drains poise but
+  does not move it a band.
+- **A step back.** The import gives a species `advance` and, for a humanoid or giant body,
+  `guard`. `withdraw` and `disengage` exist and no species holds them, so no doctrine can step
+  back from an engagement. A harrier's break-off is a dodging stance, which is the nearest thing
+  a card says; a thrower does not back off.
+- **A status that reads another.** See the statuses above.
+
+### Creature weapon families
+
+Every creature has its weapon family named here, because a family that carries a heavy, area or
+skill move outranks a creature's own move of that kind under any doctrine that asks for the kind;
+the import named thirty creatures of floors 11 to 16 for it. A creature that bites uses `bite`,
+whose other move is a parting snap that no doctrine asks for. Every other creature has a weapon
+type of its own, written in `shared-families-<floor>.json`, whose moves are one basic blow and,
+for a creature of the harry doctrine, a break-off (a `utility` technique that puts a dodging
+stance on its user for 60 ticks, with a cooldown of 90). Such a family can outrank only a basic
+move, so a creature's own moves are never of kind basic. Each family's identity and each blow's
+words are in its card; the table gives the use.
+
+**Floor 21: Tarburn**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Dam Beaver | warden | warden | `chisel-teeth` | chisel bite |
+| Girdle Vole | swarm | mob | `bite` | bite |
+| Rut Elk | bruiser | mob | `elk-rack` | tine hook |
+| Cow Elk | herd | herd | `cow-elk-hooves` | forehoof stamp |
+| Pond Mink | skirmisher | harry | `mink-teeth` | bank nip; break-off |
+| Kiln Wolf | pack | wolf-pack | `tar-fangs` | tar-black snap (tarred) |
+| Snow Ermine | drainer | skilled | `bite` | bite |
+| Tar Fox | caller | warden | `bite` | bite |
+| Birch Goshawk | harrier | harry | `goshawk-talons` | stooping strike; break-off |
+| Ash Raven | finisher | carrion | `raven-bill` | stab of the heavy bill |
+| Stump Owl | skirmisher | harry | `owl-talons` | silent strike; break-off |
+| Wood Grouse | harrier | harry | `grouse-wings` | lek buffet; break-off |
+| Meadow Pike | grappler | lurk | `pike-jaws` | pike's snap |
+
+**Floor 22: Coral**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Shore Moose | warden | warden | `moose-hooves` | water stamp (soaked) |
+| Holt Otter | swarm | mob | `bite` | bite |
+| Sett Badger | warden | warden | `badger-claws` | digging claw |
+| Smokehouse Polecat | thrower | thrower | `bite` | bite |
+| Weed Newt | lurker | lurk | `bite` | bite |
+| Spawn Toad | swarm | mob | `toad-bodies` | flop underfoot |
+| Esker Adder | drainer | skilled | `bite` | bite |
+| Lake Osprey | harrier | harry | `osprey-talons` | plunging grip; break-off |
+| Black-Throat Loon | skirmisher | harry | `loon-bill` | dagger stab; break-off |
+| Lake Swan | bruiser | mob | `swan-wings` | wing blow |
+| Marsh Crane | warden | warden | `crane-bill` | long stab |
+| Skerry Gull | swarm | mob | `gull-bills` | skerry peck |
+| Water Tiger | grappler | lurk | `tiger-jaws` | hollow jaw grip |
+
+**Floor 23: Weirbreak**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Rack Bear | bruiser | mob | `rack-bear-paws` | swat of the fish paw |
+| Cub Sow | warden | warden | `sow-paws` | guarding swipe |
+| Creel Otter | skirmisher | harry | `creel-otter-teeth` | creel bite; break-off |
+| Gorge Fisher | lurker | lurk | `fisher-claws` | claws from the ledge |
+| Gaff Hand | skirmisher | harry | `gaff-hook` | hook at the belt; break-off |
+| Race Harpooner | thrower | thrower | `harpoon-cast` | cast from the bank |
+| Sluice Warden | warden | warden | `sluice-board` | board shove |
+| Gorge Eagle | harrier | harry | `gorge-eagle-talons` | stoop from the wall; break-off |
+| Weir Crayfish | grappler | lurk | `crayfish-claws` | closing pincer |
+| Gorge Terrapin | warden | warden | `terrapin-head` | head from under the shell |
+| Weir Lamprey | drainer | skilled | `lamprey-mouth` | round-mouth rasp (bleeding) |
+| Run Salmon | swarm | mob | `salmon-bodies` | thrash up the weir |
+| Pearl Mussel | lurker | lurk | `mussel-valves` | valve clap |
+
+**Floor 24: Panareze**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Quay Raider | opener | bold | `bone-spear` | bone spear thrust |
+| Lake Diver | grappler | lurk | `diver-grip` | ankle seize |
+| Float Hunter | lurker | lurk | `weighted-cord` | lash of the weighted cord |
+| Lake Elder | tender | support | `elder-staff` | staff rap |
+| Shoal Captain | caller | captain | `drumstick` | drumstick rap |
+| Basin Turtle | bruiser | mob | `turtle-neck` | snap of the long neck |
+| Rootcutter Crab | lurker | lurk | `crab-pincer` | root-cutting pincer |
+| Tongue Frog | thrower | thrower | `lashing-tongue` | tongue tap |
+| Reed Constrictor | lurker | lurk | `bite` | bite |
+| Lake Grebe | swarm | mob | `grebe-bills` | grebe stab |
+| Net Cormorant | harrier | harry | `cormorant-bill` | hooked-bill snatch; break-off |
+| Shore Caracara | finisher | carrion | `caracara-bill` | peck at the wound |
+| Spiny Shoal | swarm | mob | `shoal-spines` | spine prick (bleeding) |
+
+**Floor 25: Giltstein**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Yearling Giant | opener | bold | `yearling-stones` | stone thrown before standing |
+| Fold Giant | skirmisher | harry | `fold-crook` | hook of the crook; break-off |
+| Cairn Thrower | thrower | thrower | `cairn-boulders` | lob of a cairn stone |
+| Wall Giant | warden | warden | `wall-slab` | shove of the slab |
+| Hound-Keeper | caller | captain | `keeper-chain` | swing of the chain end |
+| Shearer Giant | drainer | skilled | `giant-shears` | snip of the shears |
+| Fleece Ram | bruiser | mob | `ram-horns` | butt of the curled horns |
+| Basalt Goat | skirmisher | harry | `goat-horns` | drop from the column; break-off |
+| Fold Ewe | herd | herd | `ewe-hooves` | bunt of the flock |
+| Fold Dog | skirmisher | harry | `fold-dog-teeth` | turning nip; break-off |
+| Keeper's Hound | grappler | lurk | `bite` | bite |
+| Moor Skua | harrier | harry | `skua-wings` | skua strike; break-off |
+| Hill Mole | lurker | lurk | `mole-claws` | claw from the mound |
+
+**Floor 26: Cairnslide**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Scree Cat | lurker | lurk | `cat-claws` | claw from the ledge |
+| Hut Cat | skirmisher | harry | `hut-cat-claws` | claw from the rafter; break-off |
+| Whistle Marmot | caller | warden | `bite` | bite |
+| Boulder Marmot | warden | warden | `bite` | bite |
+| Ibex Buck | bruiser | mob | `ibex-horns` | rake along the ledge |
+| Cliff Chamois | thrower | thrower | `chamois-hooves` | kick of loose stone |
+| Bell Cow | herd | herd | `bell-cow-horns` | hook of the belled head |
+| Larch Eagle | lurker | lurk | `larch-eagle-talons` | stoop from the dead larch |
+| Alpine Chough | swarm | mob | `chough-bills` | peck at the pack |
+| Rock Ptarmigan | opener | bold | `ptarmigan-wings` | clatter of wings |
+| Pass Hound | warden | warden | `bite` | bite |
+| Gaunt Hound | pack | wolf-pack | `bite` | bite |
+| Scree Wolf | skirmisher | harry | `scree-wolf-teeth` | snap on the scree; break-off |
+
+**Floor 27: Ronbaru**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Lantern Moth | swarm | mob | `moth-wing-dust` | dust beat (smoke-blind) |
+| Gallery Bat | harrier | harry | `gallery-bat-fangs` | swerving bite; break-off |
+| Cistern Spider | lurker | lurk | `bite` | bite |
+| Loft Weaver | thrower | thrower | `bite` | bite |
+| Tuff Scorpion | drainer | skilled | `scorpion-sting` | sting from the dust |
+| Honeycomb Centipede | skirmisher | harry | `centipede-jaws` | bite from the hole; break-off |
+| Guano Beetle | bruiser | mob | `beetle-shell` | ram of the horned shell |
+| Tuff Worm | grappler | lurk | `worm-maw` | maw from under the floor |
+| Lamp Kobold | thrower | thrower | `thrown-lamp` | lamp hurl (burning) |
+| Cell Kobold | skirmisher | harry | `kobold-pick` | digger's pick; break-off |
+| Door Kobold | warden | warden | `door-bar` | sweep of the door bar |
+| Niche Lure | lurker | lurk | `lure-maw` | bite from the niche |
+| Dovecall | caller | warden | `bite` | bite |
+
+**Floor 28: the Wolf Plains**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Cull Wolf | drainer | skilled | `bite` | bite |
+| Den Wolf | warden | warden | `bite` | bite |
+| Old Camp Mastiff | bruiser | mob | `mastiff-jaws` | bite at the hearth ring |
+| Plain Stallion | skirmisher | harry | `stallion-hooves` | kick at the heels; break-off |
+| Kulan | opener | bold | `kulan-hooves` | single hard kick |
+| Saiga Herd | herd | herd | `saiga-hooves` | run through the lane |
+| Steppe Eagle | finisher | carrion | `steppe-eagle-talons` | grip on the laggard |
+| Saker Falcon | skirmisher | harry | `saker-talons` | skidding strike; break-off |
+| Plain Bustard | warden | warden | `bustard-wings` | buffet inside the display |
+| Burrow Suslik | lurker | lurk | `bite` | bite |
+| Dusk Jerboa | skirmisher | harry | `jerboa-feet` | tripping hop; break-off |
+| Turf Worm | lurker | lurk | `turf-worm-maw` | maw out of the turf |
+| Turf Wasp | swarm | mob | `turf-stings` | ground sting |
+
+**Floor 29: Drownmire**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Mire Leech | drainer | skilled | `leech-sucker` | leech cling (bleeding) |
+| Blackfly Cloud | swarm | mob | `fly-bites` | bite of the cloud (fly-bitten) |
+| Bull Fly | skirmisher | harry | `bull-fly-mouth` | bite that opens the skin (bleeding); break-off |
+| Spruce Tick | lurker | lurk | `tick-mouthparts` | bite on the neck (bleeding) |
+| Hungry Bear | opener | bold | `starved-bear-paws` | starved swat |
+| Berry Bear | lurker | lurk | `berry-bear-paws` | swipe out of the cane |
+| Bog Lynx | lurker | lurk | `bog-lynx-claws` | claws from the limb |
+| Trap Lynx | skirmisher | harry | `trap-lynx-claws` | rake at the pack; break-off |
+| Spruce Marten | harrier | harry | `marten-teeth` | bite from the leap; break-off |
+| Plank Moose | lurker | lurk | `plank-moose-hooves` | stamp on the plank |
+| Hummock Peeper | opener | bold | `peeper-body` | peeper leap |
+| Pitcher Clump | grappler | lurk | `pitcher-leaves` | slap of the sticky leaf |
+| Raft Spider | skirmisher | harry | `raft-spider-fangs` | bite off the water; break-off |
+
+**Floor 30: Firstice**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Fell Reindeer | bruiser | mob | `reindeer-antlers` | hook of the antlers |
+| Ring Ox | herd | herd | `ring-ox-horns` | thrust from the ring |
+| Sledge Wolf | finisher | carrion | `bite` | bite |
+| Snowbank Lynx | grappler | lurk | `snowbank-lynx-claws` | claws out of the drift |
+| Snow Weasel | lurker | lurk | `bite` | bite |
+| Ice Otter | warden | warden | `icewater-teeth` | bite from the hole (chilled) |
+| Snow Owl | lurker | lurk | `snow-owl-talons` | strike out of the white |
+| Track Raven | caller | harry | `track-raven-bill` | peck from above; break-off |
+| White Falcon | harrier | harry | `white-falcon-talons` | pale stoop; break-off |
+| Lemming Buzzard | finisher | carrion | `buzzard-talons` | grip on the fallen |
+| Lemming Year | swarm | mob | `bite` | bite |
+| Ice Burbot | grappler | lurk | `bite` | bite |
+| Blue Fox | opener | bold | `bite` | bite |
+
+### Bosses and the part a weapon rides
+
+The import grants all of a creature's own moves through its first natural weapon, so breaking the
+part that weapon rides removes every one of them and breaking any other part removes none. Where a
+natural weapon of each type rides, by body plan:
+
+| Body plan | `horn` | `tail` | `claw` | `slam` | any other |
+|---|---|---|---|---|---|
+| ox | horns | tail | forelegs | body | head |
+| quadruped | head | body | body | body | head |
+| tailed-quadruped | head | tail | left-foreleg | body | head |
+| serpent | head | tail | body | body | head |
+| turtle | head | body | forelegs | body | head |
+| amphibian | head | body | hindlegs | body | head |
+| giant | head | torso | left-leg | torso | head |
+| bird | head | body | legs | body | head |
+| insect | head | thorax | thorax | thorax | head |
+| burrower | snout | back | left-digger | back | snout |
+| humanoid | head | torso | torso | torso | head |
+
+A part not in a row carries no weapon of those types, so the book says only what breaking it does
+to the creature's movement or its drop. Floor 22's Lakecoil and 29's Black Pool Leech ride `bite`
+and `sucker` on the head; the Old Stand Bear's and Greymantle's forepaws carry a weapon only on
+`tailed-quadruped`, and then only the left one.
 
 
 ## What the towers show
@@ -676,6 +968,16 @@ the books follow.
   may change a role word if it keeps the idea.
 - The First Company counts and traces are the spine's; the truth behind each is this page's, and each
   book may tell it differently so long as it says what the floor has wrong.
+- Bruisers are fought by `mob`, finishers by `carrion` and the Door Kobold as a `warden`, where the
+  sketch named `bold`, `opportunist` and `kobold-guard`: those doctrines could not reach the
+  creature's signature blow (see Doctrines).
+- Every creature that does not bite fights with a weapon family of its own, and a creature of the
+  harry doctrine breaks off with a dodging stance, because the importer gives no species a way to
+  step back (see 'What a card cannot say yet').
+- The bow, harpoon, sling and loop-pole have no aptitude trait yet. The sheet generator deals weapon
+  aptitudes from the trait pool, so adding them before the floors that hold the types are listed in
+  `pack.kdl` changes who is dealt what on floors 1 to 10; the aptitudes are added with those floors,
+  as the billhook's and the flail's were taken out until theirs.
 
 ## Process notes for floor-book lanes
 
@@ -707,8 +1009,9 @@ the books follow.
 **Checks.**
 
 - `mdtool check --untracked docs/floors/21-30-stratum.md` for this page.
-- `a2-cards check-cards <dir> --world content --battle content` on a floor's new cards as their
-  own directory; the old packs' 36-problem baseline is not an acceptance command.
+- `a2-cards check-cards content/cards/lakes content/cards/pack-<n> --world content --battle content`
+  on a floor's new cards beside the stratum's shared directory; the old packs' 36-problem baseline
+  is not an acceptance command. Import with the stratum's directory listed beside the Marches'.
 - `scripts/floor-check.sh <n>` proves floor n complete; `a2-cardinal check-bridge content content`
   and `a2-cardinal codex-gaps content` report what a floor still lacks.
 - `docs/ingredient-judgement.tsv` has a row for each new ingredient and fish. The raw-risky ones of this
