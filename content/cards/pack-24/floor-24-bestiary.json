@@ -1,0 +1,3405 @@
+{
+ "part": "floor-24-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "quay-raider",
+   "name": "Quay Raider",
+   "plural": "Quay Raiders",
+   "floor": 24,
+   "zones": [
+    "burn-foot",
+    "the-cut-beds"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 850,
+   "attributes": {
+    "might": 14,
+    "agility": 13,
+    "endurance": 12,
+    "perception": 11,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "quay-raider-bone-spear",
+     "name": "bone-tipped spear",
+     "type": "bone-spear",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 1,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "quay-raider-spear-cast",
+    "quay-raider-water-rush"
+   ],
+   "behavior": {
+    "doctrine": "bold",
+    "boldness": 900,
+    "retreat_below": 500,
+    "focus": "nearest",
+    "notes": "Comes up the Reed Quay in the weeks the reed is cut and fights hardest then; his skin splits in the air within the hour, so he rushes and holds no line, and when he is hurt past half he goes for the lake by the shortest way, through whoever stands between."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-hand",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "dry-raider-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "bone-spear-tip",
+     "chance": 250,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34400,
+   "col_max": 35800,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A lean grey-green man of the lake people, pale below, with the gill-slits of his neck folded shut in air and a spear whose point is a splinter of bone. He raids the quay because the reed was cut over the beds where his young lie, and he is rough and loud and does not feint.",
+   "tell": "He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown. A raider hurt past half turns for the water and does not come back that night.",
+   "verbs": [
+    "speared",
+    "thrust at",
+    "jabbed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lake-diver",
+   "name": "Lake Diver",
+   "plural": "Lake Divers",
+   "floor": 24,
+   "zones": [
+    "sunk-float",
+    "the-outer-bay"
+   ],
+   "level": 27,
+   "role": "ambusher",
+   "body": "humanoid",
+   "bulk": 800,
+   "attributes": {
+    "might": 14,
+    "agility": 15,
+    "endurance": 13,
+    "perception": 12,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lake-diver-webbed-grip",
+     "name": "webbed hands",
+     "type": "diver-grip",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 3,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "lake-diver-ankle-haul",
+    "lake-diver-cold-grip"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Waits under the edge of the planks or the pier and comes up at the ankle of the fighter nearest the water; once he has hauled one in he dives and waits again, and he is not seen on the surface."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "diver-webbing",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34600,
+   "col_max": 36200,
+   "world": {
+    "hp": 1296,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A smooth grey-green man of the lake people who goes under the island's edge or the pier and is never seen on the surface. His hands are webbed to the second joint and close like a clamp.",
+   "tell": "The water bulges once at the edge of the planks before the hands come up, and he rises only where the planks end; the island teaches every child to stand a pace back from the edge. A fighter he has hauled in is wet and cold and a pace further from his friends.",
+   "verbs": [
+    "seized",
+    "hauled under",
+    "gripped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "float-hunter",
+   "name": "Float Hunter",
+   "plural": "Float Hunters",
+   "floor": 24,
+   "zones": [
+    "the-cut-beds",
+    "the-shaken-mat"
+   ],
+   "level": 26,
+   "role": "ambusher",
+   "body": "humanoid",
+   "bulk": 800,
+   "attributes": {
+    "might": 11,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 16,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "float-hunter-weighted-cord",
+     "name": "weighted cord",
+     "type": "weighted-cord",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 3,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "float-hunter-stone-whirl",
+    "float-hunter-cord-cast"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies among floating bundles and in the weed of the mats with only his eyes above the water; he throws at the weapon arm first, and whirls the cord for a whole rank when more than one fighter stands together."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "hunter-cord",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "cord-weight-stone",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34300,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A long-handed man of the lake people who lies among the floating bundles in the weeks before the laying with only his eyes above the water. He whirls a cord weighted with two lake stones, and it wraps a weapon arm and binds it to the body.",
+   "tell": "A floating bundle with a pair of eyes above it is a hunter, and he throws at the weapon arm. A party that clears the floating bundles clears the hunters, and the rest of the year he lies in the weed of the mats.",
+   "verbs": [
+    "lashed",
+    "whipped",
+    "wrapped"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lake-elder",
+   "name": "Lake Elder",
+   "plural": "Lake Elders",
+   "floor": 24,
+   "zones": [
+    "burn-foot",
+    "the-cut-beds"
+   ],
+   "level": 27,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 700,
+   "attributes": {
+    "might": 9,
+    "agility": 9,
+    "endurance": 12,
+    "perception": 14,
+    "will": 16,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lake-elder-herb-staff",
+     "name": "herb staff",
+     "type": "elder-staff",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "lake-elder-steeped-draught",
+    "lake-elder-bitter-flick"
+   ],
+   "behavior": {
+    "doctrine": "support",
+    "boldness": 300,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Keeps behind the line and tends the fallen and the bleeding with a spoonful from his bag; he fights with the staff only when there is nobody left to tend, and leaves when the line is gone."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "elder-herb-bag",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "bone-spoon",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34277,
+   "col_max": 35500,
+   "world": {
+    "hp": 1296,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He goes behind the line putting a spoonful into whoever is hurt, and a line that has lost him does not get up again.",
+   "tell": "Leave him and the line does not fall, so go past the front rank to him. He is slow and light and never in the front, and he does not run far.",
+   "verbs": [
+    "rapped",
+    "struck",
+    "cracked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "shoal-captain",
+   "name": "Shoal Captain",
+   "plural": "Shoal Captains",
+   "floor": 24,
+   "zones": [
+    "sunk-float",
+    "the-cut-beds"
+   ],
+   "level": 27,
+   "role": "elite",
+   "body": "humanoid",
+   "bulk": 1000,
+   "attributes": {
+    "might": 15,
+    "agility": 12,
+    "endurance": 14,
+    "perception": 13,
+    "will": 15,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "shoal-captain-drumstick",
+     "name": "drumstick",
+     "type": "drumstick",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "shoal-captain-skull-crack",
+    "shoal-captain-count-beat"
+   ],
+   "behavior": {
+    "doctrine": "captain",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "threat",
+    "notes": "Leads from the second rank with the drum slung at his left arm; the rest of the shoal fight on his count, and when he falls they break for the nearest water."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-arm",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "drumhead-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "willow-drum-frame",
+     "chance": 260,
+     "quantity": 1
+    }
+   ],
+   "col_min": 37000,
+   "col_max": 41000,
+   "world": {
+    "hp": 1944,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The rest of his shoal strike on the beat.",
+   "tell": "His drum gives the count of the raid, so watch the stick and not the spears. When he falls the shoal scatters, each for the nearest water.",
+   "verbs": [
+    "rapped",
+    "beat",
+    "cracked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "basin-turtle",
+   "name": "Basin Turtle",
+   "plural": "Basin Turtles",
+   "floor": 24,
+   "zones": [
+    "burn-foot",
+    "flood-boat"
+   ],
+   "level": 26,
+   "role": "bruiser",
+   "body": "turtle",
+   "bulk": 3200,
+   "attributes": {
+    "might": 15,
+    "agility": 6,
+    "endurance": 19,
+    "perception": 10,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "basin-turtle-long-neck",
+     "name": "long neck",
+     "type": "turtle-neck",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": -2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 6,
+    "pierce": 5,
+    "blunt": 4,
+    "fire": 0
+   },
+   "moves": [
+    "basin-turtle-neck-lunge",
+    "basin-turtle-shell-shoulder"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lies on the black grit of the north shore in the afternoon sun and does not move for the first blows; then the neck comes out, and it holds its ground as long as anyone is inside the reach of the neck."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "basin-scute",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "beak-sheath",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34800,
+   "col_max": 36400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The lake basin's own turtle, as broad as a door, which suns on the black grit of the north shore in the afternoon. It is slow as stone and answers the first blows with the shell alone, and then the head comes out on a neck half again as long as the shell.",
+   "tell": "A fighter who has closed to a spear's length is inside the reach of the neck, not outside it. The neck draws back into an S before it strikes, so step out of the S and not into it.",
+   "verbs": [
+    "snapped at",
+    "bit",
+    "struck"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rootcutter-crab",
+   "name": "Rootcutter Crab",
+   "plural": "Rootcutter Crabs",
+   "floor": 24,
+   "zones": [
+    "the-leaning-stack",
+    "the-shaken-mat"
+   ],
+   "level": 27,
+   "role": "ambusher",
+   "body": "turtle",
+   "bulk": 1200,
+   "attributes": {
+    "might": 14,
+    "agility": 11,
+    "endurance": 15,
+    "perception": 11,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rootcutter-crab-pruning-claws",
+     "name": "pruning claws",
+     "type": "crab-pincer",
+     "power": 6,
+     "channel": "slash",
+     "accuracy": 3,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "rootcutter-crab-floor-breach",
+    "rootcutter-crab-twin-shear"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 550,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Waits under a reed floor, the island's or the mat's or the Reed Hall's, and cuts up through it between two fighters; off its floor it is slow."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "crab-carapace",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "shear-claw",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34900,
+   "col_max": 36300,
+   "world": {
+    "hp": 1296,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A freshwater crab the width of a shield, with claws like pruning shears, that lives on the underside of every reed floor on the lake and eats the old straw from beneath. It cuts up through the floor to what walks on it.",
+   "tell": "A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift. The lanes of the island are strewn with quay-sand each spring, and a crab will not cut through grit.",
+   "verbs": [
+    "sheared",
+    "snipped",
+    "cut"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "tongue-frog",
+   "name": "Tongue Frog",
+   "plural": "Tongue Frogs",
+   "floor": 24,
+   "zones": [
+    "flood-boat",
+    "the-leaning-stack",
+    "the-shaken-mat"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "amphibian",
+   "bulk": 400,
+   "attributes": {
+    "might": 9,
+    "agility": 14,
+    "endurance": 11,
+    "perception": 14,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "tongue-frog-lashing-tongue",
+     "name": "tongue",
+     "type": "lashing-tongue",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 20
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "tongue-frog-belt-snatch",
+    "tongue-frog-weapon-flick"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 500,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Sits low in the reed of every mat and bank margin and does not close; it strikes from its perch at the weapon hand or the belt and keeps its band."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "frog-skin-fold",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34277,
+   "col_max": 35300,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A frog a forearm long, olive and thick-bodied, with folds of skin at the neck and flank. Its tongue reaches the length of a long spear.",
+   "tell": "The throat swells before the tongue comes. It snatches at the weapon hand or the belt and tears the fighter off balance, so keep out of the line from the throat.",
+   "verbs": [
+    "lashed",
+    "snatched at",
+    "flicked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "reed-constrictor",
+   "name": "Reed Constrictor",
+   "plural": "Reed Constrictors",
+   "floor": 24,
+   "zones": [
+    "flood-boat",
+    "the-leaning-stack",
+    "the-outer-bay"
+   ],
+   "level": 27,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 600,
+   "attributes": {
+    "might": 13,
+    "agility": 11,
+    "endurance": 13,
+    "perception": 11,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "reed-constrictor-coils",
+     "name": "coils",
+     "type": "bite",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "reed-constrictor-roof-drop",
+    "reed-constrictor-rack-squeeze"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 400,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Hangs asleep in the reed bundles of a quay roof over a hearth-house and falls on the fighter below; at night it hunts the drying racks."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "constrictor-slough",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34500,
+   "col_max": 35600,
+   "world": {
+    "hp": 1296,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A thick water snake of the beds that found a roof is warm and holds rats. It does not bite: it falls and coils.",
+   "tell": "The thatch sags a hand's breadth where the body lies, so look up before you stand under a quay roof. The answer to the coil is to be out from under the drop.",
+   "verbs": [
+    "dropped on",
+    "coiled round",
+    "crushed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lake-grebe",
+   "name": "Lake Grebe",
+   "plural": "Lake Grebes",
+   "floor": 24,
+   "zones": [
+    "the-leaning-stack",
+    "the-outer-bay"
+   ],
+   "level": 26,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 400,
+   "attributes": {
+    "might": 8,
+    "agility": 16,
+    "endurance": 9,
+    "perception": 13,
+    "will": 7,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lake-grebe-long-bills",
+     "name": "long bills",
+     "type": "grebe-bills",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "lake-grebe-ring-stab",
+    "lake-grebe-raft-dive"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 300,
+    "focus": "nearest",
+    "notes": "Rafts of eight on the open water; the raft dives together and comes up in a ring round whoever stands in the middle, each with one stab of the long bill, and dives again."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "grebe-down",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34300,
+   "col_max": 35400,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A diving bird with stubs for wings that never leaves the water, and fights in rafts of eight. Each has one stab of the long bill.",
+   "tell": "When all eight go under at once the ring is five breaths off, and that is the time to get out of the middle. The stabs come all together, so be out of the ring before it closes.",
+   "verbs": [
+    "stabbed",
+    "speared",
+    "pecked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "net-cormorant",
+   "name": "Net Cormorant",
+   "plural": "Net Cormorants",
+   "floor": 24,
+   "zones": [
+    "sunk-float",
+    "the-leaning-stack",
+    "the-outer-bay"
+   ],
+   "level": 27,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 300,
+   "attributes": {
+    "might": 10,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 15,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "net-cormorant-hooked-bill",
+     "name": "hooked bill",
+     "type": "cormorant-bill",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "net-cormorant-mast-stoop",
+    "net-cormorant-net-strip"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 700,
+    "retreat_below": 400,
+    "focus": "weakest",
+    "notes": "Sits on a mast or a rack with the wings held out, stoops once on whoever holds a fish or a net, and goes back to the same perch."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "cormorant-pinion",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "cormorant-hook",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34600,
+   "col_max": 35800,
+   "world": {
+    "hp": 1296,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A black bird that sits on masts and drying racks with its wings held out, dives on nets and strips them, and lunges at any hand that holds a fish. It stoops from a mast and goes back to the same mast.",
+   "tell": "It is hit on its mast, and a party that stands under the mast is struck again from the same place, so stand off and take the stoop where it lands. Wings held out is the sit; wings folded to the body is the dive.",
+   "verbs": [
+    "stooped on",
+    "snatched at",
+    "hooked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "shore-caracara",
+   "name": "Shore Caracara",
+   "plural": "Shore Caracaras",
+   "floor": 24,
+   "zones": [
+    "burn-foot",
+    "flood-boat",
+    "the-leaning-stack"
+   ],
+   "level": 26,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 350,
+   "attributes": {
+    "might": 10,
+    "agility": 15,
+    "endurance": 11,
+    "perception": 16,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "shore-caracara-wound-bill",
+     "name": "wound bill",
+     "type": "caracara-bill",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 180
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "shore-caracara-pair-stoop",
+    "shore-caracara-wound-pick"
+   ],
+   "behavior": {
+    "doctrine": "carrion",
+    "boldness": 500,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Walks in pairs with the head down and does nothing about a whole party; it comes once a fighter is hurt, and leaves the moment the rest of the party turns on the pair."
+   },
+   "group_min": 2,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "caracara-quill",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34400,
+   "col_max": 35500,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A long-legged brown falcon that walks the north flats and the shingle of Parted Float with its head down, in pairs. It does nothing about a party that walks in whole.",
+   "tell": "A fighter who bleeds is followed along the shore and taken by the pair, one from each side. Keep the wounded in the middle of the party, and turn on the pair together, since it leaves when the rest turn on it.",
+   "verbs": [
+    "pecked",
+    "stooped on",
+    "picked at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "spiny-shoal",
+   "name": "Spiny Shoal",
+   "plural": "Spiny Shoals",
+   "floor": 24,
+   "zones": [
+    "sunk-float",
+    "the-leaning-stack",
+    "the-shaken-mat"
+   ],
+   "level": 26,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 500,
+   "attributes": {
+    "might": 7,
+    "agility": 15,
+    "endurance": 10,
+    "perception": 12,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "spiny-shoal-shoal-spines",
+     "name": "spines",
+     "type": "shoal-spines",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "spiny-shoal-knee-deep-rush",
+    "spiny-shoal-offal-frenzy"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Fills the shallows at the Gutting Steps and the flooded hall of the Stack, where offal goes in and the seep feeds it, and bites at everything in the water."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "spineback-spine",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 34300,
+   "col_max": 35300,
+   "world": {
+    "hp": 1248,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The spinebacks of the lake, gathered in hundreds, each a thumb long with three spines and teeth. Each bite is small and bleeds, and the bleeding adds.",
+   "tell": "A pocked surface on still water is the school rising, and the bites come in a rush and not one by one. The bleeding adds, so bind it between rushes.",
+   "verbs": [
+    "bit",
+    "pricked",
+    "spined"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-reedback-turtle",
+   "title": "The Reedback Turtle",
+   "floor": 24,
+   "room": "burn-foot",
+   "creature": {
+    "id": "the-reedback-turtle",
+    "name": "The Reedback Turtle",
+    "plural": "Reedback Turtles",
+    "floor": 24,
+    "zones": [
+     "burn-foot"
+    ],
+    "level": 26,
+    "role": "field-boss",
+    "body": "turtle",
+    "bulk": 4600,
+    "attributes": {
+     "might": 18,
+     "agility": 8,
+     "endurance": 19,
+     "perception": 12,
+     "will": 14,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-reedback-turtle-neck",
+      "name": "neck and beak",
+      "type": "bite",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 200
+     },
+     {
+      "id": "the-reedback-turtle-shell",
+      "name": "shell",
+      "type": "slam",
+      "power": 7,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 80
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 7,
+     "pierce": 6,
+     "blunt": 5,
+     "fire": 0
+    },
+    "moves": [
+     "the-reedback-turtle-neck-lunge",
+     "the-reedback-turtle-rim-bite",
+     "the-reedback-turtle-landing-ram",
+     "the-reedback-turtle-surf-wash",
+     "the-reedback-turtle-head-draw"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 800,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies on the beach at the foot of the Stack as if it were part of the north shore, and fights from the grit until it is hurt past half; then it slides into the surf and rams from below the landing."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "shell",
+      "drop": "reed-grown-scute",
+      "disables": []
+     },
+     {
+      "part": "head",
+      "drop": null,
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 4368,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A turtle as broad as a cart, whose shell has grown a mat of reed, lying on the beach at the foot of the Leaning Stack where the tower's first stair begins. While it lies there nobody goes in.",
+    "tell": "Reeds nodding without wind are the tell, and the neck comes in their time. A head drawn flat into the shell is the neck going further, and a raid that goes in on the shell is in front of it. The rim of the shell breaks and the reed-grown scute comes away whole.",
+    "verbs": [
+     "lunged at",
+     "rammed",
+     "bit"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Shore",
+     "moves": [
+      "the-reedback-turtle-neck-lunge",
+      "the-reedback-turtle-rim-bite"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Lies still on the grit with the reed on its back nodding in the neck's own time, and strikes with the neck at whoever steps on the beach, at a reach no one expects."
+    },
+    {
+     "below": 450,
+     "pattern": "Surf",
+     "moves": [
+      "the-reedback-turtle-landing-ram",
+      "the-reedback-turtle-surf-wash"
+     ],
+     "adds": {
+      "monster": "spiny-shoal",
+      "count": 1,
+      "per_raiders": 0
+     },
+     "status": "braced",
+     "behavior": "Slides into the shallows and fights from the water, ramming upward from under the landing and turning in the surf; the shell is wet and the footing on the landing is gone."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Pulled-In Head",
+    "moves": [
+     "the-reedback-turtle-head-draw"
+    ]
+   },
+   "reward": "reedback-scute-targe",
+   "recommended_party": 8,
+   "recommended_level": 27
+  },
+  {
+   "card": "boss",
+   "id": "sagskin-the-lake-frog",
+   "title": "Sagskin The Lake Frog",
+   "floor": 24,
+   "room": "the-reed-hall",
+   "creature": {
+    "id": "sagskin-the-lake-frog",
+    "name": "Sagskin The Lake Frog",
+    "plural": "Lake Frogs",
+    "floor": 24,
+    "zones": [
+     "the-reed-hall"
+    ],
+    "level": 27,
+    "role": "field-boss",
+    "body": "amphibian",
+    "bulk": 11500,
+    "attributes": {
+     "might": 20,
+     "agility": 12,
+     "endurance": 19,
+     "perception": 14,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "sagskin-the-lake-frog-tongue",
+      "name": "tongue",
+      "type": "tongue",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 120
+     },
+     {
+      "id": "sagskin-the-lake-frog-folds",
+      "name": "folds and weight",
+      "type": "slam",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 100
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 4,
+     "pierce": 4,
+     "blunt": 6,
+     "fire": 0
+    },
+    "moves": [
+     "sagskin-the-lake-frog-tongue-haul",
+     "sagskin-the-lake-frog-tongue-flick",
+     "sagskin-the-lake-frog-leap-crush",
+     "sagskin-the-lake-frog-pad-slap",
+     "sagskin-the-lake-frog-throat-call",
+     "sagskin-the-lake-frog-fold-smother",
+     "sagskin-the-lake-frog-fold-lash",
+     "sagskin-the-lake-frog-fold-sweep",
+     "sagskin-the-lake-frog-counted-leap"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 850,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Lies in the hole in the middle of the Reed Hall's mat with only the eyes above the water, and does not leave it until it is hurt past a third; then it leaps, and at the last it spreads the skin."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "hindlegs",
+      "drop": "sagskin-s-folded-hide",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 11664,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A frog the size of a boat, its skin hanging in folds that it breathes through, living in the Reed Hall at the top of the Stack where the floor is a mat of reed over deep water. The mat under it jumps when it leaps and the hall is roofed with the teeth of black column-ends.",
+    "tell": "The eyes sinking below the waterline are the tell of the leap, which comes out of stillness, and the throat beats only when it calls. The hind legs break and the folded hide comes away whole.",
+    "verbs": [
+     "hauled",
+     "crushed",
+     "smothered"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Sit",
+     "moves": [
+      "sagskin-the-lake-frog-tongue-haul",
+      "sagskin-the-lake-frog-tongue-flick"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Lies in the hole in the middle of the mat with only the eyes above the water, and only the tongue works, across the whole length of the hall."
+    },
+    {
+     "below": 650,
+     "pattern": "Spring",
+     "moves": [
+      "sagskin-the-lake-frog-leap-crush",
+      "sagskin-the-lake-frog-pad-slap",
+      "sagskin-the-lake-frog-throat-call"
+     ],
+     "adds": {
+      "monster": "rootcutter-crab",
+      "count": 1,
+      "per_raiders": 8
+     },
+     "status": null,
+     "behavior": "Leaps out of the hole and crushes where it lands, and the jump shakes the crabs up through the mat; between leaps it calls from the throat and cuffs the nearest with a forefoot."
+    },
+    {
+     "below": 300,
+     "pattern": "Folds Out",
+     "moves": [
+      "sagskin-the-lake-frog-fold-smother",
+      "sagskin-the-lake-frog-fold-lash",
+      "sagskin-the-lake-frog-fold-sweep"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Spreads the skin to its fullest, so that the folds close over single fighters and sweep the hall from wall to wall."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Throat Count",
+    "moves": [
+     "sagskin-the-lake-frog-counted-leap"
+    ]
+   },
+   "reward": "tongue-cord-flail",
+   "recommended_party": 20,
+   "recommended_level": 27
+  },
+  {
+   "card": "armor",
+   "id": "reedback-scute-targe",
+   "name": "Reedback Scute Targe",
+   "floor": 24,
+   "rarity": "rare",
+   "slot": "shield",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 1
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 29800,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-reedback-turtle"
+    }
+   ],
+   "flavor": "A scute from the rim of the shell, cut round with the reed still growing from it and bound on an oak hoop that came up the stair, so that the green stems stand up over the edge like a fringe; it takes a beak on the reed and the bone together, and the reed is the part that does not break."
+  },
+  {
+   "card": "move",
+   "id": "quay-raider-spear-cast",
+   "name": "spear cast",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "quay-raider-spear-arm-drawn-back",
+     "looks_like": "the spear arm drawn back behind the ear",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "quay-raider-chin-dropping-to-the-nearest",
+     "looks_like": "the chin dropping to the nearest fighter",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "threw",
+    "speared",
+    "stabbed"
+   ],
+   "description": "He throws the bone-tipped spear from the shoulder at the nearest fighter's middle, and when the shaft is in his hand again he thrusts with it."
+  },
+  {
+   "card": "move",
+   "id": "quay-raider-water-rush",
+   "name": "water rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "quay-raider-skin-cracking-white-at-the-shoulder",
+     "looks_like": "the grey skin cracking white at the shoulder",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "drove through",
+    "bowled over"
+   ],
+   "description": "With his back dried out and the lake behind the party, he drops the spear line and goes shoulder first through whoever stands between him and the water."
+  },
+  {
+   "card": "move",
+   "id": "lake-diver-ankle-haul",
+   "name": "ankle haul",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 3,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lake-diver-water-bulging-at-the-plank-edge",
+     "looks_like": "the water bulging at the edge of the planks",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "lake-diver-webbed-fingers-over-the-edge",
+     "looks_like": "webbed fingers laid over the edge of the planks",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "lake-diver-hand-closing-on-an-ankle",
+     "looks_like": "a hand closing on the nearest fighter's ankle",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hauled",
+    "dragged under",
+    "seized"
+   ],
+   "description": "Both webbed hands close on an ankle at the plank-edge and the fighter goes into the lake, to be wet and cold and a pace further from his friends."
+  },
+  {
+   "card": "move",
+   "id": "lake-diver-cold-grip",
+   "name": "cold grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "chilled",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lake-diver-cold-hand-rising-from-the-water",
+     "looks_like": "a cold wet hand rising from the water",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gripped",
+    "clamped",
+    "caught"
+   ],
+   "description": "A wet hand clamps on a wrist or an ankle with the whole cold of the lake behind it."
+  },
+  {
+   "card": "move",
+   "id": "float-hunter-stone-whirl",
+   "name": "stone whirl",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1200,
+   "accuracy": 3,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "float-hunter-cord-whirling-overhead",
+     "looks_like": "the weighted cord whirling overhead",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "float-hunter-two-stones-in-a-ring",
+     "looks_like": "two stones swinging in a ring over the water",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "whirled",
+    "swept",
+    "lashed"
+   ],
+   "description": "The cord with its two lake stones is whirled overhead in a ring wide enough to take a whole rank."
+  },
+  {
+   "card": "move",
+   "id": "float-hunter-cord-cast",
+   "name": "cord cast",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1450,
+   "accuracy": 3,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "netted",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "float-hunter-eyes-on-the-weapon-arm",
+     "looks_like": "the eyes above the water fixed on the weapon arm",
+     "specificity": 2
+    },
+    {
+     "at": 9,
+     "cue": "float-hunter-cord-leaving-the-hand",
+     "looks_like": "the cord leaving his hand with a whirr",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "wrapped",
+    "bound",
+    "snared"
+   ],
+   "description": "The cord leaves his hand with a whirr, wraps a weapon arm and binds it to the body."
+  },
+  {
+   "card": "move",
+   "id": "lake-elder-steeped-draught",
+   "name": "steeped draught",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 6,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "heal",
+     "amount": 200
+    }
+   ],
+   "tells": [],
+   "lookalike_of": null,
+   "verbs": [
+    "drank",
+    "steeped",
+    "mended"
+   ],
+   "description": "He takes a spoonful from his own bag, steeps it in a cup of the lake and stands straighter for it."
+  },
+  {
+   "card": "move",
+   "id": "lake-elder-bitter-flick",
+   "name": "bitter flick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "winded",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lake-elder-hand-dipping-into-the-bag",
+     "looks_like": "a hand dipping into the bag",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flung",
+    "dusted",
+    "choked"
+   ],
+   "description": "A pinch of dried lake bitter flung in the face of the nearest fighter, who gasps and cannot breathe it out."
+  },
+  {
+   "card": "move",
+   "id": "shoal-captain-skull-crack",
+   "name": "skull crack",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2700,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "stunned",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "shoal-captain-drumstick-lifting-clear-of-the-skin",
+     "looks_like": "the drumstick lifting clear of the drum-skin",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "shoal-captain-drum-held-silent",
+     "looks_like": "the drum held silent between two beats",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "shoal-captain-stick-coming-down-on-the-head",
+     "looks_like": "the stick coming down on a fighter's head",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cracked",
+    "beat down",
+    "clubbed"
+   ],
+   "description": "He holds the beat a moment longer than the count and brings the drumstick down on a head."
+  },
+  {
+   "card": "move",
+   "id": "shoal-captain-count-beat",
+   "name": "count beat",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 6,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hasted",
+     "ticks": 100,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "shoal-captain-first-beat-on-the-drum",
+     "looks_like": "the first beat on the drum-skin",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "beat",
+    "drummed",
+    "called"
+   ],
+   "description": "He beats the count on the drum-skin and the blows of his shoal come quicker for it."
+  },
+  {
+   "card": "move",
+   "id": "basin-turtle-neck-lunge",
+   "name": "neck lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2900,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-turtle-head-drawn-back-into-an-s",
+     "looks_like": "the head drawn back into an S on the neck",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "basin-turtle-neck-lengthening",
+     "looks_like": "the neck lengthening past the rim of the shell",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "basin-turtle-beak-opening-at-the-chest",
+     "looks_like": "the beak opening at a fighter's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "snapped at",
+    "speared"
+   ],
+   "description": "The neck, drawn back into an S, shoots out to its full length and closes the horn beak on the nearest fighter."
+  },
+  {
+   "card": "move",
+   "id": "basin-turtle-shell-shoulder",
+   "name": "shell shoulder",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1450,
+   "accuracy": -2,
+   "startup": 14,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "basin-turtle-shell-rim-lifting-on-one-side",
+     "looks_like": "the rim of the shell lifting on one side",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "heaved at",
+    "shouldered",
+    "shoved"
+   ],
+   "description": "The front edge of the shell heaves round at a fighter at its flank, and the whole weight of the animal follows it."
+  },
+  {
+   "card": "move",
+   "id": "rootcutter-crab-floor-breach",
+   "name": "floor breach",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "slash",
+   "damage": 2700,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rootcutter-crab-floor-sagging-a-finger",
+     "looks_like": "the floor sagging a finger's depth and springing back",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "rootcutter-crab-reed-ends-lifting",
+     "looks_like": "the cut ends of the reed lifting in a ring",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "rootcutter-crab-claws-through-the-floor",
+     "looks_like": "two claws coming up through the floor",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "cut up through",
+    "sheared",
+    "came up under"
+   ],
+   "description": "It cuts up through the floor between two fighters with a sound of shears in straw and takes the nearer by the leg."
+  },
+  {
+   "card": "move",
+   "id": "rootcutter-crab-twin-shear",
+   "name": "twin shear",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "slash",
+   "damage": 1200,
+   "accuracy": 3,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 100
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rootcutter-crab-floor-sagging-a-finger",
+     "looks_like": "the floor sagging a finger's depth and springing back",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "rootcutter-crab-one-claw-each-side",
+     "looks_like": "a claw rising on either side of the lane",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "sheared",
+    "snipped",
+    "clipped"
+   ],
+   "description": "Both claws come up through the floor between two fighters and shut, one on each."
+  },
+  {
+   "card": "move",
+   "id": "tongue-frog-belt-snatch",
+   "name": "belt snatch",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": 1,
+   "startup": 22,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tongue-frog-throat-swelling",
+     "looks_like": "the throat swelling under the jaw",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "tongue-frog-mouth-opening-on-the-belt",
+     "looks_like": "the mouth opening toward a fighter's belt",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "tongue-frog-tongue-leaving-the-mouth",
+     "looks_like": "the tongue leaving the mouth",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snatched at",
+    "tore at",
+    "lashed"
+   ],
+   "description": "The tongue goes out the length of a long spear, takes hold of the belt and tears the fighter off his balance."
+  },
+  {
+   "card": "move",
+   "id": "tongue-frog-weapon-flick",
+   "name": "weapon flick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tongue-frog-throat-swelling",
+     "looks_like": "the throat swelling under the jaw",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flicked",
+    "slapped",
+    "lashed"
+   ],
+   "description": "The tip of the tongue slaps across the hands that hold a weapon and throws them off their line."
+  },
+  {
+   "card": "move",
+   "id": "reed-constrictor-roof-drop",
+   "name": "roof drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "reed-constrictor-thatch-sagging-over-the-fighter",
+     "looks_like": "the thatch sagging a hand's breadth overhead",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "reed-constrictor-coils-sliding-from-the-bundles",
+     "looks_like": "coils sliding out of the reed bundles",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "reed-constrictor-body-dropping-through-the-roof",
+     "looks_like": "a thick body dropping through the thatch",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "coiled round",
+    "crushed"
+   ],
+   "description": "It lets go of the bundles and falls on the fighter below, and the coils are round him before he has moved."
+  },
+  {
+   "card": "move",
+   "id": "reed-constrictor-rack-squeeze",
+   "name": "rack squeeze",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1450,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 9,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 60
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "reed-constrictor-coil-tightening-on-the-rack",
+     "looks_like": "a coil tightening on the rack",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "squeezed",
+    "tightened on",
+    "wrung"
+   ],
+   "description": "The coils close on a fighter and draw tighter with every breath he takes, until there is no wind in him."
+  },
+  {
+   "card": "move",
+   "id": "lake-grebe-ring-stab",
+   "name": "ring stab",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 3,
+   "startup": 26,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lake-grebe-raft-going-under-together",
+     "looks_like": "the whole raft going under together",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "lake-grebe-ring-surfacing-round-the-party",
+     "looks_like": "a ring of heads surfacing round the party",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "lake-grebe-eight-bills-levelled",
+     "looks_like": "eight long bills levelled inward",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stabbed",
+    "speared",
+    "ringed"
+   ],
+   "description": "Eight bills come up out of the water round the party in the same breath, and every one of them strikes."
+  },
+  {
+   "card": "move",
+   "id": "lake-grebe-raft-dive",
+   "name": "raft dive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "braced",
+     "ticks": 80,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lake-grebe-necks-stretching-before-the-dive",
+     "looks_like": "the necks stretching before the dive",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dived at",
+    "struck",
+    "jabbed"
+   ],
+   "description": "The raft stabs once as it goes under, with the necks stretched flat, and is gone from the place the blow came."
+  },
+  {
+   "card": "move",
+   "id": "net-cormorant-mast-stoop",
+   "name": "mast stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 3,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "net-cormorant-wings-held-out-on-the-mast",
+     "looks_like": "the wings held out on the mast",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "net-cormorant-neck-drawing-back",
+     "looks_like": "the neck drawing back over the shoulders",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "net-cormorant-bill-levelled-at-the-hand",
+     "looks_like": "the hooked bill levelled at a hand",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "dived at",
+    "hooked"
+   ],
+   "description": "It folds the wings to its sides and drops off the mast bill first, hooks what it is after and is back on the same mast before the fighter has turned."
+  },
+  {
+   "card": "move",
+   "id": "net-cormorant-net-strip",
+   "name": "net strip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 9,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "net-cormorant-head-turning-to-the-gear",
+     "looks_like": "the head turning to the net and the gear",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stripped",
+    "tore at",
+    "snatched at"
+   ],
+   "description": "The hooked bill rakes down a net or a strap and strips it from whoever carries it."
+  },
+  {
+   "card": "move",
+   "id": "shore-caracara-pair-stoop",
+   "name": "pair stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 2,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "shore-caracara-pair-closing-from-both-sides",
+     "looks_like": "the pair closing from either side of the fighter",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "shore-caracara-heads-lifting-together",
+     "looks_like": "both heads lifting together",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "shore-caracara-both-bills-levelled-at-the-wound",
+     "looks_like": "both bills levelled at the same wound",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "took",
+    "opened"
+   ],
+   "description": "One from each side, they come in on a fighter who is already bleeding and open the wound between them."
+  },
+  {
+   "card": "move",
+   "id": "shore-caracara-wound-pick",
+   "name": "wound pick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "shore-caracara-head-low-on-the-blood-trail",
+     "looks_like": "the head low on a blood trail",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "picked at",
+    "pecked",
+    "worried"
+   ],
+   "description": "The hooked bill works at the place where the armour is already parted and widens it."
+  },
+  {
+   "card": "move",
+   "id": "spiny-shoal-knee-deep-rush",
+   "name": "knee-deep rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spiny-shoal-water-pocking-on-the-surface",
+     "looks_like": "the still water pocking over a wide patch",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "spiny-shoal-backs-breaking-the-surface",
+     "looks_like": "grey backs breaking the surface",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "spiny-shoal-spines-lifting-all-together",
+     "looks_like": "three hundred spines lifting together",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rushed",
+    "bit",
+    "spined"
+   ],
+   "description": "A fighter in water to the knee is bitten by a dozen at once, and every bite opens a small wound that bleeds."
+  },
+  {
+   "card": "move",
+   "id": "spiny-shoal-offal-frenzy",
+   "name": "offal frenzy",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "spiny-shoal-fish-turning-on-the-bait",
+     "looks_like": "fish turning all one way on the bait",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "frenzied at",
+    "tore at",
+    "snapped at"
+   ],
+   "description": "Where blood goes into the water the whole school turns on it, fish over fish, and strikes at whatever is bleeding."
+  },
+  {
+   "card": "move",
+   "id": "the-reedback-turtle-neck-lunge",
+   "name": "neck lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-reedback-turtle-reeds-nodding-without-wind",
+     "looks_like": "the reeds on its back nodding where there is no wind",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-reedback-turtle-neck-drawing-back-into-an-s",
+     "looks_like": "the neck drawing back into an S along the shell",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-reedback-turtle-head-level-with-a-fighters-chest",
+     "looks_like": "the head coming level with a fighter's chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "speared",
+    "drove through"
+   ],
+   "description": "Lying as still as part of the shore, it lets a fighter come onto the grit and then throws the head out on a neck no one thought it had, and the reeds on its back nod in the neck's own time."
+  },
+  {
+   "card": "move",
+   "id": "the-reedback-turtle-rim-bite",
+   "name": "rim bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-reedback-turtle-head-turning-along-the-rim",
+     "looks_like": "the head turning along the rim of the shell",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "snapped at",
+    "gashed"
+   ],
+   "description": "Between the lunges the beak takes at whoever has come round to the rim of the shell, quick and short."
+  },
+  {
+   "card": "move",
+   "id": "the-reedback-turtle-landing-ram",
+   "name": "landing ram",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3300,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-reedback-turtle-water-swelling-under-the-landing",
+     "looks_like": "the water swelling under the landing",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-reedback-turtle-shell-rising-through-the-shallows",
+     "looks_like": "the dark shell rising through the shallows",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "the-reedback-turtle-shell-under-a-fighters-feet",
+     "looks_like": "the shell coming up under a fighter's feet",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rammed",
+    "heaved up",
+    "threw"
+   ],
+   "description": "Slid into the shallows, it comes up under the landing with the whole back of the shell and throws whoever stands there into the surf."
+  },
+  {
+   "card": "move",
+   "id": "the-reedback-turtle-surf-wash",
+   "name": "surf wash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1200,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 140
+    },
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-reedback-turtle-water-swelling-under-the-landing",
+     "looks_like": "the water swelling under the landing",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "the-reedback-turtle-wave-rolling-off-the-shell",
+     "looks_like": "a wave rolling off the shell along the shore",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "washed over",
+    "swept",
+    "drove"
+   ],
+   "description": "It turns in the shallows and the wave off its shell runs the length of the landing and takes every fighter off his feet."
+  },
+  {
+   "card": "move",
+   "id": "the-reedback-turtle-head-draw",
+   "name": "head draw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-reedback-turtle-reeds-nodding-without-wind",
+     "looks_like": "the reeds on its back nodding where there is no wind",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-reedback-turtle-head-drawn-flat-into-the-shell",
+     "looks_like": "the head drawn flat into the shell and held there",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-reedback-turtle-shell-offered-to-the-party",
+     "looks_like": "the shell left open to the party",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-reedback-turtle-neck-lunge",
+   "verbs": [
+    "lunged at",
+    "speared",
+    "drove through"
+   ],
+   "description": "The story the shore tells of it: the head drawn into the shell and held there, and the shell left to be struck. It is never done; the head is drawn back to let the neck go further."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-tongue-haul",
+   "name": "tongue haul",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 150
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-eyes-level-with-the-waterline",
+     "looks_like": "the eyes lying level with the waterline",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "sagskin-the-lake-frog-throat-swelling-in-the-hole",
+     "looks_like": "the throat swelling in the hole in the mat",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "sagskin-the-lake-frog-tongue-leaving-the-mouth",
+     "looks_like": "the tongue leaving the mouth across the hall",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hauled",
+    "caught",
+    "lashed"
+   ],
+   "description": "From the hole in the mat it throws the tongue the whole length of the hall, takes a fighter by the belt and holds him there, wherever in the hall he stands."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-tongue-flick",
+   "name": "tongue flick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 130,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-eyes-level-with-the-waterline",
+     "looks_like": "the eyes lying level with the waterline",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flicked",
+    "slapped",
+    "lashed"
+   ],
+   "description": "Between the long throws the tip of the tongue flicks out and slaps across the hands of whoever is nearest the hole."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-leap-crush",
+   "name": "leap crush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 1,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "stunned",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-eyes-sinking-below-the-waterline",
+     "looks_like": "the eyes sinking below the waterline",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sagskin-the-lake-frog-hind-legs-gathering-under-the-body",
+     "looks_like": "the hind legs gathering under the body",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sagskin-the-lake-frog-body-leaving-the-hole",
+     "looks_like": "the whole body leaving the hole in the mat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "crushed",
+    "landed on",
+    "flattened"
+   ],
+   "description": "Out of stillness, with the eyes gone under, it leaps from the hole and comes down on the mat with its whole weight, and the mat jumps with it."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-pad-slap",
+   "name": "pad slap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 3,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-wet-forefoot-lifting",
+     "looks_like": "a wet forefoot lifting off the mat",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slapped",
+    "cuffed",
+    "struck"
+   ],
+   "description": "A wide wet forefoot cuffs the nearest fighter across the mat and leaves him soaked."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-throat-call",
+   "name": "throat call",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "morale",
+     "amount": 150
+    },
+    {
+     "effect": "apply-status",
+     "status": "shaken",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-throat-beating",
+     "looks_like": "the throat beating against the folds of skin",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "sagskin-the-lake-frog-throat-swelling-to-the-jaw",
+     "looks_like": "the throat swelling to the jaw",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shook",
+    "boomed at",
+    "rattled"
+   ],
+   "description": "The throat beats and swells and the call goes out across the hall, a sound that comes up through the mat and the boots and into the knees."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-fold-smother",
+   "name": "fold smother",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3500,
+   "accuracy": 0,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 90,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-skin-folds-lifting-from-the-body",
+     "looks_like": "the folds of skin lifting from the body",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sagskin-the-lake-frog-folds-spreading-across-the-mat",
+     "looks_like": "the folds spreading across the mat",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sagskin-the-lake-frog-folds-closing-overhead",
+     "looks_like": "the folds closing over a fighter's head",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "smothered",
+    "wrapped",
+    "covered"
+   ],
+   "description": "The skin spread to its fullest closes over a fighter like a wet sail and holds him until the breath is gone."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-fold-lash",
+   "name": "fold lash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1550,
+   "accuracy": 1,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 100
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-skin-fold-trailing-on-the-mat",
+     "looks_like": "a fold of skin trailing on the mat",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lashed",
+    "whipped",
+    "struck"
+   ],
+   "description": "A fold of skin as wide as a door whips round at the nearest fighter and takes his feet from under him."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-fold-sweep",
+   "name": "fold sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 160
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-skin-folds-lifting-from-the-body",
+     "looks_like": "the folds of skin lifting from the body",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "sagskin-the-lake-frog-folds-sweeping-the-hall",
+     "looks_like": "the folds sweeping out across the hall",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "cleared",
+    "drove"
+   ],
+   "description": "All the folds at once, spread to the walls of the hall, sweep the mat from side to side and clear it."
+  },
+  {
+   "card": "move",
+   "id": "sagskin-the-lake-frog-counted-leap",
+   "name": "counted leap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 1,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sagskin-the-lake-frog-throat-beating",
+     "looks_like": "the throat beating against the folds of skin",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sagskin-the-lake-frog-throat-swelling-to-the-jaw",
+     "looks_like": "the throat swelling to the jaw",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sagskin-the-lake-frog-body-leaving-the-hole",
+     "looks_like": "the whole body leaving the hole in the mat",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "sagskin-the-lake-frog-throat-call",
+   "verbs": [
+    "crushed",
+    "landed on",
+    "flattened"
+   ],
+   "description": "The leap the old story gives it, after a throat beat a party may count; it is never made, for the throat beats only when it calls."
+  }
+ ]
+}
