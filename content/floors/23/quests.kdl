@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Long Claw" {
+    location "Holdweir"
+    needs "Old Stand Bear's Long Claw"
+    quantity 1
+    reward "Long-Claw Gaff"
+}

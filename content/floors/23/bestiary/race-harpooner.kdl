@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Race Harpooner. A river man who works the far bank by torchlight with a barbed harpoon on a cedar-root line, a line of small red lights going along under the cliff, stopping, going on. Meeting one is a harpoon out of the dark from a bank a party cannot reach.
+
+world {
+    monster "Race Harpooner" {
+        level 26
+        col-min 34200
+        col-max 35400
+        drop "Cedar-Root Line" chance=600 quantity=1
+        drop "Barbed Harpoon Head" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "race-harpooner-coil-lifting"
+    cue "race-harpooner-arm-drawn-back"
+    cue "race-harpooner-barb-level-with-the-chest"
+    cue "race-harpooner-line-going-taut"
+
+    // He throws from the far bank with the line coiled in his off hand, and the barb sticks where it lands and holds the fighter to the line.
+    ability "race-harpooner-barbed-cast" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=56
+            }
+        }
+        telegraph at=0 cue="race-harpooner-coil-lifting" specificity=1
+        telegraph at=14 cue="race-harpooner-arm-drawn-back" specificity=2
+        telegraph at=22 cue="race-harpooner-barb-level-with-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // He takes a turn of the line round his wrist and hauls, and a fighter with the barb in him is jerked off his stance.
+    ability "race-harpooner-line-snub" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="race-harpooner-line-going-taut" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "race-harpooner-harpoon" slot="jaws" natural=#true {
+        weapon family="harpoon-cast" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "race-harpooner-barbed-cast"
+        grants "race-harpooner-line-snub"
+    }
+
+    equipment "race-harpooner-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The coil in his off hand lifts before the throw, so raise the shield on that beat. The off hand that holds the coil is the part to break, and the cut line comes away whole.
+    species "race-harpooner" body="humanoid" doctrine="thrower" bulk=1050 tags="humanoid skirmisher" mirrors-monster="Race Harpooner" {
+        attribute "might" 15
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "race-harpooner-harpoon"
+        natural "race-harpooner-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "race-harpooner-coil-lifting" "the coil in his off hand lifting clear of the rock"
+    term "cue" "race-harpooner-arm-drawn-back" "the throwing arm drawn back past the shoulder"
+    term "cue" "race-harpooner-barb-level-with-the-chest" "the barb coming level with a fighter's chest"
+    term "cue" "race-harpooner-line-going-taut" "the cedar-root line going taut from the bank"
+    term "ability" "race-harpooner-barbed-cast" "barbed cast"
+    term "ability" "race-harpooner-line-snub" "line snub"
+    term "equipment" "race-harpooner-harpoon" "harpoon"
+    term "species" "race-harpooner" "race harpooner" plural="race harpooners"
+}

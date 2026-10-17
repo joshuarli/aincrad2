@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 23: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A harpoon with a barbed head of hard steel drawn out under the hammers of Cracked Helve and socketed on a cedar shaft with a loop at the butt for the line; the barb is filed until it catches a thumb, and the head is the only steel in it.
+    item "Cracked Helve Harpoon" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 19560
+        sell-price 6520
+    }
+
+    // A gaff of hard steel on a short cedar pole, the hook for lifting a fish out of the race and the point to finish it, worn bright on the inside of the curve; it draws a leg or a shield arm off line as it draws a salmon out of the water.
+    item "Keeper's Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 19977
+        sell-price 6659
+    }
+
+    // A bow cut from yew out of the shade of the gorge walls, the one scarce wood on a floor of cedar, with the belly of the stave left red and the back dressed with salmon fat; every bow sold on the floor is cut from the same few trees.
+    item "Yew Stave Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 20394
+        sell-price 6798
+    }
+
+    // A narrow knife of hard steel with a cedar-root grip, kept to open the bark of a cedar for the withe and the belly of a fish for the roe; the same blade does both, and the keepers wipe it between.
+    item "Withe Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 20811
+        sell-price 6937
+    }
+
+    // A hatchet with a hard-steel edge and a thick poll, made to square the cedar baulks of a weir top and to drive the pins that hold them; the poll is flat and the edge is kept for baulks and not for bone.
+    item "Weir Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 21228
+        sell-price 7076
+    }
+
+    // A plain straight sword of hard steel drawn out under the trip hammers and quenched in gorge water a hot stone had warmed, a little brittle at the tip and very hard along the edge; the keepers wear it for show and the fish-men are shown it.
+    item "Helve Steel Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 21645
+        sell-price 7215
+    }
+
+    // A mallet of cedar-root with a steel band round each end, the keeper's tool for driving the gate boards home in their slots and knocking the pins out again; the head is as heavy as a ham and wet to the grain.
+    item "Gate-Board Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 22062
+        sell-price 7354
+    }
+
+    // A cedar pole as long as the man who carries it, tipped with a steel ring for the dip-net, that a keeper on a stand uses to sweep the race and to fend off a bear at a rack; the ring has dented against many things.
+    item "Net Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 22479
+        sell-price 7493
+    }
+
+    // The harpoon of the river people's lord, a barbed head of grey steel older than the keepers' hammers on a shaft of black wood that has never been weathered, the line still knotted at the butt in the knot the river people tie; it holds where it strikes and its head is of a make no smith at Cracked Helve has been able to draw.
+    item "Tithe Harpoon" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 44000
+    }
+
+    // The shoulder hide of the bear who held the Second Weir's ledge, smoked over alder until it was a board and worked soft again, cut to hang from the shoulders to the heel; a blade slides off it as it slid off him, and it smells of fish for as long as the wool lasts.
+    item "Stand Hide Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 28350
+    }
+
+    // Bracers of hide tanned with the smoke of green alder on the racks and worked soft in the hand, laced at the forearm with a thong of the same skin; they keep the wet out for the length of a weir top and turn a hook that would take a thinner sleeve.
+    item "Smoke-Tanned Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 70850
+        sell-price 23616
+    }
+
+    // Gaiters of wool brought down one stair from Giltstein as cloth and oiled with salmon fat at Holdweir, laced to the knee, that shed the spray of a weir top as a duck's back sheds a shower; those who can pay have them lined with otter or fisher fur.
+    item "Oiled Wool Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 79190
+        sell-price 26396
+    }
+
+}
+
+battle {
+    equipment "cracked-helve-harpoon" slot="main-hand" integrity=360 encumbrance=6 mirrors-item="Cracked Helve Harpoon" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "keepers-gaff" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Keeper's Gaff" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "yew-stave-bow" slot="main-hand" integrity=346 encumbrance=5 mirrors-item="Yew Stave Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "withe-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Withe Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "weir-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Weir Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "helve-steel-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Helve Steel Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "gate-board-mallet" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Gate-Board Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "net-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Net Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "tithe-harpoon" slot="main-hand" integrity=372 encumbrance=8 mirrors-item="Tithe Harpoon" {
+        weapon family="harpoon" power=34 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "stand-hide-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Stand Hide Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "smoke-tanned-bracers" slot="arms" integrity=400 encumbrance=3 mirrors-item="Smoke-Tanned Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "oiled-wool-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Oiled Wool Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "cracked-helve-harpoon" "Cracked Helve Harpoon"
+    term "equipment" "keepers-gaff" "Keeper's Gaff"
+    term "equipment" "yew-stave-bow" "Yew Stave Bow"
+    term "equipment" "withe-knife" "Withe Knife"
+    term "equipment" "weir-hatchet" "Weir Hatchet"
+    term "equipment" "helve-steel-sword" "Helve Steel Sword"
+    term "equipment" "gate-board-mallet" "Gate-Board Mallet"
+    term "equipment" "net-pole" "Net Pole"
+    term "equipment" "tithe-harpoon" "Tithe Harpoon"
+    term "equipment" "stand-hide-mantle" "Stand Hide Mantle"
+    term "equipment" "smoke-tanned-bracers" "Smoke-Tanned Bracers"
+    term "equipment" "oiled-wool-gaiters" "Oiled Wool Gaiters"
+}

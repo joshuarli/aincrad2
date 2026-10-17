@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 23 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Fish Stair" {
+    entrance "floor-23-labyrinth-door"
+    level "The Fish Stair" stair="floor-23-level-1-stair" difficulty=520 barred-by="The Old Stand Bear" {
+        describe "A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark."
+        holds "The way on is the seventh pool, which has no water, and the wall behind it is the door."
+    }
+    level "The Gauge Gallery" stair="floor-23-level-2-stair" difficulty=560 {
+        describe "A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along."
+        holds "The way on is above the highest notch, the one that is cut twice."
+    }
+    level "The Hull Hall" stair="floor-23-level-3-stair" difficulty=600 {
+        describe "A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue."
+        holds "The way on is the low arch at the end of the hall, where the stair up begins."
+    }
+}
+
+ground "The Lip" {
+    is "open"
+    is "heights"
+    note "The benches are thin soil on rock and the wind comes down the gorge from the Head with nothing to stop it; at the rail the ground ends, and a fighter knocked back along it goes on over the rim."
+}
+
+ground "The Pool" {
+    is "open"
+    is "deep-water"
+    note "The banks are stone fences and bare shingle running down into water that is deeper than a person is tall a pace from the edge, and a fighter who goes in is cold before he is out."
+}
+
+ground "The Stand" {
+    is "narrow"
+    is "loose-footing"
+    note "The ledge is a pace wide and wet with spray, the weir top behind it is pinned baulks as slick as soap, and the race a pace below takes whoever the ledge does not keep."
+}
+
+ground "Cracked Helve" {
+    is "open"
+    is "loose-footing"
+    note "Cobble the size of loaves lies under green weed between the roof and the weir top, and an ankle turns on it at a walk; the racks of dried salmon give the only cover and the bears know them."
+}
+
+ground "The Head" {
+    is "wooded"
+    is "overlooked"
+    note "The cedars stand so wide that a cart could be hidden in a trunk and the moss hangs from their limbs in strings longer than a man, so that anything in a crown has the benches under it and the mist hides the rest."
+}
+
+ground "Firstword" {
+    is "dark"
+    is "narrow"
+    note "The slot is a few paces of wet black gravel between walls that close overhead, and the water in it is the river's own seep, so that a fighter has a wall at each shoulder and the roar turned aside for the length of the slot."
+}
+
+ground "The Fish Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "The Gauge Gallery" {
+    is "heights"
+    is "overlooked"
+}
+
+ground "The Hull Hall" {
+    is "loose-footing"
+    is "dark"
+}
+

@@ -1,0 +1,581 @@
+{
+ "part": "floor-23-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-lip",
+   "name": "The Lip",
+   "floor": 23,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "The last benches before the river goes over the rim: thin soil on rock under wind-bent cedar, gorge walls that end in sky, and the river sliding to the brink in a smooth green tongue that goes white as it drops. A rail of cedar poles stands on the town bank at the last bench, worn dark at the height of a leaning chest, and beyond it there is cloud, and a fall with no sound in it that can be told from the rest of the roar.",
+   "connects": [
+    {
+     "to": "the-stand",
+     "minutes": 35
+    },
+    {
+     "to": "the-pool",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "gorge-eagle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "creel-otter",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "gaff-hand",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "gorge-terrapin",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-pool",
+   "name": "The Pool",
+   "floor": 23,
+   "kind": "water",
+   "safe": false,
+   "hidden": false,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "The long slow reach above the Lip where the river forgets which way it is going, deep and green and cold, with the cedar benches of the river people on both banks and their stone fences coming down to the water. The roar is lower here and does not stop; the salmon of the year lie in the deep reach in the cold weeks, and the keepers fish it only from the edge.",
+   "connects": [
+    {
+     "to": "the-lip",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "race-harpooner",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "gaff-hand",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "run-salmon",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "pearl-mussel",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-stand",
+   "name": "The Stand",
+   "floor": 23,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "A ledge of black basalt a pace above the water on the far bank, at the mouth of the Second Weir's gate, with the weir top running out from it to the town bank and the gorge wall going up behind it in columns. The fish bunch below a gate before its board lifts, and the shelf is the one place where a man or a bear can reach them without water over the knee. A stair is cut into the wall beside it.",
+   "connects": [
+    {
+     "to": "holdweir",
+     "minutes": 25
+    },
+    {
+     "to": "the-lip",
+     "minutes": 35
+    },
+    {
+     "to": "the-fish-stair",
+     "minutes": 10
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "sluice-warden",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "race-harpooner",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "gorge-fisher",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "weir-crayfish",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "cracked-helve",
+   "name": "Cracked Helve",
+   "floor": 23,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "A hamlet of one long roof along the race at the Fourth Weir, where the water has its longest fall on the floor, with five trip hammers standing in a row under the roof, each on its own wheel, and troughs of gorge water beside them. The ground between the weir top and the roof is cobble under green weed, and the racks of dried salmon along the bank stand over the road.",
+   "connects": [
+    {
+     "to": "holdweir",
+     "minutes": 30
+    },
+    {
+     "to": "the-head",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "rack-bear",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "creel-otter",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "gorge-terrapin",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "weir-crayfish",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-head",
+   "name": "The Head",
+   "floor": 23,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "A wide ring of benches under the biggest cedars on the floor, always misted from the plunge basin, where the fall lands in a roar that is the whole of the sound and the roof is hung with strings of moss longer than a man. Below the benches the shoals of black gravel, the grit the lake has carried over, run out into the green water where the salmon spawn.",
+   "connects": [
+    {
+     "to": "cracked-helve",
+     "minutes": 40
+    },
+    {
+     "to": "lastfish",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "cub-sow",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "gorge-eagle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "run-salmon",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "weir-lamprey",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "firstword",
+   "name": "Firstword",
+   "floor": 23,
+   "kind": "cave",
+   "safe": false,
+   "hidden": true,
+   "level_min": 25,
+   "level_max": 26,
+   "description": "A slot in the wall of the gorge below Holdweir where a bend of the rock and one cedar turn the roar aside, so that for the length of a few paces a voice carries in the open; the floor of the slot is wet black gravel and the walls close overhead into a strip of sky.",
+   "connects": [
+    {
+     "to": "holdweir",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "gorge-fisher",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 40
+    },
+    {
+     "monster": "pearl-mussel",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "weir-lamprey",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-sillgate",
+   "name": "The Sillgate",
+   "floor": 23,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 26,
+   "level_max": 26,
+   "description": "A round room in the crest of the neck of rock at the Bend, with the gate set in its floor: a black board as thick as a man in a stone slot, and the sound of the whole gorge's water on the other side of it. The stair to the floor above leaves it.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "cracked-helve-harpoon",
+   "name": "Cracked Helve Harpoon",
+   "type": "harpoon",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 0,
+   "penetration": 150,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 19560,
+   "sell_price": 6520,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A harpoon with a barbed head of hard steel drawn out under the hammers of Cracked Helve and socketed on a cedar shaft with a loop at the butt for the line; the barb is filed until it catches a thumb, and the head is the only steel in it."
+  },
+  {
+   "card": "weapon",
+   "id": "keepers-gaff",
+   "name": "Keeper's Gaff",
+   "type": "billhook",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 100,
+   "durability": 358,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 19977,
+   "sell_price": 6659,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A gaff of hard steel on a short cedar pole, the hook for lifting a fish out of the race and the point to finish it, worn bright on the inside of the curve; it draws a leg or a shield arm off line as it draws a salmon out of the water."
+  },
+  {
+   "card": "weapon",
+   "id": "yew-stave-bow",
+   "name": "Yew Stave Bow",
+   "type": "bow",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 2,
+   "penetration": 90,
+   "durability": 346,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 20394,
+   "sell_price": 6798,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A bow cut from yew out of the shade of the gorge walls, the one scarce wood on a floor of cedar, with the belly of the stave left red and the back dressed with salmon fat; every bow sold on the floor is cut from the same few trees."
+  },
+  {
+   "card": "weapon",
+   "id": "withe-knife",
+   "name": "Withe Knife",
+   "type": "knife",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 20811,
+   "sell_price": 6937,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A narrow knife of hard steel with a cedar-root grip, kept to open the bark of a cedar for the withe and the belly of a fish for the roe; the same blade does both, and the keepers wipe it between."
+  },
+  {
+   "card": "weapon",
+   "id": "weir-hatchet",
+   "name": "Weir Hatchet",
+   "type": "hand-axe",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 364,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 21228,
+   "sell_price": 7076,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A hatchet with a hard-steel edge and a thick poll, made to square the cedar baulks of a weir top and to drive the pins that hold them; the poll is flat and the edge is kept for baulks and not for bone."
+  },
+  {
+   "card": "weapon",
+   "id": "helve-steel-sword",
+   "name": "Helve Steel Sword",
+   "type": "sword",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 90,
+   "durability": 352,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 21645,
+   "sell_price": 7215,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A plain straight sword of hard steel drawn out under the trip hammers and quenched in gorge water a hot stone had warmed, a little brittle at the tip and very hard along the edge; the keepers wear it for show and the fish-men are shown it."
+  },
+  {
+   "card": "weapon",
+   "id": "gate-board-mallet",
+   "name": "Gate-Board Mallet",
+   "type": "hammer",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 22062,
+   "sell_price": 7354,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A mallet of cedar-root with a steel band round each end, the keeper's tool for driving the gate boards home in their slots and knocking the pins out again; the head is as heavy as a ham and wet to the grain."
+  },
+  {
+   "card": "weapon",
+   "id": "net-pole",
+   "name": "Net Pole",
+   "type": "staff",
+   "floor": 23,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 22479,
+   "sell_price": 7493,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-smith"
+    }
+   ],
+   "flavor": "A cedar pole as long as the man who carries it, tipped with a steel ring for the dip-net, that a keeper on a stand uses to sweep the race and to fend off a bear at a rack; the ring has dented against many things."
+  },
+  {
+   "card": "weapon",
+   "id": "tithe-harpoon",
+   "name": "Tithe Harpoon",
+   "type": "harpoon",
+   "floor": 23,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 220,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 44000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "sillgate-the-weir-lord"
+    }
+   ],
+   "flavor": "The harpoon of the river people's lord, a barbed head of grey steel older than the keepers' hammers on a shaft of black wood that has never been weathered, the line still knotted at the butt in the knot the river people tie; it holds where it strikes and its head is of a make no smith at Cracked Helve has been able to draw."
+  },
+  {
+   "card": "armor",
+   "id": "smoke-tanned-bracers",
+   "name": "Smoke-Tanned Bracers",
+   "floor": 23,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "hide",
+   "protection": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 3,
+   "durability": 400,
+   "buy_price": 70850,
+   "sell_price": 23616,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-armorer"
+    }
+   ],
+   "flavor": "Bracers of hide tanned with the smoke of green alder on the racks and worked soft in the hand, laced at the forearm with a thong of the same skin; they keep the wet out for the length of a weir top and turn a hook that would take a thinner sleeve."
+  },
+  {
+   "card": "armor",
+   "id": "oiled-wool-gaiters",
+   "name": "Oiled Wool Gaiters",
+   "floor": 23,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "cloth",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 79190,
+   "sell_price": 26396,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "holdweir-armorer"
+    }
+   ],
+   "flavor": "Gaiters of wool brought down one stair from Giltstein as cloth and oiled with salmon fat at Holdweir, laced to the knee, that shed the spray of a weir top as a duck's back sheds a shower; those who can pay have them lined with otter or fisher fur."
+  }
+ ]
+}

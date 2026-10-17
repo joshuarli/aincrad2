@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Sluice Warden. One of the river people who keeps a sluice, standing behind a cedar board in a slot as a man stands behind a shield, in a lane of rock so narrow that the water he lets through takes all of it. Blows go into his board, and meeting him is meeting a wall that lets the river through.
+
+world {
+    monster "Sluice Warden" {
+        level 26
+        col-min 34400
+        col-max 35600
+        drop "Board Splinter" chance=600 quantity=1
+        drop "Webbed Hand Skin" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "sluice-warden-board-tilting-forward"
+    cue "sluice-warden-weight-behind-the-board"
+    cue "sluice-warden-water-above-the-board-dark"
+    cue "sluice-warden-board-rising-in-its-slot"
+
+    // The board is shouldered forward at a fighter with all of the warden behind it.
+    ability "sluice-warden-board-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="sluice-warden-board-tilting-forward" specificity=1
+        telegraph at=12 cue="sluice-warden-weight-behind-the-board" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // He lifts the board and the water behind it comes down the lane a breath later, and whatever stands in the lane is soaked and swept back; the bank beside the lane is not touched.
+    ability "sluice-warden-lifted-rush" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "soaked" ticks=108
+            }
+        }
+        telegraph at=0 cue="sluice-warden-water-above-the-board-dark" specificity=2
+        telegraph at=10 cue="sluice-warden-board-rising-in-its-slot" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "sluice-warden-board" slot="jaws" natural=#true {
+        weapon family="sluice-board" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "sluice-warden-board-ram"
+        grants "sluice-warden-lifted-rush"
+    }
+
+    equipment "sluice-warden-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // When he lifts the board, the water above it goes dark, and the rush follows a breath later: it soaks and drives back everyone in reach of it, so be braced when the water darkens. The arm that holds the board is the one to break, and the board comes away whole.
+    species "sluice-warden" body="humanoid" doctrine="warden" bulk=1500 tags="humanoid guardian" mirrors-monster="Sluice Warden" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sluice-warden-board"
+        natural "sluice-warden-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "sluice-warden-board-tilting-forward" "the sluice board tilting forward from the shoulder"
+    term "cue" "sluice-warden-weight-behind-the-board" "his weight settling in behind the board"
+    term "cue" "sluice-warden-water-above-the-board-dark" "the water above the board going dark"
+    term "cue" "sluice-warden-board-rising-in-its-slot" "the board rising in its slot"
+    term "ability" "sluice-warden-board-ram" "board ram"
+    term "ability" "sluice-warden-lifted-rush" "lifted rush"
+    term "equipment" "sluice-warden-board" "board"
+    term "species" "sluice-warden" "sluice warden" plural="sluice wardens"
+}

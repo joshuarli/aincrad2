@@ -1,0 +1,94 @@
+pack "world"
+
+plot "The Pond Pile House" {
+    dwelling "The Pond Pile House"
+    area 4
+    soil "loam"
+}
+
+plot "The Keeper's Stone House" {
+    dwelling "The Keeper's Stone House"
+    area 3
+    soil "stony"
+}
+
+plot "Holdweir allotment 1" {
+    location "Holdweir"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Holdweir allotment 2" {
+    location "Holdweir"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Holdweir allotment 3" {
+    location "Holdweir"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Lastfish allotment 1" {
+    location "Lastfish"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Lastfish allotment 2" {
+    location "Lastfish"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Lastfish allotment 3" {
+    location "Lastfish"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Camas Bulbs" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Seep Cabbage Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+
+crop "Bench Camas" {
+    seed "Camas Bulbs"
+    days 80
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Cream Camas" chance=120
+}
+
+crop "Seep Cabbage" {
+    seed "Seep Cabbage Seed"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=800
+    thirst 6
+    blight 8
+}

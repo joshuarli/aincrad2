@@ -1,0 +1,314 @@
+// Imported from content cards.
+// Sillgate The Weir Lord, lord of floor 23. The lord of the river people, taller than any of his people, silver along the back, with a ridge of fin from the crown of the skull. He sits in the round room at the top of the Old Weir with the gate of the whole gorge set in its floor, and the keepers name him for the room.
+
+world {
+    pattern "Gate Shut" {
+    }
+
+    pattern "Gate Lifted" {
+    }
+
+    pattern "Lord in the Race" {
+    }
+
+    pattern "The Open Hand" {
+    }
+
+    boss "Sillgate The Weir Lord" {
+        location "The Sillgate"
+        sentinel "Gaff Hand"
+        reward "Tithe Harpoon"
+        recommended-power 10400
+        xp 9500
+        col 217190
+        raid-min-level 26
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Gate Shut" hp=1965
+        phase 2 below-hp=650 pattern="Gate Lifted" hp=1965
+        phase 3 below-hp=300 pattern="Lord in the Race" hp=1684
+    }
+}
+
+battle {
+    cue "sillgate-harpoon-rising-over-the-board"
+    cue "sillgate-line-coil-lifting"
+    cue "sillgate-barb-turning-toward-the-chest"
+    cue "sillgate-black-board-leaning"
+    cue "sillgate-gate-board-rising"
+    cue "sillgate-water-climbing-the-ankle"
+    cue "sillgate-harpoon-level-in-the-flood"
+    cue "sillgate-line-hand-opening"
+    cue "sillgate-haft-low-in-the-flood"
+    cue "sillgate-open-hand-held-out"
+    cue "sillgate-gaff-behind-the-hand"
+    cue "sillgate-gaff-hook-turning-outward"
+    cue "sillgate-gaff-drawn-across-the-flood"
+    cue "sillgate-hook-reaching-for-the-belt"
+    cue "sillgate-hand-staying-open"
+
+    // From behind the lowered board he throws the harpoon over its top, and a fighter struck is held to the line.
+    ability "sillgate-harpoon-over-the-board" tags="melee heavy pointed natural gate-shut" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=64
+            }
+        }
+        telegraph at=0 cue="sillgate-harpoon-rising-over-the-board" specificity=1
+        telegraph at=16 cue="sillgate-line-coil-lifting" specificity=2
+        telegraph at=24 cue="sillgate-barb-turning-toward-the-chest" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He leans on the board in its slot and the whole thickness of it comes forward over the sill at the front rank.
+    ability "sillgate-board-shove" tags="melee skill blunt natural gate-shut" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="sillgate-black-board-leaning" specificity=1
+        interrupt by="stagger"
+    }
+
+    // He lifts the gate and the gorge's water comes into the round room, and the raid is soaked and standing in a flood that is to the ankle and does not slow him.
+    ability "sillgate-gate-lift" tags="melee area blunt natural gate-lifted" {
+        intent "damage" "area"
+        phases startup=32 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "soaked" ticks=200
+            }
+        }
+        telegraph at=0 cue="sillgate-gate-board-rising" specificity=2
+        telegraph at=12 cue="sillgate-water-climbing-the-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // With the gate up he throws without the board in the way, low across the water.
+    ability "sillgate-flood-cast" tags="melee heavy pointed natural gate-lifted" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=64
+            }
+        }
+        telegraph at=0 cue="sillgate-harpoon-level-in-the-flood" specificity=1
+        telegraph at=14 cue="sillgate-line-hand-opening" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The haft is swept low through the water at the legs of the rank.
+    ability "sillgate-ankle-sweep" tags="melee skill pointed natural gate-lifted" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=16
+            }
+        }
+        telegraph at=0 cue="sillgate-haft-low-in-the-flood" specificity=1
+        interrupt by="stagger"
+    }
+
+    // He holds out an open hand as the keepers do at the Tenth Stone, and the gaff comes from behind it with the hook turned outward, and a fish laid down is taken.
+    ability "sillgate-feint-gaff" tags="melee heavy pointed natural lord-in-the-race" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="sillgate-open-hand-held-out" specificity=1
+        telegraph at=20 cue="sillgate-gaff-behind-the-hand" specificity=2
+        telegraph at=30 cue="sillgate-gaff-hook-turning-outward" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The gaff goes round him in a circle through the flood, and the hook takes whatever stands in the circle.
+    ability "sillgate-gaff-sweep" tags="melee area pointed natural lord-in-the-race" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="sillgate-gaff-drawn-across-the-flood" specificity=2
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A short pull on the hook at a fighter's belt, to bring him under the gaff's next stroke.
+    ability "sillgate-gaff-drag" tags="melee skill pointed natural lord-in-the-race" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="sillgate-hook-reaching-for-the-belt" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The hand the keepers' custom promises: held out, a fish laid in it, and the matter ended. He does not do this.
+    ability "sillgate-open-hand-tithe" tags="melee heavy pointed natural the-open-hand" {
+        intent "defense"
+        phases startup=36 resolve=3 recovery=36
+        cost stamina=10
+        telegraph at=0 cue="sillgate-open-hand-held-out" specificity=1
+        telegraph at=20 cue="sillgate-hand-staying-open" specificity=3
+        cooldown 340
+    }
+
+    equipment "sillgate-the-weir-lord-harpoon" slot="jaws" natural=#true {
+        weapon family="harpoon-cast" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "sillgate-harpoon-over-the-board"
+        grants "sillgate-board-shove"
+        grants "sillgate-gate-lift"
+        grants "sillgate-flood-cast"
+        grants "sillgate-ankle-sweep"
+        grants "sillgate-feint-gaff"
+        grants "sillgate-gaff-sweep"
+        grants "sillgate-gaff-drag"
+        grants "sillgate-open-hand-tithe"
+    }
+
+    equipment "sillgate-the-weir-lord-gaff" slot="natural" natural=#true {
+        weapon family="gaff-hook" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+    }
+
+    equipment "sillgate-the-weir-lord-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The gaff's hook turning outward is the tell, and the hand held open before it is the setup, not the offer. Break the harpoon arm and the barbed head comes away whole.
+    species "sillgate-the-weir-lord" body="humanoid" doctrine="lurk" bulk=9500 tags="humanoid boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 14
+        attribute "endurance" 17
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "sillgate-the-weir-lord-harpoon"
+        natural "sillgate-the-weir-lord-gaff"
+        natural "sillgate-the-weir-lord-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+
+    // Stands behind the lowered board in its stone slot and throws the harpoon over it; the board takes what is thrown at him.
+    doctrine "sillgate-the-weir-lord-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sillgate-harpoon-over-the-board" target="highest(threat)"
+        rule do="sillgate-board-shove" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Lifts the gate and the round room fills to the ankle, which slows a raid and does not slow him; he fights with the harpoon over the flood.
+    doctrine "sillgate-the-weir-lord-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sillgate-flood-cast" target="highest(threat)"
+        rule do="sillgate-ankle-sweep" target="highest(threat)"
+        rule do="sillgate-gate-lift"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the gate and fights with the gaff in the flood; he holds out an open hand, and the gaff's hook turning outward is the tell.
+    doctrine "sillgate-the-weir-lord-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="sillgate-feint-gaff" target="highest(threat)"
+        rule do="sillgate-gaff-drag" target="highest(threat)"
+        rule do="sillgate-gaff-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Sillgate The Weir Lord" species="sillgate-the-weir-lord" sentinel="gaff-hand" {
+        phase below=1000 doctrine="sillgate-the-weir-lord-phase-1"
+        phase below=650 doctrine="sillgate-the-weir-lord-phase-2" status="braced"
+        phase below=300 doctrine="sillgate-the-weir-lord-phase-3" adds=1 per=8
+        pattern "Gate Shut" tag="gate-shut"
+        pattern "Gate Lifted" tag="gate-lifted"
+        pattern "Lord in the Race" tag="lord-in-the-race"
+        pattern "The Open Hand" tag="the-open-hand"
+        drop part="right-arm" item="Weir Lord's Barbed Head"
+    }
+}
+
+text {
+    term "cue" "sillgate-harpoon-rising-over-the-board" "the harpoon rising over the top of the lowered board"
+    term "cue" "sillgate-line-coil-lifting" "the coil of the line lifting in his off hand"
+    term "cue" "sillgate-barb-turning-toward-the-chest" "the barb turning toward a fighter's chest"
+    term "cue" "sillgate-black-board-leaning" "the black board leaning in its stone slot"
+    term "cue" "sillgate-gate-board-rising" "the black board rising out of its slot in the floor"
+    term "cue" "sillgate-water-climbing-the-ankle" "the water climbing past the ankle across the chamber floor"
+    term "cue" "sillgate-harpoon-level-in-the-flood" "the harpoon brought level across the flooded floor"
+    term "cue" "sillgate-line-hand-opening" "the line hand opening"
+    term "cue" "sillgate-haft-low-in-the-flood" "the harpoon haft held low in the water"
+    term "cue" "sillgate-open-hand-held-out" "his open hand held out in front of him"
+    term "cue" "sillgate-gaff-behind-the-hand" "the gaff held low and back behind the open hand"
+    term "cue" "sillgate-gaff-hook-turning-outward" "the gaff's hook turning outward"
+    term "cue" "sillgate-gaff-drawn-across-the-flood" "the gaff drawn across the flood at the height of a knee"
+    term "cue" "sillgate-hook-reaching-for-the-belt" "the hook reaching for a fighter's belt"
+    term "cue" "sillgate-hand-staying-open" "the hand staying open and empty"
+    term "ability" "sillgate-harpoon-over-the-board" "harpoon over the board"
+    term "ability" "sillgate-board-shove" "board shove"
+    term "ability" "sillgate-gate-lift" "gate lifted"
+    term "ability" "sillgate-flood-cast" "cast in the flood"
+    term "ability" "sillgate-ankle-sweep" "ankle sweep"
+    term "ability" "sillgate-feint-gaff" "gaff behind the hand"
+    term "ability" "sillgate-gaff-sweep" "gaff sweep"
+    term "ability" "sillgate-gaff-drag" "gaff drag"
+    term "ability" "sillgate-open-hand-tithe" "open hand"
+    term "equipment" "sillgate-the-weir-lord-harpoon" "harpoon"
+    term "equipment" "sillgate-the-weir-lord-gaff" "gaff"
+    term "species" "sillgate-the-weir-lord" "sillgate the weir lord" plural="weir lords"
+}

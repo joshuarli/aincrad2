@@ -1,0 +1,239 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 23 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "salmon-fat-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Salmon-Fat Dressing" qty=2
+    difficulty 372
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    fuel "fibre" 4
+    in-book "Smoke and Hide"
+}
+
+recipe "nettle-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Nettle Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "wood" 1
+    in-book "Spruce and Camas"
+}
+
+recipe "cabbage-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Cabbage Vinegar Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+    in-book "Spruce and Camas"
+}
+
+recipe "cedar-tip-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cedar-Tip Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "spice" 1
+    fuel "wood" 1
+    in-book "Spruce and Camas"
+}
+
+recipe "lamp-oil-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Lamp-Oil Flask" qty=2
+    difficulty 395
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+    in-book "Spruce and Camas"
+}
+
+recipe "dip-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Dip Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    in-book "Smoke and Hide"
+}
+
+recipe "make-cracked-helve-harpoon" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cracked Helve Harpoon" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-keepers-gaff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Keeper's Gaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-yew-stave-bow" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Yew Stave Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-withe-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Withe Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-weir-hatchet" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Weir Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-helve-steel-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Helve Steel Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-gate-board-mallet" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Gate-Board Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-net-pole" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Net Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Hard Steel at the Helve"
+}
+
+recipe "make-smoke-tanned-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smoke-Tanned Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Smoke and Hide"
+}
+
+recipe "make-oiled-wool-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Oiled Wool Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Smoke and Hide"
+}
+
+pages "Hard Steel at the Helve" {
+    teaches "make-cracked-helve-harpoon"
+    teaches "make-keepers-gaff"
+    teaches "make-yew-stave-bow"
+    teaches "make-withe-knife"
+    teaches "make-weir-hatchet"
+    teaches "make-helve-steel-sword"
+    teaches "make-gate-board-mallet"
+    teaches "make-net-pole"
+}
+
+pages "Smoke and Hide" {
+    teaches "salmon-fat-dressing"
+    teaches "dip-net"
+    teaches "make-smoke-tanned-bracers"
+    teaches "make-oiled-wool-gaiters"
+}
+
+pages "Spruce and Camas" {
+    teaches "nettle-broth"
+    teaches "cabbage-vinegar-antidote"
+    teaches "cedar-tip-tonic"
+    teaches "lamp-oil-flask"
+}
+

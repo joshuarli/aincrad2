@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 23 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "holdweir-apothecary" {
+    stock "Salmon-Fat Dressing" price=7155
+    stock "Nettle Broth" price=6830
+    stock "Cabbage Vinegar Antidote" price=13000
+    stock "Cedar-Tip Tonic" price=15975
+    stock "Lamp-Oil Flask" price=6970
+    stock "Dip Net" price=7990
+}
+
+shelf "holdweir-armorer" {
+    stock "Smoke-Tanned Bracers" price=70850
+    stock "Oiled Wool Gaiters" price=79190
+}
+
+shelf "holdweir-smith" {
+    stock "Cracked Helve Harpoon" price=19560
+    stock "Keeper's Gaff" price=19977
+    stock "Yew Stave Bow" price=20394
+    stock "Withe Knife" price=20811
+    stock "Weir Hatchet" price=21228
+    stock "Helve Steel Sword" price=21645
+    stock "Gate-Board Mallet" price=22062
+    stock "Net Pole" price=22479
+}
+

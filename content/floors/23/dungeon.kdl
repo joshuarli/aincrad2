@@ -1,0 +1,179 @@
+pack "world"
+
+trap "lip-rail-wet-post" {
+    location "The Lip"
+    kind "pit"
+    difficulty 450
+    describe "Where a post of the rail has rotted at the foot, the bench behind it is a shelf of turf over rock, wet with spray, with a drop of a body's length to the green tongue of the river below. The rail stands whole on both sides of the gap."
+}
+
+trap "pool-edge-shingle" {
+    location "The Pool"
+    kind "pit"
+    difficulty 500
+    describe "A slope of loose shingle at the edge of the Pool, no steeper than a stair, that runs out under a fighter's boot into water deeper than a person is tall a pace from the margin."
+}
+
+trap "stand-pin-baulk" {
+    location "The Stand"
+    kind "snare"
+    difficulty 500
+    describe "A baulk of the weir top whose iron pin has rusted through, held in its place by the moss over it, so that the end of it turns under a boot and drops the fighter into the race."
+}
+
+trap "helve-quench-slick" {
+    location "Cracked Helve"
+    kind "pit"
+    difficulty 550
+    describe "Between the hammer roof and the race the cobble is under a skin of quench-water and grease from the troughs, and a boot that comes down on it goes out from under the fighter at once."
+}
+
+trap "head-mist-root" {
+    location "The Head"
+    kind "snare"
+    difficulty 550
+    describe "A cedar root as thick as a thigh lies across the bench under a mat of moss, laid in the mist so that it cannot be seen, and a fighter who walks to the Head in a hurry puts his foot under it."
+}
+
+trap "firstword-seep-slot" {
+    location "Firstword"
+    kind "pit"
+    difficulty 600
+    describe "A seam in the floor of the slot where the seep runs, a hand wide, hidden under a skin of black gravel; it takes a boot to the shin and the voice of the fighter who is in it carries as far as the slot does."
+}
+
+trap "fish-stair-seventh-step" {
+    location "The Fish Stair"
+    kind "pit"
+    difficulty 650
+    describe "A step of the stair beside the seventh pool laid on nothing, with a film of the pool's last water on it, which drops a foot and the fighter on it to the pool floor."
+}
+
+trap "gauge-notch-ledge" {
+    location "The Gauge Gallery"
+    kind "pit"
+    difficulty 700
+    describe "One of the lower notches in the end wall, cut for a flood and worn by the hands of the river people until it holds no boot, the foothold beside it sound and a pace higher."
+}
+
+trap "hull-mat-felt" {
+    location "The Hull Hall"
+    kind "snare"
+    difficulty 750
+    describe "A reed mat rotted to felt over a broken hull, laid across the ankle-deep water so that it looks like floor, which takes a boot to the knee and holds the other behind it."
+}
+
+hidden-room "spare-helve-shed" {
+    location "Cracked Helve"
+    difficulty 1250
+    describe "A shed built under the end of the hammer roof where the spare helves are kept, each cedar pole laid across the rafters with its notch cut to say which wheel it is for, and a floor of dry rack-reed; six can lie in it."
+    rest
+}
+
+hidden-room "lamprey-pickers-niche" {
+    location "The Lip"
+    difficulty 1300
+    describe "A niche in the gorge wall above the lip of the river, closed by a flat stone, where a lamprey-picker left the year's takings and a tally scratched in the rock. A little col lies among them."
+    cache col=2180
+}
+
+hidden-room "highest-notch-pocket" {
+    location "The Gauge Gallery"
+    difficulty 1200
+    describe "A pocket in the wall behind the highest notch, cut deeper than the others and out of the draught of the gorge, where a person can hear their own breath over the roar."
+    quiet
+}
+
+hidden-room "sill-cave-lair" {
+    location "The Pool"
+    difficulty 1400
+    describe "A cave under the shingle at the edge of the Pool, its roof hung with grey ropes of lamprey that have climbed out of the water; the water drips from them and the cave stinks of fish."
+    lair "Weir Lamprey" count=3
+}
+
+chance-at "The Lip" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Pool" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Stand" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Cracked Helve" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Head" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "Firstword" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Fish Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Gauge Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Hull Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "lip-rail-post-box" {
+    location "The Lip"
+    describe "A box of cedar sealed with fish glue is wedged in the hollow of the last post of the rail, behind a plate of bark that has grown a hand across the join."
+    searching-min 700
+    book "Plate and Pinion"
+    col 10300
+}
+
+chest "stand-gate-niche-box" {
+    location "The Stand"
+    describe "In a niche cut into the black wall above the Second Weir's gate, behind the slot where a board once stood, a box of plank is held shut with a peg of green cedar."
+    searching-min 860
+    book "The Sluice Board"
+    col 19440
+}
+
+chest "fish-stair-dry-pool-cache" {
+    location "The Fish Stair"
+    describe "In the seventh pool, which has no water, a stave of yew lies wrapped in a hide of otter, as long as the pool is deep."
+    searching-min 880
+    key "Yew Stave"
+    col 28460
+}
+
+chest "gauge-gallery-notch-box" {
+    location "The Gauge Gallery"
+    describe "Behind the notch that is cut twice, a box of plank lies in a recess in the wall, and its lid is cut with the notches of every flood the river people marked."
+    searching-min 940
+    book "The Long Claw"
+    col 37490
+}
+
+chest "firstword-slot-cache" {
+    location "Firstword"
+    describe "Under a flat stone at the bend of the slot, wrapped in sacking, lies a slab of the dark stone of the gorge with a flood's height cut across it in a line."
+    searching-min 1080
+    key "Flood Mark Stone"
+    col 46510
+}
