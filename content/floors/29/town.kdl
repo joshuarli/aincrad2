@@ -43,7 +43,7 @@ location "Flyyear" {
 }
 
 edge "floor-29-stair" {
-    from "Wind Court"
+    from "The Wind Court"
     to "Cartfast"
     minutes 10
     hidden #false
