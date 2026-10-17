@@ -93,7 +93,7 @@ item "The Pool Keeper" {
 fish "The Pool Keeper" {
     named #true
     strength 950
-    lore "The keepers say it is a sturgeon with a back like a drowned log that shows when the water is low, lying in the deepest hole under the Lip on the mussels, the crayfish, the lamprey and the drowned, and older than the First Weir. The river people leave it alone for a reason they have not given."
+    lore "The keepers call it a sturgeon, though nobody at Holdweir has seen one, and say it feeds on the mussels, the crayfish, the lamprey and the drowned. What the water does over the deepest hole in a low year is the whole of the evidence, and the river people, who could settle it, walk round that stretch of bank."
 }
 
 item "Hookbearer" {
@@ -106,7 +106,7 @@ item "Hookbearer" {
 fish "Hookbearer" {
     named #true
     strength 950
-    lore "Every keeper says he has had the cock salmon on the line and let it go: it stacks every run at the foot of Holdweir's sill with the hook of a lost gaff in its jaw, the iron rusted into a spur."
+    lore "Each keeper at Holdweir has his story of the cock with the rusted spur: how it took the roe, where it turned, why he let it go. The stories do not agree about the side of the race, and agree about the spur."
 }
 
 water "Holdweir Pond" {
@@ -119,7 +119,7 @@ water "Holdweir Pond" {
 
 water "The Race" {
     location "Cracked Helve"
-    describe "The river between the weirs, cold, fast and white over cobble the size of loaves, running down past the hammer roof to the Fifth Weir; the trout and the whitefish hold in the riffles, the sculpins under the stones, and by night the lampreys climb the sills. At the foot of Holdweir's sill, in the run, a cock salmon with a rusted spur in his jaw is said to stack the others up behind him."
+    describe "The river between the weirs, cold, fast and white over cobble the size of loaves, running down past the hammer roof to the Fifth Weir; the trout and the whitefish hold in the riffles, the sculpins under the stones, and by night the lampreys climb the sills. In the run the keepers say one cock with a spur of rust in his jaw holds the rest back behind him at the sill of Holdweir."
     stock-per-day 80
     named-fish "Hookbearer"
     catch "Cobble Sculpin" weight=400 min-proficiency=0
@@ -131,7 +131,7 @@ water "The Race" {
 
 water "The Pool" {
     location "The Pool"
-    describe "The deepest water on the floor, the long slow reach above the Lip where the river forgets which way it is going, green over black and cold to the wrist at the edge; the salmon winter in it and the river people hold its banks, so the keepers fish it only from the margin, with a long line and no wading."
+    describe "Green over black and cold to the wrist at the edge, with shingle and sedge along the bank and the river people's fences coming down to the water on both sides. A keeper fishes it with a long line from the margin and does not wade."
     stock-per-day 90
     named-fish "The Pool Keeper"
     catch "Pool Shiner" weight=600 min-proficiency=0

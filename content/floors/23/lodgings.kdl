@@ -11,8 +11,8 @@ dwelling "Pile Room" {
     beds 2
     comfort 3
     furnish-slots 4
-    describe "A room in a plank house on piles over Holdweir Pond, with the pond under the floor and a back door that opens on the water, and a rack of split salmon over the front."
-    drawback "The damp comes up through the boards from the pond, and the bed is never quite dry."
+    describe "A room in a plank house on piles over Holdweir Pond, with the pond under the floor and a back door that opens on the water; split salmon dry on a rack over the front step."
+    drawback "The pond breathes up through the boards, and the blanket is never quite dry."
 }
 
 dwelling "Rack Loft Room" {
@@ -34,7 +34,7 @@ dwelling "Smokehouse Wall Room" {
     comfort 3
     feature "curing-rack"
     furnish-slots 5
-    describe "A room built against the wall of a smokehouse, warm through the planks all winter, with a rack across the beams for what will not fit in the house below."
+    describe "A room against the back wall of a smokehouse, warm through the planks all winter, with a pole under the rafters for whatever will not fit in the house below."
     drawback "The alder smoke comes through every joint of the wall, and a lodger leaves smelling of it."
 }
 
@@ -60,7 +60,7 @@ dwelling "Keeper's House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The house of a weir-keeper's whole household on piles at the pond's edge, with a kitchen where the cook-fire is built on a bed of river stone, a cellar cut into the rock behind and a bench along the water wall where the nets are mended."
+    describe "The house of a weir-keeper's whole household, on piles at the pond's edge: a cook-fire laid on river stone, a cellar in the rock behind and a bench on the water side where the nets are mended."
     drawback "The gate boards are stored in the loft over the kitchen, and the keeper comes for them in the dark when a mat of reed is on the screens."
 }
 
@@ -75,8 +75,8 @@ dwelling "Smokehouse Yard" {
     feature "curing-rack"
     feature "shopfront"
     furnish-slots 7
-    describe "A house with a shopfront on the street and a smokehouse behind it, long tables where split salmon are salted, a rack under the rafters where they hang to dry, and a larder cut into the rock for the finished fish."
-    drawback "Salt is dear and kept under lock, and the smokehouse fire may not be let out between the first split fish and the last."
+    describe "A shop on the street with a smokehouse behind it: long tables where split salmon are salted, hooks under the rafters where they hang to dry, and a larder cut into the rock for the finished fish."
+    drawback "Salt is dear and kept under a lock, and the fire may not go out between the first split fish of a batch and the last."
 }
 
 dwelling "Cedar Hut Room" {
@@ -109,8 +109,8 @@ dwelling "Spray Room" {
     comfort 3
     feature "view"
     furnish-slots 5
-    describe "A room on a bench above the plunge basin with its window on the fall, where the spray flickers silver with the fish throwing themselves at the water coming down."
-    drawback "The shutter cannot be left open in the spray, and the room is dim in the best light of the year."
+    describe "A room on a bench above the plunge basin with its window on the fall, so that the spray drifts across the sill in sheets and the room smells of wet stone."
+    drawback "The shutter has to stay closed against the spray, and the room is dim with it shut."
 }
 
 dwelling "Tenth Stone Room" {
@@ -122,7 +122,7 @@ dwelling "Tenth Stone Room" {
     feature "bench"
     furnish-slots 5
     describe "A room at the edge of the water beside the Tenth Stone, with a bench under the window for gutting and a hook on the wall for the roe-bag, and a view of the stone from the pillow."
-    drawback "On the third evening of the run the whole camp counts at the stone, and the counting comes through the wall."
+    drawback "Whenever the camp counts at the stone, the whole of the count comes through the wall."
 }
 
 dwelling "Fisher's House" {
@@ -135,7 +135,7 @@ dwelling "Fisher's House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The house of a camp household under the biggest cedar, with a kitchen built to an earth oven, a cellar dug below the roots and a bench along the south wall for splitting."
+    describe "The house of a camp household under the biggest cedar, with a kitchen built to an earth oven, a cellar dug below the roots and a long table under the south window where the fish are split."
     drawback "The roots of the cedar run through the cellar and the bears have dug at its wall."
 }
 

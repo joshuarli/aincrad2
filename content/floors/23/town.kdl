@@ -6,7 +6,7 @@ floor-life "23" {
     weather "fog" 200
     weather "clear" 190
     weather "wind" 130
-    weather-note "The weather is the fall's: spray drifts down the gorge on the wind off the Head and wets every bench to the knee in a morning, the green light that comes up from the water is the only light in the cold weeks, and at the Lip the wind goes through a coat as if it were not there; only at noon in the dry weeks does one blade of sun come to the water at Holdweir, for as long as a meal."
+    weather-note "The weather is the fall's: spray drifts down the gorge on the wind off the Head and wets every bench to the knee in a morning, the green light that comes up from the water is the only light in the cold weeks, and at the Lip the wind goes through a coat as if it were not there; only at noon in the dry weeks does the sun get down to the water at Holdweir."
     scarce "fibre"
     tempering-key "Old Stand Bear's Long Claw"
     tempering-key "Weir Lord's Barbed Head"
@@ -58,7 +58,7 @@ edge "floor-23-gorge-road" {
 
 town "Holdweir" {
     tavern "The Tenth Fish"
-    describe "The room is built round the counting board, a plank as long as a boat on which each weir's catch is laid out in tens, one in ten put aside before the rest is weighed; the oldest notches in its edge are worn into one groove, and the tables stand along it with their benches against the wall."
+    describe "A single long room with the counting board down the middle of it; the tables stand end-on to the plank so that a diner reads the notches in its edge from where he sits, and nobody sets a cup on it."
     house-dish "Earth-Oven Salmon"
     house-drink "Camas Beer"
     kitchen-fee 7
@@ -71,7 +71,7 @@ town "Holdweir" {
 
 town "Lastfish" {
     tavern "The Standing Piece"
-    describe "A long hut with a high bench along one wall and no seats, because the camp has eaten its first fish standing since the winter it had one; the bench is a hand's breadth above the floor so that a standing diner can rest his plate on it, and the lamp at the door is lit on a post."
+    describe "Nobody sits in the Standing Piece. The bench along the wall is built for a plate at the height of a standing man's belt, the floor is trodden to a path from the door to the bench and back, and the camp keeps it so because it ate its first fish standing."
     house-dish "Lastfish Camas Cake"
     house-drink "Run Berry Cordial"
     kitchen-fee 7
@@ -90,7 +90,7 @@ vista "The Ring in the Spray" {
 
 vista "The Sun-Blade" {
     location "Holdweir"
-    describe "At noon in the dry weeks one blade of sun comes down the gorge between the walls and reaches the water above the Third Weir for as long as a meal, and everything with a shell is out on the sill stones in it: terrapins on the dressed basalt, crayfish at the stone's lip, and the six fish cut in the top of the sill lit from the side so that each one's fin shows."
+    describe "Noon in the dry weeks, and the gorge lets one blade of sun down to the water above the Third Weir for the length of a meal. Everything with a shell comes out to it: terrapins on the dressed basalt, crayfish along the lip of the sill, a mussel gaping in the shallows."
     best-at "noon"
 }
 
