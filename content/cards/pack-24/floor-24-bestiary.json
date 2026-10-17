@@ -217,7 +217,7 @@
     "boldness": 500,
     "retreat_below": 0,
     "focus": "nearest",
-    "notes": "Lies among floating bundles and in the weed of the mats with only his eyes above the water; he throws at the weapon arm first, and whirls the cord for a whole rank when more than one fighter stands together."
+    "notes": "Lies among floating bundles and in the weed of the mats with only his eyes above the water; he throws at the weapon arm between whirls of the cord, which sweeps a whole rank."
    },
    "group_min": 1,
    "group_max": 2,
@@ -472,7 +472,7 @@
     "boldness": 600,
     "retreat_below": 0,
     "focus": "nearest",
-    "notes": "Lies on the black grit of the north shore in the afternoon sun and does not move for the first blows; then the neck comes out, and it holds its ground as long as anyone is inside the reach of the neck."
+    "notes": "Lies on the black grit of the north shore in the afternoon sun and does not move for the first blows; then the neck comes out, and it does not leave its patch of grit."
    },
    "group_min": 1,
    "group_max": 2,
@@ -1188,7 +1188,7 @@
      ],
      "adds": null,
      "status": null,
-     "behavior": "Lies still on the grit with the reed on its back nodding in the neck's own time, and strikes with the neck at whoever steps on the beach, at a reach no one expects."
+     "behavior": "Lies still on the grit with the reed on its back nodding in the neck's own time, and strikes with a neck no one thought it had at whoever steps on the beach."
     },
     {
      "below": 450,
@@ -2420,7 +2420,7 @@
     "dived at",
     "hooked"
    ],
-   "description": "It folds the wings to its sides and drops off the mast bill first, hooks what it is after and is back on the same mast before the fighter has turned."
+   "description": "It folds the wings to its sides and drops off the mast bill first, hooks what it is after, and has the wings open again before the fighter has turned."
   },
   {
    "card": "move",

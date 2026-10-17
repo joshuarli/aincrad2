@@ -169,7 +169,7 @@ battle {
         ability "advance"
     }
 
-    // Lies still on the grit with the reed on its back nodding in the neck's own time, and strikes with the neck at whoever steps on the beach, at a reach no one expects.
+    // Lies still on the grit with the reed on its back nodding in the neck's own time, and strikes with a neck no one thought it had at whoever steps on the beach.
     doctrine "the-reedback-turtle-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-reedback-turtle-neck-lunge" target="highest(threat)"

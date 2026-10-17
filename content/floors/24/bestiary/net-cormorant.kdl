@@ -17,7 +17,7 @@ battle {
     cue "net-cormorant-bill-levelled-at-the-hand"
     cue "net-cormorant-head-turning-to-the-gear"
 
-    // It folds the wings to its sides and drops off the mast bill first, hooks what it is after and is back on the same mast before the fighter has turned.
+    // It folds the wings to its sides and drops off the mast bill first, hooks what it is after, and has the wings open again before the fighter has turned.
     ability "net-cormorant-mast-stoop" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
