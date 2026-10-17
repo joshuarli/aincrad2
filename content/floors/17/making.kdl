@@ -13,6 +13,7 @@ recipe "vinegar-pad" {
     minutes 40
     ingredient "Vinegar" 1
     fuel "fibre" 5
+    in-book "Smoke-Bush Leather"
 }
 
 recipe "dark-wine-caudle" {
@@ -25,6 +26,7 @@ recipe "dark-wine-caudle" {
     ingredient-of "fruit" 2
     ingredient "Salt" 1
     fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
 }
 
 recipe "sink-garlic-draught" {
@@ -37,6 +39,7 @@ recipe "sink-garlic-draught" {
     ingredient-of "greens" 2
     ingredient "Vinegar" 1
     fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
 }
 
 recipe "hush-draught" {
@@ -49,6 +52,7 @@ recipe "hush-draught" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
 }
 
 recipe "pine-resin-flask" {
@@ -61,6 +65,7 @@ recipe "pine-resin-flask" {
     ingredient "Cooking Oil" 1
     fuel "fibre" 3
     part "pot" 1
+    in-book "Vinegar and Dark Wine"
 }
 
 recipe "prunings-smoke-pot" {
@@ -72,5 +77,167 @@ recipe "prunings-smoke-pot" {
     minutes 40
     fuel "fibre" 6
     part "pot" 1
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "make-cellar-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cellar Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-wall-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Wall Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-vine-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Vine Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-pomace-fork" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pomace Fork" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-coopers-adze" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cooper's Adze" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-hoop-driver" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hoop Driver" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-lamp-pole" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Lamp Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-stannard-hanger" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stannard Hanger" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-smokebush-tanned-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smokebush-Tanned Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke-Bush Leather"
+}
+
+recipe "make-press-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Press-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke-Bush Leather"
+}
+
+pages "Smoke-Bush Leather" {
+    teaches "vinegar-pad"
+    teaches "make-smokebush-tanned-sleeves"
+    teaches "make-press-hide-gaiters"
+}
+
+pages "The Cooper's Iron" {
+    teaches "make-cellar-maul"
+    teaches "make-wall-pick"
+    teaches "make-vine-knife"
+    teaches "make-pomace-fork"
+    teaches "make-coopers-adze"
+    teaches "make-hoop-driver"
+    teaches "make-lamp-pole"
+    teaches "make-stannard-hanger"
+}
+
+pages "Vinegar and Dark Wine" {
+    teaches "dark-wine-caudle"
+    teaches "sink-garlic-draught"
+    teaches "hush-draught"
+    teaches "pine-resin-flask"
+    teaches "prunings-smoke-pot"
 }
 

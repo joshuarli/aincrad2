@@ -228,8 +228,8 @@ edge "floor-17-level-2-stair" {
 }
 
 edge "floor-17-level-3-stair" {
-    from "The Bloom Stair"
-    to "Brandt's Far Cellar"
+    from "Brandt's Far Cellar"
+    to "The Bloom Stair"
     minutes 30
     hidden #true
     encounter-rate 0

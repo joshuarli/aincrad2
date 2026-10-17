@@ -84,12 +84,14 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "long-vault-keepers-chest"
+      ],
       "holds": "The way on is the arch whose count is lower than the one before it, because the drip stops where that vault opens on a dry stair."
     },
     {
       "card": "level",
-      "id": "bloom-stair",
+      "id": "the-bloom-stair",
       "name": "The Bloom Stair",
       "floor": 17,
       "labyrinth": "vinegar-cellars",
@@ -124,7 +126,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "bloom-stair-landing-chest"
+      ],
       "holds": "The way on is a patch of bare stone swept clean at the foot of one wall, where a draught has not let the hoar settle."
     },
     {

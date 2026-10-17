@@ -106,6 +106,12 @@ vendor "stannards-grocer" {
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Sage Seed" price=5
+    stock "Cave Ham" price=870
+    stock "Cave Cheese" price=780
+    stock "Garlic Cloves" price=5
+    stock "Asparagus Crowns" price=6
+    stock "Cornel Cuttings" price=7
+    stock "Vine Cuttings" price=7
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -161,6 +167,12 @@ vendor "voss-sink-grocer" {
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
+    stock "Cave Cheese" price=780
+    stock "Cellar Turnip" price=70
+    stock "Garlic Cloves" price=5
+    stock "Asparagus Crowns" price=6
+    stock "Cornel Cuttings" price=7
+    stock "Vine Cuttings" price=7
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -184,9 +196,10 @@ vista "The Beck's Mouth" {
 errand "staves-for-the-first-cellar" {
     title "Staves for the First Cellar"
     giver "Stannard's Cellars"
-    summary "The casks of the first cellar are losing staves to the damp faster than the town can replace them, and nothing on the hills grows oak that will make one. The clerk pays for four staves and three hoops of the kind the hobs of the old cellars set aside, which are the only cooperage on the floor that did not come down three stairs."
+    summary "The casks of the first cellar are losing staves to the damp faster than the town can replace them, and nothing on the hills grows oak that will make one. The clerk pays for four staves and three hoops taken off the hobs of the old cellars, since the floor grows no oak and every other stave on it came down three stairs."
     needs "Cask Stave Oak" 4
     needs "Hob Hoop Iron" 3
+    reward-book "The Lid-Cup Pattern"
     reward-col 5250
 }
 
@@ -206,4 +219,12 @@ errand "skins-for-the-sink-gardens" {
     needs "Worm Casing" 4
     needs "Burrower Pelt" 4
     reward-col 4400
+}
+
+shelf "stannards-general" {
+    stock "The Cooper's Iron" price=9668
+    stock "Smoke-Bush Leather" price=6768
+    stock "The Cave Larder" price=5801
+    stock "Vinegar and Dark Wine" price=6768
+    stock "The Beck, the Leaks and the Shelf" price=3867
 }
