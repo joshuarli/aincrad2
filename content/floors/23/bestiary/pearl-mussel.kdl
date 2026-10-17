@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Pearl Mussel. A freshwater mussel as long as a hand, in beds on the race floor like slates set on end, that filters the river and carries its young on the gills of the salmon and the trout. A bed does not let go of a boot.
+
+world {
+    monster "Pearl Mussel" {
+        level 25
+        col-min 32700
+        col-max 33800
+        drop "Mussel Shell" chance=600 quantity=1
+        drop "River Pearl" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "pearl-mussel-smooth-water-over-the-bed"
+    cue "pearl-mussel-whole-bed-gaping"
+
+    // A boot that comes down between two shells is held by both, and the shells do not open for the leg that pulls.
+    ability "pearl-mussel-pair-grip" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=8 resolve=2 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=108
+            }
+        }
+        telegraph at=0 cue="pearl-mussel-smooth-water-over-the-bed" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The whole bed shuts at once along the race floor, shell after shell, on every foot in it.
+    ability "pearl-mussel-bed-shut" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=30
+            }
+        }
+        telegraph at=0 cue="pearl-mussel-whole-bed-gaping" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "pearl-mussel-valves" slot="jaws" natural=#true {
+        weapon family="mussel-valves" power=3 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pearl-mussel-pair-grip"
+        grants "pearl-mussel-bed-shut"
+    }
+
+    equipment "pearl-mussel-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+
+    // The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot held by two shells is held until the bed is killed, and killing it from the bank with a pole costs nothing.
+    species "pearl-mussel" body="turtle" doctrine="lurk" bulk=200 tags="turtle ambusher" mirrors-monster="Pearl Mussel" {
+        attribute "might" 8
+        attribute "agility" 3
+        attribute "endurance" 18
+        attribute "perception" 6
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pearl-mussel-valves"
+        natural "pearl-mussel-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pearl-mussel-smooth-water-over-the-bed" "the water running smooth over a bed where the cobble beside it ripples"
+    term "cue" "pearl-mussel-whole-bed-gaping" "the whole bed gaping together along the race floor"
+    term "ability" "pearl-mussel-pair-grip" "pair grip"
+    term "ability" "pearl-mussel-bed-shut" "bed shut"
+    term "equipment" "pearl-mussel-valves" "valves"
+    term "species" "pearl-mussel" "pearl mussel" plural="pearl mussels"
+}

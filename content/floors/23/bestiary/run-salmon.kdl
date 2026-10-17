@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Run Salmon. A cock salmon of the Pool with the hooked jaw of the season, a few at the foot of every sill in the year and a river of them in the run. It eats nothing in the run and has no quarrel with anyone, and a fighter who stands in its way is moved.
+
+world {
+    monster "Run Salmon" {
+        level 25
+        col-min 32700
+        col-max 33800
+        drop "Run Salmon Skin" chance=600 quantity=1
+        drop "Cock Salmon Kype" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "run-salmon-water-dark-in-a-line"
+    cue "run-salmon-tail-bent-for-the-leap"
+    cue "run-salmon-hooked-jaw-rising"
+
+    // A salmon comes up the weir in the party's path and meets a fighter at the chest, hard enough to put him on the stones and not hard enough to wound him.
+    ability "run-salmon-weir-leap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="run-salmon-water-dark-in-a-line" specificity=1
+        telegraph at=10 cue="run-salmon-tail-bent-for-the-leap" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Wedged against a sill the fish thrashes its whole length at the legs of whoever is wading past.
+    ability "run-salmon-tail-slap" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=100
+            }
+        }
+        telegraph at=0 cue="run-salmon-hooked-jaw-rising" specificity=1
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "run-salmon-bodies" slot="jaws" natural=#true {
+        weapon family="salmon-bodies" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "run-salmon-weir-leap"
+        grants "run-salmon-tail-slap"
+    }
+
+    equipment "run-salmon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The water at a sill goes dark in a line before they come. Stand on the stone above the line and let the run go under; a fighter who goes down among them is on his feet again in a moment, since not one of the fish is a wound.
+    species "run-salmon" body="fish" doctrine="mob" bulk=450 tags="fish swarm" mirrors-monster="Run Salmon" {
+        attribute "might" 13
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "run-salmon-bodies"
+        natural "run-salmon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "run-salmon-water-dark-in-a-line" "the water at the foot of the sill going dark in a line"
+    term "cue" "run-salmon-tail-bent-for-the-leap" "a fish's tail bending for the leap"
+    term "cue" "run-salmon-hooked-jaw-rising" "a hooked jaw rising out of the white water"
+    term "ability" "run-salmon-weir-leap" "weir leap"
+    term "ability" "run-salmon-tail-slap" "tail slap"
+    term "equipment" "run-salmon-bodies" "bodies"
+    term "species" "run-salmon" "run salmon" plural="run salmon"
+}

@@ -1,0 +1,304 @@
+pack "world"
+
+// Imported from content cards.
+
+// The last benches before the river goes over the rim: thin soil on rock under wind-bent cedar, gorge walls that end in sky, and the river sliding to the brink in a smooth green tongue that goes white as it drops. A rail of cedar poles stands on the town bank at the last bench, worn dark at the height of a leaning chest, and beyond it there is cloud, and a fall with no sound in it that can be told from the rest of the roar.
+location "The Lip" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Lip"
+}
+
+// The long slow reach above the Lip where the river forgets which way it is going, deep and green and cold, with the cedar benches of the river people on both banks and their stone fences coming down to the water. The roar is lower here and does not stop; the salmon of the year lie in the deep reach in the cold weeks, and the keepers fish it only from the edge.
+location "The Pool" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Pool"
+}
+
+// A ledge of black basalt a pace above the water on the far bank, at the mouth of the Second Weir's gate, with the weir top running out from it to the town bank and the gorge wall going up behind it in columns. The fish bunch below a gate before its board lifts, and the shelf is the one place where a man or a bear can reach them without water over the knee. A stair is cut into the wall beside it.
+location "The Stand" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Stand"
+}
+
+// A hamlet of one long roof along the race at the Fourth Weir, where the water has its longest fall on the floor, with five trip hammers standing in a row under the roof, each on its own wheel, and troughs of gorge water beside them. The ground between the weir top and the roof is cobble under green weed, and the racks of dried salmon along the bank stand over the road.
+location "Cracked Helve" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cracked Helve"
+}
+
+// A wide ring of benches under the biggest cedars on the floor, always misted from the plunge basin, where the fall lands in a roar that is the whole of the sound and the roof is hung with strings of moss longer than a man. Below the benches the shoals of black gravel, the grit the lake has carried over, run out into the green water where the salmon spawn.
+location "The Head" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Head"
+}
+
+// A slot in the wall of the gorge below Holdweir where a bend of the rock and one cedar turn the roar aside, so that for the length of a few paces a voice carries in the open; the floor of the slot is wet black gravel and the walls close overhead into a strip of sky.
+location "Firstword" {
+    kind "field"
+    safe #false
+    level-min 25
+    level-max 26
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Firstword"
+}
+
+// A round room in the crest of the neck of rock at the Bend, with the gate set in its floor: a black board as thick as a man in a stone slot, and the sound of the whole gorge's water on the other side of it. The stair to the floor above leaves it.
+location "The Sillgate" {
+    kind "boss"
+    safe #false
+    level-min 26
+    level-max 26
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A stair cut into the black wall at the Stand, beside a fish ladder of seven pools, one above the next, with pearl mussels lining the pools in rows like slates set on end and the water falling from one to the next in a sheet; six of the pools hold water and the seventh is dry, and the stair climbs on past it into the dark.
+location "The Fish Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Fish Stair"
+}
+
+// A gallery along the cliff above the gorge, open on the river side to the roar, with the end wall notched for every flood the river people marked and the highest cut twice; the notches are footholds as well as a tally, and the landings between them are ledges that a long dark animal can lie along.
+location "The Gauge Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Gauge Gallery"
+}
+
+// A long hall flooded to the ankle, floored with reed mats rotted to felt and strewn with broken boat hulls, which lie with their bows to the wall the water comes in by; the mats lie on the stair into the hall as well as in it, woven and not drift, and a lake's worth of still water seeps in under the far wall. A frog the size of a dog sits in the shallows holding to the wall by its tongue.
+location "The Hull Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 25
+    level-max 26
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Hull Hall"
+}
+
+edge "floor-23-route-0" {
+    from "The Lip"
+    to "The Stand"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-1" {
+    from "The Lip"
+    to "The Pool"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-2" {
+    from "Holdweir"
+    to "The Stand"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-labyrinth-door" {
+    from "The Fish Stair"
+    to "The Stand"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-3" {
+    from "Cracked Helve"
+    to "Holdweir"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-4" {
+    from "Cracked Helve"
+    to "The Head"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-5" {
+    from "Lastfish"
+    to "The Head"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-route-6" {
+    from "Firstword"
+    to "Holdweir"
+    minutes 15
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-23-level-1-stair" {
+    from "The Fish Stair"
+    to "The Gauge Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-23-level-2-stair" {
+    from "The Gauge Gallery"
+    to "The Hull Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-23-level-3-stair" {
+    from "The Hull Hall"
+    to "The Sillgate"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lip" {
+    group "Gorge Eagle" count=1 weight=20
+    group "Gorge Eagle" count=2 weight=10
+    group "Creel Otter" count=2 weight=25
+    group "Gaff Hand" count=1 weight=16
+    group "Gaff Hand" count=2 weight=8
+    group "Gorge Terrapin" count=1 weight=20
+}
+
+encounter-table "The Pool" {
+    group "Race Harpooner" count=1 weight=20
+    group "Race Harpooner" count=2 weight=10
+    group "Gaff Hand" count=1 weight=16
+    group "Gaff Hand" count=2 weight=8
+    group "Run Salmon" count=3 weight=16
+    group "Run Salmon" count=4 weight=8
+    group "Pearl Mussel" count=2 weight=10
+    group "Pearl Mussel" count=3 weight=6
+    group "Pearl Mussel" count=4 weight=3
+}
+
+encounter-table "The Stand" {
+    group "Sluice Warden" count=1 weight=25
+    group "Race Harpooner" count=1 weight=20
+    group "Race Harpooner" count=2 weight=10
+    group "Gorge Fisher" count=1 weight=25
+    group "Weir Crayfish" count=1 weight=13
+    group "Weir Crayfish" count=2 weight=6
+}
+
+encounter-table "Cracked Helve" {
+    group "Rack Bear" count=1 weight=30
+    group "Creel Otter" count=2 weight=30
+    group "Gorge Terrapin" count=1 weight=20
+    group "Weir Crayfish" count=1 weight=13
+    group "Weir Crayfish" count=2 weight=6
+}
+
+encounter-table "The Head" {
+    group "Cub Sow" count=1 weight=25
+    group "Gorge Eagle" count=1 weight=16
+    group "Gorge Eagle" count=2 weight=8
+    group "Run Salmon" count=3 weight=20
+    group "Run Salmon" count=4 weight=10
+    group "Weir Lamprey" count=1 weight=13
+    group "Weir Lamprey" count=2 weight=6
+}
+
+encounter-table "Firstword" {
+    group "Gorge Fisher" count=1 weight=40
+    group "Pearl Mussel" count=2 weight=17
+    group "Pearl Mussel" count=3 weight=11
+    group "Pearl Mussel" count=4 weight=5
+    group "Weir Lamprey" count=1 weight=16
+    group "Weir Lamprey" count=2 weight=8
+}
+
+encounter-table "The Fish Stair" {
+    group "Pearl Mussel" count=2 weight=17
+    group "Pearl Mussel" count=3 weight=11
+    group "Pearl Mussel" count=4 weight=5
+    group "Weir Crayfish" count=1 weight=20
+    group "Weir Crayfish" count=2 weight=10
+    group "Weir Lamprey" count=1 weight=23
+    group "Weir Lamprey" count=2 weight=11
+}
+
+encounter-table "The Gauge Gallery" {
+    group "Gorge Fisher" count=1 weight=40
+    group "Creel Otter" count=2 weight=30
+    group "Gaff Hand" count=1 weight=20
+    group "Gaff Hand" count=2 weight=10
+}
+
+encounter-table "The Hull Hall" {
+    group "Sluice Warden" count=1 weight=30
+    group "Gaff Hand" count=1 weight=23
+    group "Gaff Hand" count=2 weight=11
+    group "Weir Lamprey" count=1 weight=23
+    group "Weir Lamprey" count=2 weight=11
+}
+

@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Gorge Eagle. A brown eagle that lives on the broken fish below the fall and has learned to stoop at a person with a basket. It rides the warm air that comes up the gorge wall by day.
+
+world {
+    monster "Gorge Eagle" {
+        level 26
+        col-min 34000
+        col-max 35400
+        drop "Eagle Pinion" chance=550 quantity=1
+        drop "Eagle Talon" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "gorge-eagle-shadow-on-the-water"
+    cue "gorge-eagle-wings-folding-on-the-wall-air"
+    cue "gorge-eagle-eye-on-the-pack"
+
+    // The eagle folds its wings on the air coming up the gorge wall and drops on a fighter standing in the open, strikes once with both feet, and is carried up again by the draught it fell through.
+    ability "gorge-eagle-weir-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=8 channel="pierce"
+        telegraph at=0 cue="gorge-eagle-shadow-on-the-water" specificity=1
+        telegraph at=10 cue="gorge-eagle-wings-folding-on-the-wall-air" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The talons go for the basket and the pack on a fighter's back, and the grab drags him off his stride and knocks the wind from him.
+    ability "gorge-eagle-basket-snatch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        telegraph at=0 cue="gorge-eagle-eye-on-the-pack" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "gorge-eagle-talons" slot="jaws" natural=#true {
+        weapon family="gorge-eagle-talons" power=6 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "gorge-eagle-weir-stoop"
+        grants "gorge-eagle-basket-snatch"
+    }
+
+    equipment "gorge-eagle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to cross: take the fight under a roof, where the stoop has no air to come down on, or keep the basket off your back while you cross a weir.
+    species "gorge-eagle" body="bird" doctrine="harry" bulk=300 tags="bird skirmisher" mirrors-monster="Gorge Eagle" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gorge-eagle-talons"
+        natural "gorge-eagle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gorge-eagle-shadow-on-the-water" "its shadow crossing the water a breath ahead of it"
+    term "cue" "gorge-eagle-wings-folding-on-the-wall-air" "the wings folding on the air off the gorge wall"
+    term "cue" "gorge-eagle-eye-on-the-pack" "the eagle's head turning to the basket on a fighter's back"
+    term "ability" "gorge-eagle-weir-stoop" "weir stoop"
+    term "ability" "gorge-eagle-basket-snatch" "basket snatch"
+    term "equipment" "gorge-eagle-talons" "talons"
+    term "species" "gorge-eagle" "gorge eagle" plural="gorge eagles"
+}

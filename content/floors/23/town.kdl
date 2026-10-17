@@ -1,0 +1,155 @@
+pack "world"
+
+floor-life "23" {
+    weather "overcast" 250
+    weather "rain" 230
+    weather "fog" 200
+    weather "clear" 190
+    weather "wind" 130
+    weather-note "The weather is the fall's: spray drifts down the gorge on the wind off the Head and wets every bench to the knee in a morning, the green light that comes up from the water is the only light in the cold weeks, and at the Lip the wind goes through a coat as if it were not there; only at noon in the dry weeks does one blade of sun come to the water at Holdweir, for as long as a meal."
+    scarce "fibre"
+}
+
+location "Holdweir" {
+    kind "town"
+    safe #true
+    level-min 25
+    level-max 25
+    inn-price 3239
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 450 540
+    tavern-session 720 780
+    tavern-session 1140 1260
+}
+
+location "Lastfish" {
+    kind "village"
+    safe #true
+    level-min 25
+    level-max 25
+    inn-price 3239
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-23-stair" {
+    from "The Brim"
+    to "Holdweir"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-23-gorge-road" {
+    from "Holdweir"
+    to "Lastfish"
+    minutes 90
+    hidden #false
+    encounter-rate 0
+}
+
+town "Holdweir" {
+    tavern "The Tenth Fish"
+    describe "The room is built round the counting board, a plank as long as a boat on which each weir's catch is laid out in tens, one in ten put aside before the rest is weighed; the oldest notches in its edge are worn into one groove, and the tables stand along it with their benches against the wall."
+    house-dish "Earth-Oven Salmon"
+    house-drink "Camas Beer"
+    kitchen-fee 7
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Lastfish" {
+    tavern "The Standing Piece"
+    describe "A long hut with a high bench along one wall and no seats, because the camp has eaten its first fish standing since the winter it had one; the bench is a hand's breadth above the floor so that a standing diner can rest his plate on it, and the lamp at the door is lit on a post."
+    house-dish "Lastfish Camas Cake"
+    house-drink "Run Berry Cordial"
+    kitchen-fee 7
+    market-day 1
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "holdweir-tavern" {
+    location "Holdweir"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=52
+    stock "Camas Beer" price=540
+}
+
+vendor "holdweir-grocer" {
+    location "Holdweir"
+    smith #false
+    stock "Flour" price=19
+    stock "Salt" price=24
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Turnip Seed" price=3
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "holdweir-smith" {
+    location "Holdweir"
+    smith #true
+}
+
+vendor "holdweir-armorer" {
+    location "Holdweir"
+    smith #false
+}
+
+vendor "holdweir-general" {
+    location "Holdweir"
+    smith #false
+    stock "Weirwater Draught" price=9717
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "holdweir-apothecary" {
+    location "Holdweir"
+    smith #false
+}
+
+vendor "lastfish-tavern" {
+    location "Lastfish"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=54
+    stock "Run Berry Cordial" price=1040
+}
+
+vendor "lastfish-grocer" {
+    location "Lastfish"
+    smith #false
+    stock "Flour" price=21
+    stock "Salt" price=26
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=8
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Turnip Seed" price=3
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

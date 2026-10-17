@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Weir Crayfish. A crayfish the length of a forearm that lives under the sill stones and eats weed, nymphs and what has died. One claw lies out in the race, and a stone with its weed rubbed off is the stone it lives under.
+
+world {
+    monster "Weir Crayfish" {
+        level 25
+        col-min 32800
+        col-max 34000
+        drop "Crayfish Carapace" chance=600 quantity=1
+        drop "Crayfish Pincer" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "weir-crayfish-claw-out-of-the-race"
+    cue "weir-crayfish-weed-rubbed-off-the-stone"
+    cue "weir-crayfish-both-claws-rising"
+
+    // One claw lies open in the race at the foot of a sill stone, and a foot that comes down inside it is closed on and held.
+    ability "weir-crayfish-sill-clamp" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=10 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="weir-crayfish-claw-out-of-the-race" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Both claws come up out of the race together and shut on whatever is between them, with the whole weight of the sill stone as a lever.
+    ability "weir-crayfish-stone-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt"
+        telegraph at=0 cue="weir-crayfish-weed-rubbed-off-the-stone" specificity=1
+        telegraph at=14 cue="weir-crayfish-both-claws-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "weir-crayfish-claws" slot="jaws" natural=#true {
+        weapon family="crayfish-claws" power=5 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "weir-crayfish-sill-clamp"
+        grants "weir-crayfish-stone-crush"
+    }
+
+    equipment "weir-crayfish-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. Once the claw has closed on a foot it holds until it is broken; strike the claw and not the shell.
+    species "weir-crayfish" body="turtle" doctrine="lurk" bulk=500 tags="turtle ambusher" mirrors-monster="Weir Crayfish" {
+        attribute "might" 15
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "weir-crayfish-claws"
+        natural "weir-crayfish-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "weir-crayfish-claw-out-of-the-race" "one claw held out of the water beside a sill stone"
+    term "cue" "weir-crayfish-weed-rubbed-off-the-stone" "the stone over it with the weed rubbed off"
+    term "cue" "weir-crayfish-both-claws-rising" "both claws rising out of the race together"
+    term "ability" "weir-crayfish-sill-clamp" "sill clamp"
+    term "ability" "weir-crayfish-stone-crush" "stone crush"
+    term "equipment" "weir-crayfish-claws" "claws"
+    term "species" "weir-crayfish" "weir crayfish" plural="weir crayfish"
+}

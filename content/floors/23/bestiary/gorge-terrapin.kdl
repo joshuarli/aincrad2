@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Gorge Terrapin. A terrapin the size of a shield that lies on a sill stone in the sun-blade at noon, warm and grey and so like the stone that the keepers sweep round it. Its shell turns blades, and its head strikes from under it at whoever steps on its stone.
+
+world {
+    monster "Gorge Terrapin" {
+        level 26
+        col-min 34000
+        col-max 35400
+        drop "Gorge Scute" chance=600 quantity=1
+        drop "Basking Plate" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "gorge-terrapin-warm-stone-that-is-a-shell"
+    cue "gorge-terrapin-shell-lifting-a-finger"
+    cue "gorge-terrapin-neck-stretching-from-the-shell"
+
+    // The head comes out from under the shell at whoever has stepped on the stone, long and fast, and goes back as it came.
+    ability "gorge-terrapin-stone-snap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=4 channel="pierce"
+        telegraph at=0 cue="gorge-terrapin-warm-stone-that-is-a-shell" specificity=1
+        telegraph at=10 cue="gorge-terrapin-shell-lifting-a-finger" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A shorter bite at a fighter who has stood his ground on the stone, the beak taking a strip out of him.
+    ability "gorge-terrapin-sill-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=28
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="gorge-terrapin-neck-stretching-from-the-shell" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "gorge-terrapin-head" slot="jaws" natural=#true {
+        weapon family="terrapin-head" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "gorge-terrapin-stone-snap"
+        grants "gorge-terrapin-sill-bite"
+    }
+
+    equipment "gorge-terrapin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 4
+        }
+    }
+
+    // It looks like the stone and is warm, which the stone is not at that hour: if a sill stone is warm and has a ridge, go round. Blunt weight does what a blade cannot; the shell plate comes away whole when it is broken.
+    species "gorge-terrapin" body="turtle" doctrine="warden" bulk=1600 tags="turtle guardian" mirrors-monster="Gorge Terrapin" {
+        attribute "might" 15
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "gorge-terrapin-head"
+        natural "gorge-terrapin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "gorge-terrapin-warm-stone-that-is-a-shell" "the warm stone in the sun-blade that is a shell"
+    term "cue" "gorge-terrapin-shell-lifting-a-finger" "the shell lifting a finger's breadth off the sill"
+    term "cue" "gorge-terrapin-neck-stretching-from-the-shell" "the neck stretching from under the lip of the shell"
+    term "ability" "gorge-terrapin-stone-snap" "stone snap"
+    term "ability" "gorge-terrapin-sill-bite" "sill bite"
+    term "equipment" "gorge-terrapin-head" "head"
+    term "species" "gorge-terrapin" "gorge terrapin" plural="gorge terrapins"
+}

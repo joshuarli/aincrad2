@@ -1,0 +1,261 @@
+world {
+    item "Rack Bear Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 3890
+    }
+
+    item "Cub Sow Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4015
+    }
+
+    item "Creel Otter Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4140
+    }
+
+    item "Fisher Fur" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4265
+    }
+
+    item "Gaff Hand Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4390
+    }
+
+    item "Cedar-Root Line" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4515
+    }
+
+    item "Board Splinter" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4640
+    }
+
+    item "Eagle Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4765
+    }
+
+    item "Crayfish Carapace" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4890
+    }
+
+    item "Gorge Scute" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5015
+    }
+
+    item "Lamprey Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5140
+    }
+
+    item "Run Salmon Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5265
+    }
+
+    item "Mussel Shell" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5390
+    }
+
+    item "Rack Bear Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6160
+    }
+
+    item "Sow Canine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6310
+    }
+
+    item "Creel Twine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6460
+    }
+
+    item "Fisher Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6610
+    }
+
+    item "Bone Gaff Tine" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6760
+    }
+
+    item "Barbed Harpoon Head" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 6910
+    }
+
+    item "Webbed Hand Skin" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7060
+    }
+
+    item "Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7210
+    }
+
+    item "Crayfish Pincer" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7360
+    }
+
+    item "Basking Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7510
+    }
+
+    item "Lamprey Tooth Ring" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7660
+    }
+
+    item "Cock Salmon Kype" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7810
+    }
+
+    item "River Pearl" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7960
+    }
+
+    item "Old Stand Bear's Long Claw" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 26040
+    }
+
+    item "Weir Lord's Barbed Head" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 48585
+    }
+
+    item "Weirwater Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9717
+        sell-price 3239
+    }
+
+    remedy "Weirwater Draught" {
+        kind "quick-draught"
+        heals 895
+    }
+
+    item "Earth-Oven Salmon" {
+        rarity "common"
+        kind "food"
+        buy-price 5070
+        sell-price 1267
+    }
+
+    dish "Earth-Oven Salmon" {
+        savour "fish"
+        price 5070
+    }
+
+    item "Lastfish Camas Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 4930
+        sell-price 1232
+    }
+
+    dish "Lastfish Camas Cake" {
+        savour "grain"
+        price 4930
+    }
+
+    item "Camas Beer" {
+        rarity "common"
+        kind "drink"
+        buy-price 540
+        sell-price 135
+    }
+
+    drink "Camas Beer" {
+        kind "ale"
+        strength 250
+    }
+
+    item "Run Berry Cordial" {
+        rarity "common"
+        kind "drink"
+        buy-price 1040
+        sell-price 260
+    }
+
+    drink "Run Berry Cordial" {
+        kind "soft"
+        strength 0
+    }
+}
+
+battle {
+    item "weirwater-draught" ability="drink-draught" mirrors-item="Weirwater Draught"
+}

@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Creel Otter. An otter of the weirs, dark and slick, that works the creels hung on the sill stones and has found the keepers' creels as good as a stream. They come as a pair, and meeting them is meeting the same bite twice.
+
+world {
+    monster "Creel Otter" {
+        level 25
+        col-min 32700
+        col-max 33800
+        drop "Creel Otter Pelt" chance=600 quantity=1
+        drop "Creel Twine" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "creel-otter-head-low-at-the-sill-lip"
+    cue "creel-otter-first-rolling-off-the-lip"
+    cue "creel-otter-mate-low-on-the-first-ones-side"
+
+    // A bite at whatever hangs from the lip of the sill, creel or hand, and a roll off the edge before the answer comes.
+    ability "creel-otter-sill-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=14
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=21
+            }
+        }
+        telegraph at=0 cue="creel-otter-head-low-at-the-sill-lip" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // As the first goes out over the lip the second comes in from the side the first left, low and fast, and the guard that turned the first bite is on the wrong side for the second.
+    ability "creel-otter-mate-cut-in" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=20
+            }
+        }
+        telegraph at=0 cue="creel-otter-first-rolling-off-the-lip" specificity=1
+        telegraph at=10 cue="creel-otter-mate-low-on-the-first-ones-side" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "creel-otter-teeth" slot="jaws" natural=#true {
+        weapon family="creel-otter-teeth" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "creel-otter-sill-bite"
+        grants "creel-otter-mate-cut-in"
+    }
+
+    equipment "creel-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes, and the pair has nothing the third time.
+    species "creel-otter" body="tailed-quadruped" doctrine="harry" bulk=380 tags="beast tailed-quadruped skirmisher" mirrors-monster="Creel Otter" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "creel-otter-teeth"
+        natural "creel-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "creel-otter-head-low-at-the-sill-lip" "the head dropping to the lip of the sill beside a creel"
+    term "cue" "creel-otter-first-rolling-off-the-lip" "the first otter rolling off the lip of the sill"
+    term "cue" "creel-otter-mate-low-on-the-first-ones-side" "the mate coming in low on the side the first one left"
+    term "ability" "creel-otter-sill-bite" "sill bite"
+    term "ability" "creel-otter-mate-cut-in" "mate's cut-in"
+    term "equipment" "creel-otter-teeth" "teeth"
+    term "species" "creel-otter" "creel otter" plural="creel otters"
+}

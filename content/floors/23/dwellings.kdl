@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Reed Rake Loft" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 25000
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over the shed where the morning's rack-reed is raked off the screens and stacked to dry, with a bench under the roof window for mending the rakes and the smell of wet cut stalks in every board."
+    drawback "The reed is raked from first light, and the stalks are stacked against the wall of the loft until they are dry."
+}
+
+dwelling "The Third Weir Room" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 31200
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room at the foot of the street with its window on the Third Weir, so that the six fish cut in the sill can be counted from the bed, and the gate boards stand in their slots below."
+    drawback "The keeper's step on the sill is heard in the room, and the roar of the weir is in the window frame."
+}
+
+dwelling "The Pond Pile House" {
+    location "Holdweir"
+    rung "lease"
+    rent-weekly 160000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A house on piles on the town side of the pond, with a cook-fire on river stone, a rack across the roof-tree for split salmon and a bench along the front where the nets are mended."
+    drawback "The piles shift with the pond in the wet weeks, and the kitchen door will not shut after a flood."
+}
+
+dwelling "The Keeper's Stone House" {
+    location "Holdweir"
+    rung "deed"
+    price 15290000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The stone house at the head of the street, the one house in Holdweir not built on piles, with a cellar cut into the rock of the bank, a kitchen with a bed of river stone for the fire and a bench under the south window that looks over the pond to the Third Weir."
+    drawback "The cedar over the roof sheds its fronds in every wind, and the roar of the weir comes through the stone without a break."
+}
+
+dwelling "The Bear Stake Room" {
+    location "Lastfish"
+    rung "let-room"
+    rent-weekly 19800
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A small room built into the camp's stake fence, with a rack across the beams for the roe-bags, and a stake of the fence for a bedhead that the bears have rubbed smooth."
+    drawback "The bears rub on the outside of the same stake all night."
+}
+
+dwelling "The Roe House" {
+    location "Lastfish"
+    rung "lease"
+    rent-weekly 138000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house nearest the plunge basin, where the roe of the first fish is washed, with a kitchen on an earth oven, a bench by the door and a cellar dug under the cedar roots."
+    drawback "The spray is on the door every morning, and the cellar floods in the week after the run."
+}

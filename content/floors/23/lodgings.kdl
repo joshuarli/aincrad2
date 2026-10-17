@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 23 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Pile Room" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 22900
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in a plank house on piles over Holdweir Pond, with the pond under the floor and a back door that opens on the water, and a rack of split salmon over the front."
+    drawback "The damp comes up through the boards from the pond, and the bed is never quite dry."
+}
+
+dwelling "Rack Loft Room" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 27700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft room under the roof of a drying rack, floored in rack-reed and open on two sides to the draught of the gorge, which runs up it by day and down it by night."
+    drawback "The bears come to the racks at night and the planks carry every step of the one at the rail below."
+}
+
+dwelling "Smokehouse Wall Room" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 37100
+    beds 3
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 5
+    describe "A room built against the wall of a smokehouse, warm through the planks all winter, with a rack across the beams for what will not fit in the house below."
+    drawback "The alder smoke comes through every joint of the wall, and a lodger leaves smelling of it."
+}
+
+dwelling "Pond Back Room" {
+    location "Holdweir"
+    rung "let-room"
+    rent-weekly 44600
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the pond end of the street with its window over Holdweir Pond and the Third Weir beyond it, where the sill with its six cut fish can be seen from the bed."
+    drawback "The weir roars at the window all day, and a shutter shuts out the light but not the sound."
+}
+
+dwelling "Keeper's House" {
+    location "Holdweir"
+    rung "lease"
+    rent-weekly 199000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a weir-keeper's whole household on piles at the pond's edge, with a kitchen where the cook-fire is built on a bed of river stone, a cellar cut into the rock behind and a bench along the water wall where the nets are mended."
+    drawback "The gate boards are stored in the loft over the kitchen, and the keeper comes for them in the dark when a mat of reed is on the screens."
+}
+
+dwelling "Smokehouse Yard" {
+    location "Holdweir"
+    rung "lease"
+    rent-weekly 229000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house with a shopfront on the street and a smokehouse behind it, long tables where split salmon are salted, a rack under the rafters where they hang to dry, and a larder cut into the rock for the finished fish."
+    drawback "Salt is dear and kept under lock, and the smokehouse fire may not be let out between the first split fish and the last."
+}
+
+dwelling "Cedar Hut Room" {
+    location "Lastfish"
+    rung "let-room"
+    rent-weekly 21500
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in a hut at the foot of a great cedar at the Head, walled in split cedar and roofed in rack-reed, with the mist of the plunge basin on the door every morning."
+    drawback "The mist gets into the thatch, and a drip on the bed is part of the rent."
+}
+
+dwelling "Bear Fence Room" {
+    location "Lastfish"
+    rung "let-room"
+    rent-weekly 26300
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room against the inside of the camp's fence of cedar stakes, which the bears have leaned on for as long as the camp has stood, with a lamp on a post at the door."
+    drawback "A bear leans on the fence in the dark, and the stakes creak all night."
+}
+
+dwelling "Spray Room" {
+    location "Lastfish"
+    rung "let-room"
+    rent-weekly 33900
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on a bench above the plunge basin with its window on the fall, where the spray flickers silver with the fish throwing themselves at the water coming down."
+    drawback "The shutter cannot be left open in the spray, and the room is dim in the best light of the year."
+}
+
+dwelling "Tenth Stone Room" {
+    location "Lastfish"
+    rung "let-room"
+    rent-weekly 41700
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the edge of the water beside the Tenth Stone, with a bench under the window for gutting and a hook on the wall for the roe-bag, and a view of the stone from the pillow."
+    drawback "On the third evening of the run the whole camp counts at the stone, and the counting comes through the wall."
+}
+
+dwelling "Fisher's House" {
+    location "Lastfish"
+    rung "lease"
+    rent-weekly 190000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a camp household under the biggest cedar, with a kitchen built to an earth oven, a cellar dug below the roots and a bench along the south wall for splitting."
+    drawback "The roots of the cedar run through the cellar and the bears have dug at its wall."
+}
+
+dwelling "Roe Hut House" {
+    location "Lastfish"
+    rung "lease"
+    rent-weekly 214000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "stable"
+    feature "bench"
+    furnish-slots 7
+    describe "A house of two huts joined under one roof, with a kitchen in the first, a rack for the roe in the second and a stall at the back for the beast that hauls the dried fish to Holdweir."
+    drawback "The stall is the bears' first call at night, and the hut's door is barred from the inside."
+}
+

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Weir Lamprey. A long grey eel-shaped fish with a round mouth full of teeth in rings, that lives on the salmon of the Pool and on a leg when it can get one. It climbs the wet face of a sill by night and hangs there like rope.
+
+world {
+    monster "Weir Lamprey" {
+        level 25
+        col-min 32700
+        col-max 33800
+        drop "Lamprey Skin" chance=600 quantity=1
+        drop "Lamprey Tooth Ring" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "weir-lamprey-body-swaying-toward-the-lamp"
+    cue "weir-lamprey-round-mouth-opening"
+    cue "weir-lamprey-mouth-fastened-on-the-calf"
+
+    // It lets go of the wet face of the sill and takes the leg under it with its round mouth, and the rasp begins at once.
+    ability "weir-lamprey-sill-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="weir-lamprey-body-swaying-toward-the-lamp" specificity=1
+        telegraph at=10 cue="weir-lamprey-round-mouth-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // Fastened to a leg in the race it rasps and draws, and the cold and the loss of blood do the rest.
+    ability "weir-lamprey-leg-cling" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=100
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="weir-lamprey-mouth-fastened-on-the-calf" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "weir-lamprey-mouth" slot="jaws" natural=#true {
+        weapon family="lamprey-mouth" power=4 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "weir-lamprey-sill-drop"
+        grants "weir-lamprey-leg-cling"
+    }
+
+    equipment "weir-lamprey-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. The hide is slick against everything but a flask of burning oil, and a fighter fastened on should kill it before the cold takes his legs.
+    species "weir-lamprey" body="serpent" doctrine="skilled" bulk=300 tags="serpent ambusher" mirrors-monster="Weir Lamprey" {
+        attribute "might" 10
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "weir-lamprey-mouth"
+        natural "weir-lamprey-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "weir-lamprey-body-swaying-toward-the-lamp" "the hanging body swaying toward the lamp"
+    term "cue" "weir-lamprey-round-mouth-opening" "the round mouth opening full of teeth"
+    term "cue" "weir-lamprey-mouth-fastened-on-the-calf" "the round mouth fastened on a fighter's calf"
+    term "ability" "weir-lamprey-sill-drop" "sill drop"
+    term "ability" "weir-lamprey-leg-cling" "leg cling"
+    term "equipment" "weir-lamprey-mouth" "mouth"
+    term "species" "weir-lamprey" "weir lamprey" plural="weir lampreys"
+}
