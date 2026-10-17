@@ -631,7 +631,7 @@
       ],
       "furnish_slots": 6,
       "describe": "A tall house by the Stairhouse at the street's inner end with a counter at the door where the carters' charcoal and pitch are weighed and sold, a larder cut into the hill behind it and a bench in the loft where the weights are checked.",
-      "drawback": "It stands by the stair, so every carter who comes up knocks on it, and the scales are proved against the Stairhouse's on the first of every month."
+      "drawback": "It stands by the stair, so every carter who comes up knocks on it, at any hour of the dusk."
     },
     {
       "card": "dwelling",
