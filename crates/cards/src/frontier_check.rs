@@ -400,6 +400,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     for breakable in &card.breakable {
         if let Some(parts) = &parts && !parts.iter().any(|(name, _)| *name == breakable.part) { wrong(format!("its body plan `{}` has no part `{}`", card.body, breakable.part)); }
         if let Some(lost) = breakable.disables.iter().find(|id| !card.moves.contains(id)) { wrong(format!("breaking its {} disables `{lost}`, which is not one of its moves", breakable.part)); }
+        else if frontier_scale::LADDER_FLOORS.contains(&number) && !breakable.disables.is_empty() { wrong(format!("its {} says breaking it disables {:?}; a technique is lost only with the equipment that grants it, and the import grants every technique of a creature through its first natural weapon, so `disables` is `[]` here", breakable.part, breakable.disables)); }
         if boss.is_none() && breakable.drop.is_some() { wrong(format!("its {} has a `drop`; only a boss's part yields a key", breakable.part)); }
         if let Some(drop) = &breakable.drop && !check.item(drop).is_some_and(|item| item.kind == ItemKind::Key) { wrong(format!("its {} drops `{drop}`, which is no key that exists", breakable.part)); }
     }
@@ -1256,6 +1257,24 @@ mod tests {
             assert!(found.len() == 1 && found[0].contains("within 1..4"), "floor {floor}: {found:?}");
         }
         assert!(met_in(10, 5).is_empty() && met_in(10, 6).is_empty(), "floors 1 to 10 keep the groups their cards were written to");
+    }
+
+    #[test]
+    fn a_part_of_a_ladder_creature_cannot_say_which_techniques_breaking_it_takes_away() {
+        let says = |floor: u8, disables: &[&str]| {
+            let check = probe();
+            let mut card = ordinary();
+            let moves = card.moves.clone();
+            card.breakable = vec![crate::cards::Breakable { part: "head".to_owned(), drop: None, disables: disables.iter().map(|index| moves[index.parse::<usize>().unwrap()].clone()).collect() }];
+            creature(&check, "floor-x-bestiary", "monster", floor, &Floor::default(), &Before::default(), &bounds(floor).unwrap(), &card, None);
+            said(&check, "disables")
+        };
+        for floor in [11, 50, 100] {
+            assert!(says(floor, &[]).is_empty(), "floor {floor}");
+            let found = says(floor, &["0"]);
+            assert!(found.len() == 1 && found[0].contains("first natural weapon"), "floor {floor}: {found:?}");
+        }
+        assert!(says(10, &["0"]).is_empty(), "floors 1 to 10 keep saying what a part takes away");
     }
 
     #[test]

@@ -367,9 +367,11 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 
 ### Breakable
 
+A boss's part that can be broken off, and what that costs it. The battle pack knows two consequences and the card can name only the first.
+
 - `part` (string): a part of its body plan.
-- `drop` (string or null): what breaking it yields, if anything.
-- `disables` (list of strings): move ids it loses with the part.
+- `drop` (string or null): a key item carried home by whoever is in the fight when the part is severed. Only a boss's part has one.
+- `disables` (list of strings): move ids it loses with the part. Floors 1 to 10 only, and there it is a note: the import writes nothing of it, because the battle pack has no such link. A piece of equipment stops being usable once the part it is mounted on is crippled, and every technique it grants goes with it. The import grants all of a creature's own techniques through its first natural weapon, so crippling the part that weapon is mounted on removes every one of them and crippling any other part removes none of them; the moves of a weapon type go with a weapon of that type wherever it is mounted. A floor above the tenth leaves `disables` empty, and the check refuses a card that fills it; the book and the codex say only what those mounts do.
 
 ### Drop
 
