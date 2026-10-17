@@ -26,8 +26,8 @@ the household; none of them says he is the larderer, and the one who keeps the k
 **Water.** It comes over the rim of 93. The brook that crossed the park leaves it under the Park Pale and falls from the lip in a
 ribbon the wind pulls aslant, smoking in the cold air all the way down, and arrives cold, a little brown from the woods it crossed
 on 94 and tasting faintly of bark. It lands on **the Verge**, the ledge of bare stone a stride and a half wide between the Rim Wall
-and the true lip, in **the Catch**, a basin the fall has worn against the wall's outer face. The Rim Wall was built to meet it.
-**The Water-Gate** is a low arch through the wall at the Catch, a stride wide, with a sluice board in its groove, and it is the
+and the true lip, in **the Splash Basin**, a basin the fall has worn against the wall's outer face. The Rim Wall was built to meet it.
+**The Water-Gate** is a low arch through the wall at the Splash Basin, a stride wide, with a sluice board in its groove, and it is the
 only opening in the rim; through it the brook runs into **the Head Cistern**, a brick tank twice a room long set against the
 wall's inner face, so deep that its bottom is green-black, with a lip at the height of a waist and the brass bib of a draw-off tap
 on its outer face. The larderer set the board by the season. It has stood half-raised since, so the cistern fills slowly and the
@@ -54,7 +54,7 @@ the Show Bench. Both are dim at noon.
 
 **The light** comes in low across the rim from every side, and the garden is arranged to take it. The espaliers face inward, so each
 stretch of the Rim Wall is lit on its inner face by the opposite rim, and the stretches ripen in turn through the afternoon: the
-Pear Wall first, the Plum Wall last. The roof is dark stone, stained green where the Catch's spray climbs it. At noon the bricks
+Pear Wall first, the Plum Wall last. The roof is dark stone, stained green where the Splash Basin's spray climbs it. At noon the bricks
 are the colour of the inside of a cut plum, and the shade of the store lies across the crossing like a dropped cloth.
 
 **The one sound** is a tap running somewhere in the walled garden. Every bed corner has a brass bib, and one of them has run for
@@ -402,7 +402,7 @@ only the oak and the wear.
 - **Canon.** Nothing: floor 92 has no place in the source, and Larderer's Garden is the stratum's name.
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the flower are as the
   sketch gives them, and the mantis, the weasel and the frog are left out as it says. The book adds the Court and the Wall Door,
-  the Barrow House and the Setting Loft; the Verge, the Catch and the Water-Gate, the Head Cistern, the Long Rill, the Dipping
+  the Barrow House and the Setting Loft; the Verge, the Splash Basin and the Water-Gate, the Head Cistern, the Long Rill, the Dipping
   Tanks, the Orchard Ditches and the Drain Well as the waters; the Melt Wall and the melt; the Show Bench as the field boss's place;
   the three tells of the tower and the Store Hall; the Pruner Hob's line, which tests reach as the sketch says and adds that short
   blades are not struck; the Bay Hound's bay answered by nothing; the Larder Hob's brazier and key; the first fruit as the day,
