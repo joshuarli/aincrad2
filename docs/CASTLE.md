@@ -286,9 +286,9 @@ names which branch it holds and what the country did to it.
 | Kobolds | 1 | small, tool-using, in bands | what they mine, steal and keep |
 | Wolves and hounds | 1, 3, 5, 9 | the pack and the flank | pack size, what they run down, who feeds them |
 | Boars | 1, 10 | the charge | hide, tusk, temper |
-| Wasps and hornets | 1, 2 | the sting from above | nest, venom, swarm size |
+| Wasps and hornets | 1, 2, 28 | the sting from above | nest, venom, swarm size |
 | Burrowers and worms | 1, 2 | coming up from under | what ground they can cross |
-| Plants that hunt | 1, 3 | rooted, patient, baited | the bait |
+| Plants that hunt | 1, 3, 29 | rooted, patient, baited | the bait |
 | Cattle and goats | 2, 9 | the horn and the herd | size, footing, whether anyone keeps them |
 | Bull-men | 2 | arms, rank and drill | — until the Crown |
 | Elves | 3, 9 | skill at arms, and a quarrel | which side, and with whom |
@@ -303,6 +303,9 @@ names which branch it holds and what the country did to it.
 | Golems | 6 | made of the floor's own rock | the rock |
 | Lizards and lizard-men | 6, 7 | cold-blooded: slow at dawn, fast at noon | sun |
 | Birds of prey and carrion | 6, 9 | the stoop | what they wait for |
+| Waterbirds | 4, 22 to 24, 29 | the long wait at the water's edge, then the stab | what they stand in and what they take |
+| Biting fish | 4, 23, 24 | the school, the bite and the run | fresh water, cold water, how deep |
+| Ground birds | 21, 28, 30, 79 | the burst from cover, the drum and the run | what cover they keep to |
 | Apes | 7, 8 | hands, noise, numbers | what they throw |
 | Crocodiles | 7 | the wait at the edge | the water |
 | Wyverns | 9 | the only large flier | the dragons of floors 55 and above |
