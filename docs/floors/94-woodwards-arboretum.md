@@ -28,7 +28,7 @@ a seedling of another kind has come up beside the stake, the stake names the one
 roof of this floor in a lead pipe as thick as a thigh, which comes down the wall of the yard's far corner inside an iron stair, the **Pipe Stair**, and ends in a sump under the yard; the water fills the sump and stands up out of it into a round well-curb of rough
 stone as wide as a cart, brimming, the water warm to the elbow and moving in slow rings. This is **the Head**. It was warmed in
 the cisterns above and it comes up the temperature of milk. It spills from the curb into a brick channel that runs under the floor
-of the Potting Shed, which makes the Shed warm underfoot, and out into the **Head Basin**; from the basin the **Brook** runs
+of the Potting Shed, which makes the Shed warm underfoot, and out into the **Shed Basin**; from the basin the **Brook** runs
 through the nine woods in the order of their stakes, under the Walk in culverts and across it on plank bridges, widening to the
 Cypress Pool and narrowing again, and goes out over the north-east rim beside the Lookout Tree in a ribbon that smokes all the
 way down onto the park of 93. It cools along the Walk to the warmth of a hand, and that is the warmth it keeps over the drop.
@@ -94,9 +94,9 @@ new growth, the rhododendron a red that stays on the leaf, the cypress rust, the
 yellow, and the bristlecone's one living strip of needle a pale gold that lasts an hour. The lawns of the dead woods stay green,
 and their stakes stand in them. The household walks the Walk in order from the Shed to the Lookout Tree, stopping at every
 stake, and at every stake says the name on it aloud, once, together, under the tree in its colour: it is the one morning the
-stakes are all read. The Pressers walk last and take no leaf. In the afternoon a wind comes up the flank and strips the whole
+stakes are all read. The Leaf-pressers walk last and take no leaf. In the afternoon a wind comes up the flank and strips the whole
 Walk, and the Brook goes over the rim thick with leaves for an evening; the Walk is bare at dusk, and by the next first light
-every tree is in green leaf again, with nothing fallen under it. The Pressers press one leaf of each kind from the drift at
+every tree is in green leaf again, with nothing fallen under it. The Leaf-pressers press one leaf of each kind from the drift at
 dusk, and that is the year's sheet.
 
 **Which it is.** Plain. Nothing follows a party. The Label Conk waits to be read, the Lawn Ring to be stepped in, the Seed Ape
@@ -107,7 +107,7 @@ under the wrong tree, the bracket that is not a label, the stake that names a tr
 
 Names are the Shed's, and they are plain: a place is named for what was done there, and the stakes have the woods' numbers. The
 people are some thirty, of four trades, who came up the stair from the Lodge of 93 and keep one shed. The **Seed-gatherers** sweep
-the Burr Ground and keep the Seed Loft; the **Stake-menders** keep the Walk, its labels, its bridges and its besom; the **Pressers**
+the Burr Ground and keep the Seed Loft; the **Stake-menders** keep the Walk, its labels, its bridges and its besom; the **Leaf-pressers**
 keep the Herbarium's sheets and the Catalogue; the **Frame-keepers** keep the frames and the beds. The Shed has no lord and
 no council, and the trades turn their duties by the year. They do not hold the Walk, and they say they are the Shed's household.
 
@@ -171,7 +171,7 @@ Brook Tunnel is a brick tunnel by which the Brook goes under the causeway of the
 height, with a ledge worn smooth along one side. The Stake-menders clear it of leaf on the morning after the turning and have never
 gone to the end of it.
 
-**Waters.** Three are fished. **The Head Basin** is fished from its brick lip with a line and a scoop net, for the **Head Bream**
+**Waters.** Three are fished. **The Shed Basin** is fished from its brick lip with a line and a scoop net, for the **Head Bream**
 that lies in the warm and the **Head Roach** that shoals in the shallows. **The Brook** is fished from the plank bridges with a
 hand net, for the **Brook Gudgeon** on its gravel and the **Brook Stickleback** under the banks. **The Cypress Pool** is fished from the causeway with a line let down between
 the knees, for the **Pool Bowfin** and the **Pool Sunfish**.
@@ -216,7 +216,7 @@ which it throws. The **Treetop Ape** eats the same and the buds of the Lookout T
 whatever blunders into its webs, a Mast Pigeon or a young ape. The **Label Conk** eats the dead oak of a stake, and the **Lawn Ring** the buried leaf
 mould and roots of a wood that is gone. The **Pane Bee** of the tower eats the nectar of the Thicket's flower in the weeks it
 opens, and starves the rest of the year. The **Scion Tree** eats what its nine limbs would, and the water of the Head. In the
-Head Basin the Head Bream eats the film on the brick and what the overflow brings, and the Head Roach eats the film and the midge
+Shed Basin the Head Bream eats the film on the brick and what the overflow brings, and the Head Roach eats the film and the midge
 larvae; in the Brook the Brook Gudgeon eats the larvae and the Brook Stickleback eats the larvae and the gudgeon's fry; in the
 Cypress Pool the Pool Sunfish eats the larvae and the Pool Rice seed and the Pool Bowfin eats the sunfish. **The Overflow
 Sturgeon** and **The Knee Gar** eat as their kinds do, or are not known to.
@@ -316,7 +316,7 @@ grows: a low rosette of narrow grey leaves with one stalk and a pale flower the 
 root, grated into a little water, writes black on zinc and does not wash, and it is the ink the Woodward's labels were painted
 with. Most people never learn it. It has no name.
 
-**The Overflow Sturgeon** is the fish of legend of the Head Basin: a sturgeon said to have come up the pipe from the cisterns above,
+**The Overflow Sturgeon** is the fish of legend of the Shed Basin: a sturgeon said to have come up the pipe from the cisterns above,
 longer than the well-curb is wide, and to rise once a year at the turning and be gone. **The Knee Gar** is the fish of legend of
 the Cypress Pool: a gar said to lie under the oldest cypress knee and to be the colour of the water. Nobody has landed either.
 
@@ -380,7 +380,7 @@ tier as the Stump Oyster.
 
 A sapling stands in a round bed of bare earth at the foot of the Herbarium's north range, a stride from the Shed's door. It is the
 height of a tall child, with one stem as thick as a wrist and a few branches, and its leaf is a leaf of no drawer in the Herbarium:
-the Pressers have held it against every sheet. It has no stake, and no label. A plaque is set in a flat stone at its
+the Leaf-pressers have held it against every sheet. It has no stake, and no label. A plaque is set in a flat stone at its
 foot, a plate of dull metal as long as a hand cut with small joined marks in a script that is not the Herbarium's: the Herbarium's
 hand is upright and open and cast in zinc, and this was cut with a point. Nobody in the Shed reads it, and nobody who has come up the
 stair has. The household says the sapling was named for someone, and does not say who or for what. The bed is hoed on the first
