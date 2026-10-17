@@ -1,0 +1,101 @@
+world {
+    material "Powder Wing" {
+        stock "fibre"
+        worth 57
+    }
+
+    material "Gallery Skin" {
+        stock "hide"
+        worth 59
+    }
+
+    material "Shaft Silk" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Bead Line" {
+        stock "fibre"
+        worth 61
+    }
+
+    material "Tuff Chitin" {
+        stock "bone"
+        worth 63
+    }
+
+    material "Segment Plate" {
+        stock "bone"
+        worth 65
+    }
+
+    material "Glazed Case" {
+        stock "bone"
+        worth 66
+    }
+
+    material "Worm Ring" {
+        stock "hide"
+        worth 67
+    }
+
+    material "Wick Cloth" {
+        stock "fibre"
+        worth 69
+    }
+
+    material "Digger Hide" {
+        stock "hide"
+        worth 71
+    }
+
+    material "Bar Splinter" {
+        stock "wood"
+        worth 72
+    }
+
+    material "Lure Skin" {
+        stock "hide"
+        worth 73
+    }
+
+    material "Plaster Quill" {
+        stock "fibre"
+        worth 75
+    }
+
+    material "Bat Fang" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Tuff Sting" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Hole Fang" {
+        stock "bone"
+        worth 132
+    }
+
+    material "Beetle Horn" {
+        stock "bone"
+        worth 142
+    }
+
+    material "Lamp Shard" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Door Pin" {
+        stock "wood"
+        worth 162
+    }
+
+    material "Lure Gland" {
+        stock "hide"
+        worth 172
+    }
+}

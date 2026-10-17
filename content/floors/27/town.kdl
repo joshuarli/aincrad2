@@ -1,0 +1,138 @@
+pack "world"
+
+floor-life "27" {
+    weather "clear" 360
+    weather "wind" 200
+    weather "overcast" 150
+    weather "rain" 140
+    weather "fog" 90
+    weather "heat" 60
+    weather-note "Indoors there is no weather but the draught, which turns with the day and runs in at the Face and out at the Seams; on the Crown the Drip comes down south of the cones as a fine cold rain with no wind in it, and on the evening of the airing every room is as bright as the sill."
+    scarce "wood"
+}
+
+location "Ronbaru" {
+    kind "town"
+    safe #true
+    level-min 30
+    level-max 30
+    inn-price 3937
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Shutdoor" {
+    kind "village"
+    safe #true
+    level-min 30
+    level-max 30
+    inn-price 3937
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-27-stair" {
+    from "FLOOR 26 BOSS ROOM"
+    to "Ronbaru"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-first-cleft-road" {
+    from "Ronbaru"
+    to "Shutdoor"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ronbaru" {
+    tavern "The Oil Store"
+    describe "A round room that was the town's oil cellar, with the rack of jars still along the wall and one drum of uncut tuff for a table; the lamp in the niche by the door is lit at first light and never snuffed, and a stranger finds the room by it."
+    house-dish "Ash-Pot Squab"
+    house-drink "Dark Terebinth"
+    kitchen-fee 9
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Shutdoor" {
+    tavern "The Noon Coin"
+    describe "A cellar room under a light-well, where at noon a round coin of daylight lies on the table and moves a hand's breadth while the dishes are cleared; the other hours the room is lit by one lamp on the pin hook by the stone, which is never rolled."
+    house-dish "Loft Cap in Squab Fat"
+    house-drink "Noon Coin Must"
+    kitchen-fee 9
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vendor "ronbaru-tavern" {
+    location "Ronbaru"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=58
+    stock "Dark Terebinth" price=680
+}
+
+vendor "ronbaru-grocer" {
+    location "Ronbaru"
+    smith #false
+    stock "Flour" price=18
+    stock "Salt" price=22
+    stock "Cooking Oil" price=19
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=17
+}
+
+vendor "ronbaru-smith" {
+    location "Ronbaru"
+    smith #true
+}
+
+vendor "ronbaru-armorer" {
+    location "Ronbaru"
+    smith #false
+}
+
+vendor "ronbaru-general" {
+    location "Ronbaru"
+    smith #false
+    stock "Terebinth Draught" price=11811
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "ronbaru-apothecary" {
+    location "Ronbaru"
+    smith #false
+}
+
+vendor "shutdoor-tavern" {
+    location "Shutdoor"
+    smith #false
+    stock "Small Beer" price=6
+    stock "Table Wine" price=60
+    stock "Noon Coin Must" price=1270
+}
+
+vendor "shutdoor-grocer" {
+    location "Shutdoor"
+    smith #false
+    stock "Flour" price=19
+    stock "Salt" price=23
+    stock "Cooking Oil" price=20
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=18
+}
