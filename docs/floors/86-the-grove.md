@@ -407,7 +407,9 @@ one. The count is one. The book says no more, and does not say what became of th
 - The depth of the grikes, and where the Sink goes beyond the first of the dark.
 - The first Reader, whoever cut the stair in the Cleft's wall, and who sat in the hollow.
 - What the Hold is, behind the Taproot, and what is at the head of the stair beyond it.
-- The Rain's own source: the Grove has not seen the cave the river comes from, and has nothing to call it by but the Rain.
+- The Rain's own source: the Grove has not seen the cave the river comes from, though Lampmouth's households came up
+  the Cleft stair through it and the porters of 87 still cross between the stairs; its people go no higher than the
+  Hold, and it has nothing to call the source by but the Rain.
 
 ## Where this departs
 
