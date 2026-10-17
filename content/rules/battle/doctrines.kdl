@@ -310,3 +310,43 @@ doctrine "medic" {
     boldness 300
     potion-below 400
 }
+
+// Waits where it lies and has no rule that advances. Whatever comes into reach gets its strongest
+// ready technique, then plain blows; with nothing in reach it waits.
+doctrine "lurk" {
+    rule do="tag:heavy" target="nearest"
+    rule do="tag:area" target="nearest"
+    rule do="tag:skill" target="nearest"
+    rule do="tag:basic" target="highest(threat)"
+    rule do="wait"
+    utility damage=1000 idle=100
+}
+
+// Holds with its numbers: comes on with the rest, bunts whoever is nearest, and bolts when a mate
+// falls unless it is the one that leads. One with no company, or with nowhere to go, stands its
+// ground and charges.
+doctrine "herd" {
+    rule do="flee" target="self" when="and(not(leads), cmp(ticks-since(ally-fell), le, const(120)))"
+    rule do="flee" target="self" when="and(cmp(count(allies), ge, const(1)), cmp(gauge-share(vitality), lt, retreat-threshold))"
+    rule do="advance" target="nearest" when="not(in-range(engaged))"
+    rule do="tag:heavy" target="highest(threat)" when="or(has-tag(cornered), cmp(count(allies), eq, const(0)))"
+    rule do="tag:skill" target="nearest"
+    rule do="tag:basic" target="nearest"
+    utility damage=900 escape=700 mobility=500 idle=10
+    retreat-below 350
+}
+
+// Keeps out of the fight until its own side has the better of it, then comes in on the weakest of
+// those in reach and takes that one alone. A wound sends it off, and so does the first blow it takes
+// once there is more than one enemy to turn on it.
+doctrine "carrion" {
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="flee" target="self" when="and(cmp(count(enemies), ge, const(2)), cmp(ticks-since(hit-taken), le, const(40)))"
+    rule do="advance" target="nearest" when="and(cmp(tide, ge, const(25)), not(in-range(engaged)))"
+    rule do="tag:heavy" target="lowest(gauge-share(vitality))" when="cmp(tide, ge, const(25))"
+    rule do="tag:skill" target="lowest(gauge-share(vitality))" when="cmp(tide, ge, const(25))"
+    rule do="tag:basic" target="lowest(gauge-share(vitality))" when="cmp(tide, ge, const(25))"
+    rule do="wait"
+    utility damage=1000 escape=400 idle=100
+    retreat-below 350
+}

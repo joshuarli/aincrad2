@@ -2496,6 +2496,9 @@ doctrine "support" 66
 doctrine "duelist" 67
 doctrine "mob" 68
 doctrine "medic" 69
+doctrine "lurk" 70
+doctrine "herd" 71
+doctrine "carrion" 72
 status "guild-shield-wall" 3
 status "guild-switch-drill" 4
 status "guild-no-one-left-behind" 5
@@ -2513,7 +2516,7 @@ spec "knack-guard" 5
 spec "knack-dodge" 6
 spec "knack-first-strike" 7
 spec "first-aid" 8
-doctrine "adventurer" 70
+doctrine "adventurer" 73
 species "human" 148
 status "inspired-resolve" 11
 attribute "might" 0
