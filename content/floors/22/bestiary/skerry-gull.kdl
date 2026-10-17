@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // A veteran of floor 18's salt gull, which does nothing to a whole man, finds these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.
+    // The salt gulls of floor 18 do nothing to a whole man, and these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.
     species "skerry-gull" body="bird" doctrine="mob" bulk=150 tags="bird swarm" mirrors-monster="Skerry Gull" {
         attribute "might" 5
         attribute "agility" 13

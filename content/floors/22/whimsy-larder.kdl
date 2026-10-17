@@ -578,7 +578,7 @@ recipe "webcap-fry" {
 creature-taste "Holt Otter" {
     loves "Rise Whitefish" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "An otter family stops at the doors for a whitefish held out, with the fish still wet. Pepper on the air turns the whole family back into the bank."
+    note "An otter family stops at the doors for a whitefish held out, with the fish still wet. Pepper blown across the doors sends the whole family back down the bank."
 }
 
 creature-taste "Crest Badger" {
@@ -590,7 +590,7 @@ creature-taste "Crest Badger" {
 creature-taste "Smokehouse Polecat" {
     loves "Smoked Whitefish" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A polecat comes down off its roof for a smoked whitefish held up at the foot of its wall and forgets the fight for it. The sour reek of vinegar on the air sends it back up the wall and over the ridge of the roof."
+    note "A polecat comes down off its roof for a smoked whitefish held up at the foot of its wall and forgets the fight for it. Vinegar splashed on the foot of the wall sends it up the boards and over the ridge of the roof."
 }
 
 creature-taste "Weed Newt" {
@@ -602,7 +602,7 @@ creature-taste "Weed Newt" {
 creature-taste "Lake Osprey" {
     loves "Rise Whitefish" does="leaves-fight"
     hates "Black Pepper" does="driven-off"
-    note "An osprey over the water leaves a fight for a whitefish thrown up on the surface and takes it from the top. Pepper on the wind turns it back to hang over another bay."
+    note "An osprey over the water leaves a fight for a whitefish thrown up on the surface and takes it from the top. A fistful of pepper thrown on the wind makes it veer off to hang over another bay."
 }
 
 creature-taste "Black-Throat Loon" {
@@ -614,13 +614,13 @@ creature-taste "Black-Throat Loon" {
 creature-taste "Marsh Crane" {
     loves "Mire Cranberry" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A crane stops its dance for a mire cranberry held out at the margin, as it stops for the ones in its own marsh. Pepper on the air breaks its stride and sends it back into the sedge."
+    note "A crane stops its dance for a mire cranberry held out at the margin, as it stops for the ones in its own marsh. A little pepper shaken at the margin breaks its stride and sends it back into the sedge."
 }
 
 creature-taste "Skerry Gull" {
     loves "Stranger Salmon" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A gull colony leaves a landing for a stranger salmon thrown down on the skerry, every bird for itself. The sour smell of vinegar over the nests sends the whole colony up and out over the lake."
+    note "A gull colony leaves a landing for a stranger salmon thrown down on the skerry, every bird for itself. Vinegar slopped on the stones sends the whole colony up and out over the lake."
 }
 
 gift-rule "Mire Cranberry" {

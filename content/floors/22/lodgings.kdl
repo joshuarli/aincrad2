@@ -11,8 +11,8 @@ dwelling "Carry Rope Room" {
     beds 2
     comfort 2
     furnish-slots 3
-    describe "A plain room at the back of a house on the Carry, with a window on the rollers and a hook on the wall for a coil of haul-rope, warm from the neighbour's hearth through the wall."
-    drawback "The rope team goes out at every boat that comes up, and the count is shouted past the window at any hour of the night."
+    describe "A plain back room in a house on the Carry, its window on the rollers and a peg by the door for a coil of haul-rope, warm from the neighbour's hearth through the wall."
+    drawback "Every boat hauled over the Carry is counted aloud under the window, and the count is not hushed for a sleeper."
 }
 
 dwelling "Hull Rib Room" {
@@ -24,7 +24,7 @@ dwelling "Hull Rib Room" {
     feature "view"
     furnish-slots 5
     describe "A room built between the ribs of a hull hauled up beside the Stuck Hull and roofed with its planking, with a window cut where a strake was and a view down the Carry to the Second Lake."
-    drawback "The planks of the hull tick and settle as they dry in the wind off the First Lake, and in a gale the whole room creaks."
+    drawback "Wet planks swell and dry again with the weather, and a gale off the First Lake sets every treenail in the room groaning."
 }
 
 dwelling "Jetty End Room" {
@@ -61,7 +61,7 @@ dwelling "Stack Shadow Room" {
     feature "bath"
     furnish-slots 4
     describe "A room in the lee of the three clay stacks, warm all the year from the flue behind the wall, with a trough of water heated by the stack for washing off the soot of the slag beach."
-    drawback "The stacks are fired together at the turn of the ore boats and the whole room shakes with the bellows."
+    drawback "The stacks are fired together when the ore boats turn, and the bellows beat in the wall like a second pulse."
 }
 
 dwelling "Smoke Rack Room" {
@@ -96,7 +96,7 @@ dwelling "Bay Window Room" {
     feature "view"
     furnish-slots 5
     describe "A room with a wide window over the bay of the sunk seine, from which the divers' boats are seen going out at low water and coming back low in the water with a blue man hauled up between them."
-    drawback "The window is open to every wind off the bay and the room is never warm before noon."
+    drawback "The window will not shut against the wind off the bay, and damp cold lies on the floor until midday."
 }
 
 dwelling "Haul-Rope Warehouse" {
@@ -109,7 +109,7 @@ dwelling "Haul-Rope Warehouse" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "A long stone-footed warehouse behind the Carry where the haul-ropes are stored and dried, turned into a house with a clay-hooded kitchen at one end, a cellar dug into the cool gravel under the floor and a bench along the length of the south wall."
+    describe "A long stone-footed warehouse behind the Carry where the haul-ropes are stored and dried, turned into a house with a clay-hooded kitchen at the near end, a cool cellar in the gravel beneath and a bench the length of the south wall."
     drawback "The ropes still hang in the roof, and the rope team comes in at all hours to take down the one that has dried."
 }
 
@@ -125,7 +125,7 @@ dwelling "Fish Rack House" {
     feature "shopfront"
     furnish-slots 6
     describe "A narrow house at the foot of the Carry's rack, with a shopfront on the road, a larder cut into the gravel behind it, a curing rack across the beams and a kitchen under a hood of clay."
-    drawback "The gulls strip the rack from first light, and the quarrel over each fish comes in at the shopfront."
+    drawback "Gulls work at the curing rack from first light, and the shopfront rings with the broom kept to beat them off."
 }
 
 dwelling "Ore Boat House" {
@@ -139,8 +139,8 @@ dwelling "Ore Boat House" {
     feature "bench"
     feature "shopfront"
     furnish-slots 6
-    describe "A house by the landing where the ore boats come in, with a shopfront on the beach road, a kitchen that uses the smoke of the stacks, a curing rack and a bench for tallying the loads."
-    drawback "The ore boats land at dawn, and the beach clinks and rattles as the slag is raked from first light."
+    describe "A house by the landing where the ore boats come in, with a shopfront on the beach road, a kitchen heated by the smoke of the stacks, a curing rack and a bench for tallying the loads."
+    drawback "Slag is raked off the landing beach before the first boat is in, and the clink of it comes through the shutters."
 }
 
 dwelling "Net-Maker's House" {
@@ -155,6 +155,6 @@ dwelling "Net-Maker's House" {
     feature "bench"
     furnish-slots 7
     describe "A house on the shore of the bay where a net-maker's family has knotted twine for three generations, with a loom frame in the main room, a cellar in the gravel and a kitchen with a hearth of beach stone."
-    drawback "The knotting is a tapping that comes through every wall all day, and hemp dust lies in every corner."
+    drawback "Hemp dust lies in every corner and in the bread, and the shuttle clicks in the next room until the light goes."
 }
 

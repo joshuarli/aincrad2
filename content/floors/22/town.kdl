@@ -276,7 +276,7 @@ errand "a-draw-knife-for-the-carry" {
 errand "pelts-for-the-racks" {
     title "Pelts for the Racks"
     giver "Smokefall"
-    summary "When the wind turns, the musk of the polecat in the ruin beyond the beach gets into every fish on the racks of Smokefall. The keepers pay a bounty on the polecats, with five pelts as the proof, and two moose hides to be hung in the smoke and cured, and pay it in a whitefish smoked hard enough to keep a poor family through the winter."
+    summary "When the wind turns, the musk of the polecat in the ruin beyond the beach gets into every fish on the racks of Smokefall. The keepers pay a bounty on the polecats, with five pelts as the proof, and two moose hides to be hung in the smoke and cured, and pay it in a stranger salmon smoked hard enough to keep a poor family through the winter."
     needs "Polecat Pelt" 5
     needs "Cow Moose Hide" 2
     reward-ingredient "Hard-Smoked Stranger"

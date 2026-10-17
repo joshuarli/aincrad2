@@ -107,7 +107,7 @@ world {
         sell-price 7233
     }
 
-    // A curved blade ground from the fang of the serpent of the hall at the top of the Brim, grey-white and faintly green at the root, with a cord grip of spruce root bound on the tang where the fang was set in the head.
+    // A curved blade ground from the fang of the serpent of the hall at the top of the Mere Tower, grey-white and faintly green at the root, with a cord grip of spruce root bound on the tang where the fang was set in the head.
     item "Ledge Fang Falchion" {
         rarity "rare"
         kind "weapon"
