@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Stair Frog. A frog the size of a fist, wet and the dark green of a pool above, that has come down the stair and lives in the damp of the press-house and on the flies it breeds. It sits on a landing with its throat going and leaps as the first blade comes.
+
+world {
+    monster "Stair Frog" {
+        level 14
+        col-min 21000
+        col-max 21800
+        drop "Stair Frog Skin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stair-frog-throat-pulsing"
+    cue "stair-frog-hindlegs-bunching"
+
+    // The frog springs clear of the blade that was swung at it and comes back off the wall into the fighter's face, striking with the whole of its hind legs.
+    ability "stair-frog-leap-back" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        effect "apply-status" "dodging" ticks=50 who="actor"
+        telegraph at=0 cue="stair-frog-throat-pulsing" specificity=1
+        telegraph at=7 cue="stair-frog-hindlegs-bunching" specificity=3
+        interrupt by="stagger"
+        cooldown 150
+    }
+
+    // A quick blow of a wet forefoot, slick with the damp of the stair, that rings in the ear.
+    ability "stair-frog-wet-slap" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=18
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "stair-frog-hindlegs" slot="natural" natural=#true {
+        weapon family="slam" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "stair-frog-leap-back"
+        grants "stair-frog-wet-slap"
+    }
+
+    equipment "stair-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Strike where it will land and not where it sits: it leaps clear of anything aimed at it and hits on the way back, so cripple the hind legs and it cannot leap at all.
+    species "stair-frog" body="amphibian" doctrine="opportunist" bulk=50 tags="amphibian skirmisher" mirrors-monster="Stair Frog" {
+        attribute "might" 5
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 10
+        attribute "experience" 14
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-frog-hindlegs"
+        natural "stair-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-frog-throat-pulsing" "the throat pulsing fast under the jaw"
+    term "cue" "stair-frog-hindlegs-bunching" "the hind legs bunching under the body"
+    term "ability" "stair-frog-leap-back" "leap back"
+    term "ability" "stair-frog-wet-slap" "wet slap"
+    term "equipment" "stair-frog-hindlegs" "hind legs"
+    term "species" "stair-frog" "stair frog" plural="stair frogs"
+}

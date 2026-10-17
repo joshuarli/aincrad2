@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Wall Boar. An old boar that works the red earth behind the dry-stone walls for chafer grubs and worms and eats any adder it turns up. Where it has been, a coping stone has fresh earth spilled over it, and the wall above has nothing under it.
+
+world {
+    monster "Wall Boar" {
+        level 14
+        col-min 30000
+        col-max 32800
+        drop "Wall Boar Bristle" chance=300 quantity=1
+        drop "Mender's Bar End" chance=160 quantity=1
+    }
+}
+
+battle {
+    cue "wall-boar-red-earth-spilling"
+    cue "wall-boar-coping-stones-shifting"
+    cue "wall-boar-head-lowering"
+
+    // The boar drives its shoulder into the wall from behind and the stones come down together, a tumble of limestone on whoever stands in the strip below.
+    ability "wall-boar-wall-fall" tags="melee heavy blunt area natural" {
+        intent "damage" "area"
+        phases startup=30 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "staggered" ticks=10
+            }
+        }
+        telegraph at=0 cue="wall-boar-red-earth-spilling" specificity=2
+        telegraph at=14 cue="wall-boar-coping-stones-shifting" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A flat swing of the tusks along the ground that opens the legs of whoever is nearest, with the weight of the wall boar's shoulders behind it.
+    ability "wall-boar-tusk-rip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="wall-boar-head-lowering" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "wall-boar-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wall-boar-wall-fall"
+        grants "wall-boar-tusk-rip"
+    }
+
+    equipment "wall-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // The sign is fresh red earth spilled over a coping; do not stand under a wall that something is behind, and draw it out of the strip below the wall before it rams.
+    species "wall-boar" body="tusker" doctrine="lurk" bulk=1400 tags="beast tusker elite" mirrors-monster="Wall Boar" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 15
+        attribute "perception" 9
+        attribute "experience" 14
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wall-boar-tusks"
+        natural "wall-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wall-boar-red-earth-spilling" "fresh red earth spilling over the coping of the wall above"
+    term "cue" "wall-boar-coping-stones-shifting" "the coping stones rocking on their bed"
+    term "cue" "wall-boar-head-lowering" "the great head lowering to the line of the knee"
+    term "ability" "wall-boar-wall-fall" "wall fall"
+    term "ability" "wall-boar-tusk-rip" "tusk rip"
+    term "equipment" "wall-boar-tusks" "tusks"
+    term "species" "wall-boar" "wall boar" plural="wall boars"
+}

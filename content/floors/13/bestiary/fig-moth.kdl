@@ -1,0 +1,85 @@
+// Imported from content cards.
+// Fig Moth. A small pale moth whose grubs eat dried fig and sacking, bred in the rotted racks of Cobbold's Sheds and risen from them as a cloud. It comes down over a party like flour off a board and hurts nothing it touches but what the party wears.
+
+world {
+    monster "Fig Moth" {
+        level 13
+        col-min 20036
+        col-max 20800
+        drop "Fig Moth Scale" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "fig-moth-sheds-breathing"
+    cue "fig-moth-cloud-drifting-down"
+
+    // The cloud comes down over the whole line at once and does no hurt to the flesh it lands on, and a fighter finds the lining of his coat gone to lace when it has lifted.
+    ability "fig-moth-cloud-settle" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=6
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=160
+            }
+        }
+        telegraph at=0 cue="fig-moth-sheds-breathing" specificity=1
+        telegraph at=7 cue="fig-moth-cloud-drifting-down" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A few of the moths beat their wings at a face, no harm in them, and the fighter takes a step back from the dust before he knows he has.
+    ability "fig-moth-wing-beat" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "fig-moth-wings" slot="natural" natural=#true {
+        weapon family="slam" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fig-moth-cloud-settle"
+        grants "fig-moth-wing-beat"
+    }
+
+    equipment "fig-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "blunt" 1
+        }
+    }
+
+    // It is weak and its blows are nothing; wear what you can afford to lose, and do not stand in the cloud to fight it, since every moment in it costs the lining of the armour.
+    species "fig-moth" body="swarm" doctrine="lurk" bulk=80 tags="insect swarm swarm" mirrors-monster="Fig Moth" {
+        attribute "might" 3
+        attribute "agility" 12
+        attribute "endurance" 6
+        attribute "perception" 8
+        attribute "experience" 13
+        attribute "will" 4
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fig-moth-wings"
+        natural "fig-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fig-moth-sheds-breathing" "the pale cloud lifting out of the drying shed like flour off a board"
+    term "cue" "fig-moth-cloud-drifting-down" "the cloud drifting down over the cloth of the line"
+    term "ability" "fig-moth-cloud-settle" "cloud settle"
+    term "ability" "fig-moth-wing-beat" "wing beat"
+    term "equipment" "fig-moth-wings" "wings"
+    term "species" "fig-moth" "fig moth" plural="fig moths"
+}

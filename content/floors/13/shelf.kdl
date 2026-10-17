@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 13: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Oil and Cane-Leaf Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4210
+        sell-price 1052
+    }
+
+    remedy "Oil and Cane-Leaf Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Fig and Oil Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4960
+        sell-price 1240
+    }
+
+    remedy "Fig and Oil Posset" {
+        kind "slow-draught"
+        heals 1090
+    }
+
+    item "Houseleek Sting Juice" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7420
+        sell-price 1855
+    }
+
+    remedy "Houseleek Sting Juice" {
+        kind "antidote"
+    }
+
+    item "Maidenhair Cough Syrup" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8880
+        sell-price 2220
+    }
+
+    remedy "Maidenhair Cough Syrup" {
+        kind "tonic"
+    }
+
+    item "Cane Basket Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5200
+        sell-price 1300
+    }
+
+    remedy "Cane Basket Net" {
+        kind "net"
+    }
+
+    item "Olive Oil Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4480
+        sell-price 1120
+    }
+
+    remedy "Olive Oil Flask" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "oil-cane-dressing" ability="bind-wound" mirrors-item="Oil and Cane-Leaf Dressing"
+    item "fig-oil-posset" ability="drink-slow-draught" mirrors-item="Fig and Oil Posset"
+    item "houseleek-sting-juice" ability="drink-antidote" mirrors-item="Houseleek Sting Juice"
+    item "maidenhair-cough-syrup" ability="drink-tonic" mirrors-item="Maidenhair Cough Syrup"
+    item "cane-basket-net" ability="throw-net" mirrors-item="Cane Basket Net"
+    item "olive-oil-flask" ability="throw-flask" mirrors-item="Olive Oil Flask"
+}

@@ -1,0 +1,88 @@
+// Imported from content cards.
+// False Fig. A nest of the orchard's hornets built into the shape of a fig, the grey-green of an unripe one, with a round mouth at the stalk end where a fig has its eye. It has found that hanging fruit is left alone, and the hornets inside do not know what a fig is.
+
+world {
+    monster "False Fig" {
+        level 13
+        col-min 20500
+        col-max 21500
+        drop "Fig Nest Paper" chance=600 quantity=1
+        drop "Fig Nest Stalk" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "false-fig-green-skin-still"
+    cue "false-fig-eye-widening"
+
+    // The mouth of the nest opens under a reaching hand and the hornets come out in a sheet, stinging every fighter within arm's length of the branch.
+    ability "false-fig-eye-burst" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=12 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=97
+            }
+        }
+        telegraph at=0 cue="false-fig-green-skin-still" specificity=1
+        telegraph at=8 cue="false-fig-eye-widening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // What is left of the nest after the burst hangs from its stalk and sends its hornets at the nearest fighter in a thin, steady stream.
+    ability "false-fig-stalk-guard" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "false-fig-stings" slot="natural" natural=#true {
+        weapon family="sting" power=3 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "false-fig-eye-burst"
+        grants "false-fig-stalk-guard"
+    }
+
+    equipment "false-fig-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // By the ripe weeks every true fig has gone dark and the nest stays green; take the fruit with a cane hook and never a hand, or the whole nest stings every hand in reach at once.
+    species "false-fig" body="swarm" doctrine="lurk" bulk=300 tags="insect swarm swarm" mirrors-monster="False Fig" {
+        attribute "might" 6
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "perception" 8
+        attribute "experience" 13
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "false-fig-stings"
+        natural "false-fig-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "false-fig-green-skin-still" "a grey-green fig hanging among the dark ones with nothing wrong with it"
+    term "cue" "false-fig-eye-widening" "the eye at the stalk end opening wider than any fig's"
+    term "ability" "false-fig-eye-burst" "eye burst"
+    term "ability" "false-fig-stalk-guard" "stalk guard"
+    term "equipment" "false-fig-stings" "stings"
+    term "species" "false-fig" "false fig" plural="false figs"
+}

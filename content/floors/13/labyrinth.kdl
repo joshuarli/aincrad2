@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 13 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Orsley Press-House" {
+    entrance "floor-13-labyrinth-door"
+    level "Orsley Press-House" stair="floor-13-level-1-stair" difficulty=500 barred-by="The Paper Queen" {
+        describe "The Mill Floor, under a door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone."
+        holds "At one place the oil-black on the wall is rubbed to a shine at the height of a shoulder, where the pressmen leaned to swing a slab, and the slab is the way on."
+    }
+    level "The Press Floor" stair="floor-13-level-2-stair" difficulty=540 {
+        describe "The great screw goes up through the middle of the floor and the pressing bays stand round it, each with a stack of cane mats black and stiff with oil, and what stands in the damp here has come down the stair from above."
+        holds "One stack of mats is built as a stair, each mat a hand shorter than the one below, up to a hatch in the ceiling, and nobody stacks mats for a press that way."
+    }
+    level "The Vat Loft" stair="floor-13-level-3-stair" difficulty=580 {
+        describe "The settling vats stand in a row under the roof, each fed by a gutter that drops its water in with a cluck, and cushions of pale green sphagnum grow on the wet landings between them where nothing else on the floor will take."
+        holds "One gutter is dry, and one vat is empty and has no back; the stair on is through it."
+    }
+}
+
+ground "Cobbold's Almonds" {
+    is "open"
+    is "loose-footing"
+    note "The ranks are straight and open with nothing to put a back against, and in the weeks after the drop every path is a skin of crushed fruit that a boot slides on and that wasps come to."
+}
+
+ground "Marden's Olives" {
+    is "wooded"
+    is "loose-footing"
+    note "Hollow trunks stand between the walls and fallen fruit lies in the hollows at their feet; a coping is held by its own weight and a fighter learns which to stand on, and a charge can be made to run at a trunk."
+}
+
+ground "Ashby's Figs" {
+    is "wooded"
+    is "overlooked"
+    note "The crowns have met overhead, so whatever is above a fighter is the fig's and nothing above him is open sky; the limbs root where they touch and a party goes through on all fours under them."
+}
+
+ground "Tarrant's Flights" {
+    is "heights"
+    is "narrow"
+    is "loose-footing"
+    note "Each wall is a step down in the hill and every step is black and dished with wet; the brown water runs along the strips and through the spouts, and a fighter pushed off a wall falls a man's height to the strip below."
+}
+
+ground "The First Terrace" {
+    is "dark"
+    is "narrow"
+    note "The strip is the narrowest on the floor and the wood over it the oldest and dimmest, near dark at noon, with no steps through its wall and the first channel running the length of it."
+}
+
+ground "Harcourt's Cistern" {
+    is "dark"
+    is "deep-water"
+    note "The vault has no light but what comes down the stair, and the well in its floor is deep enough that a fighter who goes into it does not touch the bottom."
+}
+
+ground "Orsley Press-House" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Press Floor" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Vat Loft" {
+    is "dark"
+    is "loose-footing"
+}
+

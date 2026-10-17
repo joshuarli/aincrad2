@@ -1,0 +1,76 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 13 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "oil-cane-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Oil and Cane-Leaf Dressing" qty=2
+    difficulty 380
+    minutes 50
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 6
+}
+
+recipe "fig-oil-posset" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Fig and Oil Posset" qty=2
+    difficulty 400
+    minutes 90
+    ingredient-of "fruit" 2
+    ingredient "Cooking Oil" 1
+    fuel "wood" 1
+}
+
+recipe "houseleek-sting-juice" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Houseleek Sting Juice" qty=2
+    difficulty 392
+    minutes 65
+    ingredient-of "greens" 1
+    ingredient "Vinegar" 1
+    fuel "wood" 1
+}
+
+recipe "maidenhair-cough-syrup" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Maidenhair Cough Syrup" qty=2
+    difficulty 430
+    minutes 70
+    ingredient-of "greens" 2
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+}
+
+recipe "cane-basket-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Cane Basket Net" qty=2
+    difficulty 410
+    minutes 60
+    fuel "fibre" 8
+    fuel "wood" 2
+}
+
+recipe "olive-oil-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Olive Oil Flask" qty=2
+    difficulty 395
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+

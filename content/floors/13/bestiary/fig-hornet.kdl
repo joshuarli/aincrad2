@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Fig Hornet. The orchard's own hornet, red-brown and as long as a finger, which lives on the sugar of ripe figs and carries the flesh home to its grubs. Four come over a ripe crown in a whine that reaches the edge of a party before the sting does.
+
+world {
+    monster "Fig Hornet" {
+        level 13
+        col-min 20100
+        col-max 21000
+        drop "Hornet Red Chitin" chance=600 quantity=1
+        drop "Hornet Sting" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "fig-hornet-red-wings-whining"
+    cue "fig-hornet-abdomen-bending"
+
+    // The hornet drops on the fighter at the end of the line, stabs once with the whole length of its body behind the sting and is already backing out on the wing.
+    ability "fig-hornet-edge-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=63
+            }
+        }
+        effect "apply-status" "dodging" ticks=36 who="actor"
+        telegraph at=0 cue="fig-hornet-red-wings-whining" specificity=1
+        telegraph at=5 cue="fig-hornet-abdomen-bending" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    // A quick jab at the nearest hand, drunk on the sugar of the fruit, that does little but make the fighter spend breath on a blow that finds nothing.
+    ability "fig-hornet-ripe-dart" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=14
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=70
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "fig-hornet-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "fig-hornet-edge-sting"
+        grants "fig-hornet-ripe-dart"
+    }
+
+    equipment "fig-hornet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It stings once and is out of reach in the same breath, so do not chase it; close the line shoulder to shoulder, since the one who stands at the edge is the one that is stung.
+    species "fig-hornet" body="insect" doctrine="skilled" bulk=90 tags="insect skirmisher" mirrors-monster="Fig Hornet" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 10
+        attribute "experience" 13
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fig-hornet-sting"
+        natural "fig-hornet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fig-hornet-red-wings-whining" "the red-brown wings whining up to a hum"
+    term "cue" "fig-hornet-abdomen-bending" "the abdomen bending under to the sting"
+    term "ability" "fig-hornet-edge-sting" "edge sting"
+    term "ability" "fig-hornet-ripe-dart" "ripe dart"
+    term "equipment" "fig-hornet-sting" "sting"
+    term "species" "fig-hornet" "fig hornet" plural="fig hornets"
+}

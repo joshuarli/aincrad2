@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Fruit Bat. A flying fox with a wing as long as an arm and a dog's face, hung by day in the oldest crowns and out at dusk to the ripe fruit. Four leave a crown together and come down the wind at a party in file.
+
+world {
+    monster "Fruit Bat" {
+        level 14
+        col-min 21000
+        col-max 22000
+        drop "Flying-Fox Fur" chance=550 quantity=1
+        drop "Flying-Fox Wing Skin" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "fruit-bat-crown-shuddering"
+    cue "fruit-bat-wings-flaring"
+    cue "fruit-bat-wings-folding"
+    cue "fruit-bat-thumb-claw-hooking"
+
+    // The bat comes down the wind with both wings spread and strikes with the flat of the near one, and a fighter braced against a bite is knocked flat by a blow he was not braced for.
+    ability "fruit-bat-wind-buffet" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "downed" ticks=18
+            }
+        }
+        telegraph at=0 cue="fruit-bat-crown-shuddering" specificity=1
+        telegraph at=12 cue="fruit-bat-wings-flaring" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // On the climb out of its pass the bat swings the hooked thumb of its wing across the fighter beneath, and keeps the evasion of its rise for the moment after.
+    ability "fruit-bat-rising-rake" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        effect "apply-status" "dodging" ticks=40 who="actor"
+        telegraph at=0 cue="fruit-bat-wings-folding" specificity=1
+        telegraph at=10 cue="fruit-bat-thumb-claw-hooking" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "fruit-bat-wing" slot="natural" natural=#true {
+        weapon family="slam" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "fruit-bat-wind-buffet"
+        grants "fruit-bat-rising-rake"
+    }
+
+    equipment "fruit-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // It never bites, so a raised guard does not stop it; the wing takes a fighter off his feet, so keep a second fighter standing over anyone knocked down.
+    species "fruit-bat" body="bat" doctrine="mob" bulk=500 tags="beast bat packhunter" mirrors-monster="Fruit Bat" {
+        attribute "might" 11
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 14
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fruit-bat-wing"
+        natural "fruit-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fruit-bat-crown-shuddering" "the fig crown shuddering as the bats let go of it"
+    term "cue" "fruit-bat-wings-flaring" "a wing as long as an arm flaring wide on the wind"
+    term "cue" "fruit-bat-wings-folding" "the wings folding to a point as the bat drops into the dive"
+    term "cue" "fruit-bat-thumb-claw-hooking" "the hooked thumb of the wing swinging out ahead of it"
+    term "ability" "fruit-bat-wind-buffet" "wind buffet"
+    term "ability" "fruit-bat-rising-rake" "rising rake"
+    term "equipment" "fruit-bat-wing" "wing"
+    term "species" "fruit-bat" "fruit bat" plural="fruit bats"
+}
