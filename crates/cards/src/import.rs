@@ -619,11 +619,16 @@ pub(crate) mod tests {
         std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
     }
 
-    /// A scratch copy of the shipped content tree's source files, without the card packs.
+    /// A scratch copy of the shipped content tree's source files, without the card packs and
+    /// without the floors above the tenth, which the fixtures of those floors write for themselves.
     pub(crate) fn tree(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");
         let _ = std::fs::remove_dir_all(&dir);
         copy_sources(&root().join("content"), &dir).unwrap();
+        for entry in std::fs::read_dir(dir.join("floors")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().and_then(|name| name.to_str()).and_then(|name| name.parse::<u8>().ok()).is_some_and(|floor| floor > 10) { std::fs::remove_dir_all(path).unwrap(); }
+        }
         dir
     }
 
@@ -775,8 +780,8 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(imported_town.parent().unwrap());
         // The arsenal and both frontier rewrites are read together so every floor keeps
         // the creatures and levels its life references.
-        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
-        assert_eq!((parts.len(), frontier.len()), (11, 29));
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected", "content/cards/marches"].map(|dir| root().join(dir))).unwrap() else { panic!("packs 01, 04 and 05 are an arsenal pack") };
+        assert_eq!((parts.len(), frontier.len()), (12, 29));
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
         assert_eq!(sources(&dir), before);

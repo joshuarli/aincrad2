@@ -1281,15 +1281,15 @@ mod tests {
         let mut card = ordinary();
         card.natural_weapons[0].weapon_type = "antler".to_owned();
         card.body = "elk".to_owned();
-        card.behavior.doctrine = "lurk".to_owned();
+        card.behavior.doctrine = "never-written-doctrine".to_owned();
         let found = judged(&beside(&[], &have.tree), &card);
-        for expected in ["weapon type `antler` is defined by neither the tree nor the pack", "body plan `elk` is not one that exists", "doctrine `lurk` is not defined by the tree"] {
+        for expected in ["weapon type `antler` is defined by neither the tree nor the pack", "body plan `elk` is not one that exists", "doctrine `never-written-doctrine` is not defined by the tree"] {
             assert!(found.iter().any(|problem| problem.contains(expected)), "wanted {expected} among {found:#?}");
         }
         let mut tree = have.tree.clone();
-        tree.entries.entry(Kind::Doctrine).or_default().push(("lurk".to_owned(), "lurk".to_owned()));
+        tree.entries.entry(Kind::Doctrine).or_default().push(("never-written-doctrine".to_owned(), "never-written-doctrine".to_owned()));
         let found = judged(&beside(&shared, &tree), &card);
-        assert!(!found.iter().any(|problem| problem.contains("antler") || problem.contains("`elk`") || problem.contains("lurk")), "{found:#?}");
+        assert!(!found.iter().any(|problem| problem.contains("antler") || problem.contains("`elk`") || problem.contains("never-written-doctrine")), "{found:#?}");
         card.natural_weapons[0].weapon_type = "glaive".to_owned();
         assert!(judged(&beside(&shared, &tree), &card).iter().any(|problem| problem.contains("weapon type `glaive` is defined by neither")), "a name defined nowhere is still refused");
     }

@@ -1288,9 +1288,13 @@ mod tests {
     /// this pack wrote into it, and what it keeps by hand in files this pack writes: a floor
     /// the manifest leaves out is checked against all the same.
     fn every_floor() -> (Inventory, Vec<(String, String, String)>) {
-        let whole = crate::import::Reading::whole(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let dir = crate::import::tests::tree("life-check-every-floor");
+        let whole = crate::import::Reading::whole(&dir).unwrap();
         let (world, battle) = (a2_cardinal::compile(whole.path()).unwrap(), a2_cardinal::battle::compile_battle_unlocked(whole.path()).unwrap().0);
-        (Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap()), crate::import::taken_over(whole.path(), crate::import_life::owns).unwrap())
+        let found = (Inventory::of(&world, &battle).without(&crate::import::brought(whole.path(), crate::import_life::owns).unwrap()), crate::import::taken_over(whole.path(), crate::import_life::owns).unwrap());
+        drop(whole);
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+        found
     }
 
     #[test]
