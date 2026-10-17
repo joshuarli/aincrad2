@@ -1,0 +1,215 @@
+// Imported from content cards.
+// Bonedropper, the field boss of floor 26, whose fall opens the way into its labyrinth. A bearded vulture the span of a barn door, with its breast stained rust from the iron mud of one seep on the Face that it rubs itself in. It nests on the ledge over the first flight of Ropebreak and carries the bones of what has died on the mountain up to the height of the roof to break them on the slabs below.
+
+world {
+    pattern "High Drop" {
+    }
+
+    pattern "Ledge" {
+    }
+
+    pattern "The Dropped Bone" {
+    }
+
+    boss "Bonedropper" {
+        location "The Left Shelf"
+        sentinel "Alpine Chough"
+        reward "Rust-Down Cloak"
+        recommended-power 4800
+        xp 16650
+        col 100580
+        raid-min-level 29
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="High Drop" hp=837
+        phase 2 below-hp=450 pattern="Ledge" hp=684
+    }
+}
+
+battle {
+    cue "bonedropper-bird-rising-with-something-in-its-feet"
+    cue "bonedropper-bird-hanging-over-the-slabs"
+    cue "bonedropper-feet-opening-over-the-slabs"
+    cue "bonedropper-talons-dropping-from-the-body"
+    cue "bonedropper-wings-opening-across-the-ledge"
+    cue "bonedropper-wings-drawing-back-together"
+    cue "bonedropper-wing-edge-coming-round"
+    cue "bonedropper-head-striking-down-the-ledge"
+    cue "bonedropper-beak-opening-over-the-slabs"
+
+    // It rises to the height of the roof with a bone in its feet and lets it fall, not at the party but on the slab nearest its middle, and the splinters do the harm across the front rank.
+    ability "bonedropper-slab-drop" tags="melee area pointed natural high-drop" {
+        intent "damage" "area"
+        phases startup=34 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="bonedropper-bird-rising-with-something-in-its-feet" specificity=1
+        telegraph at=16 cue="bonedropper-bird-hanging-over-the-slabs" specificity=2
+        telegraph at=28 cue="bonedropper-feet-opening-over-the-slabs" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Between the drops it comes down low across the Anvils and grips the nearest fighter with the free foot.
+    ability "bonedropper-rising-grip" tags="melee skill pointed natural high-drop" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="bonedropper-talons-dropping-from-the-body" specificity=2
+        interrupt by="stagger"
+    }
+
+    // In the narrow place a wing-blow from a bird the span of a barn door sweeps the fighter before it two bands along the stair, and the stair has an edge.
+    ability "bonedropper-wing-sweep" tags="melee heavy blunt natural ledge" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="bonedropper-wings-opening-across-the-ledge" specificity=1
+        telegraph at=14 cue="bonedropper-wings-drawing-back-together" specificity=2
+        telegraph at=22 cue="bonedropper-wing-edge-coming-round" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The hooked beak of the bearded vulture goes down the ledge like a pick into a fighter's shoulder.
+    ability "bonedropper-beak-stab" tags="melee skill pointed natural ledge" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="bonedropper-head-striking-down-the-ledge" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The second bone, held in the beak while the first fell: the bird that looked empty-footed rises with the same wing-beat and lets this one go over the party that rushed the ledge.
+    ability "bonedropper-beak-drop" tags="melee area pointed natural the-dropped-bone" {
+        intent "damage" "area"
+        phases startup=34 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="bonedropper-bird-rising-with-something-in-its-feet" specificity=1
+        telegraph at=16 cue="bonedropper-bird-hanging-over-the-slabs" specificity=2
+        telegraph at=28 cue="bonedropper-beak-opening-over-the-slabs" specificity=3
+        cooldown 200
+    }
+
+    equipment "bonedropper-talons" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "bonedropper-slab-drop"
+        grants "bonedropper-rising-grip"
+        grants "bonedropper-wing-sweep"
+        grants "bonedropper-beak-stab"
+        grants "bonedropper-beak-drop"
+    }
+
+    equipment "bonedropper-wings" slot="jaws" natural=#true {
+        weapon family="wing" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "bonedropper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // A bird rising with something in its feet is the drop, an area blow on the front rank that lets the bone fall on the slab nearest its own middle so that the splinters bleed everyone it reaches. It carries a second bone in its beak. On the ledge its wing sweeps a fighter two bands along the stair. A broken wing brings the long flight feather away whole.
+    species "bonedropper" body="bird" doctrine="bold" bulk=2400 tags="bird boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 16
+        attribute "endurance" 15
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "bonedropper-talons"
+        natural "bonedropper-wings"
+        natural "bonedropper-hide"
+        ability "advance"
+    }
+
+    // Rises with a bone in its feet to the height of the roof and drops it, not at the party but on the nearest slab to its middle, so the splinters do the harm; between drops it comes down across the Anvils with the free foot.
+    doctrine "bonedropper-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="bonedropper-slab-drop"
+        rule do="bonedropper-rising-grip" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Comes down with nothing to drop and fights with wings and beak on the narrow ledge over the stair, where a wing-blow sweeps a fighter along the stair and the beak goes down the ledge.
+    doctrine "bonedropper-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="bonedropper-wing-sweep" target="highest(threat)"
+        rule do="bonedropper-beak-stab" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Bonedropper" species="bonedropper" sentinel="alpine-chough" {
+        phase below=1000 doctrine="bonedropper-phase-1" adds=1 per=4
+        phase below=450 doctrine="bonedropper-phase-2" status="braced"
+        pattern "High Drop" tag="high-drop"
+        pattern "Ledge" tag="ledge"
+        pattern "The Dropped Bone" tag="the-dropped-bone"
+        drop part="left-wing" item="Bonedropper's Flight Feather"
+    }
+}
+
+text {
+    term "cue" "bonedropper-bird-rising-with-something-in-its-feet" "a great bird rising with something pale in its feet"
+    term "cue" "bonedropper-bird-hanging-over-the-slabs" "the bird hanging over the flat slabs"
+    term "cue" "bonedropper-feet-opening-over-the-slabs" "the feet opening over the middle of the slabs"
+    term "cue" "bonedropper-talons-dropping-from-the-body" "the talons dropping from the body"
+    term "cue" "bonedropper-wings-opening-across-the-ledge" "the wings opening across the whole width of the ledge"
+    term "cue" "bonedropper-wings-drawing-back-together" "the wings drawing back together"
+    term "cue" "bonedropper-wing-edge-coming-round" "the wing edge coming round flat at a fighter's chest"
+    term "cue" "bonedropper-head-striking-down-the-ledge" "the head striking down the line of the ledge"
+    term "cue" "bonedropper-beak-opening-over-the-slabs" "the beak opening over the middle of the slabs"
+    term "ability" "bonedropper-slab-drop" "slab drop"
+    term "ability" "bonedropper-rising-grip" "rising grip"
+    term "ability" "bonedropper-wing-sweep" "wing sweep"
+    term "ability" "bonedropper-beak-stab" "beak stab"
+    term "ability" "bonedropper-beak-drop" "beak drop"
+    term "equipment" "bonedropper-talons" "talons"
+    term "equipment" "bonedropper-wings" "wings"
+    term "species" "bonedropper" "bonedropper" plural="bonedroppers"
+}

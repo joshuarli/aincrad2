@@ -1,0 +1,189 @@
+pack "world"
+
+item "Bell-Iron and Kettle-Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15000
+    sell-price 3750
+}
+
+book "Bell-Iron and Kettle-Iron" {
+    craft "smithing"
+    teaches "make-leat-gate-hook"
+    teaches "make-kettle-iron-knife"
+    teaches "make-bell-metal-hammer"
+    teaches "make-dung-cake-stove"
+    teaches "fit-bell-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="turnback-general"
+    price 15000
+}
+
+item "Goat-Hair and Cowhide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10500
+    sell-price 2625
+}
+
+book "Goat-Hair and Cowhide" {
+    craft "tailoring"
+    teaches "make-rope-cord-sling"
+    teaches "make-quilted-hair-jerkin"
+    teaches "make-larch-bark-cap"
+    teaches "make-chamois-gloves"
+    teaches "make-horn-laced-cap"
+    min-proficiency 0
+    from how="shop" id="turnback-general"
+    price 10500
+}
+
+item "The Hook's Kettle" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9000
+    sell-price 2250
+}
+
+book "The Hook's Kettle" {
+    craft "cooking"
+    teaches "hook-scraped-wheel"
+    teaches "fire-hut-whey-curd"
+    teaches "slide-house-tarn-char"
+    teaches "wind-dried-cow-and-bread"
+    teaches "pass-hare-and-turnip"
+    teaches "cabbage-and-cheese"
+    teaches "pass-trout-in-butter"
+    teaches "bullhead-and-bean-pot"
+    teaches "rowan-grouse-roast"
+    teaches "belt-hind-haunch"
+    teaches "burbot-in-curd"
+    teaches "char-with-pine-nuts"
+    teaches "the-counted-pot"
+    min-proficiency 0
+    from how="shop" id="turnback-general"
+    price 9000
+}
+
+item "Gentian and Whey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10500
+    sell-price 2625
+}
+
+book "Gentian and Whey" {
+    craft "mixing"
+    teaches "turnback-gentian-spirit"
+    teaches "pass-sour-whey"
+    teaches "cowberry-cordial"
+    min-proficiency 0
+    from how="shop" id="turnback-general"
+    price 10500
+}
+
+item "Kettle, Stream and Leat" {
+    rarity "common"
+    kind "book"
+    buy-price 6000
+    sell-price 1500
+}
+
+book "Kettle, Stream and Leat" {
+    fact "Kettle Tarn is in The Combe and begins a fresh day with ninety catches."
+    fact "Tarn char lies in the shallows of Kettle Tarn at any hour, and tarn burbot takes a line there between hours 21 and 23."
+    fact "The Kettle Fish takes cheese rind bait on a clear evening between hours 18 and 21."
+    fact "The Pass Stream is in Whistle Pass and begins a fresh day with one hundred catches."
+    fact "Pass bullhead lies under the flat stones of the Pass Stream at any hour, and pass trout bites between hours 5 and 10."
+    fact "The Stone Trout takes mayfly bait on an overcast morning between hours 6 and 9."
+    fact "The Leat is in Turnback and begins a fresh day with seventy catches, and leat gudgeon takes dung grub bait and no other."
+    fact "Neither The Kettle Fish nor The Stone Trout can be held on any rod but the Hair-Line Rod."
+    fact "Pass hare lies out on The Last Larch all year, and rowan grouse keeps to The Larch Belt in autumn."
+    fact "Belt hind browses The Larch Belt at any hour of day, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="turnback-general"
+    price 6000
+}
+
+item "A Hay-Knife Edge" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Hay-Knife Edge" {
+    craft "smithing"
+    teaches "make-brine-edged-hay-knife"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-bell-ropes"
+}
+
+item "The Larch Stint" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Larch Stint" {
+    craft "carpentry"
+    teaches "shape-larch-haft"
+    teaches "make-horn-hafted-crook"
+    teaches "make-cheese-hall-shelf"
+    teaches "make-pass-pole-rod"
+    teaches "make-ibex-horn-crook"
+    teaches "make-hair-line-rod"
+    teaches "make-tally-board"
+    min-proficiency 760
+    from how="chest" id="last-larch-sitters-box"
+    copies 1
+}
+
+item "Under the Ledges" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Ledges" {
+    craft "smithing"
+    teaches "make-bell-mouth-hammer"
+    teaches "make-marmot-tooth-knife"
+    min-proficiency 760
+    from how="chest" id="slit-gallery-clean-sill-box"
+    copies 2
+}
+
+item "The Pale Cowl" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Pale Cowl" {
+    craft "tailoring"
+    teaches "make-pale-tuft-cap"
+    teaches "make-feather-corded-sling"
+    teaches "make-black-rind-targe"
+    min-proficiency 760
+    from how="chest" id="missed-ground-fold-wall-cache"
+    copies 1
+}
+
+item "The Kettle Hook" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Kettle Hook" {
+    craft "smithing"
+    teaches "make-kettle-hook-stave"
+    min-proficiency 890
+    from how="find" id="The Broken Roof"
+    copies 1
+}

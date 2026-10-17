@@ -3,7 +3,7 @@
 Scree, larch and the treeline; marmots, eagles and the summer pasture. Plain country, steep,
 and crossed by one track.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/26/` and `content/cards/pack-26/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the
 design they will not state.
@@ -501,3 +501,29 @@ them.
   the morning of the going-up, which neither the sketch nor the spine says, so floor 27's book
   should let its airing loosen the dung from the lofts the day before.
 - **Against the spine.** None.
+- **In the content, where the compiler or a neighbour's name cannot say what the book says.**
+  The terrace under the Face is `The Left Shelf`, because floor 25 holds `The Shelf`; the
+  Boneshower and the Anvils are the far end of it, and the Lawns and Kettle Tarn are in the
+  Combe. The floor keeps all three settlements of the book and the checker spreads the card
+  dwellings over them (at least eight beds in each), so the volume table's two settlements are
+  three here. Six open zones and the boss room are the rule, so the Buried Hut is a hidden room
+  of the Old Slide, the oldest den of two Hut Cats, and only Missed Ground is a hidden zone. A
+  water has one place: Kettle Tarn is fished in the Combe, the Pass Stream at Whistle Pass and
+  the Leat at Turnback. A game has one range of hours or none, so the Pass Hare is stalked
+  on the Last Larch and not in the meadow edges, the Rowan Grouse is an autumn animal for all
+  its hours and the Belt Hind has none; the Tarn Burbot has the hours of the night and nothing
+  says the week of the char.
+- **In the fights, where the engine does less than the book.** A creature's weapon carries no
+  reach, so the Cliff Chamois waits for the party to come to its band and kicks from there. Under
+  `bold` the Rock Ptarmigan throws its burst only when hurt below four tenths; under `wolf-pack`
+  the Gaunt Hounds throw the plain bite and never the gully drive. Nothing in a fight is the wall
+  side of a ledge, so the Ibex Buck's sweep pushes a band for everyone, and breaking the Bell
+  Cow's horn gives the bell and does not scatter the Left. The Larch Eagle comes when a
+  Whistle Marmot's note is let out, as a summoned fighter. Palemark's first drop is aimed at the
+  fighter who has threatened it most, which is the first of a file that has closed up, so the false
+  story of the last of the file is false in what the numbers do. The checker asks every boss for
+  one phase with reinforcements: a chough to every four raiders when Bonedropper rises, a
+  ptarmigan to every four when the cat runs the hall. The Lantern Moth at the lip of a hole is in
+  the words of the Shut Holes and not a creature of the floor.
+- **Names.** The Larch Eagle's talon is the `Larch Eagle Talon`, since floor 23 holds the Eagle
+  Talon. The stair into the floor starts from `The Tops`, floor 25's boss room.

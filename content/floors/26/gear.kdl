@@ -1,0 +1,247 @@
+// Imported from content cards.
+// The weapons and armor of floor 26: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A goat-hair cord and a hide pouch, the cord braided in three and rubbed with grease so that it holds its length through a wet morning, with the stone chosen from the gravel of the pools below the notch; a herdsman turns a marmot's whistling from a tongue of scree with one.
+    item "Herdsman's Sling" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sling"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 22700
+        sell-price 7566
+    }
+
+    // A larch staff as tall as the herdsman with a horn hook on the head, worn pale where the hand goes, with which a beast is caught by the hock on a ledge and a boot is kept out of a run of scree; the hook turns a blow as readily as a cow.
+    item "Shepherd's Crook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 23200
+        sell-price 7733
+    }
+
+    // A hooked stave of larch with an iron point socketed on and a hook beside it, iron that came up three stairs from Holdweir as hard steel and was drawn out at the Turnback forge; it hauls a stray beast back from a drop and keeps a hound at its length.
+    item "Iron-Pointed Larch Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 23700
+        sell-price 7900
+    }
+
+    // A short knife of hard steel in a hilt of ibex horn bound in goat-hair, the only blade a herdsman carries on a ledge, since a long one catches on the rock; it is sharpened on the same stone the hay-knives are.
+    item "Horn-Hilted Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 24200
+        sell-price 8066
+    }
+
+    // A long curved blade with a bent tang and a wooden grip, ground from a bar of hard steel to cut the dense turf-hay of the meadows in blocks, as flat as a pace of rope and as keen as the bellsmith can make it; the meadows are shut to the herds from the morning of the going-up, and this is the knife that mows them.
+    item "Hay-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 24700
+        sell-price 8233
+    }
+
+    // A short maul with a head of beaten bell-iron on a larch handle, kept at Cairnfoot to set the capstones of the line of cairns across the slide; the slide takes the foot of every cairn, and the maul is wanted again in spring.
+    item "Cairn Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 25200
+        sell-price 8400
+    }
+
+    // A hand-axe with a narrow bit and a larch helve, issued by the stint to the household that has the right to a tree that year; the larch belt gives no more than the stint, and nobody takes a tree beyond it.
+    item "Larch Felling Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 25700
+        sell-price 8566
+    }
+
+    // A larch pole with a leaf head of hard steel socketed on and a crossbar below it, carried by whoever walks behind a herd to keep a hound off a calf; the head was drawn out in the forge that tunes the bells.
+    item "Herd-Guard Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 26200
+        sell-price 8733
+    }
+
+    // A war-pick whose head is a claw of the pale cat, curved and the colour of the roof, hafted in larch and bound with goat-hair rope; it takes a hold in the Face where an iron pick skids, and it is lighter than any pick of steel.
+    item "Pale Claw Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 50000
+    }
+
+    // A cloak lined with the rust-stained breast down of a bearded vulture and faced with the hide of a brown cow, shingled so that it sheds a blow as the bird's breast sheds a falling bone; the down smells of the iron mud it was rubbed in.
+    item "Rust-Down Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 32000
+    }
+
+    // Sleeves quilted in three layers of combed goat-hair between two of felt, stitched in diamonds with a cord that is rubbed with grease and tightens when it is wet; the herdsmen wear them under the lacing of a coat above the treeline, where the cloud comes in.
+    item "Goat-Hair Quilted Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 18
+        durability 400
+        buy-price 82000
+        sell-price 27333
+    }
+
+    // Gaiters of red-brown cowhide tanned in larch bark with plates of split horn laced over the shin and the calf, so that a boot may be set in the run of the scree and the plates take the stones the chamois kick.
+    item "Horn-Laced Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 90000
+        sell-price 30000
+    }
+
+}
+
+battle {
+    equipment "herdsmans-sling" slot="main-hand" integrity=346 encumbrance=2 tags="able-to-parry" mirrors-item="Herdsman's Sling" {
+        weapon family="sling" power=30 channel="blunt" penetration=60 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "shepherds-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Shepherd's Crook" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "iron-pointed-larch-stave" slot="main-hand" integrity=364 encumbrance=9 tags="able-to-parry" mirrors-item="Iron-Pointed Larch Stave" {
+        weapon family="halberd" power=32 channel="slash" penetration=130 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "horn-hilted-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Horn-Hilted Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hay-knife" slot="main-hand" integrity=356 encumbrance=5 tags="able-to-parry" mirrors-item="Hay-Knife" {
+        weapon family="curved-sword" power=30 channel="slash" penetration=100 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cairn-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Cairn Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "larch-felling-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Larch Felling Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "herd-guard-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Herd-Guard Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pale-claw-pick" slot="main-hand" integrity=380 encumbrance=4 tags="able-to-parry" mirrors-item="Pale Claw Pick" {
+        weapon family="war-pick" power=33 channel="pierce" penetration=300 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "rust-down-cloak" slot="torso" integrity=440 encumbrance=6 mirrors-item="Rust-Down Cloak" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "goat-hair-quilted-sleeves" slot="arms" integrity=400 encumbrance=3 mirrors-item="Goat-Hair Quilted Sleeves" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 6
+        }
+    }
+
+    equipment "horn-laced-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Horn-Laced Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "herdsmans-sling" "Herdsman's Sling"
+    term "equipment" "shepherds-crook" "Shepherd's Crook"
+    term "equipment" "iron-pointed-larch-stave" "Iron-Pointed Larch Stave"
+    term "equipment" "horn-hilted-knife" "Horn-Hilted Knife"
+    term "equipment" "hay-knife" "Hay-Knife"
+    term "equipment" "cairn-maul" "Cairn Maul"
+    term "equipment" "larch-felling-axe" "Larch Felling Axe"
+    term "equipment" "herd-guard-spear" "Herd-Guard Spear"
+    term "equipment" "pale-claw-pick" "Pale Claw Pick"
+    term "equipment" "rust-down-cloak" "Rust-Down Cloak"
+    term "equipment" "goat-hair-quilted-sleeves" "Goat-Hair Quilted Sleeves"
+    term "equipment" "horn-laced-gaiters" "Horn-Laced Gaiters"
+}

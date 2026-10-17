@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Bell Cow. The lead cow of the Left, the herds that went up before the slide and have stayed, with a bell hung from a collar of braided goat-hair at the base of one horn. Her bell is the herd's one voice, and a new one is tied on every year by the youngest child of the household whose herd goes through the Narrows first.
+
+world {
+    monster "Bell Cow" {
+        level 30
+        col-min 38600
+        col-max 40300
+        drop "Brown Cow Hide" chance=600 quantity=1
+        drop "Beaten Bell Plate" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "bell-cow-head-lifting"
+    cue "bell-cow-bell-swinging-back-on-its-collar"
+    cue "bell-cow-belled-head-lowering"
+    cue "bell-cow-horns-levelling-at-the-belt"
+
+    // She swings her head and the bell on its goat-hair collar rings, and another cow of the Left comes down off the slope to the sound.
+    ability "bell-cow-bell-toll" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=16 resolve=1 recovery=20
+        cost stamina=6
+        effect "summon" species="bell-cow" count=1
+        telegraph at=0 cue="bell-cow-head-lifting" specificity=1
+        telegraph at=10 cue="bell-cow-bell-swinging-back-on-its-collar" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    // Alone or with her back to the wall she lowers the belled head and comes in with the whole weight of a brown cow behind the horn.
+    ability "bell-cow-belled-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="bell-cow-belled-head-lowering" specificity=1
+        telegraph at=14 cue="bell-cow-horns-levelling-at-the-belt" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "bell-cow-horns" slot="jaws" natural=#true {
+        weapon family="bell-cow-horns" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bell-cow-bell-toll"
+        grants "bell-cow-belled-charge"
+    }
+
+    equipment "bell-cow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A swing of her head rings the bell and another cow joins the fight, so stop the swing in its wind-up. She charges only alone or cornered, a heavy blow that throws a fighter a band back. A broken horn comes away whole with the bell still on it.
+    species "bell-cow" body="ox" doctrine="herd" bulk=1400 tags="beast ox fodder" mirrors-monster="Bell Cow" {
+        attribute "might" 15
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bell-cow-horns"
+        natural "bell-cow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bell-cow-head-lifting" "the head lifting"
+    term "cue" "bell-cow-bell-swinging-back-on-its-collar" "the bell swinging back on its collar"
+    term "cue" "bell-cow-belled-head-lowering" "the belled head lowering"
+    term "cue" "bell-cow-horns-levelling-at-the-belt" "the short horns levelling at a fighter's belt"
+    term "ability" "bell-cow-bell-toll" "bell toll"
+    term "ability" "bell-cow-belled-charge" "belled charge"
+    term "equipment" "bell-cow-horns" "belled horns"
+    term "species" "bell-cow" "bell cow" plural="bell cows"
+}

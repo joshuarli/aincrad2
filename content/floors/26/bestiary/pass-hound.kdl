@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Pass Hound. A herd-guard dog of the old herds, rough-coated and big as a calf, that lies across one bend of the track with its head on its paws until a boot comes onto the stretch it keeps. It does not follow past the next cairn.
+
+world {
+    monster "Pass Hound" {
+        level 29
+        col-min 38700
+        col-max 40500
+        drop "Herd-Dog Hide" chance=600 quantity=1
+        drop "Hound Collar Ring" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "pass-hound-great-head-lifting-off-its-paws"
+    cue "pass-hound-hackles-rising-on-the-track"
+    cue "pass-hound-jaws-opening-at-the-arm"
+    cue "pass-hound-ears-turning-to-the-boot"
+
+    // The herd-guard dog rises off the track and takes a fighter by the arm with the whole jaw and does not let go quickly.
+    ability "pass-hound-bend-hold" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+            }
+        }
+        telegraph at=0 cue="pass-hound-great-head-lifting-off-its-paws" specificity=1
+        telegraph at=12 cue="pass-hound-hackles-rising-on-the-track" specificity=2
+        telegraph at=18 cue="pass-hound-jaws-opening-at-the-arm" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A short snap at the calf of whoever is nearest the dog's stretch, and the dog is back across the track.
+    ability "pass-hound-low-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        telegraph at=0 cue="pass-hound-ears-turning-to-the-boot" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "pass-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "pass-hound-bend-hold"
+        grants "pass-hound-low-snap"
+    }
+
+    equipment "pass-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // A dog to a bend: it lies still and rises only when a boot comes onto its stretch, and its heavy bite pins a fighter by the arm. It has no step that takes it after a party, so a party that keeps off the bend it keeps is not fought.
+    species "pass-hound" body="quadruped" doctrine="warden" bulk=900 tags="beast quadruped guardian" mirrors-monster="Pass Hound" {
+        attribute "might" 14
+        attribute "agility" 11
+        attribute "endurance" 15
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pass-hound-jaws"
+        natural "pass-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pass-hound-great-head-lifting-off-its-paws" "the great head lifting off its paws"
+    term "cue" "pass-hound-hackles-rising-on-the-track" "the hackles rising along the back"
+    term "cue" "pass-hound-jaws-opening-at-the-arm" "the jaws opening at a fighter's arm"
+    term "cue" "pass-hound-ears-turning-to-the-boot" "the ears turning toward the nearest boot"
+    term "ability" "pass-hound-bend-hold" "bend hold"
+    term "ability" "pass-hound-low-snap" "low snap"
+    term "equipment" "pass-hound-jaws" "jaws"
+    term "species" "pass-hound" "pass hound" plural="pass hounds"
+}

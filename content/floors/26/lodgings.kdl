@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 26 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Shingle Room" {
+    location "Turnback"
+    rung "let-room"
+    rent-weekly 28400
+    beds 3
+    comfort 3
+    furnish-slots 4
+    describe "A room under a shingle roof held down with stones, in a stone-walled house whose byre is under the same roof, so that the warmth of the cattle comes up through the boards through the cold half of the year."
+    drawback "The byre is under the room, and the cows are loud on the morning the herds go up."
+}
+
+dwelling "Hay Loft Room" {
+    location "Turnback"
+    rung "let-room"
+    rent-weekly 33200
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "The hay loft of a household's byre, floored over at one end with a bed on the boards and a hatch down to the stall of a single beast, and the smell of the meadow's last cutting in the roof."
+    drawback "The hay is the household's winter and the loft is its store, and the tenant sleeps beside it."
+}
+
+dwelling "Leat Gate Room" {
+    location "Turnback"
+    rung "let-room"
+    rent-weekly 41800
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room built over the sluice where the leat is cut from the stream above the Narrows, with a window onto the meadow slope and the water running under the floor in the weeks when the leat is turned onto the grass."
+    drawback "The leat is turned each spring and again at the going-up, and the sluice board is dropped with a bang under the bed."
+}
+
+dwelling "Cheesemaker's House" {
+    location "Turnback"
+    rung "lease"
+    rent-weekly 188000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a household that has a place on the Cheese Hall's shelves, with a kitchen round a swing-crane, a cellar cut into the shade of the shoulder where a wheel is kept cold, and a bench where the household's brand is cut into the rind."
+    drawback "The wheels are brined each morning and the brine tubs are in the kitchen, so that the whole house smells of salt."
+}
+
+dwelling "Herdsman's House" {
+    location "Turnback"
+    rung "lease"
+    rent-weekly 171000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "loom"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A herdsman's stone house with the byre under the same roof, a loom in the loft where goat-hair is spun and woven into rope-cord, and a rack across the roof-tree for the old cow wind-dried."
+    drawback "The herds go up and down with the house's hay and the rope-twisting goes on in the hall at all hours."
+}
+
+dwelling "Marmot Stone Room" {
+    location "Whistle Pass"
+    rung "let-room"
+    rent-weekly 30600
+    beds 2
+    comfort 3
+    furnish-slots 3
+    describe "A room against a boulder of the notch where a marmot has stood on its top every morning for as long as the house has been let, with the whistle coming through the wall."
+    drawback "The marmot whistles at anyone who comes up the path, and the house is told of every visitor before he knocks."
+}
+
+dwelling "Hut Bench Room" {
+    location "Whistle Pass"
+    rung "let-room"
+    rent-weekly 35400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in one of the shuttered summer huts along the stream, opened for the lodger, with a bench beside the dead swing-crane for work and a rafter that a lamp has never touched."
+    drawback "The hut is shuttered in winter and the lodger must be out by the first snow."
+}
+
+dwelling "Ford House" {
+    location "Whistle Pass"
+    rung "lease"
+    rent-weekly 178000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "still"
+    feature "bench"
+    furnish-slots 6
+    describe "A stone house below the six stepping stones where the herds ford the stream, with a kitchen, a still for the pass's one spirit of a small year's gentian, and a bench in the window that looks over the pool."
+    drawback "The herds ford below the stones every going-up, and the house is awake the whole night before."
+}
+
+dwelling "Spring Edge Room" {
+    location "Cairnfoot"
+    rung "let-room"
+    rent-weekly 26900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the edge of the springs, in the end of a long house, with the water breaking out of the scree under its floor and the note of it rising and falling with the stones."
+    drawback "The floor is cold and wet from the springs, and the sound changes in the night."
+}
+
+dwelling "Char Rack Room" {
+    location "Cairnfoot"
+    rung "let-room"
+    rent-weekly 29800
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A room above the drying poles where the tarn's char are hung in the wind, with a rack across the beams for the dried fish and the smell of the smoke in every board."
+    drawback "The char are netted in the week of the first frost, and the poles are hung with fish at all hours."
+}
+
+dwelling "Cairn Row Room" {
+    location "Cairnfoot"
+    rung "let-room"
+    rent-weekly 37200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the head of the hamlet with a window along the line of cairns across the slide, where each spring the households' stones are laid and the winter's loss counted."
+    drawback "Every cairn the slide takes is counted from this window, and the tenant counts them too."
+}
+
+dwelling "Slide Edge House" {
+    location "Cairnfoot"
+    rung "lease"
+    rent-weekly 166000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The last house before the track goes onto the slide, a long house with a kitchen warmed by a kettle-fire, a cellar floored in the flat plates and a bench where the rendered fat is strained."
+    drawback "The slide has come to the wall twice, and the tenant listens at night for a patch that has gone quiet."
+}
+

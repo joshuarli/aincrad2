@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 26 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "turnback-apothecary" {
+    stock "Larch Resin Dressing" price=7900
+    stock "Marmot Fat Rub" price=8300
+    stock "Gentian Gut Draught" price=15100
+    stock "Cowberry Thin-Air Tonic" price=12800
+    stock "Dwarf Pine Pot" price=8100
+    stock "Hair-Rope Net" price=9300
+}
+
+shelf "turnback-armorer" {
+    stock "Goat-Hair Quilted Sleeves" price=82000
+    stock "Horn-Laced Gaiters" price=90000
+}
+
+shelf "turnback-smith" {
+    stock "Herdsman's Sling" price=22700
+    stock "Shepherd's Crook" price=23200
+    stock "Iron-Pointed Larch Stave" price=23700
+    stock "Horn-Hilted Knife" price=24200
+    stock "Hay-Knife" price=24700
+    stock "Cairn Maul" price=25200
+    stock "Larch Felling Axe" price=25700
+    stock "Herd-Guard Spear" price=26200
+}
+

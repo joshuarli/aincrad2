@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Cliff Chamois. A small goat-antelope with hooked horns, a dark stripe through the eye, and hooves with hard rims and soft pads that can stand on nothing. It grazes the slope above the track and never closes, but kicks the loose plates down onto the party and moves along the cliff to kick the next.
+
+world {
+    monster "Cliff Chamois" {
+        level 29
+        col-min 38100
+        col-max 39800
+        drop "Chamois Leather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cliff-chamois-forefoot-scraping-the-lip"
+    cue "cliff-chamois-dust-thread-off-the-lip"
+    cue "cliff-chamois-hooves-sliding-along-the-cliff"
+
+    // A hoof under the edge of a loose plate and a kick, and the plate comes down the slope onto the track with its fellows behind it.
+    ability "cliff-chamois-plate-fall" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="cliff-chamois-forefoot-scraping-the-lip" specificity=1
+        telegraph at=12 cue="cliff-chamois-dust-thread-off-the-lip" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // It moves along the cliff on a ledge no wider than a hoof and kicks the next stone loose from there.
+    ability "cliff-chamois-ledge-shuffle" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="cliff-chamois-hooves-sliding-along-the-cliff" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "cliff-chamois-hooves" slot="jaws" natural=#true {
+        weapon family="chamois-hooves" power=4 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cliff-chamois-plate-fall"
+        grants "cliff-chamois-ledge-shuffle"
+    }
+
+    equipment "cliff-chamois-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A thread of dust running off the lip of the slope is the tell: a forefoot scrapes the lip first, and the plate that falls throws the fighter it hits a band back and off balance. It keeps to its own band and comes down to the party only when the party is losing.
+    species "cliff-chamois" body="quadruped" doctrine="thrower" bulk=450 tags="beast quadruped skirmisher" mirrors-monster="Cliff Chamois" {
+        attribute "might" 11
+        attribute "agility" 16
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cliff-chamois-hooves"
+        natural "cliff-chamois-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cliff-chamois-forefoot-scraping-the-lip" "a forefoot scraping at the lip of the slope above"
+    term "cue" "cliff-chamois-dust-thread-off-the-lip" "a thread of dust running off the lip"
+    term "cue" "cliff-chamois-hooves-sliding-along-the-cliff" "the hooves sliding along the cliff face"
+    term "ability" "cliff-chamois-plate-fall" "plate fall"
+    term "ability" "cliff-chamois-ledge-shuffle" "ledge shuffle"
+    term "equipment" "cliff-chamois-hooves" "hooves"
+    term "species" "cliff-chamois" "cliff chamois" plural="cliff chamois"
+}

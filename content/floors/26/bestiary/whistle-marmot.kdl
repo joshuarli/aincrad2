@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Whistle Marmot. A fat grey-brown marmot that stands upright on its boulder and whistles at anyone who comes onto the Lawns, one long shrill note. Every marmot within earshot answers from its own stone until the whole bowl whistles, and then the eagle comes.
+
+world {
+    monster "Whistle Marmot" {
+        level 29
+        col-min 38000
+        col-max 39600
+        drop "Marmot Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "whistle-marmot-hind-feet-planting-on-the-rock"
+    cue "whistle-marmot-back-arching-over-the-stone"
+    cue "whistle-marmot-standing-upright-on-its-rock"
+    cue "whistle-marmot-chest-filling"
+    cue "whistle-marmot-mouth-opening-to-the-sky"
+
+    // It kicks off the top of its boulder with both hind feet into the nearest fighter, hard for its size, and is back on the stone before the answer lands.
+    ability "whistle-marmot-boulder-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="whistle-marmot-hind-feet-planting-on-the-rock" specificity=1
+        telegraph at=10 cue="whistle-marmot-back-arching-over-the-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // One long shrill note from the top of its boulder; every marmot within earshot answers from its own stone, and the eagle on the dead larch comes at the sound.
+    ability "whistle-marmot-answering-whistle" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=22 resolve=1 recovery=20
+        cost stamina=6
+        effect "summon" species="larch-eagle" count=1
+        telegraph at=0 cue="whistle-marmot-standing-upright-on-its-rock" specificity=1
+        telegraph at=10 cue="whistle-marmot-chest-filling" specificity=2
+        telegraph at=16 cue="whistle-marmot-mouth-opening-to-the-sky" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "whistle-marmot-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "whistle-marmot-boulder-kick"
+        grants "whistle-marmot-answering-whistle"
+    }
+
+    equipment "whistle-marmot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Stop the note before it is out: the whistle is a wind-up of the chest filling and the mouth opening to the sky, and a stagger in it cuts it off. A whistle that gets out brings a Larch Eagle into the fight. The marmot's bite is the weakest on the Lawns.
+    species "whistle-marmot" body="quadruped" doctrine="warden" bulk=300 tags="beast quadruped fodder" mirrors-monster="Whistle Marmot" {
+        attribute "might" 8
+        attribute "agility" 12
+        attribute "endurance" 9
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "whistle-marmot-teeth"
+        natural "whistle-marmot-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "whistle-marmot-hind-feet-planting-on-the-rock" "the hind feet planting on the rock"
+    term "cue" "whistle-marmot-back-arching-over-the-stone" "the back arching over the stone"
+    term "cue" "whistle-marmot-standing-upright-on-its-rock" "the marmot standing upright on its rock"
+    term "cue" "whistle-marmot-chest-filling" "the chest filling"
+    term "cue" "whistle-marmot-mouth-opening-to-the-sky" "the mouth opening to the sky"
+    term "ability" "whistle-marmot-boulder-kick" "boulder kick"
+    term "ability" "whistle-marmot-answering-whistle" "answering whistle"
+    term "equipment" "whistle-marmot-teeth" "teeth"
+    term "species" "whistle-marmot" "whistle marmot" plural="whistle marmots"
+}

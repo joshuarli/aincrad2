@@ -1,0 +1,465 @@
+world {
+    item "Hard Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1300
+        sell-price 325
+    }
+
+    ingredient "Hard Cheese" {
+        group "dairy"
+        from how="shop" id="turnback-grocer"
+    }
+
+    item "Fresh Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Fresh Curd" {
+        group "dairy"
+        from how="shop" id="turnback-grocer"
+    }
+
+    item "Wind-Dried Cow" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1180
+        sell-price 295
+    }
+
+    ingredient "Wind-Dried Cow" {
+        group "red-meat"
+        from how="shop" id="turnback-grocer"
+    }
+
+    item "Left Beef" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 880
+        sell-price 220
+    }
+
+    ingredient "Left Beef" {
+        group "red-meat"
+        from how="drop" id="Bell Cow"
+        raw-risk "food-poisoned"
+    }
+
+    item "Marmot Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 380
+        sell-price 95
+    }
+
+    ingredient "Marmot Fat" {
+        group "spice"
+        from how="drop" id="Whistle Marmot"
+    }
+
+    item "Cairnfoot Dried Char" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Cairnfoot Dried Char" {
+        group "fish"
+        from how="quest" id="bone-for-the-needle-carvers"
+    }
+
+    item "Cheese Rind Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 83
+    }
+
+    ingredient "Cheese Rind Bait" {
+        group "bait"
+        from how="shop" id="turnback-general"
+    }
+
+    item "Dung Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 83
+    }
+
+    ingredient "Dung Grub Bait" {
+        group "bait"
+        from how="forage" id="The Combe"
+        raw-risk "food-poisoned"
+    }
+
+    item "Mayfly Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 83
+    }
+
+    ingredient "Mayfly Bait" {
+        group "bait"
+        from how="forage" id="The Larch Belt"
+    }
+
+    recipe "hook-scraped-wheel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hook Scraped Wheel" qty=1
+        difficulty 470
+        minutes 60
+        ingredient "Hard Cheese" 2
+        ingredient "Flour" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    recipe "fire-hut-whey-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fire Hut Whey Curd" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Fresh Curd" 3
+        ingredient "Milk" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    recipe "slide-house-tarn-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Slide House Tarn Char" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Tarn Char" 2
+        ingredient "Stone Pine Nut" 1
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hook's Kettle"
+    }
+
+    item "Wind-Dried Cow and Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 5560
+        sell-price 1390
+    }
+
+    dish "Wind-Dried Cow and Bread" {
+        savour "red-meat"
+        price 5560
+    }
+
+    recipe "wind-dried-cow-and-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wind-Dried Cow and Bread" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Wind-Dried Cow" 2
+        ingredient "Flour" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hook's Kettle"
+    }
+
+    item "Pass Hare and Turnip" {
+        rarity "common"
+        kind "food"
+        buy-price 5630
+        sell-price 1407
+    }
+
+    dish "Pass Hare and Turnip" {
+        savour "red-meat"
+        price 5630
+    }
+
+    recipe "pass-hare-and-turnip" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pass Hare and Turnip" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Walled Turnip" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hook's Kettle"
+    }
+
+    item "Cabbage and Cheese" {
+        rarity "common"
+        kind "food"
+        buy-price 5380
+        sell-price 1345
+    }
+
+    dish "Cabbage and Cheese" {
+        savour "greens"
+        price 5380
+    }
+
+    recipe "cabbage-and-cheese" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cabbage and Cheese" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Walled Cabbage" 3
+        ingredient "Hard Cheese" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    item "Pass Trout in Butter" {
+        rarity "common"
+        kind "food"
+        buy-price 5430
+        sell-price 1357
+    }
+
+    dish "Pass Trout in Butter" {
+        savour "fish"
+        price 5430
+    }
+
+    recipe "pass-trout-in-butter" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pass Trout in Butter" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Pass Trout" 2
+        ingredient "Butter" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hook's Kettle"
+    }
+
+    item "Bullhead and Bean Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 5360
+        sell-price 1340
+    }
+
+    dish "Bullhead and Bean Pot" {
+        savour "fish"
+        price 5360
+    }
+
+    recipe "bullhead-and-bean-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bullhead and Bean Pot" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Pass Bullhead" 2
+        ingredient "Garden Broad Bean" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    item "Rowan Grouse Roast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 16600
+        sell-price 4150
+    }
+
+    dish "Rowan Grouse Roast" {
+        savour "red-meat"
+        price 16600
+    }
+
+    recipe "rowan-grouse-roast" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Rowan Grouse Roast" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Pass Cowberry" 1
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hook's Kettle"
+    }
+
+    item "Belt Hind Haunch" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 17700
+        sell-price 4425
+    }
+
+    dish "Belt Hind Haunch" {
+        savour "red-meat"
+        price 17700
+    }
+
+    recipe "belt-hind-haunch" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Belt Hind Haunch" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Pass Cowberry" 1
+        ingredient "Butter" 1
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    item "Burbot in Curd" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 16800
+        sell-price 4200
+    }
+
+    dish "Burbot in Curd" {
+        savour "fish"
+        price 16800
+    }
+
+    recipe "burbot-in-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Burbot in Curd" qty=1
+        difficulty 640
+        minutes 80
+        ingredient "Tarn Burbot" 2
+        ingredient "Fresh Curd" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    item "Char with Pine Nuts" {
+        rarity "rare"
+        kind "food"
+        buy-price 28000
+        sell-price 7000
+    }
+
+    dish "Char with Pine Nuts" {
+        savour "fish"
+        price 28000
+    }
+
+    recipe "char-with-pine-nuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Char with Pine Nuts" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Tarn Char" 2
+        ingredient "Stone Pine Nut" 2
+        ingredient "Hard Cheese" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Hook's Kettle"
+    }
+
+    item "The Counted Pot" {
+        rarity "epic"
+        kind "food"
+        buy-price 28000
+        sell-price 7000
+    }
+
+    dish "The Counted Pot" {
+        savour "fish"
+        price 28000
+    }
+
+    recipe "the-counted-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Counted Pot" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Kettle Fish" 1
+        ingredient "The Stone Trout" 1
+        ingredient "Left Beef" 3
+        ingredient "Hard Cheese" 2
+        ingredient "Walled Turnip" 2
+        ingredient "Pass Gentian" 1
+        servings 12
+        in-book "The Hook's Kettle"
+    }
+
+    recipe "turnback-gentian-spirit" {
+        craft "mixing"
+        station "still"
+        tier "uncommon"
+        makes "Turnback Gentian Spirit" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Pass Gentian" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Gentian and Whey"
+    }
+
+    recipe "pass-sour-whey" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pass Sour Whey" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Milk" 3
+        ingredient "Leaven" 1
+        in-book "Gentian and Whey"
+    }
+
+    recipe "cowberry-cordial" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cowberry Cordial" qty=1
+        difficulty 458
+        minutes 45
+        ingredient "Pass Cowberry" 5
+        ingredient "Sugar" 2
+        in-book "Gentian and Whey"
+    }
+}

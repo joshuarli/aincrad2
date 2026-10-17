@@ -1,0 +1,107 @@
+pack "world"
+
+dwelling "The Bell-Hook Bay" {
+    location "Turnback"
+    rung "let-room"
+    rent-weekly 29100
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A bay of the Waiting Barn's long row, railed off with larch poles and a bell-hook on each pole, with a bench against the stall wall and a lamp-shelf over it; the first waiters slept with a bell at hand to hear a cow stir, and the hook has the groove of a strap worn in it."
+    drawback "The barn is the town's only inn, and the herds' bells are tuned in the bay beside it in the weeks before the going-up."
+}
+
+dwelling "The Brine Loft" {
+    location "Turnback"
+    rung "let-room"
+    rent-weekly 38600
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A loft under the roof of the Cheese Hall's brining room, with a window onto the Narrows wall and the pass beyond it, warm from the wheels below and shelved in larch to the rafters."
+    drawback "The floor is wet from the brine tubs below it, and the whole loft smells of salt and cold rind."
+}
+
+dwelling "The Gatekeeper's Lodge" {
+    location "Turnback"
+    rung "lease"
+    rent-weekly 192000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The low stone house against the Narrows wall, whose keeper counts each household's herd through the gap and calls the figure aloud; it has a kitchen round a swing-crane, a bench in the window that looks down the pass, and a tally board on the lintel with a notch for every beast of the last going-up."
+    drawback "The lodge is the first door the herds pass, and for the morning of the going-up its tenant is awake and counting."
+}
+
+dwelling "The Bellsmith's House" {
+    location "Turnback"
+    rung "deed"
+    price 17696000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 8
+    describe "The stone house under the west shoulder that the bellsmith built against the forge wall, with a kitchen on the forge's flue, a cellar cut into the shoulder and a bench along the south window where a bell hangs from a beam to be struck and tuned to a chord."
+    drawback "Three notes ring through every wall of the house whenever a bell is tried, and the tuning goes on from the thaw to the going-up."
+}
+
+dwelling "The Summer Hut Loft" {
+    location "Whistle Pass"
+    rung "let-room"
+    rent-weekly 31400
+    beds 2
+    comfort 3
+    feature "kitchen"
+    furnish-slots 4
+    describe "The loft of one of the huts along the stream, with the hut's swing-crane and kettle below it and a hatch in the boards through which the smell of the curd comes up."
+    drawback "The kettle is cooked in at first light, and the loft is warm for the curd and not for the sleeper."
+}
+
+dwelling "The Notch House" {
+    location "Whistle Pass"
+    rung "lease"
+    rent-weekly 176000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house kept through the winter at the head of the notch, with a kitchen on a hearth that has not been let go out in living memory, a cellar floored in flat plates of the scree stone and a bench under the window that looks down the stream to the six stones."
+    drawback "The stream's note comes through the walls all night, and the one household that keeps the pass through winter will not be moved from the hearth."
+}
+
+dwelling "The Spring Loft" {
+    location "Cairnfoot"
+    rung "let-room"
+    rent-weekly 27800
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft over the stone byre at the springs, with a bench under the eaves where bone is carved into needles and buttons, and the sound of the melt coming up through the boards from under the stones."
+    drawback "The loft is cold, and the sound of the melt changes with every stone that shifts and wakes the tenant when it goes quiet."
+}
+
+dwelling "The Needle Carver's House" {
+    location "Cairnfoot"
+    rung "lease"
+    rent-weekly 164000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "The house of a bone-carver at the edge of the springs, with a bench of larch worn pale and a rack across the roof-tree where marmot hides and bones are dried, and a kitchen on a kettle-fire that renders the fat."
+    drawback "The fat is rendered in the kitchen from the first frost, and the smell is in every board."
+}
