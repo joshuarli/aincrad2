@@ -577,7 +577,7 @@ creature-taste "Down Ewe" {
 creature-taste "Chalk Ram" {
     loves "Juniper Berries" does="leaves-fight"
     hates "Black Pepper" does="enraged"
-    note "A chalk ram eats the tips of the juniper on his ridge and will leave a fight for the berries. Pepper in the nose sends him at the nearest thing that moves."
+    note "A chalk ram browses the tips of the juniper on his ridge and the berries when they ripen, and will leave a fight for them. Pepper in the nose sends him at the nearest thing that moves."
 }
 
 creature-taste "Drover Collie" {
