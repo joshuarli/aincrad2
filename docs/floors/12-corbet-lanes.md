@@ -231,7 +231,7 @@ same rings. Guelder rose grows in the damp hedges by the Leat, its red berries a
 haw and as bad. The orchards bear apples of seven kinds that nobody names but by taste,
 bitter, sharp and sweet, and perry pears, with crab apples in the hedges for verjuice and
 mistletoe in every crown. Hemp stands feral on the ditch banks, and sweet chestnut stools in
-the hedges are cut for casks. The Cross's gardens are kale, leeks, beans and onions, with sage
+the hedges are cut for casks. The Cross's gardens are cabbage, leeks, beans and onions, with sage
 by the doors.
 
 Without a herd the closes would be scrub, and the sows keep them open. Rabbits warren the
@@ -264,7 +264,7 @@ and live on what the Hall's stair gives them: the boar on the roots the wall has
 wasps on the sap where they split.
 
 People eat rabbit, roe, pigeon, eel, roach, perch and bream, apples baked and pressed, nuts,
-ramsons, mushrooms, kale and leeks, and bread of flour they buy. What kills them is the sow in
+ramsons, mushrooms, cabbage and leeks, and bread of flour they buy. What kills them is the sow in
 spring, the hedger's hook, the wasps of windfall time, the curs, an elm limb and the dark.
 Nothing hunts the Deepsett Badger or the Hall Hob, and nobody goes near either without cause.
 
@@ -432,6 +432,7 @@ Design reasons the content does not state:
 - The shop's weapons are the country: billhooks from the Cross forge, the best sale, stake
   mallets of pearwood, ash staves with fire-hardened tips, spears for the sows, and the few
   swords that come up from below.
+- Butter, sugar and eggs the lanes do not make, since nothing here is milked or kept, and the Cross grocer does not stock them. The dishes that ask for them (baked apples, the tart, mushrooms in butter and the sweetened cups) are made from what a climber carries up the stair.
 - The cooks have eel stewed in cider with bank garlic, rabbit in cider, baked apples, perry,
   verjuice from the crab apples and vinegar from cider that turned. A vinegar rag is the cure
   for a wasp sting, and bramble leaf is laid on a scald.

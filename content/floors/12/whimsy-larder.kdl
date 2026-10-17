@@ -579,9 +579,9 @@ creature-taste "Elm Marten" {
 }
 
 creature-taste "Lane Hornet" {
-    loves "Perry Pear" does="stops-to-eat"
+    loves "Cider Apple" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A hornet drinks the juice of windfall and stops on a pear thrown under its tree. Vinegar is the smell of its own cure, and it goes home."
+    note "A hornet drinks the juice of windfall and stops on an apple thrown under its tree. Vinegar is the smell of its own cure, and it goes home."
 }
 
 creature-taste "Elm Cur" {
