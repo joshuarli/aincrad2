@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bark Mantis. A mantis as long as a man's leg, the red of a trunk stripped this summer, that lies along the seam where the plank was levered off as a ridge of the same colour and moves on to the next trunks as the old ones fade through copper and bronze. It holds and does not cut: both forelimbs close on a fighter and stay closed.
+
+world {
+    monster "Bark Mantis" {
+        level 23
+        col-min 28900
+        col-max 30100
+        drop "Seam Chitin" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "bark-mantis-ridge-bending"
+    cue "bark-mantis-ridge-lengthening"
+    cue "bark-mantis-limbs-closing-flat"
+    cue "bark-mantis-ribs-bending"
+
+    // Both forelimbs lift off the bark from either side of the fighter at the trunk and close on him without cutting, and hold him against the wood while everything else in reach comes for him.
+    ability "bark-mantis-seam-clasp" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="bark-mantis-ridge-bending" specificity=1
+        telegraph at=12 cue="bark-mantis-ridge-lengthening" specificity=2
+        telegraph at=18 cue="bark-mantis-limbs-closing-flat" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Having closed on a fighter it squeezes him against the trunk until he has no breath left to swing with, and does nothing else.
+    ability "bark-mantis-bark-press" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=140
+            }
+        }
+        telegraph at=0 cue="bark-mantis-ribs-bending" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "bark-mantis-forelimbs" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "bark-mantis-seam-clasp"
+        grants "bark-mantis-bark-press"
+    }
+
+    equipment "bark-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A seam runs straight and a ridge with a bend in it is a folded limb, so look for the bend before leaning on a red trunk. The hold itself does little, and the harm is whatever else comes while a fighter is pinned, so guard the held one first and break the left forelimb for its elbow joint afterwards.
+    species "bark-mantis" body="mantis" doctrine="lurk" bulk=250 tags="insect mantis bruiser" mirrors-monster="Bark Mantis" {
+        attribute "might" 14
+        attribute "agility" 10
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bark-mantis-forelimbs"
+        natural "bark-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bark-mantis-ridge-bending" "a ridge of the trunk's own red with a bend in it where the seam runs straight"
+    term "cue" "bark-mantis-ridge-lengthening" "the ridge lengthening along the trunk toward the shoulder of the fighter leaning on it"
+    term "cue" "bark-mantis-limbs-closing-flat" "both limbs coming off the bark and closing flat from either side"
+    term "cue" "bark-mantis-ribs-bending" "the ribs of the held fighter bending against the limbs"
+    term "ability" "bark-mantis-seam-clasp" "seam clasp"
+    term "ability" "bark-mantis-bark-press" "bark press"
+    term "equipment" "bark-mantis-forelimbs" "forelimbs"
+    term "species" "bark-mantis" "bark mantis" plural="bark mantises"
+}

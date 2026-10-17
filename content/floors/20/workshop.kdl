@@ -1,0 +1,125 @@
+world {
+    material "Leaf Wing" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Seam Chitin" {
+        stock "bone"
+        worth 55
+    }
+
+    material "Twig Husk" {
+        stock "bone"
+        worth 57
+    }
+
+    material "Pig Bristle" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Mast Pigskin" {
+        stock "hide"
+        worth 60
+    }
+
+    material "Oak Gall" {
+        stock "wood"
+        worth 61
+    }
+
+    material "Oak Hornet Wing" {
+        stock "fibre"
+        worth 63
+    }
+
+    material "Jay Feather" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Goshawk Pinion" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Mastiff Hide" {
+        stock "hide"
+        worth 67
+    }
+
+    material "Cork Wolf Pelt" {
+        stock "hide"
+        worth 69
+    }
+
+    material "Beaver Incisor" {
+        stock "bone"
+        worth 70
+    }
+
+    material "Frost Cur Pelt" {
+        stock "hide"
+        worth 72
+    }
+
+    material "Leaf Spur" {
+        stock "bone"
+        worth 106
+    }
+
+    material "Oak Boar Tusk" {
+        stock "bone"
+        worth 116
+    }
+
+    material "Goshawk Talon" {
+        stock "bone"
+        worth 126
+    }
+
+    material "Mastiff Collar Spike" {
+        stock "metal"
+        worth 136
+    }
+
+    material "Cork Wolf Fang" {
+        stock "bone"
+        worth 146
+    }
+
+    material "Gnawed Birch Root" {
+        stock "wood"
+        worth 156
+    }
+
+    material "Tarred Leg Hide" {
+        stock "hide"
+        worth 166
+    }
+
+    key "Black Boar's Left Tusk" {
+        from how="boss-part" id="The Black Boar"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Cork Mantis's Spur Hook" {
+        from how="boss-part" id="The Cork Mantis"
+        harvest part="left-forelimb" state="broken"
+        chance 1000
+    }
+
+    key "Bark Mantis Elbow Joint" {
+        from how="drop" id="Bark Mantis"
+        harvest part="left-forelimb" state="broken"
+        chance 350
+    }
+
+    key "Goshawk's Approach Pinion" {
+        from how="drop" id="Oak Goshawk"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+}

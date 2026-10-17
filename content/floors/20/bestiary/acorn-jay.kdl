@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Acorn Jay. The carrion bird of a country with no vultures near, that follows the drove and eats what the drove leaves, and buries acorns in the turf against the winter for the pigs to dig up again. Its scream is the sound of a wolf to any pig that has heard one.
+
+world {
+    monster "Acorn Jay" {
+        level 22
+        col-min 28200
+        col-max 29000
+        drop "Jay Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "acorn-jay-crest-rising"
+    cue "acorn-jay-bill-opening-wide"
+
+    // It throws its head back and screams a wolf's scream across the wood, and every pig within hearing turns toward the party and begins to run.
+    ability "acorn-jay-wolf-scream" tags="melee skill pointed natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=6
+        effect "summon" species="acorn-pig" count=2
+        telegraph at=0 cue="acorn-jay-crest-rising" specificity=1
+        telegraph at=8 cue="acorn-jay-bill-opening-wide" specificity=3
+        interrupt by="stagger"
+        cooldown 420
+    }
+
+    // A jab with the bill at the eyes, and the jay is up into the crown again.
+    ability "acorn-jay-bill-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="pierce"
+        interrupt by="stagger"
+    }
+
+    equipment "acorn-jay-bill" slot="jaws" natural=#true {
+        weapon family="beak" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "acorn-jay-wolf-scream"
+        grants "acorn-jay-bill-jab"
+    }
+
+    equipment "acorn-jay-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It does almost nothing itself, and what it does is scream: the nearest drove or beast takes the scream for a wolf and comes onto the party at a run. Kill it as it fills its chest, and go to where the swineherds go, which is wherever the jays are screaming.
+    species "acorn-jay" body="bird" doctrine="opportunist" bulk=90 tags="bird skirmisher" mirrors-monster="Acorn Jay" {
+        attribute "might" 6
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "acorn-jay-bill"
+        natural "acorn-jay-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "acorn-jay-crest-rising" "the crest rising and the chest swelling"
+    term "cue" "acorn-jay-bill-opening-wide" "the bill opening wide on a held breath"
+    term "ability" "acorn-jay-wolf-scream" "wolf scream"
+    term "ability" "acorn-jay-bill-jab" "bill jab"
+    term "equipment" "acorn-jay-bill" "bill"
+    term "species" "acorn-jay" "acorn jay" plural="acorn jays"
+}
