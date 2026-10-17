@@ -1,0 +1,758 @@
+{
+ "part": "floor-24-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "the-leaning-stack",
+   "name": "The Leaning Stack",
+   "floor": 24,
+   "labyrinth": "the-leaning-stack",
+   "order": 1,
+   "level_min": 26,
+   "level_max": 27,
+   "stair_difficulty": 520,
+   "barred_by": "the-reedback-turtle",
+   "describe": "A pillar of pale reed-stone, light and drilled through with the round holes of stems, that dropped a hand's breadth into the soft bed one night and has leaned over the water since; the first hall is the Wet Stair, flooded to the knee, with three flights climbing out of it, two of them ending at landings bricked with reed-stone.",
+   "ground": [
+    "dark",
+    "deep-water"
+   ],
+   "encounters": [
+    {
+     "monster": "spiny-shoal",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "rootcutter-crab",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "tongue-frog",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "stack-wet-ledge-box"
+   ],
+   "holds": "The way on is the third flight, the only one whose treads are green with thread weed, because the seep from the Stack's heart comes down it."
+  },
+  {
+   "card": "level",
+   "id": "the-landings",
+   "name": "The Landings",
+   "floor": 24,
+   "labyrinth": "the-leaning-stack",
+   "order": 2,
+   "level_min": 26,
+   "level_max": 27,
+   "stair_difficulty": 560,
+   "barred_by": null,
+   "describe": "Rings of landing stacked round an open well, every step whitewashed with grebe droppings and the whole stair tilted toward the lake, with the water standing in the lowest ring and the wet shining on the walls above it.",
+   "ground": [
+    "narrow",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "lake-grebe",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "reed-constrictor",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "net-cormorant",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "shore-caracara",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "landings-clean-box"
+   ],
+   "holds": "The way on is behind the one landing that is clean, since the draught from the stair above keeps the grebes off it."
+  },
+  {
+   "card": "level",
+   "id": "the-column-stair",
+   "name": "The Column Stair",
+   "floor": 24,
+   "labyrinth": "the-leaning-stack",
+   "order": 3,
+   "level_min": 26,
+   "level_max": 27,
+   "stair_difficulty": 600,
+   "barred_by": null,
+   "describe": "The top landings under the Reed Hall, where the floor is strewn with black six-sided stone, the broken ends of columns, and a hum comes out of the walls that is wind in stone with no wind in the tower; a lamb the size of a calf stands on the stair eating the moss on the column ends, with its left ear notched in a pattern that is not the island's.",
+   "ground": [
+    "heights",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "tongue-frog",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "rootcutter-crab",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "lake-grebe",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "reed-constrictor",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is the stair the lamb stands on, which climbs between the hanging columns to the mat of the Reed Hall."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-outer-bay",
+   "ground": [
+    "open",
+    "deep-water"
+   ],
+   "note": "The planks of the quay give a hand's depth and are wet at the bottom of the step, the hulls ride bundle against bundle, and at the edge of the planks the water is a pace away and black beyond the depth of a man."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-cut-beds",
+   "ground": [
+    "narrow",
+    "overlooked"
+   ],
+   "note": "The stems stand taller than two men and the stubs left by the cutting are sharp at the ankle, so that nothing can be seen further than the next stook and anything in the standing reed sees the party before the party sees it."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-shaken-mat",
+   "ground": [
+    "loose-footing",
+    "deep-water"
+   ],
+   "note": "The mat bears a person who walks steadily and gives way under one who stops, and the water under it is deep and black, with the roots hanging into it like hair."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "burn-foot",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "The grit is coarse as lentils and rolls under a boot with a hiss, and there is no cover on the shore but the willow thickets at the burns' mouths and the leaning pillar a bowshot east."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "sunk-float",
+   "ground": [
+    "deep-water",
+    "loose-footing"
+   ],
+   "note": "The bank is the old floor of the float, rotted reed laid in crosswise courses under a hand of clear water, and a boot goes through it where the courses have parted."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "flood-boat",
+   "ground": [
+    "heights",
+    "loose-footing"
+   ],
+   "note": "The scree above the shore is loose black stone and slides with every step, and the grey bundles of the boat are the only thing on the slope with any hold in it."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 24,
+   "of": [
+    {
+     "creature": "quay-raider",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "lake-diver",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "float-hunter",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "lake-elder",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "shoal-captain",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "basin-turtle",
+     "kinds": [
+      "turtle"
+     ]
+    },
+    {
+     "creature": "rootcutter-crab",
+     "kinds": [
+      "turtle"
+     ]
+    },
+    {
+     "creature": "tongue-frog",
+     "kinds": [
+      "amphibian"
+     ]
+    },
+    {
+     "creature": "reed-constrictor",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "lake-grebe",
+     "kinds": [
+      "bird",
+      "swarm"
+     ]
+    },
+    {
+     "creature": "net-cormorant",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "shore-caracara",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "spiny-shoal",
+     "kinds": [
+      "fish",
+      "swarm"
+     ]
+    },
+    {
+     "creature": "the-reedback-turtle",
+     "kinds": [
+      "turtle"
+     ]
+    },
+    {
+     "creature": "sagskin-the-lake-frog",
+     "kinds": [
+      "amphibian"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "smelt-oil-dressing",
+   "name": "Smelt-Oil Dressing",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "A strip of reed-pith cloth soaked in lamp-smelt oil with a pinch of crushed lake bitter, bound over the small bites of a spineback school the way the Gutting Steps dress them. It stops bleeding and does nothing for poison or for a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 7400,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 372,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "cooking-oil",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 6
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "silverside-broth",
+   "name": "Silverside Broth",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "Fresh silverside simmered with greens until the pot sets, ladled out hot on the Reed Quay to the boat crews coming off a cold crossing. It mends a body slowly after a fall or a soaking, and leaves poison and open cuts to other remedies.",
+   "heals": 1860,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 9800,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 410,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fish",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 4
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "dried-bitter-antidote",
+   "name": "Dried Bitter Antidote",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "Dried lake bitter steeped in vinegar and drunk to the dregs, which purges the stomach of whatever it was given and ends the poisoning. It will not close a wound, and it is hard on a stomach that has nothing to purge.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 12100,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 440,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 3
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "quay-cordial",
+   "name": "Quay Cordial",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "Lamp-smelt oil stirred into hot water with a pinch of black pepper, the crews' drink at the first light of a crossing. It clears the wind from a fighter who has been winded and plants his feet, and it will not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 13400,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 480,
+    "minutes": 70,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "cooking-oil",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 3
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "drift-cast-net",
+   "name": "Drift Cast Net",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A net of twisted reed cord with stone weights round the hem, thrown by the crews at a shoal and, on the planks, at a swimmer who comes up over the edge. It ties up both legs and does not let go quickly.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 7900,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 400,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 12
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "scum-bead-phial",
+   "name": "Scum-Bead Phial",
+   "floor": 24,
+   "rarity": "common",
+   "kind": "venom-phial",
+   "describe": "A clay phial of crushed green scum, stoppered with a plug of reed pith and kept well away from the kitchens. Broken on a fighter it poisons him for a long while, and the poison does not care whether the scum was ever eaten.",
+   "puts": "poisoned",
+   "lasts_ticks": 450,
+   "price": 9100,
+   "sold_by": [
+    "panareze-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 420,
+    "minutes": 45,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 2
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-hearth-end-room",
+   "name": "Hearth End Room",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 23400,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 4,
+   "describe": "A room in the last house of a row, against the wall of the clay hearth-house bedded on quay-sand, so that the reed floor is warm underfoot and the mats smell of dry smoke.",
+   "drawback": "The keeper rakes the hearth at dusk and the whole row wakes to the sound, and the room has no window but the door."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-lamp-pole-room",
+   "name": "Lamp Pole Room",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 33800,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room under a window pole, with the clay cup of oil hung outside the wall on its horn hook, so that the window is a ring of light on the water at dusk and a bar of grey on the Brim at dawn.",
+   "drawback": "The cup is lit at dusk by whoever has the last boat in, and the room is never quite dark."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-trough-loft",
+   "name": "Trough Loft",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 27900,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "curing-rack"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft over the Brine Trough with a rack across the beams for fish brought up from the salting, so that the tenants sleep among the hung bleak with the stave benches creaking below them.",
+   "drawback": "Salt creeps up through the boards and furs every iron thing in the room, and the cooks begin at five."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-quay-mat-room",
+   "name": "Quay Mat Room",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 21200,
+   "price": null,
+   "beds": 3,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room made of three bundles' width of mat at the root of the Reed Quay, with the long creak of the pier's lashings running through the floor from end to end.",
+   "drawback": "There is no sleeping through the creak for a stranger for the first two days, and the room lifts a hand's breadth on every swell."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-third-row-room",
+   "name": "Third Row Room",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 25400,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room in the third row of houses with a bench under the thatch for mending nets, and its frame of bundled reed standing a hand clear of the water.",
+   "drawback": "The row's lane is strewn with quay-sand each spring and the grit works through the mats into the bedding."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-thatch-end-room",
+   "name": "Thatch End Room",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "let-room",
+   "rent_weekly": 30600,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room under the thatch at the outer end of the island, the roof a hand thick over the beams and a window on the bay where the boats swing round to face the Brim at first light.",
+   "drawback": "The wind off the rim comes straight through the window in the afternoons, and the thatch above the bed is loud in a gale."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-salters-frontage",
+   "name": "Salter's Frontage",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "lease",
+   "rent_weekly": 196000,
+   "price": null,
+   "beds": 5,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "curing-rack",
+    "shopfront",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The frontage of a household of salters on the lane, with a shopfront on the street, a salt-room behind it and long tables where the catch is packed down before it goes to the Racks, and a clay hearth bedded on quay-sand at the end of the row.",
+   "drawback": "The salt weighs on the floor, and the frame under the salt-room sits a hand lower in the water than the rest of the house."
+  },
+  {
+   "card": "dwelling",
+   "id": "panareze-netmakers-frontage",
+   "name": "Netmaker's Frontage",
+   "floor": 24,
+   "zone": "panareze",
+   "rung": "lease",
+   "rent_weekly": 168000,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench",
+    "dock"
+   ],
+   "furnish_slots": 6,
+   "describe": "A frontage on the Reed Quay side where nets are knotted from twisted reed cord and hung to dry on the poles, with a landing of its own and a kitchen that cooks on the hearth-house fire at the row's end.",
+   "drawback": "The boats are moored stern-in along the lane end at first light, and the market goes on under the window."
+  },
+  {
+   "card": "dwelling",
+   "id": "parted-float-mat-yard-room",
+   "name": "Mat Yard Room",
+   "floor": 24,
+   "zone": "parted-float",
+   "rung": "let-room",
+   "rent_weekly": 21900,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room at the end of the mat yard, roofed with a lean-to of reed against the wall of the well-head, and with the lake standing a step below the door.",
+   "drawback": "When the lake is high the water comes up the matted steps in the night and the mats go down the stair with it."
+  },
+  {
+   "card": "dwelling",
+   "id": "parted-float-ferry-loft",
+   "name": "Ferry Loft",
+   "floor": 24,
+   "zone": "parted-float",
+   "rung": "let-room",
+   "rent_weekly": 29300,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft over the ferry stage, with the island a low oval on the water from the window and the ferry putting off for it at every light.",
+   "drawback": "The stage is hammered and shouted over from before dawn, and the loft shakes with every rope thrown."
+  },
+  {
+   "card": "dwelling",
+   "id": "parted-float-stair-foot-house",
+   "name": "Stair Foot House",
+   "floor": 24,
+   "zone": "parted-float",
+   "rung": "lease",
+   "rent_weekly": 232000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 8,
+   "describe": "The house at the foot of the stone-lined well-head, on the only ground on the lake that does not rise and fall, with a cellar cut into the shingle beside the stair and a kitchen that bakes on a hearth of stone.",
+   "drawback": "The cellar stands a hand above the water in a dry autumn and a hand under it in a wet one, and nothing in it is ever quite dry."
+  },
+  {
+   "card": "dwelling",
+   "id": "parted-float-shingle-house",
+   "name": "Shingle House",
+   "floor": 24,
+   "zone": "parted-float",
+   "rung": "lease",
+   "rent_weekly": 151000,
+   "price": null,
+   "beds": 4,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "bench"
+   ],
+   "furnish_slots": 6,
+   "describe": "A house of reed over shingle where the float grounded, with roots through the floor and a bench along the wall where lines are spliced for the ferry, half island and half land.",
+   "drawback": "The reed that rooted through the floor lifts the boards, and the house is never level for long."
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Lake Elder. An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He goes behind the line putting a spoonful into whoever is hurt, and a line that has lost him does not get up again.
+
+world {
+    monster "Lake Elder" {
+        level 27
+        col-min 34277
+        col-max 35500
+        drop "Elder Herb Bag" chance=550 quantity=1
+        drop "Bone Spoon" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "lake-elder-hand-dipping-into-the-bag"
+
+    // He takes a spoonful from his own bag, steeps it in a cup of the lake and stands straighter for it.
+    ability "lake-elder-steeped-draught" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=18 resolve=1 recovery=22
+        cost stamina=6
+        effect "heal" share=200 who="actor"
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A pinch of dried lake bitter flung in the face of the nearest fighter, who gasps and cannot breathe it out.
+    ability "lake-elder-bitter-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "winded" ticks=70
+            }
+        }
+        telegraph at=0 cue="lake-elder-hand-dipping-into-the-bag" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "lake-elder-herb-staff" slot="jaws" natural=#true {
+        weapon family="elder-staff" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lake-elder-steeped-draught"
+        grants "lake-elder-bitter-flick"
+    }
+
+    equipment "lake-elder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Leave him and the line does not fall, so go past the front rank to him. He is slow and light and never in the front, and he does not run far.
+    species "lake-elder" body="humanoid" doctrine="support" bulk=700 tags="humanoid guardian" mirrors-monster="Lake Elder" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-elder-herb-staff"
+        natural "lake-elder-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lake-elder-hand-dipping-into-the-bag" "a hand dipping into the bag"
+    term "ability" "lake-elder-steeped-draught" "steeped draught"
+    term "ability" "lake-elder-bitter-flick" "bitter flick"
+    term "equipment" "lake-elder-herb-staff" "herb staff"
+    term "species" "lake-elder" "lake elder" plural="lake elders"
+}

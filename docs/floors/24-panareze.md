@@ -2,7 +2,7 @@
 
 One lake, reed beds and a town laid on the water. The rich floor of the Lakes and the North.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/24/` and `content/cards/pack-24/`, and not yet listed in
 `content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
 [SPINE.md](SPINE.md) and its roster in [21-30-stratum.md](21-30-stratum.md); this book keeps
 the design the content will not state.
@@ -465,3 +465,30 @@ laid the first floor of the island nobody tells.
   Landing, Burnt Row and the Gutting Steps as places the sketch did not name; quay-sand as the name
   for the fall; and the black gravel under the falls of 23 as what the grit becomes.
 - **Against the spine.** None.
+- **In the content, where the compiler or the importer cannot say what the book says.**
+  - *Settlements and places.* The stair comes up at Parted Float, which is a village, and Panareze is
+    the town, a ferry road of forty-five minutes away; Second Landing has no settlement of its own and
+    is a place on Burn Foot, with First Landing's piles and the flats, where the turtle lies and the
+    Stack's door is. The six open zones are the Outer Bay, the Cut Beds (the east bank, with the Tied
+    Bed as a hidden room in it), the Shaken Mat, Burn Foot, and the hidden Sunk Float and Flood Boat;
+    the Reed Hall is the boss room. The tower's three levels are the Leaning Stack (the Wet Stair), the
+    Landings and the Column Stair under the hall, since the hall is the boss room. The Beds are fished
+    from the Shaken Mat. The stair starts from the Sillgate, floor 23's boss room.
+  - *Creatures.* A creature's weapon carries no reach and no card can pull: the Tongue Frog's tongue
+    tears the fighter off balance and does not draw him a band, the Lake Diver's haul pushes one band
+    and soaks, the Float Hunter's cord is a net, the Lake Elder's spoon heals only himself, and the
+    Shoal Captain's drum hastens only himself. The Elder and the Captain fight under doctrines that
+    throw only a basic blow, so their own moves are met in the codex and not in a fight. The Reed
+    Constrictor has the stock `bite` family the stratum page gives it, and the content does not say that
+    it does not bite. The amphibian body has one part for both hind legs, so Sagskin's `hindlegs` is
+    broken and gives the folded hide; the import grants every move through the first weapon, the
+    tongue, so breaking the legs removes no move and the content does not say that it stops the spring.
+    The Reedback Turtle's rim is its `shell` part, and breaking it removes none either.
+  - *Game and waters.* A game has one range of hours, so the Bed Rat keeps to the dusk and not the
+    dawn; stalking needs an unsafe field, so the Reed Coot is stalked in the Outer Bay, the Bed Rat in
+    the Cut Beds and the Flat Goose at Burn Foot. Nothing says in which months the Brim thins to a
+    sheet, so that stays in the words.
+  - *Additions.* The book's judgement list names six ingredients; the content adds Thread Weed, Reed
+    Shoot and Sedge Nut, the thread weed, reed base and flat sedge of the food web, with the dishes and
+    finds they give. Floor 22's book names its tower the Brim, which is also this lake's sill; this floor
+    keeps the sill and calls the vista the Brim Fold.

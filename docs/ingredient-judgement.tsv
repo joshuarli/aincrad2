@@ -806,3 +806,26 @@ Salmon Fat	spice	23	safe-raw				Safe raw; analogue: rendered salmon fat
 Alder-Smoked Roe	fish	23	safe-raw				Safe raw; analogue: smoked salmon roe
 Roe Bait	bait	23	safe-raw				Safe raw; analogue: salmon roe
 Crayfish Bait	bait	23	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish flesh carries lung-fluke cysts and the bait is not eaten uncooked.
+Cured Silverside	fish	24	safe-raw				Safe raw; analogue: salt-cured fish
+Lily Meal	grain	24	safe-raw				Safe raw; analogue: ground water-lily seed
+Lily Mash Bait	bait	24	safe-raw				Safe raw; analogue: soaked seed paste
+Gutting Offal Bait	bait	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw fish offal carries fluke and gut germs and is not eaten uncooked.
+Midge Larva Bait	bait	24	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae out of the straw soup carry gut germs, and they are cooked before anyone eats them.
+Lily Nut	grain	24	safe-raw				Safe raw; analogue: water-lily seed (fox nut)
+Lake Beads	greens	24	safe-raw				Safe raw; analogue: freshwater jelly alga (nostoc type)
+Scum Bead	greens	24	poisonous-raw	violent-sickness		none	Scum bead is a green-scum look-alike of the lake beads, and it sickens violently whether it is eaten raw or cooked.
+Lake Bitter	greens	24	dangerous-unless-prepared	food-poisoned		boil	Too much raw lake bitter purges the gut, and it is dried and steeped hot before it is taken.
+Weed Shrimp	fish	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw weed shrimp carry fluke cysts and gut germs and are cooked through before they are eaten.
+Mat Snail	fish	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw mat snails carry lungworm and are never eaten uncooked.
+Thread Weed	greens	24	safe-raw				Safe raw; analogue: pondweed
+Reed Shoot	greens	24	safe-raw				Safe raw; analogue: reed shoot
+Sedge Nut	sweet	24	safe-raw				Safe raw; analogue: sedge tuber (tiger nut type)
+Burn Sculpin	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bed Bleak	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bay Silverside	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lamp Smelt	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bed Shiner	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Burn Char	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Underfloor	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spray Char	fish	24	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bay Sturgeon	fish	24	dangerous-unless-prepared	food-poisoned		dress	Sturgeon flesh is good, but its roe is poisonous and must be taken out and the fish cooked.

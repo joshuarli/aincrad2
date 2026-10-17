@@ -1,0 +1,8 @@
+pack "world"
+
+quest "A Spear Taken Dry" {
+    location "Panareze"
+    needs "Dry Raider Spear"
+    quantity 1
+    reward "Dry-Spear Harpoon"
+}

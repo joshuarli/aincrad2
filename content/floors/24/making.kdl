@@ -1,0 +1,240 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 24 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "smelt-oil-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Smelt-Oil Dressing" qty=2
+    difficulty 372
+    minutes 50
+    ingredient "Cooking Oil" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 6
+    in-book "Sturgeon Leather"
+}
+
+recipe "silverside-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Silverside Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "fish" 1
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    in-book "Bitter and Mash"
+}
+
+recipe "dried-bitter-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Dried Bitter Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "fibre" 3
+    in-book "Bitter and Mash"
+}
+
+recipe "quay-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Quay Cordial" qty=2
+    difficulty 480
+    minutes 70
+    ingredient "Cooking Oil" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 3
+    in-book "Bitter and Mash"
+}
+
+recipe "drift-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Drift Cast Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 12
+    in-book "Sturgeon Leather"
+}
+
+recipe "scum-bead-phial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Scum-Bead Phial" qty=2
+    difficulty 420
+    minutes 45
+    ingredient-of "greens" 1
+    fuel "fibre" 2
+    part "pot" 1
+    in-book "Bitter and Mash"
+}
+
+recipe "make-holdweir-fish-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Holdweir Fish Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 520
+    fuel "fibre" 160
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-quay-boat-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Quay Boat-Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-willow-fowling-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Willow Fowling Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 520
+    fuel "fibre" 160
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-stair-carried-sword" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stair-Carried Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 520
+    fuel "fibre" 160
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-steps-gutting-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Steps Gutting Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 520
+    fuel "fibre" 160
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-stook-billhook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Stook Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 520
+    fuel "fibre" 160
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-rack-post-maul" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Rack-Post Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-sturgeon-club" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Sturgeon Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "fibre" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Under the Thatch"
+}
+
+recipe "make-scute-studded-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Scute-Studded Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Sturgeon Leather"
+}
+
+recipe "make-lashed-reed-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Lashed-Reed Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Sturgeon Leather"
+}
+
+pages "Bitter and Mash" {
+    teaches "silverside-broth"
+    teaches "dried-bitter-antidote"
+    teaches "quay-cordial"
+    teaches "scum-bead-phial"
+}
+
+pages "Sturgeon Leather" {
+    teaches "smelt-oil-dressing"
+    teaches "drift-cast-net"
+    teaches "make-scute-studded-bracers"
+    teaches "make-lashed-reed-gaiters"
+}
+
+pages "Under the Thatch" {
+    teaches "make-holdweir-fish-spear"
+    teaches "make-quay-boat-hook"
+    teaches "make-willow-fowling-bow"
+    teaches "make-stair-carried-sword"
+    teaches "make-steps-gutting-knife"
+    teaches "make-stook-billhook"
+    teaches "make-rack-post-maul"
+    teaches "make-sturgeon-club"
+}
+

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Tongue Frog. A frog a forearm long, olive and thick-bodied, with folds of skin at the neck and flank. Its tongue reaches the length of a long spear.
+
+world {
+    monster "Tongue Frog" {
+        level 26
+        col-min 34277
+        col-max 35300
+        drop "Frog Skin Fold" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "tongue-frog-throat-swelling"
+    cue "tongue-frog-mouth-opening-on-the-belt"
+    cue "tongue-frog-tongue-leaving-the-mouth"
+
+    // The tongue goes out the length of a long spear, takes hold of the belt and tears the fighter off his balance.
+    ability "tongue-frog-belt-snatch" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="tongue-frog-throat-swelling" specificity=1
+        telegraph at=10 cue="tongue-frog-mouth-opening-on-the-belt" specificity=2
+        telegraph at=18 cue="tongue-frog-tongue-leaving-the-mouth" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The tip of the tongue slaps across the hands that hold a weapon and throws them off their line.
+    ability "tongue-frog-weapon-flick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="tongue-frog-throat-swelling" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "tongue-frog-lashing-tongue" slot="jaws" natural=#true {
+        weapon family="lashing-tongue" power=4 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "tongue-frog-belt-snatch"
+        grants "tongue-frog-weapon-flick"
+    }
+
+    equipment "tongue-frog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The throat swells before the tongue comes. It snatches at the weapon hand or the belt and tears the fighter off balance, so keep out of the line from the throat.
+    species "tongue-frog" body="amphibian" doctrine="thrower" bulk=400 tags="amphibian skirmisher" mirrors-monster="Tongue Frog" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tongue-frog-lashing-tongue"
+        natural "tongue-frog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tongue-frog-throat-swelling" "the throat swelling under the jaw"
+    term "cue" "tongue-frog-mouth-opening-on-the-belt" "the mouth opening toward a fighter's belt"
+    term "cue" "tongue-frog-tongue-leaving-the-mouth" "the tongue leaving the mouth"
+    term "ability" "tongue-frog-belt-snatch" "belt snatch"
+    term "ability" "tongue-frog-weapon-flick" "weapon flick"
+    term "equipment" "tongue-frog-lashing-tongue" "tongue"
+    term "species" "tongue-frog" "tongue frog" plural="tongue frogs"
+}
