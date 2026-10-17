@@ -222,7 +222,7 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
         if alone { connected(&check, *number, floor); }
         climb(&check, *number, floor, &before, &bounds);
         shelf(&check, *number, floor, &before, &bounds);
-        lodgings(&check, *number, floor, &bounds);
+        lodgings(&check, *number, floor, &bounds, alone);
         imported(&check, *number, floor);
     }
     near_copies(&check, parts);
@@ -816,7 +816,7 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
 }
 
 /// More places to live: let rooms and leases, with the beds the request counts.
-fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
+fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds, alone: bool) {
     let part = format!("floor-{number:02}-places");
     if floor.dwellings.is_empty() { return; }
     let towns: Vec<String> = check.world.floors.iter().filter(|def| def.number == number).flat_map(|def| &def.locations).map(|place| &check.world.locations[place.index()]).filter(|place| matches!(place.kind, LocationKind::Town | LocationKind::Village)).map(|place| hyphenated(&place.name)).collect();
@@ -828,6 +828,7 @@ fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
         if !card.rent_weekly.is_some_and(|weekly| within(weekly, rent)) || card.price.is_some() { wrong(format!("its weekly rent is {}..{} and it has no price", rent.0, rent.1)); }
         if !within(card.beds, (1, 6)) || !within(card.comfort, (1, 5)) || !within(card.furnish_slots, (2, 8)) { wrong("is off its scales: beds 1..6, comfort 1..5, furnish_slots 2..8".to_owned()); }
         if card.features.iter().any(|feature| !FEATURES.contains(&feature.as_str())) || card.features.iter().collect::<BTreeSet<_>>().len() != card.features.len() { wrong("its features are of the request's list, none twice".to_owned()); }
+        if alone && card.features.iter().any(|feature| feature == "garden") { wrong("has a garden, whose plot the tree cannot hold before the dwelling exists; take lodgings.kdl over by hand to add one".to_owned()); }
         if card.name.trim().is_empty() || card.describe.trim().is_empty() || card.drawback.trim().is_empty() { wrong("has a name, a describe and a drawback".to_owned()); }
     }
     let count = |rung: Tenure| floor.dwellings.iter().filter(|card| card.rung == rung).count();
@@ -1190,8 +1191,19 @@ mod tests {
         let Some(Card::Dwelling(mut card)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Dwelling(card) if card.rung == rung)) else { panic!("floor 10 has such a dwelling") };
         (card.rent_weekly, card.price) = (Some(rent), None);
         let held = Floor { dwellings: vec![&card], ..Floor::default() };
-        lodgings(&check, floor, &held, &bounds(floor).unwrap());
+        lodgings(&check, floor, &held, &bounds(floor).unwrap(), false);
         said(&check, "weekly rent")
+    }
+
+    #[test]
+    fn a_dwelling_of_a_floor_the_frontier_pack_describes_alone_has_no_garden() {
+        let Some(Card::Dwelling(card)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Dwelling(card) if card.features.iter().any(|feature| feature == "garden"))) else { panic!("floor 10 has a dwelling with a garden") };
+        let held = Floor { dwellings: vec![&card], ..Floor::default() };
+        for (alone, refused) in [(true, 1), (false, 0)] {
+            let check = probe();
+            lodgings(&check, 11, &held, &bounds(11).unwrap(), alone);
+            assert_eq!(said(&check, "has a garden").len(), refused, "alone: {alone}");
+        }
     }
 
     #[test]
@@ -1443,7 +1455,7 @@ mod tests {
             chosen.push(card);
         }
         let held = Floor { dwellings: chosen.iter().collect(), ..Floor::default() };
-        lodgings(&check, 85, &held, &bounds);
+        lodgings(&check, 85, &held, &bounds, false);
         said(&check, "beds")
     }
 

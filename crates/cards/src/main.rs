@@ -43,7 +43,9 @@ Commands:
       --into is the content tree to read what exists from and to write into; --dry-run says what
       would be written and changes nothing.
       A frontier pack (parts named floor-NN-bestiary, -country, -places) is given beside the arsenal
-      pack whose floors it rewrites, and the two are written as one. A floor the tree keeps by hand
+      pack whose floors it rewrites, and the two are written as one; the parts of a floor above the
+      tenth need no arsenal pack and are written over the town, vendors and materials the tree holds
+      for that floor. A floor the tree keeps by hand
       gets only its new places to live, unless --deepen names it: then its field boss, new creatures
       and labyrinth levels are written too, in files of their own, and every way kept by hand that
       would skip the levels now written between two places of its climb is taken out of its file.
