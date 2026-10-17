@@ -68,7 +68,7 @@ world {
         makes "Landing Smoked Eel" qty=1
         difficulty 454
         minutes 100
-        ingredient "Drain Eel" 2
+        ingredient "Drain Eel" 1
         ingredient "Salt" 1
         servings 4
         in-book "The Long Hearth"
