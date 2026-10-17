@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Strip Loft" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 35500
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the end of the Racks, where the cull is hung to dry, with poles of fell birch across the rafters for the strips and a bone-fat lamp in a niche; the wind comes through the slats and the meat above the bed turns black and thin as board."
+    drawback "The strips drip in the thaw weeks and the loft smells of blood and tallow for the whole of them."
+}
+
+dwelling "The Lake House Shelf Room" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 47900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A bay of the Lake House's own wall, cut into shelves round the one hearth and shut off from the hall with a hide, where a lodger sleeps with his boots in his arms and has the year's marks cut along the wall at his shoulder."
+    drawback "The hall is read aloud on the evening the order is drawn, and the hide stops none of it."
+}
+
+dwelling "The Antler House" {
+    location "Sledgemark"
+    rung "lease"
+    rent-weekly 241100
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A low turf house on the track with a frame of bent birch and cast antler, a hide for a door and a stone slab for a hearth, with a rack of antler tines across the roof-tree for strips and a bench along the lee wall, and a yard behind it walled in turf against the wind."
+    drawback "The turf wall of the yard is rebuilt every autumn and the drift builds on the lee side of it all winter, so that the door is dug out each morning."
+}
+
+dwelling "The Cull Yard House" {
+    location "Sledgemark"
+    rung "deed"
+    price 21510000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The longest house on the shore, built against the wall of the Cull Yard with its back to the wind, framed in antler and fell birch and roofed in double turf, with a cellar cut into the frozen gravel below the hearth, a kitchen with a stone slab, a bench in the window that looks over the yard to the Stalks, and a turf-walled yard at the gable."
+    drawback "The yard on the other side of the wall is used on the day of the counting and the marking, and nobody in the house sleeps through it."
+}
+
+dwelling "The Runner Shed Room" {
+    location "Holefast"
+    rung "let-room"
+    rent-weekly 30500
+    beds 1
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A room partitioned off the end of a sledge shed, with the long runners of the idle sledges racked along the wall and a floor of beaten gravel, where the lodger shares the shed's warmth with a team's dogs."
+    drawback "The dogs are fed at first light and the shed has no door that shuts them out."
+}
+
+dwelling "The Chisel House" {
+    location "Holefast"
+    rung "lease"
+    rent-weekly 205300
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of a family of fishers at the edge of the camp, turf over a frame of antler on the stone above the shelf, with a kitchen that uses the hearth's long fire, a cellar cut into the stone for the frozen catch, and a bench along the wall where the chisels are ground."
+    drawback "The ice is cut at the hole outside the door in all weathers, and the iron rings on the stone from before light."
+}
