@@ -1915,9 +1915,7 @@
         {
           "part": "abdomen",
           "drop": null,
-          "disables": [
-            "fig-hornet-edge-sting"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2007,9 +2005,7 @@
         {
           "part": "left-wing",
           "drop": null,
-          "disables": [
-            "mason-wasp-keeping-sting"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2097,9 +2093,7 @@
         {
           "part": "front",
           "drop": null,
-          "disables": [
-            "false-fig-eye-burst"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2190,16 +2184,12 @@
         {
           "part": "left-wing",
           "drop": null,
-          "disables": [
-            "fruit-bat-rising-rake"
-          ]
+          "disables": []
         },
         {
           "part": "right-wing",
           "drop": null,
-          "disables": [
-            "fruit-bat-wind-buffet"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2366,10 +2356,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "hawk-moth-blossom-snare",
-            "hawk-moth-tongue-lash"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2452,9 +2439,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "windfall-boar-sour-gore"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2542,9 +2527,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "wall-boar-tusk-rip"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2635,9 +2618,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "wall-adder-chink-strike"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2726,9 +2707,7 @@
         {
           "part": "tail",
           "drop": null,
-          "disables": [
-            "channel-snake-tail-slap"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2812,9 +2791,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "fig-snake-quiet-bite"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2897,9 +2874,7 @@
         {
           "part": "hindlegs",
           "drop": null,
-          "disables": [
-            "stair-frog-leap-back"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2982,9 +2957,7 @@
         {
           "part": "body",
           "drop": null,
-          "disables": [
-            "seep-newt-skin-weep"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -3084,9 +3057,7 @@
           {
             "part": "abdomen",
             "drop": "paper-queen-s-sting",
-            "disables": [
-              "the-paper-queen-turn-sting"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -3213,7 +3184,7 @@
           "boldness": 850,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Fights from the press-beam and then from the lintel of the stair, and wraps one fighter in her wings each time she comes down. The drop is the whole of her danger, and the claw she holds a fighter by is the part that takes it out."
+          "notes": "Fights from the press-beam and then from the lintel of the stair, and wraps one fighter in her wings each time she comes down. The drop is the whole of her danger, and the claw she holds a fighter by is the part to break."
         },
         "group_min": 1,
         "group_max": 1,
@@ -3223,11 +3194,7 @@
           {
             "part": "left-wing",
             "drop": "roost-mother-s-thumb-claw",
-            "disables": [
-              "the-roost-mother-screw-drop",
-              "the-roost-mother-round-drop",
-              "the-roost-mother-lintel-wrap"
-            ]
+            "disables": []
           }
         ],
         "drops": [],

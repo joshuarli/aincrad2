@@ -23,9 +23,9 @@ world {
         col 127000
         raid-min-level 13
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Door" hp=1960
-        phase 2 below-hp=650 pattern="The Hearth" hp=1960
-        phase 3 below-hp=300 pattern="The Hall" hp=1680
+        phase 1 below-hp=1000 pattern="The Door" hp=980
+        phase 2 below-hp=650 pattern="The Hearth" hp=980
+        phase 3 below-hp=300 pattern="The Hall" hp=840
     }
 }
 
@@ -227,10 +227,10 @@ battle {
         attribute "experience" 13
         attribute "will" 17
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8974
-        scale "blood" 6730
-        scale "shock" 4487
-        scale "poise" 4487
+        scale "vitality" 4487
+        scale "blood" 3365
+        scale "shock" 2243
+        scale "poise" 2243
         natural "the-hall-hob-hide"
         carries "the-hall-hob-billhook"
         carries "the-hall-hob-poker"

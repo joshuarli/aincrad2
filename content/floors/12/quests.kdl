@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Billhook" {
+    location "Sedley's Cross"
+    needs "Deepsett Badger's Right Foreclaw"
+    quantity 1
+    reward "Sett-Claw Billhook"
+}

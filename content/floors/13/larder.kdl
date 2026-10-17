@@ -1,0 +1,350 @@
+pack "world"
+
+item "Green Fig" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 380
+    sell-price 95
+}
+
+ingredient "Green Fig" {
+    group "fruit"
+    from how="forage" id="Ashby's Figs"
+    raw-risk "food-poisoned" chance=350
+    prepare "boil"
+}
+
+item "Venn Smoked Fig" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 455
+    sell-price 113
+}
+
+ingredient "Venn Smoked Fig" {
+    group "fruit"
+    from how="shop" id="venns-yard-grocer"
+}
+
+item "Orsley Oil" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 757
+    sell-price 189
+}
+
+ingredient "Orsley Oil" {
+    group "spice"
+    from how="shop" id="venns-yard-grocer"
+}
+
+item "Windfall Boar Loin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 557
+    sell-price 139
+}
+
+ingredient "Windfall Boar Loin" {
+    group "red-meat"
+    from how="drop" id="Windfall Boar"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Fig Paste Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 238
+    sell-price 59
+}
+
+ingredient "Fig Paste Bait" {
+    group "bait"
+    from how="shop" id="venns-yard-general"
+}
+
+item "Olive Cake Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 238
+    sell-price 59
+}
+
+ingredient "Olive Cake Bait" {
+    group "bait"
+    from how="quest" id="paper-for-the-trays"
+}
+
+recipe "yard-fig-and-almond-bar" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yard Fig and Almond Bar" qty=1
+    difficulty 455
+    minutes 70
+    ingredient "Venn Smoked Fig" 2
+    ingredient "Orsley Almond" 2
+    servings 4
+    in-book "What the Baskets Held"
+}
+
+recipe "lisle-bay-snails" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lisle Bay Snails" qty=1
+    difficulty 462
+    minutes 70
+    ingredient "Wall Snail" 2
+    ingredient "Weep Bay Leaf" 1
+    ingredient "Cooking Oil" 1
+    step "boil"
+    servings 3
+    in-book "What the Baskets Held"
+}
+
+item "Chicory and Olives" {
+    rarity "common"
+    kind "food"
+    buy-price 2870
+    sell-price 717
+}
+
+dish "Chicory and Olives" {
+    savour "greens"
+    price 2870
+}
+
+recipe "chicory-and-olives" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chicory and Olives" qty=1
+    difficulty 459
+    minutes 60
+    ingredient "Orsley Olive" 2
+    ingredient "Strip Chicory" 2
+    ingredient "Cooking Oil" 1
+    step "soak"
+    servings 4
+    in-book "What the Baskets Held"
+}
+
+item "Partridge with Fig" {
+    rarity "common"
+    kind "food"
+    buy-price 3180
+    sell-price 795
+}
+
+dish "Partridge with Fig" {
+    savour "red-meat"
+    price 3180
+}
+
+recipe "partridge-with-fig" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Partridge with Fig" qty=1
+    difficulty 466
+    minutes 80
+    ingredient "Game Bird" 2
+    ingredient "Orsley Fig" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "What the Baskets Held"
+}
+
+item "Wall Rabbit with Mallow" {
+    rarity "common"
+    kind "food"
+    buy-price 3090
+    sell-price 772
+}
+
+dish "Wall Rabbit with Mallow" {
+    savour "red-meat"
+    price 3090
+}
+
+recipe "wall-rabbit-with-mallow" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Rabbit with Mallow" qty=1
+    difficulty 468
+    minutes 75
+    ingredient "Field Hare" 2
+    ingredient "Strip Mallow" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "What the Baskets Held"
+}
+
+item "Crucian in Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 2960
+    sell-price 740
+}
+
+dish "Crucian in Oil" {
+    savour "fish"
+    price 2960
+}
+
+recipe "crucian-in-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crucian in Oil" qty=1
+    difficulty 462
+    minutes 60
+    ingredient "Tank Crucian" 2
+    ingredient "Orsley Oil" 1
+    ingredient "Weep Bay Leaf" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "What the Baskets Held"
+}
+
+item "Dormice with Figs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 9400
+    sell-price 2350
+}
+
+dish "Dormice with Figs" {
+    savour "red-meat"
+    price 9400
+}
+
+recipe "dormice-with-figs" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Dormice with Figs" qty=1
+    difficulty 650
+    minutes 90
+    ingredient "Fat Dormouse" 3
+    ingredient "Orsley Fig" 2
+    ingredient "Orsley Oil" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "What the Baskets Held"
+}
+
+item "Eel and Bay" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 9120
+    sell-price 2280
+}
+
+dish "Eel and Bay" {
+    savour "fish"
+    price 9120
+}
+
+recipe "eel-and-bay" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Eel and Bay" qty=1
+    difficulty 658
+    minutes 90
+    ingredient "Weep Eel" 2
+    ingredient "Weep Bay Leaf" 1
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "What the Baskets Held"
+}
+
+item "The Drop-Morning Pot" {
+    rarity "rare"
+    kind "food"
+    buy-price 15900
+    sell-price 3975
+}
+
+dish "The Drop-Morning Pot" {
+    savour "red-meat"
+    price 15900
+}
+
+recipe "the-drop-morning-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "The Drop-Morning Pot" qty=1
+    difficulty 842
+    minutes 110
+    ingredient "Windfall Boar Loin" 2
+    ingredient "Orsley Fig" 4
+    ingredient "Weep Bay Leaf" 1
+    ingredient "Orsley Oil" 1
+    ingredient "Salt" 1
+    servings 6
+    in-book "What the Baskets Held"
+}
+
+item "The Rent Table" {
+    rarity "epic"
+    kind "food"
+    buy-price 15900
+    sell-price 3975
+}
+
+dish "The Rent Table" {
+    savour "fish"
+    price 15900
+}
+
+recipe "the-rent-table" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Rent Table" qty=1
+    difficulty 950
+    minutes 90
+    ingredient "Old Ledger" 1
+    ingredient "Wall Walker" 1
+    ingredient "Windfall Boar Loin" 3
+    ingredient "Orsley Fig" 4
+    ingredient "Orsley Olive" 2
+    ingredient "Orsley Oil" 2
+    step "soak"
+    servings 12
+    in-book "What the Baskets Held"
+}
+
+recipe "yard-fig-wine" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Yard Fig Wine" qty=1
+    difficulty 640
+    minutes 60
+    ingredient "Orsley Fig" 6
+    ingredient "Leaven" 1
+    batch-days 10
+    ages #true
+    needs-cask #true
+    in-book "Houseleek and Maidenhair"
+}
+
+recipe "wall-weep-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wall Weep Water" qty=1
+    difficulty 440
+    minutes 15
+    ingredient "Wall Penny" 1
+    in-book "Houseleek and Maidenhair"
+}

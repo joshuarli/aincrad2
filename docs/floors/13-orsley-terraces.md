@@ -380,7 +380,7 @@ loft in a ring, buffeting each rank in turn, and the drop is kept for the end of
 **The Low Roost** the beam is too far for her and she hangs head-down from the lintel of the
 stair, the one place a blade reaches her, and wraps without dropping: the fighter she holds is
 the one nearest the stair. Breaking the thumb-claw of her left wing, the hook she holds a
-fighter by, takes the wrap out of the drop and brings the claw away whole.
+fighter by, brings the claw away whole.
 
 *The false story.* **The Shuttered Light**: that she cannot bear light, as the bats of the
 lower floors cannot, so the raid throws the shutters open to weaken her. A flying fox hangs in

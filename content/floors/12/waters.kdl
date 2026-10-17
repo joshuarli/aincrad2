@@ -1,0 +1,331 @@
+pack "world"
+
+item "Leat Stickleback" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 76
+    sell-price 76
+}
+
+fish "Leat Stickleback" {
+}
+
+item "Leat Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 76
+    sell-price 76
+}
+
+fish "Leat Loach" {
+}
+
+item "Leat Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3030
+    sell-price 3030
+}
+
+fish "Leat Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Press Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 607
+    sell-price 607
+}
+
+fish "Press Roach" {
+}
+
+item "Press Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 672
+    sell-price 672
+}
+
+fish "Press Perch" {
+}
+
+item "Press Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 758
+    sell-price 758
+}
+
+fish "Press Bream" {
+}
+
+item "Moat Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2575
+    sell-price 2575
+}
+
+fish "Moat Carp" {
+}
+
+item "Moat Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3030
+    sell-price 3030
+}
+
+fish "Moat Pike" {
+}
+
+item "Sedley's Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 72240
+    sell-price 72240
+}
+
+fish "Sedley's Eel" {
+    named #true
+    strength 950
+    raw-risk "violent-sickness" chance=400
+    lore "The Cross says it was put in the Parting Pool with the first sluice to keep the pool clean, as eels were put in wells, and that it has been seen on wet nights crossing the paving."
+}
+
+item "Friday Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 72240
+    sell-price 72240
+}
+
+fish "Friday Carp" {
+    named #true
+    strength 950
+    lore "The Corbets stocked the moat with carp for Fridays, and kept this one and never took it."
+}
+
+water "Sedley's Leat" {
+    location "Sedley's Cross"
+    describe "The sour brown water that the terraces above spill over the rim, carried level along the high ground in a stone-banked leat for three miles to end in the Parting Pool at the foot of the Cross steps, where three sluices let it down into three lanes. Nothing lives in it but eels, loach and sticklebacks."
+    stock-per-day 130
+    named-fish "Sedley's Eel"
+    catch "Leat Stickleback" weight=380 min-proficiency=0
+    catch "Leat Loach" weight=370 min-proficiency=300
+    catch "Leat Eel" weight=249 min-proficiency=560 from-hour=19 to-hour=23
+    catch "Sedley's Eel" weight=1 min-proficiency=950 from-hour=20 to-hour=23 weather="rain" bait="Sow Fat Bait"
+}
+
+water "Quarrie's Pond" {
+    location "Quarrie's Press"
+    describe "The pond above the wheel at the Press, where the water of the Leat has stood long enough in the clay and the alder roots to clear. Roach rise in it to anything that falls on the surface, perch hunt them from the weed, and the bream feed in the mud over the old bed."
+    stock-per-day 100
+    catch "Press Roach" weight=450 min-proficiency=0
+    catch "Press Perch" weight=300 min-proficiency=350 from-hour=5 to-hour=9
+    catch "Press Bream" weight=250 min-proficiency=450
+}
+
+water "Corbet's Moat" {
+    location "Corbet's Garth"
+    describe "The moat round Corbet Hall, fed by Corbet's Spring out of the sandstone at the garth's foot, the one sweet water on the floor. The Corbets stocked it with carp for their Fridays and with one pike to keep the carp down, and the yew over it keeps the light off the water."
+    stock-per-day 70
+    named-fish "Friday Carp"
+    catch "Moat Carp" weight=660 min-proficiency=350
+    catch "Moat Pike" weight=339 min-proficiency=640 from-hour=5 to-hour=9
+    catch "Friday Carp" weight=1 min-proficiency=950 from-hour=11 to-hour=15 weather="overcast" bait="Garth Snail Bait"
+}
+
+battle {
+
+    cue "sedleys-eel-slides-off-the-ledge"
+
+    status "work-sedleys-eel-line-knotted" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-sedleys-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sedleys-eel-slides-off-the-ledge" specificity=1
+        telegraph at=12 cue="sedleys-eel-slides-off-the-ledge" specificity=2
+        telegraph at=24 cue="sedleys-eel-slides-off-the-ledge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sedleys-eel-line-knotted"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sedleys-eel-knots-in-the-weed"
+
+    status "work-sedleys-eel-line-chafed" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-sedleys-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sedleys-eel-knots-in-the-weed" specificity=1
+        telegraph at=12 cue="sedleys-eel-knots-in-the-weed" specificity=2
+        telegraph at=24 cue="sedleys-eel-knots-in-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sedleys-eel-line-chafed"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "sedleys-eel-goes-over-the-stones"
+
+    status "work-sedleys-eel-hook-thrown" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-sedleys-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="sedleys-eel-goes-over-the-stones" specificity=1
+        telegraph at=12 cue="sedleys-eel-goes-over-the-stones" specificity=2
+        telegraph at=24 cue="sedleys-eel-goes-over-the-stones" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-sedleys-eel-hook-thrown"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-sedleys-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-sedleys-eel-phase-1"
+        ability "work-sedleys-eel-phase-2"
+        ability "work-sedleys-eel-phase-3"
+    }
+
+    work-bout "work-sedleys-eel" kind="line" title="Sedley's Eel" worker="work-worker" challenge="work-sedleys-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Sedley's Eel" {
+        grades 30 50 70 90
+
+        phase "the eel leaving its ledge" ability="work-sedleys-eel-phase-1" response="work-give-line" cue="sedleys-eel-slides-off-the-ledge" mishap="work-sedleys-eel-line-knotted"
+
+        phase "the eel in the sluice weed" ability="work-sedleys-eel-phase-2" response="work-turn-the-fish" cue="sedleys-eel-knots-in-the-weed" mishap="work-sedleys-eel-line-chafed"
+
+        phase "the eel across the stones" ability="work-sedleys-eel-phase-3" response="work-strike" cue="sedleys-eel-goes-over-the-stones" mishap="work-sedleys-eel-hook-thrown"
+    }
+
+
+
+    cue "friday-carp-lifts-the-weed"
+
+    status "work-friday-carp-line-weeded" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-friday-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="friday-carp-lifts-the-weed" specificity=1
+        telegraph at=12 cue="friday-carp-lifts-the-weed" specificity=2
+        telegraph at=24 cue="friday-carp-lifts-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-friday-carp-line-weeded"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "friday-carp-bores-for-the-mud"
+
+    status "work-friday-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-friday-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="friday-carp-bores-for-the-mud" specificity=1
+        telegraph at=12 cue="friday-carp-bores-for-the-mud" specificity=2
+        telegraph at=24 cue="friday-carp-bores-for-the-mud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-friday-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "friday-carp-rolls-a-bronze-flank"
+
+    status "work-friday-carp-hook-spat" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-friday-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="friday-carp-rolls-a-bronze-flank" specificity=1
+        telegraph at=12 cue="friday-carp-rolls-a-bronze-flank" specificity=2
+        telegraph at=24 cue="friday-carp-rolls-a-bronze-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-friday-carp-hook-spat"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-friday-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-friday-carp-phase-1"
+        ability "work-friday-carp-phase-2"
+        ability "work-friday-carp-phase-3"
+    }
+
+    work-bout "work-friday-carp" kind="line" title="The Friday Carp" worker="work-worker" challenge="work-friday-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Friday Carp" {
+        grades 30 50 70 90
+
+        phase "the carp lifting out of the weed" ability="work-friday-carp-phase-1" response="work-give-line" cue="friday-carp-lifts-the-weed" mishap="work-friday-carp-line-weeded"
+
+        phase "the carp boring for the bottom" ability="work-friday-carp-phase-2" response="work-turn-the-fish" cue="friday-carp-bores-for-the-mud" mishap="work-friday-carp-line-snagged"
+
+        phase "the carp turning broadside" ability="work-friday-carp-phase-3" response="work-strike" cue="friday-carp-rolls-a-bronze-flank" mishap="work-friday-carp-hook-spat"
+    }
+
+}

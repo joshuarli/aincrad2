@@ -164,9 +164,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "hedge-sow-bank-burst"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -363,11 +361,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "right-digger",
+          "part": "snout",
           "drop": null,
-          "disables": [
-            "bank-badger-sett-rake"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -557,9 +553,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "ditch-otter-nape-bite"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -749,9 +743,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "elm-marten-limb-drop"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -928,11 +920,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "right-wing",
+          "part": "abdomen",
           "drop": null,
-          "disables": [
-            "lane-hornet-chasing-stings"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -950,7 +940,7 @@
         "defense": 0
       },
       "lore": "A hornet as big as a wren, one to a hollow ash, that holds the few paces of lane under its tree and goes home when it has seen the walker out of them. The lane floor under every hollow ash is bare, because nothing else will stand there.",
-      "tell": "It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A broken wing leaves it unable to follow at all, and vinegar draws the venom.",
+      "tell": "It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A hornet struck in the abdomen has no sting left to chase with, and vinegar draws the venom of the one that stung.",
       "verbs": [
         "stung",
         "jabbed",
@@ -1110,11 +1100,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "spinnerets",
+          "part": "head",
           "drop": null,
-          "disables": [
-            "hedge-weaver-lane-web"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1137,7 +1125,7 @@
         "defense": 0
       },
       "lore": "A spider of the lanes whose web is a wall: it spans the lane from bank to bank at the height of a face, because everything that flies through a hedge must come down the lane and meet it. It sits at the edge of the web and does not leave it.",
-      "tell": "The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; cut the strands, or break the spinnerets, and she has no net. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.",
+      "tell": "The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; whatever is clear of the web is clear of her. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.",
       "verbs": [
         "bit",
         "netted",
@@ -1292,15 +1280,7 @@
       "group_max": 3,
       "resists": [],
       "weak_to": [],
-      "breakable": [
-        {
-          "part": "left-wing",
-          "drop": null,
-          "disables": [
-            "lamp-moth-lamp-dive"
-          ]
-        }
-      ],
+      "breakable": [],
       "drops": [
         {
           "item": "moth-down",
@@ -1474,11 +1454,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "left-wing",
+          "part": "head",
           "drop": null,
-          "disables": [
-            "elm-bat-head-pass"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1650,9 +1628,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "elm-cur-end-barking"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1835,9 +1811,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "hedger-hob-bank-hook"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2024,15 +1998,7 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [
-        {
-          "part": "right-arm",
-          "drop": null,
-          "disables": [
-            "carter-hob-cart-ram"
-          ]
-        }
-      ],
+      "breakable": [],
       "drops": [
         {
           "item": "elm-spoke",
@@ -2053,7 +2019,7 @@
         "defense": 0
       },
       "lore": "A hob that pushes a handcart down the lane as it always did, though the cart is empty and the lane has no room for it. It does not hurry and it does not stop; the cart is a ram, and the hob behind it never looks up.",
-      "tell": "The cart comes at the front rank at a walk that does not quicken. A gateway in the bank lets it by, so stand in one when the wheels are heard; break the arm that pushes and the ram is gone.",
+      "tell": "The cart comes at the front rank at a walk that does not quicken. A gateway in the bank lets it by, so stand in one when the wheels are heard.",
       "verbs": [
         "rammed",
         "shoved",
@@ -2208,15 +2174,7 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [
-        {
-          "part": "front",
-          "drop": null,
-          "disables": [
-            "stair-wasp-window-volley"
-          ]
-        }
-      ],
+      "breakable": [],
       "drops": [
         {
           "item": "window-paper",
@@ -2232,7 +2190,7 @@
         "defense": 0
       },
       "lore": "Five small wasps that hold a window of the Gallery Stair in grey-green paper, strays of some orchard above that have found a stair to build in. They are one thing while they are in the nest: touch any of them and all five come.",
-      "tell": "Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper; a broken front cluster, the one that feels the way ahead, leaves the swarm blind.",
+      "tell": "Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper.",
       "verbs": [
         "stung",
         "swarmed",
@@ -2395,9 +2353,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "rubble-boar-tusk-throw"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2760,9 +2716,7 @@
           {
             "part": "right-digger",
             "drop": "deepsett-badger-s-right-foreclaw",
-            "disables": [
-              "the-deepsett-badger-earth-throw"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -2774,7 +2728,7 @@
           "defense": 0
         },
         "lore": "A she-badger the size of a pony, the oldest animal on the floor that is not a hob, whose sett has been dug longer than the bank has been laid. Its front mouth fills the arch of the gatehouse of Corbet Hall, and while she holds it nobody goes in.",
-        "tell": "Loose earth crossing the lip of the mouth, or the forefeet drawn back under her belly, is the throw. Break the right foreclaw at the root and the throw is gone from the second phase, and the claw comes away whole, as long as a billhook's blade and curved like one. Do not believe the sett has one mouth.",
+        "tell": "Loose earth crossing the lip of the mouth, or the forefeet drawn back under her belly, is the throw. Break the right foreclaw at the root and the claw comes away whole, as long as a billhook's blade and curved like one. Do not believe the sett has one mouth.",
         "verbs": [
           "raked",
           "seized",
@@ -3355,18 +3309,7 @@
           {
             "part": "right-hand",
             "drop": "hall-hob-s-billhook",
-            "disables": [
-              "the-hall-hob-door-hook",
-              "the-hall-hob-foot-hook"
-            ]
-          },
-          {
-            "part": "left-hand",
-            "drop": null,
-            "disables": [
-              "the-hall-hob-poker-thrust",
-              "the-hall-hob-hatch-thrust"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
