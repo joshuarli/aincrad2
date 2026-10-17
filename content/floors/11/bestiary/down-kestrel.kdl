@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike a wing, since a kestrel on the turf is only a bird.
+    // It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike the legs, since a kestrel with its feet broken has no stoop and no rake.
     species "down-kestrel" body="bird" doctrine="opportunist" bulk=90 tags="bird skirmisher" mirrors-monster="Down Kestrel" {
         attribute "might" 7
         attribute "agility" 15

@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // Cut the strap behind his horns and the bell stops calling; let him ring, and two more ewes come every time it speaks.
+    // Let him ring, and two more ewes come every time it speaks; a wether with his horns broken has nothing left to ring or butt with, and the strap behind them may come away whole.
     species "bell-wether" body="ox" doctrine="herd" bulk=900 tags="beast ox guardian" mirrors-monster="Bell Wether" {
         attribute "might" 11
         attribute "agility" 8

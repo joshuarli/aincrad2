@@ -74,7 +74,7 @@ battle {
         }
     }
 
-    // Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a broken digging hand cannot heave the ground.
+    // Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a mole with its left digger broken has no heave and no bite.
     species "down-mole" body="burrower" doctrine="lurk" bulk=600 tags="beast burrower ambusher" mirrors-monster="Down Mole" {
         attribute "might" 12
         attribute "agility" 8

@@ -268,8 +268,8 @@ hornless, lean, a lamb at heel. She never stands alone. Five or six bunt the fro
 file with the lambs coming behind, and when one falls the rest bolt as one; the fight is
 whether the file breaks before the rank does. The **Bell Wether** is the flock that its bell
 makes. A horned wether, strapped at the shearing, he does nothing but stand and ring, and
-every ewe within hearing of the ring comes into the fight; cut the strap before he falls and
-they stop coming. The old one that stands apart is the **Chalk Ram**, one to a ridge and never
+every ewe within hearing of the ring comes into the fight; break his horns before he falls
+and the strap behind them may come away whole. The old one that stands apart is the **Chalk Ram**, one to a ridge and never
 with a flock. He scrapes a forefoot and runs straight, and every child at Taft is taught to
 step aside beside a standing stone: the horns go in beside it and jam, and he stands helpless
 for a long moment.
@@ -285,7 +285,7 @@ pack, is braced for the wrong end of the line: a cur goes for the weakest wherev
 
 **Birds of prey.** The **Down Kestrel** hovers on the Brow's updraught, which holds it as long
 as it likes; it stays beyond sword reach over the front rank and stoops on the lowest of them,
-and a struck wing grounds it. The **Thorn Shrike** is not a bird of the downs. It is the hedge
+and a kestrel whose feet are broken has no stoop and no rake. The **Thorn Shrike** is not a bird of the downs. It is the hedge
 bird of the floor above, come down into the stair, and it waits on a thorn above the stair and
 drops on a fighter, pinning him to the wall.
 
@@ -325,8 +325,8 @@ silent, and the horn-rake follows a step aside. In **The Portal Stand** he backs
 stones, where there is no run, and fights standing, the head swinging low and the horns
 rasping the stone, and the bell rings on every toss. The bell is the opening and not the
 warning: it rings when the head is up and the forefeet are open, and a dry scrape of the
-forefoot is the charge. Breaking the right horn at the root takes the rake out of the dodge
-and brings the horn away whole.
+forefoot is the charge. Breaking the horns at the root leaves him nothing to run or rake with
+and brings the right horn away whole.
 
 *The false story.* **The Ringing Charge**: that the bell rings before every charge, so the
 raid steps aside on the ring. Every bell at Taft rings before its wether moves, and a raid
@@ -342,8 +342,8 @@ in three phases, each longer than the last. In **The Short Count** his blows com
 with the third the heavy one. In **The Long Count** they come in fours. In **The Full
 Reckoning** they come in fives. He counts under his breath in a dry voice and the tip of the
 stick dips at each, and a raid that counts with him is never struck on the heavy blow.
-Breaking the stick throws the count, and he begins again at one; it comes away whole, cut with
-the account of the estate.
+Breaking the hand that holds the stick brings it away whole, cut with
+the account of the estate; the knife's count goes on.
 
 *The false story.* **The Notch Before**: that he cuts a notch in the stick before every heavy
 blow, and the knife is busy then, so the raid rushes in on the notch. The notch ends a count
