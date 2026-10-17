@@ -1,0 +1,216 @@
+pack "codex"
+
+place "Giltstein" "A town of black column-ends laid dry on the Shelf at the foot of the Steps, where the stair from the floor below comes out of the colonnade and the Burn crosses the paving to the lip. The houses are roofed in turf over cedar rafters, each roof roped down in a net of goat-hair weighted with column-ends, since a wind that does not stop would take the turf, and along the lip stand the wind-houses, slatted sheds open on every side where the town's mutton hangs through the cold months. Giltstein says it is named for the gold needles that lodge in the cliff when the frost comes, and has never seen the tree they fall from."
+place "Stooping Ground" "A bowshot of trodden turf along the near face of the Dyke, with a row of stone stalls roofed in stretched hides and one house behind them. The stalls are bare all the year but one day, and the house keeps a hearth and a pot of mutton broth for whoever comes in; a household of Giltstein is sent up by lot each year to keep them and is relieved when the day is done. The giants who trade come through to this ground, the shortest first, and stoop to every face on it once."
+place "Cleft Steps" "The way up from the Shelf: the tops of one great bundle of columns that slipped in stages and left a stair for someone twice a man's height. A person climbs by hands and boots and by the iron stirrups the town has let into the risers, with a ladder of spliced cedar poles at each tall step, while the Burn falls in the cleft beside them and keeps every tread wet. The one rest is Sack Ledge, cut back under an overhang out of the goats' reach, where a fleece sack slipped from its rope once and stuck, and is there still, grey and hard as a stone."
+place "Peat Flat" "The near pasture, a belt of moor and turf between the head of the Steps and the Dyke: cotton-grass and sedge over peat, a little heather, and a creeping willow no higher than a hand in the lee of the Dyke. The town cuts peat here in the warm weeks, the skuas nest in the heather in summer, and a boundary stone stands at every rise with a pile of stones for throwing at its base. Short Throw lies in a hollow of it, a small round tarn where Giltstein says the first stone a giant threw at a person fell short and sank."
+place "Dyke Gap" "The one gap in the Dyke, which crosses the floor from rim to rim three men high, built of column-ends and turf courses, and comes to a grown giant about to the chest. At its near mouth an upright slab is set across the lane with a body's width open on either side, and in the Throat beyond it a niche in the wall holds a ram; a low arch where the Fold Burn goes under the Dyke leads down to the Gate Pool. A cairn of six black boulders lies just left of the slab, bare of the grey and orange crust that covers every other stone on the floor."
+place "The Folds" "The great stone rings behind the Dyke where the flocks are gathered, each wall as high as the Dyke, with a hollowed column top at every gate to hold the salt. Beyond them the Honing Floor is a pavement of cut column tops under the wool barn where the shears are set and the crook-hooks ground, and the Stone Heaps along the far band are cairns kept stocked with boulders sorted by size. The giants' houses lie in a street behind the tower hill, and a person who crosses here sees only the folds and the Lane."
+place "Lamb Cave" "A cave behind the fall of the Fold Burn where it leaves the colonnade, roofed in column-ends that hang like organ pipes. The ledge is dry, and the wind across the gaps is so loud there that the note is a pressure on the chest. The cave takes its name from the lamb found there alive on the fourth day after a spate had carried it through the arch under the Dyke, and the pool at the back of it has no name."
+place "Needle Drift" "The hollow sheltered by the Last Column, where the gold needles that come over the rim in the first frost pile a foot deep and dry. The peat-cutters sleep in the drift when the fog shuts the Flat, and from its lip a person can see the Dyke's last course built against the flank of the Column."
+place "The Tops" "A hall of column tops cut flat and set in a ring, each at a stride's difference of height where a giant once stood against it, running up like a stair to the highest, which touches the roof. A heap of stones lies beside the highest, each the size of a calf and worn smooth by one hand, and the ring is open on the side toward the Dyke, so that a voice from it comes down the Lane."
+place "The Joint Stair" "A cleft between two bundles of columns with a stair of broken tops, the wind loud in its joints. A tuft of fleece is caught in a joint at every turn of the true way, as if a ewe had been driven up it, and the wrong turns are clean; goats stand on its landings."
+place "Measure Hall" "A stand of columns each notched along one edge with a giant child's growth, a notch for each year, climbing from the floor. Blown soil lies in the angles, humped where a Hill Mole has worked it, and the way on is behind the one column whose notches reach its cut top and stop."
+place "The Loose Stair" "A stair so thick with scree that has come in through the roof stone that its steps are under it. Pellets of goat dung lie in the angles, a thin whistle comes down the draught from somewhere above, and the stair is climbed by following the air."
+
+fodder "Fescue and Bent" "The fine grasses of the high pasture, cropped by the ewes to a lawn so short that the turf shows through it, with moss campion in cushions on the column tops and hawkbit in the trodden verges."
+fodder "Moss Campion and Willow" "The moss campion cushions of the tops and the creeping willow that lies flat behind the Dyke, hand-high at its tallest, which are all the browse the pasture has above a ewe's reach."
+fodder "What the Giants Leave" "The bones, the trimmings and the cull's offal that the giants set out for their dogs after the folding, and what is thrown to them between times, on which the dogs keep their weight."
+fodder "Crane Fly Grubs" "The leatherjackets that breed in the dung of the flock and the sodden ground round the rings and across the near pasture, fat and grey and the length of a finger, and the staple of every mole on the pasture."
+fodder "Plover Chicks and Voles" "The chicks of the moor plover in the heather in spring and the voles that eat grass roots under it, which the skuas take from the nest and the run."
+fodder "Cull Offal and Afterbirth" "The afterbirth of the lambing and the offal of the cull, left on the moor and on the Flat, which the skuas eat when nothing livelier is to be had."
+fodder "Mutton and Cheese" "The giants' food: mutton from the cull, ewe's milk and a soft cheese pressed from it, bread when they can buy flour, and plover eggs picked off the moor in spring between finger and thumb."
+
+creature "Yearling Giant" {
+    says "The lowest rank of the giants, a youth not yet as tall as a hut, set at a boundary stone of the Flat with a heap of throwing stones at his feet. He throws before he is on his feet and is no danger to anyone who is out of the line of his stones."
+    sign "A boundary stone with a pile of round stones at its base, graded by size, and a ring of trodden turf round the pile."
+    eats "Mutton and Cheese" "Moor Plover Egg"
+}
+
+creature "Fold Giant" {
+    says "The shepherd of the fold, whose crook is a bar of iron as thick as a man's arm bent to a hook on a shaft of spliced poles. He holds the ring of the fold and nothing past its wall."
+    sign "A ewe hauled by the hind leg to the gate of a fold, and the turf scored in a long line behind her where she was drawn."
+    eats "Mutton and Cheese" "Turnback Cheese"
+}
+
+creature "Cairn Thrower" {
+    says "The giant who keeps the cairns along the far band, with boulders of every weight at his feet and a ring of iron on the thumb of the throwing hand. His throw is slow and heavy and he sets himself for it."
+    sign "A cairn restocked from a heap with the boulders turned face up, and a bare patch beyond it where nothing grows for a bowshot."
+    eats "Mutton and Cheese" "Wind Mutton"
+}
+
+creature "Wall Giant" {
+    says "The giant who stands in the gap of the dyke behind an upright slab of basalt as wide as the door it fills. He holds the gap and nothing beyond it, and a blow that lands on the slab is a blow at a column."
+    sign "A peat fire burning low behind a slab in the Dyke's gap, and a worn place in the lane behind the slab where one pair of heels has stood."
+    eats "Mutton and Cheese" "Turned Mutton"
+}
+
+creature "Hound-Keeper" {
+    says "A giant who walks the far face of the dyke at dusk with a chain in one fist and a horn in the other, and two hounds on the chain. The hounds do the biting and the keeper decides when."
+    sign "A chain dragged through the turf along the foot of the Dyke, with the paw prints of two hounds on either side of it."
+    eats "Mutton and Cheese" "Wind Mutton"
+}
+
+creature "Shearer Giant" {
+    says "A giant of the shearing trade with iron shears the length of a boat's oar, set and ground on the Honing Floor, and a rag of fleece tied round the hand that works them. They cut the tendon behind a knee as they cut a fleece off a ewe."
+    sign "A fleece shorn whole and left folded at the foot of a fold wall, with one cut in it wider than the rest."
+    eats "Mutton and Cheese" "Peat-Cured Mutton"
+}
+
+creature "Fleece Ram" {
+    says "A ram of the giants' flock, the size of a pony, with a fleece matted so thick that an edge turns in it and horns grown in a curl that no one gets round. He backs before he comes."
+    sign "Three hoof-prints in a line pointing the wrong way up a lane, the deepest at the end, and a gouge in the wall of the lane at the height of a man's chest."
+    eats "Fescue and Bent" "Dyke Hawkbit"
+}
+
+creature "Basalt Goat" {
+    says "A goat of the column tops that goes from one top to the next across gaps a man could not clear, and comes down on shoulders. It browses what the ewes cannot reach."
+    sign "Pellets of dung on a column top above a stair, and a tuft of grey hair caught in the joint of two tops a long stride apart."
+    eats "Moss Campion and Willow" "Column Roseroot"
+}
+
+creature "Fold Ewe" {
+    says "The giants' ewe, pony-big, driven in flocks by dogs and giants along the lanes between the stone rings. She is not hostile, and the flock does not stop for anything in its way."
+    sign "A lane of turf rooted into a brown trough by hooves, with a scatter of dropped wool at the gate and nothing that stood in the way left standing."
+    eats "Fescue and Bent" "Dyke Silverweed Root"
+}
+
+creature "Fold Dog" {
+    says "A sheepdog of the giants, fed by them and no danger to the flock, loosed into the lanes at dusk. It works a party as it works a ewe, in short rushes that end in a nip."
+    sign "A wide ring trodden round a place in the turf, a stride outside any wall, and a smear of black fur on the stone of the gate."
+    eats "What the Giants Leave" "Cull Offal Bait"
+}
+
+creature "Keeper's Hound" {
+    says "A hound the weight of a horse, fed by the giants on what they leave and in no hurry to be thin. He takes an arm and holds it until his keeper comes."
+    sign "A bone gnawed to a knob under the shelter of the Dyke, and a turf trough along the base of the wall where a chain has run."
+    eats "What the Giants Leave" "Ewe Mutton"
+}
+
+creature "Moor Skua" {
+    says "A dark bird of the moor that nests in a scrape in the heather and is found there by its dives. It hunts nothing that the party is, and fights only at its nest."
+    sign "A hollow lined with dry grass, visible from twenty paces, with eggshells and pellets of small bones round its rim."
+    eats "Plover Chicks and Voles" "Cull Offal and Afterbirth" "Moor Plover Egg"
+}
+
+creature "Hill Mole" {
+    says "A mole of the high pasture, big as a hound, whose hills run in lines across the turf of the Flat and the Folds. It cannot cross the paving of the Shelf and the Steps."
+    sign "A line of fresh hills across the turf with a crumb of spoil on the lip of each, and turf that gives under a boot a stride before the next hill."
+    eats "Crane Fly Grubs" "Leatherjacket Bait"
+}
+
+item "Spliced Cedar Crook" "A shepherd's crook on a shaft of cedar spliced from three short lengths, because no cedar comes up the stair longer than that; the hook is a bent bar of iron, and every splice is served with goat-hair cord gone black with handling. Porters take it up the Steps in place of a ladder's top rung."
+item "Dyke-Course Pick" "An iron pick with a basalt weight lashed to the back of the head, made for prising column-ends out of the courses of the Dyke where the turf has heaved them. The point has been ground thinner every year, and the weight is a piece of column-end knocked to fit."
+item "Basalt-Headed Maul" "A maul with a head of column-end the size of a loaf, bound to a cedar haft with wet hide that dries as hard as iron. It is made to drive the stakes of a hurdle into a pasture that is rock an arm's length down."
+item "Shear-Blade Knife" "A knife ground from the broken half of a giant's shear-blade, long enough in the hand to be a short sword, with a hilt of goat horn. The steel is Holdweir's, thinned by thirty folding days on the wheel, and it takes an edge from a piece of basalt."
+item "Gate-Post Mace" "The knob end of a worn-out fold-gate post, sawn off and bound with iron rings, heavy enough to turn a ewe. Porters who climb carry one against the goats, and it is the only wood on the Shelf that is not cedar from below."
+item "Hound Spear" "A cedar shaft with a leaf-shaped head of Holdweir iron and a crossbar below it, made to hold a dog off a ewe by the chest rather than to kill it. The smith sells it to those who walk the Flat at dusk."
+item "Peat-Cutter's Axe" "A broad single-edged axe on a short cedar helve, with a flat for squaring the bank and a spur on the back for lifting a sod. It cuts peat and a rope in the same stroke, and the Flat's cutters carry it up the Steps with their sacks."
+item "Holdweir Sword" "A plain straight sword of the hard steel that comes up two stairs from Holdweir in bars, forged on the Shelf into a blade a little shorter than the bar. Salt and iron are what the giants want most, and the smith who sells it knows that."
+item "Honed Shear Greatsword" "A giant's shear-blade honed down on the Honing Floor over thirty folding days until it was a sword for a man, the back left thick and black from the basalt wheel. It keeps an edge that iron loses on a wheel, and it hums in the drone of the columns."
+item "Gate Ram Fleece Mantle" "The fleece off the shoulders of the ram who kept the Throat, pressed flat as a board by the Lane's damp and tawed in salt and whey over a frame of spliced cedar. A blade turns in it as it turned in the ram."
+item "Whey-Tawed Bracers" "Bracers cut from the hide of an old wether and cured with salt and whey until they are grey and stiff as board, laced at the forearm with goat-hair cord. A porter wears them for the rope of the Lowering Line, which takes the skin off a bare arm."
+item "Salt-Tawed Gaiters" "Gaiters of mutton hide cured in a bath of Garrard's salt and dried a season in the wind-houses, grey and hard to the knee and laced with a thong. They are made for the black tops of the Shelf, where the film of the spray takes the grip from any smoother sole."
+item "Hurdle Hook" "A halberd made to lift a fold hurdle off its gate: an ash shaft with an iron hook for the hurdle, a spike for the turf, and a cedar socket spliced on at the join. Shepherds use it from the wall of a ring."
+item "Willow Billhook" "A short hooked blade for cutting creeping willow into hurdle rods, with a handle of goat horn worn hollow where the thumb goes. It is the only edged tool the hurdle-makers carry, and it is kept sharp on the back of a shear-blade."
+item "Tawed Mutton Jerkin" "A jerkin of mutton hide tanned in whey and salt, grey as slate and stiff enough to stand on its own, laced down the side with goat-hair cord. It sheds spray and the rub of a rope."
+item "Fleece-Lined Cap" "A close cap of oiled wool with a lining of matted fleece pressed flat, the fleece turned in against the head. The wool turns the spray and the lining turns a glancing blow."
+item "Milk Tooth" "A small blunt tooth, white and square, shed by a young giant and dropped beside a boundary stone; it is the size of a man's thumb and has a groove across its crown."
+item "Crook Splice" "A scarfed length of cedar left over when a shepherd's shaft was spliced anew, still wound with its cord. Cedar is dear on the floor, and a splice is saved."
+item "Boulder Strap" "A strip of tawed hide as wide as a man's hand, worn round a thrower's forearm to take the scrape of a rough stone, black and stiff on the inside from a hundred throws."
+item "Slab Lashing" "A length of goat-hair rope as thick as a thumb, used to bind a basalt slab upright in the lane through the Dyke, grey with weather and so hard-twisted that it will bear a calf."
+item "Hound Leash" "A strap of oiled hide half a man's length, cut from the slack of a Hound-Keeper's chain-sling, with a brass ring at one end and the print of a hound's collar worn into the other."
+item "Honing Rag" "A scrap of fleece, grey with oil and black with iron dust, wound round the hand of a Shearer Giant to keep the grip while he sets a blade. It stinks of lanolin and hot steel."
+item "Matted Fleece" "A mat of ram's wool as thick as a board and as hard as one, felted by the long damp of the Lane into a single piece that the wind will not lift. The felt-makers three stairs up pay for it by the sack."
+item "Column Goat Hide" "A stiff grey hide from the shoulder of a goat that lives on the tops, scored along the back where it has scraped the edges of the stone, with the hair worn to a nap."
+item "Ewe Hoof Horn" "The horn of a ewe's hoof pared off in one piece, yellow-brown and the shape of a boat, as hard as the horn of a ram. The giants cut it away before the fold and leave it where it falls."
+item "Fold Dog Pelt" "A short coarse pelt, black and white in patches, with a worn place at the breast where the dog was pressed against the flock; it smells of wet wool and has no other smell."
+item "Hound Dewclaw" "The dewclaw of a Keeper's Hound, finger-long and as thick, worn bright on the inner curve where it has caught in a sleeve."
+item "Skua Quill" "A long dark wing quill of a moor skua with a white shaft, stiff as a spoke; the clerks of Giltstein cut their pens from it when they can get no goose, and they get no goose."
+item "Hill Mole Pelt" "The short dense velvet of a mole as big as a hound, black on the back and grey below, with a nap that lies either way and shows no mark when it is brushed."
+item "Crook Hook Iron" "The bent iron bar from the head of a Fold Giant's crook, an arm thick and a forearm long, with the hook worn bright where it has taken the ankles of ewes."
+item "Thumb Ring" "A ring of iron big enough to go on a man's wrist, worn on the thumb of a Cairn Thrower's throwing hand to save it from the stone. It is worn through on the inside by the same boulders."
+item "Keeper's Chain Link" "One link of the chain a Hound-Keeper drags, wrist-thick, of black iron with a flat rubbed on the side where it lies against the next."
+item "Shear Rivet" "A rivet of iron a hand long, drawn from the pivot of a pair of giant's shears, with a head the size of a plum and a groove worn in the shank by a lifetime of opening and closing."
+item "Ram Horn Core" "The bone core of a Fleece Ram's horn, left when the horn itself has rotted off; it makes one turn and a half, as dense as ivory, and is hollow at the root."
+item "Goat Horn Sheath" "The horn sheath of a Basalt Goat, short and ridged, a hand long and as dark as the stone the goat stands on, with the grain of it running round in rings."
+item "Digger Claw" "The spade-shaped foreclaw of a Hill Mole, palm-wide, flat and broad with a keen edge on its front and a worn glaze from the soil."
+item "Gate Ram's Horn Curl" "One horn of the Gate Ram broken off at the root and brought away whole, a curl and a half of ridged horn as thick at the base as a thigh. The smith's hammer on it gives a note as low as the drone of the colonnade."
+item "Dunrach's Cairn-Stone" "The smooth black stone from Dunrach's right hand, as big as a calf and worn by his grip into the shape of his palm. It is taken only when the throwing arm gives way, and it is warm for a day after."
+item "Keeper's Horn" "A horn of ram's horn the length of an arm, taken from the left hand of a Hound-Keeper before the first note is blown, with a mouthpiece worn to a groove by his lip. The hounds know its note, and a stranger cannot make it."
+item "Shearer's Shear-Blade" "One blade of a Shearer Giant's shears, snapped off at the pivot, a man's length and a hand broad, ground to a long taper and still keen on the inner edge. It is Holdweir steel, and thinner than when it came up the stair."
+item "Gilt Scale" "A scale of the Gilt Trout the size of a dinner plate and the colour of a larch needle, thin and flexible as horn, and it does not tarnish. What a cook or a smith makes with it keeps a little of the Burn's cold."
+item "Hollow Charr Jaw" "The jaw of the Hollow Charr, as long as a forearm, with teeth in two rows and a hinge as stout as an axe-head, red at the root. It comes up from the middle of Short Throw only in fog."
+item "Spliced Cedar Stave" "A cedar stave made in three spliced lengths and bound over each join with goat-hair cord, as long as the cleft of the Joint Stair is wide. It lay in a sack that has gone as hard as stone, and the wood inside is still sound."
+item "Organ-Pipe End" "A hollow piece of column the length of a forearm, one of the hanging ends from the roof of Lamb Cave, which gives a deep clear note when the wind crosses its mouth. It lay wrapped in fleece at the back of the ledge."
+item "Steelyard Weight-Stone" "A spare weight for the Fleece House's steelyard, a column-end chipped to a calf's weight and bound with a cedar band, paid by the weigher to a porter who found the rope for the heavy one."
+item "Needle Draught" "Gilt needles stewed to a black bitter syrup and cut with salt, kept at the general store in stoppered clay bottles for the climb. It is drunk in one pull, and it closes a bruise in a few breaths."
+item "Wheel Wind Mutton" "Wind-dried mutton shaved to curls over hard bread, the dish the Wheel serves to every table; it tastes of smoke that was never lit."
+item "Ground Turned Mutton" "Mutton turned in the old way, then boiled with silverweed root until the pot is thick and sour, as the Ground House serves it. The household that keeps the row eats it with the bowl in the lap."
+item "Gilt Needle Tea" "Gold needles boiled in a pot of black iron until the water is the colour of old brass, bitter and resinous, drunk at the Wheel at every sitting. Giltstein says the town is named for it."
+item "Hawkbit Wine" "A pale wine made of the yellow hawkbit flowers of the verges, pressed with sugar and left ten days in a cask, thin and sharp and the nearest thing the Ground House has to a sweet drink."
+item "Ewe Mutton" "The dark, close mutton of the giants' ewe, with a thick strip of fat along the back that is white as snow when she is killed. Mutton from a ewe that has grazed the folds carries toxoplasma and tapeworm cysts, and the meat must be cooked through. The cull's old ewes are what Giltstein is given in return for its salt."
+item "Wind Mutton" "A side of old wether hung through the cold months in the slatted wind-houses at the lip of the Shelf until it is hard and black, and shaved with a knife. It keeps for years, and the grocer cuts it from the side by weight."
+item "Turned Mutton" "A joint of old wether turned in a crock of its own brine, half dried and half fermented, so that it is soft in the middle and sharp at the edge. It is sold by the Ground House's grocer and boiled before it is eaten."
+item "Mutton Tallow" "White tallow rendered from the fat of a wether in an iron pot, hard as candle-wax in the cold and used for frying, for lamps and for the salve. There is no butter on the floor, and nothing is churned."
+item "Turnback Cheese" "A round of hard sheep's cheese pressed in the dairies of Turnback, a stair down, and sent up in sacks; the most of Turnback's cheese comes here. It grates like chalk and is eaten with the hard bread and the wind mutton."
+item "Peat-Cured Mutton" "A leg of mutton laid in salt and hung over a peat fire in the Ground House until it is brown through, with the smell of the peat in the fat. The household pays it for fleece, and it is not sold."
+item "Fleece Grub Bait" "The grubs of the sheep fly that breed in the matted wool of the flock, gathered at the shearing and kept in a pot of damp fleece, which the bullhead of the Gate Pool will take and no other bait. The general store keeps it."
+item "Leatherjacket Bait" "The fat grey grubs of the crane fly dug out of the wet turf of the Flat, as long as a finger, kept in damp moss in a pot. Raw crane-fly grubs carry gut germs and are not eaten uncooked."
+item "Cull Offal Bait" "The offal of the giants' cull, set aside in a sealed crock and kept until it is high. Raw offal from the cull carries tapeworm cysts and gut germs and is not eaten uncooked."
+item "Gilt Needle Bait" "A single gold needle from the top of the cliff, threaded on a hook and drawn through the water below the Burn's fall, which the Gilt Trout is said to take for a mayfly. It is gathered in the drift by the Last Column."
+item "Hare and Plover Pot" "A fell hare and a moor plover jointed into one pot with kale and tallow, simmered an hour on the peat. The plover goes to rags and the hare keeps its shape."
+item "Peat-Smoked Charr" "Charr from Short Throw salted, split and hung over a smouldering peat bank for a night, dark on the outside and red in the flesh. The cutters eat it cold on the bank."
+item "Trout in Mutton Fat" "Trout from the Burn Pool, fried whole in a pan of mutton tallow until the skin cracks, and eaten with the fingers. The fat sets on the plate in the cold."
+item "Kale and Turnip Pot" "Kale and turnips cooked down with tallow in one iron pot until the kale is black and the turnips are soft, the dish of the gardeners who bank the Shelf into beds. It is eaten out of the pot."
+item "Bullhead Pie" "A pie of gate bullhead and loach under a lid of hard-baked dough, set in the embers of the Ground House's hearth. It is eaten hot, and the bones go back into the pot."
+item "Cull Mutton Stew" "The old ewes of the cull stewed with kale and silverweed root until the meat leaves the bone, served at the Ground House when the cull is made. It takes the whole of an evening to eat, and the broth is kept."
+item "Plover Egg Pie" "Plover eggs baked in a crust of flour and tallow with a rasping of hard cheese over the top, a spring dish the peat-cutters make on the bank. The eggs come out set, and the cheese has gone to a crust."
+item "Gilt Trout in Needle Tea" "The Gilt Trout poached whole in a pot of gilt needle tea, so that the bitter resin gets into the flesh and the skin keeps its gold. Giltstein has never had it, and says it knows the taste."
+item "The Folding Table" "The Gilt Trout and the Hollow Charr in one broth, with wind mutton, turned mutton, kale and hard cheese, a dish for twelve that has never been cooked."
+item "Steel Ground Thin" "A page of the shear-setter's own trade, scratched in tallow on a board of cedar: how Holdweir bars are drawn into a hook, a blade or a pick, and how an edge is ground thin and still kept. The setter sells copies at the general store."
+item "Tawed in Whey" "A leaf of wether's hide inked with how a skin is worked in whey and salt and cut into jerkin, cap or glove, and how a bandage and a net are worked from wool and cord. The leather book of Giltstein."
+item "The Wheel Supper" "The Wheel's recipes pressed into a bound board: the wind mutton, the turned mutton and the charr, the pots and the pies of the Shelf. It begins with the salt, and the general store sells it."
+item "Needle and Hawkbit" "A leaf of cedar slats lashed together with the tea of the gilt needle, the hawkbit wine and the broths and tonics of the Shelf set out in a hand that is half rubbed away. Bought at the general store, it is the mixer's book."
+item "The Shelf's Three Waters" "A thin book of the Burn Pool, Short Throw and the Gate Pool: where the fish lie, at what hour they take and on what bait, and what the legends are. It stands on the shelf of the general store."
+item "A Crook Spliced Long" "A strip of vellum scraped from a sheep's hide and written in iron-gall, on how a shaft is spliced long and a peat spade is hung on it to make an axe a giant would call a toy. The shear-setter gives it for rivets."
+item "Cedar Where It Counts" "A box lid carved with the rules for the use of cedar where nothing else will serve: the haft, the maul, the table, the pole of a rod, the mantel and the shelf. Its box lay sealed with tallow in a peat bank."
+item "A Cap with a Horn" "A folded square of wether's hide stitched with a pattern for a cap with a horn mounted on its crest and a chin-strap of tawed hide. It lay in a cedar box under the needles where the cutters sleep."
+item "Beneath the Slab" "A flat of slate scratched with a smith's account of crook and sabre: how a horn curl and a shear-blade are set into a haft and a hilt and left to cool in whey. It was found in a niche cut at a giant child's shoulder."
+item "The Stone from the Heap" "A sheet of thin bark folded small and written on both sides in a giant's measure of hand-breadths, on how a stone from Dunrach's heap and the charr's jawbone are fastened to a haft. It lay in the Tops among the heap."
+item "Roseroot Tallow Dressing" "Mutton tallow rendered with roseroot leaf, spread thick on a strip of oiled wool and bound over a cut the way the porters of the Steps dress a hand torn on a riser. It stops bleeding and does nothing for venom or for a break."
+item "Whey Broth Draught" "Whey from Turnback boiled down on a cut of old wether until a skin forms, drunk hot in the still air of the Dyke's lee. A body mends on it over the next hours; it neither closes a cut nor draws venom."
+item "Spoonwort Antidote" "Bitter cress from where the folds' dung enriches the verge, bruised in vinegar and swallowed with a bound leaf over the bite, for a mistaken mouthful or a dog's tooth. The poison goes out of the blood; the wound stays open."
+item "Gilt Needle Tonic" "Gilt needles stewed black and bitter with a pinch of the sharp spice from below, swallowed by the porters before a climb. A dazed head clears and the feet plant themselves; no wound is touched."
+item "Peat Smoke Pot" "Cut peat packed round a live coal in a pot of fired clay, the cutters' way of driving midges off a bank; thrown, it breaks and sends up a brown smoke that smoulders on for hours and blinds whatever breathes it."
+item "Column-Weighted Net" "Goat-hair rope knotted into a mesh and weighted with chips of column-end, the kind that roofs every house of the Shelf, cut small enough to throw; thrown at a fighter or a beast it ties up both legs and does not let go quickly."
+item "Shelf Minnow" "A finger-length minnow of the slack water along the stones of the Burn, grey-green with a dark stripe, that feeds on the small life of the grit. It is netted by the handful and fried whole."
+item "Gate Loach" "A mottled loach no longer than a hand that works the grit of the Gate Pool with its barbels, a creature of the bottom that is eaten whole, bones and all, fried in tallow."
+item "Shelf Trout" "A small brown trout of the pools under the Burn's falls, quick and cold-fleshed, that takes the mayflies of the warm weeks. It is the fish of the Shelf's frying pans, and a hand and a half in the length."
+item "Throw Trout" "A trout of Short Throw that lies under the banks of the tarn and takes the charr fry, dark-backed and long-bodied, thick through the shoulder. It is eaten fried in mutton fat."
+item "Gate Bullhead" "A broad-headed, flat, mottled fish that lies under a flat top of the Gate Pool and takes whatever passes, with spines on the gill-cover that a careless hand finds. Its flesh is white and sweet and goes into a pie."
+item "Throw Charr" "A charr of Short Throw that spawns on the shallows when the folding comes, with the belly red as a coal, olive above and pale-spotted. The cutters smoke it over peat."
+item "The Gilt Trout" "The fish of legend of the pool beneath the fall by the Steps, so long in the autumn needles, Giltstein says, that its back has gone gold; it will take a hook baited with a needle from the top. Nobody has landed it."
+item "The Hollow Charr" "The legend of Short Throw is a fish as big as a lamb, that lies in the hole at the middle of the tarn on the stone the first giant threw, with its belly red the year round. Nobody has landed it."
+item "Dyke Kale Seed" "Curled grey-green seed of the Shelf's kale, sown in lazy-beds of turf and dung banked on the paving. It comes up in a few weeks and stands through frost."
+item "Hawkbit Seed" "Small tufted seeds of the hawkbit, scattered in the trodden verge of a lane and not covered. The yellow flowers open in a month and the leaves are good in a salad."
+item "Silverweed Roots" "Thin brown runners of silverweed with a bud at each joint, cut in lengths and pressed into the turf of a lane edge. The root swells in a season and is boiled for the pot."
+item "Spoonwort Seed" "Tiny dark seed of the round-leaved cress that grows on the dunged edge of a fold, sown on dunged ground and kept damp. It runs to a white flower in the second year."
+item "Dyke Kale" "The dark curled kale of the lazy-beds of the Shelf, grown with the turnip as the floor's one crop. The leaves are pulled one at a time from the stem and eaten raw or cooked down black in a pot."
+item "Fold-Gate Maul" "A mallet whose head is knotted cedar banded in iron, made to drive the posts of a fold gate; it is lighter than the basalt-headed maul and is swung from the shoulder."
+item "Shear-Edge Hand-Axe" "A hand-axe hammered out of a snapped shear, the pivot-hole left as a lanyard loop; the edge is a shear's, long and keen, and it takes a fleece from a ewe or a strap from a girth."
+item "Hound-Spiked Spear" "A spear with a head cut from a hound's collar-spike on an ash shaft, with a spike of bone at the butt, made to keep a big dog off a child or to turn one."
+item "Curl-Hooked Crook" "A crook with the Gate Ram's horn set into a haft of spliced cedar, so that a curl of horn stands out from the head; it takes a leg from under a sheep or a man."
+item "Shear-Blade Sabre" "A sabre made from the long taper of a shear that cut for a giant, ground down to a blade a man can swing and hilted in goat horn. It is the only sword on the floor that was a pair of shears."
+item "Peat-Spade Greataxe" "A greataxe with the head of a peat spade hung on a spliced shaft as long as a giant's crook, the flat of the spade ground to an edge and the spur kept for lifting. It cuts a bank or a rope in one stroke."
+item "Worn-Stone Hammer" "A hammer with the head cut from a stone of Dunrach's heap, worn smooth by his hand, and the jawbone of the Hollow Charr set in the haft as a collar. Nobody has swung it, and it is said to weigh a calf."
+item "Fleece-Backed Gloves" "Gloves of salted hide with a backing of matted fleece, the fleece turned out over the knuckles to turn a rope's burn and a boulder's scrape. They are the porters' gloves of the Lowering Line."
+item "Wether-Hide Cap" "A close cap of hide from a cull wether, cured in whey and stitched in four gores, with a stiff brim that sheds spray and a strap of tawed hide under the chin."
+item "Horn-Crested Helm" "A helm of tawed hide stiffened in whey with a Hound-Keeper's horn mounted on the crest like a plume. The note of it still sounds if the wind is across the mouth."
+item "Peat Hearth Table" "A low table of cedar on stone feet with a recess in the middle for a peat fire, so that a household eats round the warmth with its knees under the board. Cedar goes into the legs and nothing else on the Shelf does."
+item "Covered Peat Pot" "A pot of iron with a lid pierced in a ring and a handle of spliced cedar, in which a peat coal can be carried from house to house and kept alight for a day. It is a lamp where there is no oil."
+item "Organ-Pipe Mantel" "A mantel built across a hearth from a hollow column-end, so that the wind in the chimney gives a low note through it. The household learns to read a gale by the pitch."
+item "Weighing Hall Shelf" "A shelf of cedar over a column-end bracket, with a rail along the front to hold a steelyard weight, made for the room where a fleece is weighed. A spare stone from the Fleece House sits on it."
+item "Burn Pool Rod" "A rod of spliced cedar tipped with a whip of creeping willow, with a line of goat-hair and a bone eye, that a Giltstein boy carries to the pool under the Burn's fall. It lands what the Burn has and no more."
+item "Gilt Rod" "A rod spliced from the long cedar stave and fitted with a gold-thread line, stiff in the butt and light at the tip, made to hold a fish that has lain in a pool since before the town. It opens the two waters of legend."
+item "Gilt Salve" "Mutton tallow worked with roseroot and a flake of gilt scale into a gold paste, spread on a wound and left under a wool strip. It closes cuts and bruises together, and one pot makes three doses."

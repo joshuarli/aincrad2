@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Keeper's Hound. A hound the weight of a horse, fed by the giants on what they leave and in no hurry to be thin. He takes an arm and holds it until his keeper comes.
+
+world {
+    monster "Keeper's Hound" {
+        level 29
+        col-min 38000
+        col-max 39700
+        drop "Hound Dewclaw" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "keepers-hound-ears-flat-and-head-low"
+    cue "keepers-hound-jaws-opening-at-the-forearm"
+    cue "keepers-hound-neck-bunching"
+
+    // He takes a fighter's arm in his jaws and does not let go, and he weighs as much as a horse.
+    ability "keepers-hound-arm-seize" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=160
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="keepers-hound-ears-flat-and-head-low" specificity=1
+        telegraph at=12 cue="keepers-hound-jaws-opening-at-the-forearm" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Holding on, he throws his weight from side to side, and each swing drags the teeth further through the arm.
+    ability "keepers-hound-hold-and-shake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="keepers-hound-neck-bunching" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "keepers-hound-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "keepers-hound-arm-seize"
+        grants "keepers-hound-hold-and-shake"
+    }
+
+    equipment "keepers-hound-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Once he has an arm in his jaws he keeps it a long while, pinned, and what hurts after is the shake; he is a lurker and does not wait for a keeper to begin.
+    species "keepers-hound" body="quadruped" doctrine="lurk" bulk=1800 tags="beast quadruped bruiser" mirrors-monster="Keeper's Hound" {
+        attribute "might" 18
+        attribute "agility" 12
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "keepers-hound-jaws"
+        natural "keepers-hound-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "keepers-hound-ears-flat-and-head-low" "the ears flat and the head low between the shoulders"
+    term "cue" "keepers-hound-jaws-opening-at-the-forearm" "the jaws opening round a fighter's forearm"
+    term "cue" "keepers-hound-neck-bunching" "the neck muscles bunching behind the jaw"
+    term "ability" "keepers-hound-arm-seize" "arm seize"
+    term "ability" "keepers-hound-hold-and-shake" "hold and shake"
+    term "equipment" "keepers-hound-jaws" "jaws"
+    term "species" "keepers-hound" "keeper's hound" plural="keeper's hounds"
+}

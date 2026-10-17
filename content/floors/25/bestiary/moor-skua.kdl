@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Moor Skua. A dark bird of the moor that nests in a scrape in the heather and is found there by its dives. It hunts nothing that the party is, and fights only at its nest.
+
+world {
+    monster "Moor Skua" {
+        level 28
+        col-min 36000
+        col-max 37400
+        drop "Skua Quill" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "moor-skua-hanging-over-one-head"
+    cue "moor-skua-wings-folding-into-the-dive"
+    cue "moor-skua-feet-thrown-forward-at-the-same-head"
+
+    // It dives at the head of the nearest fighter and pulls up so close that the wind of it moves the hair.
+    ability "moor-skua-head-dive" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=14
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=6 channel="blunt"
+        telegraph at=0 cue="moor-skua-hanging-over-one-head" specificity=1
+        telegraph at=8 cue="moor-skua-wings-folding-into-the-dive" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The dive begins as before, and on the second pass the feet come forward and strike the same head.
+    ability "moor-skua-second-pass" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=8 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=20
+            }
+        }
+        telegraph at=0 cue="moor-skua-hanging-over-one-head" specificity=1
+        telegraph at=14 cue="moor-skua-feet-thrown-forward-at-the-same-head" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "moor-skua-wings" slot="jaws" natural=#true {
+        weapon family="skua-wings" power=4 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "moor-skua-head-dive"
+        grants "moor-skua-second-pass"
+    }
+
+    equipment "moor-skua-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It hangs over one head and dives, and the dive and the heavier second pass begin alike; the blow lands on the second pass at the same head.
+    species "moor-skua" body="bird" doctrine="harry" bulk=130 tags="bird ambusher" mirrors-monster="Moor Skua" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "moor-skua-wings"
+        natural "moor-skua-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "moor-skua-hanging-over-one-head" "the skua hanging over one fighter's head"
+    term "cue" "moor-skua-wings-folding-into-the-dive" "the wings folding into the dive"
+    term "cue" "moor-skua-feet-thrown-forward-at-the-same-head" "the feet thrown forward at the same head"
+    term "ability" "moor-skua-head-dive" "head dive"
+    term "ability" "moor-skua-second-pass" "return pass"
+    term "equipment" "moor-skua-wings" "wings"
+    term "species" "moor-skua" "moor skua" plural="moor skuas"
+}

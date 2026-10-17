@@ -1,0 +1,223 @@
+pack "world"
+
+floor-life "25" {
+    weather "wind" 320
+    weather "rain" 200
+    weather "fog" 200
+    weather "overcast" 140
+    weather "clear" 120
+    weather "heat" 20
+    weather-note "The wind never drops except behind the Dyke, where the air is dead still and the fog lies; the rain is a drizzle that runs off the black rock as fast as it lands, and the cloud comes up the colonnade and sits on the Flat for hours, so that the Dyke is lost twenty paces from it and found again by ear."
+    scarce "wood"
+    tempering-key "Gate Ram's Horn Curl"
+    tempering-key "Dunrach's Cairn-Stone"
+    tempering-key "Shearer's Shear-Blade"
+}
+
+location "Giltstein" {
+    kind "town"
+    safe #true
+    level-min 28
+    level-max 28
+    inn-price 3571
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Stooping Ground" {
+    kind "village"
+    safe #true
+    level-min 28
+    level-max 28
+    inn-price 3571
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 600 720
+    tavern-session 1080 1200
+}
+
+edge "floor-25-stair" {
+    from "The Reed Hall"
+    to "Giltstein"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-25-shelf-road" {
+    from "Giltstein"
+    to "Stooping Ground"
+    minutes 130
+    hidden #false
+    encounter-rate 0
+}
+
+town "Giltstein" {
+    tavern "The Wheel"
+    describe "The long room is built round the basalt wheel that the town grinds the giants' shears on, a section of column as wide as a table set on an axle with a trough under it for a bar, and because the wheel is turned only in the week before the folding it stands dry and still for the rest of the year; the benches are drawn up round it as round a hearth, and it is the warmest and quietest room on the Shelf."
+    house-dish "Wheel Wind Mutton"
+    house-drink "Gilt Needle Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Stooping Ground" {
+    tavern "The Ground House"
+    describe "The one house behind the row of stalls has a hearth the width of its end wall and a pot of mutton broth on it that is never taken off, and whoever comes in out of the fog is handed a bowl by the household sent up that year by lot, which keeps the stalls till the folding and then hands the ladle on."
+    house-dish "Ground Turned Mutton"
+    house-drink "Hawkbit Wine"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "giltstein-tavern" {
+    location "Giltstein"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=52
+    stock "Gilt Needle Tea" price=610
+}
+
+vendor "giltstein-grocer" {
+    location "Giltstein"
+    smith #false
+    stock "Flour" price=22
+    stock "Salt" price=38
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=18
+    stock "Sugar" price=30
+    stock "Wind Mutton" price=1290
+    stock "Mutton Tallow" price=150
+    stock "Turnback Cheese" price=820
+    stock "Turnip Seed" price=3
+    stock "Dyke Kale Seed" price=4
+    stock "Hawkbit Seed" price=5
+    stock "Silverweed Roots" price=6
+    stock "Spoonwort Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "giltstein-smith" {
+    location "Giltstein"
+    smith #true
+}
+
+vendor "giltstein-armorer" {
+    location "Giltstein"
+    smith #false
+}
+
+vendor "giltstein-general" {
+    location "Giltstein"
+    smith #false
+    stock "Needle Draught" price=10713
+    stock "Wire Snare" price=30
+}
+
+vendor "giltstein-apothecary" {
+    location "Giltstein"
+    smith #false
+}
+
+vendor "stooping-ground-tavern" {
+    location "Stooping Ground"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=54
+    stock "Hawkbit Wine" price=1150
+}
+
+vendor "stooping-ground-grocer" {
+    location "Stooping Ground"
+    smith #false
+    stock "Flour" price=24
+    stock "Salt" price=40
+    stock "Cooking Oil" price=15
+    stock "Vinegar" price=9
+    stock "Leaven" price=7
+    stock "Black Pepper" price=19
+    stock "Sugar" price=32
+    stock "Turned Mutton" price=1180
+    stock "Mutton Tallow" price=160
+    stock "Turnip Seed" price=3
+    stock "Dyke Kale Seed" price=4
+    stock "Silverweed Roots" price=6
+    stock "Spoonwort Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Last Column" {
+    location "Dyke Gap"
+    describe "At the east end of the Dyke the cliff has left one shaft standing a little out from the rest and a little taller, with the Dyke's last course built against its flank, and a person climbs to its foot over broken tops and sits on the flat of a fallen shaft with the feet over the cloud. To the north along the rim the Burn and the Fold Burn go over the lip of the Shelf a stone's throw apart, two white threads that the cloud takes a hundred paces down, and at noon the light stands full on the face of the cliff and the stone is black as print against the threads and the cloud, and nothing between is any colour."
+    best-at "noon"
+}
+
+vista "The Gap Fire" {
+    location "Giltstein"
+    describe "From the lip of the Shelf, after dark, a single red point stands on the black line of the skyline where the Dyke meets it, burning low toward morning: the peat fire the Wall Giant builds up behind his slab in the gap. The town reckons the night by it, and the wind-houses along the lip hum under it with the one note of the columns."
+    best-at "night"
+}
+
+errand "weights-for-the-steelyard" {
+    title "Weights for the Steelyard"
+    giver "Giltstein"
+    summary "The cedar steelyard of the Fleece House weighs a giant's fleece against a calf-sized column-end hung from the short arm, and the slings that carry that weight up the Steps give way at the risers. The weigher pays for the lashings off the slabs the Wall Giants stand behind and for the straps the Cairn Throwers bind about their forearms, which are the only cord on the floor that will bear it, and gives a spare stone from the hall for them."
+    needs "Slab Lashing" 6
+    needs "Boulder Strap" 4
+    reward-key "Steelyard Weight-Stone"
+    reward-col 5870
+}
+
+errand "iron-for-the-shear-setter" {
+    title "Iron for the Shear-Setter"
+    giver "Giltstein"
+    summary "A giant's blade is steel from Holdweir ground thinner every year, and the setter on the Shelf has no rivets left to refit a handle on the broken half of one. He pays in a page of his own trade for rivets drawn from the shears of the Shearer Giants and for links of the chain that Hound-Keepers drag, and for nothing else."
+    needs "Shear Rivet" 3
+    needs "Keeper's Chain Link" 2
+    reward-book "A Crook Spliced Long"
+    reward-col 6900
+}
+
+errand "fleeces-for-the-felters" {
+    title "Fleeces for the Felters"
+    giver "Stooping Ground"
+    summary "The household sent up by lot to keep the stalls is paid for its year in salt and loaves, and has a store of peat-cured mutton and no fleece to trade it against. It pays for the matted fleece of rams and for the horn of ewes, which the felt-makers three stairs up ask for by the sack, and it pays in mutton cured over its own peat."
+    needs "Matted Fleece" 5
+    needs "Ewe Hoof Horn" 3
+    reward-ingredient "Peat-Cured Mutton"
+    reward-col 6250
+}
+
+shelf "giltstein-general" {
+    stock "Fleece Grub Bait" price=430
+    stock "Steel Ground Thin" price=14280
+    stock "Tawed in Whey" price=10010
+    stock "The Wheel Supper" price=8570
+    stock "Needle and Hawkbit" price=10000
+    stock "The Shelf's Three Waters" price=5715
+}

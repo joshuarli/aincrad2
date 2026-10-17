@@ -1,0 +1,3334 @@
+{
+  "part": "floor-25-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "yearling-giant",
+      "name": "Yearling Giant",
+      "plural": "Yearling Giants",
+      "floor": 25,
+      "zones": [
+        "cleft-steps",
+        "peat-flat",
+        "needle-drift",
+        "the-joint-stair"
+      ],
+      "level": 28,
+      "role": "fodder",
+      "body": "giant",
+      "bulk": 3500,
+      "attributes": {
+        "might": 18,
+        "agility": 8,
+        "endurance": 16,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "yearling-giant-stones",
+          "name": "stones",
+          "type": "yearling-stones",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "yearling-giant-heap-boulder",
+        "yearling-giant-backhand-cuff"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands at his boundary stone with the heap at his feet and throws before he is on his feet; he is met on the Flat and in the lee of the Last Column, and does not follow anyone off the ground his stone marks."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "milk-tooth",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36400,
+      "col_max": 38200,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A giant of the lowest rank, not yet as tall as a hut, set at a boundary stone of the Flat with a heap of throwing stones at his feet. He throws before he is on his feet, at whatever comes inside the line of the stones.",
+      "tell": "Every stone comes one at a time from the heap at his feet, and he keeps the heap's boulder and the backhand with the empty arm for when he is hurt below two fifths of his strength.",
+      "verbs": [
+        "threw",
+        "flung",
+        "pelted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fold-giant",
+      "name": "Fold Giant",
+      "plural": "Fold Giants",
+      "floor": 25,
+      "zones": [
+        "the-folds"
+      ],
+      "level": 29,
+      "role": "skirmisher",
+      "body": "giant",
+      "bulk": 5200,
+      "attributes": {
+        "might": 19,
+        "agility": 10,
+        "endurance": 17,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fold-giant-crook",
+          "name": "crook",
+          "type": "fold-crook",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "fold-giant-ankle-haul",
+        "fold-giant-belt-hook"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "A shepherd who holds the fold and nothing past its wall; he hooks once, breaks off behind the wall and comes again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crook-splice",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crook-hook-iron",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 37200,
+      "col_max": 39000,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The shepherd of the fold, whose crook is a bar of iron as thick as a man's arm bent to a hook on a shaft of spliced poles. He is met only inside the stone rings and goes no further than their walls.",
+      "tell": "The crook comes in low along the turf for the ankle or rises to the belt, and the two begin alike; a fighter hooked by the ankle comes off his feet, and the giant breaks off behind his wall and returns.",
+      "verbs": [
+        "hooked",
+        "hauled",
+        "dragged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cairn-thrower",
+      "name": "Cairn Thrower",
+      "plural": "Cairn Throwers",
+      "floor": 25,
+      "zones": [
+        "the-folds"
+      ],
+      "level": 29,
+      "role": "elite",
+      "body": "giant",
+      "bulk": 5800,
+      "attributes": {
+        "might": 20,
+        "agility": 8,
+        "endurance": 18,
+        "perception": 12,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cairn-thrower-boulders",
+          "name": "cairn boulders",
+          "type": "cairn-boulders",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "cairn-thrower-cairn-hurl",
+        "cairn-thrower-scree-fling"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 450,
+        "retreat_below": 200,
+        "focus": "threat",
+        "notes": "Keeps to the stone heaps of the far band and throws from them; slow and heavy, and he comes forward only to finish."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "boulder-strap",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "thumb-ring",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 40200,
+      "col_max": 43600,
+      "world": {
+        "hp": 2088,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The giant who keeps the cairns along the far band, with boulders sorted by size at his feet and a thumb ring of iron on the throwing hand. His throw is slow and heavy, and he sets himself for it.",
+      "tell": "The big stone takes thirty-odd ticks to leave his hand and goes to whoever has hurt him most; the lesser fling of scree is quick and goes to the nearest face.",
+      "verbs": [
+        "hurled",
+        "lobbed",
+        "dropped a stone on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-giant",
+      "name": "Wall Giant",
+      "plural": "Wall Giants",
+      "floor": 25,
+      "zones": [
+        "dyke-gap"
+      ],
+      "level": 29,
+      "role": "guardian",
+      "body": "giant",
+      "bulk": 6200,
+      "attributes": {
+        "might": 20,
+        "agility": 7,
+        "endurance": 20,
+        "perception": 11,
+        "will": 14,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-giant-slab",
+          "name": "slab",
+          "type": "wall-slab",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 6,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "wall-giant-slab-drive",
+        "wall-giant-gap-sweep"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the gap of the dyke behind his slab and nothing past it; he strikes what comes in range and waits when nothing does."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "slab-lashing",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 38200,
+      "col_max": 39700,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The giant who stands in the gap of the dyke behind an upright slab of basalt, as wide as the door it fills. He holds the gap and nothing beyond it.",
+      "tell": "The slab turns an edge or a point and is cracked by a hammer, and it swings out like a door on a sweep that catches everyone at the mouth of the gap.",
+      "verbs": [
+        "drove",
+        "shoved",
+        "slammed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hound-keeper",
+      "name": "Hound-Keeper",
+      "plural": "Hound-Keepers",
+      "floor": 25,
+      "zones": [
+        "dyke-gap"
+      ],
+      "level": 28,
+      "role": "pack-hunter",
+      "body": "giant",
+      "bulk": 4600,
+      "attributes": {
+        "might": 17,
+        "agility": 11,
+        "endurance": 16,
+        "perception": 13,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hound-keeper-chain",
+          "name": "chain",
+          "type": "keeper-chain",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "hound-keeper-chain-whirl",
+        "hound-keeper-loose-the-hounds"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Walks the far face of the dyke with two hounds on a chain; he looses them on his horn and whirls the chain between horns."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "hound-leash",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "keeper-s-chain-link",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36600,
+      "col_max": 38400,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A giant who walks the far face of the dyke at dusk with a chain in one fist and a horn in the other, and two hounds on the chain. The hounds do the biting and the keeper decides when.",
+      "tell": "His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and breaking his left arm brings the horn away whole about a third of the time.",
+      "verbs": [
+        "whirled",
+        "lashed",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "shearer-giant",
+      "name": "Shearer Giant",
+      "plural": "Shearer Giants",
+      "floor": 25,
+      "zones": [
+        "the-folds"
+      ],
+      "level": 29,
+      "role": "elite",
+      "body": "giant",
+      "bulk": 5600,
+      "attributes": {
+        "might": 19,
+        "agility": 12,
+        "endurance": 17,
+        "perception": 14,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shearer-giant-shears",
+          "name": "shears",
+          "type": "giant-shears",
+          "power": 7,
+          "channel": "slash",
+          "accuracy": 4,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "shearer-giant-hock-snip",
+        "shearer-giant-flank-cut"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "The trade's own giant, with iron shears the length of a boat's oar; he cuts with his shears when his stamina is high and opens late."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "honing-rag",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "shear-rivet",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 40000,
+      "col_max": 43400,
+      "world": {
+        "hp": 2088,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A giant of the shearing trade with shears the length of a boat's oar, set and ground on the Honing Floor, and a rag of fleece tied round the hand that works them. They cut the tendon behind a knee as they cut a fleece off a ewe.",
+      "tell": "The shears open to the width of a knee before every cut, and the cut behind the knee leaves a fighter hobbled for twelve seconds where the cut across the flank only bleeds; breaking the right arm brings a blade away whole about three times in ten.",
+      "verbs": [
+        "clipped",
+        "sheared",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fleece-ram",
+      "name": "Fleece Ram",
+      "plural": "Fleece Rams",
+      "floor": 25,
+      "zones": [
+        "lamb-cave",
+        "the-joint-stair"
+      ],
+      "level": 28,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1900,
+      "attributes": {
+        "might": 17,
+        "agility": 10,
+        "endurance": 16,
+        "perception": 10,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fleece-ram-horns",
+          "name": "horns",
+          "type": "ram-horns",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 6,
+        "pierce": 4,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "fleece-ram-three-pace-charge",
+        "fleece-ram-low-butt"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Backs three paces and charges with his horns down; with no room to back he butts low instead."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "matted-fleece",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ram-horn-core",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36600,
+      "col_max": 38600,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A ram of the giants' flock, the size of a pony, with a fleece matted so thick that an edge turns in it and horns grown in a curl that no one gets round. He backs before he comes.",
+      "tell": "Three steps backward and then the charge: the three steps are the whole of the warning, and the fleece turns edges but not hammers.",
+      "verbs": [
+        "butted",
+        "rammed",
+        "battered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "basalt-goat",
+      "name": "Basalt Goat",
+      "plural": "Basalt Goats",
+      "floor": 25,
+      "zones": [
+        "cleft-steps",
+        "lamb-cave",
+        "the-joint-stair"
+      ],
+      "level": 28,
+      "role": "skirmisher",
+      "body": "ox",
+      "bulk": 700,
+      "attributes": {
+        "might": 12,
+        "agility": 18,
+        "endurance": 10,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "basalt-goat-horns",
+          "name": "horns",
+          "type": "goat-horns",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "basalt-goat-shoulder-leap",
+        "basalt-goat-ledge-kick"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Lives on the column tops and strikes from them; it drops on a fighter, breaks off to the next top and comes again."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "column-goat-hide",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "goat-horn-sheath",
+          "chance": 260,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36000,
+      "col_max": 37800,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A goat of the column tops that goes from one top to the next across gaps a man could not clear, and comes down on shoulders. It browses what the ewes cannot reach.",
+      "tell": "It strikes from a column top and is up on the next before it can be struck; it is met only where there are tops, on the Steps, the ledge of Lamb Cave and the stairs of the tower, and never on turf.",
+      "verbs": [
+        "dropped onto",
+        "gored",
+        "kicked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fold-ewe",
+      "name": "Fold Ewe",
+      "plural": "Fold Ewes",
+      "floor": 25,
+      "zones": [
+        "cleft-steps",
+        "the-folds",
+        "lamb-cave",
+        "the-joint-stair"
+      ],
+      "level": 28,
+      "role": "fodder",
+      "body": "quadruped",
+      "bulk": 1300,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 14,
+        "perception": 9,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fold-ewe-hooves",
+          "name": "hooves",
+          "type": "ewe-hooves",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "fold-ewe-lane-run",
+        "fold-ewe-cornered-stamp"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "The giants' ewe, driven by dogs along the lanes in a flock; the flock runs and she runs with it, and she stamps only with her back to a wall."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ewe-hoof-horn",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36000,
+      "col_max": 37400,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The giants' ewe, the size of a pony, driven in flocks by dogs and giants along the lanes between the stone rings. She is not hostile, and the flock does not stop for anything in its way.",
+      "tell": "Every head in the flock comes up together before it runs, and the run carries a fighter back two bands; a ewe with a wall behind her rears and stamps instead.",
+      "verbs": [
+        "bunted",
+        "ran down",
+        "knocked over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fold-dog",
+      "name": "Fold Dog",
+      "plural": "Fold Dogs",
+      "floor": 25,
+      "zones": [
+        "dyke-gap",
+        "lamb-cave",
+        "the-joint-stair"
+      ],
+      "level": 28,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 13,
+        "agility": 17,
+        "endurance": 12,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fold-dog-teeth",
+          "name": "teeth",
+          "type": "fold-dog-teeth",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "fold-dog-wall-rush",
+        "fold-dog-heel-snap"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Fights only to turn someone: it rushes or snaps, breaks off wide and comes round again."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "fold-dog-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36000,
+      "col_max": 37800,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A sheepdog of the giants, fed by them and no danger to the flock, loosed into the lanes at dusk. It works the party as it works a ewe, in short rushes that end in a nip.",
+      "tell": "It circles low and wide and then rushes the shoulder in or snaps at the heel, and the two begin alike; it breaks off and comes round again, so the blow to land is the one as it comes in.",
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "shouldered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "keepers-hound",
+      "name": "Keeper's Hound",
+      "plural": "Keeper's Hounds",
+      "floor": 25,
+      "zones": [
+        "dyke-gap"
+      ],
+      "level": 29,
+      "role": "bruiser",
+      "body": "quadruped",
+      "bulk": 1800,
+      "attributes": {
+        "might": 18,
+        "agility": 12,
+        "endurance": 16,
+        "perception": 14,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "keepers-hound-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "keepers-hound-arm-seize",
+        "keepers-hound-hold-and-shake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Seizes an arm and holds it; he is also loosed in pairs by a Hound-Keeper, and a keeper's horn brings two more."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hound-dewclaw",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 38000,
+      "col_max": 39700,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hound the weight of a horse, fed by the giants on what they leave and in no hurry to be thin. He takes an arm and holds it until his keeper comes.",
+      "tell": "Once he has an arm in his jaws he keeps it a long while, pinned, and what hurts after is the shake; he is a lurker and does not wait for a keeper to begin.",
+      "verbs": [
+        "seized",
+        "clamped on",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "moor-skua",
+      "name": "Moor Skua",
+      "plural": "Moor Skuas",
+      "floor": 25,
+      "zones": [
+        "cleft-steps",
+        "peat-flat",
+        "needle-drift"
+      ],
+      "level": 28,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 130,
+      "attributes": {
+        "might": 10,
+        "agility": 17,
+        "endurance": 9,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "moor-skua-wings",
+          "name": "wings",
+          "type": "skua-wings",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "moor-skua-head-dive",
+        "moor-skua-second-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Fights only at its nest in the heather, at the head of the nearest fighter, dive after dive."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skua-quill",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 36000,
+      "col_max": 37400,
+      "world": {
+        "hp": 1344,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark bird of the moor that nests in a scrape in the heather and is found there by its dives. It hunts nothing that the party is, and fights only at its nest.",
+      "tell": "It hangs over one head and dives, and the dive and the heavier second pass begin alike; the blow lands on the second pass at the same head.",
+      "verbs": [
+        "dived at",
+        "struck",
+        "clipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hill-mole",
+      "name": "Hill Mole",
+      "plural": "Hill Moles",
+      "floor": 25,
+      "zones": [
+        "peat-flat",
+        "needle-drift",
+        "the-joint-stair"
+      ],
+      "level": 29,
+      "role": "ambusher",
+      "body": "burrower",
+      "bulk": 900,
+      "attributes": {
+        "might": 15,
+        "agility": 10,
+        "endurance": 16,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "hill-mole-claws",
+          "name": "claws",
+          "type": "mole-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hill-mole-heave-from-below",
+        "hill-mole-spoil-throw"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes up under the front rank from its mounds; the hills show where it has been and never where it is."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hill-mole-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "digger-claw",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 38000,
+      "col_max": 39700,
+      "world": {
+        "hp": 1392,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mole of the high pasture, big as a hound, whose hills run in lines across the turf of the Flat and the Folds. It cannot cross the paving of the Shelf and the Steps.",
+      "tell": "The mounds show where it has been and never where it is; it comes up under the front rank with a heave that throws a fighter off his feet, and it is met only on turf and in the drifts of the tower.",
+      "verbs": [
+        "clawed",
+        "heaved up",
+        "dug into"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-gate-ram",
+      "title": "The Gate Ram",
+      "floor": 25,
+      "room": "dyke-gap",
+      "creature": {
+        "id": "the-gate-ram",
+        "name": "The Gate Ram",
+        "plural": "Gate Rams",
+        "floor": 25,
+        "zones": [
+          "dyke-gap"
+        ],
+        "level": 28,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 4200,
+        "attributes": {
+          "might": 20,
+          "agility": 11,
+          "endurance": 19,
+          "perception": 12,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-gate-ram-horns",
+            "name": "horns",
+            "type": "horn",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 120
+          },
+          {
+            "id": "the-gate-ram-hooves",
+            "name": "hooves",
+            "type": "hoof",
+            "power": 5,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 40
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 7,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-gate-ram-throat-butt",
+          "the-gate-ram-wall-crush",
+          "the-gate-ram-lane-charge",
+          "the-gate-ram-curl-rake",
+          "the-gate-ram-closing-butt"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Kept in the Throat of the gap as another household keeps a dog; in the Throat he butts what comes within two paces, and in the Lane he backs and charges."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "gate-ram-s-horn-curl",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 4704,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A ram whose horns have gone a turn and a half, kept by the giants in the Throat of the gap as another household keeps a dog, because no ewe will pass a ram in a gateway. The stair to the tower is behind him.",
+        "tell": "A dry scrape of one forefoot is the tell of the charge, and the three paces back are all the warning there is; a horn broken at the root comes away whole and takes his horn blows with it.",
+        "verbs": [
+          "butted",
+          "charged",
+          "rammed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Gap",
+          "moves": [
+            "the-gate-ram-throat-butt",
+            "the-gate-ram-wall-crush"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands in the narrow Throat of the gap and butts whoever comes within two paces, so that the party meets him one at a time."
+        },
+        {
+          "below": 450,
+          "pattern": "Run",
+          "moves": [
+            "the-gate-ram-lane-charge",
+            "the-gate-ram-curl-rake"
+          ],
+          "adds": {
+            "monster": "fold-dog",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Backs out of the far mouth of the Throat and up the Lane and comes down it, the dry scrape of a forefoot before every charge."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Backward Step",
+        "moves": [
+          "the-gate-ram-closing-butt"
+        ]
+      },
+      "reward": "gate-ram-fleece-mantle",
+      "recommended_party": 8,
+      "recommended_level": 29
+    },
+    {
+      "card": "boss",
+      "id": "dunrach-the-tallest",
+      "title": "Dunrach The Tallest",
+      "floor": 25,
+      "room": "the-tops",
+      "creature": {
+        "id": "dunrach-the-tallest",
+        "name": "Dunrach The Tallest",
+        "plural": "Tallest Giants",
+        "floor": 25,
+        "zones": [
+          "the-tops"
+        ],
+        "level": 29,
+        "role": "field-boss",
+        "body": "giant",
+        "bulk": 14000,
+        "attributes": {
+          "might": 20,
+          "agility": 12,
+          "endurance": 20,
+          "perception": 14,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "dunrach-the-tallest-stones",
+            "name": "thrown stones",
+            "type": "thrown-stone",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 160
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "dunrach-stoop-and-throw",
+          "dunrach-heap-lob",
+          "dunrach-column-strike",
+          "dunrach-top-stamp",
+          "dunrach-step-down-cuff",
+          "dunrach-over-the-shields-hurl",
+          "dunrach-full-height-volley",
+          "dunrach-tall-backhand",
+          "dunrach-empty-hand-throw"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 950,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Speaks last on the highest column of the Tops; he throws from the heap beside the column, walks the cut tops to strike down from them, and stands to his full height to throw over the shields."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-arm",
+            "drop": "dunrach-s-cairn-stone",
+            "disables": []
+          },
+          {
+            "part": "left-arm",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 12528,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The tallest giant of Giltstein, who speaks last, on the highest column of the Tops in a hall of cut basalt that touches the roof. A heap of stones lies beside the column, each the size of a calf and worn smooth by one hand.",
+        "tell": "A shoulder dropping is the tell of the stoop and of the empty hand alike; breaking the right arm, the thrower's, frees the worn cairn-stone of his hand but does not take the throw from him.",
+        "verbs": [
+          "hurled",
+          "threw down on",
+          "struck down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Stoop",
+          "moves": [
+            "dunrach-stoop-and-throw",
+            "dunrach-heap-lob"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Bends for a stone from the heap beside the column and throws it; a shoulder drops before every stoop."
+        },
+        {
+          "below": 650,
+          "pattern": "Column Walk",
+          "moves": [
+            "dunrach-column-strike",
+            "dunrach-top-stamp",
+            "dunrach-step-down-cuff"
+          ],
+          "adds": {
+            "monster": "basalt-goat",
+            "count": 1,
+            "per_raiders": 6
+          },
+          "status": null,
+          "behavior": "Walks the cut tops of the hall, each a step lower than the last, and strikes down from them at whoever stands beneath."
+        },
+        {
+          "below": 300,
+          "pattern": "Standing Tall",
+          "moves": [
+            "dunrach-over-the-shields-hurl",
+            "dunrach-full-height-volley",
+            "dunrach-tall-backhand"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands to his full height on the highest column and throws over the raid's shields, a stone from each hand."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Empty Hand",
+        "moves": [
+          "dunrach-empty-hand-throw"
+        ]
+      },
+      "reward": "honed-shear-greatsword",
+      "recommended_party": 20,
+      "recommended_level": 29
+    },
+    {
+      "card": "armor",
+      "id": "gate-ram-fleece-mantle",
+      "name": "Gate Ram Fleece Mantle",
+      "floor": 25,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 31270,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-gate-ram"
+        }
+      ],
+      "flavor": "The fleece off the shoulders of the ram who kept the Throat, matted by the Lane's wet into a board and tawed in salt and whey over a frame of spliced cedar; a blade turns in it as it turned in the ram."
+    },
+    {
+      "card": "move",
+      "id": "yearling-giant-heap-boulder",
+      "name": "boulder from the heap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1750,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yearling-giant-hand-down-to-the-heap",
+          "looks_like": "a hand going down to the heap at his feet",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "yearling-giant-boulder-at-the-hip",
+          "looks_like": "a boulder lifted to the hip with both arms",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a boulder at",
+        "bowled over",
+        "flung a boulder at"
+      ],
+      "description": "He stoops to the heap at his feet and throws a boulder with all his weight, and the fighter it hits is carried back a band."
+    },
+    {
+      "card": "move",
+      "id": "yearling-giant-backhand-cuff",
+      "name": "backhand cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "yearling-giant-empty-arm-drawn-back",
+          "looks_like": "the empty arm drawn back past the shoulder",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "swatted",
+        "knocked sideways"
+      ],
+      "description": "With nothing left in the hand he swings the arm round like a gate, and it lands on whoever has come close."
+    },
+    {
+      "card": "move",
+      "id": "fold-giant-ankle-haul",
+      "name": "ankle hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-giant-crook-low-along-the-turf",
+          "looks_like": "the crook swinging low along the turf",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "fold-giant-hook-turning-in-at-the-ankle",
+          "looks_like": "the hook turning in at a fighter's ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "hauled down",
+        "brought down"
+      ],
+      "description": "The iron hook of the crook goes round a fighter's ankle and is hauled, and the fighter comes down on the turf with the shepherd already shortening his grip."
+    },
+    {
+      "card": "move",
+      "id": "fold-giant-belt-hook",
+      "name": "belt hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-giant-crook-low-along-the-turf",
+          "looks_like": "the crook swinging low along the turf",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fold-giant-hook-rising-to-the-belt",
+          "looks_like": "the hook rising to a fighter's belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fold-giant-ankle-haul",
+      "verbs": [
+        "caught by the belt",
+        "jerked",
+        "dragged off line"
+      ],
+      "description": "The same sweep of the crook that goes for the ankle comes up instead and catches a fighter's belt, and drags him half off his line."
+    },
+    {
+      "card": "move",
+      "id": "cairn-thrower-cairn-hurl",
+      "name": "cairn hurl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-thrower-stone-lifted-off-the-heap",
+          "looks_like": "a calf-sized stone lifted off the heap against his chest",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "cairn-thrower-arm-wound-back",
+          "looks_like": "the throwing arm wound right back behind his shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "cairn-thrower-weight-on-the-back-foot",
+          "looks_like": "his weight settling on the back foot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a boulder at",
+        "dropped a boulder on",
+        "crushed"
+      ],
+      "description": "A stone the size of a calf goes up in a long slow arc and comes down on the fighter who has hurt him most."
+    },
+    {
+      "card": "move",
+      "id": "cairn-thrower-scree-fling",
+      "name": "scree fling",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cairn-thrower-hand-down-in-the-gravel",
+          "looks_like": "a hand going down into the gravel at his feet",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung gravel at",
+        "pelted",
+        "stung"
+      ],
+      "description": "A fistful of broken scree from the foot of the cairn, flung flat and fast at the nearest face."
+    },
+    {
+      "card": "move",
+      "id": "wall-giant-slab-drive",
+      "name": "slab drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 15,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-giant-slab-tilting-off-its-footing",
+          "looks_like": "the slab tilting forward off its footing",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "wall-giant-shoulder-going-in-behind-the-slab",
+          "looks_like": "the whole shoulder going in behind the slab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove the slab into",
+        "shoved aside",
+        "bore down on"
+      ],
+      "description": "He drives the upright slab forward out of the gap with the full weight of his shoulder behind it."
+    },
+    {
+      "card": "move",
+      "id": "wall-giant-gap-sweep",
+      "name": "gap sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-giant-slab-swinging-out",
+          "looks_like": "the slab swinging out from the gap like a door",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "slammed aside",
+        "clouted"
+      ],
+      "description": "The slab swings out on its foot like a gate and sweeps everyone standing at the mouth of the gap."
+    },
+    {
+      "card": "move",
+      "id": "hound-keeper-chain-whirl",
+      "name": "chain whirl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hound-keeper-chain-paid-out-through-the-fist",
+          "looks_like": "the chain paid out through his fist in a ring",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "hound-keeper-ring-of-iron-at-head-height",
+          "looks_like": "the ring of iron lifting to head height",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whirled the chain at",
+        "lashed",
+        "cracked the chain across"
+      ],
+      "description": "The chain that holds his hounds is whirled by its loose end, and the ring of iron comes round at the height of a fighter's head."
+    },
+    {
+      "card": "move",
+      "id": "hound-keeper-loose-the-hounds",
+      "name": "loose the hounds",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 600,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "keepers-hound",
+          "count": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hound-keeper-horn-raised-to-the-mouth",
+          "looks_like": "a horn raised to his mouth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "loosed the hounds on",
+        "set the hounds on",
+        "slipped the chain on"
+      ],
+      "description": "He puts the horn to his mouth and slips the chain, and two hounds come out of the fog on either side of him."
+    },
+    {
+      "card": "move",
+      "id": "shearer-giant-hock-snip",
+      "name": "hock snip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1750,
+      "accuracy": 6,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shearer-giant-shears-opening-to-a-knee",
+          "looks_like": "the iron shears opening to the width of a knee",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "shearer-giant-blades-dropping-behind-the-knee",
+          "looks_like": "the blades dropping behind a fighter's knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "hamstrung",
+        "cut behind the knee of"
+      ],
+      "description": "The shears close on the tendon behind a knee as they close on a fleece, and the fighter goes stiffly for a long while after."
+    },
+    {
+      "card": "move",
+      "id": "shearer-giant-flank-cut",
+      "name": "flank clip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shearer-giant-shears-opening-to-a-knee",
+          "looks_like": "the iron shears opening to the width of a knee",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "shearer-giant-blades-closing-across-the-flank",
+          "looks_like": "the blades closing across a fighter's flank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "shearer-giant-hock-snip",
+      "verbs": [
+        "clipped",
+        "sheared",
+        "cut across"
+      ],
+      "description": "The shears open as for the knee and close across the flank instead, and take the cloth and a strip of what is under it."
+    },
+    {
+      "card": "move",
+      "id": "fleece-ram-three-pace-charge",
+      "name": "three-pace charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fleece-ram-forefoot-drawing-back",
+          "looks_like": "a forefoot drawing back along the turf",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fleece-ram-first-back-step",
+          "looks_like": "the first step backward",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "fleece-ram-third-back-step",
+          "looks_like": "the third step backward with the head already lowered",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "ran down",
+        "rammed"
+      ],
+      "description": "He backs three paces and comes forward with the horns down, and the three paces are the whole of his warning."
+    },
+    {
+      "card": "move",
+      "id": "fleece-ram-low-butt",
+      "name": "low butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 11,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fleece-ram-head-dropping-to-the-knees",
+          "looks_like": "the head dropping to a fighter's knees",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "battered",
+        "knocked over"
+      ],
+      "description": "With no room to back he drops his head and butts at the knees with the crown of the curl."
+    },
+    {
+      "card": "move",
+      "id": "basalt-goat-shoulder-leap",
+      "name": "shoulder leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-goat-gathering-on-the-column",
+          "looks_like": "the goat gathering itself on a column top",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "basalt-goat-weight-going-out-over-the-gap",
+          "looks_like": "the goat's weight going out over the gap between the columns",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped onto",
+        "gored",
+        "landed on"
+      ],
+      "description": "It leaps from a column top and comes down on a fighter's shoulders with the short horns and all four hooves."
+    },
+    {
+      "card": "move",
+      "id": "basalt-goat-ledge-kick",
+      "name": "ledge kick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "basalt-goat-hindquarters-settling",
+          "looks_like": "the hindquarters settling on the edge of the top",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "kicked",
+        "booted",
+        "knocked back"
+      ],
+      "description": "A kick from the lip of a column with both hind hooves, as it would clear a rival from a ledge."
+    },
+    {
+      "card": "move",
+      "id": "fold-ewe-lane-run",
+      "name": "flock run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1550,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-ewe-every-head-coming-up",
+          "looks_like": "every head in the flock coming up together",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "fold-ewe-flock-breaking-into-a-run",
+          "looks_like": "the flock breaking into a run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "carried off",
+        "bowled over"
+      ],
+      "description": "The flock runs down the lane without turning for anything in it, and the fighter in the lane is carried back by the front of it."
+    },
+    {
+      "card": "move",
+      "id": "fold-ewe-cornered-stamp",
+      "name": "cornered stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-ewe-back-against-the-wall",
+          "looks_like": "a ewe with her back against a wall",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "fold-ewe-forefeet-lifting",
+          "looks_like": "the forefeet lifting off the ground",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped on",
+        "reared at",
+        "trampled"
+      ],
+      "description": "A ewe with nowhere to run rears and brings both forefeet down, and she is the size of a pony."
+    },
+    {
+      "card": "move",
+      "id": "fold-dog-wall-rush",
+      "name": "shoulder rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-dog-head-low-and-circling",
+          "looks_like": "the head held low and the dog circling wide",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fold-dog-shoulder-dropping-to-the-flank",
+          "looks_like": "the shoulder dropping toward a fighter's flank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "drove back",
+        "rushed"
+      ],
+      "description": "The dog goes in shoulder first and drives a fighter back two bands, as it drives a straying ewe back toward the wall."
+    },
+    {
+      "card": "move",
+      "id": "fold-dog-heel-snap",
+      "name": "heel snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 6,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fold-dog-head-low-and-circling",
+          "looks_like": "the head held low and the dog circling wide",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "fold-dog-jaws-at-the-heel",
+          "looks_like": "the jaws going to a fighter's heel",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "fold-dog-wall-rush",
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit at the heel of"
+      ],
+      "description": "The same low circling run, and instead of the shoulder the jaws close on the back of the heel."
+    },
+    {
+      "card": "move",
+      "id": "keepers-hound-arm-seize",
+      "name": "arm seize",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keepers-hound-ears-flat-and-head-low",
+          "looks_like": "the ears flat and the head low between the shoulders",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "keepers-hound-jaws-opening-at-the-forearm",
+          "looks_like": "the jaws opening round a fighter's forearm",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized the arm of",
+        "clamped on",
+        "held"
+      ],
+      "description": "He takes a fighter's arm in his jaws and does not let go, and he weighs as much as a horse."
+    },
+    {
+      "card": "move",
+      "id": "keepers-hound-hold-and-shake",
+      "name": "hold and shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "keepers-hound-neck-bunching",
+          "looks_like": "the neck muscles bunching behind the jaw",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook",
+        "tore at",
+        "worried"
+      ],
+      "description": "Holding on, he throws his weight from side to side, and each swing drags the teeth further through the arm."
+    },
+    {
+      "card": "move",
+      "id": "moor-skua-head-dive",
+      "name": "head dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 2,
+      "recovery": 14,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moor-skua-hanging-over-one-head",
+          "looks_like": "the skua hanging over one fighter's head",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "moor-skua-wings-folding-into-the-dive",
+          "looks_like": "the wings folding into the dive",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dived at",
+        "struck",
+        "clipped"
+      ],
+      "description": "It dives at the head of the nearest fighter and pulls up so close that the wind of it moves the hair."
+    },
+    {
+      "card": "move",
+      "id": "moor-skua-second-pass",
+      "name": "return pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 8,
+      "startup": 20,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 11,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "moor-skua-hanging-over-one-head",
+          "looks_like": "the skua hanging over one fighter's head",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "moor-skua-feet-thrown-forward-at-the-same-head",
+          "looks_like": "the feet thrown forward at the same head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "moor-skua-head-dive",
+      "verbs": [
+        "struck",
+        "hit with its feet",
+        "kicked"
+      ],
+      "description": "The dive begins as before, and on the second pass the feet come forward and strike the same head."
+    },
+    {
+      "card": "move",
+      "id": "hill-mole-heave-from-below",
+      "name": "heave from below",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mole-turf-lifting-underfoot",
+          "looks_like": "the turf lifting in a low hump under a fighter's feet",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "hill-mole-hump-splitting-along-its-crown",
+          "looks_like": "the hump splitting along its crown",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved up",
+        "threw",
+        "burst up under"
+      ],
+      "description": "It comes up under the front rank and heaves with its whole back, and the fighter standing on the hump is thrown off it."
+    },
+    {
+      "card": "move",
+      "id": "hill-mole-spoil-throw",
+      "name": "spoil throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hill-mole-spoil-heap-trembling",
+          "looks_like": "a heap of fresh spoil trembling",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered",
+        "pelted with turf",
+        "clawed"
+      ],
+      "description": "The great foreclaws throw a spray of turf and stone across the front rank before the rest of the mole is out of the ground."
+    },
+    {
+      "card": "move",
+      "id": "the-gate-ram-throat-butt",
+      "name": "throat butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gate-ram-head-dropping-between-the-walls",
+          "looks_like": "the head dropping between the two walls of the Throat",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-gate-ram-horns-coming-level-with-the-chest",
+          "looks_like": "the curled horns coming level with a fighter's chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "butted",
+        "drove back",
+        "battered"
+      ],
+      "description": "In the narrow Throat he brings his head down and butts the fighter nearest, and the walls leave nowhere to stand but in front of him."
+    },
+    {
+      "card": "move",
+      "id": "the-gate-ram-wall-crush",
+      "name": "wall crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gate-ram-shoulder-turning-to-the-wall",
+          "looks_like": "his shoulder turning to the wall of the Throat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "leaned on",
+        "ground against the wall"
+      ],
+      "description": "He leans a shoulder into the nearest fighter and pins him against the wall of the Throat."
+    },
+    {
+      "card": "move",
+      "id": "the-gate-ram-lane-charge",
+      "name": "lane charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gate-ram-forefoot-scraping-dry",
+          "looks_like": "one forefoot scraping dry on the stone",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-gate-ram-backing-three-paces",
+          "looks_like": "the ram backing three paces up the Lane",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-gate-ram-horns-down-the-lane",
+          "looks_like": "the horns coming down along the Lane",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "ran down",
+        "drove through"
+      ],
+      "description": "A dry scrape, three paces back up the Lane from the far mouth of the Throat, and he comes down the Lane with the curl of the horns before him."
+    },
+    {
+      "card": "move",
+      "id": "the-gate-ram-curl-rake",
+      "name": "curl rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gate-ram-head-turning-sideways",
+          "looks_like": "the head turning sideways to bring the curl round",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "gored",
+        "tore"
+      ],
+      "description": "He turns the head and brings the curl of a horn round in a rake, and the point opens whatever it passes."
+    },
+    {
+      "card": "move",
+      "id": "the-gate-ram-closing-butt",
+      "name": "closing butt",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gate-ram-head-dropping-between-the-walls",
+          "looks_like": "the head dropping between the two walls of the Throat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-gate-ram-backing-three-paces",
+          "looks_like": "the ram backing three paces up the Lane",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-gate-ram-hind-feet-planting-in-the-throat",
+          "looks_like": "the hind feet planting in the Throat after the third step",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-gate-ram-throat-butt",
+      "verbs": [
+        "butted",
+        "battered",
+        "caught in the gap"
+      ],
+      "description": "The three paces the old story takes for a yielded gap, and then the butt where he stands, on the fighter who has stepped into the opening."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-stoop-and-throw",
+      "name": "stoop and throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-near-shoulder-dropping",
+          "looks_like": "the near shoulder dropping",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "dunrach-hand-closing-on-a-stone",
+          "looks_like": "the hand closing on a stone of the heap",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "dunrach-stone-rising-to-the-ear",
+          "looks_like": "the stone rising to the ear",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled a stone at",
+        "threw down on",
+        "dropped a stone on"
+      ],
+      "description": "He bends from the full height of the column to the heap and takes a stone and throws it, and the stone comes down where the raid is thickest."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-heap-lob",
+      "name": "heap lob",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-glance-down-at-the-heap",
+          "looks_like": "a glance down at the heap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lobbed a stone at",
+        "pelted",
+        "struck"
+      ],
+      "description": "A smaller stone from the top of the heap, lobbed underarm at the fighter nearest the column."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-column-strike",
+      "name": "column strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-foot-on-the-next-top",
+          "looks_like": "a foot set on the next column top",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "dunrach-weight-leaning-over-the-edge",
+          "looks_like": "his weight leaning out over the edge of the top",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "dunrach-fist-coming-down-from-the-top",
+          "looks_like": "a fist coming down from the top",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down at",
+        "hammered",
+        "brought a fist down on"
+      ],
+      "description": "From the cut top above he drops a fist the size of a calf on the fighter standing beneath, having stepped down to it from the top before."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-top-stamp",
+      "name": "top stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-foot-lifting-from-the-top",
+          "looks_like": "a foot lifting from the column top",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped",
+        "shook the floor under",
+        "scattered"
+      ],
+      "description": "He stamps on the top he stands on, and the cut column rings and throws everyone near its foot off balance."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-step-down-cuff",
+      "name": "step-down cuff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-shoulder-turning-on-the-step",
+          "looks_like": "his shoulder turning as he steps down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cuffed",
+        "swatted",
+        "knocked sideways"
+      ],
+      "description": "On each step down he swings the free arm, and the back of the hand catches whoever has come in under the column."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-over-the-shields-hurl",
+      "name": "over-the-shields hurl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-rising-to-his-full-height",
+          "looks_like": "him rising to his full height with a stone held high",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "dunrach-arm-rising-over-the-raid",
+          "looks_like": "the throwing arm rising over the raid",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "dunrach-stone-above-the-shields",
+          "looks_like": "the stone held above the raid's shields",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hurled over the shields at",
+        "dropped a stone on",
+        "crushed"
+      ],
+      "description": "He stands to his full height and throws over the front of the raid, and the stone lands among the ranks that were behind the shields."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-full-height-volley",
+      "name": "full-height volley",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-stones-taken-up-in-each-fist",
+          "looks_like": "a stone taken up in each fist",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "volleyed",
+        "pelted",
+        "swept with stones"
+      ],
+      "description": "A stone from each hand in quick succession, thrown flat across the whole width of the room."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-tall-backhand",
+      "name": "tall backhand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-empty-hand-swinging-wide",
+          "looks_like": "the free hand swinging wide at head height",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "backhanded",
+        "cuffed",
+        "rang the helm of"
+      ],
+      "description": "The free hand comes round at head height in a backhand that rings a helm."
+    },
+    {
+      "card": "move",
+      "id": "dunrach-empty-hand-throw",
+      "name": "empty-hand throw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "dunrach-near-shoulder-dropping",
+          "looks_like": "the near shoulder dropping",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "dunrach-empty-hand-rising-from-the-stoop",
+          "looks_like": "the empty hand rising from the stoop with nothing in it",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "dunrach-other-hand-held-behind-the-thigh",
+          "looks_like": "the other hand held back behind his thigh",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "dunrach-stoop-and-throw",
+      "verbs": [
+        "hurled a stone at",
+        "threw from behind his thigh at",
+        "dropped a stone on"
+      ],
+      "description": "He stoops and rises with nothing in the hand he showed, and throws from the other, held behind his thigh, at the raid that thinks he has found no stone."
+    }
+  ]
+}

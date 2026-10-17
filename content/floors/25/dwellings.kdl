@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Wind-House Loft" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 27800
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A loft in the roof of a wind-house at the lip of the Shelf, over the slatted laths where the town's mutton hangs through the cold months, with a rack of its own across the rafters and the laths open on every side to the weather."
+    drawback "The wind comes through the laths all night without a gap in it, and the hung mutton knocks against the posts in every gust."
+}
+
+dwelling "The Wheel End Room" {
+    location "Giltstein"
+    rung "let-room"
+    rent-weekly 37500
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room built against the end wall of the Wheel, warm through the stone from the tavern's long room, with a window onto the wet tops of the Shelf, which hold the sky when the fog lifts."
+    drawback "In the week before the folding the shears are ground on the wheel from first light, and the wall carries all of it."
+}
+
+dwelling "The Steelyard House" {
+    location "Giltstein"
+    rung "lease"
+    rent-weekly 188000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "The house at the back of the Fleece House, roofed in turf over cedar and roped down in a net of goat-hair weighted with column-ends, with a hearth that burns peat, a rack under the rafters for mutton, and a bench along the wall that the steelyard's weight-stone leans on."
+    drawback "The steelyard is raised for the weighing of every fleece, and the boom creaks across the roof of the house from the first sack to the last."
+}
+
+dwelling "The Fleece-Weigher's House" {
+    location "Giltstein"
+    rung "deed"
+    price 16850000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of the Fleece House's weigher at the north edge of the Shelf, black column-ends laid dry to the eaves, with a cellar cut a man's height into the paving, a kitchen with a peat hearth, and a bench under the north window that looks along the lip to the two white falls."
+    drawback "The weight-stone for the steelyard is kept in the yard, and every porter who comes to be weighed against it stands at the door until the weigher has come out."
+}
+
+dwelling "The Stall Row Room" {
+    location "Stooping Ground"
+    rung "let-room"
+    rent-weekly 23900
+    beds 1
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "One of the stone stalls at the end of the row, walled in column-ends and roofed with a stretched hide, bare of goods all year, with a trestle for a bed and a bench along the back wall."
+    drawback "On the day of the folding the giants stoop to every face on the Ground, and the household that keeps the row clears the stalls of tenants before light."
+}
+
+dwelling "The Peat-Cutters' House" {
+    location "Stooping Ground"
+    rung "lease"
+    rent-weekly 161000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A turf-roofed house on the edge of the Flat where the peat banks begin, with stacks of cut peat drying along its south wall, a hearth that burns it, and a rack across the roof-tree for hare and plover."
+    drawback "The peat smoke hangs in the room whenever the wind is from the west, and the stacks have to be turned by whoever sleeps nearest the door."
+}

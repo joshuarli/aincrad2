@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Basalt Goat. A goat of the column tops that goes from one top to the next across gaps a man could not clear, and comes down on shoulders. It browses what the ewes cannot reach.
+
+world {
+    monster "Basalt Goat" {
+        level 28
+        col-min 36000
+        col-max 37800
+        drop "Column Goat Hide" chance=600 quantity=1
+        drop "Goat Horn Sheath" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "basalt-goat-gathering-on-the-column"
+    cue "basalt-goat-weight-going-out-over-the-gap"
+    cue "basalt-goat-hindquarters-settling"
+
+    // It leaps from a column top and comes down on a fighter's shoulders with the short horns and all four hooves.
+    ability "basalt-goat-shoulder-leap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="basalt-goat-gathering-on-the-column" specificity=1
+        telegraph at=12 cue="basalt-goat-weight-going-out-over-the-gap" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A kick from the lip of a column with both hind hooves, as it would clear a rival from a ledge.
+    ability "basalt-goat-ledge-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="basalt-goat-hindquarters-settling" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "basalt-goat-horns" slot="jaws" natural=#true {
+        weapon family="goat-horns" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "basalt-goat-shoulder-leap"
+        grants "basalt-goat-ledge-kick"
+    }
+
+    equipment "basalt-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // It strikes from a column top and is up on the next before it can be struck; it is met only where there are tops, on the Steps, the ledge of Lamb Cave and the stairs of the tower, and never on turf.
+    species "basalt-goat" body="ox" doctrine="harry" bulk=700 tags="beast ox skirmisher" mirrors-monster="Basalt Goat" {
+        attribute "might" 12
+        attribute "agility" 18
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "basalt-goat-horns"
+        natural "basalt-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "basalt-goat-gathering-on-the-column" "the goat gathering itself on a column top"
+    term "cue" "basalt-goat-weight-going-out-over-the-gap" "the goat's weight going out over the gap between the columns"
+    term "cue" "basalt-goat-hindquarters-settling" "the hindquarters settling on the edge of the top"
+    term "ability" "basalt-goat-shoulder-leap" "shoulder leap"
+    term "ability" "basalt-goat-ledge-kick" "ledge kick"
+    term "equipment" "basalt-goat-horns" "horns"
+    term "species" "basalt-goat" "basalt goat" plural="basalt goats"
+}

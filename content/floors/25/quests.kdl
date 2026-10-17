@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Curl Crook" {
+    location "Giltstein"
+    needs "Gate Ram's Horn Curl"
+    quantity 1
+    reward "Curl-Hooked Crook"
+}

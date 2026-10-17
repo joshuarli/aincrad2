@@ -1,0 +1,186 @@
+pack "world"
+
+trap "riser-gap-undercut" {
+    location "Cleft Steps"
+    kind "pit"
+    difficulty 450
+    describe "Where an iron stirrup has rusted out of a riser, the tread below it is a gap a leg's length deep between two column tops, filmed over with the same green as the stone on either side so that it reads as one tread."
+}
+
+trap "peat-hag-skin" {
+    location "Peat Flat"
+    kind "pit"
+    difficulty 500
+    describe "A hag cut for the winter's fuel and left, a pit as deep as a man's chest, with a skin of cotton-grass grown over it that bears nothing at all."
+}
+
+trap "mole-run-sink" {
+    location "Peat Flat"
+    kind "pit"
+    difficulty 500
+    describe "A mole run close under the turf for a stride, wide as a hound, where the ground gives to the knee and the leg goes into the tunnel."
+}
+
+trap "loose-course-rattle" {
+    location "Dyke Gap"
+    kind "alarm"
+    difficulty 550
+    describe "A course of column-ends at the foot of the Dyke, laid dry on turf and never bedded, which shifts at a hand's weight and clatters down the Throat to wherever the Wall Giant is listening."
+}
+
+trap "gate-hurdle-cord" {
+    location "The Folds"
+    kind "snare"
+    difficulty 550
+    describe "A cord of goat-hair pegged across a fold gate at the height of a hock, set to turn a ewe and left for the next foot that comes."
+}
+
+trap "organ-pipe-drip-ledge" {
+    location "Lamb Cave"
+    kind "pit"
+    difficulty 600
+    describe "The dry ledge narrows under the hanging column-ends to a lip of wet stone with the black pool below it, and the drone is so loud there that a stumble makes no sound to go by."
+}
+
+trap "needle-skin-sink" {
+    location "Needle Drift"
+    kind "pit"
+    difficulty 600
+    describe "A foot of dry gold needles over a mole run, level as a floor, that takes a boot to the thigh and holds it."
+}
+
+trap "joint-stair-loose-top" {
+    location "The Joint Stair"
+    kind "pit"
+    difficulty 650
+    describe "A broken top laid on the stair with nothing under one end, which tips under a boot into the cleft between the bundles; the tuft of fleece in the joint beside it is a true one."
+}
+
+trap "notched-column-cord" {
+    location "Measure Hall"
+    kind "snare"
+    difficulty 700
+    describe "A cord of goat-hair run between two notched columns at the height of a giant child's knee, which is a man's shin, strung to hold a ewe out of the hall."
+}
+
+trap "scree-slide-step" {
+    location "The Loose Stair"
+    kind "pit"
+    difficulty 750
+    describe "A step under a drift of loose scree with no rock beneath it, which goes down the stair in a rush and takes the boot and the fighter with it."
+}
+
+hidden-room "peat-cutters-lee-hut" {
+    location "Peat Flat"
+    difficulty 1250
+    describe "A peat-cutter's hut in the lee of a bank, roofed with turf over a frame of spliced cedar and weighted down with column-ends, with a bed of dried heather and a hearth of three stones; six can lie in it."
+    rest
+}
+
+hidden-room "folds-salt-cache" {
+    location "The Folds"
+    difficulty 1300
+    describe "A hollowed column top at the foot of a gate wall, lidded with a flat stone, where a shepherd left his salt and a tally-notch for the year. A little col lies among them."
+    cache col=2400
+}
+
+hidden-room "lamb-cave-quiet-niche" {
+    location "Lamb Cave"
+    difficulty 1200
+    describe "A niche behind the last hanging column-end, out of the reach of the wind in the gaps, where the drone stops and a person can hear their own breath."
+    quiet
+}
+
+hidden-room "measure-hall-mole-hollow" {
+    location "Measure Hall"
+    difficulty 1400
+    describe "A hollow in the blown soil behind the notched columns, walled with spoil and dug out wide as a cart, where a Hill Mole has made its chamber; the floor is trodden hard and smells of earth and sheep."
+    lair "Hill Mole" count=2
+}
+
+chance-at "Cleft Steps" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Peat Flat" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Dyke Gap" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Folds" {
+    happens "spring" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Lamb Cave" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Needle Drift" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Joint Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Measure Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Loose Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "peat-flat-peat-bank-box" {
+    location "Peat Flat"
+    describe "A box of cedar plank sealed with tallow is wedged into the cut face of an old peat bank, behind a skin of turf that has grown over the join."
+    searching-min 700
+    book "Cedar Where It Counts"
+    col 11300
+}
+
+chest "lamb-cave-ledge-box" {
+    location "Lamb Cave"
+    describe "On the dry ledge at the back of the cave, under the longest of the hanging column-ends, a hollow end of column the length of a forearm lies wrapped in fleece."
+    searching-min 1080
+    key "Organ-Pipe End"
+    col 51300
+}
+
+chest "needle-drift-sleepers-box" {
+    location "Needle Drift"
+    describe "Under the deepest of the needles, where the peat-cutters sleep, a box of cedar is held shut with a peg of creeping willow."
+    searching-min 860
+    book "A Cap with a Horn"
+    col 21400
+}
+
+chest "joint-stair-fleece-cache" {
+    location "The Joint Stair"
+    describe "Under the tuft of fleece at the first true turn, wrapped in a sack that has gone as hard as stone, a stave of cedar spliced from three lengths and served with goat-hair cord, as long as the cleft is wide."
+    searching-min 880
+    key "Spliced Cedar Stave"
+    col 31400
+}
+
+chest "measure-hall-notch-cache" {
+    location "Measure Hall"
+    describe "Behind the column whose notches stop, in a niche cut at a giant child's shoulder, a box of plank is held shut with a thong of tawed hide."
+    searching-min 940
+    book "Beneath the Slab"
+    col 41400
+}

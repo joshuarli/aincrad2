@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Fold Dog. A sheepdog of the giants, fed by them and no danger to the flock, loosed into the lanes at dusk. It works the party as it works a ewe, in short rushes that end in a nip.
+
+world {
+    monster "Fold Dog" {
+        level 28
+        col-min 36000
+        col-max 37800
+        drop "Fold Dog Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "fold-dog-head-low-and-circling"
+    cue "fold-dog-shoulder-dropping-to-the-flank"
+    cue "fold-dog-jaws-at-the-heel"
+
+    // The dog goes in shoulder first and drives a fighter back two bands, as it drives a straying ewe back toward the wall.
+    ability "fold-dog-wall-rush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=26
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="fold-dog-head-low-and-circling" specificity=1
+        telegraph at=10 cue="fold-dog-shoulder-dropping-to-the-flank" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The same low circling run, and instead of the shoulder the jaws close on the back of the heel.
+    ability "fold-dog-heel-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="fold-dog-head-low-and-circling" specificity=1
+        telegraph at=6 cue="fold-dog-jaws-at-the-heel" specificity=3
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "fold-dog-teeth" slot="jaws" natural=#true {
+        weapon family="fold-dog-teeth" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "fold-dog-wall-rush"
+        grants "fold-dog-heel-snap"
+    }
+
+    equipment "fold-dog-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It circles low and wide and then rushes the shoulder in or snaps at the heel, and the two begin alike; it breaks off and comes round again, so the blow to land is the one as it comes in.
+    species "fold-dog" body="quadruped" doctrine="harry" bulk=900 tags="beast quadruped skirmisher" mirrors-monster="Fold Dog" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fold-dog-teeth"
+        natural "fold-dog-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fold-dog-head-low-and-circling" "the head held low and the dog circling wide"
+    term "cue" "fold-dog-shoulder-dropping-to-the-flank" "the shoulder dropping toward a fighter's flank"
+    term "cue" "fold-dog-jaws-at-the-heel" "the jaws going to a fighter's heel"
+    term "ability" "fold-dog-wall-rush" "shoulder rush"
+    term "ability" "fold-dog-heel-snap" "heel snap"
+    term "equipment" "fold-dog-teeth" "teeth"
+    term "species" "fold-dog" "fold dog" plural="fold dogs"
+}

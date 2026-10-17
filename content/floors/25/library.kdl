@@ -1,0 +1,184 @@
+pack "world"
+
+item "Steel Ground Thin" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 14280
+    sell-price 3570
+}
+
+book "Steel Ground Thin" {
+    craft "smithing"
+    teaches "make-hurdle-hook"
+    teaches "make-willow-billhook"
+    teaches "make-shear-edge-hand-axe"
+    teaches "make-hound-spiked-spear"
+    teaches "make-covered-peat-pot"
+    teaches "fit-shear-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="giltstein-general"
+    price 14280
+}
+
+item "Tawed in Whey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10010
+    sell-price 2502
+}
+
+book "Tawed in Whey" {
+    craft "tailoring"
+    teaches "make-tawed-mutton-jerkin"
+    teaches "make-fleece-lined-cap"
+    teaches "make-fleece-backed-gloves"
+    teaches "make-wether-hide-cap"
+    min-proficiency 0
+    from how="shop" id="giltstein-general"
+    price 10010
+}
+
+item "The Wheel Supper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8570
+    sell-price 2142
+}
+
+book "The Wheel Supper" {
+    craft "cooking"
+    teaches "wheel-wind-mutton"
+    teaches "ground-turned-mutton"
+    teaches "hare-and-plover-pot"
+    teaches "peat-smoked-charr"
+    teaches "trout-in-mutton-fat"
+    teaches "kale-and-turnip-pot"
+    teaches "bullhead-pie"
+    teaches "cull-mutton-stew"
+    teaches "plover-egg-pie"
+    teaches "gilt-trout-in-needle-tea"
+    teaches "the-folding-table"
+    min-proficiency 0
+    from how="shop" id="giltstein-general"
+    price 8570
+}
+
+item "Needle and Hawkbit" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10000
+    sell-price 2500
+}
+
+book "Needle and Hawkbit" {
+    craft "mixing"
+    teaches "gilt-needle-tea"
+    teaches "hawkbit-wine"
+    teaches "make-gilt-salve"
+    min-proficiency 0
+    from how="shop" id="giltstein-general"
+    price 10000
+}
+
+item "The Shelf's Three Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 5715
+    sell-price 1428
+}
+
+book "The Shelf's Three Waters" {
+    fact "Burn Pool is in Cleft Steps and begins a fresh day with one hundred catches."
+    fact "Shelf minnow lies in the slack of the Burn and takes any bait at any hour, and shelf trout bites between hours 5 and 10."
+    fact "The Gilt Trout takes gilt needle bait in overcast weather between hours 10 and 14."
+    fact "Short Throw is in Peat Flat and begins a fresh day with ninety catches, and throw trout lies under the banks at any hour."
+    fact "Throw charr comes to the line between hours 5 and 10, and The Hollow Charr takes leatherjacket bait in fog between hours 5 and 8."
+    fact "Gate Pool is in Dyke Gap and begins a fresh day with eighty catches, and gate loach works the grit at any hour."
+    fact "Gate bullhead takes fleece grub bait and no other."
+    fact "Neither The Gilt Trout nor The Hollow Charr can be held on any rod but the Gilt Rod."
+    fact "Fell hare lies out on Peat Flat all year, and moor plover keeps to the heather there in summer."
+    min-proficiency 0
+    from how="shop" id="giltstein-general"
+    price 5715
+}
+
+item "A Crook Spliced Long" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Crook Spliced Long" {
+    craft "smithing"
+    teaches "make-peat-spade-greataxe"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-shear-setter"
+}
+
+item "Cedar Where It Counts" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cedar Where It Counts" {
+    craft "carpentry"
+    teaches "splice-cedar-haft"
+    teaches "make-fold-gate-maul"
+    teaches "make-peat-hearth-table"
+    teaches "make-burn-pool-rod"
+    teaches "make-gilt-rod"
+    teaches "make-organ-pipe-mantel"
+    teaches "make-weighing-hall-shelf"
+    min-proficiency 760
+    from how="chest" id="peat-flat-peat-bank-box"
+    copies 1
+}
+
+item "A Cap with a Horn" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Cap with a Horn" {
+    craft "tailoring"
+    teaches "make-horn-crested-helm"
+    min-proficiency 760
+    from how="chest" id="needle-drift-sleepers-box"
+    copies 1
+}
+
+item "Beneath the Slab" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Slab" {
+    craft "smithing"
+    teaches "make-curl-hooked-crook"
+    teaches "make-shear-blade-sabre"
+    min-proficiency 760
+    from how="chest" id="measure-hall-notch-cache"
+    copies 2
+}
+
+item "The Stone from the Heap" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Stone from the Heap" {
+    craft "smithing"
+    teaches "make-worn-stone-hammer"
+    min-proficiency 890
+    from how="find" id="The Tops"
+    copies 1
+}
