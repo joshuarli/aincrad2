@@ -1,0 +1,746 @@
+{
+  "part": "floor-14-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "haldane-kiln",
+      "name": "Haldane Kiln",
+      "floor": 14,
+      "labyrinth": "haldane-kiln",
+      "order": 1,
+      "level_min": 14,
+      "level_max": 15,
+      "stair_difficulty": 500,
+      "barred_by": "the-great-snapper",
+      "describe": "The Holm's one door opens on the Stoke Floor, a ring of arched flue-mouths under a brick roof, each with a draught-rag hung inside it by the stokers, soot to the height of a man on every wall and cinders drifted in the corners.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "cinder-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "creel-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "ash-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Every rag hangs limp but one, which streams inward; the way on is behind that arch, and the others are bricked."
+    },
+    {
+      "card": "level",
+      "id": "the-roasting-rooms",
+      "name": "The Roasting Rooms",
+      "floor": 14,
+      "labyrinth": "haldane-kiln",
+      "order": 2,
+      "level_min": 14,
+      "level_max": 15,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "Tiers of slatted racks climb the inside of the kiln house, loaded with ore the colour of dug earth, and the stair threads up between them through a haze of fine red dust that has not settled since the fire.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "ash-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "cinder-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "peat-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The ore on every rack is yellow-brown as dug but on one, where it has gone the red of a hearth tile through its whole depth because the draught still reaches it; the way on is behind that rack."
+    },
+    {
+      "card": "level",
+      "id": "the-quench-stair",
+      "name": "The Quench Stair",
+      "floor": 14,
+      "labyrinth": "haldane-kiln",
+      "order": 3,
+      "level_min": 14,
+      "level_max": 15,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A stair climbs the inside wall of the stack, black with soot and slick under the ash, and a single grey streak runs down it from the roof where the seep has run for years; above it is the sound of water falling on water.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "sundew-mat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "ash-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bog-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "cinder-adder",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair that follows the wet streak is the true one; the other turnings are flues that end in brick."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "irlams-carr",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Alder roots stand out of the wet like knuckles and the ground between them gives a hand's depth over iron pan; a fighter who is pushed finds a root to catch against, and a fighter who is hauled finds the same root against his back."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "carews-rows",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The stacks stand shoulder to shoulder and taller than a house, so that the baulks between them are lanes with a wall of turf on each side and a drop of black water at the end; a sun-warmed wall of turf is where an adder lies, and a cold one is where it can be fought."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "holcrofts-cuttings",
+      "ground": [
+        "narrow",
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "A baulk is a boot wide with brown water to the ankle on one side and the knee on the other, and turf that holds a person gives under a crowd; there is no room to go round anything, and a fighter knocked off is in a pit."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-planks",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "One plank wide in places and two where a barrow can pass, black and slick with the moss a hand under it on either side; a fighter pushed off the planks is in the moss, and the moss keeps whatever it takes."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "haldanes-eye",
+      "ground": [
+        "open",
+        "deep-water"
+      ],
+      "note": "The Planks run along the lip of the pool a hand above the water for the last forty paces, with the pool on one side and moss on the other, so that whoever stands on them stands at the edge of both."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bartons-hags",
+      "ground": [
+        "dark",
+        "loose-footing",
+        "narrow"
+      ],
+      "note": "The gullies are cut down through the peat deeper than a man is tall, with a drowned wood standing in them that shuts out what light the roof gives; the footing is black peat that gives under weight and the way out is the way in."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 14,
+      "of": [
+        {
+          "creature": "bog-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "black-pool-newt",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "sundew-mat",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "bladder-weed",
+          "kinds": [
+            "plant"
+          ]
+        },
+        {
+          "creature": "peat-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "black-snapper",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "cutting-crayfish",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "bog-cutter",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "creel-bearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "causeway-drowned",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "bog-light",
+          "kinds": [
+            "ooze"
+          ]
+        },
+        {
+          "creature": "cinder-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "ash-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "the-great-snapper",
+          "kinds": [
+            "turtle"
+          ]
+        },
+        {
+          "creature": "the-great-sundew",
+          "kinds": [
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "moss-dressing",
+      "name": "Moss Dressing",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Bog moss dried on the turf rack and packed into a pad of Taft wool, which drinks a wound's wet as the moss drinks the roof's. Bound over a cut it stops the bleeding, and it does nothing for venom or a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4650,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "smoked-eel-broth",
+      "name": "Smoked Eel Broth",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Smoked eel boiled down with kale until the pot is nearly a jelly, which is the cutters' dinner and their medicine after a day in the pits. It comes back slowly into a body that has been chilled and knocked about, and does nothing for venom or for a wound still open.",
+      "heals": 1160,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4400,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fish",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "moss-berry-antidote",
+      "name": "Moss Berry Antidote",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Moss berries crushed in vinegar and drunk with the juice, sharp enough to make the eyes run, and a pad of the same pulp bound over the bite. It ends the poisoning of an adder and will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 8300,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bogbean-steep",
+      "name": "Bogbean Steep",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Three-leaved bogbean steeped off the boil until the cup is as bitter as gall, drunk for the joints and by the cutters before a wade. It steadies a fighter on his feet and clears the breath of one who has been winded, and it will not heal him.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 9400,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "green-turf-smoke-pot",
+      "name": "Green Turf Smoke Pot",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of green turf with a live coal in the bottom, the thing the Landing smokes its doors with at dusk against the midges. Thrown, it fills a space with a thick white smoke that stings the eyes of whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 4400,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 385,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "weir-net",
+      "name": "Weir Net",
+      "floor": 14,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A hemp net weighted with ridge gravel and hung on a pole, made the way the Landing makes the hurdle nets it sets for the autumn eels. Thrown, it comes down over whatever stands under it and holds it in the mesh.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 5200,
+      "sold_by": [
+        "wykes-landing-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-chit-clerks-loft",
+      "name": "Chit Clerk's Loft",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 13400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the Long Shelf where the clerks who wrote the chits slept, under a window that looks along the whole row of the shelf and everything laid on it, each with its slip of bog deal and its count of spits.",
+      "drawback": "The chits are still cut at the long bench below at first light, and the knife on the bog deal is as loud through the floor as a saw."
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-turf-rack-room",
+      "name": "Turf Rack Room",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 18400,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A shelf-room at the far end of the old turf loft, between two racks, warm all night from the sods drying below and hung with eel for the smoke, the same warmth the inn beside it sells by the bed.",
+      "drawback": "The turf is turned at dawn, and the whole loft smells of drying peat to the thatch."
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-sluice-board-room",
+      "name": "Sluice Board Room",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 24000,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "dock"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the quay end of the Landing, over the shed where the sluice boards are kept stacked, with a door on the quay and a view of the drain going by brown and slow toward the rim.",
+      "drawback": "The drain's one place to burst is the quay, and when the boards are put in the room is under the shouting and the dropping of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-weigher-s-back-room",
+      "name": "Weigher's Back Room",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "let-room",
+      "rent_weekly": 31500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench",
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "The back room of the weighing hall, panelled in bog deal and furnished with a bench along the beam wall, and a larder cut into the gravel with a shelf for the kegs.",
+      "drawback": "The hall's shelf is on the other side of the panel, and the Landing brings whatever the moss has given up to be laid on it at all hours."
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-quay-row-house",
+      "name": "Quay Row House",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "lease",
+      "rent_weekly": 118000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house in the row along the quay with a cellar dug into the ridge's gravel for the kegs, a kitchen with a turf hearth that is never let out, and a bench in the front room along the window on the drain.",
+      "drawback": "The row stands on the drain's bank and the cellar takes water in the first week of a wet spring, to the third shelf."
+    },
+    {
+      "card": "dwelling",
+      "id": "landing-ore-dock-house",
+      "name": "Ore Dock House",
+      "floor": 14,
+      "zone": "wyke-s-landing",
+      "rung": "lease",
+      "rent_weekly": 156000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "dock",
+        "shopfront",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house with its own landing stage on the drain, built when bog ore went from here by barge, with a shopfront on the lane and a long bench where ore was graded from the red crust.",
+      "drawback": "The ore left a red stain in every board of the stage and it comes off on everything that is set down there."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-thatch-gable-room",
+      "name": "Thatch Gable Room",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "let-room",
+      "rent_weekly": 12900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A room under the gable of a turf-block house in Carew's lee, with the reed thatch coming down low over the bed and a larder shelf in the wall, dry in the wettest spring because the stack takes the weather.",
+      "drawback": "The hearth below burns green turf at dusk against the midges, and the smoke comes up through the boards into the bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-ridge-gravel-room",
+      "name": "Ridge Gravel Room",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "let-room",
+      "rent_weekly": 17700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A low room dug into the side of the gravel ridge below the village and faced with turf block, cool in summer and dry all winter, with a bench cut into the gravel along the back wall.",
+      "drawback": "The gravel of the ridge is dug for the Landing's paths on the first dry morning of the year, and the digging is on the slope above the roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-scraw-wall-room",
+      "name": "Scraw Wall Room",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "let-room",
+      "rent_weekly": 23600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A big room built into a gap between two stacks with a roof of scraw laid on poles, black walls to either side and a rack of reed across the ceiling for hanging eel to dry.",
+      "drawback": "The two stacks lean closer each wet year, and the roof poles have been shifted twice to keep it off the turf."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-lee-stable-room",
+      "name": "Lee Stable Room",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "let-room",
+      "rent_weekly": 29800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "stable",
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "The room over the old pony stable at the head of the lane, where the stackers kept the ponies that dragged the creels, with a window looking down the whole line of stacks.",
+      "drawback": "The stable below is empty and the floor rings, and the boards over it have not forgotten the ponies."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-yoke-lane-house",
+      "name": "Yoke Lane House",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "lease",
+      "rent_weekly": 108000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house at the top of the one lane in the village, where the yokes of water from Wyke's Well are carried in, with a turf-block cellar, a kitchen with a deep hearth and a bench in the porch.",
+      "drawback": "Every carrier on the floor goes by the door, and the lane is never quiet from before light."
+    },
+    {
+      "card": "dwelling",
+      "id": "stack-sunward-house",
+      "name": "Sunward House",
+      "floor": 14,
+      "zone": "carew-s-stack",
+      "rung": "lease",
+      "rent_weekly": 142000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "curing-rack",
+        "shopfront",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "The house on the sun side of the outermost stack, with a shopfront on the lane where stacked turf was sold and a rack across the front room for smoking eel, warm and dry all year.",
+      "drawback": "The warm wall is the adders' wall too, and the house is the first on the floor to be beaten out each evening."
+    }
+  ]
+}

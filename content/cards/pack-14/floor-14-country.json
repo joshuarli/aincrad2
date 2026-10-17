@@ -1,0 +1,571 @@
+{
+  "part": "floor-14-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "irlams-carr",
+      "floor": 14,
+      "name": "Irlam's Carr",
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 14,
+      "description": "A strip of alder and willow standing wet to the ankle at the foot of the Last Cutting, the one wood on the moss, with iron in its springs that runs orange over the gravel. The turf road ends here at a plank gate hung on the last two posts, and above it the cut face of the bank goes up two men high, ruled with spade-marks in rows like the lines of a page.",
+      "connects": [
+        {
+          "to": "carew-s-stack",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "peat-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "bog-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "sundew-mat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "carews-rows",
+      "floor": 14,
+      "name": "Carew's Rows",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 14,
+      "description": "Rows of old turf stacks stand along the ridge beyond the village like a street of black tents, each taller than a house and thatched with scraw, the oldest sagged against their neighbours. Between them the baulks run out into the moss, and something is always walking along one of them.",
+      "connects": [
+        {
+          "to": "carew-s-stack",
+          "minutes": 15
+        },
+        {
+          "to": "holcrofts-cuttings",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "creel-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 55
+        },
+        {
+          "monster": "peat-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "holcrofts-cuttings",
+      "floor": 14,
+      "name": "Holcroft's Cuttings",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 15,
+      "description": "Long pits stand side by side with a baulk of turf between each, ruled across the moss like a ploughed field under a flood, every one full of brown water to a hand below the baulk. The one pit dug to the bottom is Culcheth's Hole, where hard water stands clear over a white marl floor and the pits that run into it have shell beds.",
+      "connects": [
+        {
+          "to": "wyke-s-landing",
+          "minutes": 25
+        },
+        {
+          "to": "carews-rows",
+          "minutes": 30
+        },
+        {
+          "to": "the-planks",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "bog-cutter",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "cutting-crayfish",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "sundew-mat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "bladder-weed",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-planks",
+      "floor": 14,
+      "name": "The Planks",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 15,
+      "description": "A causeway of bog-oak planks on cross-sleepers, black and slick, one plank wide in places and two where a barrow can pass, laid over a mile and a half of moss with no two planks of an age. The pools pop in a line behind anyone who walks it, and a sunk plank is one that something is holding.",
+      "connects": [
+        {
+          "to": "wyke-s-landing",
+          "minutes": 15
+        },
+        {
+          "to": "holcrofts-cuttings",
+          "minutes": 30
+        },
+        {
+          "to": "haldanes-eye",
+          "minutes": 40
+        },
+        {
+          "to": "bartons-hags",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "causeway-drowned",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "bog-light",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "bog-cutter",
+          "count_min": 3,
+          "count_max": 3,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "haldanes-eye",
+      "floor": 14,
+      "name": "Haldane's Eye",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 14,
+      "level_max": 15,
+      "description": "The largest of the Black Pools, wide as a field and black as the drain, with the last forty paces of the Planks running along its lip a hand above the water and the Holm rising beyond, where the kiln stands. The core is dim and still and the air in it is close, and the pools go on popping, each in a pitch of its own.",
+      "connects": [
+        {
+          "to": "the-planks",
+          "minutes": 40
+        },
+        {
+          "to": "haldane-kiln",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-snapper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "black-pool-newt",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "bog-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "bladder-weed",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bartons-hags",
+      "floor": 14,
+      "name": "Barton's Hags",
+      "kind": "swamp",
+      "safe": false,
+      "hidden": true,
+      "level_min": 14,
+      "level_max": 15,
+      "description": "Black gullies where the weather has eaten the moss down to the oldest peat, with a drowned wood standing in them: oak, yew and bog deal as black as the ground, rooted, their tops sheared off at one height. All the dug wood on the floor comes out of here, and nothing grows in its place.",
+      "connects": [
+        {
+          "to": "the-planks",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "black-pool-newt",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "peat-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "bog-light",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "sundew-mat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-cooling-floor",
+      "floor": 14,
+      "name": "The Cooling Floor",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 15,
+      "level_max": 15,
+      "description": "The open roof of the kiln house, where roasted ore was tipped to quench, standing in water since the roof's seep found it, with the brick stack rising from the middle and a red rosette at the foot of the stack; the floor is leaves from wall to wall. The stair out goes up the stack's flue through the roof in a tangle of old ash.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "wading-pole",
+      "name": "Wading Pole",
+      "type": "staff",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 40,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 12600,
+      "sell_price": 4200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A pole of Carr alder as long as the man who carries it, shod with iron at the foot. Everyone who goes out on the moss takes one to prove the ground ahead and to vault a narrow cutting, and it has no edge for the moss to turn."
+    },
+    {
+      "card": "weapon",
+      "id": "bog-oak-beater",
+      "name": "Bog-Oak Beater",
+      "type": "hammer",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 130,
+      "durability": 376,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 12900,
+      "sell_price": 4300,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A maul with a head of dug bog oak, black and hard as iron, bound to an alder haft with eel skin. It was made to drive stakes and break the crust of a baulk, and it is the one arm on the floor that answers a snapper's shell."
+    },
+    {
+      "card": "weapon",
+      "id": "reed-knife",
+      "name": "Reed Knife",
+      "type": "knife",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 160,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 13200,
+      "sell_price": 4400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A short blade ground thin from Kemble's bar and hung in a bog-deal handle, the knife the reed-cutters take to the edge of the drain. It is sharpened so often that it has lost a finger's width of blade since it was bought, and it is quicker for it."
+    },
+    {
+      "card": "weapon",
+      "id": "eel-gleave",
+      "name": "Eel Gleave",
+      "type": "spear",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 13500,
+      "sell_price": 4500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A three-tined eel spear on a yew pole, the barbs filed to run backward, taken to the hurdle weir on the dark nights of autumn. On any other ground the barbs hold what the point goes into, and the pole is long enough to be used from the planks."
+    },
+    {
+      "card": "weapon",
+      "id": "alder-hatchet",
+      "name": "Alder Hatchet",
+      "type": "hand-axe",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 13800,
+      "sell_price": 4600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A hatchet with a head of Kemble iron on a haft cut from the Carr, made for poles and for the pegs that pin scraw thatch, with a bearded edge where the thatcher hooks the reed. Poles are all the Landing has for timber, and everyone owns one."
+    },
+    {
+      "card": "weapon",
+      "id": "peat-spade",
+      "name": "Peat Spade",
+      "type": "war-pick",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 290,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 14100,
+      "sell_price": 4700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "The cutter's spade, its blade ground thin from Kemble's bar on an alder shaft and its back sharpened to a point, so that the push that cuts black turf finds the gap in a fighter's mail. Nobody on the floor is without one, and the oldest are worn to a sliver."
+    },
+    {
+      "card": "weapon",
+      "id": "alderroot-club",
+      "name": "Alderroot Club",
+      "type": "mace",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 100,
+      "durability": 356,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 14400,
+      "sell_price": 4800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "A knotted club lifted whole from the root of a Carr alder, the root-ball left on for a head and hardened for a winter in the rafters over a turf fire. It is the cheapest thing on the counter and the roughest, and it hits with the whole root."
+    },
+    {
+      "card": "weapon",
+      "id": "slane",
+      "name": "Slane",
+      "type": "sword",
+      "floor": 14,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 110,
+      "durability": 350,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 14700,
+      "sell_price": 4900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-smith"
+        }
+      ],
+      "flavor": "The cutter's slane: a flat blade a hand wide with a wing turned at one edge to slice the turf, ground down at the Landing's smithy until it has the length of a short sword. It is the only straight blade the moss makes, and a spade first."
+    },
+    {
+      "card": "weapon",
+      "id": "haldanes-ore-rake",
+      "name": "Haldane's Ore Rake",
+      "type": "halberd",
+      "floor": 14,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": -2,
+      "penetration": 220,
+      "durability": 360,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 22000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-great-sundew"
+        }
+      ],
+      "flavor": "The long iron rake the Haldane stokers drew roasting ore across the racks with, its tines bent by a hundred years of it and its haft burned black at the end that went into the kiln. Its hook draws a fighter's footing the way it drew ore."
+    },
+    {
+      "card": "armor",
+      "id": "eel-oil-sleeves",
+      "name": "Eel-Oil Sleeves",
+      "floor": 14,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 3,
+      "durability": 392,
+      "buy_price": 43200,
+      "sell_price": 14400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-armorer"
+        }
+      ],
+      "flavor": "Sleeves of Taft wool felted thick and dressed with eel oil against the wet, which makes them heavy to carry and slow to soak through; the oil also turns a blow glancing off the forearm better than the wool alone would."
+    },
+    {
+      "card": "armor",
+      "id": "mossboard-gaiters",
+      "name": "Mossboard Gaiters",
+      "floor": 14,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 1
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 402,
+      "buy_price": 46800,
+      "sell_price": 15600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "wykes-landing-armorer"
+        }
+      ],
+      "flavor": "Gaiters of eel-oiled hide with an alder board strapped under each boot, broad as a spread hand, to spread a fighter's weight over the moss. The boards are the Landing's armor for the feet, and no sensible person crosses a lawn of bright green in anything else."
+    }
+  ]
+}

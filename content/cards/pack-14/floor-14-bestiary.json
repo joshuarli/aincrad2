@@ -1,0 +1,3403 @@
+{
+  "part": "floor-14-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "bog-frog",
+      "name": "Bog Frog",
+      "plural": "Bog Frogs",
+      "floor": 14,
+      "zones": [
+        "irlams-carr",
+        "haldanes-eye",
+        "haldane-kiln"
+      ],
+      "level": 14,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 450,
+      "attributes": {
+        "might": 11,
+        "agility": 8,
+        "endurance": 10,
+        "perception": 12,
+        "will": 7,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "bog-frog-tongue",
+          "name": "tongue",
+          "type": "tongue",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "bog-frog-bank-haul",
+        "bog-frog-tongue-lash"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 350,
+        "retreat_below": 250,
+        "focus": "nearest",
+        "notes": "It sits at the lip of a pool and will not come off it: whatever stands within the tongue's reach is thrown at, and when the tongue is cut or the frog is badly hurt it lets go of its catch and slides under."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "bog-frog-bank-haul"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "red-frog-skin",
+          "chance": 540,
+          "quantity": 1
+        },
+        {
+          "item": "tongue-sinew",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21500,
+      "col_max": 22600,
+      "world": {
+        "hp": 640,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A frog as big as a dog and the red of a sphagnum hummock, which is what it sits like, at the lip of a pool with only its eyes clear of the water. It has never been seen to leave the water's edge and never to jump; the tongue does all of it.",
+      "tell": "Stay out of the tongue's reach or cut its root, for a fighter it catches is hauled a pace nearer the pool at every throw, and it does not let go until the tongue is cut or the frog is badly hurt.",
+      "verbs": [
+        "hauled at",
+        "snared",
+        "slapped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-pool-newt",
+      "name": "Black Pool Newt",
+      "plural": "Black Pool Newts",
+      "floor": 14,
+      "zones": [
+        "haldanes-eye",
+        "bartons-hags"
+      ],
+      "level": 15,
+      "role": "skirmisher",
+      "body": "amphibian",
+      "bulk": 300,
+      "attributes": {
+        "might": 9,
+        "agility": 11,
+        "endurance": 8,
+        "perception": 11,
+        "will": 8,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "black-pool-newt-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "black-pool-newt-shed-tail",
+        "black-pool-newt-return-bite"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "It keeps to the edge of the fight, slips any grip that is laid on it, and comes back to the fighter who last looked away from it."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": [
+            "black-pool-newt-shed-tail"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "newt-tail",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21900,
+      "col_max": 23000,
+      "world": {
+        "hp": 700,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A newt as long as an arm, black as the water it lives in and slow on the bank, with a tail the country has taught to come away. The pools of the core are full of them, and a fighter is more likely to meet one by the heel than to see it come.",
+      "tell": "Never take hold of it: a gripped newt leaves its tail in the hand and the tail goes on beating at the one who held it, while the newt itself waits a turn and comes back low for the calf.",
+      "verbs": [
+        "bit",
+        "thrashed",
+        "nipped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sundew-mat",
+      "name": "Sundew Mat",
+      "plural": "Sundew Mats",
+      "floor": 14,
+      "zones": [
+        "irlams-carr",
+        "holcrofts-cuttings",
+        "bartons-hags",
+        "haldane-kiln"
+      ],
+      "level": 14,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 600,
+      "attributes": {
+        "might": 6,
+        "agility": 3,
+        "endurance": 12,
+        "perception": 6,
+        "will": 8,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "sundew-mat-leaves",
+          "name": "leaves",
+          "type": "lash",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sundew-mat-glue-grip",
+        "sundew-mat-slow-juice"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 250,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It lies flat and waits for weight, closes its leaves on whatever steps on it and works the slowing juice into the limb it has glued, and does nothing to a fighter who keeps his boots off it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-vine",
+          "drop": null,
+          "disables": [
+            "sundew-mat-glue-grip"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "sundew-hair",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21100,
+      "col_max": 22300,
+      "world": {
+        "hp": 680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A red mat of round leaves across a baulk or a bare cutting floor, each leaf furred with beads of glue that look like dew at noon. It does nothing at all until something stands on it, and a party that goes round takes no harm.",
+      "tell": "Go round it, because a red mat wet with beads glues and slows whoever stands on it, and on a baulk with no round it burns easily; only a mat gone black and curled is dead.",
+      "verbs": [
+        "laced",
+        "wrapped",
+        "held fast"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bladder-weed",
+      "name": "Bladder Weed",
+      "plural": "Bladder Weeds",
+      "floor": 14,
+      "zones": [
+        "holcrofts-cuttings",
+        "haldanes-eye"
+      ],
+      "level": 15,
+      "role": "ambusher",
+      "body": "plant",
+      "bulk": 350,
+      "attributes": {
+        "might": 5,
+        "agility": 3,
+        "endurance": 10,
+        "perception": 7,
+        "will": 6,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "bladder-weed-threads",
+          "name": "threads",
+          "type": "lash",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "bladder-weed-bladders-open",
+        "bladder-weed-thread-wrap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 250,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It floats on the water waiting for a boot, opens its bladders on the first fighter to wade and winds threads round the legs of whoever is still standing in the shallows."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "bulb",
+          "drop": null,
+          "disables": [
+            "bladder-weed-bladders-open"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "bladderwort-thread",
+          "chance": 580,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21800,
+      "col_max": 22900,
+      "world": {
+        "hp": 700,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A green thread-weed floating over a pool that looks shallow enough to wade, with a hundred small bladders along its threads. The look of the pool is the whole of its bait: nothing else on the moss looks so safe.",
+      "tell": "Never wade a pool because it looks shallow, since the breath goes out of a fighter in the weed all at once and he fights winded after it, and a stone thrown in first stirs the bubbles that give it away.",
+      "verbs": [
+        "wound round",
+        "drew the breath from",
+        "tangled"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "peat-adder",
+      "name": "Peat Adder",
+      "plural": "Peat Adders",
+      "floor": 14,
+      "zones": [
+        "irlams-carr",
+        "carews-rows",
+        "bartons-hags",
+        "haldane-kiln"
+      ],
+      "level": 14,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 250,
+      "attributes": {
+        "might": 8,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 10,
+        "will": 6,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "peat-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "peat-adder-cold-strike",
+        "peat-adder-slow-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "It lies out and waits, strikes once with all its weight at whoever comes into reach and then lies still again; near a stack or a hearth it is quick, and everywhere else it is slow."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": null,
+          "disables": [
+            "peat-adder-cold-strike"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "peat-adder-skin",
+          "chance": 520,
+          "quantity": 1
+        },
+        {
+          "item": "peat-adder-fang",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21600,
+      "col_max": 22700,
+      "world": {
+        "hp": 650,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black adder with a zigzag down its back, lying in plain sight on a peat bank because it is too cold to be anywhere else. It is sluggish everywhere on the moss except against a hearth or on the sun side of a stack, where it is as quick as any viper.",
+      "tell": "In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first, where it is as quick as any viper.",
+      "verbs": [
+        "struck",
+        "bit deep into",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-snapper",
+      "name": "Black Snapper",
+      "plural": "Black Snappers",
+      "floor": 14,
+      "zones": [
+        "haldanes-eye"
+      ],
+      "level": 15,
+      "role": "elite",
+      "body": "turtle",
+      "bulk": 1500,
+      "attributes": {
+        "might": 15,
+        "agility": 5,
+        "endurance": 14,
+        "perception": 8,
+        "will": 9,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "black-snapper-beak",
+          "name": "beak",
+          "type": "bite",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 9,
+        "pierce": 9,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "black-snapper-pool-bite",
+        "black-snapper-shell-ram"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "She waits under the pool for a boot at the lip, bites once, sinks, and takes her time returning; between bites she is only a shell shoving at the shins."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "shell",
+          "drop": null,
+          "disables": [
+            "black-snapper-shell-ram"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "snapper-scute",
+          "chance": 380,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31800,
+      "col_max": 34600,
+      "world": {
+        "hp": 1080,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A snapping turtle under a black pool, as broad as a cart wheel, that lies so still on the bottom that moss grows on her back. She comes up to breathe in a ring of water with only a nostril showing, which every cutter on the floor has seen and none has forgotten.",
+      "tell": "Nothing happens until a fighter wades in or stands at the lip, and then comes one slow bite that crushes a limb; edges skate off her shell and a hammer cracks it, and she is a long time coming back.",
+      "verbs": [
+        "crushed",
+        "closed on",
+        "shoved"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cutting-crayfish",
+      "name": "Cutting Crayfish",
+      "plural": "Cutting Crayfish",
+      "floor": 14,
+      "zones": [
+        "holcrofts-cuttings"
+      ],
+      "level": 14,
+      "role": "skirmisher",
+      "body": "turtle",
+      "bulk": 200,
+      "attributes": {
+        "might": 8,
+        "agility": 9,
+        "endurance": 9,
+        "perception": 8,
+        "will": 5,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "cutting-crayfish-claws",
+          "name": "claws",
+          "type": "claw",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 7,
+        "pierce": 4,
+        "blunt": 2,
+        "fire": 1
+      },
+      "moves": [
+        "cutting-crayfish-weapon-claw",
+        "cutting-crayfish-pincer-drive"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "It comes straight on at the nearest fighter, closes its big claw on the weapon hand before anything else, and drives in with both claws at a joint only when the fight is already going its way."
+      },
+      "group_min": 2,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "forelegs",
+          "drop": null,
+          "disables": [
+            "cutting-crayfish-weapon-claw"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "crayfish-claw",
+          "chance": 540,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21400,
+      "col_max": 22500,
+      "world": {
+        "hp": 650,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crayfish a forearm long that can make its shell only where the water is hard, in Culcheth's Hole and the cuttings that run into it and nowhere else on the moss. It lies in the shell beds with one claw bigger than the other and that one held open.",
+      "tell": "The big claw goes for the weapon hand and the shell turns a slash, so hold a second weapon in the other hand and break the claw's foreleg to end the grip.",
+      "verbs": [
+        "clipped",
+        "pinched",
+        "drove into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bog-cutter",
+      "name": "Bog Cutter",
+      "plural": "Bog Cutters",
+      "floor": 14,
+      "zones": [
+        "holcrofts-cuttings",
+        "the-planks"
+      ],
+      "level": 14,
+      "role": "bruiser",
+      "body": "humanoid",
+      "bulk": 850,
+      "attributes": {
+        "might": 12,
+        "agility": 8,
+        "endurance": 12,
+        "perception": 8,
+        "will": 10,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "bog-cutter-spade",
+          "name": "spade",
+          "type": "war-pick",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "bog-cutter-slane-cut",
+        "bog-cutter-spit-stroke"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "The row stands to its work and does not break: each cutter takes his stroke as the one before finishes, and the three go on at the same beat whichever of them is still standing."
+      },
+      "group_min": 3,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": [
+            "bog-cutter-slane-cut"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "sodden-sacking",
+          "chance": 620,
+          "quantity": 1
+        },
+        {
+          "item": "spade-blade",
+          "chance": 280,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22100,
+      "col_max": 23200,
+      "world": {
+        "hp": 670,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Drowned at the face of his bank and still at it: leathery and brown as the peat, spade in his hands, risen to the waist out of a pit to cut whatever comes along the baulk. They stand in rows of three, the number the Landing's cutters worked in.",
+      "tell": "They cut one after another and the row keeps its beat when one falls, so fell the end man first and keep moving along the row; every stroke opens a bleeding wound, and the spade hand is the part to break.",
+      "verbs": [
+        "cut",
+        "chopped",
+        "opened"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "creel-bearer",
+      "name": "Creel Bearer",
+      "plural": "Creel Bearers",
+      "floor": 14,
+      "zones": [
+        "carews-rows",
+        "haldane-kiln"
+      ],
+      "level": 14,
+      "role": "guardian",
+      "body": "humanoid",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 6,
+        "endurance": 13,
+        "perception": 7,
+        "will": 9,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "creel-bearer-creel",
+          "name": "creel",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "creel-bearer-creel-swing",
+        "creel-bearer-turf-strike"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "He keeps walking toward the nearest fighter without stopping for the fight, lays his sod at whoever is in front of him and, when the creel is free to swing, swings that."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "torso",
+          "drop": null,
+          "disables": [
+            "creel-bearer-creel-swing"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "creel-withy",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21900,
+      "col_max": 23000,
+      "world": {
+        "hp": 670,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "He went into the moss under the creel he was carrying and has walked the baulks between the stacks ever since, at a pace that has not changed in a hundred wet summers, taking turf to a stack that is not there. The creel still holds the last of it.",
+      "tell": "Break the creel before it bursts on you, because a burst creel fills everyone near with peat dust that blinds and chokes, and a fighter who cannot see cannot read the next stroke.",
+      "verbs": [
+        "swung the creel into",
+        "pitched a sod at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "causeway-drowned",
+      "name": "Causeway Drowned",
+      "plural": "Causeway Drowned",
+      "floor": 14,
+      "zones": [
+        "the-planks"
+      ],
+      "level": 15,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 1000,
+      "attributes": {
+        "might": 15,
+        "agility": 6,
+        "endurance": 14,
+        "perception": 8,
+        "will": 12,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "causeway-drowned-hands",
+          "name": "hands",
+          "type": "claw",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "causeway-drowned-draw-under",
+        "causeway-drowned-plank-shove"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "He stays at his span and goes after nobody; whatever crosses it is taken by the legs, and a fighter who stands off the plank is not touched."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": null,
+          "disables": [
+            "causeway-drowned-draw-under"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "bog-oak-splinter",
+          "chance": 320,
+          "quantity": 1
+        },
+        {
+          "item": "sodden-sacking",
+          "chance": 460,
+          "quantity": 1
+        }
+      ],
+      "col_min": 32200,
+      "col_max": 34800,
+      "world": {
+        "hp": 1080,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "He went in off the Planks with his barrow and stands where he went in, under the plank, to the chest in the moss. The causeway is the only way across and he holds a span of it, so he cannot be gone round.",
+      "tell": "He cannot be gone round, so make the fight where he is and step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged.",
+      "verbs": [
+        "drew down",
+        "took by the legs",
+        "heaved"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bog-light",
+      "name": "Bog Light",
+      "plural": "Bog Lights",
+      "floor": 14,
+      "zones": [
+        "the-planks",
+        "bartons-hags"
+      ],
+      "level": 15,
+      "role": "skirmisher",
+      "body": "ooze",
+      "bulk": 90,
+      "attributes": {
+        "might": 4,
+        "agility": 10,
+        "endurance": 8,
+        "perception": 12,
+        "will": 8,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "bog-light-body",
+          "name": "body",
+          "type": "pseudopod",
+          "power": 4,
+          "channel": "fire",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 9
+      },
+      "moves": [
+        "bog-light-lead-on",
+        "bog-light-flame-touch"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 500,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "It leads rather than attacks, drifting ahead of the fighter nearest to it to draw him toward the holes, and burns whatever finally touches it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "pseudopods",
+          "drop": null,
+          "disables": [
+            "bog-light-flame-touch"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "wick-jelly",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22000,
+      "col_max": 23100,
+      "world": {
+        "hp": 690,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale jelly that lies in the gas holes under the moss and drinks what rises, and at night, where it has drunk, burns: a flame a hand high, the colour of a candle at the end of its wick. It slides ahead of a walker at a walker's pace and at the height a lantern is carried, and does not know what it is passing for.",
+      "tell": "It is no lantern and there is no house behind it; do not follow it a step, for the ground beside it is holes and a fighter who goes after it is in one to the knee before he is within reach.",
+      "verbs": [
+        "burned",
+        "led into the moss",
+        "singed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cinder-adder",
+      "name": "Cinder Adder",
+      "plural": "Cinder Adders",
+      "floor": 14,
+      "zones": [
+        "haldane-kiln"
+      ],
+      "level": 15,
+      "role": "skirmisher",
+      "body": "serpent",
+      "bulk": 220,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 7,
+        "perception": 11,
+        "will": 6,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "cinder-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 8
+      },
+      "moves": [
+        "cinder-adder-ash-strike",
+        "cinder-adder-ember-bite"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 650,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "It lies in the ash against the heat, comes out to bite whoever is weakest, and goes straight back so that a fighter chasing it is only striking a heap."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "neck",
+          "drop": null,
+          "disables": [
+            "cinder-adder-ash-strike"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "cinder-skin",
+          "chance": 520,
+          "quantity": 1
+        },
+        {
+          "item": "ember-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22200,
+      "col_max": 23200,
+      "world": {
+        "hp": 690,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. The warmth of the heap is in its heart as it is in the ash.",
+      "tell": "You fight a heap and not an adder: it bites and is back in the ash before a cut can follow, so strike the heap as it bites and never stand on the warm ash longer than the fight needs.",
+      "verbs": [
+        "bit",
+        "darted at",
+        "scorched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ash-spider",
+      "name": "Ash Spider",
+      "plural": "Ash Spiders",
+      "floor": 14,
+      "zones": [
+        "haldane-kiln"
+      ],
+      "level": 15,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 180,
+      "attributes": {
+        "might": 8,
+        "agility": 12,
+        "endurance": 7,
+        "perception": 12,
+        "will": 7,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "ash-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 6
+      },
+      "moves": [
+        "ash-spider-numbing-bite",
+        "ash-spider-web-line"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "It keeps to its web between the burnt posts, bites the leg of whoever is caught or walks by, and drops back to the web to wait for the numbness to take hold."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": [
+            "ash-spider-web-line"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "black-web-silk",
+          "chance": 560,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22100,
+      "col_max": 23100,
+      "world": {
+        "hp": 690,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A heath spider that strung its web between heather stems charred by the burn above, and here hangs the same web between the burnt posts of the kiln, black as the wood. It is the size of a hand and sits in the middle with its legs drawn in, the colour of the beam.",
+      "tell": "The web is as black as the burnt timber it hangs on and cannot be seen until it is walked into, so hold a torch to the posts before passing them; the bite numbs the leg, and a slowed fighter cannot step out of the next blow.",
+      "verbs": [
+        "bit",
+        "dropped on",
+        "wrapped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-great-snapper",
+      "title": "The Great Snapper",
+      "floor": 14,
+      "room": "haldanes-eye",
+      "creature": {
+        "id": "the-great-snapper",
+        "name": "The Great Snapper",
+        "plural": "Great Snappers",
+        "floor": 14,
+        "zones": [
+          "haldanes-eye"
+        ],
+        "level": 14,
+        "role": "field-boss",
+        "body": "turtle",
+        "bulk": 5000,
+        "attributes": {
+          "might": 18,
+          "agility": 6,
+          "endurance": 17,
+          "perception": 9,
+          "will": 13,
+          "experience": 14
+        },
+        "natural_weapons": [
+          {
+            "id": "the-great-snapper-beak",
+            "name": "beak",
+            "type": "bite",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 10,
+          "pierce": 10,
+          "blunt": 4,
+          "fire": 4
+        },
+        "moves": [
+          "the-great-snapper-lip-bite",
+          "the-great-snapper-lip-snap",
+          "the-great-snapper-plank-heave",
+          "the-great-snapper-span-sweep",
+          "the-great-snapper-breathing-rise"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "She lies in Haldane's Eye with her head at the edge of the planks and does not leave the water until the raid has bled her to under half, then drags herself up onto the last span and fights on dry wood."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "great-snapper-s-beak-hook",
+            "disables": [
+              "the-great-snapper-lip-bite"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 2400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A black snapping turtle as broad as a turf barge, lying in Haldane's Eye with her head at the edge of the last span of the Planks, where nobody gets across to the Holm. She is the Black Snapper grown past all measure, and her bite does what theirs does and does not let go.",
+        "tell": "The tell is the water: it sheets off her back as the head draws in, and a sheet is the bite; hit the hook of her beak with a hammer while she holds and she lets go, and the hook comes away whole.",
+        "verbs": [
+          "took the leg of",
+          "heaved onto",
+          "swept"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "At the Lip",
+          "moves": [
+            "the-great-snapper-lip-bite",
+            "the-great-snapper-lip-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies with only her head above the water at the plank's edge, takes a leg from the span and holds it, and hauls back; between the long bites the head shoots out along the planks at whoever is nearest."
+        },
+        {
+          "below": 450,
+          "pattern": "On the Planks",
+          "moves": [
+            "the-great-snapper-plank-heave",
+            "the-great-snapper-span-sweep"
+          ],
+          "adds": {
+            "monster": "black-pool-newt",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Drags herself up onto the last span and fights on dry wood, slow and wide, the planks groaning under her, while the newts of the Eye come up the causeway behind her."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Breathing Pool",
+        "moves": [
+          "the-great-snapper-breathing-rise"
+        ]
+      },
+      "reward": "snapper-scute-shield",
+      "recommended_party": 8,
+      "recommended_level": 15
+    },
+    {
+      "card": "boss",
+      "id": "the-great-sundew",
+      "title": "The Great Sundew",
+      "floor": 14,
+      "room": "the-cooling-floor",
+      "creature": {
+        "id": "the-great-sundew",
+        "name": "The Great Sundew",
+        "plural": "Great Sundews",
+        "floor": 14,
+        "zones": [
+          "the-cooling-floor"
+        ],
+        "level": 15,
+        "role": "field-boss",
+        "body": "plant",
+        "bulk": 12000,
+        "attributes": {
+          "might": 16,
+          "agility": 3,
+          "endurance": 18,
+          "perception": 10,
+          "will": 16,
+          "experience": 15
+        },
+        "natural_weapons": [
+          {
+            "id": "the-great-sundew-leaves",
+            "name": "leaves",
+            "type": "lash",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -2,
+            "penetration": 0
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-great-sundew-dew-glaze",
+          "the-great-sundew-leaf-slap",
+          "the-great-sundew-leaf-curl-in",
+          "the-great-sundew-glue-squeeze",
+          "the-great-sundew-mat-sink",
+          "the-great-sundew-floor-pull",
+          "the-great-sundew-glue-sheet",
+          "the-great-sundew-rosette-curl",
+          "the-great-sundew-spent-curl"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 1000,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "It fills the Cooling Floor from wall to wall and does not move: the room is the creature, and whoever stands on it is glued, closed on and drawn under in that order as its life falls."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "bulb",
+            "drop": "great-sundew-s-rosette",
+            "disables": [
+              "the-great-sundew-mat-sink",
+              "the-great-sundew-floor-pull"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6400,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A sundew as large as the Cooling Floor, filling it wall to wall round the foot of the stack, with one red rosette in the middle and a thousand glistening leaves. The room is the creature, and it wants a raid.",
+        "tell": "The tell is the dew: a leaf with its beads clear on the tips of its hairs is open, and when the hairs swing together toward the middle it is closing; cut the red rosette from the middle and the mat's hold is broken.",
+        "verbs": [
+          "curled over",
+          "drew down",
+          "glued down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Dew",
+          "moves": [
+            "the-great-sundew-dew-glaze",
+            "the-great-sundew-leaf-slap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Wets the whole floor with glue and holds whoever walks it, catching the first fighter to stop moving and slapping the next down onto the leaves."
+        },
+        {
+          "below": 650,
+          "pattern": "The Closing",
+          "moves": [
+            "the-great-sundew-leaf-curl-in",
+            "the-great-sundew-glue-squeeze"
+          ],
+          "adds": {
+            "monster": "sundew-mat",
+            "count": 1,
+            "per_raiders": 6
+          },
+          "status": null,
+          "behavior": "Curls the leaves inward on whatever they hold and squeezes, and a mat of the cutting floors comes up out of the leaves beside it for every six in the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "The Draw",
+          "moves": [
+            "the-great-sundew-mat-sink",
+            "the-great-sundew-glue-sheet",
+            "the-great-sundew-floor-pull",
+            "the-great-sundew-rosette-curl"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The mat itself sinks and pulls what it holds down into the water under it, and every leaf on the floor draws toward the stack at once; between draws the rosette closes tight on itself."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Closed Leaf",
+        "moves": [
+          "the-great-sundew-spent-curl"
+        ]
+      },
+      "reward": "haldanes-ore-rake",
+      "recommended_party": 20,
+      "recommended_level": 15
+    },
+    {
+      "card": "armor",
+      "id": "snapper-scute-shield",
+      "name": "Snapper Scute Shield",
+      "floor": 14,
+      "rarity": "rare",
+      "slot": "shield",
+      "class": "scale",
+      "protection": {
+        "slash": 10,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 7,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 18000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-great-snapper"
+        }
+      ],
+      "flavor": "A shield of the broad horn plates of the Great Snapper's shell, laced edge to edge with eel gut on a frame of dug oak and heavy enough to be carried only on the forearm. It turns edges and points the way the shell turned them, and gives under a hammer the way the shell did."
+    },
+    {
+      "card": "move",
+      "id": "bog-frog-bank-haul",
+      "name": "bank haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-frog-throat-swelling",
+          "looks_like": "the throat swelling like a bellows",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "bog-frog-jaws-parting",
+          "looks_like": "the jaws parting on a pink tip",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "bog-frog-tongue-unrolling",
+          "looks_like": "the tongue unrolling across the water toward a fighter's chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled at",
+        "snared",
+        "dragged on"
+      ],
+      "description": "The tongue goes out past a sword's length, lands on a fighter's chest or leg and holds, and every throw leaves him a pace nearer the lip with the pool at his back."
+    },
+    {
+      "card": "move",
+      "id": "bog-frog-tongue-lash",
+      "name": "shin flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-frog-throat-swelling",
+          "looks_like": "the throat swelling like a bellows",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "flicked at",
+        "lashed"
+      ],
+      "description": "A short flick of the tongue across the shins of whoever stands nearest the lip, a smack that rocks more than it cuts and leaves the fighter's weight on the wrong foot."
+    },
+    {
+      "card": "move",
+      "id": "black-pool-newt-shed-tail",
+      "name": "shed tail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 450
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 90,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-pool-newt-body-twisting",
+          "looks_like": "the newt twisting in a fighter's grip",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "black-pool-newt-tail-going-slack",
+          "looks_like": "the tail going slack and then wild",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "thrashed",
+        "whipped",
+        "flailed at"
+      ],
+      "description": "Seized, the newt leaves its tail in the hand and the tail goes on thrashing at the one who holds it, across the face and the forearm, while the rest of the newt slips off into the water out of reach."
+    },
+    {
+      "card": "move",
+      "id": "black-pool-newt-return-bite",
+      "name": "return bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-pool-newt-head-turning",
+          "looks_like": "the head turning back along the flank",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped",
+        "snapped at"
+      ],
+      "description": "Later, when the fighter has stopped watching the tail, the newt is back at his heel with a short bite into the calf, and under again before he can turn."
+    },
+    {
+      "card": "move",
+      "id": "sundew-mat-glue-grip",
+      "name": "glue grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sundew-mat-beads-glistening",
+          "looks_like": "the beads on the leaf-hairs glistening wet",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sundew-mat-hairs-bending-in",
+          "looks_like": "the red hairs bending in toward a boot",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "laced",
+        "glued down",
+        "held fast"
+      ],
+      "description": "A boot comes down on the mat and the hairs close on it and lace up the leg, and the glue holds the foot to the baulk as firmly as a net would."
+    },
+    {
+      "card": "move",
+      "id": "sundew-mat-slow-juice",
+      "name": "slow juice",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sundew-mat-beads-glistening",
+          "looks_like": "the beads on the leaf-hairs glistening wet",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "soaked",
+        "folded over"
+      ],
+      "description": "Where the glue has held, the leaves fold round the limb and the juice that follows is slow work: the leg does not hurt so much as grow heavy, and the fighter drags it through the rest of the fight."
+    },
+    {
+      "card": "move",
+      "id": "bladder-weed-bladders-open",
+      "name": "bladders open",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 220
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bladder-weed-bubbles-rising",
+          "looks_like": "a string of small bubbles rising through the weed",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "bladder-weed-bladders-swelling",
+          "looks_like": "the hundred small bladders swelling together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "emptied the lungs of",
+        "drew the breath from",
+        "sighed over"
+      ],
+      "description": "A hundred bladders open at once under a fighter wading in, and the pool draws the breath out of him with a sound like a long sigh; he comes up with empty lungs and heavy arms, and the weed settles back to look shallow."
+    },
+    {
+      "card": "move",
+      "id": "bladder-weed-thread-wrap",
+      "name": "thread wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bladder-weed-bubbles-rising",
+          "looks_like": "a string of small bubbles rising through the weed",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wound round",
+        "tangled",
+        "bound"
+      ],
+      "description": "Threads of weed come up round the legs of a fighter standing in the shallows and wind on, a little tighter with every step he takes to get free."
+    },
+    {
+      "card": "move",
+      "id": "peat-adder-cold-strike",
+      "name": "cold strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "peat-adder-zigzag-drawing-back",
+          "looks_like": "the black zigzag drawing back into a coil on the bank",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "peat-adder-head-lifting",
+          "looks_like": "the head lifting slowly off the peat",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "peat-adder-mouth-opening",
+          "looks_like": "the mouth opening white",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "sank its fangs into",
+        "bit deep into"
+      ],
+      "description": "On a cold bank the adder lifts its head so slowly that a fighter could count it, and strikes once, deeply, and the venom is in him before the head is back on the coil."
+    },
+    {
+      "card": "move",
+      "id": "peat-adder-slow-snap",
+      "name": "slow snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "peat-adder-zigzag-drawing-back",
+          "looks_like": "the black zigzag drawing back into a coil on the bank",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A flat sidelong snap at the ankle of whoever walks past the bank, short and unhurried, and then the head is laid back on the peat as though nothing had happened."
+    },
+    {
+      "card": "move",
+      "id": "black-snapper-pool-bite",
+      "name": "pool bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-snapper-nostril-ring",
+          "looks_like": "a ring of water with a single nostril showing in the middle of it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "black-snapper-shell-breaking-water",
+          "looks_like": "the shell breaking the water as the head draws in",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "black-snapper-beak-gaping",
+          "looks_like": "the beak gaping under the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "closed on",
+        "broke"
+      ],
+      "description": "The snapper rises under a fighter standing at the lip, takes a leg in the beak and closes it once, slowly, with a weight that breaks the limb across, and sinks with it; the pool takes a long time to give her back."
+    },
+    {
+      "card": "move",
+      "id": "black-snapper-shell-ram",
+      "name": "shell shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": -2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-snapper-nostril-ring",
+          "looks_like": "a ring of water with a single nostril showing in the middle of it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved",
+        "rammed",
+        "heaved at"
+      ],
+      "description": "Between bites the snapper lifts her shell into a fighter's shins and shoves, a heave of the whole back that moves him a pace along the lip and does no more than that."
+    },
+    {
+      "card": "move",
+      "id": "cutting-crayfish-weapon-claw",
+      "name": "weapon claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "slash",
+      "damage": 1000,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutting-crayfish-claw-rising",
+          "looks_like": "the larger claw rising open toward the weapon",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clipped",
+        "caught",
+        "snapped shut on"
+      ],
+      "description": "The big claw comes up open at the fighter's sword hand and shuts on the hilt or the wrist, and a fighter who pulls back without letting go finds the weapon is the one thing the crayfish wants."
+    },
+    {
+      "card": "move",
+      "id": "cutting-crayfish-pincer-drive",
+      "name": "pincer drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cutting-crayfish-tail-tucking",
+          "looks_like": "the tail tucking under for a lunge",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove into",
+        "pinched",
+        "nipped through"
+      ],
+      "description": "The tail snaps under it and the crayfish shoots forward claws first, a short drive into the joint of an arm or a knee where the armor is thinnest."
+    },
+    {
+      "card": "move",
+      "id": "bog-cutter-slane-cut",
+      "name": "slane cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1450,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-cutter-spade-rising",
+          "looks_like": "the spade rising off the baulk",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "bog-cutter-row-bending",
+          "looks_like": "the whole row bending to the cut together",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "opened",
+        "drew the blade up"
+      ],
+      "description": "The cutter draws the spade up the face and across, the long clean stroke of a man taking a spit, and it opens a fighter's side as it would open turf: a deep cut with a straight edge."
+    },
+    {
+      "card": "move",
+      "id": "bog-cutter-spit-stroke",
+      "name": "spit stroke",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "slash",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-cutter-row-bending",
+          "looks_like": "the whole row bending to the cut together",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "chopped",
+        "struck down on",
+        "cut down"
+      ],
+      "description": "A short stroke straight down with the blade, the next cutter's, so that with three in a row a stroke lands every beat and the one before has hardly lifted."
+    },
+    {
+      "card": "move",
+      "id": "creel-bearer-creel-swing",
+      "name": "creel swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creel-bearer-strap-creaking",
+          "looks_like": "the creel strap creaking as he shifts the load",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "creel-bearer-creel-swinging-out",
+          "looks_like": "the creel swinging out from his back on its strap",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung the creel into",
+        "burst the creel on",
+        "flung peat over"
+      ],
+      "description": "The creel comes off his back on its strap and round in a wide arc, and where it hits it bursts: the dried peat inside goes up as a brown dust that fills every mouth near it."
+    },
+    {
+      "card": "move",
+      "id": "creel-bearer-turf-strike",
+      "name": "turf strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "creel-bearer-strap-creaking",
+          "looks_like": "the creel strap creaking as he shifts the load",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pitched a sod at",
+        "struck",
+        "laid a sod on"
+      ],
+      "description": "A sod from the top of the load is pitched underhand at the nearest fighter's chest, with the slow, patient swing he has used to lay turf on a stack that is not there."
+    },
+    {
+      "card": "move",
+      "id": "causeway-drowned-draw-under",
+      "name": "draw under",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "causeway-drowned-plank-creaking",
+          "looks_like": "the plank creaking under a weight that is not on it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "causeway-drowned-hands-going-down",
+          "looks_like": "the hands going down through the gap between the planks",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "causeway-drowned-water-stirring",
+          "looks_like": "the black water stirring under the plank at a fighter's feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew down",
+        "pulled under",
+        "took by the legs"
+      ],
+      "description": "He takes a fighter by both legs through the gap in the planks and draws him down into the moss to the knee, and the moss closes round the boots and holds."
+    },
+    {
+      "card": "move",
+      "id": "causeway-drowned-plank-shove",
+      "name": "plank shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "causeway-drowned-plank-creaking",
+          "looks_like": "the plank creaking under a weight that is not on it",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved",
+        "bucked",
+        "threw off the span"
+      ],
+      "description": "He puts a shoulder to the underside of the plank and heaves, and the span jumps under the fighter's feet like a trodden board; the next step lands on a plank that is no longer where it was."
+    },
+    {
+      "card": "move",
+      "id": "bog-light-lead-on",
+      "name": "lead on",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-light-flame-leaning",
+          "looks_like": "the flame leaning away along the path ahead",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "bog-light-flame-lantern-height",
+          "looks_like": "the flame settling at lantern height a few paces on",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "led into the moss",
+        "drew on",
+        "beckoned"
+      ],
+      "description": "The flame slides out ahead of a fighter at his own pace, at the height of a hand-lantern, and the one who follows it puts his foot into one of the holes under the moss, to the knee."
+    },
+    {
+      "card": "move",
+      "id": "bog-light-flame-touch",
+      "name": "flame touch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "fire",
+      "damage": 1000,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bog-light-flame-brightening",
+          "looks_like": "the flame brightening and drawing in to a point",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burned",
+        "touched",
+        "singed"
+      ],
+      "description": "Touched, it burns: the jelly leans against the hand that touches it and the flame goes into the sleeve, pale as a candle end and as hot."
+    },
+    {
+      "card": "move",
+      "id": "cinder-adder-ash-strike",
+      "name": "ash strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1450,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 70,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-adder-ash-stirring",
+          "looks_like": "the ash heap stirring where there is no wind",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "cinder-adder-ash-lifting",
+          "looks_like": "a black head lifting out of the ash",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck out of the ash at",
+        "darted at"
+      ],
+      "description": "A black head comes out of the heap, bites and goes back into it faster than a fighter can follow, and the ash closes over the place so that the next stroke lands on a pile of cinders."
+    },
+    {
+      "card": "move",
+      "id": "cinder-adder-ember-bite",
+      "name": "ember bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 3,
+      "startup": 7,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-adder-ash-stirring",
+          "looks_like": "the ash heap stirring where there is no wind",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "jabbed",
+        "scorched"
+      ],
+      "description": "The bite of a snake that has lain on smouldering ash for years, a hot jab that leaves a burn round the fang marks as well as the venom."
+    },
+    {
+      "card": "move",
+      "id": "ash-spider-numbing-bite",
+      "name": "numbing bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-spider-black-strands-swaying",
+          "looks_like": "black strands swaying between the burnt posts",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "ash-spider-legs-gathering",
+          "looks_like": "the long legs gathering under the body",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "dropped on",
+        "sank its fangs in"
+      ],
+      "description": "The spider drops on its line onto a fighter's leg and bites into the calf, and the numbness comes up the limb in a few breaths so that it answers a step late, and keeps answering late."
+    },
+    {
+      "card": "move",
+      "id": "ash-spider-web-line",
+      "name": "web line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ash-spider-black-strands-swaying",
+          "looks_like": "black strands swaying between the burnt posts",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "caught",
+        "wrapped",
+        "strung up"
+      ],
+      "description": "A web strung between two burnt posts, black on black, and the fighter walks into it with the whole of his front before he sees it; the spider is on the strands before he has stopped."
+    },
+    {
+      "card": "move",
+      "id": "the-great-snapper-lip-bite",
+      "name": "lip bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-snapper-water-sheeting",
+          "looks_like": "water sheeting off her back as the head draws in",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-great-snapper-beak-gaping",
+          "looks_like": "the beak gaping, the hook of it pale under the surface",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took the leg of",
+        "closed on",
+        "hauled back on"
+      ],
+      "description": "The head draws in and the water sheets off her back, and the beak comes up from the edge of the planks round a fighter's leg and shuts and does not open; she hauls back toward the Eye and takes the leg with her."
+    },
+    {
+      "card": "move",
+      "id": "the-great-snapper-lip-snap",
+      "name": "lip snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-snapper-neck-sliding",
+          "looks_like": "the neck sliding out along the planks like a pole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "struck along the planks at",
+        "bit"
+      ],
+      "description": "Between the long bites the neck shoots out flat along the edge of the planks at the fighter nearest the water, a quick snap that opens a wound and is back under before he can reply."
+    },
+    {
+      "card": "move",
+      "id": "the-great-snapper-plank-heave",
+      "name": "plank heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-snapper-forelegs-reaching",
+          "looks_like": "the forelegs reaching up onto the planks",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-great-snapper-planks-groaning",
+          "looks_like": "the planks groaning down onto their sleepers",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved onto",
+        "threw aside",
+        "crushed under"
+      ],
+      "description": "She heaves her whole front onto the span and the planks go down under her and spring back, and everything standing on that stretch of them is thrown aside by the wood."
+    },
+    {
+      "card": "move",
+      "id": "the-great-snapper-span-sweep",
+      "name": "span sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-snapper-shell-tilting",
+          "looks_like": "the shell tilting toward one side of the span",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-great-snapper-tail-rising",
+          "looks_like": "the tail coming up off the planks",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "cleared the span of",
+        "swung across"
+      ],
+      "description": "Slow and wide, she swings the long tail and the rim of the shell across the whole width of the causeway, a sweep nobody can pass and everybody can stand clear of."
+    },
+    {
+      "card": "move",
+      "id": "the-great-snapper-breathing-rise",
+      "name": "breathing rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-snapper-water-sheeting",
+          "looks_like": "water sheeting off her back as the head draws in",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-great-snapper-bubble-under-plank",
+          "looks_like": "a bubble opening under the planks with a small wet pop",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-great-snapper-lip-bite",
+      "verbs": [
+        "took the leg of",
+        "closed on",
+        "hauled back on"
+      ],
+      "description": "The pop that comes up under a plank when a raid is timing its blows is not the pool breathing: it is her head already under the span, and the bite that follows it is the same bite."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-dew-glaze",
+      "name": "dew glaze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1450,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-beads-standing",
+          "looks_like": "the beads standing clear on the tips of the hairs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "glued down",
+        "laced",
+        "caught fast"
+      ],
+      "description": "The leaves wet the floor with glue as the raid crosses it, and glue holds a boot to the floor like a net: the first fighter to stop moving is the one it takes."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-leaf-slap",
+      "name": "leaf slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-beads-standing",
+          "looks_like": "the beads standing clear on the tips of the hairs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "flattened",
+        "stood on the glue"
+      ],
+      "description": "A thick leaf rises off the floor behind the nearest fighter and comes down flat across his back, a slap that sets him down on the glue."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-leaf-curl-in",
+      "name": "leaf curl in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-hairs-swinging-in",
+          "looks_like": "the hairs of a leaf swinging together toward its middle",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-great-sundew-red-curl",
+          "looks_like": "the leaf curling in over its catch, red from the edge to the heart",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "curled over",
+        "shut on",
+        "closed round"
+      ],
+      "description": "A leaf that holds a fighter curls in over him, hairs first, and shuts, and what it has shut on is squeezed until the breath is out of it."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-glue-squeeze",
+      "name": "glue squeeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 11,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-beads-standing",
+          "looks_like": "the beads standing clear on the tips of the hairs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "soaked",
+        "worked into",
+        "drew on"
+      ],
+      "description": "The juice that follows the glue is slow work: the limb the leaf is holding grows heavy and the fighter drags it through whatever is left of the fight."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-mat-sink",
+      "name": "mat sink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 220,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-floor-settling",
+          "looks_like": "the whole mat settling a hand lower",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "the-great-sundew-water-rising",
+          "looks_like": "brown water rising through the leaves round the held",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drew down",
+        "sank",
+        "pulled under"
+      ],
+      "description": "The mat itself goes down, the whole floor of leaves sinking under what is held in it, and the water of the Cooling Floor comes up through them; whoever is in the hold is pulled to the knee and stays there."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-floor-pull",
+      "name": "floor pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bogged",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-floor-settling",
+          "looks_like": "the whole mat settling a hand lower",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-great-sundew-leaves-tilting-in",
+          "looks_like": "every leaf on the floor tilting in toward the stack",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged",
+        "pulled in",
+        "took the footing from"
+      ],
+      "description": "Every leaf draws in toward the middle at once and takes the footing from the whole raid, a pull that drags the ranks a step toward the rosette."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-glue-sheet",
+      "name": "glue sheet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-beads-standing",
+          "looks_like": "the beads standing clear on the tips of the hairs",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "threw glue over",
+        "sheeted",
+        "caught"
+      ],
+      "description": "A sheet of glue is thrown up off the leaves across the front of the raid, and it catches arms and weapons and holds them where they are."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-rosette-curl",
+      "name": "rosette curl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "utility",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 4,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 90,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "folded over",
+        "closed up",
+        "tightened"
+      ],
+      "description": "The red rosette in the middle closes on itself for a breath, folding its leaves tight over the centre, and the whole floor stiffens round it."
+    },
+    {
+      "card": "move",
+      "id": "the-great-sundew-spent-curl",
+      "name": "spent curl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-great-sundew-hairs-swinging-in",
+          "looks_like": "the hairs of a leaf swinging together toward its middle",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "the-great-sundew-curl-darkening",
+          "looks_like": "the curled leaf going dark at the tip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-great-sundew-leaf-curl-in",
+      "verbs": [
+        "curled over",
+        "shut on",
+        "closed round"
+      ],
+      "description": "Where a raid believes a curled leaf is spent and sets its weight on it, the leaf is not spent: it is the real curl with a little black at the tip, and it takes the fighter standing on it in the same way."
+    }
+  ]
+}
