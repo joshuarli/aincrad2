@@ -1,0 +1,326 @@
+pack "world"
+
+moment "The net of light" {
+    title "The net of light"
+    describe "From the stones of the causeway the roof over the water is hung with a net of light thrown up from the lakes, its meshes sliding and crossing like the bed of a shallow stream, and the same net lies barred across the trunks of the pines on the shore. It never settles, and a cloud over the rim makes it slower."
+    location "Dry Crossing"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Pollen over the sill" {
+    title "Pollen over the sill"
+    describe "In the weeks the pines shed, the wind takes the yellow scum off the Last Bay and carries it out over the sill in streaks that go down into the cloud, and the water behind it clears. The first streak is gone before the second reaches the stone."
+    location "Lostnet"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 20
+    days 14 65535
+    notice 450
+    weather "wind"
+}
+
+moment "The scales on the needles" {
+    title "The scales on the needles"
+    describe "Among the pine needles at the foot of the north shingle lie fish scales the size of a thumbnail, silver and flat, carried over the rim in the spray from the floor above. They lie like a dropped handful of coins, and the gulls do not touch them."
+    location "Dry Crossing"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 28 65535
+    notice 450
+    keepsake "Silver fish scale"
+}
+
+moment "The rise" {
+    title "The rise"
+    describe "On one evening in autumn the whitefish come into the shallows to spawn and every lake boils, and at Coral the first ring comes up round the last pile of the jetty and the lantern is lit on it. Along the shore the cry is taken up, and the boats put out their light-irons one after another until the lakes look like a field sown with fire."
+    location "Coral"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 22
+    days 42 65535
+    notice 450
+}
+
+moment "Loons answering" {
+    song #true
+    title "Loons answering"
+    describe "One pair calls a long wail that rises and breaks into a laugh, and from another lake the next pair answers it, and on the third lake the next; there is always one calling and its answer coming from somewhere else. The answer is a little late each time, as though it came from further off than the lake."
+    location "Lostnet"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 0 65535
+    notice 350
+}
+
+moment "The pair gone quiet" {
+    title "The pair gone quiet"
+    describe "On a summer evening on the reed bay one pair of loons does not call, and the water stays smooth where the others ring it; a dark head turns, and the chicks ride on the back of the quiet one with their bills up."
+    location "Splint Bay"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 14 65535
+    notice 350
+}
+
+moment "Rings falling from above" {
+    title "Rings falling from above"
+    describe "On a still evening the lake is pocked all over with slow rings that fall from above, each one starting as nothing and opening without a sound, and the whitefish rings come up from below and are quicker. After a while the two are easy to tell apart."
+    location "Smokefall"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 22
+    days 21 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "The pond nothing drinks at" {
+    title "The pond nothing drinks at"
+    describe "East of the spit a round kettle pond lies in the pines with no inlet and no outlet, white sand to the lip and water clear to the bottom. No bird comes to it, no track leads to it, and the sand at its edge is smooth."
+    location "Barefoot Spit"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 17
+    days 35 65535
+    notice 350
+}
+
+moment "The lamp that is never out" {
+    title "The lamp that is never out"
+    describe "At the Kept Lamp a lamp burns on a bracket at the door from dusk to light, as it has since the night the jetty lantern blew out with the boats on the water. A boatman coming in late along the shore steers for it, and the keeper has never once let it go dark."
+    location "Coral"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 19 23
+    days 0 65535
+    notice 350
+}
+
+moment "A cup for the diver" {
+    title "A cup for the diver"
+    describe "At Two Fathoms a cup of cranberry is served to anyone who comes in, and a diver hauled up blue from the bay is charged nothing for it. The keeper holds the cup in the diver's hands until they close on it."
+    location "Lostnet"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 21 65535
+    notice 350
+}
+
+moment "The first fish on the rail" {
+    title "The first fish on the rail"
+    describe "At the end of the rise the first fish out is split and salted on the rail of the jetty, and anyone who passes eats a piece of it where they stand. It is cold from the lake and it tastes of nothing but salt and water."
+    location "Coral"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 35 65535
+    notice 350
+    keepsake "Salted rail chip"
+}
+
+moment "Lamps on their heads" {
+    title "Lamps on their heads"
+    describe "The town wades the gravel spits that no creature holds with hand-nets on poles and lamps strapped to their heads, and the children are let in to the knee. From the road the line of lamps goes out across the water and the spits are bright for a hundred paces."
+    location "Smokefall"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 19 23
+    days 49 65535
+    notice 350
+}
+
+moment "Smoke lying down" {
+    title "Smoke lying down"
+    describe "By morning after the rise every smokehouse at Smokefall is lit at once, and the smoke stands off the east shore in one grey-blue sheet. At evening it lies down on the water and the beach smells of alder for a mile."
+    location "Smokefall"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 10
+    days 0 65535
+    notice 350
+}
+
+moment "Strained through juniper" {
+    title "Strained through juniper"
+    describe "At the Kept Lamp the ale is run through a juniper strainer hung on a pole, thick and sour-sweet, and the strainer drips back into the cask. The smell of juniper rises from it with the steam of the benches."
+    location "Coral"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "The new tips" {
+    title "The new tips"
+    describe "In spring the tips of the black spruce come out soft and pale green at the end of every dark branch, and the brewers of Better Fish go out to break them for the beer. They taste of resin and lemon and stain the tongue yellow."
+    location "Long Look"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 16
+    days 28 65535
+    notice 450
+    keepsake "Spruce tip sprig"
+}
+
+moment "Fish hung on withes" {
+    title "Fish hung on withes"
+    describe "In a smokehouse with its roof half open the whitefish hang to the rafters on alder withes, grey and then gold and then brown, and the draught draws the smoke across them and out. The master takes one down, breaks it and eats the belly while it is still warm."
+    location "Smokefall"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 42 65535
+    notice 350
+}
+
+moment "The haul" {
+    title "The haul"
+    describe "A boat comes up from the Second Lake and is hauled over the Carry on its pine rollers by the rope team, three hundred paces of sand, and the town counts the haul aloud. At the end a fish is hung on the rack for the haulers."
+    location "Coral"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "Bloom on the stone" {
+    title "Bloom on the stone"
+    describe "At the water's edge a smith lifts the bloom out of a clay stack with tongs, white-yellow and spitting, and hammers it on the anvil stone until the slag runs out of it and the iron shows. The slag clinks on the beach below with every blow."
+    location "Smokefall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 21 65535
+    notice 350
+}
+
+moment "Twine tanned in alder bark" {
+    title "Twine tanned in alder bark"
+    describe "On the shore at Lostnet the hemp twine is knotted by hand into the net and boiled in alder bark until it is brown, and the net-maker holds up the finished length to show that it is brown in the water and not white. Fish do not see it."
+    location "Lostnet"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 35 65535
+    notice 350
+    keepsake "Brown twine knot"
+}
+
+moment "Spruce root through the plank" {
+    title "Spruce root through the plank"
+    describe "A boat is sewn, not nailed: the pine planks are drilled and the spruce root is drawn through and pulled tight, and the whole hull flexes a little as it is hauled up the sand. A nailed hull would have split."
+    location "Coral"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 49 65535
+    notice 350
+}
+
+moment "Signs on the poles" {
+    title "Signs on the poles"
+    describe "At the head of each spur off the Crest a spruce pole stands with a sign tied to its top, a hank of moose hair, an otter's skin, a badger's skull, a cast adder skin, a dried newt, a crane's feather. A stranger who reads the poles knows where nothing walks."
+    location "Stove Boat"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 0 65535
+    notice 350
+}
+
+moment "Silver scraped from the hull" {
+    title "Silver scraped from the hull"
+    describe "A boat left out a night is silvered by morning, and the owner scrapes the wales with a spoon into a pot, a shaving at a time. The scrapings will be boiled to glue for the nets' bark floats."
+    location "Coral"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 10
+    days 14 65535
+    notice 350
+}
+
+moment "Six rings in six piles" {
+    title "Six rings in six piles"
+    describe "At the head of the jetty the six oldest piles are black and iron-hard, and a ring of iron is set in each, and no boat is tied to any. Whoever mends the jetty each spring scours the six with sand and leaves them bare."
+    location "Coral"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 28 65535
+    notice 350
+}
+
+moment "The ninth plank" {
+    title "The ninth plank"
+    describe "The ninth plank at the end of the path is standing room with water on three sides and sky on the fourth, and the stake it rests on has been replaced so often that the plank is the only old thing about it. A hand on the rail feels the whole bay."
+    location "Lostnet"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 15 20
+    days 42 65535
+    notice 450
+    weather "clear"
+}
+
+item "Silver fish scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Salted rail chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Spruce tip sprig" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+item "Brown twine knot" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
