@@ -470,6 +470,24 @@ mod tests {
         }}
     }
     #[test]
+    fn the_ladder_keeps_the_levels_and_beds_of_the_floors_written_by_hand_and_the_kill_pay_of_the_tenth() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        for floor in &pack.floors {
+            let rung=a2_content::ladder::rung(floor.number).unwrap();
+            let levels=floor.monsters.iter().map(|monster|pack.monsters[monster.index()].level);
+            assert_eq!((levels.clone().min().unwrap(),levels.max().unwrap()),(u16::from(rung.new_levels.least),u16::from(rung.new_levels.most)),"floor {} levels",floor.number);
+            let lord=&pack.bosses[floor.boss.unwrap().index()];
+            assert_eq!(lord.raid_min_level,u16::from(rung.lord_level),"floor {} lord",floor.number);
+            if let Some(field)=pack.bosses.iter().find(|boss|boss.field&&floor.locations.contains(&boss.location)) {assert_eq!(field.raid_min_level,u16::from(rung.field_boss_level),"floor {} field boss",floor.number);}
+            let bed=floor.locations.iter().map(|location|u32::from(pack.locations[location.index()].inn_price)).filter(|price|*price>0).min().unwrap();
+            assert_eq!(bed,rung.bed_price,"floor {} bed",floor.number);
+        }
+        let ten=pack.floors.iter().find(|floor|floor.number==10).unwrap();
+        let pay=ten.monsters.iter().map(|monster|&pack.monsters[monster.index()]);
+        let prices=a2_content::ladder::rung(10).unwrap().prices.unwrap();
+        assert_eq!((u32::from(pay.clone().map(|monster|monster.col_min).min().unwrap()),u32::from(pay.map(|monster|monster.col_max).max().unwrap())),(prices.kill_pay.least,prices.kill_pay.most));
+    }
+    #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());

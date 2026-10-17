@@ -211,6 +211,8 @@ and make `ld.mold` available. Other targets keep their platform linker.
   words are its own `told` and `history` lines, so a pattern touches no Rust.
 - **Per-agent state.** A row in the memory budget of
   [architecture.md](architecture.md) §11.
+- **Floor level or price.** Take it from the floor's rung in `a2_content::ladder` ([LADDER.md](LADDER.md)); floors 1 to 10 keep their
+  shipped values.
 - **Battle counterpart.** Every world monster, weapon, armor and draught needs one
   (`mirrors-monster` / `mirrors-item`), written in the same file;
   `a2-cardinal check-bridge content content` enforces it

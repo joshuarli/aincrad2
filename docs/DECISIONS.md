@@ -1179,3 +1179,16 @@ trusted kernel proc mount; helpers launch the executing inode through
 No unsafe code, new
 dependency or production contract changes. *Reversed by* an independently reviewed
 reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.
+
+### D133 — One ladder sets the levels and money of floors 1 to 100
+Ascent content campaign, 2026-10-16. `a2_content::ladder` is the one source of what a floor's creatures are
+worth and what its shops and rooms ask, and [LADDER.md](LADDER.md) prints it (a test fails when they differ).
+Floors 1 to 10 are the shipped tree's own levels and inn beds; floor 10 is the anchor. After it the least
+level rises 1.2 a floor to level 88 on floor 75, then 0.48 a floor to 100 on floor 100, and nothing is above
+105, which keeps `xp_to_next` inside `u32`. An inn bed (1,718 Col on floor 10) is the unit every price follows,
+growing 1.05 a floor to 138,694 on floor 100; kill pay, shop weapons and armor, the shelf, trophy sales and
+rents are floor 10's ranges scaled by it. Floor 100's kill pay is 1.54 million, 0.04% of a `u32` wallet. The
+tree, not the old `bounds` table of `crates/cards` or the scale of the pack prompt, is the reference: floor 10's
+least kill pay is 5 times that table's. Floors 1 to 9 get levels and a bed price only, because the tree priced them
+by hand. This adds the module and no format change. *Reversed by* an owner decision to pace money or levels
+differently; the rates are the constants of `ladder.rs`.

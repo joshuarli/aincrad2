@@ -44,6 +44,7 @@ pub mod sheet;
 mod materials;
 pub use materials::{ApprenticeshipDef, MaterialsDef, Need, StockMarketDef};
 pub mod codex;
+pub mod ladder;
 pub mod telling;
 mod garden;
 pub use garden::{CropDef, CropLoss, GardenDef, PlotDef, PlotHolder, Season, SoilDef, StrayDef, MAX_PLOT_AREA};
