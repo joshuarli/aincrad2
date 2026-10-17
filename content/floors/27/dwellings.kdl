@@ -74,6 +74,7 @@ dwelling "The Pin Row House" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
     describe "The last house in a row of stones that all lie open at noon, with a kitchen on the light-well side and a cellar cut under the neighbour's loft; the pin hangs from its hook on the lintel."
     drawback "The neighbour whose loft opens into the cellar knocks on the stone if the pin is out, and the pin is out whenever a tenant forgets."

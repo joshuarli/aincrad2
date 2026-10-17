@@ -729,3 +729,29 @@ Lead Stickleback	fish	18	safe-raw				Safe raw; no species-specific raw hazard be
 Dried Shrimp Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Drying does not clear the vibrio from a shrimp, and the bait is not eaten uncooked.
 Reed Snail Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Raw snails carry lungworm and gut germs, and are not eaten uncooked.
 Runner Kernel Bait	bait	18	safe-raw				Safe raw; analogue: crushed beech kernel paste
+Pocket Apricot	fruit	27	safe-raw				Safe raw; the flesh is eaten and the kernel is not
+Pocket Grape	fruit	27	safe-raw				Safe raw; analogue: grape
+Pocket Lentil	grain	27	safe-raw				Safe raw; analogue: lentil
+Pocket Cucumber	greens	27	safe-raw				Safe raw; analogue: cucumber
+Spit Gourd	greens	27	poisonous-raw	violent-sickness		none	Spit gourd is a ridged, hairy look-alike of the pocket cucumber whose flesh sickens violently, raw or cooked.
+Terebinth Berry	grain	27	dangerous-unless-prepared	food-poisoned		cook-through	Raw terebinth berries are acrid with an oil that sickens and are roasted through.
+Terebinth Resin	spice	27	safe-raw				Safe raw; analogue: mastic resin
+Loft Cap	mushroom	27	safe-raw				Safe raw; analogue: button mushroom
+Loft Shroud	mushroom	27	poisonous-raw	poisoning		none	Loft shroud is a slender white look-alike of the loft cap whose poison kills, raw or cooked.
+Loft Squab	fowl	27	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw squab carries gut germs from the nest and is cooked through.
+Squab Fat	spice	27	safe-raw				Safe raw; analogue: rendered poultry fat
+Dried Apricot	fruit	27	safe-raw				Safe raw; analogue: sun-dried apricot
+Grape Must	sweet	27	safe-raw				Safe raw; analogue: boiled grape syrup
+Sour Goat Milk	dairy	27	safe-raw				Safe raw; analogue: soured milk
+Pickled Dove Egg	fowl	27	safe-raw				Safe raw; analogue: brined hard-boiled egg
+Moth Bait	bait	27	dangerous-unless-prepared	food-poisoned		cook-through	Raw moths carry a gut irritant in their powder and are not eaten uncooked.
+Beetle Grub Bait	bait	27	dangerous-unless-prepared	food-poisoned		cook-through	Raw dung grubs carry gut germs from the beds and are roasted before they are eaten.
+Crumb Bait	bait	27	safe-raw				Safe raw; analogue: bread crumbs
+High Gudgeon	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+High Roach	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Drip Loach	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Black Minnow	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Black Tench	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Drip Shrimp	fish	27	dangerous-unless-prepared	food-poisoned		cook-through	Raw shrimp of the dark pools carry sickness and are cooked through.
+The Lamp Carp	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Shut Pike	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
