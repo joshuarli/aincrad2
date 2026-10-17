@@ -1,0 +1,78 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 12 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "bramble-leaf-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bramble Leaf Dressing" qty=2
+    difficulty 378
+    minutes 45
+    ingredient-of "greens" 2
+    fuel "fibre" 5
+}
+
+recipe "windfall-vinegar-rag" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Windfall Vinegar Rag" qty=2
+    difficulty 396
+    minutes 60
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+}
+
+recipe "pear-pulp-slow-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pear Pulp Slow Draught" qty=2
+    difficulty 412
+    minutes 90
+    ingredient-of "fruit" 2
+    ingredient-of "grain" 1
+    fuel "wood" 1
+}
+
+recipe "laying-posset" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Laying Posset" qty=2
+    difficulty 436
+    minutes 60
+    ingredient-of "fruit" 1
+    ingredient-of "sweet" 1
+    ingredient-of "grain" 1
+    fuel "wood" 1
+}
+
+recipe "brash-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Brash Smoke Pot" qty=2
+    difficulty 384
+    minutes 40
+    ingredient-of "fruit" 1
+    fuel "wood" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "hemp-lane-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hemp Lane Net" qty=1
+    difficulty 402
+    minutes 50
+    fuel "fibre" 9
+    part "fittings" 1
+}
+

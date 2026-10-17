@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 12 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Rise Slate Room" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 14200
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room under a roof of slates split from the rise, the one rock the Cross has, with a hearth that burns brash and a window the width of a hand on the lane below."
+    drawback "The slates are laid dry on the hazel laths and tick as they cool, so the roof talks all night after a hot day."
+}
+
+dwelling "Sluice Keeper's Room" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 19800
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the sluice house with a shutter on the Parting Pool, where the Leat ends and the three sluices let the water down into three lanes, and a bench of the keeper's tally-sticks along the sill."
+    drawback "The sluices are drawn at first light and shut at dusk, and the water drops through the floor with a noise like a door being broken."
+}
+
+dwelling "Gate Burner's Room" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 24600
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "The room of the man who burns the tally on every new gate, with the irons hung on a bench under the window and a stack of unburnt gate-bars waiting along the wall."
+    drawback "A carter who has hung a gate comes for the irons at any hour, and the bars are burnt at the bench with the window shut, so the room smells of scorched ash."
+}
+
+dwelling "Hazel Wall Room" {
+    location "Sedley's Cross"
+    rung "let-room"
+    rent-weekly 31000
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "The best room of a wattle house, with the hazel showing through the clay at the bed's head, a larder cut into the clay wall and a hearth that burns dried pomace cake and smells of apples all winter."
+    drawback "Wattle carries sound as a drum does, and the house next door keeps a baby and a bellows."
+}
+
+dwelling "Pomace Heap Room" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 11900
+    beds 2
+    comfort 2
+    furnish-slots 4
+    describe "A low room at the end of the pound-house row, floored in sandstone, with the heap of pressed pomace outside the door that is carried to the nearest of Hayward's Closes for the sows."
+    drawback "The heap ferments in the warm weeks and the wasps of windfall time come to it and into the room."
+}
+
+dwelling "Perry Loft" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 16400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft in the oldest part of the orchard, up a ladder from a perry-pear trunk grey with lichen, with a window in the gable on the whole of the orchard and the wheel's pit beyond it."
+    drawback "The perry pears drop on the roof from the first gale, and each one lands like a thrown stone."
+}
+
+dwelling "Presser's Room" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 21500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room with a bench for the hurdles and a rack of the cloths the pomace is built in, kept for the man who builds the layers between hazel and carries them to the press."
+    drawback "The screws of the two presses are wound at dawn and the whole wall of the room takes the strain."
+}
+
+dwelling "Pit Lane Room" {
+    location "Quarrie's Press"
+    rung "let-room"
+    rent-weekly 27800
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room on the lip of Press Lane where it drops a pace and a half over its ledge, with a window on the sandstone and the wheel hanging in its pit, and a bed set on the dry side."
+    drawback "Water runs down the ledge in every rain and the room smells of wet stone, and the lane people leave their carts outside it for the drop."
+}
+
+dwelling "Hedger's House" {
+    location "Sedley's Cross"
+    rung "lease"
+    rent-weekly 76200
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house on the lane below the Cross with a kitchen and a cellar dug into the clay, and room for a company of six to lie in a row, and a bench along the back wall where billhooks are hung to be sharpened and counted."
+    drawback "The Cross lays its lengths by its own doors, and the house stands at the end of one, so the laying morning is a day of billhooks at the window."
+}
+
+dwelling "Carters' Row House" {
+    location "Sedley's Cross"
+    rung "lease"
+    rent-weekly 132000
+    beds 5
+    comfort 3
+    feature "bench"
+    feature "stable"
+    feature "shopfront"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The last house of the carters' row, with a bay for a cart and a pony at the back, a shopfront on the lane where hazel poles and elm board are sold and a rack under the eaves for the hams of sow and roe."
+    drawback "The row's carts come home through the house's gateway in the dark, and a cart that cannot back is backed by the fence."
+}
+
+dwelling "Old Cider House" {
+    location "Quarrie's Press"
+    rung "lease"
+    rent-weekly 71900
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "The first cider house of the Quarries, with a kitchen, a bench for the cloths and a cellar dug under the orchard where the casks are laid on their sides, and floor enough for six to lie in a row."
+    drawback "The cellar keeps a cider turned to vinegar that no one has dared to pour away, and its smell comes up through every floor."
+}
+
+dwelling "Hemp Walk House" {
+    location "Quarrie's Press"
+    rung "lease"
+    rent-weekly 118600
+    beds 5
+    comfort 3
+    feature "bench"
+    feature "loom"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house on the lane that runs down to Coppin's Ditches, with a long bench for twisting twine, a loom for sacking, a rack of hung hemp under the eaves and a shopfront for rope."
+    drawback "The hemp is laid in the ditches to rot and the whole lane smells of it before the house is seen."
+}
+

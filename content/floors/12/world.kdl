@@ -1,0 +1,300 @@
+pack "world"
+
+// Imported from content cards.
+
+// The one break in the rim bank, where a slip took the earth to the lip, with the elms on either side standing on roots that hang over the drop like the legs of a stool. Behind it the oldest elm lines on the floor lean inward over a lane bare and white with fallen limbs, and from the top of the slip the floor is a net of hedge-tops running east into the dark of the core.
+location "Corbet's Gap" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Corbet's Gap"
+}
+
+// A lane sunk past a man's height beside Sedley's Leat, which runs brown as strong tea in its stone banks along the high ground toward Cheyne's Hollow, with a ditch on either hand that shows only as a ripple and a hollow ash every hundred paces, each with a bare patch of lane under it.
+location "Leat Lane" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Leat Lane"
+}
+
+// Nine small closes south of Hall Lane that the sows have taken and rooted to rubble, each with a bank as high as a man's chest and a hedge twice as high again, so that standing in one is standing in a room with a green wall and a lid of sky. The sows farrow in the banks in spring, and between the banks the ground is tussock, thistle and dock.
+location "Hayward's Closes" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hayward's Closes"
+}
+
+// The oldest orchard on the floor, apple and perry pear, every trunk grey with lichen and every crown hung with mistletoe, where Press Lane drops a pace and a half over a ledge of sandstone. From the first gales to the first frost the windfall lies thick in the grass, and the hornets drink at it, and what comes to feed on it is hunted in turn.
+location "Quarrie's Orchard" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Quarrie's Orchard"
+}
+
+// The dish of low ground round Corbet Hall, where the banks are older and higher, the air stays still and the light is dim: a hedge of yew and holly, a moat inside it, and inside the moat a manor of red sandstone with hart's-tongue on its walls and fungus on the rotted espaliers. The sett of the Deepsett Badger runs under the garth bank at the gatehouse, and its front mouth fills the arch.
+location "Corbet's Garth" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Corbet's Garth"
+}
+
+// A sunk lane with a bank grown across each end, over the gates, to be entered only by climbing, so that nothing in it has met a hedger in any year anyone knows. Its stream lies at the low end in a black pool the lane people say has no bottom, and the gate still on its post carries a tally nobody can read.
+location "The Blind Lane" {
+    kind "field"
+    safe #false
+    level-min 12
+    level-max 13
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Blind Lane"
+}
+
+// The chamber at the far end of the Great Hall, walled in red sandstone, with a hearthstone worn hollow and a glazed brown bowl standing empty on it, and a door whose frame lets a raid in one at a time; the stair out of it goes up through the roof in a tangle of roots.
+location "The Great Chamber" {
+    kind "boss"
+    safe #false
+    level-min 13
+    level-max 13
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The vaulted cellar under Corbet Hall, entered from inside the gatehouse arch past the mouth of the badger's sett, with a drain down the middle of its floor to a hole in the end wall and every drip in the vault running to it.
+location "The Undercroft" {
+    kind "labyrinth"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Undercroft"
+}
+
+// The flagged passage between buttery, pantry and kitchen, where every flue is black but one, whose hearthstone is rubbed bright at the height of a ten-year-old's hand.
+location "The Screens" {
+    kind "labyrinth"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Screens"
+}
+
+// A turret stair that runs up past five barred windows to the gallery across the end of the hall, with grey-green paper nests hung in the bars and roots come down through the wall from the roof to split the plaster, fig and olive, where a boar has rooted a fig seedling into the mortar.
+location "The Gallery Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 12
+    level-max 13
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Gallery Stair"
+}
+
+edge "floor-12-route-0" {
+    from "Corbet's Gap"
+    to "Sedley's Cross"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-1" {
+    from "Corbet's Gap"
+    to "Leat Lane"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-2" {
+    from "Leat Lane"
+    to "Sedley's Cross"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-3" {
+    from "Leat Lane"
+    to "The Blind Lane"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-12-route-4" {
+    from "Hayward's Closes"
+    to "Sedley's Cross"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-5" {
+    from "Corbet's Garth"
+    to "Hayward's Closes"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-6" {
+    from "Hayward's Closes"
+    to "Quarrie's Orchard"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-route-7" {
+    from "Quarrie's Press"
+    to "Quarrie's Orchard"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-labyrinth-door" {
+    from "Corbet's Garth"
+    to "The Undercroft"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-12-level-1-stair" {
+    from "The Screens"
+    to "The Undercroft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-12-level-2-stair" {
+    from "The Gallery Stair"
+    to "The Screens"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-12-level-3-stair" {
+    from "The Gallery Stair"
+    to "The Great Chamber"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Corbet's Gap" {
+    group "Elm Marten" count=1 weight=30
+    group "Elm Bat" count=2 weight=23
+    group "Elm Bat" count=3 weight=11
+    group "Elm Cur" count=3 weight=35
+}
+
+encounter-table "Leat Lane" {
+    group "Ditch Otter" count=1 weight=20
+    group "Ditch Otter" count=2 weight=10
+    group "Hedge Weaver" count=1 weight=25
+    group "Lane Hornet" count=1 weight=16
+    group "Lane Hornet" count=2 weight=8
+    group "Carter Hob" count=1 weight=20
+}
+
+encounter-table "Hayward's Closes" {
+    group "Hedge Sow" count=1 weight=26
+    group "Hedge Sow" count=2 weight=13
+    group "Hedger Hob" count=1 weight=20
+    group "Hedger Hob" count=2 weight=10
+    group "Bank Badger" count=1 weight=30
+}
+
+encounter-table "Quarrie's Orchard" {
+    group "Lane Hornet" count=1 weight=20
+    group "Lane Hornet" count=2 weight=10
+    group "Lamp Moth" count=2 weight=16
+    group "Lamp Moth" count=3 weight=8
+    group "Carter Hob" count=1 weight=25
+    group "Hedge Sow" count=1 weight=13
+    group "Hedge Sow" count=2 weight=6
+}
+
+encounter-table "Corbet's Garth" {
+    group "Bank Badger" count=1 weight=25
+    group "Hedger Hob" count=1 weight=16
+    group "Hedger Hob" count=2 weight=8
+    group "Hedge Weaver" count=1 weight=25
+    group "Elm Cur" count=3 weight=25
+}
+
+encounter-table "The Blind Lane" {
+    group "Ditch Otter" count=1 weight=35
+    group "Hedge Weaver" count=1 weight=23
+    group "Hedge Weaver" count=2 weight=11
+    group "Lamp Moth" count=2 weight=20
+    group "Lamp Moth" count=3 weight=10
+}
+
+encounter-table "The Undercroft" {
+    group "Bank Badger" count=1 weight=40
+    group "Elm Bat" count=2 weight=20
+    group "Elm Bat" count=3 weight=10
+    group "Hedge Weaver" count=1 weight=30
+}
+
+encounter-table "The Screens" {
+    group "Carter Hob" count=1 weight=30
+    group "Lane Hornet" count=1 weight=23
+    group "Lane Hornet" count=2 weight=11
+    group "Lamp Moth" count=2 weight=23
+    group "Lamp Moth" count=3 weight=11
+}
+
+encounter-table "The Gallery Stair" {
+    group "Stair Wasp" count=1 weight=50
+    group "Rubble Boar" count=1 weight=50
+}
+

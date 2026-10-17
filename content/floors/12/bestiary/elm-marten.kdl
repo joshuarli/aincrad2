@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Elm Marten. A marten of the elm lines, quick as a squirrel and cruel as a stoat, that lives in the limbs among the rookery it robs of eggs and young. The rooks are loudest at dusk because of it.
+
+world {
+    monster "Elm Marten" {
+        level 12
+        col-min 19500
+        col-max 20600
+        drop "Marten Brush" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "elm-marten-limb-swaying"
+    cue "elm-marten-brush-lashing"
+    cue "elm-marten-head-turning-down"
+    cue "elm-marten-claws-biting-bark"
+
+    // It comes off the limb head first and lands on the shoulders of the last fighter in the file, teeth in the neck and claws in the coat.
+    ability "elm-marten-limb-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="elm-marten-limb-swaying" specificity=1
+        telegraph at=12 cue="elm-marten-brush-lashing" specificity=2
+        telegraph at=20 cue="elm-marten-head-turning-down" specificity=3
+        cooldown 260
+    }
+
+    // Missing, it runs up the nearest trunk and down again, scoring whoever it passes with the claws that took the bark, and is gone into the crown.
+    ability "elm-marten-bark-scrabble" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="elm-marten-claws-biting-bark" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "elm-marten-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "elm-marten-limb-drop"
+        grants "elm-marten-bark-scrabble"
+    }
+
+    equipment "elm-marten-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It comes from above and takes the last fighter of a file: look up when a limb sways in still air, and keep the rear of the file closed. Miss once and it is up the nearest trunk again, so do not stand under the next limb.
+    species "elm-marten" body="quadruped" doctrine="lurk" bulk=350 tags="beast quadruped ambusher" mirrors-monster="Elm Marten" {
+        attribute "might" 8
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 12
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "elm-marten-jaws"
+        natural "elm-marten-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "elm-marten-limb-swaying" "a limb swaying though the air is still"
+    term "cue" "elm-marten-brush-lashing" "a brush of tail lashing over the lip of the bough"
+    term "cue" "elm-marten-head-turning-down" "a narrow head turning down along the limb"
+    term "cue" "elm-marten-claws-biting-bark" "claws biting into the bark of a trunk"
+    term "ability" "elm-marten-limb-drop" "limb drop"
+    term "ability" "elm-marten-bark-scrabble" "bark scrabble"
+    term "equipment" "elm-marten-jaws" "jaws"
+    term "species" "elm-marten" "elm marten" plural="elm martens"
+}

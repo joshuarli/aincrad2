@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 12 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Undercroft" {
+    entrance "floor-12-labyrinth-door"
+    level "The Undercroft" stair="floor-12-level-1-stair" difficulty=500 barred-by="The Deepsett Badger" {
+        describe "The vaulted cellar under Corbet Hall, entered from inside the gatehouse arch past the mouth of the badger's sett, with a drain down the middle of its floor to a hole in the end wall and every drip in the vault running to it."
+        holds "The stair up is at the dry end of the cellar, where the drain begins."
+    }
+    level "The Screens" stair="floor-12-level-2-stair" difficulty=540 {
+        describe "The flagged passage between buttery, pantry and kitchen, where every flue is black but one, whose hearthstone is rubbed bright at the height of a ten-year-old's hand."
+        holds "The back stair is behind the one flue whose hearthstone is rubbed bright."
+    }
+    level "The Gallery Stair" stair="floor-12-level-3-stair" difficulty=580 {
+        describe "A turret stair that runs up past five barred windows to the gallery across the end of the hall, with grey-green paper nests hung in the bars and roots come down through the wall from the roof to split the plaster, fig and olive, where a boar has rooted a fig seedling into the mortar."
+        holds "Four latches on the gallery are dull and one is bright, and the bright door gives on the Great Hall."
+    }
+}
+
+ground "Corbet's Gap" {
+    is "heights"
+    is "open"
+    note "The slip ends at the lip with nothing behind a knocked-back foot but cloud, and the elm roots hang over the drop; a limb as thick as a man can come off a standing elm without warning."
+}
+
+ground "Leat Lane" {
+    is "narrow"
+    is "overlooked"
+    note "The lane is one cart wide and sunk past a man's height, so a party goes in file with a hedge-bank on either hand; whatever is on the bank is above a fighter in the lane, and a lane has two ends and no side."
+}
+
+ground "Hayward's Closes" {
+    is "open"
+    is "loose-footing"
+    note "The sows have rooted the closes to rubble, so a fighter who is pushed across one goes down on broken clay, and the banks are high enough that nothing in the next close can be seen."
+}
+
+ground "Quarrie's Orchard" {
+    is "wooded"
+    is "loose-footing"
+    note "Windfall lies thick in the grass from the first gales to the first frost and the ground under it is slick with juice, so a fighter knocked down in it rolls on apples."
+}
+
+ground "Corbet's Garth" {
+    is "dark"
+    is "overlooked"
+    note "The garth bank is older and higher than any in the lanes and the yew over the moat shuts out what light there is; the gatehouse arch is the one way in, and whatever stands in it fills it."
+}
+
+ground "The Blind Lane" {
+    is "dark"
+    is "narrow"
+    note "Banks grown across both ends shut out the daylight, and at the low end the clay by the black pool gives way under a fighter who stands on it."
+}
+
+ground "The Undercroft" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Screens" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Gallery Stair" {
+    is "narrow"
+    is "heights"
+}
+

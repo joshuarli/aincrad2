@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 12: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A stake mallet of pearwood off a tree the gales brought down, the head let through the haft and wedged, made for driving hurdle stakes into clay. Pearwood is the heaviest wood the hedges give and takes oil like horn.
+    item "Pearwood Stake Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 11370
+        sell-price 3790
+    }
+
+    // An ash pole cut from a lopped pollard, the tip charred and scraped to a point hard enough to take a sow in the ribs, the grip worn to the hand that cut it. Every hedger carries one to walk with and nobody calls it a weapon.
+    item "Fire-Hardened Ash Stave" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 11640
+        sell-price 3880
+    }
+
+    // An ash shaft with a leaf-shaped head and a pair of lugs lashed across the socket to stop the blade going further than a boar's shoulder when the sow comes on. The lugs are chewed through in places.
+    item "Sow Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 11910
+        sell-price 3970
+    }
+
+    // The light hatchet that lops the hollow ashes for poles every seventh year, short enough to swing overhead from a ladder and bearded so that a cut pole can be drawn out of the crown before it falls.
+    item "Pollard Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 12180
+        sell-price 4060
+    }
+
+    // A long knife with a bone handle and a blade ground hollow, which the orchardmen of the Press cut with from March to May; it takes a clean slice off a bough, and off a fighter's wrist, as readily.
+    item "Orchard Grafting Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 12450
+        sell-price 4150
+    }
+
+    // The Cross forge's one trade: a short hook-bladed tool on a hazel handle that the carters call a hook and the forge calls its best sale. Kemble iron is dear, and a billhook is not thrown away until the blade has been ground to a sliver.
+    item "Cross Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 12720
+        sell-price 4240
+    }
+
+    // A grubbing pick for lifting the roots of a hedge, one beak narrow for the clay and one flat for the cut, with which the lane people open a bank where a gate is to be hung; it goes into plate as it goes into a bank.
+    item "Hedge Grubber" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 13350
+        sell-price 4450
+    }
+
+    // A sword that came up the stair in a climber's hand from floors where iron is cheap and was sold for cider when his money ran out. The Cross forges no swords, so every edge on its counter was made by someone else, and rebound in hazel bark.
+    item "Cart Shed Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 14100
+        sell-price 4700
+    }
+
+    // A black iron poker a yard long with the knob worn bright, rapped on the hearthstone of the Great Chamber before every blow until the stone wore hollow under it. It rings on a shield like a struck bar.
+    item "Hall Hob's Poker" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 0
+        sell-price 18900
+    }
+
+    // The head and shoulders of an old she-badger, white and black, cured in an alder-bark pit and sewn to a hood: the stripes are what a hedge-bottom shows in the last light, and a blow lands on them as it lands on a bank of clay.
+    item "Deepsett Mask" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 27
+        durability 430
+        buy-price 0
+        sell-price 17500
+    }
+
+    // Boar hide cured in an alder-bark pit, red-brown and soft, cut long over the wrist and stitched with waxed hemp; the hedgers wear them to lay thorn, and every thorn that has gone through one has left its mark in the hide.
+    item "Hedging Gauntlets" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 18
+        durability 404
+        buy-price 38400
+        sell-price 12800
+    }
+
+    // Gaiters of the same alder-cured hide laced from ankle to knee, for walking the lanes under the hedge-banks, where whatever reaches out reaches at the shin; they carry the scratches of every briar they have turned.
+    item "Briar Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 18
+        durability 398
+        buy-price 42000
+        sell-price 14000
+    }
+
+}
+
+battle {
+    equipment "pearwood-stake-mallet" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Pearwood Stake Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=80 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "fire-hardened-ash-stave" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Fire-Hardened Ash Stave" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "sow-spear" slot="main-hand" integrity=348 encumbrance=6 tags="able-to-parry" mirrors-item="Sow Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pollard-hatchet" slot="main-hand" integrity=362 encumbrance=4 tags="able-to-parry" mirrors-item="Pollard Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "orchard-grafting-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Orchard Grafting Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "cross-billhook" slot="main-hand" integrity=366 encumbrance=4 mirrors-item="Cross Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "hedge-grubber" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Hedge Grubber" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=290 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cart-shed-sword" slot="main-hand" integrity=350 encumbrance=5 tags="able-to-parry" mirrors-item="Cart Shed Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "hall-hob-s-poker" slot="main-hand" integrity=350 encumbrance=6 tags="able-to-parry" mirrors-item="Hall Hob's Poker" {
+        weapon family="mace" power=33 channel="blunt" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "deepsett-mask" slot="head" integrity=430 encumbrance=5 mirrors-item="Deepsett Mask" {
+        armor layer=1 {
+            covers "head" 820
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "hedging-gauntlets" slot="arms" integrity=404 encumbrance=4 mirrors-item="Hedging Gauntlets" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 4
+        }
+    }
+
+    equipment "briar-gaiters" slot="legs" integrity=398 encumbrance=5 mirrors-item="Briar Gaiters" {
+        armor layer=1 {
+            covers "leg" 770
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "pearwood-stake-mallet" "Pearwood Stake Mallet"
+    term "equipment" "fire-hardened-ash-stave" "Fire-Hardened Ash Stave"
+    term "equipment" "sow-spear" "Sow Spear"
+    term "equipment" "pollard-hatchet" "Pollard Hatchet"
+    term "equipment" "orchard-grafting-knife" "Orchard Grafting Knife"
+    term "equipment" "cross-billhook" "Cross Billhook"
+    term "equipment" "hedge-grubber" "Hedge Grubber"
+    term "equipment" "cart-shed-sword" "Cart Shed Sword"
+    term "equipment" "hall-hob-s-poker" "Hall Hob's Poker"
+    term "equipment" "deepsett-mask" "Deepsett Mask"
+    term "equipment" "hedging-gauntlets" "Hedging Gauntlets"
+    term "equipment" "briar-gaiters" "Briar Gaiters"
+}

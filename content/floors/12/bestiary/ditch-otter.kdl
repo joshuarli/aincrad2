@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Ditch Otter. An otter of the lane ditches, long and brown as the stream it keeps to, that shows only as a ripple against the current until it is out of the water and on a fighter. Its fur is the one warm pelt on a floor without sheep, and the lane people skin it for collars.
+
+world {
+    monster "Ditch Otter" {
+        level 12
+        col-min 19400
+        col-max 20500
+        drop "Otter Fur" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "ditch-otter-ripple-running"
+    cue "ditch-otter-back-breaking-water"
+    cue "ditch-otter-head-lifting-from-the-water"
+
+    // A ripple runs against the stream and the otter is out of the water at the ankle of the nearest fighter, bites, and is under again before the blow comes down.
+    ability "ditch-otter-ripple-strike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        effect "apply-status" "dodging" ticks=70 who="actor"
+        telegraph at=0 cue="ditch-otter-ripple-running" specificity=1
+        telegraph at=5 cue="ditch-otter-back-breaking-water" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // In the opening after a swing it comes up at the side of the fighter who struck and takes him by the nape of the arm, with teeth that meet through leather as through bark.
+    ability "ditch-otter-nape-bite" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=54
+            }
+        }
+        telegraph at=0 cue="ditch-otter-head-lifting-from-the-water" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "ditch-otter-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "ditch-otter-ripple-strike"
+        grants "ditch-otter-nape-bite"
+    }
+
+    equipment "ditch-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It never leaves a pace of water and strikes from under it, so watch for a ripple running against the stream. Nothing holds its wet fur: cut it as it surfaces rather than waiting for it to stay, for it is back at the next opening.
+    species "ditch-otter" body="quadruped" doctrine="opportunist" bulk=500 tags="beast quadruped skirmisher" mirrors-monster="Ditch Otter" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 13
+        attribute "experience" 12
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ditch-otter-jaws"
+        natural "ditch-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ditch-otter-ripple-running" "a ripple running against the stream in brown water"
+    term "cue" "ditch-otter-back-breaking-water" "a dark back breaking the surface at the bank's foot"
+    term "cue" "ditch-otter-head-lifting-from-the-water" "a wet head lifting out of the ditch at the height of a hand"
+    term "ability" "ditch-otter-ripple-strike" "ripple strike"
+    term "ability" "ditch-otter-nape-bite" "nape bite"
+    term "equipment" "ditch-otter-jaws" "jaws"
+    term "species" "ditch-otter" "ditch otter" plural="ditch otters"
+}

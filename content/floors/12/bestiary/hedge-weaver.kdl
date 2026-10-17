@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Hedge Weaver. A spider of the lanes whose web is a wall: it spans the lane from bank to bank at the height of a face, because everything that flies through a hedge must come down the lane and meet it. It sits at the edge of the web and does not leave it.
+
+world {
+    monster "Hedge Weaver" {
+        level 13
+        col-min 20000
+        col-max 21000
+        drop "Hedge Silk" chance=600 quantity=1
+        drop "Weaver Fang" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "hedge-weaver-thread-trembling"
+    cue "hedge-weaver-legs-gathering"
+    cue "hedge-weaver-fangs-lowering"
+
+    // A fighter walks into the web at the height of a face and it comes down on him from bank to bank, and the weaver draws the strands in until he is bound where he stands.
+    ability "hedge-weaver-lane-web" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=64
+            }
+        }
+        telegraph at=0 cue="hedge-weaver-thread-trembling" specificity=2
+        telegraph at=12 cue="hedge-weaver-legs-gathering" specificity=2
+        cooldown 300
+    }
+
+    // She comes along a strand from the edge of the web to the netted fighter, bites once, and is back at the edge before the web has stopped moving.
+    ability "hedge-weaver-netted-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=98
+            }
+        }
+        telegraph at=0 cue="hedge-weaver-fangs-lowering" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "hedge-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hedge-weaver-lane-web"
+        grants "hedge-weaver-netted-bite"
+    }
+
+    equipment "hedge-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; cut the strands, or break the spinnerets, and she has no net. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.
+    species "hedge-weaver" body="spider" doctrine="lurk" bulk=300 tags="spider ambusher" mirrors-monster="Hedge Weaver" {
+        attribute "might" 9
+        attribute "agility" 10
+        attribute "endurance" 9
+        attribute "perception" 12
+        attribute "experience" 13
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hedge-weaver-fangs"
+        natural "hedge-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "hedge-weaver-thread-trembling" "a thread across the lane trembling with no wind"
+    term "cue" "hedge-weaver-legs-gathering" "the weaver's legs gathering on the web's edge"
+    term "cue" "hedge-weaver-fangs-lowering" "the fangs lowering along a strand toward a netted fighter"
+    term "ability" "hedge-weaver-lane-web" "lane web"
+    term "ability" "hedge-weaver-netted-bite" "netted bite"
+    term "equipment" "hedge-weaver-fangs" "fangs"
+    term "species" "hedge-weaver" "hedge weaver" plural="hedge weavers"
+}

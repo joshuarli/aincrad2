@@ -1,0 +1,100 @@
+// Imported from content cards.
+// Bank Badger. A badger of the hedge-banks, short in the leg and long in the jaw, that holds the mouth of a sett under the hedge-roots and is not seen to leave it. The spoil heaps outside are the only bare ground in a bank, and a lane child learns to give one a pace and a half.
+
+world {
+    monster "Bank Badger" {
+        level 12
+        col-min 19800
+        col-max 21000
+        drop "Badger Pelt" chance=550 quantity=1
+        drop "Sett Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bank-badger-head-lowering"
+    cue "bank-badger-jaw-gaping"
+    cue "bank-badger-forefeet-bracing"
+    cue "bank-badger-claws-splaying"
+
+    // It takes the nearest leg in the mouth of the sett and shuts its jaw, and does not shake or tear, only holds, with the hedge-roots over its head and its forefeet braced behind.
+    ability "bank-badger-locking-bite" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=63
+            }
+        }
+        telegraph at=0 cue="bank-badger-head-lowering" specificity=1
+        telegraph at=14 cue="bank-badger-jaw-gaping" specificity=3
+        cooldown 280
+    }
+
+    // From its brace in the mouth it reaches both forefeet past its own jaw and rakes, with claws that have dug through clay and root, and draws a fighter's leg toward the hole.
+    ability "bank-badger-sett-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="bank-badger-forefeet-bracing" specificity=1
+        telegraph at=6 cue="bank-badger-claws-splaying" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "bank-badger-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "bank-badger-locking-bite"
+        grants "bank-badger-sett-rake"
+    }
+
+    equipment "bank-badger-claws" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "bank-badger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Keep out of reach of the sett: the jaw closes on the nearest leg and holds, and a pinned fighter must be cut free or wait out the jaw. Drawn two paces from its mouth it is clumsy, and it will not follow further, so a step back is a way out.
+    species "bank-badger" body="burrower" doctrine="lurk" bulk=800 tags="beast burrower guardian" mirrors-monster="Bank Badger" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 12
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bank-badger-jaws"
+        natural "bank-badger-claws"
+        natural "bank-badger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bank-badger-head-lowering" "the striped head lowering in the mouth of the sett"
+    term "cue" "bank-badger-jaw-gaping" "the jaw gaping to the width of a shin"
+    term "cue" "bank-badger-forefeet-bracing" "both forefeet bracing on the lip of the sett"
+    term "cue" "bank-badger-claws-splaying" "the claws splaying wide past the jaw"
+    term "ability" "bank-badger-locking-bite" "locking bite"
+    term "ability" "bank-badger-sett-rake" "sett rake"
+    term "equipment" "bank-badger-jaws" "jaws"
+    term "equipment" "bank-badger-claws" "claws"
+    term "species" "bank-badger" "bank badger" plural="bank badgers"
+}

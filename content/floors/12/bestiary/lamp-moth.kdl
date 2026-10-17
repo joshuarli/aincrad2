@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Lamp Moth. A pale moth a hand across that lifts from the banks at dusk and takes any lamp in a lane for a brighter sky below. It does not bite or sting; it beats against the eyes of whoever carries the light, softly and without end.
+
+world {
+    monster "Lamp Moth" {
+        level 12
+        col-min 19100
+        col-max 20100
+        drop "Moth Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lamp-moth-pale-wings-opening"
+    cue "lamp-moth-turning-to-the-light"
+    cue "lamp-moth-wings-folding-to-fall"
+
+    // It beats its wings against the lamp-bearer's eyes, felt and not seen, over and over, until the lane is a smear of pale wings.
+    ability "lamp-moth-eye-beat" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=70
+            }
+        }
+        telegraph at=0 cue="lamp-moth-pale-wings-opening" specificity=2
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    // Turning over, as a moth turns when it takes a lamp for the sky below it, it falls on the lantern and the hand that holds it, and the light swings.
+    ability "lamp-moth-lamp-dive" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=60
+            }
+        }
+        telegraph at=0 cue="lamp-moth-turning-to-the-light" specificity=1
+        telegraph at=6 cue="lamp-moth-wings-folding-to-fall" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "lamp-moth-wings" slot="natural" natural=#true {
+        weapon family="slam" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lamp-moth-eye-beat"
+        grants "lamp-moth-lamp-dive"
+    }
+
+    equipment "lamp-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It goes for whoever carries a light and beats at his eyes until he cannot see where to strike. Put the light out and the moths scatter, and a lantern shuttered to a slit draws none.
+    species "lamp-moth" body="bat" doctrine="skilled" bulk=100 tags="insect bat skirmisher" mirrors-monster="Lamp Moth" {
+        attribute "might" 4
+        attribute "agility" 13
+        attribute "endurance" 5
+        attribute "perception" 11
+        attribute "experience" 12
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lamp-moth-wings"
+        natural "lamp-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lamp-moth-pale-wings-opening" "pale wings opening against the lamp"
+    term "cue" "lamp-moth-turning-to-the-light" "a pale moth turning over toward the lamp"
+    term "cue" "lamp-moth-wings-folding-to-fall" "its wings folding to fall"
+    term "ability" "lamp-moth-eye-beat" "eye beat"
+    term "ability" "lamp-moth-lamp-dive" "lamp dive"
+    term "equipment" "lamp-moth-wings" "wings"
+    term "species" "lamp-moth" "lamp moth" plural="lamp moths"
+}

@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 12 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "cross-apothecary" {
+    stock "Bramble Leaf Dressing" price=4050
+    stock "Windfall Vinegar Rag" price=7400
+    stock "Pear Pulp Slow Draught" price=4200
+    stock "Laying Posset" price=8900
+    stock "Brash Smoke Pot" price=4000
+    stock "Hemp Lane Net" price=5200
+}
+
+shelf "cross-armorer" {
+    stock "Hedging Gauntlets" price=38400
+    stock "Briar Gaiters" price=42000
+}
+
+shelf "cross-smith" {
+    stock "Pearwood Stake Mallet" price=11370
+    stock "Fire-Hardened Ash Stave" price=11640
+    stock "Sow Spear" price=11910
+    stock "Pollard Hatchet" price=12180
+    stock "Orchard Grafting Knife" price=12450
+    stock "Cross Billhook" price=12720
+    stock "Hedge Grubber" price=13350
+    stock "Cart Shed Sword" price=14100
+}
+
