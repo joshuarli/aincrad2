@@ -594,7 +594,7 @@
       ],
       "furnish_slots": 5,
       "describe": "A room on the downhill side of the town wall with a shutter on the Washpool, where the flocks are washed before shearing and the clay-lined water holds the last of the bourne through the dry months.",
-      "drawback": "In the weeks before the shearing the flocks are washed below the window from first light, and the whole slope bleats."
+      "drawback": "On the morning the flocks come in to be shorn they are washed below the window from first light, and the whole slope bleats."
     },
     {
       "card": "dwelling",
@@ -628,7 +628,7 @@
       "features": [],
       "furnish_slots": 4,
       "describe": "A low room in the street of houses that backs onto the flint wall of the pens, and the wall keeps the day's heat into the night.",
-      "drawback": "The pens are on the other side, and the penned flocks lean on the wall and cough all night."
+      "drawback": "In the shearing week the pens on the other side are full, and the penned flocks lean on the wall and cough all night."
     },
     {
       "card": "dwelling",

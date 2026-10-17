@@ -1952,7 +1952,7 @@
         "notes": "Moves as one file with the lambs behind her, and when a mate falls the whole flock turns and goes uphill together."
       },
       "group_min": 3,
-      "group_max": 6,
+      "group_max": 4,
       "resists": [],
       "weak_to": [],
       "breakable": [],
@@ -2378,7 +2378,7 @@
         "notes": "Does not chase: it comes out of the ground in one burst, fights what is in reach of the nest, and goes back into it."
       },
       "group_min": 3,
-      "group_max": 6,
+      "group_max": 4,
       "resists": [],
       "weak_to": [],
       "breakable": [],
