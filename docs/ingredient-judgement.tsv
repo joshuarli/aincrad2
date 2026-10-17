@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -341,6 +341,7 @@ Sazanka White Miso	spice	10	safe-raw				Safe raw; analogue: miso
 Scree Centipede Meat	fish	6	dangerous-unless-prepared	food-poisoned		cook-through	Raw arthropod flesh can hold venom traces and gut germs and is cooked through.
 Sea Grape	fruit	7	safe-raw				Safe raw; analogue: sea grape (Coccoloba)
 Sea Sparkle	greens	7	safe-raw				Safe raw; analogue: fantasy glow weed
+Seal Meat	red-meat	58,83	dangerous-unless-prepared	violent-sickness	400	cook-through	Seal flesh holds worm cysts and must be cooked through.
 Seep Loach	fish	6	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Shadow Dace	fish	6	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Sharp Mint	greens	3	safe-raw				Safe raw; analogue: mint
@@ -380,6 +381,7 @@ Sweet Clover	greens	1	safe-raw				Safe raw; analogue: sweet clover (fresh)
 Sweet Flag Root	greens	4	safe-raw				Safe raw; analogue: sweet flag rhizome
 Sweet Gale Catkin	spice	9	safe-raw				Safe raw; analogue: sweet gale (spice amount)
 Sweet Violet	sweet	6	safe-raw				Safe raw; analogue: violet flower
+Swiftlet Nest	sweet	86,87	dangerous-unless-prepared	food-poisoned		soak	The spit nest of the cave swiftlet carries feather, grit and gut germs and is picked clean and soaked soft.
 Tamarisk Manna	sweet	5	safe-raw				Safe raw; analogue: tamarisk manna
 Tarn Minnow	fish	2	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Tea Leaf	spice	all	safe-raw				Safe raw; analogue: tea (Camellia sinensis)
@@ -442,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
