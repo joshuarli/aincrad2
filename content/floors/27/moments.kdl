@@ -1,0 +1,335 @@
+pack "world"
+
+moment "Silk over the Landing" {
+    title "Silk over the Landing"
+    describe "While the wind sets in off the rim, silver plumes come over the edge a few at a time and then in drifts, long and fine and curved, each ending in a hard seed with a tail like a drill. They lie along the Landing and in the cracks of the Face, and every door-groove they can reach is packed half-way in its track."
+    location "The Face"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 0 65535
+    notice 450
+    weather "wind"
+    keepsake "Plume of door-silk"
+}
+
+item "Plume of door-silk" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The ring of wings" {
+    title "The ring of wings"
+    describe "At midday the warm air comes up the Face in a column, and every dove that is out rides it in a ring fifty paces across, turning against the white cliff. They leave it one by one at the lip and drop to their holes, and each hole takes the coo up again as the bird goes in."
+    location "The Face"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 14 65535
+    notice 450
+}
+
+moment "A coin of daylight" {
+    title "A coin of daylight"
+    describe "The sun reaches the foot of a light-well in the Middle Rooms for the length of an hour and lays a round coin on the dished floor of a stair-street. It crosses from wall to wall and turns the dust to gold in the air above it; at its edge a lit lamp is a brown smear."
+    location "The Long Stair"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The bell in the old niche" {
+    title "The bell in the old niche"
+    describe "In the soot of a lamp niche that has not been lit for years, where a seep has wet the back, a rosette of dark leaves sits flat against the stone. When a lamp is lit anywhere in the room one white bell opens on it, and it shuts again when the lamp is snuffed."
+    location "The Lower City"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 42 65535
+    notice 450
+    keepsake "Dried white bell"
+}
+
+item "Dried white bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The hum in the walls" {
+    title "The hum in the walls"
+    describe "The coo of the lofts comes through the stone as a hum in the walls of a stair-street, rising when a flock goes out over the cloud and sinking when one comes in. A person who stops with a hand flat on the wall can feel which way the flock is going."
+    location "The Long Stair"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 19
+    days 0 65535
+    notice 350
+}
+
+moment "The Drip on the crust" {
+    title "The Drip on the crust"
+    describe "South of the cones the roof darkens and a fine cold rain with no wind in it falls on the crust, pocking the dust and running into the seams a thread at a time. Every seam is full of the small sound of it, and the cones stand dry on the far side."
+    location "The Crown"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 21 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Dust in the draught" {
+    title "Dust in the draught"
+    describe "In the one room of the Middle Rooms with no dust in it, a lamp leans half over toward one of the two round holes and the flame steadies there. A thread of smoke from a snuffed wick runs the same way along the floor and out of the hole."
+    location "The Draught Room"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 20
+    days 35 65535
+    notice 350
+}
+
+moment "A lamp that does not lean" {
+    title "A lamp that does not lean"
+    describe "At the head of a gallery in the Lower City a lamp stands in its niche with the flame straight up, and for the length of a breath nothing in the dark moves with it. Then the draught from the stair finds it, and it leans with every other lamp in the room."
+    location "The Lower City"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 22
+    days 49 65535
+    notice 350
+}
+
+moment "Doves going home" {
+    title "Doves going home"
+    describe "In the evening the doves of the Face leave the ledges one after another and drop to the holes of the cliff, and each hole takes the coo up as the bird goes in. By dusk the whole wall is murmuring, and the gallery between the holes is empty."
+    location "The Face"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "Seeds picked out of a child" {
+    title "Seeds picked out of a child"
+    describe "A mother kneels in a doorway with a comb of apricot wood, picking the drill-tailed seeds of the silk out of a child's hair and the hem of a coat one at a time, and laying them in a saucer. The child counts them aloud and loses count, and the saucer is full before the comb is clean."
+    location "Ronbaru"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 20
+    days 21 65535
+    notice 350
+    keepsake "Drill-tailed seed"
+}
+
+item "Drill-tailed seed" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Goats on the verge" {
+    title "Goats on the verge"
+    describe "The goats of the Clefts are driven along the verge of the First Cleft at the end of the day to the cliff, in a line that sets the dust up, and each knows its own door and turns in at it without a word from the boy who drives them. The last goes in with a kid at its heels that has not learned the doors."
+    location "The Face"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 28 65535
+    notice 350
+}
+
+moment "Roach at the well rim" {
+    title "Roach at the well rim"
+    describe "At noon, with the light-well bright, a household drawing from the High Cistern sees the roach come up the lit wall to the green film in a flock, and the girl at the rope leans over to count them and gets the bucket back full of her own shadow. The roach go down when it moves."
+    location "The Crown"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 14
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Grapes boiled down" {
+    title "Grapes boiled down"
+    describe "The pole grapes of the First Cleft are boiled to must in a copper over a clay hearth, and the froth on the pan is skimmed off with a spoon of apricot wood and given to the children. The house smells of it all the day and the next, and every cupboard has a sticky ring."
+    location "The Face"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 17
+    days 14 65535
+    notice 350
+}
+
+moment "The cap and the other cap" {
+    title "The cap and the other cap"
+    describe "Two white mushrooms stand on the straw of a cellar bed, one round and thick-stemmed with a smell of damp straw, the other slender and ringed on the stem with no smell at all. The bed-keeper tears a cap of each across and holds it to the nose before she cuts."
+    location "The Long Stair"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 22
+    days 28 65535
+    notice 350
+}
+
+moment "Berries roasted dark" {
+    title "Berries roasted dark"
+    describe "At first light a woman turns the red berries of the terebinth in a dry pan over a coal until they are black and cracking, and the smell fills the passage before the pan is off the fire. The brew is dark as a lamp-pot and drunk in a mouthful by everyone who passes."
+    location "The Crown"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The pot broken at the table" {
+    title "The pot broken at the table"
+    describe "A squab roasted in a sealed clay pot in the ashes comes to the Oil Store table of cut tuff still in the pot, and the keeper breaks the pot with the back of a spoon. The steam stands up out of the shards, and the table breaks into talk."
+    location "Ronbaru"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 63 65535
+    notice 350
+}
+
+moment "A block cut and set" {
+    title "A block cut and set"
+    describe "At the Cutting Yard a quarryman splits a block from the face of a cone with wedges and a maul, squares it with an adze, and sets it in a row of blocks to harden for a season before it is sold. The cut face is cream and soft as cheese, and the row beside it, cut last year, rings."
+    location "The Crown"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The grooves raked" {
+    title "The grooves raked"
+    describe "A man walks along the Landing with a hooked rod, drawing the plumes out of the door-grooves one by one, and at the end of each he rolls a stone along to see that it runs. A groove that is clear lets the stone through without a sound."
+    location "The Face"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 21 65535
+    notice 350
+}
+
+moment "A wick twisted" {
+    title "A wick twisted"
+    describe "Silk plumes are combed on a bench and twisted by the hand into a wick the length of a finger, then drawn through a pot of oil and laid to dry on the sill. A good wick burns slow and clean and does not spit, and it is twisted in the direction of the sun."
+    location "Ronbaru"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 16 20
+    days 35 65535
+    notice 350
+    keepsake "Twist of silk wick"
+}
+
+item "Twist of silk wick" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Kiln Cones fired" {
+    title "Kiln Cones fired"
+    describe "A potter packs the jars of the week into a Kiln Cone with its cap knocked off for a flue, and fires it on the downwind edge of the Crown, where the smoke does not reach a loft. The jars come out the colour of the tuff and ring when they are flicked."
+    location "The Crown"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 49 65535
+    notice 350
+}
+
+moment "The pin laid down" {
+    title "The pin laid down"
+    describe "At the evening bell a household of Shutdoor lays the pin in its groove before anyone lies down, and the eldest counts heads aloud with her hand on the stone. A neighbour going home who finds a door shut with the pin out knocks on it, and waits."
+    location "Shutdoor"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 21
+    days 0 65535
+    notice 450
+}
+
+moment "The third knock" {
+    title "The third knock"
+    describe "The keeper of the row goes along the gallery checking the pins at the evening bell, and knocks three times on any stone shut with the pin out. At the third knock there is a sound within or there is the lever, and she stands with her ear to the stone until she has heard one of them."
+    location "Ronbaru"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 18 21
+    days 21 65535
+    notice 350
+}
+
+moment "Six niches" {
+    title "Six niches"
+    describe "In the left wall of the corridor at Lampsout six lamp niches are cut a pace apart, each a hand deeper than the one before and rounded at the back as a knife makes them. All six are black with soot to the roof of the niche and the stone above it, and the soot is soft under a fingertip."
+    location "The Lower City"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 35 65535
+    notice 350
+    keepsake "Flake of niche soot"
+}
+
+item "Flake of niche soot" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A rope at the head of the stair" {
+    title "A rope at the head of the stair"
+    describe "A rope is hooked at the head of the Third Stair of the Long Stair, left there by the trapped, and a lamp hangs from its end in the dark with its flame steady. Nobody has been seen to tend it, and the oil in it is never low."
+    location "The Long Stair"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 56 65535
+    notice 350
+}
