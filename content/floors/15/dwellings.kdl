@@ -93,6 +93,7 @@ dwelling "The Burn-Keeper's House" {
     comfort 3
     feature "bench"
     feature "curing-rack"
+    feature "garden"
     furnish-slots 6
     describe "A pine-timbered house under the pines of the Stone, standing in its own ring of bare sand that is raked each spring, with a bench along the porch where besoms are bound and a curing rack under the eaves for hind and hare, and a walled plot behind where carlin peas and cabbage are grown."
     drawback "Resin drips from the pines onto the roof and the rack, and the house must be raked clear of needles to the sand every week of the dry months or the keeper will not let anyone sleep in it."
@@ -108,6 +109,7 @@ dwelling "The Thatcher's Long House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "A long house sod-walled and thatched four feet deep with ling at the edge of the Green, with a yard where the loads of thatch are tied for the stair, a cellar dug into the cold sand under the kitchen, a walled plot behind where turnips, broad beans and cabbage are grown, and a window over the whole of the Green and the straw stacks."
     drawback "The thatch is the heath's one stock and the house is its showpiece, so on the burn day the whole Green stands in the yard with besoms to see that no spark takes it, and no one asks them to leave."

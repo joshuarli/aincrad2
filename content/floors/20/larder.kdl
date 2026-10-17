@@ -1,0 +1,365 @@
+world {
+    item "Acorn Pork Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 780
+        sell-price 195
+    }
+
+    ingredient "Acorn Pork Loin" {
+        group "red-meat"
+        from how="drop" id="Acorn Pig"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Mast Ham" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1010
+        sell-price 252
+    }
+
+    ingredient "Mast Ham" {
+        group "red-meat"
+        from how="shop" id="dunstans-glade-grocer"
+    }
+
+    item "Crock Lard" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 120
+        sell-price 30
+    }
+
+    ingredient "Crock Lard" {
+        group "spice"
+        from how="shop" id="dunstans-glade-grocer"
+    }
+
+    item "Pork Cracklings" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 640
+        sell-price 160
+    }
+
+    ingredient "Pork Cracklings" {
+        group "red-meat"
+        from how="quest" id="pelts-for-the-tanyard"
+    }
+
+    item "Acorn Mash Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 84
+    }
+
+    ingredient "Acorn Mash Bait" {
+        group "bait"
+        from how="shop" id="dunstans-glade-general"
+    }
+
+    item "Pond Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 84
+    }
+
+    ingredient "Pond Snail Bait" {
+        group "bait"
+        from how="forage" id="Tunstall's Grove"
+        raw-risk "food-poisoned"
+    }
+
+    item "Offal Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 84
+    }
+
+    ingredient "Offal Bait" {
+        group "bait"
+        from how="drop" id="Acorn Pig"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "trough-acorn-pork" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trough Acorn Pork" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Acorn Pork Loin" 2
+        ingredient "Holm Acorn" 1
+        ingredient "Glade Leek" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Trough Room Supper"
+    }
+
+    recipe "corkyard-cardoon-in-lard" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Corkyard Cardoon in Lard" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Glade Cardoon" 3
+        ingredient "Crock Lard" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Trough Room Supper"
+    }
+
+    item "Mast Ham and Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 4150
+        sell-price 1037
+    }
+
+    dish "Mast Ham and Bread" {
+        savour "red-meat"
+        price 4150
+    }
+
+    recipe "mast-ham-and-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mast Ham and Bread" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Mast Ham" 2
+        ingredient "Flour" 2
+        ingredient "Crock Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Room Supper"
+    }
+
+    item "Rockrose Hare Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 4200
+        sell-price 1050
+    }
+
+    dish "Rockrose Hare Stew" {
+        savour "red-meat"
+        price 4200
+    }
+
+    recipe "rockrose-hare-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rockrose Hare Stew" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Glade Leek" 1
+        ingredient "Asphodel Tuber" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Room Supper"
+    }
+
+    item "Tench in Leek Leaves" {
+        rarity "common"
+        kind "food"
+        buy-price 4050
+        sell-price 1012
+    }
+
+    dish "Tench in Leek Leaves" {
+        savour "fish"
+        price 4050
+    }
+
+    recipe "tench-in-leek-leaves" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tench in Leek Leaves" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Wallow Tench" 2
+        ingredient "Glade Leek" 2
+        ingredient "Crock Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Room Supper"
+    }
+
+    item "Bream and Nase Pie" {
+        rarity "common"
+        kind "food"
+        buy-price 4000
+        sell-price 1000
+    }
+
+    dish "Bream and Nase Pie" {
+        savour "grain"
+        price 4000
+    }
+
+    recipe "bream-and-nase-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bream and Nase Pie" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Dark Pond Bream" 1
+        ingredient "Glade Nase" 1
+        ingredient "Flour" 3
+        ingredient "Crock Lard" 1
+        servings 4
+        in-book "The Trough Room Supper"
+    }
+
+    item "Cork Stag Haunch" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 13200
+        sell-price 3300
+    }
+
+    dish "Cork Stag Haunch" {
+        savour "red-meat"
+        price 13200
+    }
+
+    recipe "cork-stag-haunch" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Cork Stag Haunch" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Rockrose Gum" 1
+        ingredient "Crock Lard" 1
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Trough Room Supper"
+    }
+
+    item "Holm Thrush Roast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12400
+        sell-price 3100
+    }
+
+    dish "Holm Thrush Roast" {
+        savour "red-meat"
+        price 12400
+    }
+
+    recipe "holm-thrush-roast" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Holm Thrush Roast" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Scrub Strawberry" 1
+        ingredient "Crock Lard" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Trough Room Supper"
+    }
+
+    item "Spray Trout with Truffle" {
+        rarity "rare"
+        kind "food"
+        buy-price 21000
+        sell-price 5250
+    }
+
+    dish "Spray Trout with Truffle" {
+        savour "fish"
+        price 21000
+    }
+
+    recipe "spray-trout-with-truffle" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Spray Trout with Truffle" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Spray Trout" 2
+        ingredient "Rain Truffle" 1
+        ingredient "Crock Lard" 1
+        ingredient "Flour" 1
+        servings 4
+        in-book "The Trough Room Supper"
+    }
+
+    item "The Roll Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 21000
+        sell-price 5250
+    }
+
+    dish "The Roll Table" {
+        savour "fish"
+        price 21000
+    }
+
+    recipe "the-roll-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Roll Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Acorn Nase" 1
+        ingredient "The Roof Pike" 1
+        ingredient "Acorn Pork Loin" 3
+        ingredient "Glade Leek" 2
+        ingredient "Rain Truffle" 2
+        ingredient "Mast Ham" 2
+        servings 12
+        in-book "The Trough Room Supper"
+    }
+
+    recipe "roast-acorn-brew" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Roast Acorn Brew" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Holm Acorn" 3
+        ingredient "Sugar" 1
+        in-book "Strawberry and Acorn"
+    }
+
+    recipe "corkyard-strawberry-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Corkyard Strawberry Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Scrub Strawberry" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Strawberry and Acorn"
+    }
+
+}

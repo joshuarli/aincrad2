@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Cork Wolf. The real wolf of the open wood, grey as old cork and lean, that eats hare, hind-calf and piglet and keeps out of the glades where a wolf is seen. It paces a party at a bowshot through a whole march and does not close.
+
+world {
+    monster "Cork Wolf" {
+        level 22
+        col-min 28800
+        col-max 30000
+        drop "Cork Wolf Pelt" chance=600 quantity=1
+        drop "Cork Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "cork-wolf-head-low-at-a-bowshot"
+    cue "cork-wolf-haunches-gathering"
+    cue "cork-wolf-pace-breaking-into-a-run"
+    cue "cork-wolf-lip-lifting"
+
+    // It has paced the party all day for this: the one fighter who stopped is run down from the full length of the wood, and bowled over.
+    ability "cork-wolf-stopper-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="cork-wolf-head-low-at-a-bowshot" specificity=1
+        telegraph at=14 cue="cork-wolf-haunches-gathering" specificity=2
+        telegraph at=20 cue="cork-wolf-pace-breaking-into-a-run" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A snap at the back of the knee as it goes by, to leave the fighter it has run down unable to follow.
+    ability "cork-wolf-hamstring-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="cork-wolf-lip-lifting" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cork-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cork-wolf-stopper-rush"
+        grants "cork-wolf-hamstring-snap"
+    }
+
+    equipment "cork-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // It does not come until someone stops to drink or to bind a wound, and then it comes for that one, so do not stop in the wood: stop in the middle of a glade, where it will not follow. If a wound must be bound in the trees, put a shield over the fighter who is stopped.
+    species "cork-wolf" body="quadruped" doctrine="carrion" bulk=750 tags="beast quadruped skirmisher" mirrors-monster="Cork Wolf" {
+        attribute "might" 12
+        attribute "agility" 15
+        attribute "endurance" 12
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cork-wolf-jaws"
+        natural "cork-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cork-wolf-head-low-at-a-bowshot" "the head carried low at a bowshot's distance, eyes on one fighter"
+    term "cue" "cork-wolf-haunches-gathering" "the haunches gathering under the body"
+    term "cue" "cork-wolf-pace-breaking-into-a-run" "the pace breaking into a run"
+    term "cue" "cork-wolf-lip-lifting" "the lip lifting at the heel of the fighter in front"
+    term "ability" "cork-wolf-stopper-rush" "stopper rush"
+    term "ability" "cork-wolf-hamstring-snap" "hamstring snap"
+    term "equipment" "cork-wolf-jaws" "jaws"
+    term "species" "cork-wolf" "cork wolf" plural="cork wolves"
+}

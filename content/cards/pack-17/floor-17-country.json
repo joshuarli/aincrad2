@@ -1,0 +1,575 @@
+{
+  "part": "floor-17-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "brandts-parapet",
+      "floor": 17,
+      "name": "Brandt's Parapet",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "A drystone wall a mile long and shoulder-high runs the length of the rim, the last row of vines trained up over it to hang above the drop, the leaves white with dust to the veins and the grapes under them small and hard as shot. In the face of the hill under the wall the hardest-breathing cave on the floor opens in the rock, and the vines at its mouth lean away from it.",
+      "connects": [
+        {
+          "to": "stannard-s-cellars",
+          "minutes": 40
+        },
+        {
+          "to": "treadwells-rows",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "vine-beetle",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "cave-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "row-burrower",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 3
+    },
+    {
+      "card": "zone",
+      "id": "treadwells-rows",
+      "floor": 17,
+      "name": "Treadwell's Rows",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "The best earth on the floor lies here in walled plots running from the middle of the hills toward the far lip of the Great Sink, brick-hard in the dry and a paste that keeps the shoe in the wet. The dark vine grows low on stakes in coils of old wood, with a few grains of the white dust on the underside of a leaf and no more, and the rows are humped from end to end by what works the soil.",
+      "connects": [
+        {
+          "to": "stannard-s-cellars",
+          "minutes": 20
+        },
+        {
+          "to": "brandts-parapet",
+          "minutes": 30
+        },
+        {
+          "to": "ottleys-press",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "row-burrower",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "vine-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "cave-bat",
+          "count_min": 2,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 3
+    },
+    {
+      "card": "zone",
+      "id": "ottleys-press",
+      "floor": 17,
+      "name": "Ottley's Press",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "A line of stone press-houses stands along the first mile of the Beck, each with a trough as long as a boat, a beam press whose beam is the oldest timber on the floor and a stone chute from the pressing floor to the lip of the nearest sink. The cask stacks in the cellars behind them are racked to the roof, and below every chute the spent skins lie in a heap under a pale cap.",
+      "connects": [
+        {
+          "to": "treadwells-rows",
+          "minutes": 30
+        },
+        {
+          "to": "swales-pavement",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cellar-centipede",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "cave-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cellar-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cellar-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 3
+    },
+    {
+      "card": "zone",
+      "id": "swales-pavement",
+      "floor": 17,
+      "name": "Swale's Pavement",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "The bare limestone of the core lies in slabs the size of tables with cracks between them that take a boot to the ankle, smoke bush growing in the cracks and partridges on the dry walls. Where the ground below is hollow the slab rocks underfoot, and the lichen is thickest on the slabs that do not move.",
+      "connects": [
+        {
+          "to": "ottleys-press",
+          "minutes": 40
+        },
+        {
+          "to": "voss-s-sink",
+          "minutes": 30
+        },
+        {
+          "to": "the-great-sink",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "sink-toad",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "sink-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "cave-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pale-olm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 2
+    },
+    {
+      "card": "zone",
+      "id": "carricks-hollow",
+      "floor": 17,
+      "name": "Carrick's Hollow",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "The cave head in the hill above Stannard's is a black dome of rock with a cone of guano under it taller than a house, and in the first gallery of its throat hams and cheeses hang in the draught. The cold breath of the cave comes out in the afternoon and draws in at dusk, and a spider hangs from the roof at the height of a raised lamp.",
+      "connects": [
+        {
+          "to": "stannard-s-cellars",
+          "minutes": 25
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cave-bat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        },
+        {
+          "monster": "karst-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cellar-centipede",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 3
+    },
+    {
+      "card": "zone",
+      "id": "the-great-sink",
+      "floor": 17,
+      "name": "The Great Sink",
+      "kind": "cave",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 19,
+      "description": "The biggest sink on the floor is a round pit with cliff sides and a floor of soft black soil, cold lying in it as water lies in a bowl, and the Beck falls down the cliff in two leaps by way of a ledge-pool to the lowest pool, where the rock swallows it with a long low drinking sound. At the foot of the stair down from Voss's, beside the lowest pool, the stair into Brandt Cellars goes up into the hill.",
+      "connects": [
+        {
+          "to": "voss-s-sink",
+          "minutes": 20
+        },
+        {
+          "to": "swales-pavement",
+          "minutes": 35
+        },
+        {
+          "to": "vinegar-cellars",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pale-olm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "sink-toad",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "sink-worm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        }
+      ],
+      "inn_price": null,
+      "encounters_per_hour": 2
+    },
+    {
+      "card": "zone",
+      "id": "brandts-far-cellar",
+      "floor": 17,
+      "name": "Brandt's Far Cellar",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 19,
+      "description": "The deepest cellar, farthest into the hill and under the Rows on the far side of the sink, is a long chamber that falls away to a low end, its roof a curtain of stone with a single thread of drip falling from it. The thread has laid flowstone over everything beneath, and in the middle of the floor under it stands what looks like a heap of that stone.",
+      "connects": [],
+      "encounters": [],
+      "inn_price": null,
+      "encounters_per_hour": 0
+    },
+    {
+      "card": "weapon",
+      "id": "cellar-maul",
+      "name": "Cellar Maul",
+      "type": "hammer",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -3,
+      "penetration": 90,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 14604,
+      "sell_price": 4868,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A cooper's maul with a cast-iron head the size of a loaf and a haft cut from a spoiled cask stave, used in Stannard's first cellar to drive the bungs and the hoops, and carried by anyone who has seen what the stave is worth."
+    },
+    {
+      "card": "weapon",
+      "id": "wall-pick",
+      "name": "Wall Pick",
+      "type": "war-pick",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 320,
+      "durability": 372,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 14925,
+      "sell_price": 4975,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A pick with a long narrow head ground to the point a limestone-breaker wants, made for clearing slabs out of a new plot and opening the wall of an old one; it goes into a joint in a shell the way it goes into a joint in the stone."
+    },
+    {
+      "card": "weapon",
+      "id": "vine-knife",
+      "name": "Vine Knife",
+      "type": "knife",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 160,
+      "durability": 348,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 15243,
+      "sell_price": 5081,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A short hooked knife with a blade the length of a hand and a handle of pine root, kept for the winter pruning of the dark vine; it takes a thumb off as cleanly as a cane."
+    },
+    {
+      "card": "weapon",
+      "id": "pomace-fork",
+      "name": "Pomace Fork",
+      "type": "spear",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 354,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 15567,
+      "sell_price": 5189,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A fork of two long tines socketed on a pine pole, made for pitching the pressed skins out of the trough and down the stone chute to the nearest sink; the tines are set wide and run to a point, and the pole is the length of a cart's shaft."
+    },
+    {
+      "card": "weapon",
+      "id": "coopers-adze",
+      "name": "Cooper's Adze",
+      "type": "hand-axe",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 130,
+      "durability": 362,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 15888,
+      "sell_price": 5296,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A hand adze with a hooked bearded blade, the one a cooper hollows a stave with, forged at Stannard's from iron that came up from Kemble; it takes a curve out of oak and a good deal out of anything else."
+    },
+    {
+      "card": "weapon",
+      "id": "hoop-driver",
+      "name": "Hoop Driver",
+      "type": "mace",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 358,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 16206,
+      "sell_price": 5402,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A short mace of iron-banded pine, the block a cooper sets against a hoop and strikes, with a ring of the same hoop-iron for a head; it swings in the aisle between casks, where a longer weapon will not clear the rack."
+    },
+    {
+      "card": "weapon",
+      "id": "lamp-pole",
+      "name": "Lamp Pole",
+      "type": "staff",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 70,
+      "durability": 376,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 16884,
+      "sell_price": 5628,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A pole of black pine as long as a man and a half, shod in iron at the foot and slotted at the top for a lamp, so that the light is carried away from the body; it comes out of the slot and serves as a quarterstaff when the light is not wanted."
+    },
+    {
+      "card": "weapon",
+      "id": "stannard-hanger",
+      "name": "Stannard Hanger",
+      "type": "sword",
+      "floor": 17,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 115,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 17520,
+      "sell_price": 5840,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-smith"
+        }
+      ],
+      "flavor": "A short broad sword of Kemble iron, hung at the belt and ground in the cellars of the town because a long blade will not clear an arch; it is plain in the guard and kept oiled with the same vinegar-wetted rag the town uses for everything."
+    },
+    {
+      "card": "weapon",
+      "id": "calcite-plate-greataxe",
+      "name": "Calcite-Plate Greataxe",
+      "type": "greataxe",
+      "floor": 17,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": -4,
+      "penetration": 300,
+      "durability": 354,
+      "encumbrance": 12,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 27900,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-flowstone-beetle"
+        }
+      ],
+      "flavor": "A greataxe faced with a thin plate of flowstone laid in rings, taken whole from between two seams of the shell and set in the head with pitch and iron pins; the plate rings like a bell when the axe is knocked, and the haft is the only timber on the floor that anyone has spent a year seasoning."
+    },
+    {
+      "card": "armor",
+      "id": "smokebush-tanned-sleeves",
+      "name": "Smokebush-Tanned Sleeves",
+      "floor": 17,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 50100,
+      "sell_price": 16700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-armorer"
+        }
+      ],
+      "flavor": "Sleeves of stiff leather tanned in the leaf of the smoke bush, which turns a hide the colour of stubble and keeps it stiff, cut long to cover the hand that holds the pole; the leaf's colour comes off on a shirt for a month."
+    },
+    {
+      "card": "armor",
+      "id": "press-hide-gaiters",
+      "name": "Press-Hide Gaiters",
+      "floor": 17,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 790,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 56400,
+      "sell_price": 18800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "stannards-armorer"
+        }
+      ],
+      "flavor": "Gaiters of the hide of the boars that come to the press-houses for the skins, tanned stiff and laced to the knee; the pomace they fed on lies in the hide as a dark smell that no tanning has taken out."
+    }
+  ]
+}

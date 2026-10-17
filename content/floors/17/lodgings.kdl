@@ -1,0 +1,162 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 17 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Quennell's Dry Loft" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 31900
+    beds 2
+    comfort 4
+    feature "larder"
+    furnish-slots 4
+    describe "The upper floor of a dry vault, where the drip over the arch below counts the fewest in Stannard's and the rent is chalked at the top of the price board; the boards are warm to the hand and the chimney draws."
+    drawback "The cellar below loses a hand of wine from every cask a year, and the loft smells of thin wine left too long to breathe."
+}
+
+dwelling "Marsden's Wet Room" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 15400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room over the wettest vault in the street, whose drip counts the most on the board and whose rent is the lowest; the walls shine and the bedding is aired on the roof of the street every morning."
+    drawback "The cellar below keeps its casks full but the wine takes the mould and the mud, and the damp comes up through the boards into every blanket."
+}
+
+dwelling "Pettifer's Middle Room" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 24200
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room on the street over a cellar whose drip stands in the middle of the board, between the dry and the wet, which is where the best of the town's wine is laid; a bench runs under the window onto the roof of the street."
+    drawback "The keeper below checks the drip with a minute glass at every hour of the night and the tenant sleeps to the small chime of it."
+}
+
+dwelling "Wickham's Counting Loft" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 19600
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "The loft over a clerk's counting-room, with a curing rack across the beams where the tenant may hang what the cave draught is wanted for, and the price board of the street visible through the floor-hatch."
+    drawback "The board is rechalked after every round and the chalk dust comes up through the hatch with each stroke."
+}
+
+dwelling "Darnell's Long Cellar House" {
+    location "Stannard's Cellars"
+    rung "lease"
+    rent-weekly 118500
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    feature "bench"
+    furnish-slots 7
+    describe "A house built on the upper floors of a long vault with a cellar of its own cut into the hill below, a kitchen at the stair foot and a bench in the front window that looks along the street roof to the first cellar."
+    drawback "The cellar breathes in and out like the cave it was cut from, and a candle in the stairwell leans toward the cut all night."
+}
+
+dwelling "Farrant's Cooperage" {
+    location "Stannard's Cellars"
+    rung "lease"
+    rent-weekly 171300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A cooperage yard behind the first cellar, with a long shed for the staves, a bench the length of the yard wall and a cellar for finished casks, and the kitchen of the old cooper's household in the corner."
+    drawback "The yard rings with hammers from first light, and the hoops stacked against the wall fall down whenever anyone leans on them."
+}
+
+dwelling "The Goatherd's Loft" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 15700
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A loft over a goat pen at the edge of the lip, with a cool shelf cut in the rock for the cheeses and a window onto the gardens of the sink floor."
+    drawback "The goats are milked before light and the loft wakes with the first pail."
+}
+
+dwelling "The Skin-Chute Room" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 20700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room by the stone chute where a press's skins go over the lip, with a window that looks down the cliff to the black soil and the pools, and the sound of the Great Sink drinking lowest of all."
+    drawback "The skins are thrown over at dawn after every pressing, and the smell comes up the chute and through the shutters."
+}
+
+dwelling "The Stair-Head Room" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 25900
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the wall at the head of the two hundred steps, with a bench under the window where the old people of Voss's sit to watch who comes up, and a shelf for the lamps."
+    drawback "Everyone who climbs the stair stops to breathe at the top, outside the shutters, and says so."
+}
+
+dwelling "The Sink Garden Cot" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 31300
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "A stone cot at the foot of the ledge path on the sink floor, walled in among the garden plots and goat pens, with the only deep damp soil in the core running up to its door and a larder sunk in the floor."
+    drawback "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every month but one."
+}
+
+dwelling "The Lip House" {
+    location "Voss's Sink"
+    rung "lease"
+    rent-weekly 126400
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    feature "view"
+    furnish-slots 7
+    describe "A house on the thickest side of the lip, where the Beck comes in, with a cellar cut into the cliff for the cheeses and a kitchen whose window looks down the whole drop to the lowest pool."
+    drawback "The house stands over the sink and hears it drink all night, and a visitor from the road wakes the first night asking what is being poured."
+}
+
+dwelling "The Shelf Stair House" {
+    location "Voss's Sink"
+    rung "lease"
+    rent-weekly 164800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A house half-way down the cliff stair where the ledge path leaves it, with a kitchen on the landing, a cellar cut back into the cliff and a bench along the ledge above the Shelf Pool."
+    drawback "Every journey to the road is two hundred steps, and the house is wet with spray in the weeks the Beck runs high."
+}
+

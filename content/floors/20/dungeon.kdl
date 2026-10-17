@@ -1,0 +1,186 @@
+pack "world"
+
+trap "rail-gap-undercut" {
+    location "Escott's Stand"
+    kind "pit"
+    difficulty 450
+    describe "Where a post of the rail has rotted out, the ground behind it is limestone undercut by the wind, with a shelf of turf over a drop of a body's length to the ledge below. The rail stands whole on both sides of the gap."
+}
+
+trap "husk-drift-sink" {
+    location "Pelham's Mast"
+    kind "pit"
+    difficulty 500
+    describe "A drift of acorn husks as deep as a thigh lies over a swallow-hole no wider than a pig, and takes a boot to the knee."
+}
+
+trap "pig-run-loop" {
+    location "Pelham's Mast"
+    kind "snare"
+    difficulty 500
+    describe "A loop of twisted hemp pegged across a pig run at the height of a hock, set by a swineherd for a stray and left for the next one."
+}
+
+trap "wet-groove-ledge" {
+    location "Yardley's Fall"
+    kind "pit"
+    difficulty 550
+    describe "A groove in the limestone, hidden under the film the spray lays on every ledge, narrow enough to take a boot to the shin and deep enough to break the ankle that follows it."
+}
+
+trap "wallow-crust" {
+    location "Tunstall's Grove"
+    kind "pit"
+    difficulty 550
+    describe "A wallow of black mud a pace across with a crust of dry leaves over it, deep enough to take a man to the waist, which the Black Boar's drove walks round."
+}
+
+trap "throat-lip" {
+    location "Orme's Throat"
+    kind "pit"
+    difficulty 600
+    describe "The polished lip of the funnel, wet and sloping, over which the water turns once in a morning; a fighter who steps on it goes down with the water."
+}
+
+trap "notched-post-cord" {
+    location "Quilter's Pound"
+    kind "alarm"
+    difficulty 600
+    describe "A cord of dry acorn cups strung between two ear-notched gateposts at the height of a thigh, which clatter at a touch and carry across the scrub."
+}
+
+trap "smoulder-pocket" {
+    location "Dunstan Oak"
+    kind "gas"
+    difficulty 650
+    describe "A pocket in the hollow cork where a lamp once guttered and the cork has smouldered ever since, breathing a thick sweet smoke into the room of roots."
+}
+
+trap "loose-cork-tread" {
+    location "The Heartwood Stair"
+    kind "pit"
+    difficulty 700
+    describe "A cork tread laid in its notch with nothing under it, which takes a foot and drops it to the turn below; the notch beside it is sound."
+}
+
+trap "gnawed-ring-timber" {
+    location "The Crown Room"
+    kind "snare"
+    difficulty 750
+    describe "A timber of the stair out, gnawed through in a clean ring and held up by its bark, so that a boot puts the whole of it down the hollow."
+}
+
+hidden-room "swineherds-cork-hut" {
+    location "Pelham's Mast"
+    difficulty 1250
+    describe "A swineherd's hut roofed in cork laid like curled tiles, under the lee of a holm oak, with a bed of dried bracken and a clay brazier; six can lie in it."
+    rest
+}
+
+hidden-room "corkers-hollow-cache" {
+    location "Escott's Stand"
+    difficulty 1300
+    describe "A hollow in an old cork oak, closed by a plank, where a corker left his savings and a ledger curl of the year's tally. A little col lies among them."
+    cache col=1880
+}
+
+hidden-room "heartwood-quiet-pocket" {
+    location "The Heartwood Stair"
+    difficulty 1200
+    describe "A pocket in the rotted wall behind the figure painted eight, too deep for the beaver's ticking to carry, where a person can hear their own breath."
+    quiet
+}
+
+hidden-room "dunstan-oak-hornet-hollow" {
+    location "Dunstan Oak"
+    difficulty 1400
+    describe "A hollow in the thickness of the trunk, its walls lined with the grey paper of hornets and its floor with cork husk; the drone fills the room."
+    lair "Oak Hornet" count=3
+}
+
+chance-at "Escott's Stand" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Pelham's Mast" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Yardley's Fall" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Tunstall's Grove" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Orme's Throat" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Quilter's Pound" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "Dunstan Oak" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Heartwood Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Crown Room" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "escotts-stand-hollow-cork" {
+    location "Escott's Stand"
+    describe "A box of cork plank sealed with pitch is wedged into the hollow of an old cork oak at the height of a man's head, behind bark that has grown a hand over the join."
+    searching-min 700
+    book "Under the Cork"
+    col 8900
+}
+
+chest "ormes-throat-ledge-box" {
+    location "Orme's Throat"
+    describe "A box of oak lies on a dry ledge above the line the water reaches, tied to an iron ring set in the rock with a hemp cord that has not rotted."
+    searching-min 860
+    book "The Pinion Cloak"
+    col 16800
+}
+
+chest "dunstan-oak-root-cache" {
+    location "Dunstan Oak"
+    describe "Under the one arch that is rubbed bare, among the roots, a stave of strawberry tree lies wrapped in a pigskin, as long as the arch is tall."
+    searching-min 880
+    key "Strawberry Tree Stave"
+    col 24600
+}
+
+chest "heartwood-stair-niche-box" {
+    location "The Heartwood Stair"
+    describe "Behind the figure painted nine, a niche in the rotted wall holds a box of plank, held shut with a peg of strawberry wood."
+    searching-min 940
+    book "Beneath the Boar's Rub"
+    col 32400
+}
+
+chest "quilters-pound-notch-cache" {
+    location "Quilter's Pound"
+    describe "Under a flat stone in the thicket inside the wall, wrapped in hide, lies the head of a gatepost sawn off clean."
+    searching-min 1080
+    key "Quilter's Gatepost Head"
+    col 40200
+}

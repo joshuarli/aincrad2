@@ -23,9 +23,9 @@ world {
         col 146980
         raid-min-level 17
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Sunward Hole" hp=2555
-        phase 2 below-hp=650 pattern="The Turn" hp=2555
-        phase 3 below-hp=300 pattern="The Pair on the Flags" hp=2190
+        phase 1 below-hp=1000 pattern="The Sunward Hole" hp=1277
+        phase 2 below-hp=650 pattern="The Turn" hp=1277
+        phase 3 below-hp=300 pattern="The Pair on the Flags" hp=1095
     }
 }
 
@@ -221,10 +221,10 @@ battle {
         attribute "experience" 17
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8946
-        scale "blood" 6709
-        scale "shock" 4473
-        scale "poise" 4473
+        scale "vitality" 4473
+        scale "blood" 3354
+        scale "shock" 2236
+        scale "poise" 2236
         natural "the-old-adder-fangs"
         natural "the-old-adder-hide"
         ability "advance"

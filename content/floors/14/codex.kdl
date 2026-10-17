@@ -1,0 +1,207 @@
+pack "codex"
+
+place "Wyke's Landing" "A town of turf block on gravel footings under reed thatch, built round the barn where the stair from the floor below comes up through the floor, so that its first roofs were a roof over a way in. It stands where the gravel ridge ends under the moss, and the drain was cut along the ridge's foot so that barges could tie up at its quay; the first span of the Planks still crosses the water there as a leaf, and the sluice boards are stacked on the quay ready for a flood. The hearths burn turf lifted from Carew's old stacks, and the Landing cuts only a little fresh. The inn is the Drying Loft, the barn's old turf loft, where a bed is a shelf between two racks and warm all night from the sods below. The tavern, the Long Shelf, is the old weighing hall, and the whole of its landward wall is one shelf for whatever the moss gives up, each piece with a bog-deal chit that says what it is and how many spits down it lay. The two people the moss has given up in the Landing's time lie on hurdles in the cold store behind the long hearth, each with a chit at the feet that gives a depth and no name. There is a smith, an armorer, an apothecary, a general dealer and a grocer, who has no cream, and the butter in the kegs is the only butter on the floor. Water comes from Wyke's Well, a spring in the gravel of the ridge."
+place "Carew's Stack" "A village of a few dozen turf-block houses a mile out along the ridge from the Landing, standing in the lee of the old stacks on the first dry bank, where the gravel comes nearest the surface and a stack stays dry in the wettest spring. The Carews footed and stacked their cutting here, and the people in the houses lift what the Landing needs and sell it at the quay. A stack is a wall, and each house is built against one. There is no smith and no well, and water comes up the lane on yokes from Wyke's Well. The tavern, the Lee, is a house roofed across the gap between two stacks."
+place "Irlam's Carr" "A strip of alder and willow, wet to the ankle, at the foot of the Last Cutting: the only wood on the moss, and the one place the Landing sends for poles and for bog ore, which comes out of the iron pan under the springs as a red crust. The springs run orange over the gravel. Birch stands among the alders, brittlegills come up under the birches after rain, hinds step out of the trees in the warm months to stand in the pools against the midges, and curlews nest in the heather on the bank above. Over it the cut face of the bank rises two men high, banded with pale seams and ruled with spade-marks in rows like the lines of a page. The turf road along the ridge ends at a plank gate hung on the last two posts, and the drain goes over the lip beside it in one brown rope that nobody has heard land. Side passages: a hind's track with a snare on it, and a turf-walled hollow among the roots where ore-diggers camped."
+place "Carew's Rows" "The baulks between the old stacks beyond the village, lanes of turf a boot wide with a black wall on each side and the moss at the end of every one. The stacks stand shoulder to shoulder along the ridge in rows like a street of black tents, each taller than a house and thatched with scraw, and the oldest sag against their neighbours until the cone has sunk to a crumbled ring of peat on the gravel. Finger-high heather grows on the firm swells between them, and the moss grouse lives on its tips all the year. Adders lie in plain sight on the warm turf of the stacks, turf dust hangs over the baulks, and a small cream flower comes up flat to the ground on the floor of a stack that was left to rot. Side passages: the foot of a stack that leans, and what stands under the lean."
+place "Holcroft's Cuttings" "The old pits on both sides of the Planks, each a spade's reach wide and as long as a field, set side by side with a baulk of turf between each and full of sour brown water to a hand below the baulk. The oldest are skinned over with moss thick enough to bear a hare; the ones that never filled have floors of bare black peat, and the sundew has them, red as a fresh graze. The moss keeps what it takes in the pit walls: spade-marks at one and two spits, butter in kegs at five, a plough and its share at six, oak at nine. In autumn the flooded pits hold teal, curlews work the dry floors for crane-fly grubs, and at the face of every cutting a row of the dead stands waist-deep at its work. The one pit taken to the bottom is Culcheth's Hole, where hard water stands clear over a white marl floor with shell beds along its edge. Side passages: a pit moss-skinned so level it looks like lawn, and, seven spits down in the wall of the longest, a road of split oak under water."
+place "The Planks" "A causeway of bog-oak planks on cross-sleepers, one plank wide in places and two where a barrow can pass, laid over a mile and a half of moss from the last of the cuttings to the Holm. The oak is dug and black and hard as iron, and a sunk plank is lifted and a new one cut from the Hags laid in its place, so that no two planks of the road are of an age. In a wet spring the planks lie two fingers under the surface. Beside the road the moss shows its colours: heather where the ground is firm, red hummocks that hold, bright green lawns that do not, and on a still day every black pool holds a second roof, so that a party walks between two skies. The pools pop in a line behind anyone who walks it, and the Landing knows from its quay where a party is. Moss berries trail across the red hummocks. At night low lights go out over the moss at the height of a hand-lantern. Side passages: a plank gone under in the wet, and the pops that follow a walker."
+place "Haldane's Eye" "The largest of the Black Pools, wide as a field and black as the drain, lying in a hollow of floating moss where the peat is deepest and has never been cut, and the Landing has stopped sounding it with poles. The last forty paces of the Planks run along its lip a hand above the water, and beyond it a rise of gravel and white clay, the Holm, stands out of the moss with the kiln on it. The core is dim and still, the air close, and the pools round the Eye go on popping, each in the pitch of its own depth. Bogbean grows in threes at the margins and sedge stands in the shallows, and a snapper as broad as a turf barge lies under the plank's edge. Side passages: a margin of floating moss over a gas pocket, and the last stretch of the road along the lip."
+place "Barton's Hags" "Black gullies where the weather has eaten the moss down to the oldest peat and left a drowned wood standing in them: oak, yew and bog deal as black as the ground, rooted, their tops sheared off at one height. All the dug wood of the floor comes out of here, and nothing grows in its place. The footing is peat that gives under weight, the gullies are deeper than a man is tall, and the way out is the way in. It is not found by following the Planks. Side passages: a gully lip of black peat that gives way over the roots below, a yew stave wedged in a drowned tree, and a still pool at the bottom of the deepest cut where newts lie along the edge."
+place "Haldane Kiln" "A round brick kiln house on the Holm, as wide as a barn, with a stack rising through the middle of its roof, where the Haldanes roasted bog ore to a red friable crust before it was smelted. The one door opens on the Stoke Floor, a ring of arched flue-mouths under a brick roof, soot to the height of a man on every wall and cinders drifted in the corners. In each arch the stokers hung a draught-rag, and every rag hangs limp but one, which streams inward; the way on is behind that arch, the rest being bricked. Peat ash still smoulders in heaps under the flue-mouths. Side passages: a draught-rag hung where a hand will brush it, and a bricked flue-mouth with a hollow behind it where the sound of the pools does not come."
+place "The Roasting Rooms" "Tiers of slatted racks climbing the inside of the kiln house, loaded with the ore that was roasted here, and a stair threading up between them through a haze of fine red dust that has not settled since the fire. The ore on every rack is yellow-brown as it was dug, except on one, where it has gone the red of a hearth tile through its whole depth because the draught still reaches it; the way on lies behind that rack alone. The beams are charred through and the treads are inches deep in ash. Side passages: racks whose lowest slats are burnt thin, the dust itself, and a wrapped brick under the red rack."
+place "The Quench Stair" "A stair that climbs the inside wall of the stack, black with soot and slick under the ash, except for one grey streak where the roof's seep has run down for years. The stair that follows the wet is the true one; the other turnings are flues that end in brick. Above it is the sound of water falling on water. Side passages: a turning that ends in brick and rings when it is trodden, the greased treads beside the seep, and an iron-bound box in the stair wall."
+place "The Cooling Floor" "The open roof of the kiln house, where roasted ore was tipped to quench, with the brick stack rising from its middle. The roof's seep falls on it and it has stood in water ever since, and the Great Sundew fills it from wall to wall, a thousand glistening leaves round one red rosette at the foot of the stack. The stair out goes up the stack's flue through the roof in a tangle of old ash."
+
+fodder "Pool Midges" "The midges that breed in every black pool of the moss and come off them in clouds at dusk. They kill nobody, and the floor is built on them."
+fodder "Dragonflies" "The dragonflies that hang over every pool in the brown light, each with another hanging in the water under it. They live on the midges the pools breed."
+fodder "Crane Flies" "The long-legged flies that rise from the cutting floors where their grubs have fed, and drift low over the baulks on the evening air."
+fodder "Water Fleas and Tadpoles" "The water fleas that cloud the shallows in the warm weeks and the tadpoles that feed on them, which are what the pools breed besides midges."
+fodder "Pool Beetles and Snails" "The water beetles of the black pools and the snails on the pool weed, which feed on what the pools breed and are eaten in turn by the newt."
+fodder "Peat Voles and Pipit Chicks" "The voles that keep to the baulks between the cuttings and the pipit chicks that come down to a pool's edge to drink, both of which the adders take."
+fodder "Dabbling Teal" "The teal that drop onto the cuttings when the cold comes and dabble for seed and caddis, and go with the first warm week."
+fodder "Caddis and Marl Snails" "Caddis larvae and snails of the marl, which need hard water to make their shells."
+fodder "What Fell In" "Whatever has gone into a pit or a pool and not come out: a vole, a roach turned belly-up, a chick that fell short of the lip, a boot."
+fodder "Gas from the Holes" "The gas the peat gives off as it rots, rising in bubbles through the holes under the moss; it is what the pools pop with."
+fodder "Stack Mice" "The mice that come in out of the stacks for the warmth of the kiln's ash, and make their nests in the cinders under the flue-mouths."
+fodder "Kiln Moths and Flies" "The moths and the flies that the warm brick of the kiln breeds in its crannies, and that gather at any light on the Holm."
+
+creature "Bog Frog" {
+    says "A frog the size of a dog and the red of a sphagnum hummock, which is what it sits like, at the lip of a pool with only its eyes clear of the water. It never leaves the water's edge and never leaps. Its tongue is its whole weapon: it reaches past a sword's length, lands on a fighter's chest or leg and hauls him a pace toward the pool at every throw, and it lets go only when its head is broken or it is badly hurt. The fight is the distance from the lip."
+    sign "A red hummock at a pool's edge with a wet shine on it, and a ring spreading in the water in front of it where something has just drawn back."
+    eats "Dragonflies" "Peat Voles and Pipit Chicks"
+}
+creature "Black Pool Newt" {
+    says "A newt as long as an arm, black as the water it lives in and slow on the bank, with a tail the country has taught to come away. Seized, it leaves the tail in the hand, and the tail beats on at whoever held it while the newt slips off, waits a turn and comes back low for the calf. A veteran of the stair below learned to keep his hands off a newt and strike; here the blow is nothing and the grip is the mistake."
+    sign "Black prints no wider than a hand across the peat of a baulk, with a single line between them where a tail was dragged."
+    eats "Pool Beetles and Snails" "Water Fleas and Tadpoles"
+}
+creature "Sundew Mat" {
+    says "A red mat of round leaves laid across a baulk or a bare cutting floor, each leaf furred with beads of glue that look like dew at noon. It does nothing until something stands on it. Then the glue holds whoever it has, and the slow juice that follows slows the limb. A party that goes round takes no harm, but on a baulk there is no round."
+    sign "A patch of the baulk that glitters red where the rest is brown, with beads standing on it that the wind does not dry."
+    eats "Pool Midges" "Crane Flies"
+}
+creature "Bladder Weed" {
+    says "A green thread-weed floating over a pool that looks shallow enough to wade, with a hundred small bladders along its threads. The look of the pool is the whole of its bait, for nothing else on the moss looks so safe. Whoever wades in has the breath drawn out of him by the bladders opening together, and fights winded after it."
+    sign "A pool greener than the lawns round it, with threads showing under a skin of water and small bubbles standing along its edges."
+    eats "Water Fleas and Tadpoles"
+}
+creature "Peat Adder" {
+    says "A black adder with a zigzag down its back, lying in plain sight on a bank because it is too cold to be anywhere else. The moss is cold, and the only warmth on the floor is a hearth and the sun side of a stack, so the adder is sluggish nearly everywhere and a party gets two blows to its one, and next to either warmth it is as quick as any viper. The Landing draws it off the stack and fights it on a cold bank."
+    sign "Black zigzag coils on a warm turf wall, and the cast skin of a smaller one hooked on the heather."
+    eats "Bog Frog" "Black Pool Newt" "Peat Voles and Pipit Chicks"
+}
+creature "Black Snapper" {
+    says "A snapping turtle under a black pool, as broad as a cart wheel, lying so still on the bottom that moss grows on her shell. She does nothing until a fighter wades in or stands at the lip, and then bites once, slowly, so heavily that a limb is crushed, and sinks, and is a long time coming back. Edges skate off the shell and a hammer cracks it. She comes up to breathe in a ring of water with only a nostril showing, which every cutter has seen."
+    sign "A ring of still water in the middle of a black pool, with a single nostril showing in it and a patch of moss on the bottom the size of a cart wheel."
+    eats "Bog Frog" "Black Pool Newt" "Dabbling Teal" "What Fell In"
+}
+creature "Cutting Crayfish" {
+    says "A crayfish a forearm long, that can make its shell only where the water is hard enough, in Culcheth's Hole and the cuttings that run into it. It lies in the shell beds with one claw bigger than the other and that one held open. The big claw closes on the weapon hand, and the shell turns a slash; the answer is a second weapon in the other hand."
+    sign "Empty shells stacked in a tidy heap on the white marl at the edge of a pit, every one cracked at the same place."
+    eats "Caddis and Marl Snails" "What Fell In"
+}
+creature "Bog Cutter" {
+    says "A cutter drowned at the face of his bank and still at it: leathery and brown as the peat, spade in his hands, risen to the waist out of a pit to cut whatever comes along the baulk. They stand in rows of three, the number the Landing's cutters worked in, and cut one after another so that a blow falls every beat. Each cut is a deep wound that bleeds, and the row does not change its pace when one is felled. By day they stand only for someone who wades a cutting."
+    sign "Fresh spade-marks in the wall of a cutting, cut in a row at a man's waist, and the water at the foot of it stirred in a line."
+    eats-nothing
+}
+creature "Creel Bearer" {
+    says "He went into the moss under the creel he was carrying and has walked the baulks between the stacks with it ever since, at a pace that has not changed in a hundred wet summers, taking turf to a stack that is not there. The creel still holds the last of it. When it is struck it spills peat dust that blinds and chokes everyone near, and it is the part to break before it bursts."
+    sign "Turf dust drifting off a baulk where nobody has dug, and a line of damp prints with a round scuff beside them where a load has rested."
+    eats-nothing
+}
+creature "Causeway Drowned" {
+    says "A hauler who went in off the Planks with his barrow and stands where he went in, to the chest in the moss, holding a span. The causeway is the only way across, so he cannot be gone round. He takes a fighter by the legs and draws him off the plank into the moss, to the knee, and there the moss has him."
+    sign "A plank that creaks under nobody, and the wheel of a barrow standing up out of the moss beside it."
+    eats-nothing
+}
+creature "Bog Light" {
+    says "A pale jelly that lies in the gas holes under the moss and drinks what rises, and at night, where it has drunk, burns: a flame a hand high, the colour of a candle at the end of its wick. It slides ahead of a walker at a walker's pace and at the height a hand-lantern is carried, and it does not know what it is passing for. It has found that what is followed comes near the holes. A fighter who follows it steps into one, to the knee, and when touched it burns."
+    sign "A low pale flame going away across the moss at lantern height, with no window behind it and no house."
+    eats "Gas from the Holes"
+}
+creature "Cinder Adder" {
+    says "An adder black with ash that lives in the heaps of peat still smouldering under the flue-mouths of the kiln: the peat adder's reverse, quickest where it is hottest. Peat ash keeps its fire in its heart for years, and the adder lies against that warmth, bites, and goes back into the ash, so that a party fights a heap and not an adder."
+    sign "A heap of cinders under a flue-mouth that is warm to the hand when the rest of the floor is cold, with a groove worn along the top of it."
+    eats "Stack Mice"
+}
+creature "Ash Spider" {
+    says "A spider the size of a hand that strung its web between heather stems charred by the burn above, and here hangs the same web between the burnt posts of the kiln, black as the wood. It sits in the middle with its legs drawn in, the colour of the beam. The web is not seen until it is walked into, and the bite numbs the leg, so that a slowed fighter cannot step out of the next blow."
+    sign "A burnt post with a faint sheen along one side where a thread crosses to the next, and moth wings lying in the ash beneath."
+    eats "Kiln Moths and Flies"
+}
+
+item "Wading Pole" "An alder pole of the Carr as long as the man who carries it, shod with iron at the foot. Everyone who goes out on the moss takes one to prove the ground ahead and to vault a narrow cutting, and in a fight it is a staff with no edge for the moss to turn."
+item "Bog-Oak Beater" "A maul with a head of dug bog oak, black right through and hard as iron, bound to an alder haft with eel skin. It was made to drive stakes and break the crust of a baulk, and it is the one arm on the floor that answers a snapper's shell."
+item "Reed Knife" "A short blade thinned on the stone from Kemble's bar and hung in a bog-deal handle, the knife the reed-cutters take to the edge of the drain. It is sharpened so often that it has lost a finger's width of blade since it was bought, and it is quicker for it."
+item "Eel Gleave" "A three-tined spear on a yew pole, the barbs filed to run backward, taken out to the hurdle weir when the eels are running. Anywhere else the barbs hold what the point goes into, and the pole is long enough to be used from the planks."
+item "Alder Hatchet" "A hatchet with a head of Kemble iron on a haft cut in the Carr, made for poles and for the pegs that pin scraw thatch, with a bearded edge where the thatcher hooks the reed. Poles are all the timber the Landing has, and everyone owns one."
+item "Peat Spade" "The cutter's spade, its blade ground thin from Kemble's bar on an alder shaft and its back sharpened to a point, so that the push that cuts black turf finds the gap in a fighter's mail. Nobody on the floor is without one, and the oldest are worn to a sliver."
+item "Alderroot Club" "A knotted club lifted whole from the root of a Carr alder, the root-ball left on for a head and hardened for a winter in the rafters over a turf fire. It is the cheapest thing on the counter and the roughest, and it hits with the whole root."
+item "Slane" "The cutter's slane: a flat blade a hand wide with a wing turned at one edge to slice the turf, ground down at the Landing's smithy until it has the length of a short sword. It is the only straight blade the moss makes, and a spade first."
+item "Haldane's Ore Rake" "The long iron rake the Haldane stokers drew roasting ore across the racks with, its tines bent by a hundred years of it and its haft burned black at the end that went into the kiln. Its hook draws a fighter's footing the way it drew ore."
+item "Snapper Scute Shield" "A shield of the broad horn plates of a snapper's shell, laced edge to edge with eel gut on a frame of dug oak and heavy enough to be carried only on the forearm. It turns edges and points the way the shell turned them, and gives under a hammer the way the shell did."
+item "Eel-Oil Sleeves" "Sleeves of Taft wool felted thick and dressed with eel oil against the wet, heavy to carry and slow to soak through. The oil also turns a glancing blow off the forearm better than the wool alone would."
+item "Mossboard Gaiters" "Gaiters of eel-oiled hide with an alder board strapped under each boot, broad as a spread hand, to spread a fighter's weight over the moss. The boards are the Landing's armour for the feet, and nobody sensible crosses a lawn of bright green in anything else."
+
+item "Red Frog Skin" "The skin of a bog frog, red and mottled like a hummock and damp even when dry. There are no cattle on the floor and little leather, so the Landing soaks it soft and sews it into gloves and bindings."
+item "Newt Tail" "The black tail a newt leaves in the hand, which goes on beating for a while after it is parted. Dried and beaten out it makes a springy fibre, and the Landing binds hafts with it where sinew is dear."
+item "Sundew Hair" "A red gland-tipped hair of the sundew mat, picked off with the glue dried hard on the tip. Twisted into a thread it stays tacky for a season, and the lamp-keeper uses it to hold a wick of jelly."
+item "Bladderwort Thread" "A thread of the green weed that floats over a shallow-looking pool, dried brown with its bladders shrivelled to pinheads along it. It does not rot in water, and the hurdle-makers lash with it."
+item "Peat Adder Skin" "The black zigzag skin of a peat adder, thin and tough and stiff when dry. The Landing has so little leather that it sews adder skin over grips and cuffs."
+item "Crayfish Claw" "The big claw of a cutting crayfish, white at the edge and as heavy as a hammer-head, with a ridge worn along the grip. It is hard as bone, and smiths set it as a ferrule and turn it to pegs."
+item "Sodden Sacking" "A length of sacking drawn off the dead, rotted soft and brown with peat water but whole in the weave. Dried on the turf racks it seats the sluice boards and lines the creels."
+item "Creel Withy" "A withy of willow woven into the creel a drowned bearer still carries, black with the water and as supple as the day it was cut. The stackers buy them to mend their own."
+item "Wick Jelly" "A lump of the pale jelly of a bog light, cold and quivering when it is lifted, that burns with a candle's flame when it is twisted onto a wick. The lamp-keeper buys it by the lump."
+item "Cinder Skin" "The ash-black skin of a cinder adder, warm to the hand for a day after the kill, hard and brittle at the edges like burnt leather. It takes a spark without catching."
+item "Black Web Silk" "Silk drawn from the web of an ash spider, black on the hank as the post it hung on and so fine that it vanishes in poor light. It is used for sewing where the thread must not show."
+item "Tongue Sinew" "The long pale cord from a bog frog's tongue, wet and stretching when it is cut out. Dried, it keeps a spring in it, and smiths lash joints with it."
+item "Peat Adder Fang" "A hollow fang of a peat adder, black at the tip, as long as a barleycorn and still wet with venom when it is drawn."
+item "Ember Fang" "A fang of a cinder adder, dark red toward the root as if it had been in a fire. It stays warm to the touch for an hour after it is drawn."
+item "Spade Blade" "The blade of a cutter's spade, worn to a sliver by years of black turf and taken off the dead who still hold them. The floor gets its iron as bar down the stair from Kemble, and a smith draws a worn spade out again."
+item "Bog Oak Splinter" "A splinter split from a dug plank or a sunk sleeper, black to the heart and as hard as iron. It will not rot, and the Landing drives it for pegs and wedges and cuts it into shims."
+item "Snapper Scute" "A broad horn plate from the shell of a black snapper, olive-black, ringed with growth lines like a tree and a skin of moss in the grooves. It is as thick as a thumb and turns an edge."
+
+item "Great Snapper's Beak Hook" "The hooked tip of the Great Snapper's beak, a forearm long and black as old horn, with a ridge down the inside of the curve where it held. It comes away whole only from a beak broken in the fight, and a hammer is the arm that breaks it."
+item "Great Sundew's Rosette" "The red rosette from the middle of the Great Sundew, still beaded and red as a graze. It is cut out of the mat's heart while the leaves are open, and the mat's hold goes with it."
+item "Unspilt Creel" "A creel taken off a Creel Bearer before it bursts, still full of the last of its turf, black willow bound with sedge. A creel struck in the wrong place spills, so one that comes away full is rare."
+item "Row Spade" "A cutter's spade struck out of the hand of a drowned cutter at the end of a row, the alder shaft polished black by the same grip and the blade ground to a sliver. It comes away only when the hand that held it is severed."
+item "Haldane's Eel Oil" "Oil rendered from the fat of a Haldane's Eel, clear and grey and thick as honey. It has not clouded or turned in a stoppered flask, and a thumb of it goes a long way."
+item "Ringed Pike's Ring" "The ring from the gill-plate of the Ringed Pike, a heavy green-black band as wide as two fingers. It rings when it is struck, and is as smooth on the inside as the neck of a bottle."
+item "Hag Yew Stave" "A stave of yew cut in the Hags and never carried out, black on the bark from the peat and red in the heart. Yew is what the Landing makes its bows of, and this one has been seasoned in the fork of a tree."
+item "Red-Fired Brick" "A brick fired red through its whole depth by the draught in the Roasting Rooms, wrapped in a scrap of sacking. It has the stokers' stamp on one face and is warm in the hand."
+item "Sluice Chain" "The old chain that raised and lowered the sluice boards at the quay, each link as long as a hand, brown from the drain and worn bright at the ends where the pins went."
+
+item "Wyke's Well Draught" "Water from Wyke's Well drawn in the morning and stoppered in a flask. It is the one clean water on the floor, and the Landing's common draught for a cut that is not deep."
+item "Landing Smoked Eel" "Eel split and pegged open and hung from the rafters over smouldering turf until it is dark as old oak. Smoked this way it keeps, and it is what the Long Shelf serves."
+item "Stack Bannock and Keg Butter" "A bannock of Kemble's flour baked on a griddle over a turf fire and cut warm, with a spoon of keg butter put on it when there is any. The Lee bakes it every evening, and when there is no butter it is eaten dry."
+item "Landing Bogbean Cup" "Bogbean boiled in a cup of water and drunk hot at the Long Shelf for the joints. The bitterness is the point of it."
+item "Stack Moss-Berry Wine" "A thin red wine of moss berries and sugar, left to work in a cask through the cold weeks. It is sharp and keeps well, and the Lee pours it."
+
+item "Moss Dressing" "Bog moss dried on the turf rack and packed into a pad of Taft wool, which drinks a wound's wet as the moss drinks the roof's. Bound over a cut it stops the bleeding, and it does nothing for venom or a break."
+item "Smoked Eel Broth" "Smoked eel simmered down with kale until the broth sets when it cools. It builds a chilled body up over an hour or two, and does not touch venom or an open wound."
+item "Moss Berry Antidote" "Moss berries crushed in vinegar and drunk with the juice, sharp enough to make the eyes run, with a pad of the same pulp bound over the bite. It ends the poisoning of an adder and will not close a wound."
+item "Bogbean Steep" "Bogbean steeped off the boil until the cup is as bitter as gall. It steadies a fighter on his feet and clears the breath of one who has been winded, and it will not heal him."
+item "Green Turf Smoke Pot" "The Landing's door smoke in a pot: green turf packed onto a coal, which keeps the midges off the doors at dusk. Broken underfoot it rolls out white smoke thick enough to blind whatever stands in it."
+item "Weir Net" "A hemp net weighted with ridge gravel and hung from a pole, such as lifts the eels off the Landing's hurdle weir. Thrown, it comes down over whatever stands under it and holds it in the mesh."
+
+item "Frog Leg Bait" "The back leg of a bog frog, skinned and tied to a hook by the knee. It carries a long way in the dark, and an eel that will take nothing else will take this. Raw frog carries gut germs and is not eaten uncooked."
+item "Crayfish Tail Bait" "The tail meat of a marl crayfish, white and firm, pushed on whole. It is the bait the pike of the Hole takes. Crayfish tail meat from the shell beds carries gut germs and must be boiled before it is eaten."
+item "Crane-Fly Grub Bait" "The grey leatherjacket grubs of the crane fly, dug from the floors of the dry cuttings and kept in a tin of damp peat. They hold on a hook in still water."
+item "Stack Hung Eel" "A side of eel from the stackers' racks, hung over turf for the whole of a cold month until it is dark, hard and dry. It keeps, and it can be eaten as it is."
+item "Landing Kale" "Curly dark kale from the lazy beds of the Landing, raised on scraw and hearth ash and sweetened by the frost. It is the green the lazy beds raise, cut and eaten the same day."
+
+item "Drain Roach" "A silver fish with red fins that grazes the reed along the drain, quick to take a crumb and bony to eat."
+item "Peat Crucian" "A deep-bodied golden fish that roots the mud of the cuttings for worms and rotted moss. The sour water stains its flesh brown and gives it a taste like peat."
+item "Cutting Perch" "A green-barred fish with a spiny back fin, from the cuttings, where it eats water fleas and the young of the newt. It has the sourness of its water in its flesh, which the cooks take out with kale."
+item "Marl Crayfish" "A pale crayfish from the shell beds beside Culcheth's Hole, its shell white from the water, that goes red when it is boiled. Raw marl crayfish carry gut germs from the shell beds and must be boiled through."
+item "Marl Bream" "A broad silver fish with a high back that grazes the shells in Culcheth's Hole, the best fish of the moss. Its flesh is clean and sweet because the Hole's water is hard and clear."
+item "Ash Trout" "A dark trout with ash-grey flanks, from the run below the sluice, where it takes the midge that falls on the water. The ash in the drain colours it, and it is thinner and quicker than a trout of clean water."
+item "Drain Eel" "A brown eel from the banks of the drain, which runs in the dark nights of autumn into the Landing's hurdle weir and is taken for the winter's smoking. Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw."
+item "Haldane's Eel" "A grey eel as thick as a man's leg, the fish of legend of the drain. The Landing says it is older than the sluice, and that it has taken down every hurdle weir built in its water. The blood of Haldane's Eel holds the common eel's toxin in a stronger dose, and only a long cook breaks it down."
+item "The Ringed Pike" "A pike as long as an oar, from the white-floored water of Culcheth's Hole, with a ring through its gill-plate. The Landing says the ring is bronze, and nobody has landed the fish to say."
+
+item "Kale Seed" "Tight curled seed of the Landing's kale in a twist of paper. Sown in lazy beds of scraw and hearth ash, it comes up in a few weeks and stands through frost."
+item "Moss Berry Runners" "Runners cut from a moss berry plant and bundled in damp moss, with a root at every second joint. They are set in a drowned bed where the water stays at the root, and they trail."
+
+item "Kale and Turnip Mash" "Kale and turnips boiled together and beaten to a mash with salt. The kale gives it colour and the turnip gives it weight."
+item "Perch on Kale" "Cutting perch laid on a bed of kale in a covered pan and steamed in its own water. The kale takes up the sourness of the fish."
+item "Peat-Fire Grouse" "Moss grouse roasted whole on the hearth over turf with a pinch of finger heather in the cavity. The bird tastes of the tips it fed on, and the heather brings it out."
+item "Hearth Teal" "Teal roasted on the hearth with a few moss berries pushed into the bird. The berries run in the fat and the sharpness cuts it."
+item "Turf-Smoked Hind Haunch" "A haunch of Carr hind rubbed with oil and salt and hung in the smoke of the long hearth for a night before it is roasted. The turf smoke takes the green taste of the Carr out of the meat."
+item "Boiled Marl Crayfish" "Marl crayfish boiled in salt and vinegar until they go red, and eaten out of the shell with the fingers."
+item "Landing Eel Pie" "Drain eel baked under a flour crust, salted and oiled, and cut into six."
+item "The Long Shelf Board" "Haldane's Eel and the Ringed Pike laid whole on a board with a marl bream, roast fowl and mounds of kale, for twelve. It is named for the Long Shelf, and it has not been laid."
+
+item "Bar and Bog Oak" "The Landing smith's book of weapons made from Kemble's bar and the black oak of the Hags: a hook for fending a barge, a sword drawn from the bar on the smith's own anvil, a beater banded with iron, a cap of snapper plates and a lamp. It shows how fittings are made from a bar."
+item "Wool and Eel Oil" "A dresser's book of what is made of Taft wool and the floor's few hides, each piece dressed in eel oil: a jerkin, a cap, a pair of gloves of frog skin and a pallet of moss."
+item "The Long Hearth" "The cook's book of ten dishes of the floor: smoked eel, bannock, kale, perch, grouse, teal, hind, crayfish, an eel pie and a table for twelve laid with the two legendary fish."
+item "Moss and Bogbean" "The mixer's book of a wine of moss berries, a cup of boiled bogbean, and a salve that calls for the oil of the eel of legend."
+item "The Drain, the Cuttings and the Hole" "A cutter's tally of the three fished waters: which fish rise at which hour, what bait the eel of the drain takes, and what rod holds the two fish of legend; and the hours and seasons of the grouse, the hind and the teal."
+item "The Quay Post Rule" "The rule by which the posts of the quay were set to carry a lamp high and still, scratched on a strip of bog deal with the length of every chain marked in notches. The lamp-keeper lends it to whoever brings him wick."
+item "Dug Oak" "A joiner's book of the black oak, yew and deal of the Hags: the staff cut from a yoke, a table, a rod, the rod that holds the two fish of legend, and a creel made to stand as a chest. Found in a box of dug oak under the line of the Planks."
+item "Beneath the Stacks" "A smith's book of four things made on an old stack's floor: a gaff, a long slane, a knife and a stove of fired brick, each drawn on a shaving of deal with the grind marked. It lay in a bog-deal box under the leaning end of the oldest stack."
+item "The Dyer's Red" "A dyer's book of the red that sundew gives to wool, with the dyeing of a mantle drawn out stage by stage. It lies in a pitch-sealed tin on the sill of the stack after the Great Sundew has fallen."
+
+item "Barge Hook" "A boat-hook for the drain: an alder shaft with an iron hook and a spike at the head, kept on every barge for fending off the quay and fishing a dropped line out of the water. On a fighter the hook draws a guard aside and the spike goes in behind it."
+item "Landing Bar Sword" "A short sword drawn out of a bar of Kemble iron and fitted with a bog-oak grip. The iron is better than the floor's own and the blade is plainer."
+item "Adder-Skin Jerkin" "A sleeveless jerkin of peat adder skin sewn in overlapping rows and worked with eel oil until it sheds the wet. It is stiff when new and soft at the seams in a month."
+item "Oiled Felt Cap" "A close cap of Taft wool felted and rubbed with eel oil, which keeps the drip off the head and turns a glancing blow."
+item "Iron-Banded Beater" "A Bog-Oak Beater whose head is banded with bar iron, set hot, so that the oak cannot split along its grain. It strikes with the weight of the plain one and lasts a great deal longer."
+item "Yoke Staff" "A staff cut down from the carrying yoke that bears two pails from Wyke's Well, with the curve for the shoulder left at one end. The curve catches a weapon and the long end reaches."
+item "Scute-Plated Cap" "A cap of felt with plates of snapper scute riveted over it in rows, as the plates lie on the shell. It is the nearest thing the floor has to a helm, and the plates are olive against a lamp."
+item "Frogskin Gloves" "Gloves of red frog skin soaked soft and sewn with the seam inside, the cuff coming up over the sleeve. The skin stays damp and grips a wet haft."
+item "Jelly-Wick Lamp" "A lamp of bar iron, its cup holding a twist of wick jelly on a wick of sundew hair, which burns with a steady candle flame. Hung by a door it keeps its place, and a walker can tell it from a bog light because it does not move."
+item "Moss Pallet" "A pallet of sacking stuffed with dried bog moss, which drinks the damp out of the room and sleeps warm. It smells of the moss for a month."
+item "Bog-Oak Table" "A table whose top is two planks of dug bog oak pegged side by side, black right through and as heavy as stone. A spill wipes off it and leaves no stain."
+item "Alder Rod" "A rod of Carr alder, peeled and bound at the joints with bladderwort thread, with a tip that bends. It lands a perch and nothing heavier."
+item "Drain Rod" "A rod made on a yew stave from the Hags and bound with newt tail, with a tip that will hold either of the moss's legendary fish. The stave has never been bent."
+item "Snapper Hook Gaff" "A gaff on a haft of dug oak, headed with the Great Snapper's beak hook. It takes a man off a plank by the leg, as she did."
+item "Cutter's Long Slane" "A slane made on a row spade, the blade drawn out to a forearm's length and thinned at the back, with the wing still turned at one edge. It is the cutter's own blade made a weapon."
+item "Pike-Ring Knife" "A knife whose guard is the ring from the Ringed Pike's gill-plate, set on the blade before the grip is bound in adder skin."
+item "Peat Creel" "A creel of willow bound with sedge, made on the full creel of a drowned bearer and set on a stand of oak. It holds a winter's turf and does not spill."
+item "Kiln-Brick Stove" "A stove built of bricks fired red through, with the stokers' stamp on the front of the firebox and a flue that draws steadily. It warms a room all night on a few sods."
+item "High Quay Lamp" "A lamp hung from the old sluice chain, high and still above a doorway, with a hood of bar iron to keep the drip off. It is for the nights when a light that moves is no lamp."
+item "Eel Oil Salve" "Oil of Haldane's Eel worked into a base of bogbean and green leaf, which the Landing rubs into a joint that has swollen. Rubbed in and bound, it takes the swelling down in a night."
+item "Rosette Mantle" "A mantle of Taft wool dyed with the red of the Great Sundew's rosette, lined with adder skin and weighted at the hem with scute plate. The red does not wash out."

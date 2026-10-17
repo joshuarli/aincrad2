@@ -1,0 +1,338 @@
+pack "world"
+
+item "Pit Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 88
+    sell-price 88
+}
+
+fish "Pit Minnow" {
+}
+
+item "Pit Bullhead" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 88
+    sell-price 88
+}
+
+fish "Pit Bullhead" {
+}
+
+item "Sand Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 703
+    sell-price 703
+}
+
+fish "Sand Loach" {
+}
+
+item "Mere Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 778
+    sell-price 778
+}
+
+fish "Mere Perch" {
+}
+
+item "Mere Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 878
+    sell-price 878
+}
+
+fish "Mere Crucian" {
+}
+
+item "Beck Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2980
+    sell-price 2980
+}
+
+fish "Beck Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Tea Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3508
+    sell-price 3508
+}
+
+fish "Tea Trout" {
+}
+
+item "Mere Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3508
+    sell-price 3508
+}
+
+fish "Mere Pike" {
+}
+
+item "Beck Lamprey" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 14032
+    sell-price 14032
+}
+
+fish "Beck Lamprey" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Bran Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 83627
+    sell-price 83627
+}
+
+fish "Bran Trout" {
+    named #true
+    strength 950
+    lore "The Green says it is so old and so fat on the mill's bread that the Rise runs white when it rolls, and the Green knows the mill does that on its own and says it anyway."
+}
+
+item "Heathcote's Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 83627
+    sell-price 83627
+}
+
+fish "Heathcote's Pike" {
+    named #true
+    strength 950
+    lore "Said to be as long as a skep row and grey-green, to take a calf at the water's edge and to lie under the dam the Heathcotes laid across the Beck."
+}
+
+water "Jessop's Rise" {
+    location "Jessop's Green"
+    describe "The spring that comes out of the lower side of the gravel pit where the stair ends, cold and clear and never failing, which runs faintly white and smells of bran on the days the mill above is grinding. A minnow and a bullhead are all that live in it."
+    stock-per-day 70
+    named-fish "Bran Trout"
+    catch "Pit Minnow" weight=520 min-proficiency=0
+    catch "Pit Bullhead" weight=479 min-proficiency=0
+    catch "Bran Trout" weight=1 min-proficiency=950 from-hour=8 to-hour=16 bait="Bran Paste Bait"
+}
+
+water "Lingard's Beck" {
+    location "Lingard's Beck"
+    describe "The tea-black beck that the hollows gather, slow over white sand under alder and sallow, taking brown from the heather roots and grey from the ash of old burns. It is poor water, and every fish in it is small."
+    stock-per-day 90
+    catch "Sand Loach" weight=500 min-proficiency=0
+    catch "Beck Eel" weight=250 min-proficiency=400 from-hour=19 to-hour=23
+    catch "Tea Trout" weight=190 min-proficiency=560 from-hour=5 to-hour=10
+    catch "Beck Lamprey" weight=60 min-proficiency=700 from-hour=19 to-hour=23
+}
+
+water "Heathcote's Mere" {
+    location "The Stone Row"
+    describe "A half mile of brown water at the foot of the Row, ringed with reed and sallow and held in by a dam of pan-stone slabs that the Heathcotes laid across the outlet of the Beck. It is the one open water on the floor and the one thing on it built for water."
+    stock-per-day 100
+    named-fish "Heathcote's Pike"
+    catch "Mere Perch" weight=480 min-proficiency=0
+    catch "Mere Crucian" weight=330 min-proficiency=330
+    catch "Mere Pike" weight=189 min-proficiency=640 from-hour=5 to-hour=10
+    catch "Heathcote's Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Mere Fry Bait"
+}
+
+battle {
+    cue "bran-trout-breaks-the-surface"
+
+    status "work-bran-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bran-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bran-trout-breaks-the-surface" specificity=1
+        telegraph at=12 cue="bran-trout-breaks-the-surface" specificity=2
+        telegraph at=24 cue="bran-trout-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bran-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bran-trout-rolls-deep"
+
+    status "work-bran-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bran-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bran-trout-rolls-deep" specificity=1
+        telegraph at=12 cue="bran-trout-rolls-deep" specificity=2
+        telegraph at=24 cue="bran-trout-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bran-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bran-trout-turns-its-flank"
+
+    status "work-bran-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bran-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bran-trout-turns-its-flank" specificity=1
+        telegraph at=12 cue="bran-trout-turns-its-flank" specificity=2
+        telegraph at=24 cue="bran-trout-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bran-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-bran-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-bran-trout-phase-1"
+        ability "work-bran-trout-phase-2"
+        ability "work-bran-trout-phase-3"
+    }
+
+    work-bout "work-bran-trout" kind="line" title="Bran Trout" worker="work-worker" challenge="work-bran-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Bran Trout" {
+        grades 30 50 70 90
+
+        phase "the trout rolling white" ability="work-bran-trout-phase-1" response="work-give-line" cue="bran-trout-breaks-the-surface" mishap="work-bran-trout-line-fouled"
+
+        phase "the trout under the lip of the pit" ability="work-bran-trout-phase-2" response="work-turn-the-fish" cue="bran-trout-rolls-deep" mishap="work-bran-trout-line-snagged"
+
+        phase "the trout in the run" ability="work-bran-trout-phase-3" response="work-strike" cue="bran-trout-turns-its-flank" mishap="work-bran-trout-hook-slipped"
+    }
+
+    cue "heathcotes-pike-breaks-the-surface"
+
+    status "work-heathcotes-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-heathcotes-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heathcotes-pike-breaks-the-surface" specificity=1
+        telegraph at=12 cue="heathcotes-pike-breaks-the-surface" specificity=2
+        telegraph at=24 cue="heathcotes-pike-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-heathcotes-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "heathcotes-pike-rolls-deep"
+
+    status "work-heathcotes-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-heathcotes-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heathcotes-pike-rolls-deep" specificity=1
+        telegraph at=12 cue="heathcotes-pike-rolls-deep" specificity=2
+        telegraph at=24 cue="heathcotes-pike-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-heathcotes-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "heathcotes-pike-turns-its-flank"
+
+    status "work-heathcotes-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-heathcotes-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="heathcotes-pike-turns-its-flank" specificity=1
+        telegraph at=12 cue="heathcotes-pike-turns-its-flank" specificity=2
+        telegraph at=24 cue="heathcotes-pike-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-heathcotes-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-heathcotes-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-heathcotes-pike-phase-1"
+        ability "work-heathcotes-pike-phase-2"
+        ability "work-heathcotes-pike-phase-3"
+    }
+
+    work-bout "work-heathcotes-pike" kind="line" title="Heathcote's Pike" worker="work-worker" challenge="work-heathcotes-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Heathcote's Pike" {
+        grades 30 50 70 90
+
+        phase "the pike leaving the dam" ability="work-heathcotes-pike-phase-1" response="work-give-line" cue="heathcotes-pike-breaks-the-surface" mishap="work-heathcotes-pike-line-fouled"
+
+        phase "the pike in the reeds" ability="work-heathcotes-pike-phase-2" response="work-turn-the-fish" cue="heathcotes-pike-rolls-deep" mishap="work-heathcotes-pike-line-snagged"
+
+        phase "the pike in the shallows" ability="work-heathcotes-pike-phase-3" response="work-strike" cue="heathcotes-pike-turns-its-flank" mishap="work-heathcotes-pike-hook-slipped"
+    }
+}

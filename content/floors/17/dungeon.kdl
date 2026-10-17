@@ -1,0 +1,214 @@
+pack "world"
+
+trap "vine-hung-gap" {
+    location "Brandt's Parapet"
+    kind "pit"
+    difficulty 510
+    describe "Between two posts of the Parapet the last row of vines hangs out over the drop on a trellis that will carry a leaf and will not carry a boot."
+}
+
+trap "gate-latch-knock" {
+    location "Brandt's Parapet"
+    kind "alarm"
+    difficulty 530
+    describe "The slatted vineyard gate on the drop swings to in a wind and knocks once on its post, and the knock runs along the wall to every cave head under it."
+}
+
+trap "burrower-hump-hole" {
+    location "Treadwell's Rows"
+    kind "pit"
+    difficulty 550
+    describe "A burrower's tunnel run under the hump of a row, roofed with a skin of red earth that holds a hare and gives under a man."
+}
+
+trap "coping-stone-lean" {
+    location "Treadwell's Rows"
+    kind "snare"
+    difficulty 570
+    describe "A coping stone on a plot wall set on a pebble the frost has shifted, so that the top of the wall comes down on whoever puts a hand to it to climb."
+}
+
+trap "chute-mouth-slick" {
+    location "Ottley's Press"
+    kind "pit"
+    difficulty 590
+    describe "The stone chute from a pressing floor to the lip of a sink, greased with the skins of a week of pressings, which takes the feet from under anyone who steps onto it."
+}
+
+trap "loose-stack-rattle" {
+    location "Ottley's Press"
+    kind "alarm"
+    difficulty 610
+    describe "A stack of casks racked a tier too high behind a press-house, whose staves rattle together at a footfall and wake whatever lies in the gaps."
+}
+
+trap "rocking-slab-hollow" {
+    location "Swale's Pavement"
+    kind "pit"
+    difficulty 630
+    describe "A slab the size of a table that rocks on a hollow, with a crack beside it that takes a boot to the ankle and a heel before the eye has found it."
+}
+
+trap "sink-in-the-making" {
+    location "Swale's Pavement"
+    kind "pit"
+    difficulty 650
+    describe "A round of pavement that rings hollow under the heel where the rock beneath has gone, the beginning of a sink which opens in a wet year overnight with the sound of a cart emptied."
+}
+
+trap "guano-cone-breath" {
+    location "Carrick's Hollow"
+    kind "gas"
+    difficulty 640
+    describe "The black cone of guano under the roost, whose crust breaks under a foot and lets out a sharp breath that stings the eyes and puts a lamp low."
+}
+
+trap "spray-wet-ledge" {
+    location "The Great Sink"
+    kind "pit"
+    difficulty 670
+    describe "The ledge-path above the lowest pool, wet with the spray of the last leap of the Beck and slick as a cut stave, with the water black below it."
+}
+
+trap "grey-skin-floor" {
+    location "Vinegar Cellars"
+    kind "gas"
+    difficulty 690
+    describe "The floor between the open-headed casks, glazed with the grey skin that grows on every surface in the wet tier, over a vapour of vinegar thick enough to take the flame from a lamp."
+}
+
+trap "count-stone-cord" {
+    location "The Long Vault"
+    kind "alarm"
+    difficulty 720
+    describe "A stone hung on a cord in the arch where a keeper's count is painted, set to fall against the pillar if the arch is passed without the count being said."
+}
+
+trap "salt-crust-step" {
+    location "The Bloom Stair"
+    kind "pit"
+    difficulty 760
+    describe "A step of the top stair whose salt bloom has grown into a crust over a gap, which bears the weight of a beetle and not of a man."
+}
+
+hidden-room "ruddocks-garden" {
+    location "Treadwell's Rows"
+    difficulty 1300
+    describe "A small deep sink among the vines, cliff-walled and reached by a rope, its floor terraced by walls nobody remembers building. Vines on their own roots climb the terraces, the white dust has never reached them, and the grapes are sweet. A fighter can lie down on the terraces in the sun."
+    rest
+}
+
+hidden-room "hollis-gallery" {
+    location "Carrick's Hollow"
+    difficulty 1420
+    describe "The old salt gallery behind the Leak Pools, its roof hung with icicles of salt a forearm long where the leak first comes through and its floor a crust that rings underfoot. A little col lies in a wall niche cut by whoever worked the gallery."
+    cache col=1622
+}
+
+hidden-room "bung-stacker-alcove" {
+    location "Vinegar Cellars"
+    difficulty 1250
+    describe "A recess behind the stacked bungs of the wet tier, deep enough to sit in, where the sweating of the casks is the only sound and a person can hear their own breath."
+    quiet
+}
+
+hidden-room "scorpion-cask-nest" {
+    location "Ottley's Press"
+    difficulty 1350
+    describe "A cask stack with its bottom row pulled out, where the dark between the staves is thick with pale tails and the dry husks of what they have eaten."
+    lair "Cave Scorpion" count=3
+}
+
+chance-at "Brandt's Parapet" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Treadwell's Rows" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Ottley's Press" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Swale's Pavement" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Carrick's Hollow" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Great Sink" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=30
+}
+
+chance-at "Vinegar Cellars" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Long Vault" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Bloom Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "parapet-wall-niche-box" {
+    location "Brandt's Parapet"
+    describe "A box of pine board stands in a niche of the Parapet wall behind a facing stone that sounds hollow, wrapped in a vine-leaf sack against the damp."
+    searching-min 700
+    book "Beneath the Wall"
+    col 7734
+}
+
+chest "press-beam-stave-box" {
+    location "Ottley's Press"
+    describe "A box of oak stave is lashed to the underside of the oldest press-beam, high among the rafters of the first press-house and out of the reach of the skins."
+    searching-min 860
+    book "Stave and Hoop"
+    col 14501
+}
+
+chest "hollow-first-gallery-case" {
+    location "Carrick's Hollow"
+    describe "A case of hide hangs from a peg in the draught of the first gallery among the hams, tarred shut and grey with the cave's breath."
+    searching-min 940
+    book "The Olm Hide"
+    col 21268
+}
+
+chest "vinegar-cellars-wand-niche" {
+    location "Vinegar Cellars"
+    describe "A niche low in the wall of the wet tier, behind a stave that sounds hollow, holds a wand of cornel laid in a sleeve of oiled sacking."
+    searching-min 1000
+    key "Seasoned Cornel Wand"
+    col 34806
+}
+
+chest "long-vault-keepers-chest" {
+    location "The Long Vault"
+    describe "A keeper's chest is built into the foot of an arch whose count is painted over, with a hasp rusted to one pin and a cask-hoop for a handle."
+    searching-min 1040
+    gear "Chafer-Plate Cap"
+    col 38900
+}
+
+chest "bloom-stair-landing-chest" {
+    location "The Bloom Stair"
+    describe "A chest on the topmost landing, white with bloom to the lid, and swept bare of salt along one edge where a hand has lifted it."
+    searching-min 1090
+    gear "Reach Pole"
+    col 48338
+}

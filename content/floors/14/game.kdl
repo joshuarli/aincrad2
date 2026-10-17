@@ -1,0 +1,31 @@
+pack "world"
+
+game "Moss Grouse" {
+    location "Carew's Rows"
+    meat "Game Bird"
+    stock 14
+    regrow 3
+    wariness 170
+}
+
+game "Carr Hind" {
+    location "Irlam's Carr"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+    season "spring"
+    season "summer"
+}
+
+game "Cutting Teal" {
+    location "Holcroft's Cuttings"
+    meat "Game Bird"
+    stock 12
+    regrow 3
+    wariness 230
+    season "autumn"
+    season "winter"
+}

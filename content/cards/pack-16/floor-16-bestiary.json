@@ -62,9 +62,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "granary-rat-lace-gnaw"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -247,16 +245,12 @@
         {
           "part": "front",
           "drop": null,
-          "disables": [
-            "locust-settling-cloud"
-          ]
+          "disables": []
         },
         {
           "part": "rear",
           "drop": null,
-          "disables": [
-            "locust-strip-down"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -274,7 +268,7 @@
         "defense": 0
       },
       "lore": "A field grasshopper fed enough to be a cloud, and the cloud is one body. It sits on the stems in the hot hours like a second crop, and where one fighter stands it lifts and settles on him.",
-      "tell": "Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the rest has nothing to settle on.",
+      "tell": "Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the swarm is blind.",
       "verbs": [
         "settled on",
         "stripped",
@@ -451,18 +445,12 @@
         {
           "part": "left-wing",
           "drop": null,
-          "disables": [
-            "barn-owl-rafter-drop",
-            "barn-owl-talon-clamp"
-          ]
+          "disables": []
         },
         {
           "part": "right-wing",
           "drop": null,
-          "disables": [
-            "barn-owl-rafter-drop",
-            "barn-owl-talon-clamp"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -652,9 +640,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "corn-buzzard-furrow-tear"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -849,9 +835,7 @@
         {
           "part": "forelegs",
           "drop": null,
-          "disables": [
-            "thresher-ox-groove-tread"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -874,7 +858,7 @@
         "defense": 0
       },
       "lore": "A thresher's ox that has gone on walking the round it was yoked to, a groove worn a hand deep in the floor, at one pace, with the chain that hung the sledge dragging behind it. It does not turn aside and it does not hurry, and anything standing in the groove is trodden.",
-      "tell": "Step out of the groove and it passes, for it will not follow a fighter out of its round. The way into the floor is behind it, so go round by the edge, keep clear of the chain, and break a foreleg and it cannot tread.",
+      "tell": "Step out of the groove and it passes, for it will not follow a fighter out of its round. The way into the floor is behind it, so go round by the edge, keep clear of the chain, and break a foreleg and it goes lame.",
       "verbs": [
         "trod on",
         "dragged",
@@ -1044,9 +1028,7 @@
         {
           "part": "horns",
           "drop": null,
-          "disables": [
-            "strayed-cow-horn-hook"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1239,9 +1221,7 @@
         {
           "part": "horns",
           "drop": null,
-          "disables": [
-            "stubble-goat-horn-lock"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1432,9 +1412,7 @@
         {
           "part": "snout",
           "drop": null,
-          "disables": [
-            "cutworm-ankle-take"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1618,9 +1596,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "thresher-hob-guard-breaker"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1820,9 +1796,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "miller-hob-bill-dress"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2005,16 +1979,12 @@
         {
           "part": "post",
           "drop": null,
-          "disables": [
-            "wheat-scarecrow-post-lunge"
-          ]
+          "disables": []
         },
         {
           "part": "sack-head",
           "drop": null,
-          "disables": [
-            "wheat-scarecrow-crosspole-sweep"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2201,16 +2171,12 @@
         {
           "part": "left-wing",
           "drop": null,
-          "disables": [
-            "rafter-bat-roof-drop"
-          ]
+          "disables": []
         },
         {
           "part": "right-wing",
           "drop": null,
-          "disables": [
-            "rafter-bat-moth-snap"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2228,7 +2194,7 @@
         "defense": 0
       },
       "lore": "A cave bat of the floor above, living badly in a granary on the moths of the old meal. It hangs from the rafters over the stair in the Drip Lofts and drops to bite, then goes back to the roof beyond the reach of a sword.",
-      "tell": "Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot drop, and the dark above the stair is clear of it until the others come.",
+      "tell": "Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot regain the roof, and the dark above the stair is clear of it until the others come.",
       "verbs": [
         "dropped on",
         "bit",
@@ -2387,9 +2353,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "crust-beetle-lime-clamp"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2820,16 +2784,12 @@
           {
             "part": "front",
             "drop": null,
-            "disables": [
-              "the-rat-year-front-flood"
-            ]
+            "disables": []
           },
           {
             "part": "rear",
             "drop": "gnawers-iron-orange-teeth",
-            "disables": [
-              "the-rat-year-strap-gnaw"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -3406,16 +3366,12 @@
           {
             "part": "post",
             "drop": "seasoned-oak-post",
-            "disables": [
-              "pargeters-scarecrow-post-ram"
-            ]
+            "disables": []
           },
           {
             "part": "sack-head",
             "drop": null,
-            "disables": [
-              "pargeters-scarecrow-crosspole-sweep"
-            ]
+            "disables": []
           }
         ],
         "drops": [],

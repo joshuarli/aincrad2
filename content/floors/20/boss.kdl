@@ -1,0 +1,310 @@
+// Imported from content cards.
+// The Cork Mantis, lord of floor 20. A mantis taller than a man in the crown of Dunstan Oak, the colour of a seasoned cork plank and so still that a raid passes her twice. She eats whatever comes into the crown, jay and bat and anything that strays up the stair, and the wings pile among the roots below.
+
+world {
+    pattern "The Sway" {
+    }
+
+    pattern "The Drop" {
+    }
+
+    pattern "The Meal" {
+    }
+
+    pattern "The Stillness" {
+    }
+
+    boss "The Cork Mantis" {
+        location "Dunstan's Crown"
+        sentinel "Twig Mantis"
+        reward "Mantis Spur Sabre"
+        recommended-power 9200
+        xp 6250
+        col 187620
+        raid-min-level 23
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Sway" hp=1738
+        phase 2 below-hp=650 pattern="The Drop" hp=1738
+        phase 3 below-hp=300 pattern="The Meal" hp=1490
+    }
+}
+
+battle {
+    cue "the-cork-mantis-body-swaying-with-the-draught"
+    cue "the-cork-mantis-sway-coming-forward"
+    cue "the-cork-mantis-forelimbs-parting"
+    cue "the-cork-mantis-spur-twitching"
+    cue "the-cork-mantis-wing-cases-lifting"
+    cue "the-cork-mantis-weight-leaving-the-limb"
+    cue "the-cork-mantis-forelimbs-spread-overhead"
+    cue "the-cork-mantis-braided-limbs-shivering"
+    cue "the-cork-mantis-forelimb-low-on-the-floor"
+    cue "the-cork-mantis-forelimbs-drawing-in"
+    cue "the-cork-mantis-mouthparts-opening"
+    cue "the-cork-mantis-both-spurs-rising"
+    cue "the-cork-mantis-head-turning"
+    cue "the-cork-mantis-weight-shifting-in-the-stillness"
+
+    // On the forward beat of the sway both forelimbs come off the limb together and close on the nearest fighter, and hold.
+    ability "the-cork-mantis-forward-beat" tags="melee heavy pointed natural the-sway" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-body-swaying-with-the-draught" specificity=1
+        telegraph at=14 cue="the-cork-mantis-sway-coming-forward" specificity=2
+        telegraph at=22 cue="the-cork-mantis-forelimbs-parting" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // One forelimb unfolds a hand's breadth and flicks its spur across whoever is nearest the limb, and is folded again before the sway comes back.
+    ability "the-cork-mantis-spur-flick" tags="melee skill edged natural the-sway" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-spur-twitching" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The wing-cases clap and she comes off the limb onto the lead fighter with both forelimbs spread, and lands in the middle of the room.
+    ability "the-cork-mantis-wing-drop" tags="melee heavy pointed natural the-drop" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-wing-cases-lifting" specificity=1
+        telegraph at=18 cue="the-cork-mantis-weight-leaving-the-limb" specificity=2
+        telegraph at=26 cue="the-cork-mantis-forelimbs-spread-overhead" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The clap of the wing-cases shakes every limb in the room, and what lives on the limbs comes down with the leaves.
+    ability "the-cork-mantis-crown-shake" tags="melee area edged natural the-drop" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-wing-cases-lifting" specificity=1
+        telegraph at=12 cue="the-cork-mantis-braided-limbs-shivering" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // On the floor of the room she fights low, one spined forelimb at a time, raking along the boards.
+    ability "the-cork-mantis-floor-rake" tags="melee skill edged natural the-drop" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-forelimb-low-on-the-floor" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // She draws a held fighter in to her mouthparts and eats what she can reach of him before the raid can get him out, and is the stronger for it.
+    ability "the-cork-mantis-held-feed" tags="melee heavy pointed natural the-meal" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        effect "heal" share=50 who="actor"
+        telegraph at=0 cue="the-cork-mantis-forelimbs-drawing-in" specificity=1
+        telegraph at=16 cue="the-cork-mantis-mouthparts-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Both forelimbs sweep the width of the room at the height of a man's chest.
+    ability "the-cork-mantis-spur-sweep" tags="melee area edged natural the-meal" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-both-spurs-rising" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // No sway and no wait: a hooked spur at the nearest fighter every time her head turns.
+    ability "the-cork-mantis-quick-hook" tags="melee skill pointed natural the-meal" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=72
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-head-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The strike the old story gives her, which waits for a fighter to move and then takes only that one; the raid that holds still believes it will never come.
+    ability "the-cork-mantis-still-strike" tags="melee heavy pointed natural the-stillness" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-cork-mantis-body-swaying-with-the-draught" specificity=1
+        telegraph at=24 cue="the-cork-mantis-weight-shifting-in-the-stillness" specificity=3
+        cooldown 280
+    }
+
+    equipment "the-cork-mantis-forelimbs" slot="jaws" natural=#true {
+        weapon family="raptorial" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-cork-mantis-forward-beat"
+        grants "the-cork-mantis-spur-flick"
+        grants "the-cork-mantis-wing-drop"
+        grants "the-cork-mantis-crown-shake"
+        grants "the-cork-mantis-floor-rake"
+        grants "the-cork-mantis-held-feed"
+        grants "the-cork-mantis-spur-sweep"
+        grants "the-cork-mantis-quick-hook"
+        grants "the-cork-mantis-still-strike"
+    }
+
+    equipment "the-cork-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // The sway is the tell: the strike comes on the forward beat, both forelimbs together, and holds. The wing-cases lift two breaths before she drops, and the left forelimb breaks at the spur and brings the hook away whole.
+    species "the-cork-mantis" body="mantis" doctrine="lurk" bulk=10000 tags="insect mantis boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 14
+        attribute "endurance" 16
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "the-cork-mantis-forelimbs"
+        natural "the-cork-mantis-hide"
+        ability "advance"
+    }
+
+    // Sits on a limb above the head of the stair with her forelimbs folded, swaying a little with the draught down the hollow; the strike comes on the forward beat, both forelimbs together, and holds.
+    doctrine "the-cork-mantis-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cork-mantis-forward-beat" target="highest(threat)"
+        rule do="the-cork-mantis-spur-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leaves the limb with a clap of the wing-cases and comes down on the lead fighter with both forelimbs, then fights from the floor of the room; the clap shakes the twig mantises off the limbs.
+    doctrine "the-cork-mantis-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cork-mantis-wing-drop" target="highest(threat)"
+        rule do="the-cork-mantis-floor-rake" target="highest(threat)"
+        rule do="the-cork-mantis-crown-shake"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops swaying and stops waiting: she draws whoever she holds in to her mouthparts, and between holds her spurs sweep the room or hook the nearest fighter at every turn of the head.
+    doctrine "the-cork-mantis-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-cork-mantis-held-feed" target="highest(threat)"
+        rule do="the-cork-mantis-quick-hook" target="highest(threat)"
+        rule do="the-cork-mantis-spur-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Cork Mantis" species="the-cork-mantis" sentinel="twig-mantis" {
+        phase below=1000 doctrine="the-cork-mantis-phase-1"
+        phase below=650 doctrine="the-cork-mantis-phase-2" adds=1 per=8
+        phase below=300 doctrine="the-cork-mantis-phase-3"
+        pattern "The Sway" tag="the-sway"
+        pattern "The Drop" tag="the-drop"
+        pattern "The Meal" tag="the-meal"
+        pattern "The Stillness" tag="the-stillness"
+        drop part="left-forelimb" item="Cork Mantis's Spur Hook"
+    }
+}
+
+text {
+    term "cue" "the-cork-mantis-body-swaying-with-the-draught" "the whole body swaying a hand's breadth with the draught"
+    term "cue" "the-cork-mantis-sway-coming-forward" "the sway coming forward on its beat"
+    term "cue" "the-cork-mantis-forelimbs-parting" "both forelimbs parting at the elbow as the sway reaches its end"
+    term "cue" "the-cork-mantis-spur-twitching" "one spur twitching against the limb"
+    term "cue" "the-cork-mantis-wing-cases-lifting" "the wing-cases lifting off her back two breaths before she moves"
+    term "cue" "the-cork-mantis-weight-leaving-the-limb" "her weight leaving the limb"
+    term "cue" "the-cork-mantis-forelimbs-spread-overhead" "both forelimbs spread overhead like a canopy"
+    term "cue" "the-cork-mantis-braided-limbs-shivering" "the braided limbs of the room shivering around her"
+    term "cue" "the-cork-mantis-forelimb-low-on-the-floor" "a forelimb laid low along the floor of the room"
+    term "cue" "the-cork-mantis-forelimbs-drawing-in" "the forelimbs drawing a held fighter in toward the head"
+    term "cue" "the-cork-mantis-mouthparts-opening" "the mouthparts opening under the head"
+    term "cue" "the-cork-mantis-both-spurs-rising" "both spurs rising level with the head"
+    term "cue" "the-cork-mantis-head-turning" "the head turning on its neck to the nearest fighter"
+    term "cue" "the-cork-mantis-weight-shifting-in-the-stillness" "a fighter's weight shifting in the stillness"
+    term "ability" "the-cork-mantis-forward-beat" "forward beat"
+    term "ability" "the-cork-mantis-spur-flick" "spur flick"
+    term "ability" "the-cork-mantis-wing-drop" "wing drop"
+    term "ability" "the-cork-mantis-crown-shake" "crown shake"
+    term "ability" "the-cork-mantis-floor-rake" "floor rake"
+    term "ability" "the-cork-mantis-held-feed" "held feed"
+    term "ability" "the-cork-mantis-spur-sweep" "spur sweep"
+    term "ability" "the-cork-mantis-quick-hook" "quick hook"
+    term "ability" "the-cork-mantis-still-strike" "still strike"
+    term "equipment" "the-cork-mantis-forelimbs" "forelimbs"
+    term "species" "the-cork-mantis" "the cork mantis" plural="cork mantises"
+}

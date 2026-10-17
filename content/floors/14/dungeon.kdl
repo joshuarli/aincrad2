@@ -1,0 +1,206 @@
+pack "world"
+
+trap "carr-withy-loop" {
+    location "Irlam's Carr"
+    kind "snare"
+    difficulty 450
+    describe "A loop of twisted withy pegged across a hind's track under the alders, set by one of the Landing's few stalkers and never taken up. It lies in the leaf-mould exactly the colour of the track."
+}
+
+trap "sun-bank-adder" {
+    location "Carew's Rows"
+    kind "dart"
+    difficulty 500
+    describe "The sun side of an old stack, where the turf is warm to the hand and an adder lies along the foot of it. The stackers beat a bank here before they sit; whoever walks the baulk without doing so is bitten at the ankle."
+}
+
+trap "skinned-cutting" {
+    location "Holcroft's Cuttings"
+    kind "pit"
+    difficulty 500
+    describe "A pit with a green skin of moss as level as lawn between two baulks. It bore a hare, and a boot goes through it to the hip into brown water with no floor within reach."
+}
+
+trap "sunk-plank" {
+    location "The Planks"
+    kind "pit"
+    difficulty 550
+    describe "A plank two fingers under the surface where a wet spring has risen over it, lying black in black water. The boot comes down on the water and finds moss, and the moss takes the leg to the knee."
+}
+
+trap "pops-behind-the-walker" {
+    location "The Planks"
+    kind "alarm"
+    difficulty 550
+    describe "The pools pop up behind anyone on the causeway, in a line along the road they have crossed, because weight on the peat squeezes the gas up. On a still night the sound carries a mile, and whatever listens knows where the party is."
+}
+
+trap "floating-moss-pocket" {
+    location "Haldane's Eye"
+    kind "gas"
+    difficulty 550
+    describe "A raft of floating moss over a pocket of gas at the pool's edge, which opens in a rush when weight comes on it and leaves a close sweet air that takes the breath."
+}
+
+trap "hag-lip-slump" {
+    location "Barton's Hags"
+    kind "pit"
+    difficulty 600
+    describe "The lip of a gully cut in the oldest peat, black and crumbling, which gives way under a boot and drops a walker down the face onto the roots of the drowned oaks."
+}
+
+trap "draught-rag-snuffer" {
+    location "Haldane Kiln"
+    kind "snuffer"
+    difficulty 650
+    describe "A stoker's rag hung inside the flue-mouth on a nail, streaming inward on the draught. A hand that touches the rag brings it down over a lamp, and the Stoke Floor goes dark in a moment."
+}
+
+trap "ore-rack-slide" {
+    location "The Roasting Rooms"
+    kind "pit"
+    difficulty 700
+    describe "A tier of slatted racks loaded with ore, the lowest slats burnt thin in the fire. A foot on the rack breaks one and the load runs out under it toward the stair well."
+}
+
+trap "red-dust-haze" {
+    location "The Roasting Rooms"
+    kind "gas"
+    difficulty 700
+    describe "Red ore dust hangs between the tiers, stirred up by every pass and never settled from the fire. It stays in the chest long after it has left the eyes."
+}
+
+trap "greased-tread" {
+    location "The Quench Stair"
+    kind "pit"
+    difficulty 750
+    describe "The grey streak down the wall where the roof's seep runs is greased with years of ash and water, and the treads beside it are the same. A foot slides on them, and below the stair the stack is empty to the floor."
+}
+
+trap "brick-end-flue" {
+    location "The Quench Stair"
+    kind "alarm"
+    difficulty 750
+    describe "A turning of the stair that looks like the way on and is a flue ending in a brick wall a few paces in. A boot on its cinder drift sets a loose brick ringing against another, and the sound goes up the stack and down it again."
+}
+
+hidden-room "under-road" {
+    location "Holcroft's Cuttings"
+    difficulty 1250
+    describe "A road of split oak laid crosswise in the side of the longest cutting, seven spits down, and running in under the line of the Planks. The water covers it except in the driest week, and someone has left a tin in the sleepers."
+    cache col=1450
+}
+
+hidden-room "carr-ore-hollow" {
+    location "Irlam's Carr"
+    difficulty 1200
+    describe "A hollow among the alder roots, walled with turf blocks and floored with the orange crust of bog ore, where diggers camped when the ore was taken. It is dry inside and the iron in the springs has stained every stone."
+    rest
+}
+
+hidden-room "hags-newt-pool" {
+    location "Barton's Hags"
+    difficulty 1400
+    describe "A pool at the foot of the deepest gully, black and still under the drowned oaks, with the heads of newts lying along its edge like knots in the wood."
+    lair "Black Pool Newt" count=3
+}
+
+hidden-room "stoker-quiet-niche" {
+    location "Haldane Kiln"
+    difficulty 1350
+    describe "A niche behind a bricked flue-mouth, floored with old ash and lined with brick, where the pools do not carry and a person can hear their own breath. A stoker's rag has been left folded on the sill."
+    quiet
+}
+
+chance-at "Irlam's Carr" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Carew's Rows" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Holcroft's Cuttings" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Planks" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Haldane's Eye" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Barton's Hags" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Haldane Kiln" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Roasting Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Quench Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "carew-stack-floor-box" {
+    location "Carew's Rows"
+    describe "A box of bog deal stands in the lee of the oldest stack, on the gravel where the cone has sagged off its own floor, with turf dust over the lid."
+    searching-min 700
+    book "Beneath the Stacks"
+    col 6680
+}
+
+chest "under-road-oak-box" {
+    location "Holcroft's Cuttings"
+    describe "A box of dug oak is wedged between two sleepers of the drowned road, black and dry inside because the lid is pitched with peat tar."
+    searching-min 860
+    book "Dug Oak"
+    col 12530
+}
+
+chest "carr-ore-crust-box" {
+    location "Irlam's Carr"
+    describe "A cutter's tin is bedded in the red crust of bog ore, where somebody went to dig and did not come back for the tin."
+    searching-min 940
+    col 18370
+}
+
+chest "hags-yew-fork" {
+    location "Barton's Hags"
+    describe "A stave of yew lies in the fork of a drowned yew, laid there by someone who meant to carry it out, with the bark gone black from the peat and the heartwood red."
+    searching-min 1000
+    key "Hag Yew Stave"
+    col 24220
+}
+
+chest "roasting-rack-brick-niche" {
+    location "The Roasting Rooms"
+    describe "A brick sits wrapped in sacking under the lowest slat of the rack where the ore has gone red through, as if a stoker had put it by to show the rest."
+    searching-min 1080
+    key "Red-Fired Brick"
+    col 30070
+}
+
+chest "quench-stoker-box" {
+    location "The Quench Stair"
+    describe "A pay box of iron-bound oak is let into the wall at the head of the stair behind a tread buried in ash, where the stokers kept what they were owed."
+    searching-min 1090
+    gear "Pike-Ring Knife"
+    col 41760
+}

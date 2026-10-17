@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Acorn Pig. The households' pig gone long-legged and black, as a pig goes that is fed on mast and never penned. The ones a party fights have never heard the Glade's horn and carry no notch, and they go three or four together, the fight being the sounder's.
+
+world {
+    monster "Acorn Pig" {
+        level 22
+        col-min 28200
+        col-max 29000
+        drop "Pig Bristle" chance=600 quantity=1
+        drop "Mast Pigskin" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "acorn-pig-eyes-on-an-oak"
+    cue "acorn-pig-shoulders-dropping"
+    cue "acorn-pig-head-dipping"
+
+    // A pig that has chosen an oak runs at it in a straight line, and a fighter on that line is part of the road.
+    ability "acorn-pig-nearest-oak-run" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="acorn-pig-eyes-on-an-oak" specificity=1
+        telegraph at=10 cue="acorn-pig-shoulders-dropping" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Head down, a long black shoulder into the nearest fighter's knee, and the pig beside it is through the gap.
+    ability "acorn-pig-mast-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="acorn-pig-head-dipping" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "acorn-pig-tusks" slot="tusks" natural=#true {
+        weapon family="tusk" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "acorn-pig-nearest-oak-run"
+        grants "acorn-pig-mast-shove"
+    }
+
+    equipment "acorn-pig-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // When a pig falls the rest bolt, not away but for the nearest oak, and run over whatever is on the line, so take the first pig where you can give ground and never with your back to a trunk. A drove that wears the Glade's notch answers the horn and is called in each dusk, and it is not a drove to fight.
+    species "acorn-pig" body="tusker" doctrine="herd" bulk=800 tags="beast tusker fodder" mirrors-monster="Acorn Pig" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 14
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "acorn-pig-tusks"
+        natural "acorn-pig-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "acorn-pig-eyes-on-an-oak" "the pig's head turning from the party to the nearest oak"
+    term "cue" "acorn-pig-shoulders-dropping" "the shoulders dropping into the run"
+    term "cue" "acorn-pig-head-dipping" "the black head dipping to the height of a knee"
+    term "ability" "acorn-pig-nearest-oak-run" "nearest-oak run"
+    term "ability" "acorn-pig-mast-shove" "mast shove"
+    term "equipment" "acorn-pig-tusks" "tusks"
+    term "species" "acorn-pig" "acorn pig" plural="acorn pigs"
+}

@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Cellar Centipede. A centipede as long as a stave and the same pale colour, lying along the stacks in the cellars where staves are racked. It comes up out of the cask stacks to the cellar thresholds in the weeks of the vintage.
+
+world {
+    monster "Cellar Centipede" {
+        level 18
+        col-min 24400
+        col-max 25400
+        drop "Pale Chitin" chance=600 quantity=1
+        drop "Centipede Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "cellar-centipede-feelers-in-a-gap"
+    cue "cellar-centipede-body-drawing-up-along-the-staves"
+
+    // A run of small bites from a gap in the stack, each one quick and shallow, and a pale body back inside before the blade has moved.
+    ability "cellar-centipede-gap-flurry" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="cellar-centipede-feelers-in-a-gap" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // Pulled out of its stack with nowhere left to go, the centipede throws its whole length around the nearest leg and bites down on what it has.
+    ability "cellar-centipede-stave-wrap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=56
+            }
+        }
+        telegraph at=0 cue="cellar-centipede-feelers-in-a-gap" specificity=2
+        telegraph at=14 cue="cellar-centipede-body-drawing-up-along-the-staves" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "cellar-centipede-forcipules" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "cellar-centipede-gap-flurry"
+        grants "cellar-centipede-stave-wrap"
+    }
+
+    equipment "cellar-centipede-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+        }
+    }
+
+    // The stack is the fight: pull the casks apart and it has no gap to go back into, and what is left is one long animal in the open.
+    species "cellar-centipede" body="serpent" doctrine="herd" bulk=260 tags="insect serpent skirmisher" mirrors-monster="Cellar Centipede" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 11
+        attribute "experience" 18
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cellar-centipede-forcipules"
+        natural "cellar-centipede-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cellar-centipede-feelers-in-a-gap" "two feelers working out of a gap in the stack"
+    term "cue" "cellar-centipede-body-drawing-up-along-the-staves" "a pale body drawing itself up along the staves"
+    term "ability" "cellar-centipede-gap-flurry" "gap flurry"
+    term "ability" "cellar-centipede-stave-wrap" "stave wrap"
+    term "equipment" "cellar-centipede-forcipules" "forcipules"
+    term "species" "cellar-centipede" "cellar centipede" plural="cellar centipedes"
+}

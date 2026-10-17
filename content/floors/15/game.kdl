@@ -1,0 +1,31 @@
+pack "world"
+
+game "Sand Hare" {
+    location "Skepper's Rows"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Burn Grouse" {
+    location "Fenwick's Rides"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 210
+}
+
+game "Heath Hind" {
+    location "Fenwick's Rides"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 380
+    hide 3
+    bone 2
+    season "spring"
+    season "summer"
+    season "autumn"
+}

@@ -1,0 +1,186 @@
+pack "world"
+
+item "The Cooper's Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9668
+    sell-price 2417
+}
+
+book "The Cooper's Iron" {
+    craft "smithing"
+    teaches "make-vintner-s-billhook"
+    teaches "make-chute-halberd"
+    teaches "make-scorpion-sting-pick"
+    teaches "make-fang-edged-vine-knife"
+    teaches "make-chafer-plate-cap"
+    teaches "make-cave-lamp"
+    teaches "fit-hoop-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="stannards-general"
+    price 9668
+}
+
+item "Smoke-Bush Leather" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6768
+    sell-price 1692
+}
+
+book "Smoke-Bush Leather" {
+    craft "tailoring"
+    teaches "make-smokebush-jerkin"
+    teaches "make-press-cloth-hood"
+    teaches "make-sinew-laced-gloves"
+    teaches "make-sink-floor-coverlet"
+    min-proficiency 0
+    from how="shop" id="stannards-general"
+    price 6768
+}
+
+item "The Cave Larder" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5801
+    sell-price 1450
+}
+
+book "The Cave Larder" {
+    craft "cooking"
+    teaches "racked-ham-and-sour-turnip"
+    teaches "green-branch-garlic-cheese"
+    teaches "vineyard-hare"
+    teaches "partridge-in-vine-leaves"
+    teaches "beck-crayfish-boil"
+    teaches "spring-asparagus-and-ham"
+    teaches "cellar-turnip-pottage"
+    teaches "baked-pomace-carp"
+    teaches "shelf-pool-eel-stew"
+    teaches "vintage-boar-stew"
+    teaches "the-green-branch-table"
+    min-proficiency 0
+    from how="shop" id="stannards-general"
+    price 5801
+}
+
+item "Vinegar and Dark Wine" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6768
+    sell-price 1692
+}
+
+book "Vinegar and Dark Wine" {
+    craft "mixing"
+    teaches "stannard-red-earth-wine"
+    teaches "voss-cornel-cup"
+    teaches "downrunner-eel-salve"
+    min-proficiency 0
+    from how="shop" id="stannards-general"
+    price 6768
+}
+
+item "The Beck, the Leaks and the Shelf" {
+    rarity "common"
+    kind "book"
+    buy-price 3867
+    sell-price 966
+}
+
+book "The Beck, the Leaks and the Shelf" {
+    fact "The Beck is in Treadwell's Rows and begins a fresh day with one hundred and twenty catches."
+    fact "Beck chub rises between hours 18 and 22."
+    fact "Beck crayfish comes to red worms between hours 20 and 3."
+    fact "The Downrunner takes cave crickets in overcast weather between hours 21 and 3."
+    fact "The Leak Pools are in Carrick's Hollow and begin a fresh day with eighty catches."
+    fact "The Shelf Pool is in Voss's Sink and begins a fresh day with ninety catches."
+    fact "Sink eel takes pomace bait between hours 19 and 4."
+    fact "The Lees Carp takes pomace bait in rainy weather between hours 17 and 21."
+    fact "Neither The Downrunner nor The Lees Carp can be held on any rod but Lees Rod."
+    fact "Row Hare lies out in Treadwell's Rows all year, and Stone Partridge keeps to Swale's Pavement."
+    fact "Pomace Boar comes to Ottley's Press in autumn only, and only a boar spear takes it."
+    min-proficiency 0
+    from how="shop" id="stannards-general"
+    price 3867
+}
+
+item "The Lid-Cup Pattern" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Lid-Cup Pattern" {
+    craft "carpentry"
+    teaches "make-lid-cup-shelf"
+    min-proficiency 760
+    from how="quest" id="staves-for-the-first-cellar"
+}
+
+item "Stave and Hoop" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Stave and Hoop" {
+    craft "carpentry"
+    teaches "make-cask-head-table"
+    teaches "make-cornel-rod"
+    teaches "make-reach-pole"
+    teaches "make-drip-count-board"
+    teaches "make-lees-rod"
+    teaches "shape-stave-haft"
+    min-proficiency 760
+    from how="chest" id="press-beam-stave-box"
+    copies 1
+}
+
+item "The Olm Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Olm Hide" {
+    craft "tailoring"
+    teaches "make-olm-frill-hood"
+    teaches "make-smokebush-hide-coat"
+    min-proficiency 760
+    from how="chest" id="hollow-first-gallery-case"
+    copies 1
+}
+
+item "Beneath the Wall" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Wall" {
+    craft "smithing"
+    teaches "make-racking-knife"
+    min-proficiency 760
+    from how="chest" id="parapet-wall-niche-box"
+    copies 2
+}
+
+item "The Far Cellar's Count" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Far Cellar's Count" {
+    craft "carpentry"
+    teaches "make-cellar-door-shield"
+    min-proficiency 890
+    from how="find" id="Brandt's Far Cellar"
+    copies 1
+}

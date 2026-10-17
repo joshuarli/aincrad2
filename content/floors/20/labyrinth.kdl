@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 20 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Dunstan Oak" {
+    entrance "floor-20-labyrinth-door"
+    level "Dunstan Oak" stair="floor-20-level-1-stair" difficulty=520 barred-by="The Black Boar" {
+        describe "The foot of a cork oak nobody ever stripped, so wide that a cart could turn in it and hollow from root to crown, opens on a room of arched roots with husks and old cork on its floor; every arch is barked and mossed but one, which is rubbed bare at the height of a pig's shoulder and a man's hip."
+        holds "The way on is through the one arch that is rubbed bare."
+    }
+    level "The Heartwood Stair" stair="floor-20-level-2-stair" difficulty=560 {
+        describe "A spiral of hatchet notches in the rotted wall of the hollow, a cork tread laid in each, with a corker's white figure painted beside the notches from one to nine, climbing; the white roots hang through the wall at the height of a hand and are gnawed at their ends."
+        holds "The way on is the tenth notch, which has no figure beside it, where a plank in the wall swings."
+    }
+    level "The Crown Room" stair="floor-20-level-3-stair" difficulty=600 {
+        describe "A room of braided limbs under the roof of the oak with the light coming through the leaves, frost lying on the limbs in the shade of the crack, and the timbers of the stair out gnawed through in clean rings."
+        holds "The way on is the one limb with frost on its upper side, which carries the stair up to the crack in the roof."
+    }
+}
+
+ground "Escott's Stand" {
+    is "open"
+    is "heights"
+    note "The turf is cropped to a lawn between the cork oaks and there is nothing to put a back against but a trunk; at the rail of oak poles the ground stops, and a fighter knocked back along it goes on over the lip."
+}
+
+ground "Pelham's Mast" {
+    is "wooded"
+    is "loose-footing"
+    note "Acorn, cup and husk lie in drifts as loose as shingle over red grit that is grease in wet weather and a slide on every slope, and each holm trunk is wide enough to stand behind."
+}
+
+ground "Yardley's Fall" {
+    is "open"
+    is "loose-footing"
+    note "The limestone comes through the grass in rounded ledges split by narrow grooves that take a boot to the shin, and the mist off the cleft lays a film of water on every ledge by the afternoon."
+}
+
+ground "Tunstall's Grove" {
+    is "wooded"
+    is "overlooked"
+    note "The crowns touch overhead, so that anything on a limb has the whole grove under it, and the mud between the bare trunks holds a boot as the grit outside does not."
+}
+
+ground "Orme's Throat" {
+    is "dark"
+    is "deep-water"
+    note "The ledge round the funnel is polished by the turning water, the throat takes whatever slides into it, and the daylight stops a body's length down."
+}
+
+ground "Quilter's Pound" {
+    is "narrow"
+    is "wooded"
+    note "A thicket has grown up inside the chest-high walls of fitted stone and the only way in is over them, so that a fighter in the pound has a wall at one shoulder and a bough at the other."
+}
+
+ground "Dunstan Oak" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Heartwood Stair" {
+    is "narrow"
+    is "wooded"
+}
+
+ground "The Crown Room" {
+    is "heights"
+    is "overlooked"
+}
+

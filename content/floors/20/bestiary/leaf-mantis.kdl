@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Leaf Mantis. A mantis as long as a forearm, dark green above and grey and felted beneath like the two faces of a holm leaf, that sits on a twig of the oak crowns with its forelimbs folded until something brushes the twig. It does not stay where it strikes, so a party that marks the spot has marked an empty leaf.
+
+world {
+    monster "Leaf Mantis" {
+        level 22
+        col-min 28400
+        col-max 29600
+        drop "Leaf Wing" chance=600 quantity=1
+        drop "Leaf Spur" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "leaf-mantis-twig-trembling"
+    cue "leaf-mantis-limbs-unfolding"
+    cue "leaf-mantis-leaf-turning"
+    cue "leaf-mantis-leaf-shivering"
+
+    // The twig is brushed and both folded limbs come open together and close on whoever touched it; by the time the fighter has felt the strike land, the mantis is on the next leaf.
+    ability "leaf-mantis-twig-snap" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="leaf-mantis-twig-trembling" specificity=1
+        telegraph at=10 cue="leaf-mantis-limbs-unfolding" specificity=2
+        telegraph at=16 cue="leaf-mantis-leaf-turning" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From the leaf it stepped to, it makes one short cut at the fighter who struck at the empty one, and is still again.
+    ability "leaf-mantis-next-leaf-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="leaf-mantis-leaf-shivering" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "leaf-mantis-forelimbs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "leaf-mantis-twig-snap"
+        grants "leaf-mantis-next-leaf-cut"
+    }
+
+    equipment "leaf-mantis-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It strikes with both forelimbs at whoever brushes its twig and is a leaf along before the answer lands, so cut at the leaf beside the spot and not at the spot, and go round a crown instead of under it. A twig that trembles when nothing touches it has a mantis on it.
+    species "leaf-mantis" body="mantis" doctrine="lurk" bulk=120 tags="insect mantis ambusher" mirrors-monster="Leaf Mantis" {
+        attribute "might" 10
+        attribute "agility" 17
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "leaf-mantis-forelimbs"
+        natural "leaf-mantis-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "leaf-mantis-twig-trembling" "the twig trembling under a weight that is not wind"
+    term "cue" "leaf-mantis-limbs-unfolding" "the folded limbs coming open along the underside of a leaf"
+    term "cue" "leaf-mantis-leaf-turning" "the grey underside of the leaf turning up"
+    term "cue" "leaf-mantis-leaf-shivering" "a single leaf shivering a pace from where the mantis struck"
+    term "ability" "leaf-mantis-twig-snap" "twig snap"
+    term "ability" "leaf-mantis-next-leaf-cut" "next-leaf cut"
+    term "equipment" "leaf-mantis-forelimbs" "forelimbs"
+    term "species" "leaf-mantis" "leaf mantis" plural="leaf mantises"
+}

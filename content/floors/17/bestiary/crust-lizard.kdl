@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Crust Lizard. A grey lizard of the salt floor that lies in the crust of the top stair and does not move for a lamp until the lamp has warmed the stone beneath it. It wakes only inside the glow of a light.
+
+world {
+    monster "Crust Lizard" {
+        level 19
+        col-min 24800
+        col-max 25800
+        drop "Salt Crust Plate" chance=450 quantity=1
+        drop "Crust Lizard Hide" chance=500 quantity=1
+    }
+}
+
+battle {
+    cue "crust-lizard-tail-curling-across-the-crust"
+    cue "crust-lizard-body-bunching-behind-the-tail"
+    cue "crust-lizard-eyes-opening-in-the-glow"
+
+    // The tail comes round across the crust at the knees, slow to start and heavy when it arrives.
+    ability "crust-lizard-tail-lash" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="crust-lizard-tail-curling-across-the-crust" specificity=1
+        telegraph at=12 cue="crust-lizard-body-bunching-behind-the-tail" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Once the lamp has warmed the stone beneath it the lizard wakes, and snaps and darts at the light at the speed of a lizard on a hot wall.
+    ability "crust-lizard-warmed-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce"
+        effect "apply-status" "hasted" ticks=100 who="actor"
+        telegraph at=0 cue="crust-lizard-eyes-opening-in-the-glow" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "crust-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "crust-lizard-tail-lash"
+        grants "crust-lizard-warmed-snap"
+    }
+
+    equipment "crust-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 1
+        }
+    }
+
+    // Come with a light and the glow wakes it, quick; leave the lamp at the stair foot and fight it in the dark, where it is where it lies and slow.
+    species "crust-lizard" body="lizard" doctrine="lurk" bulk=400 tags="beast lizard ambusher" mirrors-monster="Crust Lizard" {
+        attribute "might" 9
+        attribute "agility" 6
+        attribute "endurance" 12
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crust-lizard-jaws"
+        natural "crust-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crust-lizard-tail-curling-across-the-crust" "the grey tail curling across the salt crust"
+    term "cue" "crust-lizard-body-bunching-behind-the-tail" "the body bunching behind the tail"
+    term "cue" "crust-lizard-eyes-opening-in-the-glow" "the lidded eyes opening in the glow of the lamp"
+    term "ability" "crust-lizard-tail-lash" "tail lash"
+    term "ability" "crust-lizard-warmed-snap" "warmed snap"
+    term "equipment" "crust-lizard-jaws" "blunt teeth"
+    term "species" "crust-lizard" "crust lizard" plural="crust lizards"
+}

@@ -1,0 +1,230 @@
+pack "world"
+
+floor-life "17" {
+    weather "clear" 300
+    weather "overcast" 230
+    weather "wind" 190
+    weather "rain" 160
+    weather "heat" 70
+    weather "fog" 50
+    weather-note "Dust in the air near the rim takes the edge off every shadow, and on a still afternoon the hills go the pink-grey of a pigeon's breast; on the days the wind sets from the lake a haze comes over the rim that tastes of salt on the lips and leaves a skin on every vine leaf, cistern lid and roof slab."
+    scarce "wood"
+    tempering-key "Olm's Cut Frill"
+    tempering-key "Flowstone Thin Plate"
+    tempering-key "Hushed Wing-Bone"
+}
+
+location "Stannard's Cellars" {
+    kind "town"
+    safe #true
+    level-min 18
+    level-max 18
+    inn-price 2417
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Voss's Sink" {
+    kind "village"
+    safe #true
+    level-min 18
+    level-max 18
+    inn-price 2417
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-17-stair" {
+    from "Pargeter's Bay"
+    to "Stannard's Cellars"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-voss-road" {
+    from "Stannard's Cellars"
+    to "Voss's Sink"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+town "Stannard's Cellars" {
+    tavern "The Minute Glass"
+    describe "The clerk's one-minute glass still stands on its cask by the door, and the price board behind the bar names every cellar in Stannard's with the count of its drip, rechalked by whoever stands the next round."
+    house-dish "Racked Ham and Sour Turnip"
+    house-drink "Stannard Red-Earth Wine"
+    brewhouse #true
+    kitchen-fee 7
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+town "Voss's Sink" {
+    tavern "The Green Branch"
+    describe "A bough of green vine-leaf hangs over the door and is renewed by whoever drinks last, and the one cask in the house that is never closed stands open on its rack at the end of the long room."
+    house-dish "Green Branch Garlic Cheese"
+    house-drink "Voss Cornel Cup"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+}
+
+vendor "stannards-tavern" {
+    location "Stannard's Cellars"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=13
+    stock "Table Wine" price=46
+    stock "Stannard Red-Earth Wine" price=830
+}
+
+vendor "stannards-grocer" {
+    location "Stannard's Cellars"
+    smith #false
+    stock "Flour" price=7
+    stock "Salt" price=15
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=3
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Cave Ham" price=870
+    stock "Cave Cheese" price=780
+    stock "Garlic Cloves" price=5
+    stock "Asparagus Crowns" price=6
+    stock "Cornel Cuttings" price=7
+    stock "Vine Cuttings" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "stannards-smith" {
+    location "Stannard's Cellars"
+    smith #true
+}
+
+vendor "stannards-armorer" {
+    location "Stannard's Cellars"
+    smith #false
+}
+
+vendor "stannards-general" {
+    location "Stannard's Cellars"
+    smith #false
+    stock "Bled Man's Cup" price=7251
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Boar Spear" price=160
+}
+
+vendor "stannards-apothecary" {
+    location "Stannard's Cellars"
+    smith #false
+}
+
+vendor "voss-sink-tavern" {
+    location "Voss's Sink"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=13
+    stock "Voss Cornel Cup" price=450
+}
+
+vendor "voss-sink-grocer" {
+    location "Voss's Sink"
+    smith #false
+    stock "Flour" price=8
+    stock "Salt" price=16
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=14
+    stock "Vinegar" price=3
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=16
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Cave Cheese" price=780
+    stock "Cellar Turnip" price=70
+    stock "Garlic Cloves" price=5
+    stock "Asparagus Crowns" price=6
+    stock "Cornel Cuttings" price=7
+    stock "Vine Cuttings" price=7
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vista "The Vineyard Gate" {
+    location "Brandt's Parapet"
+    describe "In the middle of the Parapet wall a slatted gate stands open on the drop, two stone posts and an iron hinge with nothing on either side that needs shutting; in a wind it swings to, knocks once on its post and the latch drops by its own weight."
+    best-at "dusk"
+}
+
+vista "The Beck's Mouth" {
+    location "The Great Sink"
+    describe "At the foot of the last leap the Beck runs into the lowest pool and the rock beyond it swallows the water in a mouth three men wide, with a long low sound like a throat cleared slowly, lower here than at any other sink on the hills."
+    best-at "rain"
+}
+
+errand "staves-for-the-first-cellar" {
+    title "Staves for the First Cellar"
+    giver "Stannard's Cellars"
+    summary "The casks of the first cellar are losing staves to the damp faster than the town can replace them, and nothing on the hills grows oak that will make one. The clerk pays for four staves and three hoops taken off the hobs of the old cellars, since the floor grows no oak and every other stave on it came down three stairs."
+    needs "Cask Stave Oak" 4
+    needs "Hob Hoop Iron" 3
+    reward-book "The Lid-Cup Pattern"
+    reward-col 5250
+}
+
+errand "silk-for-the-press-cloths" {
+    title "Silk for the Press Cloths"
+    giver "Stannard's Cellars"
+    summary "The press-houses on the Beck strain every pressing through a cloth, and the cloths have worn to lace. The press-wrights pay for six hanks of the cave spiders' silk, which is finer than any hemp the town can buy, and for four lengths of the cloth the hobs of the cellars wear."
+    needs "Cave Silk" 6
+    needs "Hob Stavecloth" 4
+    reward-col 3900
+}
+
+errand "skins-for-the-sink-gardens" {
+    title "Skins for the Sink Gardens"
+    giver "Voss's Sink"
+    summary "The gardeners of the sink floor cover their beds at night against the cold that lies in the bowl, and the covers are rotting. They pay for four worm casings and four pelts of the burrowers that turn the red earth above, which are the only skins thick enough and wet-proof enough to take a night in the sink."
+    needs "Worm Casing" 4
+    needs "Burrower Pelt" 4
+    reward-col 4400
+}
+
+shelf "stannards-general" {
+    stock "The Cooper's Iron" price=9668
+    stock "Smoke-Bush Leather" price=6768
+    stock "The Cave Larder" price=5801
+    stock "Vinegar and Dark Wine" price=6768
+    stock "The Beck, the Leaks and the Shelf" price=3867
+}
