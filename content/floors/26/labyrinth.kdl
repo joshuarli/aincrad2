@@ -23,7 +23,7 @@ labyrinth "The Rope Ledges" {
 ground "The Last Larch" {
     is "open"
     is "heights"
-    note "The ridge is bare rock with a few flattened larches, and nothing on it stands between a fighter and the wind or the edge; the wind that comes up the flank pushes a body toward the drop as much as a blow does."
+    note "The ridge is bare rock with a few flattened larches, and nothing on it stands between a fighter and the wind or the edge; a fighter knocked back along it goes on over the lip."
 }
 
 ground "The Larch Belt" {
@@ -53,7 +53,7 @@ ground "The Left Shelf" {
 ground "Missed Ground" {
     is "open"
     is "narrow"
-    note "The island is turf and a wall of piled plates on every side of a slide that moves, and the only way off it is the way a fighter came on."
+    note "The island is turf with a fold wall of piled plates across it and the slide going round on every side, so that a fighter has the wall at one shoulder and the moving stones at the other."
 }
 
 ground "The Rope Ledges" {

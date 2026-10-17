@@ -47,8 +47,8 @@ battle {
     cue "palemark-tail-lashing-the-pale-stone"
     cue "palemark-weight-settling-on-the-last-fighter"
 
-    // From a ledge nobody has looked at it comes down on the fighter at the back of the file with the whole weight of a pony.
-    ability "palemark-rear-drop" tags="melee heavy edged natural ledge-watch" {
+    // From a ledge nobody has looked at it comes down on the fighter who has threatened it most, with the whole weight of a pony.
+    ability "palemark-roof-drop" tags="melee heavy edged natural ledge-watch" {
         intent "damage" "control" "single"
         phases startup=28 resolve=3 recovery=44
         cost stamina=18
@@ -184,7 +184,7 @@ battle {
         cooldown 200
     }
 
-    // The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it.
+    // The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it. It is not the drop the cat makes.
     ability "palemark-last-of-the-file-drop" tags="melee heavy edged natural the-last-of-the-file" {
         intent "damage" "control" "single"
         phases startup=28 resolve=3 recovery=44
@@ -205,7 +205,7 @@ battle {
     equipment "palemark-the-scree-cat-claws" slot="claws" natural=#true {
         weapon family="claw" power=6 channel="slash" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
-        grants "palemark-rear-drop"
+        grants "palemark-roof-drop"
         grants "palemark-ledge-claw"
         grants "palemark-chip-skid"
         grants "palemark-running-rake"
@@ -226,7 +226,7 @@ battle {
         }
     }
 
-    // Pebbles ticking down from the roof are the first drop coming, and it lands on the rear of the file. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.
+    // Pebbles ticking down from the roof are the first drop coming, and it falls on the fighter who has threatened it most, last in the file or first; a file that closes up has not saved its rear, it has only put its front under the roof. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.
     species "palemark-the-scree-cat" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 18
         attribute "agility" 17
@@ -244,10 +244,10 @@ battle {
         ability "advance"
     }
 
-    // Is not seen at all until someone has passed below its ledge, and then drops on the rear of the file with the whole of its weight; between drops a forepaw hooks down off the lip.
+    // Is not seen at all until someone has passed below its ledge, and then drops with the whole of its weight on the fighter who has threatened it most, who is the first of a file that has closed up; between drops a forepaw hooks down off the lip.
     doctrine "palemark-the-scree-cat-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="palemark-rear-drop" target="highest(threat)"
+        rule do="palemark-roof-drop" target="highest(threat)"
         rule do="palemark-ledge-claw" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
@@ -305,7 +305,7 @@ text {
     term "cue" "palemark-jaws-opening-low-at-the-near-fighter" "the jaws opening low at the near fighter"
     term "cue" "palemark-tail-lashing-the-pale-stone" "the tail lashing against the pale stone"
     term "cue" "palemark-weight-settling-on-the-last-fighter" "the weight settling on the last fighter of the file"
-    term "ability" "palemark-rear-drop" "rear drop"
+    term "ability" "palemark-roof-drop" "roof drop"
     term "ability" "palemark-ledge-claw" "ledge claw"
     term "ability" "palemark-chip-skid" "chip skid"
     term "ability" "palemark-running-rake" "running rake"

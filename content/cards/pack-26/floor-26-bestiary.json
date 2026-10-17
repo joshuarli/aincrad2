@@ -644,7 +644,7 @@
      "quantity": 1
     },
     {
-     "item": "eagle-talon",
+     "item": "larch-eagle-talon",
      "chance": 230,
      "quantity": 1
     }
@@ -1253,7 +1253,7 @@
      "fire": 0
     },
     "moves": [
-     "palemark-rear-drop",
+     "palemark-roof-drop",
      "palemark-ledge-claw",
      "palemark-chip-skid",
      "palemark-running-rake",
@@ -1290,7 +1290,7 @@
      "defense": 0
     },
     "lore": "A cat the size of a pony whose coat takes the colour of the stone it lies on, pale on the roof's chips and dark in the wet of a seep. The pale scrape a cat leaves on a ledge is a mark to the herdsmen, and the one on the Broken Roof, which a person could lie down in, is the biggest on the mountain.",
-    "tell": "Pebbles ticking down from the roof are the first drop coming, and it lands on the rear of the file. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.",
+    "tell": "Pebbles ticking down from the roof are the first drop coming, and it falls on the fighter who has threatened it most, last in the file or first; a file that closes up has not saved its rear, it has only put its front under the roof. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.",
     "verbs": [
      "dropped on",
      "skidded into",
@@ -1302,12 +1302,12 @@
      "below": 1000,
      "pattern": "Ledge Watch",
      "moves": [
-      "palemark-rear-drop",
+      "palemark-roof-drop",
       "palemark-ledge-claw"
      ],
      "adds": null,
      "status": null,
-     "behavior": "Is not seen at all until someone has passed below its ledge, and then drops on the rear of the file with the whole of its weight; between drops a forepaw hooks down off the lip."
+     "behavior": "Is not seen at all until someone has passed below its ledge, and then drops with the whole of its weight on the fighter who has threatened it most, who is the first of a file that has closed up; between drops a forepaw hooks down off the lip."
     },
     {
      "below": 650,
@@ -2890,8 +2890,8 @@
   },
   {
    "card": "move",
-   "id": "palemark-rear-drop",
-   "name": "rear drop",
+   "id": "palemark-roof-drop",
+   "name": "roof drop",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -2949,7 +2949,7 @@
     "pinned",
     "bore down on"
    ],
-   "description": "From a ledge nobody has looked at it comes down on the fighter at the back of the file with the whole weight of a pony."
+   "description": "From a ledge nobody has looked at it comes down on the fighter who has threatened it most, with the whole weight of a pony."
   },
   {
    "card": "move",
@@ -3351,13 +3351,13 @@
      "specificity": 3
     }
    ],
-   "lookalike_of": "palemark-rear-drop",
+   "lookalike_of": "palemark-roof-drop",
    "verbs": [
     "took the last of the file",
     "dropped on",
     "pinned"
    ],
-   "description": "The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it."
+   "description": "The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it. It is not the drop the cat makes."
   },
   {
    "card": "armor",

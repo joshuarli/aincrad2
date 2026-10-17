@@ -14,6 +14,7 @@ recipe "larch-resin-dressing" {
     ingredient-of "spice" 1
     fuel "fibre" 5
     fuel "wood" 3
+    in-book "Goat-Hair and Cowhide"
 }
 
 recipe "marmot-fat-rub" {
@@ -26,6 +27,7 @@ recipe "marmot-fat-rub" {
     ingredient-of "red-meat" 1
     ingredient-of "greens" 1
     fuel "wood" 1
+    in-book "Gentian and Whey"
 }
 
 recipe "gentian-gut-draught" {
@@ -38,6 +40,7 @@ recipe "gentian-gut-draught" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "wood" 1
+    in-book "Gentian and Whey"
 }
 
 recipe "cowberry-thin-air-tonic" {
@@ -50,6 +53,7 @@ recipe "cowberry-thin-air-tonic" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 2
     fuel "wood" 1
+    in-book "Gentian and Whey"
 }
 
 recipe "dwarf-pine-pot" {
@@ -61,6 +65,7 @@ recipe "dwarf-pine-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
+    in-book "Gentian and Whey"
 }
 
 recipe "hair-rope-net" {
@@ -71,17 +76,20 @@ recipe "hair-rope-net" {
     difficulty 410
     minutes 60
     fuel "fibre" 10
+    in-book "Goat-Hair and Cowhide"
 }
 
 recipe "make-herdsmans-sling" {
-    craft "tailoring"
-    station "loom"
+    craft "smithing"
+    station "forge"
     tier "common"
     makes "Herdsman's Sling" qty=1
     difficulty 460
     minutes 110
-    fuel "fibre" 649
-    fuel "hide" 107
+    fuel "metal" 560
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-shepherds-crook" {
@@ -95,6 +103,7 @@ recipe "make-shepherds-crook" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-iron-pointed-larch-stave" {
@@ -108,28 +117,33 @@ recipe "make-iron-pointed-larch-stave" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-horn-hilted-knife" {
-    craft "tailoring"
-    station "loom"
+    craft "smithing"
+    station "forge"
     tier "common"
     makes "Horn-Hilted Knife" qty=1
     difficulty 460
     minutes 110
-    fuel "fibre" 649
-    fuel "hide" 107
+    fuel "metal" 560
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-hay-knife" {
-    craft "tailoring"
-    station "loom"
+    craft "smithing"
+    station "forge"
     tier "common"
     makes "Hay-Knife" qty=1
     difficulty 460
     minutes 110
-    fuel "fibre" 649
-    fuel "hide" 107
+    fuel "metal" 560
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-cairn-maul" {
@@ -143,6 +157,7 @@ recipe "make-cairn-maul" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-larch-felling-axe" {
@@ -156,6 +171,7 @@ recipe "make-larch-felling-axe" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-herd-guard-spear" {
@@ -169,6 +185,7 @@ recipe "make-herd-guard-spear" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "Bell-Iron and Kettle-Iron"
 }
 
 recipe "make-goat-hair-quilted-sleeves" {
@@ -181,6 +198,7 @@ recipe "make-goat-hair-quilted-sleeves" {
     fuel "fibre" 740
     fuel "hide" 120
     part "fittings" 1
+    in-book "Goat-Hair and Cowhide"
 }
 
 recipe "make-horn-laced-gaiters" {
@@ -193,5 +211,31 @@ recipe "make-horn-laced-gaiters" {
     fuel "fibre" 740
     fuel "hide" 120
     part "fittings" 1
+    in-book "Goat-Hair and Cowhide"
+}
+
+pages "Bell-Iron and Kettle-Iron" {
+    teaches "make-herdsmans-sling"
+    teaches "make-shepherds-crook"
+    teaches "make-iron-pointed-larch-stave"
+    teaches "make-horn-hilted-knife"
+    teaches "make-hay-knife"
+    teaches "make-cairn-maul"
+    teaches "make-larch-felling-axe"
+    teaches "make-herd-guard-spear"
+}
+
+pages "Gentian and Whey" {
+    teaches "marmot-fat-rub"
+    teaches "gentian-gut-draught"
+    teaches "cowberry-thin-air-tonic"
+    teaches "dwarf-pine-pot"
+}
+
+pages "Goat-Hair and Cowhide" {
+    teaches "larch-resin-dressing"
+    teaches "hair-rope-net"
+    teaches "make-goat-hair-quilted-sleeves"
+    teaches "make-horn-laced-gaiters"
 }
 

@@ -7,7 +7,7 @@ world {
         col-min 39000
         col-max 41300
         drop "Eagle Quill" chance=600 quantity=1
-        drop "Eagle Talon" chance=230 quantity=1
+        drop "Larch Eagle Talon" chance=230 quantity=1
     }
 }
 
