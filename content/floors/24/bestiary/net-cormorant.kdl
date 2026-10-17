@@ -17,28 +17,28 @@ battle {
     cue "net-cormorant-bill-levelled-at-the-hand"
     cue "net-cormorant-head-turning-to-the-gear"
 
-    // It folds the wings to its sides and drops off the mast bill first, hooks what it is after, and has the wings open again before the fighter has turned.
+    // It folds the wings to its sides and drops off the mast bill first, hooks at the hand that holds the fish, and has the wings open again before the fighter has turned.
     ability "net-cormorant-mast-stoop" tags="melee heavy pointed natural" {
         intent "damage" "single"
-        phases startup=26 resolve=3 recovery=40
+        phases startup=18 resolve=3 recovery=44
         cost stamina=14
         selector "enemy"
         effect "damage" scale=2500 accuracy=3 channel="pierce" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=24
+                effect "apply-status" "staggered" ticks=20
             }
         }
         telegraph at=0 cue="net-cormorant-wings-held-out-on-the-mast" specificity=1
-        telegraph at=12 cue="net-cormorant-neck-drawing-back" specificity=2
-        telegraph at=20 cue="net-cormorant-bill-levelled-at-the-hand" specificity=3
+        telegraph at=8 cue="net-cormorant-neck-drawing-back" specificity=2
+        telegraph at=14 cue="net-cormorant-bill-levelled-at-the-hand" specificity=3
         interrupt by="stagger"
-        cooldown 260
+        cooldown 300
     }
 
     // The hooked bill rakes down a net or a strap and strips it from whoever carries it.
     ability "net-cormorant-net-strip" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=12 resolve=2 recovery=24
+        phases startup=10 resolve=2 recovery=20
         cost stamina=9
         selector "enemy"
         effect "damage" scale=1450 accuracy=2 channel="pierce" {

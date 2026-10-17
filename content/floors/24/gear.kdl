@@ -16,7 +16,7 @@ world {
         sell-price 6900
     }
 
-    // A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water; at the Last Lamp it is also what keeps a swimmer's hand off the planks.
+    // A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water.
     item "Quay Boat-Hook" {
         rarity "common"
         kind "weapon"

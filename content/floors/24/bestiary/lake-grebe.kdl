@@ -37,7 +37,7 @@ battle {
     // The raft stabs once as it goes under, with the necks stretched flat, and is gone from the place the blow came.
     ability "lake-grebe-raft-dive" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=12 resolve=2 recovery=22
+        phases startup=16 resolve=2 recovery=30
         cost stamina=8
         selector "enemy"
         effect "damage" scale=1350 accuracy=3 channel="pierce"

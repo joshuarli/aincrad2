@@ -14,7 +14,7 @@ moment "Lamps on the water" {
 
 moment "The fold goes silver" {
     title "The fold goes silver"
-    describe "Below the Brim the smoke of the falls lies white a very long way down, and for a few minutes after sunrise it flickers silver from side to side as if something under it were turning in the light. It is gone when the sun is full."
+    describe "Below the Hem the smoke of the falls lies white a very long way down, and for a few minutes after sunrise it flickers silver from side to side as if something under it were turning in the light. It is gone when the sun is full."
     location "The Outer Bay"
     occasion "vista"
     flavour "wonder"
@@ -113,7 +113,7 @@ item "Coot's wing-feather" {
 
 moment "The swell that does not stop" {
     title "The swell that does not stop"
-    describe "On a morning of dead calm, when the bay is a sheet and the hulls hang slack on their ropes, the long swell is still running under the water toward the Brim, and a line let down is drawn slowly out of true. The island lifts to it a hand's breadth and settles."
+    describe "On a morning of dead calm, when the bay is a sheet and the hulls hang slack on their ropes, the long swell is still running under the water toward the Hem, and a line let down is drawn slowly out of true. The island lifts to it a hand's breadth and settles."
     location "The Outer Bay"
     occasion "fish"
     flavour "stillness"
@@ -124,9 +124,9 @@ moment "The swell that does not stop" {
     weather "fog"
 }
 
-moment "The boats turn to the Brim" {
-    title "The boats turn to the Brim"
-    describe "At first light the boats moored at the pier swing round on their ropes one after another to face the Brim as the first swell of the day arrives, each a breath behind the one before it, until all of them are pointing the same way and the Last Lamp has paled to nothing."
+moment "The boats turn to the Hem" {
+    title "The boats turn to the Hem"
+    describe "At first light the boats moored at the pier swing round on their ropes one after another to face the Hem as the first swell of the day arrives, each a breath behind the one before it, until all of them are pointing the same way and the Last Lamp has paled to nothing."
     location "Panareze"
     occasion "walk"
     flavour "delight"
@@ -150,7 +150,7 @@ moment "Walking the stern ropes" {
 
 moment "The cups lit one by one" {
     title "The cups lit one by one"
-    describe "At the Last Lamp the keeper of the last boat in lights his own cup first, and then the window cups along the row are lit from it, each by the neighbour's taper, until the whole island is lit and not one of them has been lit by a flint."
+    describe "Whoever has the last boat in lights the Last Lamp at the end of the pier, and the window cups along the rows take up the light one pole after another until the island is a ring and the pier's end is the brightest point of it."
     location "Panareze"
     occasion "evening"
     flavour "delight"
@@ -162,7 +162,7 @@ moment "The cups lit one by one" {
 
 moment "A smelt for a taper" {
     title "A smelt for a taper"
-    describe "A lamp smelt is finger-long and so oily that a dried one burns like a taper, and a boy at the Racks lights one from the cup and carries it along the row, a small steady flame with a smell of fried fish, till it burns down to the tail."
+    describe "A boy at the Racks lights a dried smelt at the cup and carries it along the row held out in front of him, a small steady flame with a smell of fried fish, and walks the length of the Racks before it burns down to the tail."
     location "The Outer Bay"
     occasion "fish"
     flavour "delight"
@@ -182,7 +182,7 @@ item "Smelt taper" {
 
 moment "Beads on the stems" {
     title "Beads on the stems"
-    describe "In the shallows of the mat the stems are strung with dark jelly beads the size of peas, which gleam like wet currants and break between the fingers into a clear cold slip. The island eats them in broth with lily meal."
+    describe "In the shallows of the mat the stems are strung with dark beads from the waterline to the knee, and they shiver together when the swell comes through. Where one string has been lifted the stem closes up behind it, and the island eats what is lifted in broth with lily meal."
     location "The Shaken Mat"
     occasion "forage"
     flavour "appetite"
@@ -194,7 +194,7 @@ moment "Beads on the stems" {
 
 moment "Lily leaves in the cove" {
     title "Lily leaves in the cove"
-    describe "In the sheltered coves of the beds the float lily lays its leaves flat on the water in drifts, and where the seed has set in autumn the pods are heavy and brown on their stalks. The nuts inside are the island's one grain, and they taste of sweet chestnut."
+    describe "In the sheltered coves of the beds the float lily lays its leaves flat on the water in drifts, and where the seed has set in autumn the pods are heavy and brown on their stalks. The nuts inside are the island's one grain."
     location "The Cut Beds"
     occasion "forage"
     flavour "appetite"
@@ -207,7 +207,7 @@ moment "Lily leaves in the cove" {
 
 moment "Sedge nuts in the silt" {
     title "Sedge nuts in the silt"
-    describe "On the silt flats east of the willow thickets the flat sedge stands in rows, and under it the roots carry small round nuts, sweet and chewy, that a flat goose turns up with its bill and a child with a stick. They are eaten raw, still cold from the silt."
+    describe "On the silt flats east of the willow thickets the flat sedge stands in rows, and under it the roots carry small round nuts, sweet and chewy, that a flat goose turns up with its bill and a child digs out with a heel. They are eaten raw, still cold from the silt."
     location "Burn Foot"
     occasion "forage"
     flavour "appetite"
@@ -273,9 +273,9 @@ item "Twist of reed cord" {
     sell-price 0
 }
 
-moment "A bone tip bound on" {
-    title "A bone tip bound on"
-    describe "On the bench at the ferry stage a ferryman binds a splinter of bone to the end of a boat-hook with a wet thong, turn on turn, and pulls the thong tight with his teeth. The thong dries as he works, and by the evening the head is as hard as the hook."
+moment "A mat for the second step" {
+    title "A mat for the second step"
+    describe "At the well-head a woman lays a new mat of reed on the second step and walks it flat, heel and toe, to the stone. By the evening the water that stands on the stair has taken the mat's colour, and the next ferry's passengers go down it dry."
     location "Parted Float"
     occasion "evening"
     flavour "craft"
@@ -323,7 +323,7 @@ moment "The doors counted" {
 
 moment "Grit rolling under a boot" {
     title "Grit rolling under a boot"
-    describe "Walking the north shore the grit rolls under the boot with a hiss, coarse and black and loose to the ankle, and every step slides back half a pace; a fighter learns the shore in the first hundred paces, or goes down in it."
+    describe "Walking the north shore the grit hisses under the boot, coarse and black and loose to the ankle, and every step slides back a little before it holds. By the end of the first hundred paces the walker has stopped lifting the feet and has begun to shuffle, as the porters do."
     location "Burn Foot"
     occasion "walk"
     flavour "resolve"

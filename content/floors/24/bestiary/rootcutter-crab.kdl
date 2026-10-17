@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift. The lanes of the island are strewn with quay-sand each spring, and a crab will not cut through grit.
+    // A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift.
     species "rootcutter-crab" body="turtle" doctrine="lurk" bulk=1200 tags="turtle ambusher" mirrors-monster="Rootcutter Crab" {
         attribute "might" 14
         attribute "agility" 11

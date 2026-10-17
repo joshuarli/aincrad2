@@ -169,9 +169,9 @@ vendor "parted-float-grocer" {
     stock "On Keeping House" price=60
 }
 
-vista "The Brim Fold" {
+vista "The Hem Fold" {
     location "The Outer Bay"
-    describe "From the end of the Reed Quay, under the Last Lamp on its horn hook, the bay runs a mile to the Brim, where the lake goes over its sill in one smooth fold thirty paces wide and cloud lies under it. The fold is seen and not heard: the sound comes up as a hush that is felt in the boards before it is known, and at first light the boats at the pier swing one after another to face it."
+    describe "From the end of the Reed Quay, under the Last Lamp on its horn hook, the bay runs a mile to the Hem, where the lake goes over its sill in one smooth fold thirty paces wide and cloud lies under it. The fold is seen and not heard: the sound comes up as a hush that is felt in the boards before it is known, and at first light the boats at the pier swing one after another to face it."
     best-at "dawn"
 }
 
@@ -184,7 +184,7 @@ vista "The Falls of the Burns" {
 errand "tally-sticks-for-the-quay" {
     title "Tally Sticks for the Quay"
     giver "Panareze"
-    summary "Every boat that crosses pays at the Boat Roof in kind, and the keeper cuts a notch for it in a stick of willow with the bone hook of a cormorant's bill, one stick for each household. The old hooks are worn flat and the keeper is short of willow to cut new sticks on; he pays for five of the hooks the cormorants wear on their bills and for three basin scutes to bind the sticks in bundles."
+    summary "Every boat that crosses pays at the Boat Roof in kind, a basket of whatever it carries, and the keeper counts the baskets on a stick of willow. His stick is worn smooth and the notches no longer read; he pays for five cormorant hooks to cut a new one and for three basin scutes to bind it, and gives up the stick he has kept."
     needs "Cormorant Hook" 5
     needs "Basin Scute" 3
     reward-key "Quay Keeper's Tally"
@@ -194,7 +194,7 @@ errand "tally-sticks-for-the-quay" {
 errand "a-dry-spear-for-the-ferry" {
     title "A Dry Spear for the Ferry"
     giver "Parted Float"
-    summary "The ferry's boat-hooks are fended off the stage with bone, since iron comes dear up the stair, and the ferrymen are short of tips. They pay for four of the spear tips the raiders wear and for six dry skins to bind them, and give the book of what they make of a spear that has been taken from a raider with the skin still dry."
+    summary "The ferrymen of Parted Float have seen a raider's spear taken dry, the bone tip still bound on, and want a harpoon made over one. They pay for four of the tips the raiders wear and for six dry skins to bind them, and give the pattern for it."
     needs "Bone Spear Tip" 4
     needs "Dry Raider Skin" 6
     reward-book "A Dry Spear"
@@ -204,7 +204,7 @@ errand "a-dry-spear-for-the-ferry" {
 errand "down-for-the-thatch" {
     title "Down for the Thatch"
     giver "Panareze"
-    summary "The thatch is a hand thick over the whole island, and the thatchers line the ridge of each roof with down against the wet. They are short this year, and pay for six tufts of grebe down and for three slips of constrictor slough, which tell them which roofs have a snake in them before they climb."
+    summary "The thatch is a hand thick over the whole island, and the thatchers are short of what makes it tight. They pay for six tufts of grebe down and for three slips of constrictor slough, the sort they find when a roof over a hearth-house is taken down."
     needs "Grebe Down" 6
     needs "Constrictor Slough" 3
     reward-ingredient "Cured Silverside"

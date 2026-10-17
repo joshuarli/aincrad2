@@ -100,7 +100,7 @@ fish "Spray Char" {
 
 water "The Outer Bay" {
     location "The Outer Bay"
-    describe "The south end of the lake, deep and clear to the depth of a man and black below, fished from reed boats with line and long net between the island and the Brim; the swell never stops, and a boat that stops on it is carried toward the sill a hand at a time."
+    describe "The south end of the lake, deep and clear to the depth of a man and black below, fished from reed boats with line and long net between the island and the Hem; the swell never stops, and a boat that stops on it is carried toward the sill a hand at a time."
     stock-per-day 120
     named-fish "Underfloor"
     catch "Bay Silverside" weight=470 min-proficiency=0

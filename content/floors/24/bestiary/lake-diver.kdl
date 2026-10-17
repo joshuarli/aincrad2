@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // The water bulges once at the edge of the planks before the hands come up, and he rises only where the planks end; the island teaches every child to stand a pace back from the edge. A fighter he has hauled in is wet and cold and a pace further from his friends.
+    // The water bulges once at the edge of the planks before the hands come up, and he rises only where the planks end. A fighter he has hauled in is wet and cold and a pace further from his friends.
     species "lake-diver" body="humanoid" doctrine="lurk" bulk=800 tags="humanoid ambusher" mirrors-monster="Lake Diver" {
         attribute "might" 14
         attribute "agility" 15

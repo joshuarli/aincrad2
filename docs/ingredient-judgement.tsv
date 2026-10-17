@@ -813,9 +813,9 @@ Gutting Offal Bait	bait	24	dangerous-unless-prepared	food-poisoned		cook-through
 Midge Larva Bait	bait	24	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae out of the straw soup carry gut germs, and they are cooked before anyone eats them.
 Lily Nut	grain	24	safe-raw				Safe raw; analogue: water-lily seed (fox nut)
 Lake Beads	greens	24	safe-raw				Safe raw; analogue: freshwater jelly alga (nostoc type)
-Scum Bead	greens	24	poisonous-raw	violent-sickness		none	Scum bead is a green-scum look-alike of the lake beads, and it sickens violently whether it is eaten raw or cooked.
+Scum Bead	greens	24	poisonous-raw	violent-sickness		none	Scum bead is the green-scum look-alike of the lake beads, and a mouthful of it, raw or boiled, turns the stomach out.
 Lake Bitter	greens	24	dangerous-unless-prepared	food-poisoned		boil	Too much raw lake bitter purges the gut, and it is dried and steeped hot before it is taken.
-Weed Shrimp	fish	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw weed shrimp carry fluke cysts and gut germs and are cooked through before they are eaten.
+Weed Shrimp	fish	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw weed shrimp carry fluke cysts and are cooked through before they are eaten.
 Mat Snail	fish	24	dangerous-unless-prepared	food-poisoned		cook-through	Raw mat snails carry lungworm and are never eaten uncooked.
 Thread Weed	greens	24	safe-raw				Safe raw; analogue: pondweed
 Reed Shoot	greens	24	safe-raw				Safe raw; analogue: reed shoot

@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown. A raider hurt past half turns for the water, and he does not come back that night.
+    // He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown.
     species "quay-raider" body="humanoid" doctrine="bold" bulk=850 tags="humanoid skirmisher" mirrors-monster="Quay Raider" {
         attribute "might" 14
         attribute "agility" 13

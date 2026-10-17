@@ -25,14 +25,14 @@ stems and keep no boat and no fire.
 the first hundred paces and a haze for the last, and land on a fan of black grit, where they gather
 and run a hundred paces into the lake's north reach. The water is hard and cold: where it meets the
 lake it lets go of its lime on whatever is there. The lake keeps its level because it has one way
-out. At the south rim the water meets a low sill, the Brim, and goes over it in one smooth fold
+out. At the south rim the water meets a low sill, the Hem, and goes over it in one smooth fold
 thirty paces wide; that is the falls of the floor below. In the weeks of the burns' flood the fold
 runs thick, and in a dry autumn it thins to a sheet that shows the sill. Winter lays a skin of ice
 on the beds that bears a coot and not a boot, and the open water smokes at dawn and does not freeze.
 No ice on the floor bears a person.
 
 **Rim, middle, core.** The rim is the Outer Bay, the lake's south end, where the rim stands low and
-the wind comes straight in off the cloud. The island lies in it, near enough the Brim that its
+the wind comes straight in off the cloud. The island lies in it, near enough the Hem that its
 outer quay looks over. The middle is the open lake and the beds down both long shores, with the
 quaking mat where bed gives way to water. The core is the north reach, where the cliff of the
 floor above stands over the shore and takes the wind and half the light: the burns fall there, the
@@ -51,7 +51,7 @@ lake and so do the hulls moored along the Reed Quay, bundle lashed to bundle, an
 takes and gives a little at each lift. The quay is one long slow creak that falls from one note to
 another and comes back, with a higher click over it where a single lashing lets go a hair and takes
 up again. It never stops, because the lake is never still: in a dead calm the long swell is still
-running to the Brim. A quick creak is wind off the rim and a slow one is calm. Panareze reads
+running to the Hem. A quick creak is wind off the rim and a slow one is calm. Panareze reads
 weather and hour by it without hearing it, and a stranger hears nothing else for two days.
 
 **Underfoot** is reed that gives a hand's depth and is wet at the bottom of the step, on a floor
@@ -63,12 +63,12 @@ and gives way under one who stops.
 **The edge.** The Reed Quay, the outer landing of Panareze on the side toward the rim: a pier of
 reed bundles laid on the water and lashed to the island's edge. At its end stands the Last Lamp, a
 willow pole with a clay cup of lamp-smelt oil on a horn hook, lit at dusk and snuffed at first light
-by whoever has the last boat in. The bay runs on a mile to the Brim, where the lake goes over its
+by whoever has the last boat in. The bay runs on a mile to the Hem, where the lake goes over its
 sill in one fold and cloud lies under it. The fold can be seen from the pier's end and not heard:
 the fall is too far down, and the sound comes up as a hush that is felt in the boards before it is
 heard. The hour is dawn. The sun comes in under the roof's edge across the cloud, the bay goes the
 colour of the inside of a mussel shell, the lamp's flame pales to nothing in the light, and the
-boats at the pier swing one after another to face the Brim as the first swell of the day arrives. On
+boats at the pier swing one after another to face the Hem as the first swell of the day arrives. On
 a clear morning the cloud thins below the fold over a white smoke a very long way down, which is the
 foot of the falls. On three mornings of late summer the smoke flickers silver, and the quay-keepers
 say the fish are up. They do not know what fish.
@@ -80,7 +80,7 @@ every morning and calls it quay-sand. It scours pots, decks and hands, it beds e
 each spring's lanes are strewn with it as they are laid. The town knows it for stone and not
 what stone: porters from the north shore say the cliff sheds it, and nobody has asked what the
 cliff is. What the floor sends the other way is reed. After the island is laid the swell takes a
-few cut bundles to the Brim, yellow and still bound, and over it; and the grit that has been
+few cut bundles to the Hem, yellow and still bound, and over it; and the grit that has been
 through the lake goes over with the water, so that the gravel at the foot of the falls is black.
 
 **The night.** By day the lake belongs to the town's boats and to what fishes from them: grebes in
@@ -270,24 +270,21 @@ catch as the town and wait for it. These are a people of the beds: long in the h
 grey-green above and pale below, the colour of a bed seen from a boat, with the gill-slits of the
 neck folded shut in air. They raise their young under the standing reed and hold it as a people
 holds a field. Out of water the skin dries and splits within the hour, so a raid on the quay is
-short and ends in a dive, a fight on dry planks is a fight against the clock, and a bucket of lake
-water thrown on the planks is another fight. The **Quay Raider** is the first of them met, with a
-bone-tipped spear he throws and then thrusts with, rough and loud and without feints. He raids
-because the reed was cut over the beds where his young lie, he fights hardest in the cutting weeks,
-and he breaks at half because his skin does: a raider whose back has dried goes for the water by the
-shortest line, through whoever stands between, and does not come back that night. The **Lake Diver**
-is never seen on the surface. He goes under the island's edge or the pier, comes up at the ankle of
-the fighter nearest the water, takes it in both hands and hauls him off the planks into the lake.
-Every child on the island is told to stand a pace back from the edge, and a fighter who does is not
-touched. The **Float Hunter** lies among floating bundles in the weeks before the laying with only
-his eyes above the water, and whirls a cord weighted with two lake stones that wraps a weapon arm
-and binds it to the body. A party that clears the floating bundles clears the hunters, and the rest
-of the year he lies in the weed of the mats. The **Lake Elder** carries a bag of dried lake bitter
-and a flat bone spoon, and moves behind the line putting a spoonful into whoever is hurt, so that
-the hurt stand up. He is slow, light and never in the front rank, and a line that has lost him does
-not get up again. The **Shoal Captain** beats a drum of stretched frog skin over a hollow of
-reed-stone and the rest of his shoal strike on the beat: whoever keeps the count is not struck. When
-he falls the shoal scatters, each for the nearest water.
+short and ends in a dive. The **Quay Raider** is the first of them met, with a bone-tipped spear he
+throws and then thrusts with, rough and loud and without feints. He raids because the reed was cut
+over the beds where his young lie and he fights hardest in the cutting weeks. He has no hour to
+spare, so he presses to the end and does not hold a line. The **Lake Diver** is never seen on the
+surface. He goes under the island's edge or the pier, comes up at the ankle of the fighter nearest
+the water, takes it in both hands and hauls him off the planks into the lake, soaked and a pace
+further from his friends. Every child on the island is told to stand a pace back from the edge.
+The **Float Hunter** lies among floating bundles in the weeks before the
+laying with only his eyes above the water, and whirls a cord weighted with two lake stones that
+wraps a weapon arm and binds it to the body. A party that clears the floating bundles clears the
+hunters, and the rest of the year he lies in the weed of the mats. The **Lake Elder** carries a bag
+of dried lake bitter and a flat bone spoon, and keeps behind the front rank to bind and rouse the
+fallen of his shoal. He is slow, light and never in the front. The **Shoal Captain** beats a drum of
+stretched frog skin over a hollow of reed-stone, and the beat quickens his own blows. His shoal
+strike when he strikes, and the drum tells a party when he is about to.
 
 **Crabs and turtles: the shell on a reed floor.** The snapper of floor 14 lies under its pool and
 bites once. The **Basin Turtle** is the lake basin's own, and suns on the black grit of the north
@@ -298,23 +295,19 @@ strikes. The **Rootcutter Crab** lives in the underside of every reed floor on t
 island's and the Shaken Mat's and the Reed Hall's: a freshwater crab the width of a shield, with
 claws like pruning shears, that eats the old straw from beneath and cuts up through the floor to
 what walks on it. It comes up between two fighters through a hole that was not there and takes one
-claw each. A patch that sags a finger and springs back is a crab below. Off its floor it is slow,
-which is why each spring's lanes are strewn with quay-sand as they are laid: it will not cut through
-grit, and the lanes of the island are safe where the floors under the houses are not.
+claw each. A patch that sags a finger and springs back is a crab below. Off its floor it is slow.
 
 **Frogs and newts: the tongue.** The bog frog of floor 14 sits at its pool's lip and hauls a fighter
 toward the water a pace at a time, and a veteran braces for the pull. The **Tongue Frog** takes the
 weapon first. It sits low in the reed on every mat and bank margin, a frog a forearm long, olive and
 thick-bodied, with folds of skin at the neck and flank, and its tongue reaches the length of a long
-spear. The tongue takes the held weapon or the belt and pulls the fighter one band forward, to
-wherever the others are. The throat swells before the tongue, and a stout stick held out is taken in
-the fighter's place.
+spear. The tongue takes the held weapon or the belt and tears the fighter off balance. The throat swells
+before the tongue.
 
 **Serpents: the roof.** Floors 13 and 15 each have a coiler, one in brown water and one slow in the
 heather. The **Reed Constrictor** drops. It is a thick water snake of the beds that found a roof is
 warm and holds rats, and it hangs in the reed bundles of a quay roof over a hearth-house, asleep by
-day, and falls on the fighter below and coils, and hunts the drying racks at night. It does not
-bite.
+day, and falls on the fighter below and coils, and hunts the drying racks at night.
 
 **Birds of prey and carrion: the shore.** The goshawk of floor 21 stoops between trunks. The **Shore
 Caracara** walks, in pairs, on the north flats and the shingle of Parted Float with its head down,
@@ -356,7 +349,7 @@ through, living in the Reed Hall at the top of the Stack, where the floor is a m
 water. It is a raid's fight, in three phases. In **Sit** it lies in the hole in the middle of the
 mat and only the tongue works, across the whole hall. In **Spring** it leaps and crushes where it
 lands. In **Folds Out** the skin spreads to its fullest and the folds sweep the hall. Breaking the
-left hind leg stops the spring and frees the folded hide. The eyes sinking below the waterline are
+hind legs frees the folded hide. The eyes sinking below the waterline are
 the tell.
 
 *The false story.* **The Throat Count**: that the throat beats before every leap and a party may
@@ -446,7 +439,7 @@ laid the first floor of the island nobody tells.
 - The flower of the falls.
 - The pool under the thinnest fall, and the fish in it that the porters' children have seen and
   nobody has landed.
-- The fish that go up to the foot of the falls below the Brim in late summer.
+- The fish that go up to the foot of the falls below the Hem in late summer.
 
 ## Where this departs
 
@@ -461,7 +454,7 @@ laid the first floor of the island nobody tells.
   floor is otherwise not used, and the book claims nothing more of it.
 - **Against the stratum sketch.** The roster, the interfaces, the trace and the day are as written.
   The book adds the stair at Parted Float and the reed mats that go down it, the Leaning Stack as
-  the tower and the Brim as the outlet; the Tied Bed, the Shaken Mat, Sunk Float, Flood Boat, First
+  the tower and the Hem as the outlet; the Tied Bed, the Shaken Mat, Sunk Float, Flood Boat, First
   Landing, Burnt Row and the Gutting Steps as places the sketch did not name; quay-sand as the name
   for the fall; and the black gravel under the falls of 23 as what the grit becomes.
 - **Against the spine.** None.
@@ -478,17 +471,21 @@ laid the first floor of the island nobody tells.
     tears the fighter off balance and does not draw him a band, the Lake Diver's haul pushes one band
     and soaks, the Float Hunter's cord is a net, the Lake Elder's spoon heals only himself, and the
     Shoal Captain's drum hastens only himself. The Elder and the Captain fight under doctrines that
-    throw only a basic blow, so their own moves are met in the codex and not in a fight. The Reed
-    Constrictor has the stock `bite` family the stratum page gives it, and the content does not say that
-    it does not bite. The amphibian body has one part for both hind legs, so Sagskin's `hindlegs` is
-    broken and gives the folded hide; the import grants every move through the first weapon, the
-    tongue, so breaking the legs removes no move and the content does not say that it stops the spring.
-    The Reedback Turtle's rim is its `shell` part, and breaking it removes none either.
+    throw only a basic blow, so their own moves are met in the codex and not in a fight; the Elder's
+    doctrine binds and rouses the fallen, the Captain's rallies only himself, and neither rallies a
+    shoal. The Quay Raider fights under `bold`, which never leaves, so he does not break at half. No
+    creature can refuse grit or spare a fighter who stands back from an edge, and the content says
+    neither of the crab nor of the Diver. The Reed Constrictor has the stock `bite` family the stratum
+    page gives it, and the book does not say that it does not bite. The amphibian body has one part for
+    both hind legs, so Sagskin's `hindlegs` is broken and gives the folded hide; the import grants every
+    move through the first weapon, the tongue, so breaking the legs removes no move and the book does
+    not say that it stops the spring. The Reedback Turtle's rim is its `shell` part, and breaking it
+    removes none either.
   - *Game and waters.* A game has one range of hours, so the Bed Rat keeps to the dusk and not the
     dawn; stalking needs an unsafe field, so the Reed Coot is stalked in the Outer Bay, the Bed Rat in
-    the Cut Beds and the Flat Goose at Burn Foot. Nothing says in which months the Brim thins to a
+    the Cut Beds and the Flat Goose at Burn Foot. Nothing says in which months the Hem thins to a
     sheet, so that stays in the words.
   - *Additions.* The book's judgement list names six ingredients; the content adds Thread Weed, Reed
     Shoot and Sedge Nut, the thread weed, reed base and flat sedge of the food web, with the dishes and
-    finds they give. Floor 22's book names its tower the Brim, which is also this lake's sill; this floor
-    keeps the sill and calls the vista the Brim Fold.
+    finds they give. Floor 22's book names its tower the Brim, so this lake's sill is the Hem and
+    the vista the Hem Fold.

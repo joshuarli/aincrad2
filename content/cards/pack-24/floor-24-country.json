@@ -11,7 +11,7 @@
    "hidden": false,
    "level_min": 26,
    "level_max": 27,
-   "description": "The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Brim in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Brim shows as a bright line at the far end of the bay.",
+   "description": "The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Hem in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Hem shows as a bright line at the far end of the bay.",
    "connects": [
     {
      "to": "panareze",
@@ -375,7 +375,7 @@
      "from": "panareze-smith"
     }
    ],
-   "flavor": "A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water; at the Last Lamp it is also what keeps a swimmer's hand off the planks."
+   "flavor": "A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water."
   },
   {
    "card": "weapon",

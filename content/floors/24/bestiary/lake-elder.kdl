@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Lake Elder. An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He goes behind the line putting a spoonful into whoever is hurt, and a line that has lost him does not get up again.
+// Lake Elder. An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He keeps behind the line to bind and rouse the fallen of his shoal.
 
 world {
     monster "Lake Elder" {
@@ -56,7 +56,7 @@ battle {
         }
     }
 
-    // Leave him and the line does not fall, so go past the front rank to him. He is slow and light and never in the front, and he does not run far.
+    // He stays behind the front rank, so go past it to him. He is slow and light and never in the front.
     species "lake-elder" body="humanoid" doctrine="support" bulk=700 tags="humanoid guardian" mirrors-monster="Lake Elder" {
         attribute "might" 9
         attribute "agility" 9
