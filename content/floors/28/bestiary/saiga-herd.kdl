@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Saiga Herd. Forty saiga, pale and swollen-nosed, running ahead of the wolves with their heads down; the herd goes through whatever stands in its lane without stopping and fights in no other way. A low line of dust on a still day, going the way the wind does not, is its first sign.
+
+world {
+    monster "Saiga Herd" {
+        level 32
+        col-min 42500
+        col-max 44500
+        drop "Saiga Fleece" chance=600 quantity=1
+        drop "Saiga Horn" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "saiga-herd-dust-line-lifting-on-the-flat"
+    cue "saiga-herd-heads-down-noses-swollen"
+    cue "saiga-herd-whole-line-turning-for-the-lane"
+    cue "saiga-herd-leaders-swerving-into-the-lane"
+
+    // Forty animals at a run through the line the party stands in, with nothing to stop them but the party.
+    ability "saiga-herd-whole-herd-through" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="saiga-herd-dust-line-lifting-on-the-flat" specificity=1
+        telegraph at=16 cue="saiga-herd-heads-down-noses-swollen" specificity=2
+        telegraph at=24 cue="saiga-herd-whole-line-turning-for-the-lane" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The front of the herd goes through the lane at a run and takes whoever is in it down with the dust.
+    ability "saiga-herd-lane-run" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="saiga-herd-dust-line-lifting-on-the-flat" specificity=1
+        telegraph at=9 cue="saiga-herd-leaders-swerving-into-the-lane" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "saiga-herd-hooves" slot="natural" natural=#true {
+        weapon family="saiga-hooves" power=4 channel="blunt" penetration=30 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "saiga-herd-whole-herd-through"
+        grants "saiga-herd-lane-run"
+    }
+
+    equipment "saiga-herd-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Step out of the lane: the herd runs one way, and the whole of it goes through whoever stands in the line. The wolves are behind it, and the front of the herd is the cluster that feels the way ahead.
+    species "saiga-herd" body="swarm" doctrine="herd" bulk=2500 tags="beast swarm swarm" mirrors-monster="Saiga Herd" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "saiga-herd-hooves"
+        natural "saiga-herd-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "saiga-herd-dust-line-lifting-on-the-flat" "a low line of dust lifting on the flat against the wind"
+    term "cue" "saiga-herd-heads-down-noses-swollen" "forty swollen noses dropping together"
+    term "cue" "saiga-herd-whole-line-turning-for-the-lane" "the whole line turning for the lane the party stands in"
+    term "cue" "saiga-herd-leaders-swerving-into-the-lane" "the leaders swerving into the lane"
+    term "ability" "saiga-herd-whole-herd-through" "whole herd through"
+    term "ability" "saiga-herd-lane-run" "lane run"
+    term "equipment" "saiga-herd-hooves" "hooves"
+    term "species" "saiga-herd" "saiga herd" plural="saiga herds"
+}

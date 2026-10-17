@@ -1,0 +1,188 @@
+pack "world"
+
+item "The Picket Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 16500
+    sell-price 4125
+}
+
+book "The Picket Iron" {
+    craft "smithing"
+    teaches "make-rope-eye-loop-pole"
+    teaches "make-stirrup-iron-hatchet"
+    teaches "make-tent-pole-spear"
+    teaches "make-hanging-dung-brazier"
+    teaches "fit-picket-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="quarrel-ford-general"
+    price 16500
+}
+
+item "Felt and Horsehide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11580
+    sell-price 2895
+}
+
+book "Felt and Horsehide" {
+    craft "tailoring"
+    teaches "make-felt-lined-jerkin"
+    teaches "make-felt-plate-cap"
+    teaches "make-horsehide-gauntlets"
+    teaches "make-wolf-hair-hood"
+    min-proficiency 0
+    from how="shop" id="quarrel-ford-general"
+    price 11580
+}
+
+item "The Long Tent Pot" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9920
+    sell-price 2480
+}
+
+book "The Long Tent Pot" {
+    craft "cooking"
+    teaches "tether-mutton-and-chive"
+    teaches "well-curd-in-whey"
+    teaches "fried-bar-dough"
+    teaches "horse-strips-and-salt"
+    teaches "hare-on-a-willow-spit"
+    teaches "crucian-in-curd"
+    teaches "gazelle-on-a-willow-spit"
+    teaches "clay-baked-grouse"
+    teaches "bustard-in-tallow"
+    teaches "grayling-on-the-stone"
+    teaches "lost-trout-in-whey"
+    teaches "the-felting-board"
+    min-proficiency 0
+    from how="shop" id="quarrel-ford-general"
+    price 9920
+}
+
+item "Whey and Wolf-Hair" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11575
+    sell-price 2893
+}
+
+book "Whey and Wolf-Hair" {
+    craft "mixing"
+    teaches "soured-mares-milk"
+    teaches "tanners-milk-spirit"
+    teaches "make-carp-moss-salve"
+    min-proficiency 0
+    from how="shop" id="quarrel-ford-general"
+    price 11575
+}
+
+item "The Bar's Three Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 6615
+    sell-price 1653
+}
+
+book "The Bar's Three Waters" {
+    fact "The Spread is in The Spread and begins a fresh day with one hundred catches."
+    fact "Spread loach takes any bait in the mud of The Spread, and spread crucian lies in the weed along its willow stands."
+    fact "The Felt Carp takes curd paste bait in rain between hours 6 and 10."
+    fact "The Ford is in Quarrel Ford and begins a fresh day with ninety catches."
+    fact "Ford dace lies in the slack water under the Wash Stone, and ford grayling rises to grasshopper bait between hours 10 and 16."
+    fact "Lost Water is in The Shoulder and begins a fresh day with eighty catches."
+    fact "Lost trout bites between hours 5 and 10, and lost chub takes any bait at any hour."
+    fact "The Pole Fish takes horse gut bait in fog between hours 4 and 8."
+    fact "Neither The Felt Carp nor The Pole Fish can be held on any rod but the Lost Water Rod."
+    fact "Grass hare lies out on The East Grass all year, and well grouse keeps the wells of The Bends."
+    fact "Plain gazelle grazes The East Grass in the spring and no other season, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="quarrel-ford-general"
+    price 6615
+}
+
+item "A Loop for the Rider" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Loop for the Rider" {
+    craft "smithing"
+    teaches "make-rider-down-loop-pole"
+    min-proficiency 760
+    from how="quest" id="pins-for-the-picket-line"
+}
+
+item "Under the Tent Frame" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Tent Frame" {
+    craft "carpentry"
+    teaches "shape-tent-haft"
+    teaches "make-gut-strung-bow"
+    teaches "make-pin-driver-maul"
+    teaches "make-felt-skirted-hearth-table"
+    teaches "make-willow-pole-rod"
+    teaches "make-saker-fletched-bow"
+    teaches "make-lost-water-rod"
+    teaches "make-tether-peg-rack"
+    teaches "make-three-stone-hearth"
+    min-proficiency 760
+    from how="chest" id="bends-well-curb-box"
+    copies 1
+}
+
+item "The Quill Cloak" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Quill Cloak" {
+    craft "tailoring"
+    teaches "make-quill-fringed-cloak"
+    min-proficiency 760
+    from how="chest" id="foal-bank-earth-cache"
+    copies 1
+}
+
+item "Beneath the Hearth Ring" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beneath the Hearth Ring" {
+    craft "smithing"
+    teaches "make-plate-faced-maul"
+    teaches "make-fang-set-knife"
+    min-proficiency 760
+    from how="chest" id="halter-gallery-peg-box"
+    copies 2
+}
+
+item "The Wolf in the Court" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Wolf in the Court" {
+    craft "smithing"
+    teaches "make-mantle-tuft-loop-pole"
+    min-proficiency 890
+    from how="find" id="The Wind Court"
+    copies 1
+}

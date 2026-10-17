@@ -1,0 +1,308 @@
+pack "world"
+
+// Imported from content cards.
+
+// A marsh a morning wide below the north rim with no bank to it: sedge to the thigh and willow in stands, brown water standing in the hollows between, and the grey beard of the lichen on every stem; at its head the brown thread of the Fall comes down over the rim and is torn in two by the wind before it lands, and out of its south end the water gathers into the river.
+location "The Spread" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Spread"
+}
+
+// The old loops of the river across the middle of the plain, each a hollow sunk a man's height below the grass with a white crust of salt on its floor and a well curb at its lowest point; between the loops the sod is pitted with fist-wide holes, and in the dry weeks every herd on the plain comes to a curb to drink.
+location "The Bends" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Bends"
+}
+
+// The last day's ride of the plain: feather-grass to the shin in tussocks with its silver plumes bent all one way, and low swells whose crowns are worn into rings thirty paces across; the light is bright and the wind never slackens, and at the far end the sod stops at a lip of pale rock over the cloud.
+location "The East Grass" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The East Grass"
+}
+
+// A long ridge of pale soft rock across the south end of the floor, grass on its back and its south face bare, where the roof comes lowest; behind it the light is dim and still with a drift of old seed-awns in every hollow, and at the lip of the hole where the river goes under, stones lie in a skirt as high as a horse round the foot of a cone of laid pale stone.
+location "The Shoulder" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Shoulder"
+}
+
+// A bank of dry soft rock on the west side, its north face cut by an old bend, and in the cut an earth: a hole a man could put his arm into, trodden smooth, with bones and a crust of whelp-hair at the mouth.
+location "Foal Bank" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Foal Bank"
+}
+
+// A hearth ring on a swell in the middle of the plain: three flat stones set in a triangle in a ring of ash-grey ground where no grass will grow, with the iron pin of a tether set in the ground beside them.
+location "Night Camp" {
+    kind "field"
+    safe #false
+    level-min 31
+    level-max 32
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Night Camp"
+}
+
+// A round hall at the top of the Stone Tent, open to the south by ten tall slots, with the roof stone overhead and a hole in it that is the way out; the wind comes in at the slots and goes up through the hole, and the floor is a deep drift of blown soil in which feather-grass has seeded and stands to the edge.
+location "The Wind Court" {
+    kind "boss"
+    safe #false
+    level-min 32
+    level-max 32
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The wide spiral cut for horses round the inside of the cone, its packed floor pitted with fist-wide holes and drifted along one wall with blown awns; at each turn a side-passage runs off down toward the sound of water.
+location "The Horse Ramp" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Horse Ramp"
+}
+
+// A ring of slit windows with the light lying along the floor in bars and a drift of blown seed in every corner, and at each turn of the true way a wooden peg set in the wall at the height of a horse's head, worn bright on top where a rein has hung.
+location "The Halter Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Halter Gallery"
+}
+
+// The last of the cone, climbing on a draught that sways strands of grey lichen hung from every lintel, with dark spruce needles strewn along the steps, a few flies at the windows, a skin of brown standing water in the hollows of the treads and a young marten sitting wet-coated in a corner.
+location "The Needle Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 31
+    level-max 32
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Needle Stair"
+}
+
+edge "floor-28-route-0" {
+    from "Quarrel Ford"
+    to "The Spread"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-route-1" {
+    from "Foal Bank"
+    to "The Spread"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-route-2" {
+    from "Quarrel Ford"
+    to "The Bends"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-route-3" {
+    from "Bitter Well"
+    to "The Bends"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-route-4" {
+    from "The East Grass"
+    to "The Bends"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-route-5" {
+    from "Night Camp"
+    to "The Bends"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-route-6" {
+    from "Bitter Well"
+    to "The East Grass"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-route-7" {
+    from "Quarrel Ford"
+    to "The Shoulder"
+    minutes 80
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-labyrinth-door" {
+    from "The Horse Ramp"
+    to "The Shoulder"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-28-level-1-stair" {
+    from "The Halter Gallery"
+    to "The Horse Ramp"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-2-stair" {
+    from "The Halter Gallery"
+    to "The Needle Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-28-level-3-stair" {
+    from "The Needle Stair"
+    to "The Wind Court"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Spread" {
+    group "Kulan" count=1 weight=20
+    group "Kulan" count=2 weight=10
+    group "Saiga Herd" count=1 weight=25
+    group "Cull Wolf" count=2 weight=16
+    group "Cull Wolf" count=3 weight=8
+    group "Saker Falcon" count=1 weight=20
+}
+
+encounter-table "The Bends" {
+    group "Plain Stallion" count=1 weight=25
+    group "Burrow Suslik" count=2 weight=16
+    group "Burrow Suslik" count=3 weight=8
+    group "Dusk Jerboa" count=3 weight=16
+    group "Dusk Jerboa" count=4 weight=8
+    group "Turf Worm" count=1 weight=25
+}
+
+encounter-table "The East Grass" {
+    group "Plain Bustard" count=1 weight=20
+    group "Steppe Eagle" count=1 weight=20
+    group "Cull Wolf" count=2 weight=20
+    group "Cull Wolf" count=3 weight=10
+    group "Turf Wasp" count=2 weight=15
+    group "Turf Wasp" count=3 weight=10
+    group "Turf Wasp" count=4 weight=5
+}
+
+encounter-table "The Shoulder" {
+    group "Saker Falcon" count=1 weight=20
+    group "Saker Falcon" count=2 weight=10
+    group "Burrow Suslik" count=2 weight=16
+    group "Burrow Suslik" count=3 weight=8
+    group "Turf Worm" count=1 weight=20
+    group "Turf Wasp" count=2 weight=16
+    group "Turf Wasp" count=3 weight=8
+}
+
+encounter-table "Foal Bank" {
+    group "Den Wolf" count=1 weight=40
+    group "Burrow Suslik" count=2 weight=20
+    group "Burrow Suslik" count=3 weight=10
+    group "Dusk Jerboa" count=3 weight=20
+    group "Dusk Jerboa" count=4 weight=10
+}
+
+encounter-table "Night Camp" {
+    group "Old Camp Mastiff" count=1 weight=40
+    group "Cull Wolf" count=2 weight=20
+    group "Cull Wolf" count=3 weight=10
+    group "Saiga Herd" count=1 weight=30
+}
+
+encounter-table "The Horse Ramp" {
+    group "Plain Stallion" count=1 weight=30
+    group "Burrow Suslik" count=2 weight=26
+    group "Burrow Suslik" count=3 weight=13
+    group "Turf Worm" count=1 weight=30
+}
+
+encounter-table "The Halter Gallery" {
+    group "Dusk Jerboa" count=3 weight=26
+    group "Dusk Jerboa" count=4 weight=13
+    group "Saker Falcon" count=1 weight=20
+    group "Saker Falcon" count=2 weight=10
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+
+encounter-table "The Needle Stair" {
+    group "Cull Wolf" count=2 weight=26
+    group "Cull Wolf" count=3 weight=13
+    group "Steppe Eagle" count=1 weight=30
+    group "Turf Wasp" count=2 weight=20
+    group "Turf Wasp" count=3 weight=10
+}
+

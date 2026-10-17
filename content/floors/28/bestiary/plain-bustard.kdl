@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Plain Bustard. A bird as heavy as a child that holds a display ground on a swell of the East Grass, a ring of trodden grass thirty paces across with the hen on the ground and the cock puffed to twice his size, throat swollen and tail up. Outside the ring he is a large nervous bird that walks away.
+
+world {
+    monster "Plain Bustard" {
+        level 31
+        col-min 42000
+        col-max 44000
+        drop "Bustard Plume" chance=540 quantity=1
+    }
+}
+
+battle {
+    cue "plain-bustard-throat-swelling-in-the-ring"
+    cue "plain-bustard-tail-fanning-up"
+    cue "plain-bustard-leg-drawn-to-the-breast"
+    cue "plain-bustard-wings-dropping-wide"
+
+    // One kick from the strong yellow leg at whoever has stepped inside the ring, hard enough to stagger a fighter and sap his poise.
+    ability "plain-bustard-ring-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=48
+                effect "drain" gauge="poise" amount=20
+            }
+        }
+        telegraph at=0 cue="plain-bustard-throat-swelling-in-the-ring" specificity=1
+        telegraph at=12 cue="plain-bustard-tail-fanning-up" specificity=2
+        telegraph at=18 cue="plain-bustard-leg-drawn-to-the-breast" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Both wings dropped and swung across the ground of the display, to buffet everyone who has come in out of it.
+    ability "plain-bustard-puffed-wing-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="plain-bustard-throat-swelling-in-the-ring" specificity=1
+        telegraph at=10 cue="plain-bustard-wings-dropping-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "plain-bustard-wings" slot="jaws" natural=#true {
+        weapon family="bustard-wings" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "plain-bustard-ring-kick"
+        grants "plain-bustard-puffed-wing-sweep"
+    }
+
+    equipment "plain-bustard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Go round the ring and he will not fight you. Step into it and the kick comes, the leg drawn to the breast first, and the sweep of both wings follows if two stand together; a broken left wing brings the quill away whole.
+    species "plain-bustard" body="bird" doctrine="warden" bulk=500 tags="bird guardian" mirrors-monster="Plain Bustard" {
+        attribute "might" 14
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "plain-bustard-wings"
+        natural "plain-bustard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "plain-bustard-throat-swelling-in-the-ring" "the throat swelling and the tail going up inside the ring"
+    term "cue" "plain-bustard-tail-fanning-up" "the tail fanning up over the back"
+    term "cue" "plain-bustard-leg-drawn-to-the-breast" "one leg drawn up to the breast"
+    term "cue" "plain-bustard-wings-dropping-wide" "both wings dropping wide at the sides"
+    term "ability" "plain-bustard-ring-kick" "ring kick"
+    term "ability" "plain-bustard-puffed-wing-sweep" "puffed wing sweep"
+    term "equipment" "plain-bustard-wings" "wings"
+    term "species" "plain-bustard" "plain bustard" plural="plain bustards"
+}

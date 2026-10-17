@@ -1,0 +1,323 @@
+// Imported from content cards.
+// Greymantle The Wind Wolf, lord of floor 28. A wolf the grey of the grass, the oldest on the plain, who holds the Wind Court at the top of the Stone Tent where the grass grows to the edge of the floor. The herders named him for the grey felt mantle of an old man, the colour of his coat; nothing hunts him, and a wolf of his pack that goes lame is killed by the others.
+
+world {
+    pattern "Downwind" {
+    }
+
+    pattern "Cull" {
+    }
+
+    pattern "Greymantle" {
+    }
+
+    pattern "The Upwind Face" {
+    }
+
+    boss "Greymantle The Wind Wolf" {
+        location "The Wind Court"
+        sentinel "Cull Wolf"
+        reward "Wind Wolf Sabre"
+        recommended-power 12800
+        xp 22000
+        col 277200
+        raid-min-level 32
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Downwind" hp=2419
+        phase 2 below-hp=650 pattern="Cull" hp=2419
+        phase 3 below-hp=300 pattern="Greymantle" hp=2073
+    }
+}
+
+battle {
+    cue "greymantle-grass-flattening-in-a-line"
+    cue "greymantle-ears-turning-to-the-ring"
+    cue "greymantle-grey-back-low-in-the-stems"
+    cue "greymantle-haunches-gathering-downwind"
+    cue "greymantle-grey-head-dropping-to-the-hind-leg"
+    cue "greymantle-lips-lifting-off-the-teeth"
+    cue "greymantle-body-lengthening-into-the-bite"
+    cue "greymantle-nose-low-on-the-drops"
+    cue "greymantle-hackles-lifting-in-the-stems"
+    cue "greymantle-grey-body-turning-in-the-grass"
+    cue "greymantle-grey-shoulders-squaring-to-one-fighter"
+    cue "greymantle-forelegs-driving-the-floor"
+    cue "greymantle-whole-body-in-one-line"
+    cue "greymantle-jaws-already-open"
+    cue "greymantle-grey-coat-bristling"
+    cue "greymantle-grey-back-behind-the-party"
+
+    // A pass through the party's heels at the end of a circle, the cut left by the teeth, and the grey back already gone into the stems.
+    ability "greymantle-grass-circle" tags="melee skill edged natural downwind" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=50
+            }
+        }
+        telegraph at=0 cue="greymantle-grass-flattening-in-a-line" specificity=1
+        telegraph at=8 cue="greymantle-ears-turning-to-the-ring" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The pack opens the flank and he comes through the gap it makes, one bite taken deep and let go.
+    ability "greymantle-flank-take" tags="melee heavy pointed natural downwind" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=140
+            }
+        }
+        telegraph at=0 cue="greymantle-grass-flattening-in-a-line" specificity=1
+        telegraph at=15 cue="greymantle-grey-back-low-in-the-stems" specificity=2
+        telegraph at=22 cue="greymantle-haunches-gathering-downwind" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // One bite deep in the back of a fighter's knee, to leave a wound that does the work the old wolf does not need to stay for.
+    ability "greymantle-low-leg-take" tags="melee heavy pointed natural cull" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=180
+                effect "apply-status" "bleeding" ticks=198
+            }
+        }
+        telegraph at=0 cue="greymantle-grey-head-dropping-to-the-hind-leg" specificity=1
+        telegraph at=16 cue="greymantle-lips-lifting-off-the-teeth" specificity=2
+        telegraph at=24 cue="greymantle-body-lengthening-into-the-bite" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He follows the drops of blood on the floor of the court at a trot and opens the wound once more where it is closing.
+    ability "greymantle-blood-follow" tags="melee skill edged natural cull" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=192
+            }
+        }
+        telegraph at=0 cue="greymantle-grey-head-dropping-to-the-hind-leg" specificity=1
+        telegraph at=7 cue="greymantle-nose-low-on-the-drops" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // He turns on the whole party at once from the edge of the ring, and the teeth find every fighter in reach.
+    ability "greymantle-ring-snap" tags="melee area edged natural cull" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="greymantle-hackles-lifting-in-the-stems" specificity=1
+        telegraph at=10 cue="greymantle-grey-body-turning-in-the-grass" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A straight run at one fighter from the far side of the court with nothing at his flank and nothing to wait for.
+    ability "greymantle-straight-run" tags="melee heavy pointed natural greymantle" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "bleeding" ticks=176
+            }
+        }
+        telegraph at=0 cue="greymantle-grey-shoulders-squaring-to-one-fighter" specificity=1
+        telegraph at=14 cue="greymantle-forelegs-driving-the-floor" specificity=2
+        telegraph at=20 cue="greymantle-whole-body-in-one-line" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A bite that follows the last before the fighter has finished turning, from a wolf who has stopped using the pauses a pack needs.
+    ability "greymantle-no-stop-bite" tags="melee skill pointed natural greymantle" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="greymantle-grey-shoulders-squaring-to-one-fighter" specificity=1
+        telegraph at=6 cue="greymantle-jaws-already-open" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    // The grey coat shaken out like a mantle at the door, and everything within its sweep takes the blow of the old body.
+    ability "greymantle-mantle-shake" tags="melee area edged natural greymantle" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=20
+            }
+        }
+        telegraph at=0 cue="greymantle-hackles-lifting-in-the-stems" specificity=1
+        telegraph at=10 cue="greymantle-grey-coat-bristling" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The bite from behind that the upwind face was meant to prevent, taken by a wolf who knows which way the party turned.
+    ability "greymantle-rear-take" tags="melee heavy pointed natural the-upwind-face" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=176
+            }
+        }
+        telegraph at=0 cue="greymantle-grass-flattening-in-a-line" specificity=1
+        telegraph at=18 cue="greymantle-grey-back-behind-the-party" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "greymantle-the-wind-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "greymantle-grass-circle"
+        grants "greymantle-flank-take"
+        grants "greymantle-low-leg-take"
+        grants "greymantle-blood-follow"
+        grants "greymantle-ring-snap"
+        grants "greymantle-straight-run"
+        grants "greymantle-no-stop-bite"
+        grants "greymantle-mantle-shake"
+        grants "greymantle-rear-take"
+    }
+
+    equipment "greymantle-the-wind-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Grass flattening in a line against the wind is him coming; his wolves take the flank, and he takes the rear when the party turns to face them. Break the right forepaw and the grey mantle-tuft comes away whole.
+    species "greymantle-the-wind-wolf" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 16
+        attribute "endurance" 17
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "greymantle-the-wind-wolf-jaws"
+        natural "greymantle-the-wind-wolf-hide"
+        ability "advance"
+    }
+
+    // Circles in the stems of the court on the downwind side while the Cull Wolves of his following come in at the flank; five passes at the party's heels, and then the flank take.
+    doctrine "greymantle-the-wind-wolf-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="greymantle-flank-take" target="highest(threat)"
+        rule do="greymantle-grass-circle" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drops his head to a fighter's hind leg and takes it deep, then follows the blood and opens the wound again, and turns on the whole ring when the pack closes in.
+    doctrine "greymantle-the-wind-wolf-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="greymantle-low-leg-take" target="highest(threat)"
+        rule do="greymantle-blood-follow" target="highest(threat)"
+        rule do="greymantle-ring-snap"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Fights alone and straight and does not stop: the pack is gone from the court and he comes at one fighter at a time, bite after bite with the coat shaken out between.
+    doctrine "greymantle-the-wind-wolf-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="greymantle-straight-run" target="highest(threat)"
+        rule do="greymantle-no-stop-bite" target="highest(threat)"
+        rule do="greymantle-mantle-shake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Greymantle The Wind Wolf" species="greymantle-the-wind-wolf" sentinel="cull-wolf" {
+        phase below=1000 doctrine="greymantle-the-wind-wolf-phase-1" adds=1 per=2
+        phase below=650 doctrine="greymantle-the-wind-wolf-phase-2"
+        phase below=300 doctrine="greymantle-the-wind-wolf-phase-3" status="hasted"
+        pattern "Downwind" tag="downwind"
+        pattern "Cull" tag="cull"
+        pattern "Greymantle" tag="greymantle"
+        pattern "The Upwind Face" tag="the-upwind-face"
+        drop part="right-foreleg" item="Greymantle's Mantle-Tuft"
+    }
+}
+
+text {
+    term "cue" "greymantle-grass-flattening-in-a-line" "the grass of the court flattening in a line against the wind"
+    term "cue" "greymantle-ears-turning-to-the-ring" "a grey ear turning to the ring of the party"
+    term "cue" "greymantle-grey-back-low-in-the-stems" "a grey back low in the stems on the flank of the party"
+    term "cue" "greymantle-haunches-gathering-downwind" "the haunches gathering on the downwind side"
+    term "cue" "greymantle-grey-head-dropping-to-the-hind-leg" "the grey head dropping to a fighter's hind leg"
+    term "cue" "greymantle-lips-lifting-off-the-teeth" "the lips lifting off the teeth"
+    term "cue" "greymantle-body-lengthening-into-the-bite" "the body lengthening into the bite"
+    term "cue" "greymantle-nose-low-on-the-drops" "the nose dropping to the drops of blood on the floor"
+    term "cue" "greymantle-hackles-lifting-in-the-stems" "the hackles lifting above the stems on every side"
+    term "cue" "greymantle-grey-body-turning-in-the-grass" "a grey body turning in the grass at the edge of the party"
+    term "cue" "greymantle-grey-shoulders-squaring-to-one-fighter" "the grey shoulders squaring up to one fighter"
+    term "cue" "greymantle-forelegs-driving-the-floor" "the forelegs driving at the floor of the court"
+    term "cue" "greymantle-whole-body-in-one-line" "the whole body in one straight line from tail to teeth"
+    term "cue" "greymantle-jaws-already-open" "the jaws already open as he comes"
+    term "cue" "greymantle-grey-coat-bristling" "the whole grey coat bristling like old felt"
+    term "cue" "greymantle-grey-back-behind-the-party" "a grey back rising in the stems behind the party"
+    term "ability" "greymantle-grass-circle" "grass circle"
+    term "ability" "greymantle-flank-take" "flank take"
+    term "ability" "greymantle-low-leg-take" "low leg take"
+    term "ability" "greymantle-blood-follow" "blood follow"
+    term "ability" "greymantle-ring-snap" "ring snap"
+    term "ability" "greymantle-straight-run" "straight run"
+    term "ability" "greymantle-no-stop-bite" "no-stop bite"
+    term "ability" "greymantle-mantle-shake" "mantle shake"
+    term "ability" "greymantle-rear-take" "rear take"
+    term "equipment" "greymantle-the-wind-wolf-jaws" "jaws"
+    term "species" "greymantle-the-wind-wolf" "greymantle the wind wolf" plural="wind wolves"
+}

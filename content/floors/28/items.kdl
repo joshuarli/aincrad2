@@ -1,0 +1,247 @@
+world {
+    item "Cull Wolf Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 4961
+    }
+
+    item "Whelp Hair" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5134
+    }
+
+    item "Camp Dog Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5307
+    }
+
+    item "Stallion Mane" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5480
+    }
+
+    item "Kulan Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5653
+    }
+
+    item "Saiga Fleece" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5826
+    }
+
+    item "Steppe Eagle Pinion" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 5999
+    }
+
+    item "Falcon Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6172
+    }
+
+    item "Bustard Plume" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6345
+    }
+
+    item "Suslik Pelt" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6518
+    }
+
+    item "Jerboa Tail Cord" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6691
+    }
+
+    item "Worm Hide Ring" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 6864
+    }
+
+    item "Wasp Nest Paper" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 7037
+    }
+
+    item "Cull Wolf Fang" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 7860
+    }
+
+    item "Den Wolf Dewclaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8148
+    }
+
+    item "Tether Pin Iron" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8436
+    }
+
+    item "Stallion Hoof" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 8724
+    }
+
+    item "Saiga Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9012
+    }
+
+    item "Steppe Eagle Talon" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9300
+    }
+
+    item "Worm Grit Plate" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9588
+    }
+
+    item "Wasp Chimney Husk" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 9876
+    }
+
+    item "Sod Worm's Head Plate" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 33230
+    }
+
+    item "Greymantle's Mantle-Tuft" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 62010
+    }
+
+    item "Cull Wolf's First Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Saker's Flight Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bustard's Wing Quill" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Whey Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12402
+        sell-price 4134
+    }
+
+    remedy "Whey Draught" {
+        kind "quick-draught"
+        heals 1070
+    }
+
+    item "Tether Mutton and Chive" {
+        rarity "common"
+        kind "food"
+        buy-price 6470
+        sell-price 1617
+    }
+
+    dish "Tether Mutton and Chive" {
+        savour "red-meat"
+        price 6470
+    }
+
+    item "Well Curd in Whey" {
+        rarity "common"
+        kind "food"
+        buy-price 6300
+        sell-price 1575
+    }
+
+    dish "Well Curd in Whey" {
+        savour "dairy"
+        price 6300
+    }
+
+    item "Soured Mare's Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 700
+        sell-price 175
+    }
+
+    drink "Soured Mare's Milk" {
+        kind "ale"
+        strength 120
+    }
+
+    item "Tanners' Milk Spirit" {
+        rarity "common"
+        kind "drink"
+        buy-price 1300
+        sell-price 325
+    }
+
+    drink "Tanners' Milk Spirit" {
+        kind "spirit"
+        strength 450
+    }
+}
+
+battle {
+    item "whey-draught" ability="drink-draught" mirrors-item="Whey Draught"
+}

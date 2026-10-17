@@ -1,0 +1,193 @@
+pack "world"
+
+trap "peat-hollow-sink" {
+    location "The Spread"
+    kind "pit"
+    difficulty 450
+    describe "A hollow in the sedge floored with soft peat under a skin of floating weed, deep enough to take a man to the chest and holding him by the legs; the herds walk round it, and the willow stands on both sides of it look the same."
+}
+
+trap "salt-crust-break" {
+    location "The Bends"
+    kind "pit"
+    difficulty 500
+    describe "The white crust on the floor of an old bend, sound under a boot at its edge and thin in the middle over soft silt, which takes a leg to the knee and gives it back slowly."
+}
+
+trap "suslik-hole-line" {
+    location "The Bends"
+    kind "pit"
+    difficulty 500
+    describe "A row of fist-wide holes in the sod, hidden between the tussocks, any one of which takes a foot to the knee and no one of which looks different from the rest."
+}
+
+trap "felt-cord-hock-snare" {
+    location "The East Grass"
+    kind "snare"
+    difficulty 550
+    describe "A cord of twisted felt pegged across a gazelle's trail at the height of a hock, set by a boy of the Well for a beast and left for the next walker."
+}
+
+trap "awn-drift-sink" {
+    location "The Shoulder"
+    kind "pit"
+    difficulty 550
+    describe "A drift of old seed-awns as deep as a thigh lying in a hollow of the ridge, over a split in the soft rock that takes a boot to the hip."
+}
+
+trap "earth-lip-hollow" {
+    location "Foal Bank"
+    kind "pit"
+    difficulty 600
+    describe "The trodden lip in front of the earth, packed hard on top over a hollow the she-wolf has dug out beneath it, which gives way under the first heavy step."
+}
+
+trap "tether-pin-bell-line" {
+    location "Night Camp"
+    kind "alarm"
+    difficulty 600
+    describe "A line of horsehair strung between iron tether pins at the height of a shin and hung with a dozen small horse-bells, which ring across the swell at a touch and carry to every ear in the grass."
+}
+
+trap "wet-turn-clay" {
+    location "The Horse Ramp"
+    kind "pit"
+    difficulty 650
+    describe "At the first wrong turn the packed floor of the ramp is wet clay over a drop to the passage below, with the sound of water under it and no drift of awns along its wall."
+}
+
+trap "bar-of-light-slit" {
+    location "The Halter Gallery"
+    kind "pit"
+    difficulty 700
+    describe "A bar of light lying across the floor of the gallery that is not light at all but a slit in the floor, with the drop to the ramp below showing through, set among the bars the windows throw."
+}
+
+trap "standing-water-tread" {
+    location "The Needle Stair"
+    kind "pit"
+    difficulty 750
+    describe "A skin of brown standing water lying in the hollow of a tread over a step that has gone, so that a foot put down in it goes through to the turn below."
+}
+
+hidden-room "fall-lee-hollow" {
+    location "The Spread"
+    difficulty 1250
+    describe "Under the north rim, in the lee of a willow stand where the drifting rain does not come, a flat of dry sedge with the brown thread of the Fall beating on the leaves overhead and the smell of peat all round it; six can lie in it."
+    rest
+}
+
+hidden-room "last-yurt-hearth" {
+    location "The East Grass"
+    difficulty 1300
+    describe "The outermost felt tent of the plain, a bowshot from the rim, whose household keeps its hearth and its door-flap open to anyone who comes over the grass from the Well; a rack of horsehair rope hangs inside the door, and the hearth is warm at any hour."
+    rest
+}
+
+hidden-room "bends-curb-bundle" {
+    location "The Bends"
+    difficulty 1350
+    describe "A bundle wrapped in felt and pushed into the wall of a well-curb in an old bend, left by a household that moved on in the dry weeks and did not come back for it. A little col lies in the fold."
+    cache col=2890
+}
+
+hidden-room "shoulder-skirt-gap" {
+    location "The Shoulder"
+    difficulty 1200
+    describe "A gap in the skirt of stones that herders have piled round the foot of the Stone Tent, a sitting-place out of the wind where the stones lie in a ring and the hush of the grass is a hand's breadth away and no louder than breath."
+    quiet
+}
+
+hidden-room "halter-gallery-jerboa-drift" {
+    location "The Halter Gallery"
+    difficulty 1400
+    describe "A drift of blown seed in the lee of a slit window, trodden into runs by many small hind feet and lined with chewed tail-cord, from which a hopping begins at dusk."
+    lair "Dusk Jerboa" count=3
+}
+
+chance-at "The Spread" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Bends" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The East Grass" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Shoulder" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Foal Bank" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Night Camp" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Horse Ramp" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Halter Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Needle Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "bends-well-curb-box" {
+    location "The Bends"
+    describe "A box of willow lath bound in horsehide is wedged behind the stones of a well-curb in the white hollow of an old bend, under a skin of salt that has grown over the join."
+    searching-min 700
+    book "Under the Tent Frame"
+    col 13100
+}
+
+chest "foal-bank-earth-cache" {
+    location "Foal Bank"
+    describe "Back in the cut of the bank, beyond the bones at the mouth of the earth, a box of willow is pushed into a niche of the soft rock and shut with a thong of horsehair, left by a household that lost a foal here and did not camp again."
+    searching-min 860
+    book "The Quill Cloak"
+    col 24800
+}
+
+chest "horse-ramp-wall-niche" {
+    location "The Horse Ramp"
+    describe "In the dry passage, at the height of a horse's head, a niche in the wall behind a peg holds a stave of river willow as long as a man, wrapped in a strip of felt and laid on a drift of awns."
+    searching-min 880
+    key "Spread Willow Stave"
+    col 36300
+}
+
+chest "halter-gallery-peg-box" {
+    location "The Halter Gallery"
+    describe "Behind the third peg of the true way a section of the wall is a plank of willow, and behind it a box of lath lies on its side with a halter-strap round it."
+    searching-min 940
+    book "Beneath the Hearth Ring"
+    col 47900
+}
+
+chest "night-camp-ash-cache" {
+    location "Night Camp"
+    describe "Under the ash of the hearth ring, between the three flat stones, a flat stone no bigger than a hand lies with a groove worn across it, wrapped in a strip of felt and left where the fire used to be."
+    searching-min 1080
+    key "Night Camp Hearth Stone"
+    col 59400
+}

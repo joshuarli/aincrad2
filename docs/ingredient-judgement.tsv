@@ -917,3 +917,35 @@ Black Tench	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Drip Shrimp	fish	27	dangerous-unless-prepared	food-poisoned		cook-through	Raw shrimp of the dark pools carry sickness and are cooked through.
 The Lamp Carp	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Shut Pike	fish	27	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Plain Horse Cut	red-meat	28	dangerous-unless-prepared	violent-sickness	400	cook-through	Horse meat taken fresh from a wild stud can carry trichinella worms and must be cooked through.
+Bustard Breast	fowl	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw bustard flesh carries salmonella and gut germs and is cooked through.
+Dried Mutton Strips	red-meat	28	safe-raw				Safe raw; analogue: air-dried mutton
+Hard Curd	dairy	28	safe-raw				Safe raw; analogue: dried curd
+Mare Milk	dairy	28	safe-raw				Safe raw; analogue: mare's milk
+Pan Tallow	spice	28	safe-raw				Safe raw; analogue: rendered mutton fat
+Salted Silverside	fish	28	safe-raw				Safe raw; analogue: salt-cured fish
+Curd Paste Bait	bait	28	safe-raw				Safe raw; analogue: curd paste
+Grasshopper Bait	bait	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw grasshoppers carry gut worms and are not eaten uncooked.
+Horse Gut Bait	bait	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw horse gut carries gut germs and worm eggs and is not eaten uncooked.
+Spread Loach	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Spread Crucian	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ford Dace	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ford Grayling	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lost Chub	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Lost Trout	fish	28	dangerous-unless-prepared	food-poisoned		cook-through	Trout from slow black water carry fluke cysts and tapeworm larvae and are cooked through.
+The Felt Carp	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Pole Fish	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wheatgrass Seed	grain	28	safe-raw				Safe raw; analogue: wheatgrass seed
+Plain Chive	greens	28	safe-raw				Safe raw; analogue: wild chive
+Plain Camas	greens	28	poisonous-raw	violent-sickness		none	Plain camas is a chive-leaved look-alike whose bulb sickens violently, raw or cooked, and has no smell of onion.
+Ring Champignon	mushroom	28	dangerous-unless-prepared	food-poisoned		cook-through	A raw fairy-ring champignon is tough and upsets the gut, and only a thorough cooking makes it safe.
+Ring Funnel	mushroom	28	poisonous-raw	violent-sickness		none	Ring funnel is a pale look-alike of the champignon whose poison sickens violently, raw or cooked.
+Sagewort Leaf	spice	28	safe-raw				Safe raw; analogue: sagebrush leaf
+Spread Sedge Root	greens	28	safe-raw				Safe raw; analogue: sedge rhizome
+Small Reed Shoot	greens	28	safe-raw				Safe raw; analogue: reed shoot
+Willow Rind	spice	28	safe-raw				Safe raw; analogue: willow bark
+Beard Lichen	greens	28	dangerous-unless-prepared	food-poisoned		soak	Raw beard lichen is bitter with a lichen acid that upsets the gut, and it is soaked in several changes of water before it is eaten.
+Saltwort	greens	28	safe-raw				Safe raw; analogue: saltwort
+Suslik Seed Hoard	grain	28	safe-raw				Safe raw; analogue: wild seed mix
+Plain Thyme	spice	28	safe-raw				Safe raw; analogue: wild thyme
+Dung Puffball	mushroom	28	safe-raw				Safe raw; analogue: young puffball

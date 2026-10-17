@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Plain Stallion. A wild stud, dun and heavy in the neck, with a band of mares the herders cannot catch; the herders hate him because their own mares go to his band. He kicks hard at the legs of whoever stands first and swings away across the plain.
+
+world {
+    monster "Plain Stallion" {
+        level 32
+        col-min 43500
+        col-max 45500
+        drop "Stallion Mane" chance=620 quantity=1
+        drop "Stallion Hoof" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "plain-stallion-head-up-ears-back"
+    cue "plain-stallion-haunches-dropping"
+    cue "plain-stallion-hind-hooves-leaving-the-ground"
+    cue "plain-stallion-neck-arching-to-the-flank"
+
+    // Both hind hooves thrown out low at the legs of the front rank, hard enough to buckle a knee, and the stud is already turning away.
+    ability "plain-stallion-low-iron-kick" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "hamstrung" ticks=84
+            }
+        }
+        telegraph at=0 cue="plain-stallion-head-up-ears-back" specificity=1
+        telegraph at=14 cue="plain-stallion-haunches-dropping" specificity=2
+        telegraph at=20 cue="plain-stallion-hind-hooves-leaving-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He swings his shoulder into the nearest fighter as he wheels, to knock the rank off its line before he goes.
+    ability "plain-stallion-wheeling-shoulder" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="plain-stallion-neck-arching-to-the-flank" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "plain-stallion-hooves" slot="jaws" natural=#true {
+        weapon family="stallion-hooves" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "plain-stallion-low-iron-kick"
+        grants "plain-stallion-wheeling-shoulder"
+    }
+
+    equipment "plain-stallion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // He kicks low at the front rank, slips aside and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.
+    species "plain-stallion" body="quadruped" doctrine="harry" bulk=1000 tags="beast quadruped skirmisher" mirrors-monster="Plain Stallion" {
+        attribute "might" 16
+        attribute "agility" 15
+        attribute "endurance" 15
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "plain-stallion-hooves"
+        natural "plain-stallion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "plain-stallion-head-up-ears-back" "the head thrown up and the ears laid back"
+    term "cue" "plain-stallion-haunches-dropping" "the haunches dropping under the body"
+    term "cue" "plain-stallion-hind-hooves-leaving-the-ground" "the hind hooves leaving the ground together"
+    term "cue" "plain-stallion-neck-arching-to-the-flank" "the neck arching round toward the flank of the rank"
+    term "ability" "plain-stallion-low-iron-kick" "low iron kick"
+    term "ability" "plain-stallion-wheeling-shoulder" "wheeling shoulder"
+    term "equipment" "plain-stallion-hooves" "hooves"
+    term "species" "plain-stallion" "plain stallion" plural="plain stallions"
+}

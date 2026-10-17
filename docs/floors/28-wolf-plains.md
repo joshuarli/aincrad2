@@ -463,3 +463,27 @@ was a camp dog that followed them out. The thumbs are for luck on a road.
   silverside up from Panareze, hard steel up from Holdweir, and sinew down from 30. The top of floor 27's
   stair opens at the Bank Door, in the cut bank below the Ford.
 - **Against the spine.** None.
+
+## As built
+
+Where the data departs from this book, and why.
+
+- **Six zones.** The Fall is not a seventh zone: it is the head of the Spread, with its lee hollow as a hidden room
+  of that zone. The Last Yurt is a vista and a hidden room of the East Grass. Lost Water is the water of the Shoulder,
+  where the field boss lies, and the Stone Tent is the labyrinth whose levels are the Horse Ramp, the Halter Gallery
+  and the Needle Stair; the Wind Court is the boss room.
+- **Game.** The Grass Hare is stalked on the East Grass, near Bitter Well, and the Well Grouse on the Bends. The
+  compiler cannot say a game's two hours of day, so the grouse is about all day; the Plain Gazelle keeps to spring,
+  the nearest the compiler comes to the weeks after the felting.
+- **The Cull Wolf** fights under the `skilled` doctrine, whose default target is the enemy fewest others are
+  pressing, so the wolf is not drawn to the lowest in health; the Steppe Eagle, under `carrion`, is. The wolf's own
+  moves are the hamstring bite and the snap at the open cut, both statuses on the bitten fighter.
+- **A step back** is not in the engine. The Plain Stallion, the Saker Falcon and the Dusk Jerboa break off as a
+  dodging stance, and Greymantle does not withdraw in Cull: he takes the leg and follows the blood with a second
+  move. Breaking his right forepaw brings the mantle-tuft away whole and does nothing else, since his bite rides the
+  head. The Sod Worm's plated head carries every strike it has, so breaking the snout takes them all away.
+- **The Kulan** fights under `bold`, which closes, so it comes in with its single kick and does not stand off.
+- **Cadence.** The Sod Worm in Under the Grass throws three ridge runs between strikes, and Greymantle in Downwind
+  five passes between flank takes, as the cooldowns and move lengths work out; neither is swept.
+- **Names.** The sedge root, eagle pinion and talon, reed shoot, tallow and silverside that floors 23 to 26 also took
+  carry a longer name here.
