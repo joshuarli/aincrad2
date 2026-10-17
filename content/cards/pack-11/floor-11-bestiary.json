@@ -1926,7 +1926,7 @@
         {
           "id": "down-ewe-head",
           "name": "head",
-          "type": "ewe-bunt",
+          "type": "ewe-poll",
           "power": 4,
           "channel": "blunt",
           "accuracy": 0,

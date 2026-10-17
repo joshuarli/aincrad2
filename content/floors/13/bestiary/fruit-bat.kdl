@@ -54,7 +54,7 @@ battle {
     }
 
     equipment "fruit-bat-wing" slot="jaws" natural=#true {
-        weapon family="wing-beat" power=4 channel="blunt" hands=0
+        weapon family="wing-buffet" power=4 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "fruit-bat-wind-buffet"
         grants "fruit-bat-rising-rake"

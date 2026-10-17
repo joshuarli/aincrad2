@@ -511,7 +511,7 @@
       "description": "The hob puts his weight behind the shoulder and leans, and whoever is in front leans back."
     },
     {
-      "card": "weapon-type", "id": "wing-beat", "name": "wing beats", "plural": "wing beats", "hands": 1, "reach": "short",
+      "card": "weapon-type", "id": "wing-buffet", "name": "wing beats", "plural": "wing beats", "hands": 1, "reach": "short",
       "channels": ["blunt"],
       "identity": "Wings beaten into a fighter's face and arms: a plain buffet that stings more than it hurts.",
       "basic_move": "wing-flap",
@@ -519,7 +519,7 @@
       "first_floor": 13
     },
     {
-      "card": "move", "id": "wing-flap", "name": "flap of the wings", "known_as": null, "user": "wing-beat", "kind": "basic",
+      "card": "move", "id": "wing-flap", "name": "flap of the wings", "known_as": null, "user": "wing-buffet", "kind": "basic",
       "channel": "blunt", "damage": 850, "accuracy": 3, "startup": 7, "active": 2, "recovery": 14, "stamina": 4, "cooldown": 0,
       "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
       "effects": [],
@@ -834,7 +834,7 @@
       "description": "The arms reach out stiffly and close on a sleeve or a wrist."
     },
     {
-      "card": "weapon-type", "id": "ewe-bunt", "name": "ewe's head", "plural": "ewes' heads", "hands": 1, "reach": "short",
+      "card": "weapon-type", "id": "ewe-poll", "name": "ewe's head", "plural": "ewes' heads", "hands": 1, "reach": "short",
       "channels": ["blunt"],
       "identity": "A hard head with no horn on it: a plain bunt and no charge.",
       "basic_move": "ewe-nudge",
@@ -842,7 +842,7 @@
       "first_floor": 11
     },
     {
-      "card": "move", "id": "ewe-nudge", "name": "bunt of the head", "known_as": null, "user": "ewe-bunt", "kind": "basic",
+      "card": "move", "id": "ewe-nudge", "name": "bunt of the head", "known_as": null, "user": "ewe-poll", "kind": "basic",
       "channel": "blunt", "damage": 850, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 4, "cooldown": 0,
       "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
       "effects": [],

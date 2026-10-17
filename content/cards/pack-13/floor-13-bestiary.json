@@ -2151,7 +2151,7 @@
         {
           "id": "fruit-bat-wing",
           "name": "wing",
-          "type": "wing-beat",
+          "type": "wing-buffet",
           "power": 5,
           "channel": "blunt",
           "accuracy": 2,
@@ -2246,7 +2246,7 @@
         {
           "id": "fig-moth-wings",
           "name": "wings",
-          "type": "wing-beat",
+          "type": "wing-buffet",
           "power": 1,
           "channel": "blunt",
           "accuracy": 0,

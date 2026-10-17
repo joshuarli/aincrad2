@@ -3,7 +3,7 @@
 
 battle {
     // Wings beaten into a fighter's face and arms: a plain buffet that stings more than it hurts.
-    family "wing-beat" {
+    family "wing-buffet" {
         ability "wing-flap"
     }
 
@@ -19,9 +19,9 @@ battle {
 }
 
 text {
-    term "family" "wing-beat" "wing beats"
+    term "family" "wing-buffet" "wing beats"
     term "ability" "wing-flap" "flap of the wings"
-    verbs "wing-beat" family="wing-beat" {
+    verbs "wing-buffet" family="wing-buffet" {
         tier 0 "clipped" "glanced off"
         tier 1 "buffeted" "flapped at" "beat at"
         tier 2 "buffeted" "flapped at" "beat at"

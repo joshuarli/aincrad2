@@ -278,7 +278,7 @@ family "dead-clutch" 18
 ability "dead-clutch-grab" 130
 family "digger-axe" 19
 ability "digger-chop" 131
-family "ewe-bunt" 20
+family "ewe-poll" 20
 ability "ewe-nudge" 132
 family "hedger-billhook" 21
 ability "hedger-chop" 133
@@ -361,7 +361,7 @@ family "tongue" 43
 ability "tongue-flick" 164
 ability "tongue-whip" 165
 ability "tongue-snare" 166
-family "wing-beat" 44
+family "wing-buffet" 44
 ability "wing-flap" 167
 cue "rapier-narrow-guard" 124
 cue "needle-line-flash" 125

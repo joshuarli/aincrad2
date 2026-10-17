@@ -1034,7 +1034,7 @@
         {
           "id": "leaf-moth-wings",
           "name": "wings",
-          "type": "wing-beat",
+          "type": "wing-buffet",
           "power": 2,
           "channel": "blunt",
           "accuracy": 4,

@@ -3,7 +3,7 @@
 
 battle {
     // A hard head with no horn on it: a plain bunt and no charge.
-    family "ewe-bunt" {
+    family "ewe-poll" {
         ability "ewe-nudge"
     }
 
@@ -19,9 +19,9 @@ battle {
 }
 
 text {
-    term "family" "ewe-bunt" "ewe's head"
+    term "family" "ewe-poll" "ewe's head"
     term "ability" "ewe-nudge" "bunt of the head"
-    verbs "ewe-bunt" family="ewe-bunt" {
+    verbs "ewe-poll" family="ewe-poll" {
         tier 0 "clipped" "glanced off"
         tier 1 "bunted" "butted" "nudged"
         tier 2 "bunted" "butted" "nudged"
