@@ -1,0 +1,245 @@
+// Imported from content cards.
+// The weapons and armor of floor 21: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A short axe with a birch helve, the bit ground to a sliver of Kemble steel and the poll bored for a thong; the burner fells his charge of stems with it and takes the bark off the log with the back of the head.
+    item "Burner's Felling Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 17730
+        sell-price 5910
+    }
+
+    // A birch stave as long as a man with a flat spade of iron socketed to the end, the tool that slips under the bark at the sap-run and lifts the sheet off the stem like a sleeve; the edge is not sharp and the point is.
+    item "Peeler's Spud" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 18110
+        sell-price 6037
+    }
+
+    // The long hook that the watcher of a kiln keeps by the vent, to draw a charred stem out of the fire or a plug out of a door; the beak is turned so that it takes a limb or a shield arm off line as it takes a log.
+    item "Burner's Vent Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 18490
+        sell-price 6163
+    }
+
+    // A narrow knife with a handle of birch burl, kept by every household for the notch in the twig on the morning of the sap-run and for the cut round a stem at the peeling; the edge is a hair and is kept so.
+    item "Spile Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 18870
+        sell-price 6290
+    }
+
+    // A bow of a single birch stave backed with elk sinew laid on in hot glue and bound in tarred bast, drawn to the ear and slow to draw; it is for what stands off, or stoops, and a party that has one is glad of it when a hawk is in the stems.
+    item "Birch Stave Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 340
+        buy-price 19250
+        sell-price 6417
+    }
+
+    // The paddle that stirs the tar on a pit's floor, a pole of birch with a blade at the end black to the shoulder; it is held in two hands, it strikes with the flat, and nothing sticks to it that was not meant to.
+    item "Tar Paddle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 19630
+        sell-price 6543
+    }
+
+    // A mallet with a head cut from a birch butt and banded in iron, made to knock the clay plugs out of a kiln's low doors and to strike the Plate when a kiln blows; the head is as heavy as a ham and about as quick.
+    item "Door-Plate Mallet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 20010
+        sell-price 6670
+    }
+
+    // A club cut whole from a birch burl, the knot left on the head for weight and the grain curled so tight that it rings; the peelers keep one on the dray for the ponies, and the wolves at a pit have not been told it is not a weapon.
+    item "Burl Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 20390
+        sell-price 6797
+    }
+
+    // A bow of the two longest tines of the oldest rack on the floor, spliced at the grip and backed with the bull's own sinew; it draws like a rack being turned, and there is no stooping bird it does not reach.
+    item "Old Bull Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 39800
+    }
+
+    // The hide of the Lodge Mother's shoulders, thick with the underfur that no water has ever reached, cut into a mantle and hung from a collar of tarred bark; it sheds a wave, a bite and a cold wind the way her back shed the pond.
+    item "Lodge Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 25700
+    }
+
+    // Bracers of elk hide tanned in birch bark until they are red and curried with tar to keep the wet and the lice out, laced at the forearm with a thong of the same hide; they smell of the stand the elk was cut from.
+    item "Red Elk Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 404
+        buy-price 64300
+        sell-price 21433
+    }
+
+    // Leggings of roe hide, bark-tanned and curried with tar until they are black to the knee, made to take the wet of Bitten Ford and the nip of a pike without being the worse for either.
+    item "Tar-Curried Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 71800
+        sell-price 23933
+    }
+
+}
+
+battle {
+    equipment "burners-felling-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Burner's Felling Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "peelers-spud" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Peeler's Spud" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "burners-vent-hook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Burner's Vent Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "spile-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Spile Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "birch-stave-bow" slot="main-hand" integrity=340 encumbrance=3 mirrors-item="Birch Stave Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "tar-paddle" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Tar Paddle" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "door-plate-mallet" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Door-Plate Mallet" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "burl-club" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Burl Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "old-bull-bow" slot="main-hand" integrity=372 encumbrance=3 mirrors-item="Old Bull Bow" {
+        weapon family="bow" power=35 channel="pierce" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=6
+    }
+
+    equipment "lodge-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Lodge Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+        }
+    }
+
+    equipment "red-elk-bracers" slot="arms" integrity=404 encumbrance=3 mirrors-item="Red Elk Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "tar-curried-leggings" slot="legs" integrity=396 encumbrance=4 mirrors-item="Tar-Curried Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "burners-felling-axe" "Burner's Felling Axe"
+    term "equipment" "peelers-spud" "Peeler's Spud"
+    term "equipment" "burners-vent-hook" "Burner's Vent Hook"
+    term "equipment" "spile-knife" "Spile Knife"
+    term "equipment" "birch-stave-bow" "Birch Stave Bow"
+    term "equipment" "tar-paddle" "Tar Paddle"
+    term "equipment" "door-plate-mallet" "Door-Plate Mallet"
+    term "equipment" "burl-club" "Burl Club"
+    term "equipment" "old-bull-bow" "Old Bull Bow"
+    term "equipment" "lodge-mantle" "Lodge Mantle"
+    term "equipment" "red-elk-bracers" "Red Elk Bracers"
+    term "equipment" "tar-curried-leggings" "Tar-Curried Leggings"
+}

@@ -1,0 +1,316 @@
+world {
+    item "Sap Sugar" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 680
+        sell-price 170
+    }
+
+    ingredient "Sap Sugar" {
+        group "sweet"
+        from how="quest" id="pelts-before-the-thaw"
+    }
+
+    item "Sap Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 345
+        sell-price 86
+    }
+
+    ingredient "Sap Bait" {
+        group "bait"
+        from how="shop" id="pitchfall-general"
+    }
+
+    item "Lily Root Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 345
+        sell-price 86
+    }
+
+    ingredient "Lily Root Bait" {
+        group "bait"
+        from how="forage" id="The Held Water"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "bark-baked-perch" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bark-Baked Perch" qty=1
+        difficulty 464
+        minutes 70
+        ingredient "Held Perch" 2
+        ingredient "Pond Pollen" 1
+        ingredient "Salt" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "The Spile House Table"
+    }
+
+    recipe "roe-with-cowberry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roe with Cowberry" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Venison" 2
+        ingredient "Knoll Cowberry" 2
+        ingredient "Salt" 1
+        ingredient "Cooking Oil" 1
+        servings 3
+        in-book "The Spile House Table"
+    }
+
+    item "Bark Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 480
+        sell-price 120
+    }
+
+    dish "Bark Bread" {
+        savour "grain"
+        price 480
+        keeps #true
+    }
+
+    recipe "bark-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bark Bread" qty=1
+        difficulty 452
+        minutes 90
+        ingredient "Flour" 2
+        ingredient "Bast Meal" 2
+        ingredient "Leaven" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Spile House Table"
+    }
+
+    item "Dried Boletes" {
+        rarity "common"
+        kind "food"
+        buy-price 732
+        sell-price 183
+    }
+
+    dish "Dried Boletes" {
+        savour "greens"
+        price 732
+        keeps #true
+    }
+
+    recipe "dried-boletes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dried Boletes" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Birch Bolete" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Spile House Table"
+    }
+
+    item "Hare in Rowan Jelly" {
+        rarity "common"
+        kind "food"
+        buy-price 4200
+        sell-price 1050
+    }
+
+    dish "Hare in Rowan Jelly" {
+        savour "red-meat"
+        price 4200
+    }
+
+    recipe "hare-in-rowan-jelly" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Rowan Jelly" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Frost Rowan" 2
+        ingredient "Spout Sap" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Spile House Table"
+    }
+
+    item "Crucian and Turnip Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 4050
+        sell-price 1012
+    }
+
+    dish "Crucian and Turnip Pottage" {
+        savour "fish"
+        price 4050
+    }
+
+    recipe "crucian-and-turnip-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crucian and Turnip Pottage" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Cut Crucian" 1
+        ingredient "Cut Roach" 1
+        ingredient "Turnips" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Spile House Table"
+    }
+
+    item "Carr Hen with Cherries" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12600
+        sell-price 3150
+    }
+
+    dish "Carr Hen with Cherries" {
+        savour "red-meat"
+        price 12600
+    }
+
+    recipe "carr-hen-with-cherries" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Carr Hen with Cherries" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Carr Cherry" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Spile House Table"
+    }
+
+    item "Pike in Pollen Crust" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12900
+        sell-price 3225
+    }
+
+    dish "Pike in Pollen Crust" {
+        savour "fish"
+        price 12900
+    }
+
+    recipe "pike-in-pollen-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pike in Pollen Crust" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Held Pike" 2
+        ingredient "Pond Pollen" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Spile House Table"
+    }
+
+    item "Burn Trout in Sap" {
+        rarity "rare"
+        kind "food"
+        buy-price 21500
+        sell-price 5375
+    }
+
+    dish "Burn Trout in Sap" {
+        savour "fish"
+        price 21500
+    }
+
+    recipe "burn-trout-in-sap" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Burn Trout in Sap" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Burn Trout" 2
+        ingredient "Spout Sap" 1
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Spile House Table"
+    }
+
+    item "The Sap-Run Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 21500
+        sell-price 5375
+    }
+
+    dish "The Sap-Run Table" {
+        savour "fish"
+        price 21500
+    }
+
+    recipe "the-sap-run-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Sap-Run Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Thaw Trout" 1
+        ingredient "The Slab Bream" 1
+        ingredient "Venison" 2
+        ingredient "Frost Rowan" 2
+        ingredient "Knoll Cowberry" 3
+        ingredient "Spout Sap" 2
+        step "boil"
+        servings 12
+        in-book "The Spile House Table"
+    }
+
+    recipe "sap-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Sap Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Spout Sap" 6
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Sap, Rowan and Cup"
+    }
+
+    recipe "rowan-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Rowan Cup" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Frost Rowan" 2
+        ingredient "Sugar" 1
+        step "boil"
+        in-book "Sap, Rowan and Cup"
+    }
+}

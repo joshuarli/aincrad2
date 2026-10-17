@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 21: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Pitch-Lint Bandage" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6500
+        sell-price 1625
+    }
+
+    remedy "Pitch-Lint Bandage" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Cowberry Sap Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6200
+        sell-price 1550
+    }
+
+    remedy "Cowberry Sap Cordial" {
+        kind "slow-draught"
+        heals 1650
+    }
+
+    item "Pollen Vinegar Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 11900
+        sell-price 2975
+    }
+
+    remedy "Pollen Vinegar Antidote" {
+        kind "antidote"
+    }
+
+    item "Pollen Dust Tonic" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14200
+        sell-price 3550
+    }
+
+    remedy "Pollen Dust Tonic" {
+        kind "tonic"
+    }
+
+    item "Kiln Tar Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6600
+        sell-price 1650
+    }
+
+    remedy "Kiln Tar Flask" {
+        kind "fire-flask"
+    }
+
+    item "Bark Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6200
+        sell-price 1550
+    }
+
+    remedy "Bark Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+
+battle {
+    item "pitch-lint-bandage" ability="bind-wound" mirrors-item="Pitch-Lint Bandage"
+    item "cowberry-sap-cordial" ability="drink-slow-draught" mirrors-item="Cowberry Sap Cordial"
+    item "pollen-vinegar-antidote" ability="drink-antidote" mirrors-item="Pollen Vinegar Antidote"
+    item "pollen-dust-tonic" ability="drink-tonic" mirrors-item="Pollen Dust Tonic"
+    item "kiln-tar-flask" ability="throw-flask" mirrors-item="Kiln Tar Flask"
+    item "bark-smoke-pot" ability="throw-smoke" mirrors-item="Bark Smoke Pot"
+}

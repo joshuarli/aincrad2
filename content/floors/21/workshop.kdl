@@ -1,0 +1,911 @@
+world {
+    material "Dam Beaver Pelt" {
+        stock "hide"
+        worth 57
+    }
+
+    material "Vole Down" {
+        stock "fibre"
+        worth 59
+    }
+
+    material "Bull Elk Hide" {
+        stock "hide"
+        worth 60
+    }
+
+    material "Cow Elk Hide" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Mink Pelt" {
+        stock "hide"
+        worth 63
+    }
+
+    material "Ermine Pelt" {
+        stock "hide"
+        worth 65
+    }
+
+    material "Kiln Wolf Pelt" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Sooty Fox Brush" {
+        stock "fibre"
+        worth 68
+    }
+
+    material "Stoop Feather" {
+        stock "fibre"
+        worth 69
+    }
+
+    material "Ash Raven Quill" {
+        stock "fibre"
+        worth 71
+    }
+
+    material "Owl Down" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Grouse Wing Feather" {
+        stock "fibre"
+        worth 74
+    }
+
+    material "Pike Skin" {
+        stock "hide"
+        worth 75
+    }
+
+    material "Chisel Tooth" {
+        stock "bone"
+        worth 111
+    }
+
+    material "Rack Tine" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Elk Hoof Horn" {
+        stock "bone"
+        worth 132
+    }
+
+    material "Kiln Wolf Fang" {
+        stock "bone"
+        worth 143
+    }
+
+    material "Needle Claw" {
+        stock "bone"
+        worth 153
+    }
+
+    material "Heavy Raven Bill" {
+        stock "bone"
+        worth 164
+    }
+
+    material "Pike Tooth" {
+        stock "bone"
+        worth 175
+    }
+
+    key "Lodge Mother's Tail Scute" {
+        from how="boss-part" id="The Lodge Mother"
+        harvest part="tail" state="broken"
+        chance 1000
+    }
+
+    key "Ashrack's Long Tine" {
+        from how="boss-part" id="Ashrack The Standing Bull"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    item "Unburned Wolf Pelt" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Unburned Wolf Pelt" {
+        from how="drop" id="Kiln Wolf"
+        harvest part="body" state="intact"
+        chance 300
+    }
+
+    item "Whole Elk Rack" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Whole Elk Rack" {
+        from how="drop" id="Rut Elk"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    item "Goshawk's Gap Feather" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Goshawk's Gap Feather" {
+        from how="drop" id="Birch Goshawk"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Thaw Trout Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Thaw Trout Fin" {
+        from how="fish" id="The Burn"
+        chance 1000
+    }
+
+    item "Slab Bream Plate" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Slab Bream Plate" {
+        from how="fish" id="The Held Water"
+        chance 1000
+    }
+
+    item "Locked Racks" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Locked Racks" {
+        from how="chest" id="peeled-row-locked-racks"
+        chance 1000
+    }
+
+    item "Alder Spile Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Alder Spile Stave" {
+        from how="chest" id="the-char-floor-ash-cache"
+        chance 1000
+    }
+
+    item "Sap-Run Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sap-Run Stone" {
+        from how="quest" id="quills-for-the-burn-tallies"
+        chance 1000
+    }
+
+    item "Pit-Door Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pit-door-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Pit-Door Halberd" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Count"
+    }
+
+    item "Tar-Edge Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tar-edge-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Tar-Edge Sword" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Iron by the Count"
+    }
+
+    item "Sap-Run Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sap-run-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Sap-Run Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Iron by the Count"
+    }
+
+    item "Burl-Head Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-burl-head-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Burl-Head Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Tine-Tipped Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tine-tipped-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Tine-Tipped Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Count"
+    }
+
+    item "Elk-Hide Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-elk-hide-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Elk-Hide Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Red Hide and Tar"
+    }
+
+    item "Peeler's Bark Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-peelers-bark-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Peeler's Bark Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Red Hide and Tar"
+    }
+
+    item "Tarred Bark Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tarred Bark Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-tarred-bark-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Tarred Bark Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Hooded Kiln Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hooded Kiln Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-hooded-kiln-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Hooded Kiln Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Iron by the Count"
+    }
+
+    item "Spile Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Spile Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-spile-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Spile Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Burner's Long Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-burners-long-hook" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Burner's Long Hook" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        in-book "A Hook for the Vent"
+    }
+
+    item "Rack-Tine Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rack-tine-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rack-Tine Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Whole Elk Rack" 1
+        in-book "Tine and Pick"
+    }
+
+    item "Gap-Fletch Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-gap-fletch-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Gap-Fletch Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Goshawk's Gap Feather" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Scute-Faced Jerkin" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scute-faced-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Scute-Faced Jerkin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Lodge Mother's Tail Scute" 1
+        in-book "Scute and Hood"
+    }
+
+    item "Wolf-Pelt Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wolf-pelt-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Wolf-Pelt Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1311
+        fuel "fibre" 253
+        part "fittings" 1
+        key "Unburned Wolf Pelt" 1
+        in-book "Scute and Hood"
+    }
+
+    item "Locked Rack Mantel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Locked Rack Mantel" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-locked-rack-mantel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Locked Rack Mantel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Locked Racks" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Plate-Stone Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Plate-Stone Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-plate-stone-lamp" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Plate-Stone Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 872
+        fuel "bone" 162
+        part "fittings" 1
+        key "Sap-Run Stone" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Burner's Long Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Burner's Long Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Thaw Trout"
+        opens "The Slab Bream"
+    }
+
+    recipe "make-burners-long-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Burner's Long Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Alder Spile Stave" 1
+        in-book "Birch and Tar"
+    }
+
+    item "Thaw Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Thaw Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-thaw-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Thaw Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Thaw Trout Fin" 1
+        ingredient "Pond Pollen" 2
+        ingredient-of "fruit" 3
+        in-book "Sap, Rowan and Cup"
+    }
+
+    item "Long-Tine Spear" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "spear"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-long-tine-spear" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Long-Tine Spear" qty=1
+        difficulty 950
+        minutes 480
+        fuel "bone" 1296
+        fuel "metal" 215
+        part "haft" 1
+        part "grip" 1
+        key "Ashrack's Long Tine" 1
+        key "Slab Bream Plate" 1
+        in-book "The Standing Bull"
+    }
+
+    item "Roe-Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-roe-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Roe-Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Red Hide and Tar"
+    }
+
+    item "Bark Plank Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bark-plank-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Bark Plank Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 440
+        fuel "hide" 120
+        in-book "Red Hide and Tar"
+    }
+
+    recipe "shape-birch-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Birch and Tar"
+    }
+
+    recipe "fit-door-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron by the Count"
+    }
+}
+
+battle {
+    equipment "pit-door-halberd" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Pit-Door Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "tar-edge-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Tar-Edge Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "sap-run-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Sap-Run Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "burl-head-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Burl-Head Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "tine-tipped-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Tine-Tipped Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "elk-hide-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Elk-Hide Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "peelers-bark-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Peeler's Bark Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "burners-long-hook" slot="main-hand" integrity=360 encumbrance=4 mirrors-item="Burner's Long Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "rack-tine-pick" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Rack-Tine Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "gap-fletch-bow" slot="main-hand" integrity=360 encumbrance=3 mirrors-item="Gap-Fletch Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=170 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "scute-faced-jerkin" slot="torso" integrity=440 encumbrance=8 mirrors-item="Scute-Faced Jerkin" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "wolf-pelt-hood" slot="head" integrity=430 encumbrance=4 mirrors-item="Wolf-Pelt Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 7
+            protection "fire" 1
+        }
+    }
+
+    equipment "long-tine-spear" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Long-Tine Spear" {
+        weapon family="spear" power=37 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "roe-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Roe-Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "bark-plank-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Bark Plank Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "pit-door-halberd" "Pit-Door Halberd"
+    term "equipment" "tar-edge-sword" "Tar-Edge Sword"
+    term "equipment" "sap-run-hatchet" "Sap-Run Hatchet"
+    term "equipment" "burl-head-maul" "Burl-Head Maul"
+    term "equipment" "tine-tipped-spear" "Tine-Tipped Spear"
+    term "equipment" "elk-hide-gloves" "Elk-Hide Gloves"
+    term "equipment" "peelers-bark-cap" "Peeler's Bark Cap"
+    term "equipment" "burners-long-hook" "Burner's Long Hook"
+    term "equipment" "rack-tine-pick" "Rack-Tine Pick"
+    term "equipment" "gap-fletch-bow" "Gap-Fletch Bow"
+    term "equipment" "scute-faced-jerkin" "Scute-Faced Jerkin"
+    term "equipment" "wolf-pelt-hood" "Wolf-Pelt Hood"
+    term "equipment" "long-tine-spear" "Long-Tine Spear"
+    term "equipment" "roe-hide-jerkin" "Roe-Hide Jerkin"
+    term "equipment" "bark-plank-cap" "Bark Plank Cap"
+}

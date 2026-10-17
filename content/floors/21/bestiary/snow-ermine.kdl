@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Snow Ermine. The stoat of the north, brown in summer and white on snow with a black tip to its tail that is the one thing to see on a white ground. It takes voles, young hares and the chicks of the hen.
+
+world {
+    monster "Snow Ermine" {
+        level 24
+        col-min 29900
+        col-max 31300
+        drop "Ermine Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "snow-ermine-black-tail-tip"
+    cue "snow-ermine-body-flattening"
+    cue "snow-ermine-already-biting"
+
+    // It goes at the throat of the one it has chosen and holds there, and the bite opens a long bleed.
+    ability "snow-ermine-throat-grip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=240
+            }
+        }
+        telegraph at=0 cue="snow-ermine-black-tail-tip" specificity=1
+        telegraph at=6 cue="snow-ermine-body-flattening" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // It does not let go when it has bitten enough, and the second bite lands in the first one's wound.
+    ability "snow-ermine-past-hunger" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=240
+            }
+        }
+        telegraph at=0 cue="snow-ermine-already-biting" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "snow-ermine-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "snow-ermine-throat-grip"
+        grants "snow-ermine-past-hunger"
+    }
+
+    equipment "snow-ermine-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Its bite opens a long bleed, and the second bite lands in the first one's wound; kill the ermine or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.
+    species "snow-ermine" body="tailed-quadruped" doctrine="skilled" bulk=60 tags="beast tailed-quadruped ambusher" mirrors-monster="Snow Ermine" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snow-ermine-teeth"
+        natural "snow-ermine-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snow-ermine-black-tail-tip" "a black tail tip flicking on the white ground"
+    term "cue" "snow-ermine-body-flattening" "the long white body flattening to the snow"
+    term "cue" "snow-ermine-already-biting" "the ermine hanging on with its teeth already set"
+    term "ability" "snow-ermine-throat-grip" "throat grip"
+    term "ability" "snow-ermine-past-hunger" "past hunger"
+    term "equipment" "snow-ermine-teeth" "teeth"
+    term "species" "snow-ermine" "snow ermine" plural="snow ermines"
+}
