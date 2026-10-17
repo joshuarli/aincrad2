@@ -111,5 +111,5 @@ dwelling "The Foot Wall House" {
     feature "view"
     furnish-slots 8
     describe "The house built against the lowest wall on the floor, from the stones of the first fall of that wall, with a cellar under it cut into the hill, a kitchen with an oven, a bench and a window over the Spill and the cloud beyond it."
-    drawback "The wall behind the house is the one that stands over the Spill, and when the drop comes the whole floor's fruit is carried past the door."
+    drawback "The wall behind the house is the one that stands over the Spill, and the Yard's whole pressing and drying goes by the door from the first light of the drop."
 }

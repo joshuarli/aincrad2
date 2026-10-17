@@ -9,6 +9,9 @@ floor-life "13" {
     weather "fog" 80
     weather-note "In the dry weeks a fine brown dust comes over the rim from the cut faces above and browns the light, and in the weeks after the drop every path is a skin of crushed fruit that sticks to a boot and draws wasps."
     scarce "wood"
+    tempering-key "Paper Queen's Sting"
+    tempering-key "Roost Mother's Thumb-Claw"
+    tempering-key "Wall Boar's Tusk"
 }
 
 location "Venn's Yard" {
@@ -40,7 +43,7 @@ location "Lisle's Wall" {
 }
 
 edge "floor-13-stair" {
-    from "Corbet Great Chamber"
+    from "The Great Chamber"
     to "Venn's Yard"
     minutes 10
     hidden #false
@@ -78,6 +81,45 @@ town "Lisle's Wall" {
     grocer-lacks "Cream"
     grocer-lacks "Milk"
     grocer-lacks "Butter"
+}
+
+vista "The Terrace Gate" {
+    location "Tarrant's Flights"
+    describe "At the lip of the Head the highest wall on the floor has a fig grown up through it and split in two, and in the gap hangs a gate of five olive bars on a cane lattice, on iron pintles the fig has grown round, with nothing on either side that needs shutting; in a wind it swings to, knocks once on its post and the latch drops by its own weight. At noon, with the light square on every wall below, the whole hill is ruled in pale lines, one wall under another down to the white of the cloud."
+    best-at "noon"
+}
+
+vista "The First Bowl" {
+    location "The First Terrace"
+    describe "The first channel ends at a stone spout in the foot of the oldest wall, and the water drops a hand's depth from its pitted lip into a bowl cut in a block and answers with a short hollow note like a hen's throat; every other bowl on the floor is cut to this one's shape, and every one of them sounds a little differently."
+    best-at "rain"
+}
+
+errand "paper-for-the-trays" {
+    title "Paper for the Trays"
+    giver "Venn's Yard"
+    summary "The Yard lines its trays with sheet paper beaten from the grey nests of the orchard, so that split fruit does not stick to the cane, and the stock the dryers laid in is gone. They pay for four pieces of nest paper and two stalks to peg the sheets down."
+    needs "Fig Nest Paper" 4
+    needs "Fig Nest Stalk" 2
+    reward-col 2980
+}
+
+errand "bars-for-the-menders" {
+    title "Bars for the Menders"
+    giver "Lisle's Wall"
+    summary "The menders lose a bar into the earth every time a wall comes down, and the wall boars root them out again with the grubs. They pay for three bar ends turned up by the boars and for the bristle to make the mortar brushes, which is the only fibre the Wall has of its own."
+    needs "Mender's Bar End" 3
+    needs "Wall Boar Bristle" 4
+    reward-col 4300
+}
+
+errand "hide-for-the-yard" {
+    title "Hide for the Yard"
+    giver "Venn's Yard"
+    summary "There is no oak on the floor to tan with, so the Yard's saddler dresses hide in olive oil, and asks for the skins of the adders of the walls and of the boars drunk in the hollows to work on."
+    needs "Brown Adder Skin" 4
+    needs "Windfall Boar Hide" 3
+    reward-col 3970
 }
 
 vendor "venns-yard-tavern" {

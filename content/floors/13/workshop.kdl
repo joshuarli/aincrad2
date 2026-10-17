@@ -98,4 +98,22 @@ world {
         stock "hide"
         worth 128
     }
+
+    key "Paper Queen's Sting" {
+        from how="boss-part" id="The Paper Queen"
+        harvest part="abdomen" state="broken"
+        chance 1000
+    }
+
+    key "Roost Mother's Thumb-Claw" {
+        from how="boss-part" id="The Roost Mother"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Wall Boar's Tusk" {
+        from how="drop" id="Wall Boar"
+        harvest part="head" state="broken"
+        chance 250
+    }
 }
