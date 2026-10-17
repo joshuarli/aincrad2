@@ -362,8 +362,8 @@ Design reasons the content does not state:
   60, which has no iron of its own. Potted char, in jars sealed under butter, goes up and down the stratum.
 - Salvage comes down: old lead pipe one stair from the arcades of 62, with sinter stone to cap the quays and lime for
   plaster; brass fittings from the fountains of the Walks of 64 three, lead sheet stripped from the roofs of the lower
-  wards of 65 four, harness iron five from the upper wards of 66 and bronze seven from the figures of 68. The gilt is
-  burnt off the brass for the leaf.
+  wards of 65 four, harness iron and brass five from the upper wards of 66 and bronze seven from the figures of 68.
+  The gilt is burnt off the brass for the leaf.
 - What Selmburg buys it buys from somewhere named. Silk thread and the dye cakes, indigo and lac, come up eleven
   stairs from Algade on 50, which takes the first of every bale of Palebank's hanks and Floria's cake and passes the
   rest on. The yellow Selmburg lacks comes up one stair in dyed wool and thread from the Dyers' Steps on 60, and the

@@ -448,7 +448,7 @@ Nobody on the floor saw them hung, and the Book has two pages of arms that no ho
   the sketch's dead of "the hall" are in the Marshal's Hall, roofless at the lower end. The Standard Tower stands in
   the core and is entered from the Walk at a corner tower, by a stair inside a wall that runs in from it. The Rider
   keeps one reach, not the whole walk. The dead sit by day and rise for a drawn blade, a run or their hour, as book 65
-  has it. Brass goes down with the iron to Selmburg, which the sketch's trade table lists and book 61 does not.
+  has it. Brass goes down with the iron to Selmburg, as the sketch's trade table and book 61 have it.
 - **Against the neighbours.** Book 65's assumptions all hold: the hall of 66 keeps the table and the wall; the
   cisterns are lead-lined and empty by siphon, so their overflow comes down the face of the keep; the banners aired
   are clean where the Wall Stair's are rotted; the iron door at the head of the Charnel Stair opens on a stair to
