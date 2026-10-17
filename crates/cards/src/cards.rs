@@ -734,6 +734,22 @@ pub struct Inventory {
     pub creature_kinds: Vec<String>,
     /// The statuses that do harm to whoever bears them: they bind, tire, sap or hurt.
     pub harmful_statuses: Vec<String>,
+    /// Each weapon family's techniques, with the tags a doctrine's rules can ask for.
+    pub families: Vec<Family>,
+    /// Each doctrine with the tags its rules ask for.
+    pub doctrines: Vec<Doctrine>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Family {
+    pub name: String,
+    pub moves: Vec<(String, Vec<String>)>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Doctrine {
+    pub name: String,
+    pub tags: Vec<String>,
 }
 
 const ROLE_TAGS: [&str; 11] = ["fodder", "skirmisher", "bruiser", "packhunter", "ambusher", "guardian", "caster", "swarm", "elite", "fieldboss", "boss"];
@@ -848,6 +864,8 @@ impl Inventory {
                 let kinds: BTreeSet<&str> = battle.species.iter().filter(|species| species.mirrors.is_some() || tags(species).contains(&"boss")).flat_map(tags).filter(|tag| !ROLE_TAGS.contains(tag)).collect();
                 kinds.into_iter().map(str::to_owned).collect()
             },
+            families: battle.families.iter().map(|family| Family { name: family.name.clone(), moves: family.abilities.iter().map(|id| { let ability = &battle.abilities[id.index()]; (ability.name.clone(), ability.tags.iter().map(|tag| battle.tags[tag.index()].clone()).collect()) }).collect() }).collect(),
+            doctrines: battle.doctrines.iter().map(|doctrine| Doctrine { name: doctrine.name.clone(), tags: doctrine.rules.iter().filter_map(|rule| match rule.ability { a2_battle::pack::AbilityRef::Tag(tag) => Some(battle.tags[tag.index()].clone()), a2_battle::pack::AbilityRef::Id(_) => None }).collect() }).collect(),
             harmful_statuses: battle.statuses.iter().filter(|status| status.control || status.no_act || status.no_move || status.helpless || !status.periodic.is_empty() || !status.impairs.is_empty() || status.modifiers.iter().any(|modifier| modifier.amount < 0)).map(|status| status.name.clone()).collect(),
         }
     }

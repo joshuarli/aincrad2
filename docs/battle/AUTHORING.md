@@ -365,6 +365,17 @@ reach is dead weight. Each point below is what the engine does with the shipped 
   `honorable`, `duelist`, `lurk`, `herd` and `carrion`; `cautious`, `wolf-pack`, `vanguard`,
   `captain`, `support`, `medic` and `mob` never throw a skill. Choose the doctrine for the moves
   the creature has, or the moves for the doctrine.
+- **A weapon family's moves come before a creature's own.** Whatever weapon a creature fights
+  with grants every move of its family (`family` in `arsenal/`), natural weapon or not, and a
+  `tag:` rule takes the lowest ability id among the legal moves with the tag. The ids of the
+  families in `arsenal/` are written before any floor's, so a creature with a natural horn that
+  also has its own heavy move throws the horn's `horn-charge` whenever it is ready and its own
+  only while that one cools down; the same holds for `skill`, `area` and `basic`. A weapon held
+  in the hand goes before every natural one, whatever the ids. The import of a floor above the
+  tenth names each such move in its notes (`comes out second under the doctrine`); a boss is not
+  affected, because its phase doctrines name its moves by id. To make a signature move the one
+  that fires, give the creature a weapon type of its own whose moves it is, or give the move a
+  kind that the family has none of and the doctrine names.
 - **A boss phase lists its moves by damage, highest first.** The import writes one rule for
   each move of the phase that is not basic or defensive, with no `when`, then `tag:basic`. The
   first rule whose move is legal fires every time, so a move with a `cooldown` of 0 and the

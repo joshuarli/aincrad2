@@ -31,6 +31,12 @@ pub struct Imported {
     pub removes: Vec<String>,
 }
 
+/// The tag a move carries for what kind of move it is, which is what a doctrine's `tag:` rules ask for.
+pub(crate) fn place(card: &MoveCard, kind: &WeaponTypeCard) -> &'static str {
+    if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { return "aimed"; }
+    match card.kind { MoveKind::Basic => "basic", MoveKind::Skill | MoveKind::Ultimate => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
+}
+
 /// Names the engine already has that cards do not list by kind.
 pub struct Engine {
     pub slots: Vec<String>,
@@ -115,9 +121,7 @@ impl Importer<'_> {
     /// One technique as the battle pack writes it.
     pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, patterns: &[String], out: &mut String) {
         let weapon = kind.channels.first().copied();
-        let place = if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { "aimed" } else {
-            match card.kind { MoveKind::Basic => "basic", MoveKind::Skill | MoveKind::Ultimate => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
-        };
+        let place = place(card, kind);
         let mut tags = vec!["melee", place];
         if let Some(channel) = card.channel.or(weapon) { tags.push(harm(channel)); }
         if card.area && place != "area" { tags.push("area"); }

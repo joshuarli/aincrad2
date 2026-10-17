@@ -47,6 +47,14 @@ impl Names<'_> {
     }
 }
 
+const KINDS_A_DOCTRINE_ASKS_FOR: [&str; 5] = ["basic", "aimed", "skill", "heavy", "area"];
+
+fn move_kinds(card: &MoveCard, kind: &WeaponTypeCard) -> Vec<String> {
+    let mut kinds = vec![crate::import::place(card, kind).to_owned()];
+    if card.area && kinds[0] != "area" { kinds.push("area".to_owned()); }
+    kinds
+}
+
 fn rarity(rarity: Rarity) -> &'static str {
     match rarity { Rarity::Common => "common", Rarity::Uncommon => "uncommon", Rarity::Rare => "rare", Rarity::Epic | Rarity::Unique => "epic" }
 }
@@ -135,6 +143,32 @@ impl<'a> Writer<'a, '_> {
             .find(|slot| slots.contains(slot) && !taken.contains(slot))
     }
 
+    /// The techniques of a weapon type, each with the tags a doctrine's rules can ask for.
+    fn family_moves(&self, weapon_type: &str) -> Vec<(String, Vec<String>)> {
+        if let Some(kind) = self.types.iter().copied().find(|kind| kind.id == weapon_type) {
+            return kind.moves.iter().filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).map(|known| (known.id.clone(), move_kinds(known, kind))).collect();
+        }
+        self.importer.have.families.iter().find(|family| family.name == weapon_type).map(|family| family.moves.clone()).unwrap_or_default()
+    }
+
+    /// A rule of a doctrine that asks for a tag takes the lowest ability id among the legal moves
+    /// that carry it, and what a weapon type grants is written before what a creature has of its
+    /// own, so the creature's own move of that kind comes out only when the family's is not ready.
+    fn name_shadowed_moves(&mut self, card: &MonsterCard, own: &[&MoveCard]) {
+        let Some(asked) = self.importer.have.doctrines.iter().find(|doctrine| doctrine.name == card.behavior.doctrine).map(|doctrine| doctrine.tags.clone()) else { return; };
+        let stand_in = WeaponTypeCard { id: String::new(), name: String::new(), plural: String::new(), hands: 1, reach: Reach::Short, channels: Vec::new(), identity: String::new(), basic_move: String::new(), moves: Vec::new(), first_floor: card.floor };
+        for known in own {
+            let kinds = move_kinds(known, &stand_in);
+            for weapon in &card.natural_weapons {
+                let first = self.family_moves(&weapon.weapon_type).into_iter().find_map(|(id, tags)| KINDS_A_DOCTRINE_ASKS_FOR.iter().copied().find(|kind| kinds.iter().any(|own| own == kind) && tags.iter().any(|tag| tag == kind) && asked.iter().any(|tag| tag == kind)).map(|kind| (id, kind)));
+                if let Some((family_move, kind)) = first {
+                    self.importer.notes.push(format!("creature {}: its own {kind} move {} comes out second under the doctrine {}: the {kind} move {family_move} of its weapon type {} comes out first, and is thrown whenever it is ready; give the creature a weapon type of its own, or a move of a kind that family has none of", card.id, known.id, card.behavior.doctrine, weapon.weapon_type));
+                    break;
+                }
+            }
+        }
+    }
+
     /// A creature as the three packs hold it. A boss comes with the budget its life is
     /// scaled by, where an ordinary creature's is the engine's own.
     fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, patterns: &BTreeMap<&str, Vec<String>>, world: &mut String, battle: &mut String, text: &mut String) {
@@ -150,6 +184,7 @@ impl<'a> Writer<'a, '_> {
         }
         // Its own techniques: those no weapon type grants, written once where first met.
         let mine: Vec<&MoveCard> = card.moves.iter().filter(|id| !self.owned.contains(id.as_str())).filter_map(|id| self.importer.moves.iter().copied().find(|known| known.id == *id)).collect();
+        if budget.is_none() && crate::frontier_scale::LADDER_FLOORS.contains(&floor) { self.name_shadowed_moves(card, &mine); }
         let fresh: Vec<&MoveCard> = mine.iter().copied().filter(|known| self.written.insert(known.id.clone())).collect();
         let causes: Vec<&str> = fresh.iter().flat_map(|known| &known.effects).filter_map(|effect| match effect { crate::cards::MoveEffect::ApplyStatus { status, .. } => Some(status.as_str()), _ => None }).collect();
         for status in causes {
@@ -621,6 +656,24 @@ mod tests {
         assert!(tags.contains(&seen[0].as_str()) && tags.contains(&seen[2].as_str()) && !tags.contains(&seen[1].as_str()), "{line}");
         assert!(lord.text.contains(&format!("pattern \"Antlers\" tag=\"{}\"", seen[0])));
         assert!(imported.notes.iter().any(|note| note.contains("boss asterius-the-elk-king") && note.contains("The Bellow")), "a pattern no written technique carries is named: {:#?}", imported.notes);
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
+
+    #[test]
+    fn a_creatures_own_move_is_named_when_its_weapons_family_has_a_move_of_the_same_kind_that_comes_out_first() {
+        let (dir, mut parts, mut frontier) = crate::import::tests::alone("alone-shadow");
+        let shared = parts.iter_mut().find(|part| part.cards.iter().any(|card| matches!(card, Card::Move(card) if card.id == "elk-rush"))).expect("the fixture's shared part has the elk's rush");
+        let Some(Card::Move(rush)) = shared.cards.iter().find(|card| matches!(card, Card::Move(card) if card.id == "elk-rush")).cloned() else { unreachable!() };
+        let heavy = crate::cards::MoveCard { id: "trembling-elk-crown-strike".to_owned(), ..rush.clone() };
+        let skill = crate::cards::MoveCard { id: "trembling-elk-lowered-glare".to_owned(), kind: MoveKind::Skill, ..rush };
+        shared.cards.extend([Card::Move(heavy), Card::Move(skill)]);
+        for card in frontier.iter_mut().flat_map(|part| &mut part.cards) {
+            if let crate::frontier::Card::Monster(monster) = card && monster.id == "trembling-elk" { monster.moves.extend(["trembling-elk-crown-strike".to_owned(), "trembling-elk-lowered-glare".to_owned()]); }
+        }
+        let (imported, _) = crate::import::into(&dir, &parts, &frontier, &[], true).unwrap();
+        let named: Vec<&String> = imported.notes.iter().filter(|note| note.contains("trembling-elk") && note.contains("comes out first")).collect();
+        assert_eq!(named.len(), 1, "{:#?}", imported.notes);
+        assert!(named[0].contains("trembling-elk-crown-strike") && named[0].contains("elk-rush") && named[0].contains("mob") && !named[0].contains("lowered-glare"), "{}", named[0]);
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
