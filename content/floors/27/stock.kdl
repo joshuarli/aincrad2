@@ -8,8 +8,8 @@ shelf "ronbaru-apothecary" {
     stock "Squab Broth" price=8300
     stock "Resin Sting Salve" price=15800
     stock "Cistern Cold Cloth" price=19400
-    stock "Lamp Oil Flask" price=8500
-    stock "Goat Hair Net" price=9700
+    stock "Grub Oil Flask" price=8500
+    stock "Weighted Hair Net" price=9700
 }
 
 shelf "ronbaru-armorer" {

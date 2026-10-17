@@ -1,0 +1,187 @@
+pack "world"
+
+item "Hard Steel by the Stair" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 15748
+    sell-price 3937
+}
+
+book "Hard Steel by the Stair" {
+    craft "smithing"
+    teaches "make-beak-pick"
+    teaches "make-door-pin-spear"
+    teaches "make-cutting-yard-adze"
+    teaches "make-lamp-lighters-hook"
+    teaches "fit-pin-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="ronbaru-general"
+    price 15748
+}
+
+item "Down and Terebinth Bark" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11024
+    sell-price 2756
+}
+
+book "Down and Terebinth Bark" {
+    craft "tailoring"
+    teaches "make-dove-down-coat"
+    teaches "make-boiled-leather-cap"
+    teaches "make-goat-hide-gloves"
+    teaches "make-wick-cloth-hood"
+    min-proficiency 0
+    from how="shop" id="ronbaru-general"
+    price 11024
+}
+
+item "The Oil Store Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9449
+    sell-price 2362
+}
+
+book "The Oil Store Table" {
+    craft "cooking"
+    teaches "ash-pot-squab"
+    teaches "loft-cap-in-squab-fat"
+    teaches "apricot-lentils"
+    teaches "pocket-hare-stew"
+    teaches "flatbread-and-sour-milk"
+    teaches "roach-with-dried-apricot"
+    teaches "tench-in-squab-fat"
+    teaches "loach-and-shrimp-pot"
+    teaches "cliff-dove-in-resin"
+    teaches "partridge-in-grape-must"
+    teaches "squab-with-apricot-and-resin"
+    teaches "the-crown-table"
+    min-proficiency 0
+    from how="shop" id="ronbaru-general"
+    price 9449
+}
+
+item "Must and Berry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11024
+    sell-price 2756
+}
+
+book "Must and Berry" {
+    craft "mixing"
+    teaches "dark-terebinth"
+    teaches "noon-coin-must"
+    teaches "make-carp-light-salve"
+    min-proficiency 0
+    from how="shop" id="ronbaru-general"
+    price 11024
+}
+
+item "The Three Cisterns" {
+    rarity "common"
+    kind "book"
+    buy-price 6299
+    sell-price 1574
+}
+
+book "The Three Cisterns" {
+    fact "The High Cistern is in The Crown and begins a fresh day with one hundred catches."
+    fact "High roach comes up to the hand-line between hours 10 and 14, when the light-well is bright, and high gudgeon takes any bait at any hour."
+    fact "The Drip Pools are in The Long Stair and begin a fresh day with ninety catches, and drip loach takes any bait at any hour."
+    fact "Drip shrimp takes crumb bait and no other."
+    fact "The Shut Pike takes beetle grub bait between hours 4 and 7."
+    fact "The Black Cistern is in The Lower City and begins a fresh day with seventy catches, and black tench takes any bait at any hour."
+    fact "Black minnow comes up to the line between hours 18 and 23."
+    fact "The Lamp Carp takes moth bait between hours 19 and 23."
+    fact "Neither The Lamp Carp nor The Shut Pike can be held on any rod but the Lamp-Pot Rod."
+    fact "Pocket hare lies out on the verges of The Face all year, and keeps to first and last light."
+    fact "Cliff dove is about on the ledges of The Face at any hour of day, all year, and rock partridge keeps to the terebinth slopes of The Crown in autumn."
+    min-proficiency 0
+    from how="shop" id="ronbaru-general"
+    price 6299
+}
+
+item "Cut and Set" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cut and Set" {
+    craft "carpentry"
+    teaches "shape-apricot-haft"
+    teaches "make-lever-staff"
+    teaches "make-block-splitter-maul"
+    teaches "make-drum-table"
+    teaches "make-niche-lamp"
+    teaches "make-niche-shelf"
+    teaches "make-jar-tally-board"
+    teaches "make-landing-rod"
+    teaches "make-lamp-pot-rod"
+    min-proficiency 760
+    from how="chest" id="pigeon-gallery-sill-box"
+    copies 1
+}
+
+item "Beetle Plates" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Beetle Plates" {
+    craft "tailoring"
+    teaches "make-beetle-plate-cuirass"
+    min-proficiency 760
+    from how="chest" id="crown-cone-loft-cache"
+    copies 1
+}
+
+item "What the Door Kobold Keeps" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "What the Door Kobold Keeps" {
+    craft "smithing"
+    teaches "make-lever-hooked-pick"
+    min-proficiency 760
+    from how="chest" id="cell-rooms-lever-box"
+    copies 2
+}
+
+item "The Stone in the Frame" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Stone in the Frame" {
+    craft "smithing"
+    teaches "make-plate-backed-maul"
+    min-proficiency 760
+    from how="quest" id="levers-for-the-landing"
+}
+
+item "The Lamp Lord's Pole" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Lamp Lord's Pole" {
+    craft "smithing"
+    teaches "make-lamp-lords-halberd"
+    min-proficiency 890
+    from how="find" id="The Lamp Gallery"
+    copies 1
+}

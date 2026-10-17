@@ -49,25 +49,25 @@ world {
         kind "tonic"
     }
 
-    item "Lamp Oil Flask" {
+    item "Grub Oil Flask" {
         rarity "common"
         kind "consumable"
         buy-price 8500
         sell-price 2125
     }
 
-    remedy "Lamp Oil Flask" {
+    remedy "Grub Oil Flask" {
         kind "fire-flask"
     }
 
-    item "Goat Hair Net" {
+    item "Weighted Hair Net" {
         rarity "common"
         kind "consumable"
         buy-price 9700
         sell-price 2425
     }
 
-    remedy "Goat Hair Net" {
+    remedy "Weighted Hair Net" {
         kind "net"
     }
 
@@ -78,6 +78,6 @@ battle {
     item "squab-broth" ability="drink-slow-draught" mirrors-item="Squab Broth"
     item "resin-sting-salve" ability="drink-antidote" mirrors-item="Resin Sting Salve"
     item "cistern-cold-cloth" ability="drink-tonic" mirrors-item="Cistern Cold Cloth"
-    item "lamp-oil-flask" ability="throw-flask" mirrors-item="Lamp Oil Flask"
-    item "goat-hair-net" ability="throw-net" mirrors-item="Goat Hair Net"
+    item "grub-oil-flask" ability="throw-flask" mirrors-item="Grub Oil Flask"
+    item "weighted-hair-net" ability="throw-net" mirrors-item="Weighted Hair Net"
 }

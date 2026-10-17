@@ -1,4 +1,5 @@
 world {
+
     material "Powder Wing" {
         stock "fibre"
         worth 57
@@ -98,4 +99,761 @@ world {
         stock "hide"
         worth 172
     }
+
+    key "Doorstone's Stone-Grey Plate" {
+        from how="boss-part" id="The Doorstone"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Sootwick's Snuffing Pole" {
+        from how="boss-part" id="Sootwick The Lamp Lord"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+
+    key "Door Kobold's Lever" {
+        from how="drop" id="Door Kobold"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Lamp Kobold's Unlit Lamp" {
+        from how="drop" id="Lamp Kobold"
+        harvest part="left-hand" state="broken"
+        chance 300
+    }
+
+    key "Guano Beetle's Neck Plate" {
+        from how="drop" id="Guano Beetle"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Lamp Carp Scale" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lamp Carp Scale" {
+        from how="fish" id="The Black Cistern"
+        chance 1000
+    }
+
+    item "Shut Pike Tooth" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Shut Pike Tooth" {
+        from how="fish" id="The Drip Pools"
+        chance 1000
+    }
+
+    item "Pin Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pin Stave" {
+        from how="chest" id="dung-stair-guano-cache"
+        chance 1000
+    }
+
+    item "Niche Block" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Niche Block" {
+        from how="chest" id="lampsout-niche-cache"
+        chance 1000
+    }
+
+    item "Oil Store Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Oil Store Tally" {
+        from how="quest" id="wicks-for-the-oil-store"
+        chance 1000
+    }
+
+    item "Lever Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lever-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Lever Staff" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 640
+        fuel "bone" 110
+        part "fittings" 1
+        in-book "Cut and Set"
+    }
+
+    item "Beak Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 376
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-beak-pick" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Beak Pick" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "Hard Steel by the Stair"
+    }
+
+    item "Door-Pin Spear" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "spear"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-door-pin-spear" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Door-Pin Spear" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "haft" 1
+        part "grip" 1
+        in-book "Hard Steel by the Stair"
+    }
+
+    item "Cutting-Yard Adze" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cutting-yard-adze" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cutting-Yard Adze" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Hard Steel by the Stair"
+    }
+
+    item "Lamp-Lighter's Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lamp-lighters-hook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Lamp-Lighter's Hook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hard Steel by the Stair"
+    }
+
+    item "Block-Splitter Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-block-splitter-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Block-Splitter Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Cut and Set"
+    }
+
+    item "Plate-Backed Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-plate-backed-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Plate-Backed Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Doorstone's Stone-Grey Plate" 1
+        in-book "The Stone in the Frame"
+    }
+
+    item "Lever-Hooked Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lever-hooked-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Lever-Hooked Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Door Kobold's Lever" 1
+        in-book "What the Door Kobold Keeps"
+    }
+
+    item "Lamp Lord's Halberd" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-lamp-lords-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Lamp Lord's Halberd" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Sootwick's Snuffing Pole" 1
+        key "Shut Pike Tooth" 1
+        in-book "The Lamp Lord's Pole"
+    }
+
+    item "Dove-Down Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dove-down-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Dove-Down Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Down and Terebinth Bark"
+    }
+
+    item "Boiled-Leather Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-boiled-leather-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Boiled-Leather Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Down and Terebinth Bark"
+    }
+
+    item "Goat-Hide Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-goat-hide-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Goat-Hide Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Down and Terebinth Bark"
+    }
+
+    item "Wick-Cloth Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-wick-cloth-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Wick-Cloth Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Down and Terebinth Bark"
+    }
+
+    item "Beetle-Plate Cuirass" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-beetle-plate-cuirass" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Beetle-Plate Cuirass" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "bone" 353
+        part "fittings" 1
+        key "Guano Beetle's Neck Plate" 1
+        in-book "Beetle Plates"
+    }
+
+    item "Drum Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Drum Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-drum-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Drum Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "wood" 118
+        part "fittings" 1
+        in-book "Cut and Set"
+    }
+
+    item "Niche Lamp" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Niche Lamp" {
+        kind "lamp"
+        comfort 2
+    }
+
+    recipe "make-niche-lamp" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Niche Lamp" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Lamp Kobold's Unlit Lamp" 1
+        in-book "Cut and Set"
+    }
+
+    item "Niche Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Niche Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-niche-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Niche Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "bone" 162
+        part "fittings" 1
+        key "Niche Block" 1
+        in-book "Cut and Set"
+    }
+
+    item "Jar Tally Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Jar Tally Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-jar-tally-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Jar Tally Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Oil Store Tally" 1
+        in-book "Cut and Set"
+    }
+
+    item "Landing Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Landing Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-landing-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Landing Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Cut and Set"
+    }
+
+    item "Lamp-Pot Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Lamp-Pot Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Lamp Carp"
+        opens "The Shut Pike"
+    }
+
+    recipe "make-lamp-pot-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lamp-Pot Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Pin Stave" 1
+        in-book "Cut and Set"
+    }
+
+    item "Carp Light Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Carp Light Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-carp-light-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Carp Light Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Lamp Carp Scale" 1
+        ingredient "Pocket Cucumber" 2
+        ingredient-of "greens" 3
+        in-book "Must and Berry"
+    }
+
+    recipe "shape-apricot-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Cut and Set"
+    }
+
+    recipe "fit-pin-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hard Steel by the Stair"
+    }
+
+}
+
+battle {
+    equipment "lever-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Lever Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "beak-pick" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Beak Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=310 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "door-pin-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Door-Pin Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "cutting-yard-adze" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Cutting-Yard Adze" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "lamp-lighters-hook" slot="main-hand" integrity=372 encumbrance=4 tags="able-to-parry" mirrors-item="Lamp-Lighter's Hook" {
+        weapon family="billhook" power=32 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "block-splitter-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Block-Splitter Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "plate-backed-maul" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Plate-Backed Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=190 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "lever-hooked-pick" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Lever-Hooked Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=330 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "lamp-lords-halberd" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Lamp Lord's Halberd" {
+        weapon family="halberd" power=37 channel="slash" penetration=180 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "dove-down-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Dove-Down Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "boiled-leather-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Boiled-Leather Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "goat-hide-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Goat-Hide Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "wick-cloth-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Wick-Cloth Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "beetle-plate-cuirass" slot="torso" integrity=440 encumbrance=8 mirrors-item="Beetle-Plate Cuirass" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+}
+
+text {
+    term "equipment" "lever-staff" "Lever Staff"
+    term "equipment" "beak-pick" "Beak Pick"
+    term "equipment" "door-pin-spear" "Door-Pin Spear"
+    term "equipment" "cutting-yard-adze" "Cutting-Yard Adze"
+    term "equipment" "lamp-lighters-hook" "Lamp-Lighter's Hook"
+    term "equipment" "block-splitter-maul" "Block-Splitter Maul"
+    term "equipment" "plate-backed-maul" "Plate-Backed Maul"
+    term "equipment" "lever-hooked-pick" "Lever-Hooked Pick"
+    term "equipment" "lamp-lords-halberd" "Lamp Lord's Halberd"
+    term "equipment" "dove-down-coat" "Dove-Down Coat"
+    term "equipment" "boiled-leather-cap" "Boiled-Leather Cap"
+    term "equipment" "goat-hide-gloves" "Goat-Hide Gloves"
+    term "equipment" "wick-cloth-hood" "Wick-Cloth Hood"
+    term "equipment" "beetle-plate-cuirass" "Beetle-Plate Cuirass"
 }

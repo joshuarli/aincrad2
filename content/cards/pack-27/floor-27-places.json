@@ -44,7 +44,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "dung-stair-guano-cache"
+   ],
    "holds": "The way on is the stair whose treads are nearly bare, since the up-draught that blew the guano into the corners runs up it, and a flame held at its foot leans the way you are going."
   },
   {
@@ -90,7 +92,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "cell-rooms-lever-box"
+   ],
    "holds": "The way on is the one groove that is bright from rolling, in a ring where every other is full of dust: the stair is behind that stone."
   },
   {
@@ -455,8 +459,8 @@
   },
   {
    "card": "field-tool",
-   "id": "lamp-oil-flask",
-   "name": "Lamp Oil Flask",
+   "id": "grub-oil-flask",
+   "name": "Grub Oil Flask",
    "floor": 27,
    "rarity": "common",
    "kind": "fire-flask",
@@ -490,8 +494,8 @@
   },
   {
    "card": "field-tool",
-   "id": "goat-hair-net",
-   "name": "Goat Hair Net",
+   "id": "weighted-hair-net",
+   "name": "Weighted Hair Net",
    "floor": 27,
    "rarity": "common",
    "kind": "net",

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Plate Maul" {
+    location "Ronbaru"
+    needs "Doorstone's Stone-Grey Plate"
+    quantity 1
+    reward "Plate-Backed Maul"
+}

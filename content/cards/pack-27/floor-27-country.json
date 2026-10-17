@@ -11,11 +11,15 @@
    "hidden": false,
    "level_min": 30,
    "level_max": 31,
-   "description": "The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the wind sets along them, and a coo comes out of every hole.",
+   "description": "The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the three slots of the Clefts open in it with their verges and terraces of silt, the wind sets along it, and a coo comes out of every hole.",
    "connects": [
     {
      "to": "ronbaru",
      "minutes": 15
+    },
+    {
+     "to": "shutdoor",
+     "minutes": 35
     },
     {
      "to": "the-crown",

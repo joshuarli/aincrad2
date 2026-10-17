@@ -957,8 +957,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and a fighter feeling along the stone for the slot takes a count of twenty.",
-   "tell": "His stone has a lever slot on both faces, and feeling along the stone for it costs a count of twenty, in which the half of the party that is cut off is alone. Kill him and the stone stays where it is; do not wait for it to open.",
+   "lore": "The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and his stone has a lever slot on both faces.",
+   "tell": "Dust jumping out of the groove is the stone coming, so stand out of the groove. Kill him and the stone stays where it is; do not wait for it to open.",
    "verbs": [
     "rolled over",
     "shoved",

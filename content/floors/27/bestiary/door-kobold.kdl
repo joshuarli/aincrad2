@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Door Kobold. The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and a fighter feeling along the stone for the slot takes a count of twenty.
+// Door Kobold. The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and his stone has a lever slot on both faces.
 
 world {
     monster "Door Kobold" {
@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // His stone has a lever slot on both faces, and feeling along the stone for it costs a count of twenty, in which the half of the party that is cut off is alone. Kill him and the stone stays where it is; do not wait for it to open.
+    // Dust jumping out of the groove is the stone coming, so stand out of the groove. Kill him and the stone stays where it is; do not wait for it to open.
     species "door-kobold" body="humanoid" doctrine="warden" bulk=450 tags="humanoid guardian" mirrors-monster="Door Kobold" {
         attribute "might" 13
         attribute "agility" 10

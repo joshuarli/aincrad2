@@ -2,7 +2,7 @@ pack "world"
 
 // Imported from content cards.
 
-// The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the wind sets along them, and a coo comes out of every hole.
+// The rim wall of the floor, a cliff of cream tuff pocked from foot to lip with round doors and dove holes, the one wall on the floor that takes the sun; galleries a cart wide run along it on ledges cut in the cliff, the three slots of the Clefts open in it with their verges and terraces of silt, the wind sets along it, and a coo comes out of every hole.
 location "The Face" {
     kind "field"
     safe #false
@@ -142,6 +142,14 @@ edge "floor-27-route-0" {
 }
 
 edge "floor-27-route-1" {
+    from "Shutdoor"
+    to "The Face"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-27-route-2" {
     from "The Crown"
     to "The Face"
     minutes 40
@@ -149,7 +157,7 @@ edge "floor-27-route-1" {
     encounter-rate 0
 }
 
-edge "floor-27-route-2" {
+edge "floor-27-route-3" {
     from "The Face"
     to "The Long Stair"
     minutes 35
@@ -157,7 +165,7 @@ edge "floor-27-route-2" {
     encounter-rate 0
 }
 
-edge "floor-27-route-3" {
+edge "floor-27-route-4" {
     from "The Crown"
     to "The Long Stair"
     minutes 25
@@ -165,7 +173,7 @@ edge "floor-27-route-3" {
     encounter-rate 0
 }
 
-edge "floor-27-route-4" {
+edge "floor-27-route-5" {
     from "The Crown"
     to "The Fallen Loft"
     minutes 20
@@ -173,7 +181,7 @@ edge "floor-27-route-4" {
     encounter-rate 0
 }
 
-edge "floor-27-route-5" {
+edge "floor-27-route-6" {
     from "Shutdoor"
     to "The Long Stair"
     minutes 20
@@ -181,7 +189,7 @@ edge "floor-27-route-5" {
     encounter-rate 0
 }
 
-edge "floor-27-route-6" {
+edge "floor-27-route-7" {
     from "The Long Stair"
     to "The Lower City"
     minutes 30
@@ -189,7 +197,7 @@ edge "floor-27-route-6" {
     encounter-rate 0
 }
 
-edge "floor-27-route-7" {
+edge "floor-27-route-8" {
     from "The Draught Room"
     to "The Long Stair"
     minutes 20
