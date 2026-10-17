@@ -331,7 +331,8 @@ Design reasons the content does not state:
   come up four from the Ham Lofts and the Pitch Yard of Kamdet on 74, dried fish and honey five from Senumdi on 73, and rattan for stiff
   baskets seven from Kamthal on 71. Baobab rope, sacking and thorn-wood for the collars of cut trunks come up one from Umivo on 77, and
   pitcher medicine, for the scorpion's sting, two from Kamarai on 76. From above come flax cloth and bird fat, down one from Ruhtara on 79:
-  the cloth is the plain wear of the town and the fat burns in its lamps beside the goat's tallow. Flour, water and iron are the dear
+  the cloth is the plain wear of the town and the fat burns in its lamps beside the goat's tallow. Whatever passes Umivo on 77, up to Rahtala or
+  down from it, leaves a tenth of the load with the Carry Shed in kind, so it arrives nine in ten. Flour, water and iron are the dear
   things: a jar of the Cold Mouths costs a day's tapping, and the prices at the Whorl Room are reckoned in jars.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
   77 and 78 that is the Hollow Hawk in the crown of the Fat Tree: until a raid has taken her, nothing comes up and nothing goes down,

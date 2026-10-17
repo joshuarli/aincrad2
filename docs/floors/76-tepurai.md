@@ -357,7 +357,8 @@ Design reasons the content does not state:
   one stair to Collinia, for the bruises of the bouts, and up one to Umivo, which lives on one well, and on to Rahtala.
   Tannin goes down one to Collinia, whose tanners use it on sheep and hare skins whenever the stair is open and fig bark when
   it is not, and up one to Umivo, whose lizard hides and baobab cord rot without it. The guides' work is paid by the knot and
-  is not carried.
+  is not carried. A load that goes on up past Umivo on 77 to Rahtala pays the Carry Shed there a tenth in kind, and so does a load that comes down
+  past Umivo to Kamarai: what is only passing arrives nine in ten.
 - What Kamarai buys it buys from somewhere named. Lime and cut white stone come up one stair from Barkam on 75, for the
   mortar and walls of the Lintel House and the lime of the Steep, with esparto matting. Honey and wax come up three from the
   stilt landings of Senumdi on 73. Iron, the black-sand steel of the hooks, the staff shoes and the nails, comes up four from
