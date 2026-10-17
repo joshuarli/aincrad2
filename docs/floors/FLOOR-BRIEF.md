@@ -19,21 +19,30 @@ Binaries are prebuilt in `/Users/josh/d/aincrad2/.work/bin-new` (`a2-cards`, `a2
 `A2_BIN=/Users/josh/d/aincrad2/.work/bin-new` for `scripts/floor-check.sh <n>` from a worktree. A content lane runs no
 cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
 
+## Checking a pack
+
+`a2-cards check-cards` reads every directory given as one pack, and the pack's cards name places in the floors
+below it. Pass the stratum's shared directory and each earlier pack whose places the pack names (pack-11 for pack-12):
+`a2-cards check-cards content/cards/marches content/cards/pack-11 content/cards/pack-<n> --world content --battle content`.
+Checking `pack-12` alone fails with `unknown location Gorley's Counting Room`, a place in `pack-11`.
+
 ## What the pilot found (apply it)
 
 1. **Counts are the ladder's.** The checker asks for exact counts: the stratum's volume of ordinary creatures, six
    open zones and the boss-room zone, four remedies of four kinds, two field tools, three tower levels, the dwellings
    with their beds. `a2-cards pack-prompt --floors <n>-<n>` prints them.
-2. **Encounter groups are at most four,** and the check refuses a creature card whose `group_max` is above 4; a boss's field-boss `raid-min-size` is 1 and the floor boss's 3 (the importer writes both); crowds are made inside a creature (a swarm
-   body) or by a boss's adds.
+2. **Encounter groups are at most four.** The check refuses a creature card whose `group_max` is above 4 (and a
+   `group_min` of 0 or above `group_max`); a boss's group is 1. A field boss's `raid-min-size` is 1 and the floor
+   boss's 3 (the importer writes both). Crowds are made inside a creature (a swarm body) or by a boss's adds.
 3. **Doctrines reach only some moves.** A doctrine names the tags basic, skill, heavy and area; moves of kind
    defensive, mobility or utility never fire under them, and a heavy move is unreachable under bold, skilled, cautious,
    wolf-pack, vanguard or captain. Write every signature move as skill, heavy or area matched to the creature's
    doctrine, with rests so the second move comes out, and read `docs/battle/AUTHORING.md`, 'Writing moves a doctrine
-   can use'.
-4. **No `resists`, `weak_to` or `disables` on a card.** A breakable part's `disables` is refused too: breaking a part takes everything its equipment grants, and the book and codex must say only that.
-   **No `resists` or `weak_to` on a card.** The battle pack has no field for them; the check refuses them. A weakness
-   is a `hide` with nothing against that kind of harm.
+   can use'. Nothing checks this: the card check only requires that the doctrine exists, and the import's only
+   related output is the shadowing note of item 11. Match the tag to the doctrine by hand.
+4. **No `resists` or `weak_to` on a card.** The battle pack has no field for them; the check refuses them. A weakness
+   is a `hide` with nothing against that kind of harm. A breakable part's `disables` is refused when it is not
+   empty (item 13).
 5. **A new cue is named for the creature** unless the tree or the shared part defines it.
 6. **Order.** Hand files first (`town.kdl` with a road between settlements, `items.kdl` with the house dish and drink
    items, `workshop.kdl`), build with the floor held, then cards, then import every pack together, then the files that
@@ -53,13 +62,18 @@ cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
     its codex line.
 11. **A natural weapon's family also grants its own heavy and area moves**, and under a tag rule the lowest ability id
     wins, so a shared family's heavy comes out before a creature's own signature move. Give a creature its own family
-    name, or expect the shared heavy first.
+    name, or expect the shared heavy first. The import prints a note for each ordinary creature of a ladder floor
+    whose own move is outranked this way (item 13).
 12. **A boss's cadence is its cooldowns.** A heavy that should come after n light moves needs a cooldown of about the
     heavy's total ticks plus (n - 1) light cycles. Work it out for each boss from the move lengths; the book's 'two
     strokes and the third' must be what the numbers do.
-13. **`breakable.disables` is refused** on floors above 10. Breaking a part removes everything the equipment on that
-    part grants; say in the book and the codex only what that does, or split the weapon. The import also notes each
-    creature whose own move a shared family move outranks ("comes out second under the doctrine"): read those notes.
+13. **`breakable.disables` must be `[]`** on floors above 10: the check refuses a non-empty list (and an id that is
+    not one of the creature's moves). The import grants all of a creature's own moves through its first natural
+    weapon, so breaking the part that weapon is mounted on removes every one of them and breaking any other part
+    removes none; say in the book and the codex only what that does, or split the weapon. The import also notes
+    each ordinary creature (not a boss) whose own move a same-kind move of its weapon family outranks ("comes out
+    second under the doctrine"), when the doctrine asks for that tag: read those notes. A note is not a failure;
+    the fix is a weapon family of its own or a move of a kind the doctrine does not ask for.
 14. **Review lines for the reviewer:** no sentence shared across codex entries (a five-word-gram duplicate scan is
     fast); do not claim a recipe, use or custom a book does not teach; a hide, not `resists`, carries a weakness; a
     creature's hated taste is not something its own floor is carpeted in.
