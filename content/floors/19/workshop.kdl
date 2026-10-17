@@ -1,0 +1,116 @@
+world {
+    material "Cross Beech" {
+        stock "wood"
+        worth 60
+    }
+
+    material "Sexton Rag" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Soot Cloth" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Mourning Hood" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Beech Wolf Pelt" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Singed Cur Hide" {
+        stock "hide"
+        worth 70
+    }
+
+    material "Mould Bristle" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Bat Down" {
+        stock "fibre"
+        worth 74
+    }
+
+    material "Moth Scale" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Grave Silk" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Banded Wing-Case" {
+        stock "bone"
+        worth 80
+    }
+
+    material "Sill Husk" {
+        stock "bone"
+        worth 82
+    }
+
+    material "Cork Paper" {
+        stock "fibre"
+        worth 84
+    }
+
+    material "Crossing Peg" {
+        stock "wood"
+        worth 110
+    }
+
+    material "Spade Iron" {
+        stock "metal"
+        worth 158
+    }
+
+    material "Apron Buckle" {
+        stock "metal"
+        worth 166
+    }
+
+    material "Keening Comb" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Wolf Carnassial" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Grave Tusk" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Pit Fang" {
+        stock "bone"
+        worth 146
+    }
+
+    material "Burial Mandible" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Forelimb Hook" {
+        stock "bone"
+        worth 158
+    }
+
+    material "Cork Sting" {
+        stock "bone"
+        worth 164
+    }
+}
