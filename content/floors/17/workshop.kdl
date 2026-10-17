@@ -1,0 +1,102 @@
+world {
+    material "Cave Bat Wing Skin" {
+        stock "hide"
+        worth 54
+    }
+
+    material "Olm Skin" {
+        stock "hide"
+        worth 56
+    }
+
+    material "Toad Hide" {
+        stock "hide"
+        worth 58
+    }
+
+    material "Cave Silk" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Chafer Wing-Case" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Pale Chitin" {
+        stock "bone"
+        worth 64
+    }
+
+    material "Burrower Pelt" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Worm Casing" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Hob Stavecloth" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Salt Crust Plate" {
+        stock "bone"
+        worth 72
+    }
+
+    material "Crust Lizard Hide" {
+        stock "hide"
+        worth 74
+    }
+
+    material "Bat Wing-Bone" {
+        stock "bone"
+        worth 110
+    }
+
+    material "Olm Gill Plume" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Toad Sinew" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Chafer Plate" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Centipede Fang" {
+        stock "bone"
+        worth 126
+    }
+
+    material "Scorpion Sting" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Burrower Claw" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Hob Hoop Iron" {
+        stock "metal"
+        worth 164
+    }
+
+    material "Cask Stave Oak" {
+        stock "wood"
+        worth 142
+    }
+
+}
