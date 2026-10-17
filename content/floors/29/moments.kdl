@@ -2,8 +2,8 @@ pack "world"
 
 moment "Snow that melts on the spruce" {
     title "Snow that melts on the spruce"
-    describe "A single flake of snow the size of a bee comes over the north rim on the wind and melts on the first spruce it touches, and then another, and none of them reaches the water. In the cold half the flakes are many and lie a little longer, and only on the white apron under the fall does any stay."
-    location "Flyyear"
+    describe "A single flake of snow the size of a bee comes down the street on the wind off the north rim, and a child holds out a black felt sleeve to count the points of it before it goes; Cartfast calls them the white flies. It melts on the first spruce it touches, and then another, and none of them reaches the water."
+    location "Cartfast"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"

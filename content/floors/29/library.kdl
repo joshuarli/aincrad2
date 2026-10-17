@@ -97,7 +97,7 @@ book "Bowl, Run and Wide" {
     fact "Wide dace takes snail bait and no other."
     fact "Neither The Chain Jackfish nor The Bucket Grayling can be held on any rod but the Iced Bucket Rod."
     fact "Ridge hare lies out in Dropped Pack all year, and pool duck keeps to Loud Planks in autumn."
-    fact "Fool hen sits in the spruce at Wide Water all year, and only a hunting bow takes it."
+    fact "Fool hen sits in the spruce at the shore of Wide Water all year."
     min-proficiency 0
     from how="shop" id="cartfast-general"
     price 6946
