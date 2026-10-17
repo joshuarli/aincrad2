@@ -33,6 +33,7 @@ dwelling "The Pond Pile House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house on piles on the town side of the pond, with a cook-fire on river stone, a rack across the roof-tree for split salmon and a bench along the front where the nets are mended."
     drawback "The piles shift with the pond in the wet weeks, and the kitchen door will not shut after a flood."
@@ -48,6 +49,7 @@ dwelling "The Keeper's Stone House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The stone house at the head of the street, the one house in Holdweir not built on piles, with a cellar cut into the rock of the bank, a kitchen with a bed of river stone for the fire and a bench under the south window that looks over the pond to the Third Weir."
     drawback "The cedar over the roof sheds its fronds in every wind, and the roar of the weir comes through the stone without a break."

@@ -1,0 +1,356 @@
+world {
+    item "Dried Salmon" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1180
+        sell-price 295
+    }
+
+    ingredient "Dried Salmon" {
+        group "fish"
+        from how="shop" id="holdweir-grocer"
+    }
+
+    item "Salmon Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 140
+        sell-price 35
+    }
+
+    ingredient "Salmon Fat" {
+        group "spice"
+        from how="shop" id="holdweir-grocer"
+    }
+
+    item "Alder-Smoked Roe" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1480
+        sell-price 370
+    }
+
+    ingredient "Alder-Smoked Roe" {
+        group "fish"
+        from how="quest" id="skins-for-the-smokehouses"
+    }
+
+    item "Roe Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 388
+        sell-price 97
+    }
+
+    ingredient "Roe Bait" {
+        group "bait"
+        from how="shop" id="holdweir-general"
+    }
+
+    item "Crayfish Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 388
+        sell-price 97
+    }
+
+    ingredient "Crayfish Bait" {
+        group "bait"
+        from how="drop" id="Weir Crayfish"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "earth-oven-salmon" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Earth-Oven Salmon" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Gorge Salmon" 2
+        ingredient "Maple Leaf" 2
+        ingredient "Salmon Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    recipe "lastfish-camas-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Lastfish Camas Cake" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Bench Camas" 3
+        ingredient "Salmon Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Alder-Smoked Trout" {
+        rarity "common"
+        kind "food"
+        buy-price 4630
+        sell-price 1157
+    }
+
+    dish "Alder-Smoked Trout" {
+        savour "fish"
+        price 4630
+    }
+
+    recipe "alder-smoked-trout" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Alder-Smoked Trout" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Slash Trout" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Whitefish and Camas Porridge" {
+        rarity "common"
+        kind "food"
+        buy-price 4520
+        sell-price 1130
+    }
+
+    dish "Whitefish and Camas Porridge" {
+        savour "grain"
+        price 4520
+    }
+
+    recipe "whitefish-and-camas-porridge" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Whitefish and Camas Porridge" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Riffle Whitefish" 2
+        ingredient "Bench Camas" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Lamprey on a Stick" {
+        rarity "common"
+        kind "food"
+        buy-price 4700
+        sell-price 1175
+    }
+
+    dish "Lamprey on a Stick" {
+        savour "fish"
+        price 4700
+    }
+
+    recipe "lamprey-on-a-stick" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Lamprey on a Stick" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Gorge Lamprey" 2
+        ingredient "Salmon Fat" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Keeper's Nettle Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 4400
+        sell-price 1100
+    }
+
+    dish "Keeper's Nettle Pottage" {
+        savour "greens"
+        price 4400
+    }
+
+    recipe "keepers-nettle-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Keeper's Nettle Pottage" qty=1
+        difficulty 463
+        minutes 70
+        ingredient "Gorge Nettle" 3
+        ingredient "Dried Salmon" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Berry-Fat Road Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 4250
+        sell-price 1062
+    }
+
+    dish "Berry-Fat Road Cake" {
+        savour "sweet"
+        price 4250
+        keeps #true
+    }
+
+    recipe "berry-fat-road-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Berry-Fat Road Cake" qty=1
+        difficulty 460
+        minutes 30
+        ingredient "Dried Salmon" 2
+        ingredient "Run Berry" 2
+        ingredient "Salmon Fat" 1
+        servings 3
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Blacktail with Run Berries" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 15270
+        sell-price 3817
+    }
+
+    dish "Blacktail with Run Berries" {
+        savour "red-meat"
+        price 15270
+    }
+
+    recipe "blacktail-with-run-berries" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Blacktail with Run Berries" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Run Berry" 2
+        ingredient "Salmon Fat" 1
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Grouse in Seep Leaf" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 14350
+        sell-price 3587
+    }
+
+    dish "Grouse in Seep Leaf" {
+        savour "red-meat"
+        price 14350
+    }
+
+    recipe "grouse-in-seep-leaf" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Grouse in Seep Leaf" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Seep Cabbage" 1
+        ingredient "Salmon Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "Salmon under Cinnamon Caps" {
+        rarity "rare"
+        kind "food"
+        buy-price 24300
+        sell-price 6075
+    }
+
+    dish "Salmon under Cinnamon Caps" {
+        savour "fish"
+        price 24300
+    }
+
+    recipe "salmon-under-cinnamon-caps" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Salmon under Cinnamon Caps" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Gorge Salmon" 2
+        ingredient "Cinnamon Cap" 2
+        ingredient "Salmon Fat" 1
+        ingredient "Flour" 1
+        servings 4
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    item "The First Fish" {
+        rarity "epic"
+        kind "food"
+        buy-price 24300
+        sell-price 6075
+    }
+
+    dish "The First Fish" {
+        savour "fish"
+        price 24300
+    }
+
+    recipe "the-first-fish" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The First Fish" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Pool Keeper" 1
+        ingredient "Hookbearer" 1
+        ingredient "Gorge Salmon" 3
+        ingredient "Seep Cabbage" 2
+        ingredient "Cinnamon Cap" 2
+        ingredient "Salmon Fat" 2
+        servings 12
+        in-book "Salmon at the Tenth Fish"
+    }
+
+    recipe "camas-beer" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Camas Beer" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Bench Camas" 3
+        ingredient "Leaven" 1
+        in-book "Spruce and Camas"
+    }
+
+    recipe "run-berry-cordial" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Run Berry Cordial" qty=1
+        difficulty 455
+        minutes 25
+        ingredient "Run Berry" 4
+        in-book "Spruce and Camas"
+    }
+}

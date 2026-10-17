@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,12,13,15,16,17,19,20,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,12,13,15,16,17,19,20,23,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -444,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,12,14,15,18,19,20,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,12,14,15,18,19,20,23,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,17,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
@@ -729,3 +729,28 @@ Lead Stickleback	fish	18	safe-raw				Safe raw; no species-specific raw hazard be
 Dried Shrimp Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Drying does not clear the vibrio from a shrimp, and the bait is not eaten uncooked.
 Reed Snail Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Raw snails carry lungworm and gut germs, and are not eaten uncooked.
 Runner Kernel Bait	bait	18	safe-raw				Safe raw; analogue: crushed beech kernel paste
+Cobble Sculpin	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Riffle Whitefish	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Chub	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Sucker	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pool Shiner	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Slash Trout	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Gorge Lamprey	fish	23	dangerous-unless-prepared	violent-sickness	400	dress	The skin and blood of a lamprey hold a toxin that sickens, so it is skinned, bled and cooked before it is eaten.
+Gorge Salmon	fish	23	dangerous-unless-prepared	violent-sickness	400	cook-through	River salmon carry a fluke whose cysts sicken the eater, and a salmon is never eaten raw.
+The Pool Keeper	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hookbearer	fish	23	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bench Camas	grain	23	dangerous-unless-prepared	food-poisoned		cook-through	Camas bulbs are a starch the gut cannot take raw, and they are baked until they are soft and sweet.
+Cream Camas	grain	23	poisonous-raw	violent-sickness		none	Cream camas is the death camas, a look-alike of the bench camas whose bulb sickens violently, raw or cooked.
+Cinnamon Cap	mushroom	23	dangerous-unless-prepared	food-poisoned		cook-through	A raw cinnamon cap carries a gut irritant that only a thorough cooking removes.
+Veil Cap	mushroom	23	poisonous-raw	poisoning		none	Veil cap is a look-alike of the cinnamon cap whose poison attacks the body for days, raw or cooked.
+Run Berry	fruit	23	safe-raw				Safe raw; analogue: salmonberry
+Seep Cabbage	greens	23	dangerous-unless-prepared	food-poisoned		cook-through	Seep cabbage holds acrid crystals in leaf and root that burn the mouth raw, and only a long bake breaks them down.
+Gorge Nettle	greens	23	dangerous-unless-prepared	food-poisoned		boil	Raw nettle stings the mouth and gut, and it is boiled until the sting is gone.
+Spruce Tip	spice	23	safe-raw				Safe raw; analogue: spruce tip
+Maple Leaf	greens	23	safe-raw				Safe raw; analogue: bigleaf maple leaf
+Sedge Root	sweet	23	safe-raw				Safe raw; analogue: sedge rhizome
+Dried Salmon	fish	23	safe-raw				Safe raw; analogue: air-dried salmon
+Salmon Fat	spice	23	safe-raw				Safe raw; analogue: rendered salmon fat
+Alder-Smoked Roe	fish	23	safe-raw				Safe raw; analogue: smoked salmon roe
+Roe Bait	bait	23	safe-raw				Safe raw; analogue: salmon roe
+Crayfish Bait	bait	23	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish flesh carries lung-fluke cysts and the bait is not eaten uncooked.

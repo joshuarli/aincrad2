@@ -1,0 +1,328 @@
+pack "world"
+
+item "Cobble Sculpin" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 130
+    sell-price 130
+}
+
+fish "Cobble Sculpin" {
+}
+
+item "Riffle Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1040
+    sell-price 1040
+}
+
+fish "Riffle Whitefish" {
+}
+
+item "Pond Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1150
+    sell-price 1150
+}
+
+fish "Pond Chub" {
+}
+
+item "Pond Sucker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1290
+    sell-price 1290
+}
+
+fish "Pond Sucker" {
+}
+
+item "Pool Shiner" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1180
+    sell-price 1180
+}
+
+fish "Pool Shiner" {
+}
+
+item "Slash Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5170
+    sell-price 5170
+}
+
+fish "Slash Trout" {
+}
+
+item "Gorge Lamprey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4390
+    sell-price 4390
+}
+
+fish "Gorge Lamprey" {
+    raw-risk "violent-sickness" chance=400
+    prepare "dress"
+}
+
+item "Gorge Salmon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5460
+    sell-price 5460
+}
+
+fish "Gorge Salmon" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Pool Keeper" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 123400
+    sell-price 123400
+}
+
+fish "The Pool Keeper" {
+    named #true
+    strength 950
+    lore "The keepers say it is a sturgeon with a back like a drowned log that shows when the water is low, lying in the deepest hole under the Lip on the mussels, the crayfish, the lamprey and the drowned, and older than the First Weir. The river people leave it alone for a reason they have not given."
+}
+
+item "Hookbearer" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 123400
+    sell-price 123400
+}
+
+fish "Hookbearer" {
+    named #true
+    strength 950
+    lore "Every keeper says he has had the cock salmon on the line and let it go: it stacks every run at the foot of Holdweir's sill with the hook of a lost gaff in its jaw, the iron rusted into a spur."
+}
+
+water "Holdweir Pond" {
+    location "Holdweir"
+    describe "The still water above the Third Weir, silted and green, with the plank houses standing on piles along the town side and the weed growing up between them; what the town drops through its floors the chub and the suckers have learned to wait under. The bottom is a film of silt over cobble, and the pond is warm in the sun."
+    stock-per-day 100
+    catch "Pond Chub" weight=520 min-proficiency=0
+    catch "Pond Sucker" weight=480 min-proficiency=350
+}
+
+water "The Race" {
+    location "Cracked Helve"
+    describe "The river between the weirs, cold, fast and white over cobble the size of loaves, running down past the hammer roof to the Fifth Weir; the trout and the whitefish hold in the riffles, the sculpins under the stones, and by night the lampreys climb the sills. At the foot of Holdweir's sill, in the run, a cock salmon with a rusted spur in his jaw is said to stack the others up behind him."
+    stock-per-day 80
+    named-fish "Hookbearer"
+    catch "Cobble Sculpin" weight=400 min-proficiency=0
+    catch "Riffle Whitefish" weight=300 min-proficiency=350
+    catch "Slash Trout" weight=200 min-proficiency=480 from-hour=5 to-hour=10
+    catch "Gorge Lamprey" weight=99 min-proficiency=520 from-hour=20 to-hour=23
+    catch "Hookbearer" weight=1 min-proficiency=950 from-hour=6 to-hour=9 weather="rain" bait="Roe Bait"
+}
+
+water "The Pool" {
+    location "The Pool"
+    describe "The deepest water on the floor, the long slow reach above the Lip where the river forgets which way it is going, green over black and cold to the wrist at the edge; the salmon winter in it and the river people hold its banks, so the keepers fish it only from the margin, with a long line and no wading."
+    stock-per-day 90
+    named-fish "The Pool Keeper"
+    catch "Pool Shiner" weight=600 min-proficiency=0
+    catch "Gorge Salmon" weight=399 min-proficiency=550 bait="Roe Bait"
+    catch "The Pool Keeper" weight=1 min-proficiency=950 from-hour=21 to-hour=23 weather="overcast" bait="Crayfish Bait"
+}
+
+battle {
+    cue "hookbearer-leaves-the-sill-foot"
+
+    status "work-hookbearer-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-hookbearer-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hookbearer-leaves-the-sill-foot" specificity=1
+        telegraph at=12 cue="hookbearer-leaves-the-sill-foot" specificity=2
+        telegraph at=24 cue="hookbearer-leaves-the-sill-foot" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-hookbearer-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hookbearer-drops-into-the-white-water"
+
+    status "work-hookbearer-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-hookbearer-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hookbearer-drops-into-the-white-water" specificity=1
+        telegraph at=12 cue="hookbearer-drops-into-the-white-water" specificity=2
+        telegraph at=24 cue="hookbearer-drops-into-the-white-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-hookbearer-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "hookbearer-rolls-the-spur-up"
+
+    status "work-hookbearer-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-hookbearer-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="hookbearer-rolls-the-spur-up" specificity=1
+        telegraph at=12 cue="hookbearer-rolls-the-spur-up" specificity=2
+        telegraph at=24 cue="hookbearer-rolls-the-spur-up" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-hookbearer-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-hookbearer" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-hookbearer-phase-1"
+        ability "work-hookbearer-phase-2"
+        ability "work-hookbearer-phase-3"
+    }
+
+    work-bout "work-hookbearer" kind="line" title="Hookbearer" worker="work-worker" challenge="work-hookbearer" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Hookbearer" {
+        grades 30 50 70 90
+
+        phase "the cock leaving the foot of the sill" ability="work-hookbearer-phase-1" response="work-give-line" cue="hookbearer-leaves-the-sill-foot" mishap="work-hookbearer-line-fouled"
+
+        phase "the cock into the white water" ability="work-hookbearer-phase-2" response="work-turn-the-fish" cue="hookbearer-drops-into-the-white-water" mishap="work-hookbearer-line-snagged"
+
+        phase "the cock rolling the spur over" ability="work-hookbearer-phase-3" response="work-strike" cue="hookbearer-rolls-the-spur-up" mishap="work-hookbearer-hook-slipped"
+    }
+
+    cue "pool-keeper-back-breaks-the-water"
+
+    status "work-the-pool-keeper-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pool-keeper-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-keeper-back-breaks-the-water" specificity=1
+        telegraph at=12 cue="pool-keeper-back-breaks-the-water" specificity=2
+        telegraph at=24 cue="pool-keeper-back-breaks-the-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-keeper-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pool-keeper-sinks-under-the-lip"
+
+    status "work-the-pool-keeper-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pool-keeper-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-keeper-sinks-under-the-lip" specificity=1
+        telegraph at=12 cue="pool-keeper-sinks-under-the-lip" specificity=2
+        telegraph at=24 cue="pool-keeper-sinks-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-keeper-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "pool-keeper-turns-in-the-hole"
+
+    status "work-the-pool-keeper-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-pool-keeper-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="pool-keeper-turns-in-the-hole" specificity=1
+        telegraph at=12 cue="pool-keeper-turns-in-the-hole" specificity=2
+        telegraph at=24 cue="pool-keeper-turns-in-the-hole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-pool-keeper-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-pool-keeper" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-pool-keeper-phase-1"
+        ability "work-the-pool-keeper-phase-2"
+        ability "work-the-pool-keeper-phase-3"
+    }
+
+    work-bout "work-the-pool-keeper" kind="line" title="The Pool Keeper" worker="work-worker" challenge="work-the-pool-keeper" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Pool Keeper" {
+        grades 30 50 70 90
+
+        phase "the back breaking the water" ability="work-the-pool-keeper-phase-1" response="work-give-line" cue="pool-keeper-back-breaks-the-water" mishap="work-the-pool-keeper-line-fouled"
+
+        phase "the keeper sinking under the Lip" ability="work-the-pool-keeper-phase-2" response="work-turn-the-fish" cue="pool-keeper-sinks-under-the-lip" mishap="work-the-pool-keeper-line-snagged"
+
+        phase "the keeper turning in the hole" ability="work-the-pool-keeper-phase-3" response="work-strike" cue="pool-keeper-turns-in-the-hole" mishap="work-the-pool-keeper-hook-slipped"
+    }
+}
