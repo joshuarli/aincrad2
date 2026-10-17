@@ -335,7 +335,7 @@ Design reasons the content does not state:
   vintners burn it in casks and whose apothecaries make a salve of it.
 - What the Basin buys it buys from somewhere named. Wool comes up one stair from Danac, fine, scoured and white, and four from Pani on 56,
   grey and brown and black and undyed. Wool-fat comes up one from Danac, and lamb with it for the bathers' tables. Indigo cake and lac come
-  up ten from Algade, and earth yellow eight from Ochre Row. Bar iron comes up nine from Hammerpond on 51 and ore steel five from Granzam
+  up ten from Algade, and earth yellow eight from Ochre Row. Pots, pans and hooks hammered from harness iron come down one from Selmburg on 61, and bar iron comes up nine from Hammerpond on 51 and ore steel five from Granzam
   for the Whitecut's bars and wedges and the vat hooks, flour twelve from the mills of Lindarth on 48, salt two from Salters' Strand, and
   cheese, butter and tallow three from Marten. Iron and flour are the dear things, and a house that has an iron pot had it from its mother.
 - Wood is scarce, and the content marks it so. Rim Pine grows in stands in the Cold Ring and is cut one tree in ten in a winter by the

@@ -338,7 +338,7 @@ Design reasons the content does not state:
 
 - The floor's trade is wool, lamb and wool-fat. Scoured fine wool goes up one stair to the Dyers' Steps of Bathers' Basin on 60,
   which has no sheep of its own and dyes whatever it is sent, and a little lamb for its bathers' tables goes with it. Nothing
-  else goes up: the floor above is the end of the road. The rough wool of the rim flocks, coarse and yellowed, goes down eight
+  else goes up from here, and the Basin sends on to Selmburg on 61 only what it has dyed. The rough wool of the rim flocks, coarse and yellowed, goes down eight
   stairs to Hammerpond on 51, for the quilting under a burner's coat. Fleeces go down one to Stockfish Sound on 58, which
   buys them as they come off the sheep. Lamb and wool-fat go down four to Granzam on 55, where the steel is wrapped in the fat
   against rust, and fleeces and wool-fat down five to Cutters' Fall on 54, which dresses its hands and its ibex hides with it.

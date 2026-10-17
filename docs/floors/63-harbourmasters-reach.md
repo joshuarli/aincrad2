@@ -366,8 +366,9 @@ Design reasons the content does not state:
 
 - The floor's trade is glass, salt and smoked eel. Glass phials go up one stair to the Fountainier's Yard on 64, which
   stills rose attar and has nothing to put it in, and window glass and lamp chimneys go up seven to the Boardkeeper's
-  Garden on 70, which must buy glass. Salt goes down one stair to the arcades of 62 and two to Selmburg on 61, grey
-  and damp and right for potting char, and the eel goes with it.
+  Garden on 70, which must buy glass. Salt goes down one stair to the arcades of 62 and two to Selmburg on 61, grey and
+  damp and right for potting char, and the eel goes with it; one stair up it goes to the Fountainier's Yard on 64, which
+  cures with it.
 - What the Reach buys it buys from somewhere named. Lime and lead sheet come up one stair from the arcades of 62, the
   lime for the batch and the lead for the best clear glass, which rings. Blowpipes, pontils and shears come up two
   stairs from Selmburg, the one forge of the stratum, which works harness iron carried down from the walls of 66;
