@@ -38,7 +38,7 @@ and not choked. Three places hold it, the Moat, the Fishwarden's Pool and the Pa
 Mouths, five round holes in the paving of the lowest courts, each ringed with a serpent's head with its jaws open,
 through which the water leaves the floor. A stone dropped in the widest takes a count of four to be heard, and a root as
 thick as a man's waist hangs down through it out of sight: the figs are rooted through the floor into the roof of the
-Old Castle, and the water goes down them to the battlements below.
+Old Castle, and the water goes down them to the roof stones and through the joints to the battlements below.
 
 **Rim, middle, core.** The rim is the Open Hall and the Harbinger's Range, bright, with the sun along the axis in the
 morning and the wind over the lip; it holds what flies and what basks, the parakeets, the fig pigeons and the cobra on
@@ -374,15 +374,15 @@ pig, the one fish the Steward fed himself. Neither has been landed.
 
 Design reasons the content does not state:
 
-- The floor's trade is figs, rope and teak. Dried figs and fig paste in leaf-cakes keep a year and go down one stair to
-  the upper wards of 66, which has no grain and buys a sweet, and up one to the crags of 68, which takes them in its
-  tea. Teak goes up by the beam, one stair to 68 for its doors, two to 69 for frames and three to 70 for building, none
-  of which has timber to spare, and down as plank, four to the Reach on 63 and six to Selmburg on 61, where barges are
-  built; fig-bast rope goes down the same way, for rigging. The teak is not grown: it is the household's fallen roof
-  beams, a sawyer takes a beam in a season, and it is scarce and dear at every stair. Goat cheese and sacked laurel come
-  down one from the crags, the cheese because forty cannot keep goats among the figs and the laurel because the rim
-  drops too few leaves for the Hatch. A flight is a road for goods only once its floor boss is down; this describes the
-  castle with every flight open.
+- The floor's trade is figs, rope and teak. Dried figs and fig paste in leaf-cakes keep a year and go up one stair to
+  the crags of 68, which takes them in its tea; the upper wards of 66 below catch the fresh figs that fall and buy no
+  sweet. Teak goes up by the beam, one stair to 68 for its doors, two to 69 for frames and three to 70 for building,
+  none of which has timber to spare, and down as plank, one to the upper wards of 66, four to the Reach on 63 and six to
+  Selmburg on 61, where barges are built; fig-bast rope goes down the same way, for rigging. The teak is not grown: it
+  is the household's fallen roof beams, a sawyer takes a beam in a season, and it is scarce and dear at every stair.
+  Goat cheese and sacked laurel come down one from the crags, the cheese because forty cannot keep goats among the figs
+  and the laurel because the rim drops too few leaves for the Hatch. A flight is a road for goods only once its floor
+  boss is down; this describes the castle with every flight open.
 - What the floor buys it buys from somewhere named. Flour comes up nineteen stairs from the mills of Lindarth on 48.
   Iron comes up six from Selmburg, worked: the same harness iron that went down five from the wall of 66 and returns as
   hooks, hinges and the picker's blades. Salt comes up four from the Reach on 63, grey and damp. Lamp oil comes up nine
@@ -475,8 +475,8 @@ guard; the week was long, and the roots took both faces after they went on.
 - **Against the neighbours.** Of 68 the book accepts the Swallow, amended from a drip over the middle to a fall into the
   Great Fig's crown; laurel over this rim; cheese and sacked laurel coming down one stair, teak and fig paste going up;
   and pellets, seats cut in steps and a long echo carried down to this tower, which the book gives to the Waiting Stair
-  and the closed stair behind the dais. Of 66 it assumes that the roots hanging through its roof carry the drip to the
-  battlements, that the figs burst on the ring below the rim wall, that the stair from its Standard Tower comes up in
-  the Hall's north-east stair-house, and that it buys figs, paste and teak. Teak goes up to 69 and 70 as their books
-  have it, and teak and bast rope down to 63 and 61.
+  and the closed stair behind the dais. Of 66 it assumes that the roots hung against the roof stones of 66 let the drip
+  through to its battlements, that the figs go over the rim in the noon gusts and burst on the Walk's outer lip, that
+  the stair from its Standard Tower comes up in the Hall's north-east stair-house, and that it buys teak and bast rope
+  and no figs. Teak goes up to 69 and 70 as their books have it, and teak and bast rope down to 66, 63 and 61.
 - **Against the spine.** None.

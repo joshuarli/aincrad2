@@ -204,7 +204,8 @@ a root as thick as a thigh that comes through a crack in the vault and down that
 winds **the Colour Stair** in the wall to the Banner Room, and the way on is the flight smeared red with trodden fig;
 the dead flights are clean. **The Banner Room** is a round room under the roof, its beams cedar, black and split, with
 the household's standards hanging from them in rags. Its one window opens on the staff where the two cloths hang, and
-the Castellan stands at the head of the last stair, with the way up behind him.
+the Castellan stands at the head of the last stair, with the way up behind him, which comes out on 67 in the
+north-east stair-house of Bailiff's Hall.
 
 **What the tower gives away.** Roots, split stone, a scream in the roof. On the stair above the Muster Floor the root
 comes down through the vault, and where it comes through the stone is broken outward in sheets, with a brown stain of
