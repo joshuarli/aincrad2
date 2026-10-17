@@ -344,12 +344,12 @@ Design reasons the content does not state:
 - What Ropehead buys it buys from somewhere named, and what comes from below comes up through Kamapar, the last market
   below the Islands. Flour comes up thirty-three from the mills of Lindarth on 48, and rock salt for the Stores twelve
   from the Sands on 69. Steel for hooks, blades and the heads of gaffs comes up nine from Dukhmalt on 72, and teak ten
-  from Kamthal on 71. Flax cloth comes up two from Ruhtara on 79. Peat comes up sixty-seven from the cuttings of the
-  Landing on 14, a sack at a time, and is the dearest weight in Ropehead, so that the Ring Bench's seven wicks burn
-  oil and the houses burn a bundle of peat only on the baking day. From above comes wood and what protects the rope:
-  dead bristlecone and resin from Drywood on 86, five flights down, bought by the years in it, for pegs, spars, slats
-  and the capstan and for the tar of the ropes; and monitor hide and fan-palm fibre from Drinkwater on 82, one down,
-  for the pads and the wrap where a rope lies on the lip.
+  from Kamthal on 71. Flax cloth comes up two from Ruhtara on 79. From above comes peat, wood and what protects the
+  rope: peat down two from the bank of Haulout on 83, over the Tor and the Stack, a sack at a time, the dearest weight
+  in Ropehead, so that the Ring Bench's seven wicks burn oil and the houses burn a bundle of peat only on the baking
+  day; dead bristlecone and resin from Drywood on 86, five flights down, bought by the years in it, for pegs, spars,
+  slats and the capstan and for the tar of the ropes; and monitor hide and fan-palm fibre from Drinkwater on 82, one
+  down, for the pads and the wrap where a rope lies on the lip.
 - What Ropehead sells goes both ways. Oil goes up one to Drinkwater on 82, four to Limeburn on 85 and nine to Claypit
   on 90, and the pith wicks go with it. Rope goes up by the fathom to every hamlet that hangs from it: two to Haulout
   on 83, where the sealers' flensing lines are plaited hair and the Skin Loft's beds are stuffed with Ropehead's down,
@@ -357,10 +357,10 @@ Design reasons the content does not state:
   wall. Oil, down, salted birds and rope go down one flight to Kamapar, for the camp's lamps and beds and for the
   hawks' portion on its day of the year.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 80 and 81 that is the Elder Tortoise in the Nesting Bowl: until she is down no flour, steel, cloth,
-  salt or peat comes up the Cone, and no oil or rope goes down it, and Ropehead lives on its Stores and its sheep.
-  Between 81 and 82 it is the Old Fulmar on the Landing: until she is down nothing climbs the Stack to Drinkwater, and
-  no wood, hide or fibre comes down it, so that the rooftrees already standing are all the wood the floor will have.
+  open. Between 80 and 81 that is the Elder Tortoise in the Nesting Bowl: until she is down no flour, steel, cloth or
+  salt comes up the Cone, and no oil or rope goes down it, and Ropehead lives on its Stores and its sheep. Between 81
+  and 82 it is the Old Fulmar on the Landing: until she is down nothing climbs the Stack to Drinkwater, and no wood,
+  hide, fibre or peat comes down it, so that the rooftrees already standing are all the wood the floor will have.
 - Wood is scarce, and the content marks it so. The only wood that grows on 81 is Turf Willow, a finger high, which is
   fodder and not timber. Every rooftree, slat, peg, capstan spoke and gaff pole is bristlecone from 86, and the few
   long beams and boards are teak from 71; a household mends its wood before it buys more. Armour is a quilt of down
