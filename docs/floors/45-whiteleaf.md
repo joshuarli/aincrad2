@@ -347,7 +347,9 @@ Design reasons the content does not state:
   kites; reeled silk and paper go up two to the stills and dye vats of Floria on 47; hanks, carp and
   pupae go up one to Redwalk on 46, where nothing grows to quilt with or to eat. Silk gauze goes
   down one stair to Brightwax on 44, for the honey-hunters' veils, and four to Ashgreen on 41, where
-  it dresses burns. Pupae are eaten fresh or pressed for lamp oil.
+  it dresses burns. Pupae are eaten fresh or pressed for lamp oil, which Palebank burns and does not
+  sell: Brightwax lights with tea-seed oil from Myujen, and Redwalk presses its own from the pupae
+  it buys.
 - What the floor buys it buys from somewhere named. Flour comes up twenty-nine stairs from Kemble on
   16 and salt twenty-seven from Garrard's Wich on 18, each stair paid for again. Lime comes up eight
   stairs from Farrim on 37 and is the dearest thing a pond-keeper buys: it sweetens the pond bottoms
@@ -423,6 +425,6 @@ Greyhouse reels cocoons and has the founders the wrong way round.
   and female of one wild strain, the Chain Worm is its brood, and the Moon Moth and the Grove Eater
   are of that strain too. The floor adds Hoarbank, the Rustwater, the Milk Ponds, the Pit Pond, the
   Long Dyke, the Greyhouse and Whitebark as places the sketch's zones did not name, and lime, flour,
-  salt and iron to what it buys, with pupa oil to what it sells.
+  salt and iron to what it buys, with pupae to what it sells.
 - **Against the spine.** None. The empty cocoons the floor below finds are the emerging's, swept off
   the lip, and the moths at its lamps are the dawn drift across it.
