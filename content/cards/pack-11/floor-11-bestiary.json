@@ -1935,7 +1935,7 @@
       ],
       "wears": [],
       "hide": {
-        "slash": 2,
+        "slash": 3,
         "pierce": 1,
         "blunt": 2,
         "fire": 0
@@ -1953,18 +1953,8 @@
       },
       "group_min": 3,
       "group_max": 6,
-      "resists": [
-        {
-          "channel": "slash",
-          "share": 150
-        }
-      ],
-      "weak_to": [
-        {
-          "channel": "fire",
-          "share": 300
-        }
-      ],
+      "resists": [],
+      "weak_to": [],
       "breakable": [],
       "drops": [
         {
@@ -2027,7 +2017,7 @@
       ],
       "wears": [],
       "hide": {
-        "slash": 2,
+        "slash": 0,
         "pierce": 2,
         "blunt": 2,
         "fire": 0
@@ -2046,12 +2036,7 @@
       "group_min": 1,
       "group_max": 1,
       "resists": [],
-      "weak_to": [
-        {
-          "channel": "slash",
-          "share": 250
-        }
-      ],
+      "weak_to": [],
       "breakable": [
         {
           "part": "horns",
@@ -2123,8 +2108,8 @@
       "wears": [],
       "hide": {
         "slash": 3,
-        "pierce": 3,
-        "blunt": 3,
+        "pierce": 0,
+        "blunt": 5,
         "fire": 0
       },
       "moves": [
@@ -2140,18 +2125,8 @@
       },
       "group_min": 1,
       "group_max": 1,
-      "resists": [
-        {
-          "channel": "blunt",
-          "share": 200
-        }
-      ],
-      "weak_to": [
-        {
-          "channel": "pierce",
-          "share": 150
-        }
-      ],
+      "resists": [],
+      "weak_to": [],
       "breakable": [
         {
           "part": "horns",
@@ -2320,12 +2295,7 @@
       "group_min": 3,
       "group_max": 4,
       "resists": [],
-      "weak_to": [
-        {
-          "channel": "blunt",
-          "share": 150
-        }
-      ],
+      "weak_to": [],
       "breakable": [],
       "drops": [
         {
@@ -2410,12 +2380,7 @@
       "group_min": 3,
       "group_max": 6,
       "resists": [],
-      "weak_to": [
-        {
-          "channel": "fire",
-          "share": 350
-        }
-      ],
+      "weak_to": [],
       "breakable": [],
       "drops": [
         {
@@ -2678,8 +2643,8 @@
       "wears": [],
       "hide": {
         "slash": 2,
-        "pierce": 2,
-        "blunt": 1,
+        "pierce": 4,
+        "blunt": 0,
         "fire": 0
       },
       "moves": [
@@ -2695,18 +2660,8 @@
       },
       "group_min": 1,
       "group_max": 2,
-      "resists": [
-        {
-          "channel": "pierce",
-          "share": 300
-        }
-      ],
-      "weak_to": [
-        {
-          "channel": "blunt",
-          "share": 200
-        }
-      ],
+      "resists": [],
+      "weak_to": [],
       "breakable": [
         {
           "part": "right-hand",
@@ -2774,9 +2729,9 @@
       ],
       "wears": [],
       "hide": {
-        "slash": 2,
+        "slash": 4,
         "pierce": 2,
-        "blunt": 1,
+        "blunt": 0,
         "fire": 0
       },
       "moves": [
@@ -2792,18 +2747,8 @@
       },
       "group_min": 1,
       "group_max": 1,
-      "resists": [
-        {
-          "channel": "slash",
-          "share": 200
-        }
-      ],
-      "weak_to": [
-        {
-          "channel": "blunt",
-          "share": 250
-        }
-      ],
+      "resists": [],
+      "weak_to": [],
       "breakable": [
         {
           "part": "left-arm",
@@ -2871,7 +2816,7 @@
       "wears": [],
       "hide": {
         "slash": 2,
-        "pierce": 2,
+        "pierce": 4,
         "blunt": 1,
         "fire": 0
       },
@@ -2888,18 +2833,8 @@
       },
       "group_min": 1,
       "group_max": 2,
-      "resists": [
-        {
-          "channel": "pierce",
-          "share": 250
-        }
-      ],
-      "weak_to": [
-        {
-          "channel": "fire",
-          "share": 300
-        }
-      ],
+      "resists": [],
+      "weak_to": [],
       "breakable": [
         {
           "part": "right-hand",
@@ -2984,12 +2919,7 @@
       "group_min": 1,
       "group_max": 2,
       "resists": [],
-      "weak_to": [
-        {
-          "channel": "blunt",
-          "share": 200
-        }
-      ],
+      "weak_to": [],
       "breakable": [],
       "drops": [
         {
@@ -3155,7 +3085,7 @@
         "hide": {
           "slash": 4,
           "pierce": 4,
-          "blunt": 4,
+          "blunt": 6,
           "fire": 0
         },
         "moves": [
@@ -3174,18 +3104,8 @@
         },
         "group_min": 1,
         "group_max": 1,
-        "resists": [
-          {
-            "channel": "blunt",
-            "share": 350
-          }
-        ],
-        "weak_to": [
-          {
-            "channel": "fire",
-            "share": 300
-          }
-        ],
+        "resists": [],
+        "weak_to": [],
         "breakable": [
           {
             "part": "horns",
@@ -3290,7 +3210,7 @@
         "wears": [],
         "hide": {
           "slash": 4,
-          "pierce": 4,
+          "pierce": 6,
           "blunt": 3,
           "fire": 0
         },
@@ -3314,18 +3234,8 @@
         },
         "group_min": 1,
         "group_max": 1,
-        "resists": [
-          {
-            "channel": "pierce",
-            "share": 250
-          }
-        ],
-        "weak_to": [
-          {
-            "channel": "fire",
-            "share": 250
-          }
-        ],
+        "resists": [],
+        "weak_to": [],
         "breakable": [
           {
             "part": "left-hand",

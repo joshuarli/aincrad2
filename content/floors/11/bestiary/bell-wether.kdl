@@ -56,7 +56,6 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
             protection "pierce" 2
             protection "blunt" 2
         }

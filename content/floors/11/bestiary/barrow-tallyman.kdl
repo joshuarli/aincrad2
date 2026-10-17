@@ -55,7 +55,7 @@ battle {
             covers "vital" 900
             covers "limb" 700
             protection "slash" 2
-            protection "pierce" 2
+            protection "pierce" 4
             protection "blunt" 1
         }
     }

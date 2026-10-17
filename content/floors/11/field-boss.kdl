@@ -16,8 +16,8 @@ world {
         sentinel "Down Ewe"
         reward "Tup Fleece Mantle"
         recommended-power 1920
-        xp 2000
-        col 7680
+        xp 1350
+        col 48360
         raid-min-level 11
         raid-min-size 3
         phase 1 below-hp=1000 pattern="The Long Run" hp=1045
@@ -36,7 +36,7 @@ battle {
     cue "the-old-tup-bell-ringing"
 
     // He scrapes one forefoot dry and runs the length of the forecourt at whoever stands in the middle of the raid, in perfect silence; the bell on his neck does not speak because his head is down.
-    ability "the-old-tup-long-run" tags="melee heavy blunt natural" {
+    ability "the-old-tup-long-run" tags="melee heavy blunt natural the-long-run" {
         intent "damage" "single"
         phases startup=34 resolve=3 recovery=38
         cost stamina=18
@@ -53,7 +53,7 @@ battle {
     }
 
     // Having missed, he swings his head into the fighter who stepped aside and drags the horn down his flank.
-    ability "the-old-tup-horn-rake" tags="melee skill pointed natural" {
+    ability "the-old-tup-horn-rake" tags="melee skill pointed natural the-long-run" {
         intent "damage" "single"
         phases startup=10 resolve=2 recovery=22
         cost stamina=10
@@ -68,7 +68,7 @@ battle {
     }
 
     // He throws his head up and swings it low across the front of the portal, the bell sounding on every toss, and the horns go down through whoever is in front of him.
-    ability "the-old-tup-bell-toss" tags="melee area blunt natural" {
+    ability "the-old-tup-bell-toss" tags="melee area blunt natural the-portal-stand" {
         intent "damage" "area"
         phases startup=20 resolve=3 recovery=30
         cost stamina=12
@@ -86,7 +86,7 @@ battle {
     }
 
     // He drags his horns the length of a portal stone and the chalk comes off it in a white cloud, into the faces of the front rank.
-    ability "the-old-tup-stone-rasp" tags="melee skill blunt natural" {
+    ability "the-old-tup-stone-rasp" tags="melee skill blunt natural the-portal-stand" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=28
         cost stamina=12
@@ -101,7 +101,7 @@ battle {
     }
 
     // The charge the raid has been told of: the bell rings, and then he runs. He has never done it in that order; the bell is silent while his head is down.
-    ability "the-old-tup-ringing-charge" tags="melee heavy blunt natural" {
+    ability "the-old-tup-ringing-charge" tags="melee heavy blunt natural the-ringing-charge" {
         intent "damage" "single"
         phases startup=34 resolve=3 recovery=38
         cost stamina=18
@@ -132,7 +132,7 @@ battle {
             covers "limb" 700
             protection "slash" 4
             protection "pierce" 4
-            protection "blunt" 4
+            protection "blunt" 6
         }
     }
 
