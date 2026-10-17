@@ -16,7 +16,7 @@ world {
         sell-price 6300
     }
 
-    // A long pole of spruce with an iron hook and a spike at its head, carried by the carters of the Carry to haul a boat in against the rollers, and as good at a hauled boat's rope as at anything that comes at the carter.
+    // A long pole of spruce with an iron hook and a spike at its head, carried by the carters of the Carry to haul a boat in against the rollers, and the first thing a carter puts between himself and anything that comes at him on the sand.
     item "Carter's Boat-Hook" {
         rarity "common"
         kind "weapon"
@@ -120,7 +120,7 @@ world {
         sell-price 41000
     }
 
-    // A mantle cut from the pelt of the otter of the causeway, dark and close and slick as wet stone, that sheds the lake and turns a blow; there is a white patch the shape of a hand on the back where the pelt was worn thin on the stones.
+    // A mantle cut from the pelt of the otter of the causeway, dark and close and slick as wet stone, that sheds the lake and turns a blow, with the grain of the fur running down the back as the otter lay on the stones.
     item "Causeway Pelt Mantle" {
         rarity "rare"
         kind "armor"
