@@ -136,9 +136,11 @@ at the shelf's end with the beds in a row on ticks of cured moss, which breeds n
 Hull, roofed with a hull set keel-up, its pale stripe along the ridge, that came back from a lane upside down with
 nobody under it and was never claimed; the cups are cypress-knee bowls and the tea in them is black, boiled with a
 leaf of peat bay on a clay hearth-box set on sand, the only fire a house on piles may keep. The Fire Row, on the
-stone behind the town, holds what needs a real fire: the forge, the smokehouses and the pitch pot. The smith draws
-clench nails from bar steel and never sells a nail; he fits it to a hull. The oldest slip is the First Slip, at the
-north end beside the first stake, and nobody builds on it.
+stone behind the town, holds what needs a real fire: the forge, the smokehouses and the pitch pot. The stair from
+37 comes up on the same shelf, through a round curbed mouth in the bare stone behind the Fire Row, a day's pole
+from the Throat Stair, so a party bound for 39 hires a hull at the Knock House before it sees the tower. The smith
+draws clench nails from bar steel and never sells a nail; he fits it to a hull. The oldest slip is the First Slip,
+at the north end beside the first stake, and nobody builds on it.
 
 **The lane boat** is the floor's one trade made small. It is flat-bottomed and square at both ends, the length of
 three men laid end to end, planked in black cypress on a keel plank of Throat Cypress, poled from the stern by one
