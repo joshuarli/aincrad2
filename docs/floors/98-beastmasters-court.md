@@ -280,7 +280,7 @@ the dark as long as the vault is wide, and to be seen once in the year when the 
 Design reasons the content does not state:
 
 - The floor sells what the household's duty still gives, and nothing else. Dung goes down in baskets, six to the Still-Room on 92, for the
-  Quarters, and four to the Potting Shed on 94, for the arboretum's lawns and seedbeds. The goats', fowl's and rabbits' dung is the floor's gold;
+  four beds of the Quarters, and to no other floor. The goats', fowl's and rabbits' dung is the floor's gold;
   the cats' is wanted nowhere, since it scorches a bed, and stays in the heaps. Shed hair goes down one to the Sculptors' Lodge on 97, where it is
   beaten into plaster for moulds and called plaster-hair. Feathers go down five to the Tack Room at Park Lodge on 93, for the fletching of
   arrows for the hunting bow. The House sells no meat and cannot sell a beast. What it sells does not pay for what it buys, and the difference is
@@ -360,8 +360,8 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   the moats' overflow arriving through its roof brown and warm a day or two after rain, tasting of straw and of animal, and the Basket Cobra striking
   the loudest voice with the hood as its part (its tower stray); the Tomb-Warden gates 97 and 98. All are accepted as above. Floor 96 asks that ice goes
   up two from 96 to 98, and three to 99, and straw up two to 98 for bedding: accepted. Floor 94 sells oak from the windfall, floor 95 honey and floor 93
-  the Tack Room's bow, bought and sold here as their books give them. Floors 91 and 92 do not list dung among what they buy; the sketch asks the Crown to
-  sell it to every field below, and the Quarters of 92 and the lawns of 94 are the nearest. Floor 99 is assumed, from the sketch, to hold the Mew Loft above
-  the Aviary Stair, to send feathers over the rim and water by a lead pipe, and to buy what it eats and its tools and rope from below.
+  the Tack Room's bow, bought and sold here as their books give them. Floor 92 buys the dung for its four beds, six down; floor 91 keeps its own heap and floor 94 makes leaf mould and buys guano,
+  so the dung goes to no field between. Floor 99 holds the Mew Loft above
+  the Aviary Stair, sends feathers over the rim and water by a lead pipe, and buys what it eats and its tools and rope from below, past the Feeding House's door.
 - **Against the spine.** None. The lead pipe, the moat overflow through the roof to the fountains of 97, the single feathers, the hair, the tower's
   feathers and cry, the sound of the calls, the Keeper's Gallery at morning, the feeding and the cage door are the spine's.
