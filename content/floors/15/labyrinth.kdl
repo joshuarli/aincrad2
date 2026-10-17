@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 15 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Ansell Beacon" {
+    entrance "floor-15-labyrinth-door"
+    level "Ansell Beacon" stair="floor-15-level-1-stair" difficulty=520 barred-by="The Gorse Weaver" {
+        describe "The beacon's door opens inside the gorse of the brake by a tunnel the Green cuts and the gorse closes again, and gives on the Faggot Floor, racked from flags to roof with furze faggots laid butt out, grey and brittle from the last time the beacon was kept."
+        holds "The way on is behind the one bay stacked tips out, which has a draught on the hand."
+    }
+    level "The Warden's Room" stair="floor-15-level-2-stair" difficulty=560 {
+        describe "A round room of narrow windows with a bench running the whole way round the wall; the air is pale with a dust that is not sand, and in the cracks of the floor lie kernels of wheat with the husk whole, split and fouled where the rats have been at them."
+        holds "One sill is worn smooth and pale where an arm rested, the window that looks along the Row, and the way up is a ladder under it behind a hinged board."
+    }
+    level "The Warden's Ladder" stair="floor-15-level-3-stair" difficulty=600 {
+        describe "A shaft in the thickness of the wall climbed by a ladder of juniper rungs pegged into the stone, black with old soot above the middle and pale below it where the heat of the last fires did not reach, with the dust lying in drifts in the corners."
+        holds "The hatch at the head of the ladder is held by one iron pin worn bright on a single side by the warden's hand, and when it is drawn the Cresset lies above."
+    }
+}
+
+ground "Lingard's Beck" {
+    is "wooded"
+    is "loose-footing"
+    note "Alder roots hold the bank and tussocks of hair-grass fill the rest, and where the track has worn through the pan the ruts are brown water over white sand, so that a fighter knocked back goes in to the ankle and the tussocks turn the boot."
+}
+
+ground "Skepper's Rows" {
+    is "open"
+    is "narrow"
+    note "Each row is a long shed open on one side to the sun, with a back wall of sod and a shelf of skeps along it, so that between shelf and wall a fighter has a spear's length of aisle and a skep at either shoulder."
+}
+
+ground "The Stone Row" {
+    is "heights"
+    is "open"
+    note "The gravel is bare for a hundred paces either side of the stones and ends at a lip over the cloud; the stones stand a stride apart, close enough to put a back against, and a fighter knocked past the last of them is knocked off."
+}
+
+ground "Fenwick's Rides" {
+    is "open"
+    is "loose-footing"
+    note "The rides are bare white sand that takes the heel and gives no cover, and the lengths either side are black stubble, green flush or purple ling according to the year they were fired, so nothing can hide on a ride and nothing can be seen past the next length's heather."
+}
+
+ground "Whinney's Brake" {
+    is "wooded"
+    is "narrow"
+    is "overlooked"
+    note "The gorse stems stand too close for a swing and the roof of thorn is the web, so that whatever hangs in it hangs above a fighter, and the dead stems underfoot are a floor of hooks."
+}
+
+ground "Beesley's Garth" {
+    is "overlooked"
+    is "narrow"
+    note "The ring is a few paces across inside its chest-high wall, with forty niches in the wall at the height of a fighter's head and an old skep in each, so that whatever stirs in a niche stirs level with a face."
+}
+
+ground "Ansell Beacon" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Warden's Room" {
+    is "overlooked"
+    is "narrow"
+}
+
+ground "The Warden's Ladder" {
+    is "narrow"
+    is "heights"
+}
+

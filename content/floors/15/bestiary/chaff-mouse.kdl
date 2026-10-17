@@ -1,0 +1,70 @@
+// Imported from content cards.
+// Chaff Mouse. A small brown mouse of the grain plain above that nests in the chaff of the cracks in the Warden's Room, in a heap as big as a fist heaped over it; it is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.
+
+world {
+    monster "Chaff Mouse" {
+        level 17
+        col-min 22100
+        col-max 22800
+        drop "Nest Chaff" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "chaff-mouse-heap-trembling"
+
+    // The mouse bursts the heap it lives in with a kick of its hind feet, and a cloud of husk and old grain-dust goes up into the faces of the nearest fighters and stays in their eyes.
+    ability "chaff-mouse-nest-burst" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=6
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=144
+            }
+        }
+        telegraph at=0 cue="chaff-mouse-heap-trembling" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // From inside the cloud it goes for the back of a hand with teeth no longer than a barley awn, again and again, too quick to count.
+    ability "chaff-mouse-husk-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=3
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=4 channel="pierce"
+        interrupt by="stagger"
+    }
+
+    equipment "chaff-mouse-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "chaff-mouse-nest-burst"
+        grants "chaff-mouse-husk-bite"
+    }
+
+    // Its one trick is the nest: the heap trembles before it bursts, and the cloud of dust blinds whoever is nearest, so a fighter with room to step back and a clear face is hurt least.
+    species "chaff-mouse" body="quadruped" doctrine="lurk" bulk=60 tags="beast quadruped fodder" mirrors-monster="Chaff Mouse" {
+        attribute "might" 3
+        attribute "agility" 14
+        attribute "endurance" 5
+        attribute "perception" 11
+        attribute "experience" 17
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "chaff-mouse-teeth"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "chaff-mouse-heap-trembling" "the heap of chaff trembling over something small"
+    term "ability" "chaff-mouse-nest-burst" "nest burst"
+    term "ability" "chaff-mouse-husk-bite" "husk bite"
+    term "equipment" "chaff-mouse-teeth" "teeth"
+    term "species" "chaff-mouse" "chaff mouse" plural="chaff mice"
+}

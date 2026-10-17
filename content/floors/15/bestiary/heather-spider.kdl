@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Heather Spider. A small spider the exact colour of the bell it sits in, with its legs raised round its body like petals, so that to the eye of anyone walking the heath in the flowering weeks it is one more flower. A fighter finds it by reaching for the bell.
+
+world {
+    monster "Heather Spider" {
+        level 16
+        col-min 22100
+        col-max 22900
+        drop "Bell Silk" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "heather-spider-legs-lifting-like-petals"
+    cue "heather-spider-running-sideways"
+
+    // It leaves its bell and runs sideways the whole width of the front rank, so low among the ling that the front rank never sees it pass, and bites the fighter at the back in the neck.
+    ability "heather-spider-round-the-front" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="heather-spider-legs-lifting-like-petals" specificity=1
+        telegraph at=10 cue="heather-spider-running-sideways" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // A fighter who bends to a bell of heather for a coal or a flower finds the bell has fangs, and the spider is back among the petals with its legs raised before he has pulled away.
+    ability "heather-spider-bell-bite" tags="melee aimed pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=6 channel="pierce"
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "heather-spider-fangs" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "heather-spider-round-the-front"
+        grants "heather-spider-bell-bite"
+    }
+
+    equipment "heather-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It passes for a flower: look for a bell whose petals are legs, and keep the back rank covered, since it runs round the front of a party and bites the last fighter in the line.
+    species "heather-spider" body="spider" doctrine="opportunist" bulk=140 tags="spider ambusher" mirrors-monster="Heather Spider" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 7
+        attribute "perception" 13
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heather-spider-fangs"
+        natural "heather-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heather-spider-legs-lifting-like-petals" "the legs lifting like petals round the body"
+    term "cue" "heather-spider-running-sideways" "a run along the front of the rank, sideways and low among the ling"
+    term "ability" "heather-spider-round-the-front" "round the front"
+    term "ability" "heather-spider-bell-bite" "bell bite"
+    term "equipment" "heather-spider-fangs" "fangs"
+    term "species" "heather-spider" "heather spider" plural="heather spiders"
+}

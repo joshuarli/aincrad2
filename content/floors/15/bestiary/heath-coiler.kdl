@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Heath Coiler. A smooth grey snake as thick as a man's arm and longer than a spear, which lies in the ling beside a warm stone that an adder has left, since adders are what it eats. It is the only snake on the heath that never bites, and a fighter who has found one knows it by the ling moving in a ring about his feet.
+
+world {
+    monster "Heath Coiler" {
+        level 17
+        col-min 33600
+        col-max 35800
+        drop "Coiler Skin" chance=320 quantity=1
+        drop "Coiler Gut" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "heath-coiler-ling-bending"
+    cue "heath-coiler-body-looping"
+    cue "heath-coiler-coil-closing-on-the-arms"
+
+    // The coil comes up out of the ling slowly enough to be seen the whole way and takes a fighter across the arms, pinning both to his sides before it tightens; it has no use for a fang and has never wanted one.
+    ability "heath-coiler-arm-binding-coil" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=136
+            }
+        }
+        telegraph at=0 cue="heath-coiler-ling-bending" specificity=1
+        telegraph at=16 cue="heath-coiler-body-looping" specificity=2
+        telegraph at=26 cue="heath-coiler-coil-closing-on-the-arms" specificity=3
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // With the coil home it draws tighter by an inch at each breath the fighter takes, and the breath goes out of him first.
+    ability "heath-coiler-slow-squeeze" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=140
+            }
+        }
+        interrupt by="stagger"
+    }
+
+    equipment "heath-coiler-coil" slot="tail" natural=#true {
+        weapon family="tail" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "heath-coiler-arm-binding-coil"
+        grants "heath-coiler-slow-squeeze"
+    }
+
+    equipment "heath-coiler-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 4
+        }
+    }
+
+    // It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring, and cut the tail and there is no coil.
+    species "heath-coiler" body="serpent" doctrine="skilled" bulk=450 tags="serpent elite" mirrors-monster="Heath Coiler" {
+        attribute "might" 14
+        attribute "agility" 6
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 17
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heath-coiler-coil"
+        natural "heath-coiler-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heath-coiler-ling-bending" "the ling bending in a slow ring round a fighter's feet"
+    term "cue" "heath-coiler-body-looping" "a smooth grey body looping up the fighter's side"
+    term "cue" "heath-coiler-coil-closing-on-the-arms" "a coil closing across the fighter's upper arms"
+    term "ability" "heath-coiler-arm-binding-coil" "arm-binding coil"
+    term "ability" "heath-coiler-slow-squeeze" "slow squeeze"
+    term "equipment" "heath-coiler-coil" "coil"
+    term "species" "heath-coiler" "heath coiler" plural="heath coilers"
+}

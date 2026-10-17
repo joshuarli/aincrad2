@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Stone Adder. A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone and is found by day nowhere else. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.
+
+world {
+    monster "Stone Adder" {
+        level 16
+        col-min 22300
+        col-max 23300
+        drop "Adder Slough" chance=600 quantity=1
+        drop "Adder Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "stone-adder-body-flattening"
+    cue "stone-adder-hiss-climbing"
+    cue "stone-adder-head-drawn-back"
+    cue "stone-adder-neck-still-in-its-s"
+
+    // It flattens on the sunward face of its stone and hisses for as long as it is let: whoever stays where he is, short of the stone, is not bitten, and whoever steps inside the S of its neck is struck at full length.
+    ability "stone-adder-flat-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=192
+            }
+        }
+        telegraph at=0 cue="stone-adder-body-flattening" specificity=1
+        telegraph at=12 cue="stone-adder-hiss-climbing" specificity=2
+        telegraph at=24 cue="stone-adder-head-drawn-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Before the fighter has drawn off it bites again out of the same S, so quick that the two strokes are one pass of the head.
+    ability "stone-adder-follow-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="stone-adder-neck-still-in-its-s" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "stone-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "stone-adder-flat-lunge"
+        grants "stone-adder-follow-bite"
+    }
+
+    equipment "stone-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+        }
+    }
+
+    // It warns for a long time, flattening and hissing, and a party that stops at that is not bitten; one that walks on gets both bites in a single pass, and the second is quicker than the first.
+    species "stone-adder" body="serpent" doctrine="lurk" bulk=220 tags="serpent ambusher" mirrors-monster="Stone Adder" {
+        attribute "might" 7
+        attribute "agility" 14
+        attribute "endurance" 7
+        attribute "perception" 11
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stone-adder-fangs"
+        natural "stone-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stone-adder-body-flattening" "the body flattening against the stone until it is as broad as a hand"
+    term "cue" "stone-adder-hiss-climbing" "a long hiss climbing in its throat"
+    term "cue" "stone-adder-head-drawn-back" "the head drawn back in an S above the stone"
+    term "cue" "stone-adder-neck-still-in-its-s" "the neck still standing in its S after the first strike"
+    term "ability" "stone-adder-flat-lunge" "flat lunge"
+    term "ability" "stone-adder-follow-bite" "follow bite"
+    term "equipment" "stone-adder-fangs" "fangs"
+    term "species" "stone-adder" "stone adder" plural="stone adders"
+}

@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 15 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Sod Wall Room" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 14400
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the thickness of a wall of heath sods laid grass-side down and mortared with clay, warm in the cold weeks and cool in the hot, with a bench along the inner wall and a window the width of a hand."
+    drawback "The sods settle, and after a wet week the ceiling drops a finger and the door must be planed to shut."
+}
+
+dwelling "Rise Side Room" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 19600
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room whose one window looks down into the gravel pit where the stair ends and the Rise comes out of the ground, running faintly white on the days the mill above is grinding, with the smell of bran in the pit."
+    drawback "Everything that comes up the stair comes up past the window at all hours, and whoever sleeps here sleeps to the noise of boots and bad news."
+}
+
+dwelling "Tormentil Yard Room" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 17300
+    beds 3
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A room over the yard where hind and hare hides are cured in vats of tormentil root, with a rack across the beams for the finished leather, and the whole room as red as the pan."
+    drawback "The tormentil is steeped by the week, and the smell of the vats comes up through the boards into the bed and the clothes."
+}
+
+dwelling "Ling Bell Loft" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 31800
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A loft where ling bells are dried on cloths before they go into the copper, with the floor drifted brown and the whole room humming faintly of heather; a long bench takes the cloths when the bells are being sorted."
+    drawback "When the first gales of autumn strip the heath of its bells they come in at the shutters and under the door by the bushel, and the loft is knee-deep in them by morning."
+}
+
+dwelling "Skepper's Hall" {
+    location "Jessop's Green"
+    rung "lease"
+    rent-weekly 168000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The long hall at the head of the Green where the skep-makers and the keepers meet in the week before the robbing, with a counter by the door for selling dark honey in the comb, a bench the length of the room for coiling, and a cellar dug into the cold sand under the kitchen."
+    drawback "The cellar is kept for the whole Green, and on the first morning of a robbing week the keepers come at first light and take it over, with their smoke, whether the tenant is up or not."
+}
+
+dwelling "Stalker's Lodge" {
+    location "Jessop's Green"
+    rung "lease"
+    rent-weekly 124000
+    beds 5
+    comfort 3
+    feature "larder"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A low lodge on the edge of the Green where the stalkers who take hare, grouse and hind bring their game in, with a rack across the porch for hanging it, a larder cut into the sand, and a bench for skinning."
+    drawback "Game hangs in the porch the year through, and the lurchers come down to the door in the small hours for what hangs there."
+}
+
+dwelling "Pine Needle Loft" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 13650
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A loft under the pines of the Stone, floored with sawn pine boards over a bed of needles a foot deep, with a shelf cut into the beam where bread and cheese keep."
+    drawback "Resin sticks to everything that touches the roof or the beam, and cones drop on the thatch through the night."
+}
+
+dwelling "Vane Room" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 22200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room under the vane of the Brand Shed, with a window that looks out over the six rides and the post of the vane creaking in the wall beside the bed, so that a tenant knows the wind before the keeper does."
+    drawback "The vane shrieks in a gale and the post is never still, and the keeper comes up the ladder in the night on any night the wind is wrong."
+}
+
+dwelling "Cinder Row Room" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 15200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room in the last house of the burn-keepers' row, with its walls black on the side the fire is lit from, a ring of bare sand raked round the foot of it, and a bed built into the wall."
+    drawback "The ring has to be raked each spring by the tenant, and the keeper looks at the raking before he looks at the rent."
+}
+
+dwelling "Beater's Room" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 17900
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "The room where the households of the Stone keep their besoms of birch between burns, hung in rows from the rack across the roof with the twigs still pale, and a narrow bed under the lowest row."
+    drawback "Every besom hung here is somebody's, and on the night before the burn they all come to take theirs, and the tenant is woken for each."
+}
+
+dwelling "Wright's House" {
+    location "Fenwick's Stone"
+    rung "lease"
+    rent-weekly 138000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The biggest house under the pines, where the wrights who fell and saw the floor's only timber eat at one long table, with a kitchen at the back, a bench along the shed side and a rack of hung hind under the eaves."
+    drawback "The saw starts at first light on any day a house needs timber, and the long table is laid for the wrights whether the tenant has asked them or not."
+}
+
+dwelling "Keeper's Lodging" {
+    location "Fenwick's Stone"
+    rung "lease"
+    rent-weekly 96000
+    beds 5
+    comfort 3
+    feature "larder"
+    feature "bench"
+    furnish-slots 6
+    describe "A pine-boarded lodging on the edge of the ring of sand round the Stone, where a keeper of the cup sleeps in the weeks before a burn, with a larder cut into the sand and a bench along the south wall for binding torches."
+    drawback "The vane over the Brand Shed is in sight of every window, and in the weeks before the burn the house keeps the hours of whoever is watching it."
+}
+

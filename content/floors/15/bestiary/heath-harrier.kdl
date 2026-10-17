@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Heath Harrier. A long-winged hawk, grey on the male and brown on the female, that quarters the unburnt heath a yard above the ling with its wings held in a shallow V. It is the heath's quietest hunter, and by the time its shadow crosses a fighter it is already past.
+
+world {
+    monster "Heath Harrier" {
+        level 16
+        col-min 22200
+        col-max 23300
+        drop "Harrier Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "heath-harrier-wings-folding"
+    cue "heath-harrier-line-dropping-on-one-fighter"
+    cue "heath-harrier-turning-hard-aside"
+
+    // It folds its wings and drops on one fighter in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing.
+    ability "heath-harrier-feint-dive" tags="melee basic edged natural" {
+        intent "control" "single"
+        phases startup=12 resolve=1 recovery=14
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "drain" gauge="poise" amount=120
+        telegraph at=0 cue="heath-harrier-wings-folding" specificity=1
+        telegraph at=8 cue="heath-harrier-line-dropping-on-one-fighter" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The same fall as the feint, held to the last stride, and then the harrier turns in the air and rakes the fighter who is standing next to the one it dived at.
+    ability "heath-harrier-next-fighter-strike" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="heath-harrier-wings-folding" specificity=1
+        telegraph at=12 cue="heath-harrier-turning-hard-aside" specificity=3
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "heath-harrier-talons" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "heath-harrier-feint-dive"
+        grants "heath-harrier-next-fighter-strike"
+    }
+
+    equipment "heath-harrier-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Its first dive is a feint and ends short: wait for the second sign, the body turning hard aside, and the stroke comes at the next fighter along the line, not the one it dived on.
+    species "heath-harrier" body="bird" doctrine="duelist" bulk=220 tags="bird skirmisher" mirrors-monster="Heath Harrier" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "heath-harrier-talons"
+        natural "heath-harrier-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "heath-harrier-wings-folding" "the long wings folding as it quarters low over the ling"
+    term "cue" "heath-harrier-line-dropping-on-one-fighter" "its line of flight dropping onto one fighter"
+    term "cue" "heath-harrier-turning-hard-aside" "the dive checked and the body turned hard to the next fighter in the line"
+    term "ability" "heath-harrier-feint-dive" "feint dive"
+    term "ability" "heath-harrier-next-fighter-strike" "next-fighter strike"
+    term "equipment" "heath-harrier-talons" "talons"
+    term "species" "heath-harrier" "heath harrier" plural="heath harriers"
+}

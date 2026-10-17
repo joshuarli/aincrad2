@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Burn Hawk. A hawk the grey-brown of a burnt stem, with a barred tail and eyes like drops of resin, that hangs over the newest length of the heath and follows the fire front on the day of the burn, taking what the flames drive out. A fighter who sees one knows by its stillness that it has already chosen him.
+
+world {
+    monster "Burn Hawk" {
+        level 17
+        col-min 23400
+        col-max 24300
+        drop "Hawk Quill" chance=550 quantity=1
+        drop "Hawk Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "burn-hawk-climbing-out-of-sight"
+    cue "burn-hawk-wings-closing"
+    cue "burn-hawk-shadow-racing"
+
+    // Out of the brown light of the roof it comes down in one long fall with its talons together, and what it lands on is struck nearly to the ground; then it is on the heath where it landed, wings half spread, for a long count before it can rise.
+    ability "burn-hawk-long-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=36 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3600 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="burn-hawk-climbing-out-of-sight" specificity=1
+        telegraph at=18 cue="burn-hawk-wings-closing" specificity=2
+        telegraph at=30 cue="burn-hawk-shadow-racing" specificity=3
+        cooldown 400
+    }
+
+    // With its stoop spent it fights on foot, raking with one talon and hopping clear, and a hawk on foot is clumsy at everything it does.
+    ability "burn-hawk-ground-rake" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="slash"
+        interrupt by="stagger"
+    }
+
+    equipment "burn-hawk-talons" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "burn-hawk-long-stoop"
+        grants "burn-hawk-ground-rake"
+    }
+
+    equipment "burn-hawk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // The stoop nearly kills what it lands on and then the hawk is helpless on the ground for a long count: that is when to strike it. Break a wing and it cannot stoop at all.
+    species "burn-hawk" body="bird" doctrine="mob" bulk=140 tags="bird ambusher" mirrors-monster="Burn Hawk" {
+        attribute "might" 8
+        attribute "agility" 14
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 17
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "burn-hawk-talons"
+        natural "burn-hawk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "burn-hawk-climbing-out-of-sight" "the hawk climbing until it is lost against the sooted stripes of the roof"
+    term "cue" "burn-hawk-wings-closing" "its wings closing to its sides, far up"
+    term "cue" "burn-hawk-shadow-racing" "its shadow racing out across the ground ahead of it"
+    term "ability" "burn-hawk-long-stoop" "long stoop"
+    term "ability" "burn-hawk-ground-rake" "ground rake"
+    term "equipment" "burn-hawk-talons" "talons"
+    term "species" "burn-hawk" "burn hawk" plural="burn hawks"
+}

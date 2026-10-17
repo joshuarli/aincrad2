@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 15: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Copper Posset" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9120
+        sell-price 2280
+    }
+
+    remedy "Copper Posset" {
+        kind "slow-draught"
+        heals 1230
+    }
+
+    item "Tormentil Sting Salve" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7660
+        sell-price 1915
+    }
+
+    remedy "Tormentil Sting Salve" {
+        kind "antidote"
+    }
+
+    item "Sphagnum Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4860
+        sell-price 1215
+    }
+
+    remedy "Sphagnum Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Keeper's Eye-Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8460
+        sell-price 2115
+    }
+
+    remedy "Keeper's Eye-Wash" {
+        kind "tonic"
+    }
+
+    item "Skep Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4960
+        sell-price 1240
+    }
+
+    remedy "Skep Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Ling-Rope Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6040
+        sell-price 1510
+    }
+
+    remedy "Ling-Rope Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "copper-posset" ability="drink-slow-draught" mirrors-item="Copper Posset"
+    item "tormentil-sting-salve" ability="drink-antidote" mirrors-item="Tormentil Sting Salve"
+    item "sphagnum-dressing" ability="bind-wound" mirrors-item="Sphagnum Dressing"
+    item "keepers-eye-wash" ability="drink-tonic" mirrors-item="Keeper's Eye-Wash"
+    item "skep-smoke-pot" ability="throw-smoke" mirrors-item="Skep Smoke Pot"
+    item "ling-rope-net" ability="throw-net" mirrors-item="Ling-Rope Net"
+}

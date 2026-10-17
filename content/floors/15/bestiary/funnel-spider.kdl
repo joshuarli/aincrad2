@@ -1,0 +1,84 @@
+// Imported from content cards.
+// Funnel Spider. A brown spider as broad as a fist that spins a silk funnel at the foot of the ling, with its mouth flush with the ground and the throat going down into the sand, and sits at the top of the throat waiting for a step. Its funnel is found by the stems about it shivering, and by the foot that has not yet found it.
+
+world {
+    monster "Funnel Spider" {
+        level 16
+        col-min 22300
+        col-max 23200
+        drop "Funnel Silk" chance=600 quantity=1
+        drop "Funnel Fang" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "funnel-spider-stems-shivering"
+    cue "funnel-spider-silk-mouth-dimpling"
+
+    // It strikes straight up from the foot of the ling at an ankle that has gone past its funnel, and the fangs go in above the boot.
+    ability "funnel-spider-ankle-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=70
+            }
+        }
+        telegraph at=0 cue="funnel-spider-stems-shivering" specificity=1
+        telegraph at=12 cue="funnel-spider-silk-mouth-dimpling" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // It snaps once at the ankle that has stepped past, and is down the silk throat of its funnel again before the foot has come down.
+    ability "funnel-spider-nip-and-drop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        interrupt by="stagger"
+    }
+
+    equipment "funnel-spider-fangs" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "funnel-spider-ankle-strike"
+        grants "funnel-spider-nip-and-drop"
+    }
+
+    equipment "funnel-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Look for a ring of heather stems that shiver and a silk mouth in the sand among them; a fighter who goes round it is not struck, and one who steps past it is struck at the ankle and slowed.
+    species "funnel-spider" body="spider" doctrine="lurk" bulk=260 tags="spider ambusher" mirrors-monster="Funnel Spider" {
+        attribute "might" 8
+        attribute "agility" 12
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 16
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "funnel-spider-fangs"
+        natural "funnel-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "funnel-spider-stems-shivering" "the heather stems shivering in a ring round a silk mouth"
+    term "cue" "funnel-spider-silk-mouth-dimpling" "the silk mouth dimpling as something rises under it"
+    term "ability" "funnel-spider-ankle-strike" "ankle strike"
+    term "ability" "funnel-spider-nip-and-drop" "nip and drop"
+    term "equipment" "funnel-spider-fangs" "fangs"
+    term "species" "funnel-spider" "funnel spider" plural="funnel spiders"
+}

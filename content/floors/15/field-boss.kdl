@@ -1,0 +1,207 @@
+// Imported from content cards.
+// The Gorse Weaver, the field boss of floor 15, whose fall opens the way into its labyrinth. A spider the size of a hound that has hung in the biggest gorse on the floor since before the Green was raked, with every strand of her web threaded through thorn so that a fighter who cuts one cuts his hand. The roof drips on the brake and the dew beads the old, slack lines, which are all it shows; the live ones she strings after the dew has gone, thin and bare.
+
+world {
+    pattern "The Live Lines" {
+    }
+
+    pattern "The Dropped Web" {
+    }
+
+    pattern "The Dew Line" {
+    }
+
+    boss "The Gorse Weaver" {
+        location "Whinney's Brake"
+        sentinel "Funnel Spider"
+        reward "Thornsilk Mantle"
+        recommended-power 2720
+        xp 2700
+        col 58790
+        raid-min-level 16
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Live Lines" hp=1485
+        phase 2 below-hp=450 pattern="The Dropped Web" hp=1215
+    }
+}
+
+battle {
+    cue "the-gorse-weaver-leg-on-a-line"
+    cue "the-gorse-weaver-line-drawing-taut"
+    cue "the-gorse-weaver-fangs-parting"
+    cue "the-gorse-weaver-body-dropping-to-the-floor"
+    cue "the-gorse-weaver-silk-paying-out-low"
+    cue "the-gorse-weaver-web-across-the-floor"
+    cue "the-gorse-weaver-beaded-line-drawing-taut"
+
+    // She hauls a fighter in along a thorn line, the thorns drawing through his armour as he comes, and bites him at the hub; the line goes taut a breath before it hauls.
+    ability "the-gorse-weaver-thorn-haul" tags="melee heavy pointed natural the-live-lines" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=81
+            }
+        }
+        telegraph at=0 cue="the-gorse-weaver-leg-on-a-line" specificity=1
+        telegraph at=16 cue="the-gorse-weaver-line-drawing-taut" specificity=3
+        cooldown 300
+    }
+
+    // Without hauling she bites whatever is within reach of the hub, quick and short, and her fangs are back on the line before the fighter has drawn off.
+    ability "the-gorse-weaver-hub-bite" tags="melee skill pointed natural the-live-lines" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-gorse-weaver-fangs-parting" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Down among the dead stems she runs flat along the ground at one fighter after another, too low for a raised blade, and takes each at the leg.
+    ability "the-gorse-weaver-stem-run" tags="melee skill pointed natural the-dropped-web" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-gorse-weaver-body-dropping-to-the-floor" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Between the dead stems she has strung a web at shin height, and when the raid is among them she draws it taut across the floor all at once, thorns and all.
+    ability "the-gorse-weaver-dead-stem-snare" tags="melee area pointed natural the-dropped-web" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-gorse-weaver-silk-paying-out-low" specificity=1
+        telegraph at=10 cue="the-gorse-weaver-web-across-the-floor" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The haul the raid has been told of: a line shining with dew, drawn taut, and a haul along it. She has never hauled on a beaded line; the beads hang on slack silk that has been dead since the spring.
+    ability "the-gorse-weaver-beaded-haul" tags="melee heavy pointed natural the-dew-line" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=81
+            }
+        }
+        telegraph at=0 cue="the-gorse-weaver-leg-on-a-line" specificity=1
+        telegraph at=18 cue="the-gorse-weaver-beaded-line-drawing-taut" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-gorse-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-gorse-weaver-thorn-haul"
+        grants "the-gorse-weaver-hub-bite"
+        grants "the-gorse-weaver-stem-run"
+        grants "the-gorse-weaver-dead-stem-snare"
+        grants "the-gorse-weaver-beaded-haul"
+    }
+
+    equipment "the-gorse-weaver-thorn-lines" slot="natural" natural=#true {
+        weapon family="lash" power=5 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+    }
+
+    equipment "the-gorse-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and she cannot haul or snare at all.
+    species "the-gorse-weaver" body="spider" doctrine="lurk" bulk=2600 tags="spider boss fieldboss" {
+        attribute "might" 13
+        attribute "agility" 13
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 16
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3515
+        scale "blood" 2636
+        scale "shock" 1757
+        scale "poise" 1757
+        natural "the-gorse-weaver-fangs"
+        natural "the-gorse-weaver-thorn-lines"
+        natural "the-gorse-weaver-hide"
+        ability "advance"
+    }
+
+    // She waits at the hub with a foreleg on each of her live lines, hauls the fighter in the middle of the raid along a bare one and bites him at the hub, and between hauls bites whatever is in reach of it. Every line she holds is strung through thorn.
+    doctrine "the-gorse-weaver-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-gorse-weaver-thorn-haul" target="highest(threat)"
+        rule do="the-gorse-weaver-hub-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // She lets go of the lines and comes down to the floor of the brake among the dead stems, and runs along it at one fighter after another; where she has run she has strung a web low between the stems, and the funnels of the brake open round the raid.
+    doctrine "the-gorse-weaver-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-gorse-weaver-stem-run" target="highest(threat)"
+        rule do="the-gorse-weaver-dead-stem-snare"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Gorse Weaver" species="the-gorse-weaver" sentinel="funnel-spider" {
+        phase below=1000 doctrine="the-gorse-weaver-phase-1"
+        phase below=450 doctrine="the-gorse-weaver-phase-2" adds=2 status="hasted"
+        pattern "The Live Lines" tag="the-live-lines"
+        pattern "The Dropped Web" tag="the-dropped-web"
+        pattern "The Dew Line" tag="the-dew-line"
+        drop part="spinnerets" item="Weaver's Thorn-Silk"
+    }
+}
+
+text {
+    term "cue" "the-gorse-weaver-leg-on-a-line" "one foreleg laid along a thorn line at the hub"
+    term "cue" "the-gorse-weaver-line-drawing-taut" "a thin bare line drawing straight a breath before it hauls"
+    term "cue" "the-gorse-weaver-fangs-parting" "the fangs parting over the hub"
+    term "cue" "the-gorse-weaver-body-dropping-to-the-floor" "her body dropping off the lines to the floor of the brake"
+    term "cue" "the-gorse-weaver-silk-paying-out-low" "silk paying out low between the dead stems"
+    term "cue" "the-gorse-weaver-web-across-the-floor" "a web slung across the floor of the brake at the height of a shin"
+    term "cue" "the-gorse-weaver-beaded-line-drawing-taut" "a line hung with dew beads drawing taut"
+    term "ability" "the-gorse-weaver-thorn-haul" "thorn haul"
+    term "ability" "the-gorse-weaver-hub-bite" "hub bite"
+    term "ability" "the-gorse-weaver-stem-run" "stem run"
+    term "ability" "the-gorse-weaver-dead-stem-snare" "dead-stem snare"
+    term "ability" "the-gorse-weaver-beaded-haul" "beaded haul"
+    term "equipment" "the-gorse-weaver-fangs" "fangs"
+    term "equipment" "the-gorse-weaver-thorn-lines" "thorn lines"
+    term "species" "the-gorse-weaver" "the gorse weaver" plural="gorse weavers"
+}

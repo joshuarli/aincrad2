@@ -1,0 +1,302 @@
+// Imported from content cards.
+// The Old Adder, lord of floor 15. The oldest adder of the heath, thick as a thigh and as long as the Cresset is wide, grey with a zigzag worn to a smudge, that lies under the first stone of the Row in the holes the sun warms first. He is fast on warm stone and slow on cold, and the flags of the Cresset are warm after a day of the roof's light; he bites and does not coil.
+
+world {
+    pattern "The Sunward Hole" {
+    }
+
+    pattern "The Turn" {
+    }
+
+    pattern "The Pair on the Flags" {
+    }
+
+    pattern "The Single Stone" {
+    }
+
+    boss "The Old Adder" {
+        location "The Cresset"
+        sentinel "Stone Adder"
+        reward "Warden's Fire-Hook"
+        recommended-power 6800
+        xp 2700
+        col 146980
+        raid-min-level 17
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Sunward Hole" hp=2555
+        phase 2 below-hp=650 pattern="The Turn" hp=2555
+        phase 3 below-hp=300 pattern="The Pair on the Flags" hp=2190
+    }
+}
+
+battle {
+    cue "the-old-adder-flags-shimmering"
+    cue "the-old-adder-head-rising-from-the-hole"
+    cue "the-old-adder-neck-stiffening"
+    cue "the-old-adder-head-turning-in-the-hole"
+    cue "the-old-adder-stone-edge-stirring"
+    cue "the-old-adder-head-rising-beside-the-stone"
+    cue "the-old-adder-neck-set-to-strike"
+    cue "the-old-adder-far-gravel-stirring"
+    cue "the-old-adder-both-holes-stirring"
+    cue "the-old-adder-two-necks-rising"
+    cue "the-old-adder-heat-shaking-off-the-flags"
+    cue "the-old-adder-bodies-flat-on-the-flags"
+    cue "the-old-adder-heads-sweeping-low"
+    cue "the-old-adder-sunward-hole-emptying"
+
+    // He strikes out of the hole on the sunward side of the first stone at the front rank, the whole length of him behind the bite, and draws back into the hole; the stroke is quick and the recovery is a gap.
+    ability "the-old-adder-sunward-strike" tags="melee heavy pointed natural the-sunward-hole" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="the-old-adder-flags-shimmering" specificity=1
+        telegraph at=14 cue="the-old-adder-head-rising-from-the-hole" specificity=2
+        telegraph at=22 cue="the-old-adder-neck-stiffening" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // Out of the mouth of the hole he snaps at whatever is nearest, short and hard, and is back inside it before a blade has found where he was.
+    ability "the-old-adder-hole-snap" tags="melee skill pointed natural the-sunward-hole" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-old-adder-head-turning-in-the-hole" specificity=2
+        interrupt by="stagger"
+    }
+
+    // As the first adder draws back, the second bites from the other side of the stone, and the stroke has no gap behind it, since the one that is drawing in has already given way to the one that is out.
+    ability "the-old-adder-turn-strike" tags="melee heavy pointed natural the-turn" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=16
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="the-old-adder-stone-edge-stirring" specificity=1
+        telegraph at=14 cue="the-old-adder-head-rising-beside-the-stone" specificity=2
+        telegraph at=24 cue="the-old-adder-neck-set-to-strike" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From the far hole, the side the raid has its back to, a second head comes up and snaps at the rear rank, and goes down as the first comes out.
+    ability "the-old-adder-far-side-bite" tags="melee skill pointed natural the-turn" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-old-adder-far-gravel-stirring" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Both come out onto the flags and strike the same fighter at once, one from each side, so that whatever he did to turn one is no help against the other.
+    ability "the-old-adder-double-strike" tags="melee heavy pointed natural the-pair-on-the-flags" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=30
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="the-old-adder-both-holes-stirring" specificity=1
+        telegraph at=16 cue="the-old-adder-two-necks-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // On the hot flags there is nothing slow about either of them, and a bite follows a bite from whichever head is nearest.
+    ability "the-old-adder-hot-flag-bite" tags="melee skill pointed natural the-pair-on-the-flags" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=126
+            }
+        }
+        telegraph at=0 cue="the-old-adder-heat-shaking-off-the-flags" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Both swing their heads low across the flags together, and every fighter in the front rank is bitten at the ankle before the heads are back.
+    ability "the-old-adder-flags-sweep" tags="melee area pointed natural the-pair-on-the-flags" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=84
+            }
+        }
+        telegraph at=0 cue="the-old-adder-bodies-flat-on-the-flags" specificity=1
+        telegraph at=10 cue="the-old-adder-heads-sweeping-low" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // As a blade comes he slides down his hole and it finds only the stone, and he is out of the next hole before the swing is over.
+    ability "the-old-adder-hole-withdraw" tags="melee counter pointed natural the-pair-on-the-flags" {
+        intent "defense"
+        phases startup=6 resolve=1 recovery=14
+        cost stamina=4
+        effect "apply-status" "guarding" ticks=1 who="actor"
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        interrupt by="stagger"
+    }
+
+    // The stroke the raid has been told of: one bite out of one hole and then an empty hole, with nothing behind it. He has never bitten so; the second hole has always been open.
+    ability "the-old-adder-lone-hole-strike" tags="melee heavy pointed natural the-single-stone" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=16
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=216
+            }
+        }
+        telegraph at=0 cue="the-old-adder-stone-edge-stirring" specificity=1
+        telegraph at=18 cue="the-old-adder-sunward-hole-emptying" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "the-old-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-old-adder-sunward-strike"
+        grants "the-old-adder-hole-snap"
+        grants "the-old-adder-turn-strike"
+        grants "the-old-adder-far-side-bite"
+        grants "the-old-adder-double-strike"
+        grants "the-old-adder-hot-flag-bite"
+        grants "the-old-adder-flags-sweep"
+        grants "the-old-adder-hole-withdraw"
+        grants "the-old-adder-lone-hole-strike"
+    }
+
+    equipment "the-old-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his long left fang and the heavy bites are gone, and the fang comes away whole.
+    species "the-old-adder" body="serpent" doctrine="lurk" bulk=9000 tags="serpent boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 18
+        attribute "endurance" 16
+        attribute "perception" 14
+        attribute "experience" 17
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 8946
+        scale "blood" 6709
+        scale "shock" 4473
+        scale "poise" 4473
+        natural "the-old-adder-fangs"
+        natural "the-old-adder-hide"
+        ability "advance"
+    }
+
+    // He strikes the front rank out of the hole on the sunward side and draws back; each bite is followed by a gap in which he can be struck, and then by the next bite.
+    doctrine "the-old-adder-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-adder-sunward-strike" target="highest(threat)"
+        rule do="the-old-adder-hole-snap" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // A second adder comes up the far side of the stone as the first draws back, and no bite is followed by an opening: one is always biting while the other draws in.
+    doctrine "the-old-adder-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-adder-turn-strike" target="highest(threat)"
+        rule do="the-old-adder-far-side-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Both come out of their holes onto the flags and strike together in the open; the holes are no refuge now, and the warm flags are all the quickness either of them has.
+    doctrine "the-old-adder-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-adder-double-strike" target="highest(threat)"
+        rule do="the-old-adder-hot-flag-bite" target="highest(threat)"
+        rule do="the-old-adder-flags-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Adder" species="the-old-adder" sentinel="stone-adder" {
+        phase below=1000 doctrine="the-old-adder-phase-1"
+        phase below=650 doctrine="the-old-adder-phase-2" adds=1
+        phase below=300 doctrine="the-old-adder-phase-3" status="berserk"
+        pattern "The Sunward Hole" tag="the-sunward-hole"
+        pattern "The Turn" tag="the-turn"
+        pattern "The Pair on the Flags" tag="the-pair-on-the-flags"
+        pattern "The Single Stone" tag="the-single-stone"
+        drop part="head" item="Old Adder's Left Fang"
+    }
+}
+
+text {
+    term "cue" "the-old-adder-flags-shimmering" "the warm flags shimmering over the sunward hole"
+    term "cue" "the-old-adder-head-rising-from-the-hole" "a flat grey head rising out of the sunward hole"
+    term "cue" "the-old-adder-neck-stiffening" "the thick neck stiffening above the stone"
+    term "cue" "the-old-adder-head-turning-in-the-hole" "the head turning in the mouth of the hole"
+    term "cue" "the-old-adder-stone-edge-stirring" "the gravel at the foot of the stone stirring on one side"
+    term "cue" "the-old-adder-head-rising-beside-the-stone" "a flat grey head rising beside the stone"
+    term "cue" "the-old-adder-neck-set-to-strike" "the neck set to strike"
+    term "cue" "the-old-adder-far-gravel-stirring" "the gravel stirring on the far side of the stone, behind the raid's backs"
+    term "cue" "the-old-adder-both-holes-stirring" "the gravel stirring at both holes at once"
+    term "cue" "the-old-adder-two-necks-rising" "two necks rising from the stone together"
+    term "cue" "the-old-adder-heat-shaking-off-the-flags" "the heat shaking off the flags under a long belly"
+    term "cue" "the-old-adder-bodies-flat-on-the-flags" "both long bodies laid flat on the flags"
+    term "cue" "the-old-adder-heads-sweeping-low" "both heads sweeping low across the ground"
+    term "cue" "the-old-adder-sunward-hole-emptying" "the sunward hole emptying and staying empty"
+    term "ability" "the-old-adder-sunward-strike" "sunward strike"
+    term "ability" "the-old-adder-hole-snap" "hole snap"
+    term "ability" "the-old-adder-turn-strike" "turn strike"
+    term "ability" "the-old-adder-far-side-bite" "far-side bite"
+    term "ability" "the-old-adder-double-strike" "double strike"
+    term "ability" "the-old-adder-hot-flag-bite" "hot-flag bite"
+    term "ability" "the-old-adder-flags-sweep" "flags sweep"
+    term "ability" "the-old-adder-hole-withdraw" "hole withdraw"
+    term "ability" "the-old-adder-lone-hole-strike" "lone-hole strike"
+    term "equipment" "the-old-adder-fangs" "fangs"
+    term "species" "the-old-adder" "the old adder" plural="old adders"
+}
