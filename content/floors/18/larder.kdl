@@ -1,0 +1,389 @@
+world {
+    item "Dried Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 304
+        sell-price 76
+    }
+
+    ingredient "Dried Shrimp Bait" {
+        group "bait"
+        from how="shop" id="garrards-wich-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Reed Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 304
+        sell-price 76
+    }
+
+    ingredient "Reed Snail Bait" {
+        group "bait"
+        from how="forage" id="Plumley's Reed"
+        raw-risk "food-poisoned"
+    }
+
+    item "Runner Kernel Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 304
+        sell-price 76
+    }
+
+    ingredient "Runner Kernel Bait" {
+        group "bait"
+        from how="forage" id="The Rakers' Wall"
+    }
+
+    item "Pan Shrimp" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 304
+        sell-price 76
+    }
+
+    ingredient "Pan Shrimp" {
+        group "fish"
+        from how="forage" id="Anderton's Pans"
+        raw-risk "food-poisoned"
+    }
+
+    item "Dyke Salt Eel" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 753
+        sell-price 188
+    }
+
+    ingredient "Dyke Salt Eel" {
+        group "fish"
+        from how="quest" id="hide-for-the-traces"
+    }
+
+    recipe "wich-crust-bake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wich Crust-Bake" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Game Bird" 2
+        ingredient "Salt" 4
+        ingredient "Eggs" 1
+        ingredient "Garden Sage" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    recipe "dyke-eel-jelly" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dyke Eel Jelly" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Skin Eel" 2
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Shrimp Paste on Hard Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 3400
+        sell-price 850
+    }
+
+    dish "Shrimp Paste on Hard Bread" {
+        savour "fish"
+        price 3400
+        keeps #true
+    }
+
+    recipe "shrimp-paste-on-hard-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Shrimp Paste on Hard Bread" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Pan Shrimp" 3
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Pickled Glasswort" {
+        rarity "common"
+        kind "food"
+        buy-price 732
+        sell-price 183
+    }
+
+    dish "Pickled Glasswort" {
+        savour "greens"
+        price 732
+        keeps #true
+    }
+
+    recipe "pickled-glasswort" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pickled Glasswort" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Pan Glasswort" 3
+        ingredient "Vinegar" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Fried Small Fish" {
+        rarity "common"
+        kind "food"
+        buy-price 3658
+        sell-price 914
+    }
+
+    dish "Fried Small Fish" {
+        savour "fish"
+        price 3658
+    }
+
+    recipe "fried-small-fish" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Small Fish" qty=1
+        difficulty 459
+        minutes 40
+        ingredient "Lead Killifish" 2
+        ingredient "Notch Minnow" 2
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Hard Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 529
+        sell-price 132
+    }
+
+    dish "Hard Bread" {
+        savour "grain"
+        price 529
+        keeps #true
+    }
+
+    recipe "hard-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hard Bread" qty=1
+        difficulty 452
+        minutes 90
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        ingredient "Leaven" 1
+        servings 6
+        in-book "The Egg Room Table"
+    }
+
+    item "Beet and Egg Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 732
+        sell-price 183
+    }
+
+    dish "Beet and Egg Pottage" {
+        savour "greens"
+        price 732
+    }
+
+    recipe "beet-and-egg-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Beet and Egg Pottage" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Dyke Beet" 3
+        ingredient "Eggs" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Shelduck with Glasswort" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 11960
+        sell-price 2990
+    }
+
+    dish "Shelduck with Glasswort" {
+        savour "red-meat"
+        price 11960
+    }
+
+    recipe "shelduck-with-glasswort" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Shelduck with Glasswort" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Pan Glasswort" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Egg Room Table"
+    }
+
+    item "Flamingo in the Crust" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12805
+        sell-price 3201
+    }
+
+    dish "Flamingo in the Crust" {
+        savour "red-meat"
+        price 12805
+    }
+
+    recipe "flamingo-in-the-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Flamingo in the Crust" qty=1
+        difficulty 652
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Salt" 4
+        ingredient "Eggs" 1
+        ingredient "Pan Plantain" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Perch in a Salt Shell" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12348
+        sell-price 3087
+    }
+
+    dish "Perch in a Salt Shell" {
+        savour "fish"
+        price 12348
+    }
+
+    recipe "perch-in-a-salt-shell" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Perch in a Salt Shell" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Skin Perch" 2
+        ingredient "Salt" 4
+        ingredient "Eggs" 1
+        servings 4
+        in-book "The Egg Room Table"
+    }
+
+    item "Skin Eel Crust-Bake" {
+        rarity "rare"
+        kind "food"
+        buy-price 20262
+        sell-price 5065
+    }
+
+    dish "Skin Eel Crust-Bake" {
+        savour "fish"
+        price 20262
+    }
+
+    recipe "skin-eel-crust-bake" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Skin Eel Crust-Bake" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Skin Eel" 2
+        ingredient "Salt" 4
+        ingredient "Eggs" 1
+        ingredient "Dyke Beet" 1
+        servings 6
+        in-book "The Egg Room Table"
+    }
+
+    item "The Tryer's Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 20262
+        sell-price 5065
+    }
+
+    dish "The Tryer's Table" {
+        savour "fish"
+        price 20262
+    }
+
+    recipe "the-tryer-s-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Tryer's Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "The Line Eel" 1
+        ingredient "The Screen Trout" 1
+        ingredient "Game Bird" 2
+        ingredient "Eggs" 2
+        ingredient "Salt" 5
+        ingredient "Pan Flower Salt" 1
+        servings 12
+        in-book "The Egg Room Table"
+    }
+
+    recipe "wich-cistern-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Wich Cistern Cup" qty=1
+        difficulty 420
+        minutes 15
+        ingredient "Garden Sage" 1
+        ingredient "Sugar" 1
+        in-book "Cistern and Cup"
+    }
+
+    recipe "tailboard-red" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Tailboard Red" qty=1
+        difficulty 440
+        minutes 15
+        ingredient "Table Wine" 2
+        ingredient "Black Pepper" 1
+        ingredient "Sugar" 1
+        in-book "Cistern and Cup"
+    }
+}

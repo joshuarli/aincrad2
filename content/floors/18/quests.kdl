@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Claw" {
+    location "Garrard's Wich"
+    needs "Pan Scorpion's Left Claw"
+    quantity 1
+    reward "Claw-Edged Knife"
+}

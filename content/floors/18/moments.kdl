@@ -1,0 +1,346 @@
+pack "world"
+
+moment "The squares seen as squares" {
+    title "The squares seen as squares"
+    describe "From the crest at noon the floor lies flat below, and for that one hour nothing from the Wall to the lake throws a shadow longer than a boot, so that the green pans, the pink and the white are seen as squares, edged, each in its colour, and the lake beyond them is as flat as a plate."
+    location "The Rakers' Wall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A bead on the pale thread" {
+    title "A bead on the pale thread"
+    describe "The pipe runs along the north shore as a pale thread, and at noon from the crest a dark bead sits on it at one place, where sweet water has been let into the crust under a trestle and wetted a patch black."
+    location "The Rakers' Wall"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Burrs on the crust" {
+    title "Burrs on the crust"
+    describe "Black hairy burrs come over the east rim and roll across the crust in the wind, some split by the glare to show three-cornered brown nuts, so that the pans look inhabited from a distance; they drift against the foot of the Wall and the reed fences, and the Wich calls them runners."
+    location "The Rakers' Wall"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    keepsake "Beech burr"
+}
+
+item "Beech burr" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Red along the bank-foot" {
+    title "Red along the bank-foot"
+    describe "Along the foot of the banks the glasswort has gone red from the tips to the joints, the one colour on the flats that the pans do not own, and a bank of it against the green of the pan looks like a fire laid down in a row."
+    location "Lawton's Pans"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 17
+    days 28 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Red glasswort sprig"
+}
+
+item "Red glasswort sprig" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "One note, never two" {
+    title "One note, never two"
+    describe "The draught that crosses the floor from the rim to the lake plays the split stems of the dead reeds as a child plays a bottle, one note, never two, higher when the wind is up, and where the near reeds go quiet the far ones can be heard thinner."
+    location "Plumley's Reed"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 14
+    days 0 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The latch drops in its keeper" {
+    title "The latch drops in its keeper"
+    describe "In a gust the raised board of the plank sluice shifts in its stone grooves and knocks once, the iron latch on the post drops into its keeper by its own weight, and the flat hand bell gives one note, after which nothing on either side of it moves."
+    location "The Rakers' Wall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 21 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The pink water, still" {
+    title "The pink water, still"
+    describe "On a calm evening the pink pans lie without a ripple and the sky lies in them pink, so that the flamingos standing on one leg appear to stand on their own reflections and not to move at all."
+    location "Anderton's Pans"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The draught turns" {
+    title "The draught turns"
+    describe "On some days the draught turns and sets from the lake to the rim, the note in the reeds drops, and the dust of the dry beds goes over the crest of the Wall in a low white smoke that does not reach the ground on the other side."
+    location "The Rakers' Wall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 56 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The egg afloat" {
+    title "The egg afloat"
+    describe "The jar on the counter of the Egg Room holds one egg riding in brine, trued each morning against the standard of the Tryhouse across the cistern, and a stranger is shown how it rides, a little lower or a little higher with the day's boiling."
+    location "Garrard's Wich"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "The weights called" {
+    title "The weights called"
+    describe "The carters call the day's weights across the end of a wagon with its tailboard let down, and every weight is answered by a mark cut in the board, so that the board is a ledger of loads that have gone down the stair."
+    location "Ingram's Dyke"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+}
+
+moment "The stick through the skin" {
+    title "The stick through the skin"
+    describe "A stick pushed through the thin sweet water of the Skin floats on the brine below it, and the perch hang over the line in the sweet water, turning, without once dipping below it."
+    location "Plumley's Reed"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 15
+    days 7 65535
+    notice 350
+}
+
+moment "Minnows over the lip" {
+    title "Minnows over the lip"
+    describe "At the foot of the fall a few small fish come over the lip alive in the thin water and turn about in the pool as though nothing had happened to them, and the pool keeps the ones that live."
+    location "Ingram's Dyke"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 21 65535
+    notice 350
+}
+
+moment "Bread dipped on every step" {
+    title "Bread dipped on every step"
+    describe "Before light the grocer's hard bread is dipped in a cup on every step along the street, and the whole Wich smells of wet crumb and salt, with a sourness behind it from the floor above."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 3 6
+    days 0 65535
+    notice 350
+}
+
+moment "A dishful of shrimp" {
+    title "A dishful of shrimp"
+    describe "A net drawn through the shallows of the pink pans comes up with a dishful of shrimp, pink as the water they came out of, springing in the mesh, and the paste is started on the bank before they have stopped."
+    location "Anderton's Pans"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 14 65535
+    notice 350
+}
+
+moment "Reed shoots at the foot of the belt" {
+    title "Reed shoots at the foot of the belt"
+    describe "At the foot of the reed belt the spring shoots stand pale in the shallows, furled and thick as a thumb, and one snapped at the root and eaten raw is as sweet as a pea."
+    location "Plumley's Reed"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "White caps in a ring" {
+    title "White caps in a ring"
+    describe "In the horses' droppings of the meadow behind the reed, white caps stand up in rings at first light, wet with the dew, with the smell of fresh meal on them and the horse tracks going round."
+    location "Plumley's Reed"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 9
+    days 56 65535
+    notice 350
+    weather "overcast"
+}
+
+moment "A plate tasted" {
+    title "A plate tasted"
+    describe "The Tryer lifts a plate off a table, touches it to the tongue, sets it on the horn-panned beam and puts the standard stone in the other pan without looking down, and the beam rocks and stills."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Plate crumb"
+}
+
+item "Plate crumb" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A joint re-pitched" {
+    title "A joint re-pitched"
+    describe "A household on its morning walk stops at a weeping joint of the pipe, scrapes it back to the wood with the flat of a knife, and works a thumb of hot pitch into the seam, turning the board in its withy as it sets."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 11
+    days 28 65535
+    notice 350
+    keepsake "Pitch bead"
+}
+
+item "Pitch bead" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A tyre driven on" {
+    title "A tyre driven on"
+    describe "In the lee of the Wall a wheelwright drives an iron tyre onto a wheel with a mallet, going round it four times, and the felloes close with a sound like a door shutting on a house."
+    location "Ingram's Dyke"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+    keepsake "Tyre nail"
+}
+
+item "Tyre nail" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A hurdle plaited" {
+    title "A hurdle plaited"
+    describe "A reed-cutter plaits a hurdle in the pattern of the Wich's fences, passing each green stem over two and under one, and stops when the hurdle is the height of his chest to lean it against the stack."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 56 65535
+    notice 350
+    keepsake "Reed withy"
+}
+
+item "Reed withy" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bucket at the rail" {
+    title "The bucket at the rail"
+    describe "A traveller is handed one bucket at the cistern and no more, and a line stands at the rail for the household's turn, each person filling and carrying their own in silence and nobody asking for a second."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "The teams lie down" {
+    title "The teams lie down"
+    describe "At dusk the oxen lie down in the long fold in the lee of the Wall on cut reed and glasswort, and the carters walk the line once, laying a hand on every beast, before the lamps are lit."
+    location "Ingram's Dyke"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 7 65535
+    notice 350
+}
+
+moment "A house at the Tryhouse door" {
+    title "A house at the Tryhouse door"
+    describe "A stained house waits at the Tryhouse door with its sacks empty, because salt is not sold to a household whose length has failed until it has stood white for seven days, and nobody in the queue looks at the sacks."
+    location "Garrard's Wich"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 21 65535
+    notice 350
+}
+
+moment "Seven heaps in a row" {
+    title "Seven heaps in a row"
+    describe "Seven heaps of salt stand in a row at the lake's edge, each domed like a loaf and as high as a man, no two the same height, a stride apart, the dew setting the outside of each into a grey shell as hard as a pot; a handful of white salt lies at the foot of the nearest, and the shell has been patched with wet clay."
+    location "Anderton's Pans"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 18
+    days 0 65535
+    notice 450
+}

@@ -103,6 +103,9 @@ vendor "garrards-wich-grocer" {
     stock "Leaven" price=5
     stock "Black Pepper" price=16
     stock "Sage Seed" price=5
+    stock "Glasswort Seed" price=5
+    stock "Plantain Seed" price=4
+    stock "Beet Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -153,6 +156,9 @@ vendor "ingrams-dyke-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=5
     stock "Black Pepper" price=17
+    stock "Glasswort Seed" price=5
+    stock "Plantain Seed" price=4
+    stock "Beet Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -179,6 +185,7 @@ errand "pans-for-the-beam" {
     summary "The beam of the Tryhouse weighs every plate on horn pans, and the horn of the old ones has split with the years. The household that holds the office pays for four terrapin scutes, which are the nearest thing to horn the floor has, and for two plastrons cut flat to line them, so that every plate is weighed true again."
     needs "Terrapin Scute" 4
     needs "Terrapin Plastron" 2
+    reward-key "Standard Stone Weight"
     reward-col 4100
 }
 
@@ -188,6 +195,7 @@ errand "iron-for-the-bell" {
     summary "The flat hand bell on the post by the sluice has lost its clapper to the rust, and the carters will not ring the morning of the raking on a dumb bell. The oldest household pays for three scraps of iron taken from the ravens' heaps, where the birds carry whatever shines off the carts, and for two dyke stings to point the new clapper."
     needs "Raven's Iron Scrap" 3
     needs "Dyke Sting" 2
+    reward-book "The Bell and the Beam"
     reward-col 5400
 }
 
@@ -197,5 +205,15 @@ errand "hide-for-the-traces" {
     summary "The harness on the crest road is cured in grey salt and stiffens in a season, and the trace-ends that take the weight of a loaded wagon wear first. The carters pay for five lizard hides and four skink scale-hides, thin and tough enough to line a trace-end where a collar rubs."
     needs "Glare Lizard Hide" 5
     needs "Skink Scale-Hide" 4
+    reward-ingredient "Dyke Salt Eel"
     reward-col 4600
+}
+
+shelf "garrards-wich-general" {
+    stock "Dried Shrimp Bait" price=304
+    stock "The Rake and the Pick" price=10148
+    stock "Salt Hide and Reed" price=7106
+    stock "The Egg Room Table" price=6089
+    stock "Cistern and Cup" price=7105
+    stock "The Pipe and the Pool" price=4060
 }

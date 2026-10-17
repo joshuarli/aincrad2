@@ -1,0 +1,111 @@
+pack "world"
+
+plot "The Tryhouse Row House" {
+    dwelling "The Tryhouse Row House"
+    area 3
+    soil "loam"
+}
+
+plot "The Wheelwright's House" {
+    dwelling "The Wheelwright's House"
+    area 4
+    soil "loam"
+}
+
+plot "Garrard's Wich allotment 1" {
+    location "Garrard's Wich"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Garrard's Wich allotment 2" {
+    location "Garrard's Wich"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Garrard's Wich allotment 3" {
+    location "Garrard's Wich"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Ingram's Dyke allotment 1" {
+    location "Ingram's Dyke"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Ingram's Dyke allotment 2" {
+    location "Ingram's Dyke"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Ingram's Dyke allotment 3" {
+    location "Ingram's Dyke"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Glasswort Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Plantain Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Beet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Pan Glasswort" {
+    seed "Glasswort Seed"
+    days 35
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=1000
+    thirst 6
+    blight 6
+}
+
+crop "Pan Plantain" {
+    seed "Plantain Seed"
+    days 28
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 5
+    blight 8
+    stray "Pan Arrow-Grass" chance=120
+}
+
+crop "Dyke Beet" {
+    seed "Beet Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=600
+    hardy #true
+    thirst 5
+    blight 8
+}

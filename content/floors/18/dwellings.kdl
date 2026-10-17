@@ -45,8 +45,9 @@ dwelling "The Tryhouse Row House" {
     feature "kitchen"
     feature "cellar"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A clay-block house in the row behind the Tryhouse with a kitchen on the cistern side, a cellar cut down to the dry clay under the crust and a long bench in the back room where the household sorts its plates by the tongue."
+    describe "A clay-block house in the row behind the Tryhouse with a kitchen on the cistern side, a cellar cut down to the dry clay under the crust a long bench in the back room where the household sorts its plates by the tongue, and a yard of tubs of earth carried up from Kemble, with glasswort in one and sage by the door."
     drawback "The Tryhouse door is across the lane, and everyone on the street knows whose length is stained from who is waiting at it."
 }
 
@@ -99,7 +100,8 @@ dwelling "The Wheelwright's House" {
     feature "cellar"
     feature "shopfront"
     feature "bench"
+    feature "garden"
     furnish-slots 7
-    describe "A house of clay block on the crest road with a shopfront where the carts are brought in to be shod, a kitchen behind it, a cellar for the felloes and a bench of tamarisk along the lee wall."
+    describe "A house of clay block on the crest road with a shopfront where the carts are brought in to be shod, a kitchen behind it, a cellar for the felloes a bench of tamarisk along the lee wall, and a row of tubs of carried earth against it with beet and plantain growing in them."
     drawback "Carts come in at all hours of the night and the sleeper hears every wheel on the crest road."
 }

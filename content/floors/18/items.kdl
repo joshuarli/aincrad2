@@ -215,6 +215,7 @@ world {
     dish "Dyke Eel Jelly" {
         savour "fish"
         price 4390
+        keeps #true
     }
 
     item "Wich Cistern Cup" {

@@ -1,0 +1,215 @@
+pack "world"
+
+trap "crack-under-the-skin" {
+    location "The Rakers' Wall"
+    kind "pit"
+    difficulty 500
+    describe "A crack in the old clay core that has opened under the crest road, a hand wide at the face and wider below, with a skin of dust and salt laid over it that holds a boot and not a stride."
+}
+
+trap "bank-undercut-by-the-lead" {
+    location "Lawton's Pans"
+    kind "pit"
+    difficulty 520
+    describe "A bank whose crust the Lead's slow salting has eaten from beneath, a skin of white over grey clay one boot wide that holds the first step and keeps the second."
+}
+
+trap "withy-line-at-the-bank-foot" {
+    location "Lawton's Pans"
+    kind "snare"
+    difficulty 540
+    describe "A line of tamarisk withy staked along the foot of a bank at the height of a shin, left from the last raking to mark the edge of a pan, and the same grey as the salt."
+}
+
+trap "worn-plank-end" {
+    location "Anderton's Pans"
+    kind "pit"
+    difficulty 580
+    describe "A plank of a walk worn to a shell by the feet of a hundred years, still grey and sound to the eye, with a long step of brine beneath it."
+}
+
+trap "shrimp-net-line" {
+    location "Anderton's Pans"
+    kind "snare"
+    difficulty 600
+    describe "A net line left staked across a channel between pans, rotted in no season, that lies in the water at the depth of a shin and takes a boot by the laces."
+}
+
+trap "whistle-clump" {
+    location "Plumley's Reed"
+    kind "alarm"
+    difficulty 620
+    describe "A clump of dead reed standing alone at the edge of a bank whose split stems whistle at a step, so that anyone nearby knows where the walker is."
+}
+
+trap "thin-skin-over-the-brine" {
+    location "Plumley's Reed"
+    kind "pit"
+    difficulty 640
+    describe "A reach where the sweet water lies too thin on the brine and the crust under it has gone, so that a boot that finds the line finds nothing below it."
+}
+
+trap "sherd-slide" {
+    location "Leftwich's Redheaps"
+    kind "pit"
+    difficulty 660
+    describe "The face of a mound of broken pots under a crust of white, with a hollow beneath where the sherds have settled, which gives at the first weight and takes a whole slope after it."
+}
+
+trap "pot-stack-on-the-lip" {
+    location "Leftwich's Redheaps"
+    kind "alarm"
+    difficulty 680
+    describe "A stack of whole pots stood on the lip of a heap by someone who wanted to know who came, each ringing against the next at a touch."
+}
+
+trap "drift-soft-bank" {
+    location "Dutton's Drift"
+    kind "pit"
+    difficulty 700
+    describe "A bank of loose salt dust blown into a hollow, soft as flour and the same grey as its neighbours, in which a boot goes to the knee and the knee goes under."
+}
+
+trap "tank-room-cold-air" {
+    location "The Brine Cellars"
+    kind "gas"
+    difficulty 720
+    describe "The air over an open tank in a vaulted room, heavy with cold salt and still, in which a lantern burns small and a breath comes short."
+}
+
+trap "neck-cord-on-the-hooks" {
+    location "The Long Racks"
+    kind "snare"
+    difficulty 740
+    describe "A cord strung along a row of empty hooks at the height of a neck, grey as the hooks and tied off at either end to a hook of its own."
+}
+
+trap "dropped-louvre-slat" {
+    location "The Sun Lofts"
+    kind "dart"
+    difficulty 760
+    describe "A louvre slat held by one nail over the polished grooves, which falls edge-down when a barrow runs under it."
+}
+
+hidden-room "redheaps-cellar-vault" {
+    location "Leftwich's Redheaps"
+    difficulty 1300
+    describe "The vault under the Redheaps where the Garrards' brine stood in clay cisterns before it was boiled, cold and dry, reached by a hole where the heaps have slumped, with the hardest salt on the floor lying along its shelves."
+    rest
+}
+
+hidden-room "wall-old-crack-hollow" {
+    location "The Rakers' Wall"
+    difficulty 1420
+    describe "A hollow at the end of one of the Old Cracks, pale with the shed husks of scorpions and dry as bone, where the dyke scorpions of the Wall lie up in the day."
+    lair "Dyke Scorpion" count=3
+}
+
+hidden-room "flamingo-nesting-bank" {
+    location "Anderton's Pans"
+    difficulty 1250
+    describe "A bank in the pink pans where the flamingos build their mounds of clay, which nobody visits in the spring, and in one mound a pouch pushed into the mud by someone who did not come back for it."
+    cache col=1700
+}
+
+hidden-room "lake-south-end-ring" {
+    location "Dutton's Drift"
+    difficulty 1350
+    describe "The south end of the lake, behind the Drift where the plank-walks stop, where the bed leaks and the beech burrs go round and round in a slow ring on the grey water."
+    quiet
+}
+
+chance-at "The Rakers' Wall" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Lawton's Pans" {
+    happens "wounded-stranger" odds=30
+    happens "cache" odds=25
+}
+
+chance-at "Anderton's Pans" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Plumley's Reed" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Leftwich's Redheaps" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Dutton's Drift" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Brine Cellars" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Long Racks" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Sun Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "brine-cellars-tank-lid-box" {
+    location "The Brine Cellars"
+    describe "A box of oak with iron corners lies under the lid of a dry tank, shut with a pin and no lock, where somebody kept the tallies of the curing."
+    searching-min 700
+    book "The Hardening Pit"
+    col 8121
+}
+
+chest "long-racks-hook-chest" {
+    location "The Long Racks"
+    describe "A narrow chest of tamarisk hangs by its hasp from the last hook of the last hall, where the hooks end, with a roll of grey hide tied inside it."
+    searching-min 860
+    book "The Grey Hide"
+    col 15228
+}
+
+chest "sun-lofts-frame-crate" {
+    location "The Sun Lofts"
+    describe "A crate of tamarisk stands under the last drying frame, stacked with the rest and no different from them, but its lid is nailed with the heads on the inside."
+    searching-min 940
+    book "Tamarisk and Trestle"
+    col 22334
+}
+
+chest "redheaps-cellar-wand" {
+    location "Leftwich's Redheaps"
+    describe "In the dry of the vault under the heap, behind the cisterns, a rod of tamarisk is laid along the floor in a wrapping of sacking that has not rotted."
+    searching-min 1000
+    key "Seasoned Tamarisk Wand"
+    col 36547
+}
+
+chest "drift-buried-box" {
+    location "Dutton's Drift"
+    describe "A box of salted oak is sunk to its lid in the drift beside the last plank, where a carter laid it down and the salt came over it."
+    searching-min 1080
+    gear "Grey-Salted Hide Coat"
+    col 29440
+}
+
+chest "wall-cracks-pay-box" {
+    location "The Rakers' Wall"
+    describe "The rakers' pay box is wedged in one of the Old Cracks a man's length below the face, in a crack that is wide enough to let it down and no wider."
+    searching-min 1090
+    gear "Great-Claw Maul"
+    col 50760
+}
