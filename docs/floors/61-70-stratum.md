@@ -23,7 +23,7 @@ Steward's courts; and in two or three places by a living town that kept the one 
 the bell, the horn, the register, the twine. Time is read in wear: a stair hollowed to a dish, a plinth with
 no face on it, a doorstep whitewashed every year to the same line. Seven of the ten days of the year are an
 office doing its work once more, by whoever is there (the lanterns, the filling, the shaping, the banners, the
-play, the great caravan, the opening of the channels); the high water and the fall of the leaf are the
+Sitting, the great caravan, the opening of the channels); the high water and the fall of the leaf are the
 country's own, and the vigil on 65 is the one night the dead are idle.
 
 **Who else lives here.** No people took the Old Works the way kobolds took floor 1 or snake-folk floor 10,
@@ -756,8 +756,8 @@ For the floor-book lanes.
   "carries all the water over the rim"; this page reads the line as lead siphons under the valleys with one
   arch in the open, which needs no change to the spine. (b) Floor 63's lagoon is salt and has no source of
   salt; this page reads it as fresh water over the brine of old pans, as the Iron and Ice sketch does for its
-  fjord. (c) The spine's days must be unique, and floor 60's "the great play" and floor 68's "the play" are
-  one word apart; a book should rename one. (d) The spine lists lizard-men on 62 and 69, and this page keeps
+  fjord. (c) The spine's days must be unique, and floor 60's "the great play" and floor 68's "the play" were
+  one word apart; floor 68's book renamed its day the Sitting. (d) The spine lists lizard-men on 62 and 69, and this page keeps
   lizards only. (e) The spine's trace on 61 is three figures walking and one of them is the mason, who stops
   on the next floor and so is shown there before he stopped; the page keeps it. (f) Floor 70's tower strays
   cannot be checked against the Last Charted sketch, which is not written.

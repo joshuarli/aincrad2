@@ -426,5 +426,5 @@ those two seats, because the front row is nearest the stage; the children's weig
   Steps, the Stoa, the Basin, the Garth, the Prop Store and the Slab, three game, the tower's three tells and the stair behind the
   Choragus. Rock salt comes down from 69 for the brine, which the sketch's list of what the floor must buy does not name. The
   sketch's tension (c) is settled here by renaming this floor's day.
-- **Against the spine.** The day of the year is called the Sitting and not the play, because floor 60's great play is one word
-  away. Nothing else changes.
+- **Against the spine.** None. The spine's row calls the day of the year the Sitting and not the play, because floor 60's great
+  play is one word away.
