@@ -30,7 +30,7 @@ brick as high as a barn, with the Granary Yard on top of it.
 
 **Water.** It comes through the roof from the garden above, in pipes. Three clay pipes as wide as barrels come out of the stone over
 the **Head**, the side of the moat farthest from the bridge, and pour in three ropes into a sandstone basin cut to take them, **the
-Drain Pool**, which empties into the moat. A fourth and smaller pipe comes out over the Orchard and falls into **the Orchard
+Drain Pool**, which empties into the moat. A fourth and smaller pipe comes out over the Orchard and falls into **the Outer
 Ditch**, which runs across the bank to the moat. The water is the garden's: clear, tinged brown with leaf, and sweet on the tongue
 in the weeks after the plums. The Head sends it both ways round the ring, so the moat never stands, and the two arms meet under
 the bridge's three arches. The middle arch is **the Sluice**, an oak gate in a stone frame, hung a hand open. For most of the
@@ -186,7 +186,7 @@ in the crocodile's reach, and the wheel is chained.
 **Waters.** Three are fished. **The Willows** are fished from the moat's outer bank with a long pole, in the arc of the ring away
 from the bridge, for the **Willow Rudd** and the **Willow Tench**; the crocodile holds the bridge and never goes round the ring.
 **The Drain Pool** is fished from the lip of its basin, below the three pipes, for the **Drain Gudgeon** and the **Drain Loach**,
-which feed on what the garden sends down. **The Orchard Ditch** is fished from the Orchard with a net, for the **Ditch Roach** and
+which feed on what the garden sends down. **The Outer Ditch** is fished from the Orchard with a net, for the **Ditch Roach** and
 the **Ditch Eel**.
 
 **The tower.** The Dovecote is the tower: a round brick tower three tiers high, built into the face of the Plinth, thick with nest
@@ -415,7 +415,7 @@ confirms nothing. Floor 91 is not a stopper's floor, and the spine's count here 
   the sketch gives them. The book adds the Outer Bank, the Home Ground and the Stack Plinth; the Dairy Byre outside the moat as
   the hub, which the sketch calls the cowmen's end of the byre at the bridge foot; the Granary Yard reached through the
   Dovecote, its Yard Gate barred from inside, and the Seed Granary as the Keeper's door; the Pen at the Dovecote's foot, walled
-  to hold a boar and not a man; the Race, the Drain Pool and the Orchard Ditch as the water; the three tells of the tower; the
+  to hold a boar and not a man; the Race, the Drain Pool and the Outer Ditch as the water; the three tells of the tower; the
   Headland Hare and the Cote Pigeon as game; Bank Red, Headland Oats, Fold Sloe and Fold Privet; the sheaf as the day; and the
   goods and their directions.
 - **Against the spine.** None. The moat is filled by the garden's drains and its sluice trickles over the rim onto the ridges of
