@@ -33,7 +33,7 @@ battle {
         cooldown 240
     }
 
-    // The loon surfaces behind the party, stabs once at the back of the nearest fighter and tips under again, leaving only a ring on the water.
+    // The loon surfaces within reach of the nearest fighter, stabs once and tips under again, leaving only a ring on the water.
     ability "black-throat-loon-far-side-rise" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // It fights only from the water: one stab with the bill, a dive, and it comes up on the far side of the party, riding low with its neck drawn in. Do not chase the ring it leaves; turn to the far side as the head goes under and be waiting when it rises.
+    // It fights only from the water: one stab with the bill and a dive, and for the length of the dive nothing touches it, riding low with its neck drawn in. Do not chase the ring it leaves; wait out the dive and strike when the black head comes up.
     species "black-throat-loon" body="bird" doctrine="harry" bulk=450 tags="bird skirmisher" mirrors-monster="Black-Throat Loon" {
         attribute "might" 8
         attribute "agility" 15

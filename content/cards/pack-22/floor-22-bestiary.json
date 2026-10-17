@@ -293,7 +293,7 @@
         "fire": 0
       },
       "moves": [
-        "smokehouse-polecat-ten-pace-spray",
+        "smokehouse-polecat-roof-spray",
         "smokehouse-polecat-roof-drop"
       ],
       "behavior": {
@@ -301,7 +301,7 @@
         "boldness": 400,
         "retreat_below": 250,
         "focus": "weakest",
-        "notes": "Sprays from the roof of its ruin at ten paces and comes down only onto the fighter it sprayed; it does not leave the ruin's roof for the open shore."
+        "notes": "Sprays from the roof of its ruin and comes down only to finish the weakest fighter; it keeps to the ruin."
       },
       "group_min": 1,
       "group_max": 2,
@@ -323,7 +323,7 @@
         "defense": 0
       },
       "lore": "A dark polecat with a pale mask and a long supple back that lives on the roof of a roofless smokehouse, where the old fish bring in the voles. It carries a stench gland under its tail and uses it from across the room.",
-      "tell": "Do not stand in a line at ten paces: the spray crosses the gap and breaks in the face of the first fighter it finds, who goes dazed and sick. It closes only on whoever was sprayed, so pull that fighter back and take the polecat at the foot of the wall.",
+      "tell": "Do not stand in a line: the spray breaks in the face of the first fighter in reach, who goes dazed and sick. It closes only on the weakest, to finish him, so keep the hurt behind the line and take the polecat at the foot of the wall.",
       "verbs": [
         "bit",
         "sprayed",
@@ -705,7 +705,7 @@
         "boldness": 400,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Stabs from the water, dives and rises behind the party; it nests on its islet and fights only from the water."
+        "notes": "Stabs from the water, dives and rises to stab again; it nests on its islet and fights only from the water."
       },
       "group_min": 1,
       "group_max": 1,
@@ -732,7 +732,7 @@
         "defense": 0
       },
       "lore": "A big diving bird with a black throat, a chequered back and a long dagger of a bill, that nests at the waterline of a lake islet where it cannot walk and calls at night in answer to the next pair. On any ground but water it is clumsy.",
-      "tell": "It fights only from the water: one stab with the bill, a dive, and it comes up on the far side of the party, riding low with its neck drawn in. Do not chase the ring it leaves; turn to the far side as the head goes under and be waiting when it rises.",
+      "tell": "It fights only from the water: one stab with the bill and a dive, and for the length of the dive nothing touches it, riding low with its neck drawn in. Do not chase the ring it leaves; wait out the dive and strike when the black head comes up.",
       "verbs": [
         "stabbed",
         "speared",
@@ -1145,7 +1145,7 @@
           "defense": 0
         },
         "lore": "An otter as long as a lake boat, dark and sleek, whose holt lies in the laid stones of the causeway that Coral raised to the island. She keeps the stones and the water on either side of them, and the stair to the Brim is behind her.",
-        "tell": "Her whiskers laid flat along the muzzle are the tell of the slide, which throws her body into the front rank and sends what it hits into the lake soaked and chilled. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.",
+        "tell": "Her whiskers laid flat along the muzzle are the tell of the slide, which throws her whole body into the front rank and shoves what it hits back, soaked; the tail flicks the cold water of the lake over whoever stands beside the stones. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.",
         "verbs": [
           "slid into",
           "struck out at",
@@ -1162,7 +1162,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is swept into the lake, and flicks the cold water over whoever stands beside the stones."
+          "behavior": "Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is shoved back off the stones, and flicks the cold water over whoever stands beside the stones."
         },
         {
           "below": 450,
@@ -1671,8 +1671,8 @@
     },
     {
       "card": "move",
-      "id": "smokehouse-polecat-ten-pace-spray",
-      "name": "ten-pace spray",
+      "id": "smokehouse-polecat-roof-spray",
+      "name": "roof spray",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1723,7 +1723,7 @@
         "drenched",
         "spattered"
       ],
-      "description": "The tail goes up and the rump turns, and a jet of musk from the gland under it crosses ten paces of air and breaks in the face of the nearest fighter, who goes blind and sick and stands where he is."
+      "description": "The tail goes up and the rump turns on the edge of the roof, and a jet of musk from the gland under it breaks in the face of the nearest fighter, who goes blind and sick and stands where he is."
     },
     {
       "card": "move",
@@ -1765,7 +1765,7 @@
         "bit",
         "savaged"
       ],
-      "description": "The polecat comes down off the edge of the roof onto the fighter who was sprayed, teeth first, and is back up the wall before the answer lands."
+      "description": "The polecat comes down off the edge of the roof onto the weakest fighter in reach, teeth first, and is back up the wall before the answer lands."
     },
     {
       "card": "move",
@@ -2281,7 +2281,7 @@
         "pricked",
         "struck"
       ],
-      "description": "The loon surfaces behind the party, stabs once at the back of the nearest fighter and tips under again, leaving only a ring on the water."
+      "description": "The loon surfaces within reach of the nearest fighter, stabs once and tips under again, leaving only a ring on the water."
     },
     {
       "card": "move",
@@ -2749,7 +2749,7 @@
         "bore down",
         "swept off"
       ],
-      "description": "She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits goes into the lake, soaked and chilled."
+      "description": "She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits is thrown back off the stones, soaked to the skin."
     },
     {
       "card": "move",

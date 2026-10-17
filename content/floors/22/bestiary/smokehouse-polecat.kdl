@@ -17,8 +17,8 @@ battle {
     cue "smokehouse-polecat-roof-edge-crouch"
     cue "smokehouse-polecat-forefeet-leaving"
 
-    // The tail goes up and the rump turns, and a jet of musk from the gland under it crosses ten paces of air and breaks in the face of the nearest fighter, who goes blind and sick and stands where he is.
-    ability "smokehouse-polecat-ten-pace-spray" tags="melee heavy blunt natural" {
+    // The tail goes up and the rump turns on the edge of the roof, and a jet of musk from the gland under it breaks in the face of the nearest fighter, who goes blind and sick and stands where he is.
+    ability "smokehouse-polecat-roof-spray" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=22 resolve=2 recovery=36
         cost stamina=14
@@ -35,7 +35,7 @@ battle {
         cooldown 300
     }
 
-    // The polecat comes down off the edge of the roof onto the fighter who was sprayed, teeth first, and is back up the wall before the answer lands.
+    // The polecat comes down off the edge of the roof onto the weakest fighter in reach, teeth first, and is back up the wall before the answer lands.
     ability "smokehouse-polecat-roof-drop" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
@@ -51,7 +51,7 @@ battle {
     equipment "smokehouse-polecat-teeth" slot="jaws" natural=#true {
         weapon family="bite" power=2 channel="pierce" penetration=40 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
-        grants "smokehouse-polecat-ten-pace-spray"
+        grants "smokehouse-polecat-roof-spray"
         grants "smokehouse-polecat-roof-drop"
     }
 
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // Do not stand in a line at ten paces: the spray crosses the gap and breaks in the face of the first fighter it finds, who goes dazed and sick. It closes only on whoever was sprayed, so pull that fighter back and take the polecat at the foot of the wall.
+    // Do not stand in a line: the spray breaks in the face of the first fighter in reach, who goes dazed and sick. It closes only on the weakest, to finish him, so keep the hurt behind the line and take the polecat at the foot of the wall.
     species "smokehouse-polecat" body="tailed-quadruped" doctrine="thrower" bulk=350 tags="beast tailed-quadruped skirmisher" mirrors-monster="Smokehouse Polecat" {
         attribute "might" 7
         attribute "agility" 15
@@ -86,7 +86,7 @@ text {
     term "cue" "smokehouse-polecat-hind-feet-setting" "the hind feet set wide on the ridge of the roof"
     term "cue" "smokehouse-polecat-roof-edge-crouch" "the polecat crouching at the edge of the roof"
     term "cue" "smokehouse-polecat-forefeet-leaving" "the forefeet leaving the tiles"
-    term "ability" "smokehouse-polecat-ten-pace-spray" "ten-pace spray"
+    term "ability" "smokehouse-polecat-roof-spray" "roof spray"
     term "ability" "smokehouse-polecat-roof-drop" "roof drop"
     term "equipment" "smokehouse-polecat-teeth" "teeth"
     term "species" "smokehouse-polecat" "smokehouse polecat" plural="smokehouse polecats"

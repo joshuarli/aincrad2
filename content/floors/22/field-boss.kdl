@@ -39,7 +39,7 @@ battle {
     cue "the-causeway-otter-stones-shifting-behind"
     cue "the-causeway-otter-jaws-showing-behind"
 
-    // She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits goes into the lake, soaked and chilled.
+    // She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits is thrown back off the stones, soaked to the skin.
     ability "the-causeway-otter-wet-stone-slide" tags="melee heavy blunt natural the-causeway-slide" {
         intent "damage" "single"
         phases startup=30 resolve=2 recovery=42
@@ -143,7 +143,7 @@ battle {
         }
     }
 
-    // Her whiskers laid flat along the muzzle are the tell of the slide, which throws her body into the front rank and sends what it hits into the lake soaked and chilled. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.
+    // Her whiskers laid flat along the muzzle are the tell of the slide, which throws her whole body into the front rank and shoves what it hits back, soaked; the tail flicks the cold water of the lake over whoever stands beside the stones. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.
     species "the-causeway-otter" body="tailed-quadruped" doctrine="warden" bulk=5200 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 18
         attribute "agility" 15
@@ -162,7 +162,7 @@ battle {
         ability "advance"
     }
 
-    // Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is swept into the lake, and flicks the cold water over whoever stands beside the stones.
+    // Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is shoved back off the stones, and flicks the cold water over whoever stands beside the stones.
     doctrine "the-causeway-otter-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-causeway-otter-wet-stone-slide" target="highest(threat)"

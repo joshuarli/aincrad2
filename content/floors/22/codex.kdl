@@ -30,7 +30,7 @@ creature "Crest Badger" {
     eats "Worms, Grubs and Crowberries"
 }
 creature "Smokehouse Polecat" {
-    says "A dark polecat with a pale mask and a long supple back, the thrower of the floor, that has the roof of a ruined smokehouse beyond Smokefall. It sprays a stench from ten paces that sickens and dazes, and closes only on whoever was sprayed; between the spray and the drop it sits on the roof edge and does nothing at all. Do not stand in a line at ten paces, because the first fighter in the jet is blind and sick where he stands, and pull him back before the polecat comes down to finish him. It fights from the roof."
+    says "A dark polecat with a pale mask and a long supple back, the thrower of the floor, that has the roof of a ruined smokehouse beyond Smokefall. It sprays a stench that sickens and dazes, and closes only on the weakest, to finish him; between the spray and the drop it sits on the roof edge and does nothing at all. Do not stand in a line, because the first fighter in the jet is blind and sick where he stands, and keep the hurt behind the line before the polecat comes down. It fights from the roof."
     sign "A rank smell on a wall of old smoke, and a dark tail-tip lying along a rafter."
     eats "Voles and Old Fish"
 }
@@ -55,7 +55,7 @@ creature "Lake Osprey" {
     eats "Whitefish and Perch"
 }
 creature "Black-Throat Loon" {
-    says "A big diving bird with a black throat, a chequered back and a long dagger of a bill, that nests at the waterline of an islet where it cannot walk, and calls long by night to be answered from the next lake. The family begins on floor 4 with the reed heron, which stabs a hand in the shallows; the loon fights only from the water. One stab with the bill, a dive, and it comes up on the far side of the party, riding low with its neck drawn in. Do not chase the ring it leaves: turn to the far side as the head goes under and be ready when it rises."
+    says "A big diving bird with a black throat, a chequered back and a long dagger of a bill, that nests at the waterline of an islet where it cannot walk, and calls long by night to be answered from the next lake. The family begins on floor 4 with the reed heron, which stabs a hand in the shallows; the loon fights only from the water. One stab with the bill and a dive, and for the length of the dive nothing touches it, riding low with its neck drawn in. Do not chase the ring it leaves: wait out the dive and be ready when the head rises."
     sign "A long wail breaking into a laugh from the lake at night, and a single ring on smooth water."
     eats "Lamp Whitefish and Roach"
 }
