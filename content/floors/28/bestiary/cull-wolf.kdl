@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // It goes for the legs, and a hamstrung fighter cannot step out of the next bite while a bleeding one keeps feeding it: bind the cut at once and keep the wounded behind the rank. The bite is carried by the head, and a head broken brings the first fang away whole.
+    // It goes for the legs, and for the fighter the rest of the pack is not yet on, and a hamstrung fighter cannot step out of the next bite while a bleeding one keeps feeding it: bind the cut at once, and do not let one fighter stand off from the rest while the wolves are in the grass. The bite is carried by the head, and a head broken brings the first fang away whole.
     species "cull-wolf" body="quadruped" doctrine="skilled" bulk=750 tags="beast quadruped skirmisher" mirrors-monster="Cull Wolf" {
         attribute "might" 13
         attribute "agility" 16

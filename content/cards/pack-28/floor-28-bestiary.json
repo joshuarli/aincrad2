@@ -85,7 +85,7 @@
     "defense": 0
    },
    "lore": "The wolf of the open plain, grey as the grass and long in the leg, that follows whatever herd is nearest, saiga or wild mares or the herders' sheep, and takes what lags. A meeting with one is a meeting with the pack: one wolf watches from a bowshot and the rest lie in the grass.",
-   "tell": "It goes for the legs, and a hamstrung fighter cannot step out of the next bite while a bleeding one keeps feeding it: bind the cut at once and keep the wounded behind the rank. The bite is carried by the head, and a head broken brings the first fang away whole.",
+   "tell": "It goes for the legs, and for the fighter the rest of the pack is not yet on, and a hamstrung fighter cannot step out of the next bite while a bleeding one keeps feeding it: bind the cut at once, and do not let one fighter stand off from the rest while the wolves are in the grass. The bite is carried by the head, and a head broken brings the first fang away whole.",
    "verbs": [
     "ran down",
     "bit at the hamstring of",
@@ -332,7 +332,7 @@
     "defense": 0
    },
    "lore": "A wild stud, dun and heavy in the neck, with a band of mares the herders cannot catch; the herders hate him because their own mares go to his band. He kicks hard at the legs of whoever stands first and swings away across the plain.",
-   "tell": "He kicks low at the front rank, slips aside and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.",
+   "tell": "He kicks low at the front rank, slips aside and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: hit him while he is turning.",
    "verbs": [
     "kicked",
     "struck at the legs of",
@@ -574,8 +574,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A dark heavy eagle feathered to the foot that sits on the ground on a swell or on a tether post and watches a party for as long as it is in sight, taking hare, suslik, lambs and carrion. It does nothing to a party that keeps its ranks.",
-   "tell": "It comes only when its own side has the better of the fight, and then for the fighter lowest in health. Keep the weak in the middle of the rank and it waits; hit it twice in a short time with two on it and it is gone.",
+   "lore": "A dark heavy eagle feathered to the foot that sits on the ground on a swell or on a tether post and watches a party for as long as it is in sight, taking hare, suslik, lambs and carrion. It does nothing to a party that is holding its own.",
+   "tell": "It comes only when its own side has the better of the fight, and then for the fighter lowest in health. Keep the fight even and it waits; hit it twice in a short time with two on it and it is gone.",
    "verbs": [
     "gripped",
     "bore down on",
@@ -902,7 +902,7 @@
     "defense": 0
    },
    "lore": "A long-legged desert mouse that comes out at dusk, dozens at a time, and hops between the tent pegs and the party's feet on a tail like a cord. The herders' children chase them for a game, and the herders do not kill them.",
-   "tell": "They trip more than they bite: a hop through the gap between two boots throws a fighter down. Strike them as they land, not as they gather, and keep the line closed so the gap is not there.",
+   "tell": "They trip more than they bite: a hop through the gap between two boots throws a fighter down. Strike the one that lands, not the many that gather.",
    "verbs": [
     "tripped",
     "tangled",
@@ -1176,7 +1176,7 @@
       "per_raiders": 0
      },
      "status": null,
-     "behavior": "Travels as a ridge of turf under the tussocks and runs at the nearest fighter, and the ridge sets the susliks of the holes it crosses biting at the ankles; three ridges run and the fourth is the one that stops."
+     "behavior": "Travels as a ridge of turf under the tussocks and runs at the nearest fighter, and the ridge sets the susliks of the holes it crosses biting at the ankles; between strikes it runs the ridge several times, and the ridge that stops is the one before the strike."
     },
     {
      "below": 450,
@@ -1304,7 +1304,7 @@
       "per_raiders": 2
      },
      "status": null,
-     "behavior": "Circles in the stems of the court on the downwind side while the Cull Wolves of his following come in at the flank; five passes at the party's heels, and then the flank take."
+     "behavior": "Circles in the stems of the court on the downwind side while the Cull Wolves of his following come in at the flank; between one flank take and the next he makes several passes at the party's heels."
     },
     {
      "below": 650,
@@ -2059,7 +2059,7 @@
     {
      "at": 21,
      "cue": "steppe-eagle-body-tipping-onto-the-straggler",
-     "looks_like": "the body tipping forward onto the fighter at the back",
+     "looks_like": "the body tipping forward onto the weakest fighter",
      "specificity": 3
     }
    ],
@@ -2069,7 +2069,7 @@
     "bore down on",
     "struck"
    ],
-   "description": "The great feathered feet close on the fighter at the back of the party and hold on to him."
+   "description": "The great feathered feet close on the fighter lowest in health and hold on to him."
   },
   {
    "card": "move",
@@ -2108,8 +2108,8 @@
     },
     {
      "at": 8,
-     "cue": "steppe-eagle-head-turning-after-the-hindmost",
-     "looks_like": "the head turning after the hindmost fighter",
+     "cue": "steppe-eagle-head-turning-after-the-weakest",
+     "looks_like": "the head turning after the weakest fighter",
      "specificity": 2
     }
    ],

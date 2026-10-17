@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // They trip more than they bite: a hop through the gap between two boots throws a fighter down. Strike them as they land, not as they gather, and keep the line closed so the gap is not there.
+    // They trip more than they bite: a hop through the gap between two boots throws a fighter down. Strike the one that lands, not the many that gather.
     species "dusk-jerboa" body="swarm" doctrine="harry" bulk=300 tags="beast swarm swarm" mirrors-monster="Dusk Jerboa" {
         attribute "might" 8
         attribute "agility" 18

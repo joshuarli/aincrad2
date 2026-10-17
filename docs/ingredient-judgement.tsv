@@ -937,7 +937,7 @@ The Felt Carp	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyon
 The Pole Fish	fish	28	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Wheatgrass Seed	grain	28	safe-raw				Safe raw; analogue: wheatgrass seed
 Plain Chive	greens	28	safe-raw				Safe raw; analogue: wild chive
-Plain Camas	greens	28	poisonous-raw	violent-sickness		none	Plain camas is a chive-leaved look-alike whose bulb sickens violently, raw or cooked, and has no smell of onion.
+Plain Camas	greens	28	poisonous-raw	violent-sickness		none	Plain camas is a chive-leaved look-alike whose bulb sickens violently, raw or cooked.
 Ring Champignon	mushroom	28	dangerous-unless-prepared	food-poisoned		cook-through	A raw fairy-ring champignon is tough and upsets the gut, and only a thorough cooking makes it safe.
 Ring Funnel	mushroom	28	poisonous-raw	violent-sickness		none	Ring funnel is a pale look-alike of the champignon whose poison sickens violently, raw or cooked.
 Sagewort Leaf	spice	28	safe-raw				Safe raw; analogue: sagebrush leaf
