@@ -593,9 +593,9 @@ creature-taste "Gaunt Cur" {
 }
 
 creature-taste "Down Mole" {
-    loves "Wasp Grubs" does="stops-to-eat"
+    loves "Red Worms" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A mole stops for any soft white grub, and a wasp grub is as good as a chafer's. Pepper in the air drives it back under the turf."
+    note "A mole lives on the worms and grubs under the sheepwalk turf and stops for a held worm as for one it would dig. Pepper in the air drives it back under the turf."
 }
 
 creature-taste "Barrow Wasp" {
