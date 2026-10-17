@@ -734,8 +734,8 @@ Bustard Breast	fowl	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw
 Dried Mutton Strips	red-meat	28	safe-raw				Safe raw; analogue: air-dried mutton
 Hard Curd	dairy	28	safe-raw				Safe raw; analogue: dried curd
 Mare Milk	dairy	28	safe-raw				Safe raw; analogue: mare's milk
-Mutton Tallow	spice	28	safe-raw				Safe raw; analogue: rendered mutton fat
-Cured Silverside	fish	28	safe-raw				Safe raw; analogue: salt-cured fish
+Pan Tallow	spice	28	safe-raw				Safe raw; analogue: rendered mutton fat
+Salted Silverside	fish	28	safe-raw				Safe raw; analogue: salt-cured fish
 Curd Paste Bait	bait	28	safe-raw				Safe raw; analogue: curd paste
 Grasshopper Bait	bait	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw grasshoppers carry gut worms and are not eaten uncooked.
 Horse Gut Bait	bait	28	dangerous-unless-prepared	food-poisoned		cook-through	Raw horse gut carries gut germs and worm eggs and is not eaten uncooked.
@@ -753,8 +753,8 @@ Plain Camas	greens	28	poisonous-raw	violent-sickness		none	Plain camas is a chiv
 Ring Champignon	mushroom	28	dangerous-unless-prepared	food-poisoned		cook-through	A raw fairy-ring champignon is tough and upsets the gut, and only a thorough cooking makes it safe.
 Ring Funnel	mushroom	28	poisonous-raw	violent-sickness		none	Ring funnel is a pale look-alike of the champignon whose poison sickens violently, raw or cooked.
 Sagewort Leaf	spice	28	safe-raw				Safe raw; analogue: sagebrush leaf
-Sedge Root	greens	28	safe-raw				Safe raw; analogue: sedge rhizome
-Reed Shoot	greens	28	safe-raw				Safe raw; analogue: reed shoot
+Spread Sedge Root	greens	28	safe-raw				Safe raw; analogue: sedge rhizome
+Small Reed Shoot	greens	28	safe-raw				Safe raw; analogue: reed shoot
 Willow Rind	spice	28	safe-raw				Safe raw; analogue: willow bark
 Beard Lichen	greens	28	dangerous-unless-prepared	food-poisoned		soak	Raw beard lichen is bitter with a lichen acid that upsets the gut, and it is soaked in several changes of water before it is eaten.
 Saltwort	greens	28	safe-raw				Safe raw; analogue: saltwort

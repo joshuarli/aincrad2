@@ -99,37 +99,37 @@ find "Sagewort Leaf" {
     rule "settles-stomach"
 }
 
-item "Sedge Root" {
+item "Spread Sedge Root" {
     rarity "common"
     kind "ingredient"
     buy-price 18
     sell-price 3
 }
 
-ingredient "Sedge Root" {
+ingredient "Spread Sedge Root" {
     group "greens"
     from how="forage" id="The Spread"
 }
 
-find "Sedge Root" {
+find "Spread Sedge Root" {
     location "The Spread"
     hours 0 23
     rule "no-kitchen"
 }
 
-item "Reed Shoot" {
+item "Small Reed Shoot" {
     rarity "common"
     kind "ingredient"
     buy-price 18
     sell-price 3
 }
 
-ingredient "Reed Shoot" {
+ingredient "Small Reed Shoot" {
     group "greens"
     from how="forage" id="The Spread"
 }
 
-find "Reed Shoot" {
+find "Small Reed Shoot" {
     location "The Spread"
     hours 0 23
     rule "lifts-table" condition="in-good-spirits"
@@ -325,7 +325,7 @@ recipe "fried-ring-champignon" {
     difficulty 200
     minutes 60
     ingredient "Ring Champignon" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }
 
@@ -357,58 +357,58 @@ recipe "sagewort-tea" {
     servings 2
 }
 
-item "Roast Sedge Root" {
+item "Roast Spread Sedge Root" {
     rarity "uncommon"
     kind "food"
     buy-price 18
     sell-price 3
 }
 
-dish "Roast Sedge Root" {
+dish "Roast Spread Sedge Root" {
     savour "greens"
     price 18
 }
 
-fare-rule "Roast Sedge Root" {
+fare-rule "Roast Spread Sedge Root" {
     rule "no-kitchen"
 }
 
-recipe "roast-sedge-root" {
+recipe "roast-spread-sedge-root" {
     craft "cooking"
     station "kitchen"
     tier "common"
-    makes "Roast Sedge Root" qty=1
+    makes "Roast Spread Sedge Root" qty=1
     difficulty 200
     minutes 60
-    ingredient "Sedge Root" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Spread Sedge Root" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }
 
-item "Reed Shoots in Whey" {
+item "Small Reed Shoots in Whey" {
     rarity "uncommon"
     kind "food"
     buy-price 18
     sell-price 3
 }
 
-dish "Reed Shoots in Whey" {
+dish "Small Reed Shoots in Whey" {
     savour "greens"
     price 18
 }
 
-fare-rule "Reed Shoots in Whey" {
+fare-rule "Small Reed Shoots in Whey" {
     rule "lifts-table" condition="in-good-spirits"
 }
 
-recipe "reed-shoots-in-whey" {
+recipe "small-reed-shoots-in-whey" {
     craft "cooking"
     station "kitchen"
     tier "common"
-    makes "Reed Shoots in Whey" qty=1
+    makes "Small Reed Shoots in Whey" qty=1
     difficulty 200
     minutes 60
-    ingredient "Reed Shoot" 1
+    ingredient "Small Reed Shoot" 1
     ingredient "Mare Milk" 1
     servings 2
 }
@@ -494,7 +494,7 @@ recipe "saltwort-fry" {
     difficulty 200
     minutes 60
     ingredient "Saltwort" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }
 
@@ -578,7 +578,7 @@ recipe "puffball-slices" {
     difficulty 200
     minutes 60
     ingredient "Dung Puffball" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }
 
@@ -607,7 +607,7 @@ creature-taste "Plain Stallion" {
 }
 
 creature-taste "Kulan" {
-    loves "Reed Shoot" does="stops-to-eat"
+    loves "Small Reed Shoot" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
     note "A wild ass lifts its head from the grass for the pale shoot of a reed and comes a step toward it. Vinegar turns it away."
 }
@@ -643,7 +643,7 @@ creature-taste "Burrow Suslik" {
 }
 
 creature-taste "Dusk Jerboa" {
-    loves "Sedge Root" does="stops-to-eat"
+    loves "Spread Sedge Root" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
     note "Jerboas stop in a bunch for the root of a sedge laid on the ground. Pepper on the wind scatters them."
 }
@@ -687,7 +687,7 @@ recipe "camas-fry" {
     difficulty 180
     minutes 45
     ingredient "Plain Camas" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }
 
@@ -710,6 +710,6 @@ recipe "funnel-fry" {
     difficulty 180
     minutes 45
     ingredient "Ring Funnel" 1
-    ingredient "Mutton Tallow" 1
+    ingredient "Pan Tallow" 1
     servings 2
 }

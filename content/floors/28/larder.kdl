@@ -61,26 +61,26 @@ world {
         from how="shop" id="quarrel-ford-grocer"
     }
 
-    item "Mutton Tallow" {
+    item "Pan Tallow" {
         rarity "common"
         kind "ingredient"
         buy-price 180
         sell-price 45
     }
 
-    ingredient "Mutton Tallow" {
+    ingredient "Pan Tallow" {
         group "spice"
         from how="shop" id="quarrel-ford-grocer"
     }
 
-    item "Cured Silverside" {
+    item "Salted Silverside" {
         rarity "uncommon"
         kind "ingredient"
         buy-price 950
         sell-price 237
     }
 
-    ingredient "Cured Silverside" {
+    ingredient "Salted Silverside" {
         group "fish"
         from how="quest" id="hides-for-the-salt"
     }
@@ -171,7 +171,7 @@ world {
         difficulty 466
         minutes 30
         ingredient "Flour" 3
-        ingredient "Mutton Tallow" 1
+        ingredient "Pan Tallow" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Long Tent Pot"
@@ -224,7 +224,7 @@ world {
         minutes 60
         ingredient "Field Hare" 2
         ingredient "Plain Chive" 1
-        ingredient "Mutton Tallow" 1
+        ingredient "Pan Tallow" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Long Tent Pot"
@@ -277,7 +277,7 @@ world {
         difficulty 655
         minutes 100
         ingredient "Venison" 2
-        ingredient "Mutton Tallow" 1
+        ingredient "Pan Tallow" 1
         ingredient "Black Pepper" 1
         ingredient "Plain Chive" 1
         servings 4
@@ -331,7 +331,7 @@ world {
         difficulty 650
         minutes 90
         ingredient "Bustard Breast" 2
-        ingredient "Mutton Tallow" 1
+        ingredient "Pan Tallow" 1
         ingredient "Black Pepper" 1
         ingredient "Salt" 1
         servings 3
@@ -358,7 +358,7 @@ world {
         difficulty 652
         minutes 50
         ingredient "Ford Grayling" 2
-        ingredient "Mutton Tallow" 1
+        ingredient "Pan Tallow" 1
         ingredient "Salt" 1
         servings 3
         in-book "The Long Tent Pot"

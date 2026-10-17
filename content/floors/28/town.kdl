@@ -42,7 +42,7 @@ location "Bitter Well" {
 }
 
 edge "floor-28-stair" {
-    from "Dunstan's Crown"
+    from "The Lamp Gallery"
     to "Quarrel Ford"
     minutes 10
     hidden #false
@@ -111,7 +111,7 @@ errand "hides-for-the-salt" {
     summary "Every hide the Ford sells is soaked at Bitter Well in a well-water no one can drink, and the tanners are short of skins to soak. They pay for the pelts of the wolves that follow the herds and for the grey hides of the tent dogs left behind, which come out of the salt stiff enough to stand."
     needs "Cull Wolf Pelt" 5
     needs "Camp Dog Hide" 3
-    reward-ingredient "Cured Silverside"
+    reward-ingredient "Salted Silverside"
     reward-col 6100
 }
 
@@ -145,7 +145,7 @@ vendor "quarrel-ford-grocer" {
     stock "Dried Mutton Strips" price=1500
     stock "Hard Curd" price=700
     stock "Mare Milk" price=420
-    stock "Mutton Tallow" price=180
+    stock "Pan Tallow" price=180
     stock "Chive Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
@@ -197,7 +197,7 @@ vendor "bitter-well-grocer" {
     stock "Black Pepper" price=18
     stock "Hard Curd" price=760
     stock "Mare Milk" price=460
-    stock "Mutton Tallow" price=190
+    stock "Pan Tallow" price=190
     stock "Chive Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180

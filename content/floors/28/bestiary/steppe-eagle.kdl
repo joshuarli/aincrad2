@@ -6,8 +6,8 @@ world {
         level 32
         col-min 43000
         col-max 45500
-        drop "Eagle Pinion" chance=560 quantity=1
-        drop "Eagle Talon" chance=250 quantity=1
+        drop "Steppe Eagle Pinion" chance=560 quantity=1
+        drop "Steppe Eagle Talon" chance=250 quantity=1
     }
 }
 

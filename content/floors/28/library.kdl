@@ -127,7 +127,7 @@ item "Under the Tent Frame" {
 
 book "Under the Tent Frame" {
     craft "carpentry"
-    teaches "shape-willow-haft"
+    teaches "shape-tent-haft"
     teaches "make-gut-strung-bow"
     teaches "make-pin-driver-maul"
     teaches "make-felt-skirted-hearth-table"

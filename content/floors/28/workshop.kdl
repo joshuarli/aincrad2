@@ -29,7 +29,7 @@ world {
         worth 90
     }
 
-    material "Eagle Pinion" {
+    material "Steppe Eagle Pinion" {
         stock "fibre"
         worth 92
     }
@@ -89,7 +89,7 @@ world {
         worth 190
     }
 
-    material "Eagle Talon" {
+    material "Steppe Eagle Talon" {
         stock "bone"
         worth 200
     }
@@ -750,7 +750,7 @@ world {
         in-book "The Wolf in the Court"
     }
 
-    recipe "shape-willow-haft" {
+    recipe "shape-tent-haft" {
         craft "carpentry"
         station "bench"
         tier "uncommon"

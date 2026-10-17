@@ -41,7 +41,7 @@ world {
         sell-price 5826
     }
 
-    item "Eagle Pinion" {
+    item "Steppe Eagle Pinion" {
         rarity "common"
         kind "material"
         buy-price 0
@@ -125,7 +125,7 @@ world {
         sell-price 9012
     }
 
-    item "Eagle Talon" {
+    item "Steppe Eagle Talon" {
         rarity "uncommon"
         kind "material"
         buy-price 0

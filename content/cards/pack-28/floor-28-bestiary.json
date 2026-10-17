@@ -557,12 +557,12 @@
    "breakable": [],
    "drops": [
     {
-     "item": "eagle-pinion",
+     "item": "steppe-eagle-pinion",
      "chance": 560,
      "quantity": 1
     },
     {
-     "item": "eagle-talon",
+     "item": "steppe-eagle-talon",
      "chance": 250,
      "quantity": 1
     }
