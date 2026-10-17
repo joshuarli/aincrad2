@@ -8,6 +8,9 @@ floor-life "18" {
     weather "rain" 30
     weather-note "The heat of the flats lifts the dust of the dry beds to the roof of the floor, and a steady draught crosses from the rim to the lake each day, strongest at noon and gone by dusk, and plays the split stems of the dead reeds as a child plays a bottle: one note, never two, higher when the wind is up."
     scarce "wood"
+    tempering-key "Pan Scorpion's Left Claw"
+    tempering-key "Noon Monitor's Right Foreclaw"
+    tempering-key "Fiddler's Great Claw"
 }
 
 location "Garrard's Wich" {
@@ -39,7 +42,7 @@ location "Ingram's Dyke" {
 }
 
 edge "floor-18-stair" {
-    from "The Deepest Cellar"
+    from "Brandt's Far Cellar"
     to "Garrard's Wich"
     minutes 10
     hidden #false
@@ -156,4 +159,43 @@ vendor "ingrams-dyke-grocer" {
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Pan Sluice" {
+    location "The Rakers' Wall"
+    describe "In the crest at the lip a plank sluice stands in its stone grooves over a spill-sill that no water has crossed, the board raised on its pin and a flat hand bell gone brown on the post beside it; in a wind the board shifts, knocks once on the stone, the iron latch drops into its keeper by its own weight and the bell gives one note, with nothing on either side that needs shutting."
+    best-at "wind"
+}
+
+vista "The Laid Enamel" {
+    location "The Rakers' Wall"
+    describe "At noon the light comes up off the flats and down off the roof and meets between them, and from the crest the whole floor lies below like laid enamel, the green squares, the pink and the white, edged and each in its colour, with the flat grey lake beyond and the pale line of the pipe along the north shore like a hair across a plate, and nothing throws a shadow longer than a boot."
+    best-at "noon"
+}
+
+errand "pans-for-the-beam" {
+    title "Pans for the Beam"
+    giver "Garrard's Wich"
+    summary "The beam of the Tryhouse weighs every plate on horn pans, and the horn of the old ones has split with the years. The household that holds the office pays for four terrapin scutes, which are the nearest thing to horn the floor has, and for two plastrons cut flat to line them, so that every plate is weighed true again."
+    needs "Terrapin Scute" 4
+    needs "Terrapin Plastron" 2
+    reward-col 4100
+}
+
+errand "iron-for-the-bell" {
+    title "Iron for the Bell"
+    giver "Ingram's Dyke"
+    summary "The flat hand bell on the post by the sluice has lost its clapper to the rust, and the carters will not ring the morning of the raking on a dumb bell. The oldest household pays for three scraps of iron taken from the ravens' heaps, where the birds carry whatever shines off the carts, and for two dyke stings to point the new clapper."
+    needs "Raven's Iron Scrap" 3
+    needs "Dyke Sting" 2
+    reward-col 5400
+}
+
+errand "hide-for-the-traces" {
+    title "Hide for the Traces"
+    giver "Ingram's Dyke"
+    summary "The harness on the crest road is cured in grey salt and stiffens in a season, and the trace-ends that take the weight of a loaded wagon wear first. The carters pay for five lizard hides and four skink scale-hides, thin and tough enough to line a trace-end where a collar rubs."
+    needs "Glare Lizard Hide" 5
+    needs "Skink Scale-Hide" 4
+    reward-col 4600
 }

@@ -108,4 +108,28 @@ world {
         stock "metal"
         worth 165
     }
+
+    key "Pan Scorpion's Left Claw" {
+        from how="boss-part" id="Pan Scorpion"
+        harvest part="left-forelimb" state="broken"
+        chance 1000
+    }
+
+    key "Noon Monitor's Right Foreclaw" {
+        from how="boss-part" id="Noon Monitor"
+        harvest part="forelegs" state="broken"
+        chance 1000
+    }
+
+    key "Fiddler's Great Claw" {
+        from how="drop" id="Fiddler Crab"
+        harvest part="forelegs" state="broken"
+        chance 500
+    }
+
+    key "Sound Salt-Pot" {
+        from how="drop" id="Pot Crab"
+        harvest part="shell" state="intact"
+        chance 250
+    }
 }
