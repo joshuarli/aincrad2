@@ -25,7 +25,7 @@ From the rim the first of it is the **Wet Rim**, a belt of pavement a long bowsh
 of every clint and has young trees on it, dark-needled and almost whole. Behind it the stone goes white and the trees go
 grey, and the **Silver Ground** begins and runs in toward the core without a clearing: trunks as thick as a cart, silver and
 split, a few green boughs among them, and the white stone between, so bright that the eye shuts. At the core the pavement
-lifts into **the Rise**, a long swell of bare stone ending in a low white cliff, and the cliff is split from top to foot by
+lifts into **the Swell**, a long swell of bare stone ending in a low white cliff, and the cliff is split from top to foot by
 **the Cleft**.
 
 **Water.** It comes over the rim from the floor above. The cave river of 87 leaves its cave at the rim and falls a hundred
@@ -37,16 +37,16 @@ and lie in the pool it makes. Where it lands hardest it has worn **the Rain Pool
 twenty paces across, kept brimming. Everything else the Rain wets, the grikes drink. The stone of the Wet Rim is honeycombed
 with them and the water goes down at once, into the dark, and under the Grove. The roots follow it. A grike with a root in
 it is a grike with water at its foot, and the trees of the Silver Ground, which no Rain reaches, live on what the rim sank
-and the roots drew back. What the roots do not take comes up at the foot of the Rise, at the Cleft, as a spring: **the Cleft
-Pool**, black, deep and always cold. It runs from there over the clints as **the Thread**, a hand deep and a stride wide in
+and the roots drew back. What the roots do not take comes up at the foot of the Swell, at the Cleft, as a spring: **the Cleft
+Pool**, black, deep and always cold. It runs from there over the clints as **the Beck**, a hand deep and a stride wide in
 a groove of its own cutting, a quarter of a morning's walk past Drywood to **the Sink**, a widened grike that takes it for
-good and drops it, with a long hollow sound, toward the floor below. People drink the Thread. The pits of the Reef are said
+good and drops it, with a long hollow sound, toward the floor below. People drink the Beck. The pits of the Reef are said
 to take it, brackish, and nobody on 86 has seen where.
 
 **Rim, middle, core.** The rim is the Wet Rim, bright, windy and damp, the only green ground of the floor, with the Rain
 Pool at one end of it and, a morning's walk round the rim from the Rain, the Elder Tree. The middle is the Silver Ground:
 dry, white, loud with wind, the oldest wood on the floor, standing in a stone that gives the trees no help but a crack. The
-core is the Rise, dim and still on the side away from the rim, where the cliff keeps the wind off a long slab at its foot;
+core is the Swell, dim and still on the side away from the rim, where the cliff keeps the wind off a long slab at its foot;
 on the slab stands Drywood, and beside it the Cleft.
 
 **The light** comes in low from the open side and strikes the white stone and goes up. Nothing on the floor throws a dark
@@ -58,7 +58,7 @@ Ground, and over the Wet Rim stained green where the spray of the Rain climbs to
 **The one sound** is the wind in the dead wood. Every standing trunk is hollow somewhere, split or knotholed, and the air
 that comes in over the rim goes through each of them and sets it sounding. No two are the same note, and the whole is not a
 tune but a high thin keen that rises and falls as the wind does and does not stop. At the rim it is a hiss. In the Silver
-Ground it is a crowd of voices a long way off, which every stranger turns to look for. Under the Rise, at Drywood, it is a
+Ground it is a crowd of voices a long way off, which every stranger turns to look for. Under the Swell, at Drywood, it is a
 murmur that the hamlet hears only when it changes.
 
 **Underfoot** is stone the colour of bone, rough as a file, dry and sound except where it is not: at the rim the moss is
@@ -90,7 +90,7 @@ raven or a fire opens it. They go out over the drop, a few at a time, and nobody
 **The night.** The stone loses the day's heat at once, and the Silver Ground goes cold and holds the glimmer of the rim long
 after dusk. The hares of the clints come out of the stacks of loose stone at dusk to graze the pans, and the grouse go up
 into the trees. The ravens roost each at its own stretch, in the lee of a clint, head under a wing. At dusk, too, the
-swiftlets that nest in the Cleft come out of it in a quick dark stream and work the Thread for midges, and a person at
+swiftlets that nest in the Cleft come out of it in a quick dark stream and work the Beck for midges, and a person at
 Drywood hears a dry clicking go over and come back; by full dark they are in the stair. Nothing else moves. The only fire is
 the Clamps, the charcoal stacks that the Burners keep on the bare stone beyond the Slab, whose red seams show in the dark
 from the Cleft like the lights of a town, and are watched in turns through the night.
@@ -124,14 +124,14 @@ that share a yard.
 **Drywood** stands on **the Slab**, a clint as broad as a market square, flat as a floor, with no grike in it from end to
 end. That is the whole reason for the place. Every other slab on the floor is cracked every few paces, and a house on a
 cracked slab has a grike under its sill, and a child that runs out of the door runs into one. The Slab is whole, and the
-Rise stands between it and the wind. The Thread passes its edge, so there is water; and the stair from the Reef comes up on
+Swell stands between it and the wind. The Beck passes its edge, so there is water; and the stair from the Reef comes up on
 its far side, through a square well cut in the stone and roofed by a hut of old beams, the **Stair Hut**, which a Carrier
 keeps lit with a lamp of seal oil. The houses stand on the Slab in two rows, each a frame of old wood on four posts set in
 sockets bored in the stone, roofed with plates of bark and floored with the stone of the Slab itself, and nothing in them
 ever rots. A house is never rebuilt and only added to. The wood of a household's own house is the one wood it never sells,
 and its beams carry the Reader's brand of the year they went up, so a family's age is a count along its ridge.
 
-The inn is **the Lee House**, a long house built against the Rise's wall, where the cliff holds the day's warmth into the
+The inn is **the Lee House**, a long house built against the Swell's wall, where the cliff holds the day's warmth into the
 small hours and the guests sleep with their backs to it. The tavern is **the Slow Fire**, a house with a bed of charcoal
 banked under its floor all year, so that the room is warm to the ankles and a stranger's boots are dry by the time the tea
 is cold. It serves needle tea, a thin barley beer from the grain that comes up the stair, broth of hare and a flat bread
@@ -173,7 +173,7 @@ southern side. The hamlet does not go there. **The Cache Stretches** are the str
 where the ravens bury their seed in the grikes, each stretch held by a bird, and each marked by a crack stopped with a plug
 of bark or a flake of stone.
 
-Two places are hidden. **The Cold Grike** is a grike at the Rise's foot, by the Cleft, that breathes cold even in the heat
+Two places are hidden. **The Cold Grike** is a grike at the Swell's foot, by the Cleft, that breathes cold even in the heat
 of the day: the hamlet keeps its hares and fish in a hole it has cut in its wall, and the air that comes out of it carries a
 smell of wet stone. **The Master Trunk** lies in the Silver Ground, a fallen bristlecone with its heart against the stone
 and a plinth of white rock under it a thumb higher than the pavement round: the first Reader counted its rings to the very
@@ -184,13 +184,13 @@ Reader's rule is that a thumb's depth of plinth is a hundred rings. Nobody else 
 **Waters.** Three are fished. **The Rain Pool** is fished from the moss with a line and a scoop net, at the day after a
 rise, for the **Rain Loach**, which picks the bottom for what the Rain brings down, and the **Rain Chub**, which takes what
 floats. **The Cleft Pool** is fished from the gorge floor with a baited line let down through the root-curtain, for the
-**Cleft Eel** and the **Cleft Blindfish**, white fish that come out of the dark of the stone with the spring. **The Thread**
-is fished by children, with a thorn hook and a bit of hare, for the **Thread Minnow** and the **Thread Bullhead** in the
+**Cleft Eel** and the **Cleft Blindfish**, white fish that come out of the dark of the stone with the spring. **The Beck**
+is fished by children, with a thorn hook and a bit of hare, for the **Beck Minnow** and the **Beck Bullhead** in the
 pools beside the Slab.
 
-**The tower.** The Cleft is the tower: a gorge in the Rise's cliff, widened by roots over the years from a crack to a
+**The tower.** The Cleft is the tower: a gorge in the Swell's cliff, widened by roots over the years from a crack to a
 street's width, with the stair cut in its eastern wall and climbed in three levels. The walls are hung with roots from lip
-to floor like a curtain, and the roots are wet. Each level keeps its way on behind a small tell. **The Foot** is the lowest,
+to floor like a curtain, and the roots are wet. Each level keeps its way on behind a small tell. **The Gorge Foot** is the lowest,
 the gorge floor behind the Cleft Pool, a bay of fallen white stone with five cracks leading off it, all of them furred with
 moss at the mouth, and one that is not. The stair begins in the one with no moss, and a cold damp air comes out of it along
 the floor and fans the dust, where the other four breathe nothing. **The Turn** is the second, a well in the rock where the
@@ -228,13 +228,13 @@ bough with its eggs in a scrape. The **Cache Raven** eats the cone and the seed 
 grouse's eggs and whatever dies in a grike and is not taken first; it has no other food. The **Keening Raven** is the oldest
 of its kind on the floor and eats the same, and has learnt more. The **Grike Root** feeds on what falls into the crack it
 runs in, a dead hare, a dropped cone, a nest, a grouse that missed its footing, and on the water at the foot; the
-**Taproot** is the Grove's own root and takes what the whole Grove takes. The **Stair Swiftlet** eats the **Thread Midge**,
-a small fly that breeds in the pools of the Thread and rises from it at dusk in clouds, and the swiftlets of the tower would
-starve if the Thread were not there. The **Cleft Shrimp** is a white blind shrimp of the Cleft Pool that eats what the
-spring brings, and the midge larvae eat the film on the Thread's stones.
+**Taproot** is the Grove's own root and takes what the whole Grove takes. The **Stair Swiftlet** eats the **Beck Midge**,
+a small fly that breeds in the pools of the Beck and rises from it at dusk in clouds, and the swiftlets of the tower would
+starve if the Beck were not there. The **Cleft Shrimp** is a white blind shrimp of the Cleft Pool that eats what the
+spring brings, and the midge larvae eat the film on the Beck's stones.
 
 In the water the **Rain Loach** and **Rain Chub** feed on what the Rain brings: drowned cave insects, scraps of nest, and
-the pale stunned fish that come down alive. The **Thread Minnow** eats the midge larvae and the **Thread Bullhead** eats the
+the pale stunned fish that come down alive. The **Beck Minnow** eats the midge larvae and the **Beck Bullhead** eats the
 minnow. The **Cleft Blindfish** eats the shrimp, and the **Cleft Eel** eats the blindfish and the shrimp and whatever falls
 in. **The Rain Carp** and **The Cleft Burbot** eat as their kinds do, or are not known to.
 
@@ -361,7 +361,7 @@ Design reasons the content does not state:
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Clint Hare**
 (Field Hare), about all day and all year, on the clints round Drywood; and the **Seed Grouse** (Game Bird), at dawn and dusk
 in the autumn and winter only, in the Silver Ground. Wood: not scarce; dead bristlecone only. Fish of the three waters,
-eight: Rain Loach and Rain Chub; Cleft Eel and Cleft Blindfish; Thread Minnow and Thread Bullhead; and the legends The Rain
+eight: Rain Loach and Rain Chub; Cleft Eel and Cleft Blindfish; Beck Minnow and Beck Bullhead; and the legends The Rain
 Carp and The Cleft Burbot. Look-alike: one, the Drip Cap, growing in the needle mould beside the Rain Cap it is taken for.
 Gardens: the Clint Houseleek and the Grike Tongue, in troughs of needle mould on the Slab. Fodder entries: Clint Lichen,
 Clint Houseleek and Grike Tongue for the hare, Cone Seed and Needle Tip for the grouse. Rows for
@@ -378,7 +378,7 @@ Clint Houseleek and Grike Tongue for the hare, Cone Seed and Needle Tip for the 
 | Swiftlet Nest | sweet | dangerous-unless-prepared, food-poisoned, soak | the spit nest of the cave, picked clean of feather and grit and soaked soft |
 | Cleft Shrimp | fish | dangerous-unless-prepared, food-poisoned, cook-through | raw blind shrimp of the spring host parasites |
 | Cleft Eel | fish | dangerous-unless-prepared, violent-sickness, cook-through | raw eel blood holds a toxin that cooking breaks down |
-| Rain Loach, Rain Chub, Cleft Blindfish, Thread Minnow, Thread Bullhead, The Rain Carp, The Cleft Burbot | fish | safe-raw | the general parasite caution only |
+| Rain Loach, Rain Chub, Cleft Blindfish, Beck Minnow, Beck Bullhead, The Rain Carp, The Cleft Burbot | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
 
@@ -421,8 +421,8 @@ one. The count is one. The book says no more, and does not say what became of th
   real tree; and that the wood is cut, read and sold, which the real groves forbid.
 - **Canon.** Nothing: floor 86 has no place in the source, and the Grove and Drywood are the stratum's names.
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the flower are
-  as the sketch gives them. The book adds the Rain Pool, the Thread and the Sink as the waters; the Wet Rim, the Silver
-  Ground and the Rise; the Plank Ways, the Reading Bench, the Cutters' Yard, the Clamps and the Tappers' Line; the Pipe Tree
+  as the sketch gives them. The book adds the Rain Pool, the Beck and the Sink as the waters; the Wet Rim, the Silver
+  Ground and the Swell; the Plank Ways, the Reading Bench, the Cutters' Yard, the Clamps and the Tappers' Line; the Pipe Tree
   as the Keening Raven's crown and the ring of hollow trunks that throws its voice; the Gall as the Taproot's part; the
   Clint Hare and the Seed Grouse as game; the Looking as the day, with its tally; the Master Trunk and the Reader's rule of
   the plinth; swiftlet nests as the cups of the Tappers and the sick-room; and the goods and their directions: wood,

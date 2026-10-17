@@ -18,23 +18,23 @@ weather has got at most of it. Three grounds make the floor. **The Teeth** are t
 lip, a hand to an arm high, every tooth an edge. **The Blades** are the middle and most of the floor: reef rock eaten by
 drip and salt spray into knife-edged fins and mushroom-capped pillars, waist-high, set so close that a person goes
 through them by the lanes the tortoises have worn or does not go. Wherever grit and dung have gathered between the fins, and
-the Fall reaches them, there is a pocket of wiry grass cropped to velvet, and a stretch of those is **the Turf**. **The Flat** is the core: the
+the Dripline reaches them, there is a pocket of wiry grass cropped to velvet, and a stretch of those is **the Turf**. **The Flat** is the core: the
 old reef flat, soft white rock under a skin of blade, laid down in still water and as pure as chalk, which is why the
 burners are here and why it is cut with pits.
 
 **Water.** It comes through the roof. The floor above is a white limestone pavement split by grikes, and what its trees
-and its Thread do not take sinks through the cracks, the thickest of them the widened grike its people call the Sink,
+and its Beck do not take sinks through the cracks, the thickest of them the widened grike its people call the Sink,
 and hangs on the underside of the roof, here, as lines of drip. The grikes run
 straight and cross, so the water does not fall as rain does but in strips: a hundred metres of air breaks each line to a
-drizzle a few paces wide, the Fall, and it stands in one place for as long as the stone above feeds it. The floor is wet
+drizzle a few paces wide, the Dripline, and it stands in one place for as long as the stone above feeds it. The floor is wet
 in a grid of bands with dry rock between them, and the Turf grows in the bands and nowhere else, so that from the Edge
 the grass lies across the white in two sets of green stripes crossing at a slant, which are the cracks of the roof drawn
 on the floor. The drizzle runs into the reef rock, a sponge that still holds the salt of its sea, and goes down to the
 Flat, where the burners' pits cut into the water lying in the rock: a lens, fresh above and brine beneath, which rises in
-every pit as brackish water the colour of weak tea. A pit that lies under a band of the Fall stays sweet enough to drink,
+every pit as brackish water the colour of weak tea. A pit that lies under a band of the Dripline stays sweet enough to drink,
 and its bottom grows the floor's one flower. The rest do not.
 
-The lens breathes, and the Fall makes it. The cracks of the pavement fill, tip and spill, so the drip comes in pulses a
+The lens breathes, and the Dripline makes it. The cracks of the pavement fill, tip and spill, so the drip comes in pulses a
 few breaths apart, and each pulse leans on the lens and drives it up the fissures of the reef. Where a fissure opens to
 the air it is a blowhole, and the water heaving in it throws out air with a thud and a spit of spray. There are a hundred
 small ones in the Blades, the **Breathers**, and one great one, the Blowhole, at the Flat's far end. Once a year the pavement
@@ -55,7 +55,7 @@ and the Blowhole, and the hamlet goes there for the fishing, the day of the year
 
 **The light** comes in low from the open side and is thrown back off the coral, so that at noon it is a white glare
 without a shadow longer than a hand. The roof is dark grey and wet in lines, and from the Flat a person can read the
-grid of the Fall as dark threads on its underside. At evening the Teeth cast shadows across the Turf as long as a lane,
+grid of the Dripline as dark threads on its underside. At evening the Teeth cast shadows across the Turf as long as a lane,
 each tooth a separate point, and the stripes of the grass go from green to black.
 
 **The one sound** is surf thudding in the blowholes: a soft, heavy blow with a long breath behind it, like a sea in a
@@ -122,7 +122,7 @@ Neck, and the lip of a pit. Two things hunt. The Coconut Crab holds its pit and 
 Tropicbird holds a length of its rock and nothing past that; a party that keeps to the Road and a stride from every lip
 fights nothing between the Fog Stair and the Blowhole but the old tortoise who stands in the way.
 
-**Why it is strange.** Size and isolation. The turf is thin and the Fall is thinner, but nothing else on the floor browses
+**Why it is strange.** Size and isolation. The turf is thin and the Dripline is thinner, but nothing else on the floor browses
 it, and nothing hunts a tortoise, so a tortoise goes on growing for as long as it lives, and lives until it is the size of a hut. The only hunter on the rock is the crab at its pit, and nothing hunts the crab: so it too is the size of a table,
 fed on cones that fall without being asked for.
 
@@ -137,7 +137,7 @@ had to carry up a stair.
 **Limeburn** stands on the near end of the Flat on the lip of the Cut Pits, for four reasons. The Fog Stair comes up out
 of the rock here, at an arch of laid coral block in the hamlet's first row, with a draught on it that smells of damp and
 lichen, the one green smell on the floor. The rock under the skin of blade is soft and clean enough to cut and burn. The
-pits it left catch the Fall and hold the lens, so a household has water a bucket deep from its own door. And it is the
+pits it left catch the Dripline and hold the lens, so a household has water a bucket deep from its own door. And it is the
 nearest ground to the Road that is flat enough for kilns. The houses are laid of cut block, limewashed, and each is roofed
 with one tortoise shell set mouth-down, a dead tortoise's dome, so that a house is a white drum with a brown cap and a
 household's roof is older than its walls. A dead tortoise found on the Turf is reported at the Slaking Yard and the
@@ -148,7 +148,7 @@ The **Kilns** are six beehives of laid coral block along the pit lip, each fired
 kindlers to start it, for three days, and left to cool for three; the lime is drawn, slaked in the yard and sacked. The
 **Cut Pits** are the hamlet's quarry: round and square cuttings in the soft rock, deep as a house, shelved, their floors
 strewn with the shards of the cutting. Most hold brackish water to a man's height and some hold a crab. The households
-know which, and every lip has its rope and its mark. The pits that stay sweet under the Fall have a white flower in their
+know which, and every lip has its rope and its mark. The pits that stay sweet under the Dripline have a white flower in their
 bottoms, and those are drunk from.
 
 The inn is the **Spent Kiln**, a kiln that has been burned out and still holds the heat of its last firing for a week; the
@@ -217,8 +217,8 @@ that gave the dust.
 
 ## Who eats whom
 
-The Fall is the floor's bread and the tortoise is its mill. **Blade Lichen**, grey and crusting, covers the old blades,
-and **Turf Grass**, a wiry fine-leaved grass, covers the Turf in the bands of the Fall, with **Turf Sedge** in the wettest
+The Dripline is the floor's bread and the tortoise is its mill. **Blade Lichen**, grey and crusting, covers the old blades,
+and **Turf Grass**, a wiry fine-leaved grass, covers the Turf in the bands of the Dripline, with **Turf Sedge** in the wettest
 strips, whose tubers are the **Turf Nut**. In the lee of the pillars grows the **Lee Bush**, hip-high, round-leaved and
 brittle, which bears the **Lee Plum**, a pale yellow plum the size of a thumb; and beside it the **Blade Plum**, a bush
 of the same leaf and the same lee whose fruit is the same pale yellow and whose kernel stops the heart. **Pit Weed** is
@@ -307,7 +307,7 @@ that holds, and when the great claw is hurt he swaps hands, and the claw that cr
 
 ### The flower and the fish of legend
 
-**The floor's one flower** grows only in the bottom of the pits that stay sweet under the Fall, in the wet at the foot of the
+**The floor's one flower** grows only in the bottom of the pits that stay sweet under the Dripline, in the wet at the foot of the
 wall: a low rosette of narrow leaves with one white flower that opens at dusk with the Draw and is shut by noon. It will not
 grow where the water is brackish, so a pit with the flower in it is sweet enough to drink, and the children of Limeburn
 look for it before they look for anything. Most people never learn it. It has no name.
@@ -339,7 +339,7 @@ Design reasons the content does not state:
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 84 and 85 that is the Standing Beetle at the foot of the Net House stair: until a raid has taken him
   nothing comes up the Fog Stair and nothing goes down it, and Limeburn burns the charcoal it has stored, sleeps in the
-  Spent Kiln and drinks the Fall. Between 85 and 86 it is the Elder Crab in the Wellhead: until he is down no charcoal, wood
+  Spent Kiln and drinks the Dripline. Between 85 and 86 it is the Elder Crab in the Wellhead: until he is down no charcoal, wood
   or resin comes down the Dust Stair and no lime or bowl goes up it, and the kilns burn kindlers and dried dung for the
   hamlet's own limewash and nothing to sell.
 - Wood is scarce, and the content marks it so. The only timber is dead bristlecone from the Grove of 86, dark, twisted and
@@ -412,7 +412,7 @@ built it. The slab was worn glossy afterwards, by the children.
   tortoises' walk is the day the pavement above spills, which the real islands have no cause for.
 - **Canon.** Nothing: floor 85 has no place in the source, and Limeburn and the Reef are the stratum's names.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the
-  Fall as lines of drip, the lens and its pulse, the Draw, the Neck, the Graze, the Brine End with the Old Pits and the
+  Dripline as lines of drip, the lens and its pulse, the Draw, the Neck, the Graze, the Brine End with the Old Pits and the
   Troughs, the Under-Flat and the Shell Field, the Walk as the Old Grazer's step with the herd behind him, the three tells of
   the tower, the Wellhead as the boss's room, the Reef Rail and the Reef Noddy as game, dead bristlecone as the only wood, and
   the goods and their directions: lime and shell down and up one, flour from 48, cloth from 61, steel from 72, oil, hair

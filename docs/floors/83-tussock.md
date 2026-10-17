@@ -257,7 +257,7 @@ sun; this one is the only skua of the three that wants a fighter away from the r
 and a gape that opens past the ears, in the Leopard Pool behind the Sill, which it holds because the colony's file must
 come to that one shelf of rock to reach the water. It lies submerged with only its eyes up, and takes anyone within ten
 paces of the lip. In **At the Lip** it takes a fighter in its jaws and flings him clear across the wet sand as it flings a
-penguin to skin it (off-balance), and slides back. In **On the Sand** it hauls out and crosses the wet sand at a run on
+penguin to skin it (off-balance), and slides back. In **Across the Sand** it hauls out and crosses the wet sand at a run on
 its foreflippers. The muzzle is the part: a blow across it as the jaws open makes the grip let go early, and the fighter
 lands at his feet and not across the beach. *The false story.* **The Ten Paces**: that it cannot leave the water, so the
 raid stands ten paces from the lip and the leopard cannot reach it. Ten paces is the length of its first slide on wet
