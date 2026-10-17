@@ -1,0 +1,101 @@
+world {
+    material "Grey Rat Pelt" {
+        stock "hide"
+        worth 52
+    }
+
+    material "Locust Husk" {
+        stock "bone"
+        worth 60
+    }
+
+    material "Owl Pinion" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Buzzard Quill" {
+        stock "fibre"
+        worth 56
+    }
+
+    material "Dun Cowhide" {
+        stock "hide"
+        worth 58
+    }
+
+    material "Goat Hair" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Pale Worm Skin" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Hob Sackcloth" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Sacking Patch" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Bat Membrane" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Lime Crust" {
+        stock "bone"
+        worth 66
+    }
+
+    material "Rat Incisor" {
+        stock "bone"
+        worth 104
+    }
+
+    material "Owl Talon" {
+        stock "bone"
+        worth 108
+    }
+
+    material "Buzzard Beak" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Cow Horn" {
+        stock "bone"
+        worth 114
+    }
+
+    material "Goat Horn" {
+        stock "bone"
+        worth 116
+    }
+
+    material "Ox Chain Link" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Hob Flail Chain" {
+        stock "metal"
+        worth 158
+    }
+
+    material "Mill Bill Head" {
+        stock "metal"
+        worth 166
+    }
+
+    material "Crosspole Oak" {
+        stock "wood"
+        worth 104
+    }
+}
