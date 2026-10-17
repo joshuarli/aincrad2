@@ -32,6 +32,7 @@ dwelling "The Gatekeeper's Lodge" {
     comfort 3
     feature "kitchen"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The low stone house against the Narrows wall, whose keeper counts each household's herd through the gap and calls the figure aloud; it has a kitchen round a swing-crane, a bench in the window that looks down the pass, and a tally board on the lintel with a notch for every beast of the last going-up."
     drawback "The lodge is the first door the herds pass, and for the morning of the going-up its tenant is awake and counting."
@@ -47,6 +48,7 @@ dwelling "The Bellsmith's House" {
     feature "forge"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 8
     describe "The stone house under the west shoulder that the bellsmith built against the forge wall, with a kitchen on the forge's flue, a cellar cut into the shoulder and a bench along the south window where a bell hangs from a beam to be struck and tuned to a chord."
     drawback "Three notes ring through every wall of the house whenever a bell is tried, and the tuning goes on from the thaw to the going-up."

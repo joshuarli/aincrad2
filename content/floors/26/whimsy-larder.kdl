@@ -1,0 +1,563 @@
+pack "world"
+
+item "Pass Gentian" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pass Gentian" {
+    group "spice"
+    from how="forage" id="The Combe"
+}
+
+find "Pass Gentian" {
+    location "The Combe"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Pass Hellebore" cooked-as="Pass Hellebore Broth" difficulty=580 chance=350 harm="violent-sickness" trained="Pass Gentian has opposite leaves in pairs up a plain stem, a bitter yellow root and, in summer, a yellow flower standing in whorls; Pass Hellebore has pleated leaves set alternately up the stem and a pale green flower, and its root is not bitter in the first moment."
+}
+
+
+item "Pass Hellebore" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pass Hellebore" {
+    group "spice"
+    from how="forage" id="The Combe"
+}
+
+item "Larch Slipper" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Larch Slipper" {
+    group "mushroom"
+    from how="forage" id="The Larch Belt"
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+find "Larch Slipper" {
+    location "The Larch Belt"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=300 condition="warmed-through"
+    look-alike "Gall Foot" cooked-as="Gall Foot Fry" difficulty=560 chance=350 harm="food-poisoned" trained="Larch Slipper has a slimy brown cap, yellow pores under it and a ring on the stem, and grows where larch needles lie; Gall Foot has a dry tan cap, pink pores that darken when bruised and a bitter taste at the lip of the cap, and grows in the litter of the same belt."
+}
+
+
+item "Gall Foot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gall Foot" {
+    group "mushroom"
+    from how="forage" id="The Larch Belt"
+}
+
+item "Pass Rowan" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pass Rowan" {
+    group "fruit"
+    from how="forage" id="The Larch Belt"
+    season "autumn"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Pass Rowan" {
+    location "The Larch Belt"
+    hours 6 18
+    weather "clear"
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+
+item "Pass Cowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pass Cowberry" {
+    group "fruit"
+    from how="forage" id="The Last Larch"
+    season "autumn"
+}
+
+find "Pass Cowberry" {
+    location "The Last Larch"
+    hours 6 18
+    rule "eases-homesick"
+}
+
+
+item "Stone Pine Nut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stone Pine Nut" {
+    group "grain"
+    from how="forage" id="The Larch Belt"
+}
+
+find "Stone Pine Nut" {
+    location "The Larch Belt"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+
+item "Lady's Mantle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lady's Mantle" {
+    group "greens"
+    from how="forage" id="The Combe"
+}
+
+find "Lady's Mantle" {
+    location "The Combe"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+
+item "Dwarf Pine Resin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dwarf Pine Resin" {
+    group "spice"
+    from how="forage" id="The Old Slide"
+}
+
+find "Dwarf Pine Resin" {
+    location "The Old Slide"
+    hours 0 23
+    rule "gives-light" amount=75 condition="lantern-light"
+}
+
+
+item "Wild Plantain" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wild Plantain" {
+    group "greens"
+    from how="forage" id="The Last Larch"
+}
+
+find "Wild Plantain" {
+    location "The Last Larch"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+
+item "Scree Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Scree Sorrel" {
+    group "greens"
+    from how="forage" id="The Left Shelf"
+}
+
+find "Scree Sorrel" {
+    location "The Left Shelf"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+
+item "Gentian Root Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Gentian Root Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Gentian Root Tea" {
+    rule "settles-stomach"
+}
+
+recipe "gentian-root-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gentian Root Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pass Gentian" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Larch Slipper Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Larch Slipper Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Larch Slipper Fry" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "larch-slipper-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Larch Slipper Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Larch Slipper" 1
+    ingredient "Butter" 1
+    step "dress"
+    servings 2
+}
+
+item "Pass Rowan Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pass Rowan Jelly" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Pass Rowan Jelly" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "pass-rowan-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pass Rowan Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pass Rowan" 2
+    ingredient "Sugar" 1
+    step "boil"
+    servings 2
+}
+
+item "Cowberry Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cowberry Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cowberry Compote" {
+    rule "eases-homesick"
+}
+
+recipe "cowberry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pass Cowberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Roast Pine Nuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Pine Nuts" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Roast Pine Nuts" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "roast-pine-nuts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Pine Nuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Stone Pine Nut" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Lady's Mantle Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Lady's Mantle Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Lady's Mantle Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "ladys-mantle-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lady's Mantle Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lady's Mantle" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Dwarf Pine Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Dwarf Pine Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Dwarf Pine Tea" {
+    rule "gives-light" amount=75 condition="lantern-light"
+}
+
+recipe "dwarf-pine-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dwarf Pine Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dwarf Pine Resin" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Plantain Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Plantain Greens" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Plantain Greens" {
+    rule "no-kitchen"
+}
+
+recipe "plantain-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plantain Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wild Plantain" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Scree Sorrel Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Scree Sorrel Soup" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Scree Sorrel Soup" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "scree-sorrel-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scree Sorrel Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scree Sorrel" 1
+    ingredient "Salt" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+creature-taste "Scree Cat" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A scree cat on its ledge will turn from a file to a hare held out, for the hare is what it eats when the marmots are in. Pepper on the air sends it back up the rock."
+}
+
+creature-taste "Hut Cat" {
+    loves "Hard Cheese" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hut cat that lives on the mice of the cheese rinds comes down off its beam to a rind. The sour of vinegar in a shuttered hut keeps it in the rafters."
+}
+
+creature-taste "Whistle Marmot" {
+    loves "Lady's Mantle" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A marmot that has been whistling at the party drops to all fours for a leaf of the herb it grazes. Pepper in the nose sends it down its burrow."
+}
+
+creature-taste "Ibex Buck" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The ibex come down at night to lick the stone at the mouth of the Hall's brine drain, and a buck on a ledge will turn his head for salt in the palm. Vinegar on the wind sends him along the ledge."
+}
+
+creature-taste "Alpine Chough" {
+    loves "Fresh Curd" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The flock that lives on the spilt curd of the dairies drops on a handful of fresh curd thrown clear of the pack. Pepper in the air turns it off the line."
+}
+
+creature-taste "Larch Eagle" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An eagle that waits for a whistle will leave its branch to a bird thrown on the turf. The sour of vinegar on the air keeps it up the larch."
+}
+
+creature-taste "Pass Hound" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A herd-guard dog that has lain on its bend all day gets up for a hare thrown short of its stretch and lies down to it. Vinegar on the track makes it shy off the stretch."
+}
+
+creature-taste "Gaunt Hound" {
+    loves "Wind-Dried Cow" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The wild herd dogs stop for the dried cow of the lofts as they stopped for the herdsman's pocket. Pepper in the nose breaks the pack's run."
+}
+
+gift-rule "Scree Sorrel" {
+    welcome "sociability" 0
+}
+
+gift-rule "Gall Foot" {
+    slight "sociability" 0
+}
+
+item "Gall Foot Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Gall Foot Fry" {
+    savour "greens"
+}
+
+recipe "gall-foot-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gall Foot Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Gall Foot" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Pass Hellebore Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Pass Hellebore Broth" {
+    savour "greens"
+}
+
+recipe "pass-hellebore-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pass Hellebore Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pass Hellebore" 1
+    ingredient "Salt" 1
+    servings 2
+}
