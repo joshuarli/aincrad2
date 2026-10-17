@@ -168,7 +168,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "reed-bill" slot="main-hand" integrity=358 encumbrance=4 mirrors-item="Reed Bill" {
+    equipment "reed-bill" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Reed Bill" {
         weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }
