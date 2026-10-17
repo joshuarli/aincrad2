@@ -163,8 +163,8 @@ A technique, of a weapon type or of a creature's own body.
 - `hide` (Protection or null): its own hide, if it wears nothing.
 - `moves` (list of strings): move ids.
 - `behavior` (Behavior)
-- `group_min` (u8)
-- `group_max` (u8)
+- `group_min` (u8): the fewest of it met at once, 1 or more.
+- `group_max` (u8): the most, 1 to 4 on a floor above the tenth (the world meets no more than four of a creature at once; a crowd is a swarm body or a boss's adds), 1 to 6 on the floors before.
 - `resists` (list of ChannelShare): `[]` on a floor above the tenth. The battle pack has no field for what a creature resists, so the import refuses a creature of a floor above the tenth that fills it; what a creature stops is its `hide` or its armor.
 - `weak_to` (list of ChannelShare): `[]` on a floor above the tenth, for the same reason. A creature is weak to a kind of harm by having no `hide` against it.
 - `breakable` (list of Breakable)

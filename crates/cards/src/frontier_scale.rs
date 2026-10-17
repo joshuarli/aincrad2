@@ -26,6 +26,9 @@ const LORD_RAID_SIZE: u16 = 3;
 const FIELD_BOSS_RAID_SIZE: u16 = 1;
 const UNTUNED_VITALITY_BOUNDS: (u64, u64) = (2000, 12_000);
 pub const HP_PER_LEVEL: u32 = 48;
+pub const LARGEST_GROUP: u8 = 4;
+const FIRST_FLOOR_OF_SMALL_GROUPS: u8 = 4;
+const LARGEST_GROUP_BEFORE: u8 = 6;
 
 #[derive(Clone, Copy)]
 pub enum BedsIn {
@@ -266,6 +269,10 @@ pub fn boss_budget(floor: u8, lord: bool, card_hit_points: u32, level: u8) -> Bo
     let vitality = vitality_for(card_hit_points, level).clamp(UNTUNED_VITALITY_BOUNDS.0, UNTUNED_VITALITY_BOUNDS.1);
     BossBudget { hit_points: card_hit_points, vitality: u32::try_from(vitality).expect("a boss's vitality scale fits") }
 }
+
+pub fn largest_meeting(floor: u8) -> u8 { if floor >= FIRST_FLOOR_OF_SMALL_GROUPS { LARGEST_GROUP } else { LARGEST_GROUP_BEFORE } }
+
+pub fn largest_group_of_creature(floor: u8) -> u8 { if LADDER_FLOORS.contains(&floor) { LARGEST_GROUP } else { LARGEST_GROUP_BEFORE } }
 
 pub fn boss_raid_min_size(lord: bool) -> u16 { if lord { LORD_RAID_SIZE } else { FIELD_BOSS_RAID_SIZE } }
 

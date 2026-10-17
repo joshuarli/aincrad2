@@ -392,7 +392,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
         (Some(hide), true) => if [hide.slash, hide.pierce, hide.blunt, hide.fire].iter().any(|value| *value > 12) { wrong("hide runs from 0 to 12".to_owned()); },
         (None, false) => {}
     }
-    let (group, moves) = match boss { Some(true) => ((1, 1), 9), Some(false) => ((1, 1), 5), None => ((1, 6), 2) };
+    let (group, moves) = match boss { Some(true) => ((1, 1), 9), Some(false) => ((1, 1), 5), None => ((1, frontier_scale::largest_group_of_creature(number)), 2) };
     if card.group_min == 0 || card.group_min > card.group_max || !within(card.group_min, group) || !within(card.group_max, group) { wrong(format!("group size {}..{} is not within {}..{}", card.group_min, card.group_max, group.0, group.1)); }
     if card.moves.len() != moves { wrong(format!("has {} moves; the request asks for {moves}", card.moves.len())); }
     if frontier_scale::LADDER_FLOORS.contains(&number) && !(card.resists.is_empty() && card.weak_to.is_empty()) { wrong(crate::frontier::NO_RESISTANCE.to_owned()); }
@@ -564,7 +564,7 @@ fn meetings(check: &Check, part: &str, kind: &str, id: &str, floor: &Floor, list
     if list.iter().map(|each| u32::from(each.weight)).sum::<u32>() != 100 { wrong("its encounter weights do not add to 100".to_owned()); }
     if !within(per_hour, (1, 4)) { wrong(format!("encounters_per_hour {per_hour} is outside 1..4")); }
     for each in list {
-        let most = if part_of(part).is_some_and(|(number, _)| number >= 4) { 4 } else { 6 };
+        let most = frontier_scale::largest_meeting(part_of(part).map_or(0, |(number, _)| number));
         if each.count_min == 0 || each.count_min > each.count_max || each.count_max > most { wrong(format!("the group of {} is {}..{}; within 1..{most}", each.monster, each.count_min, each.count_max)); }
         if floor.bosses.iter().any(|boss| boss.id == each.monster) { wrong(format!("meets the boss {}; a boss is in no wandering group", each.monster)); }
         else if !floor.monsters.iter().any(|known| known.id == each.monster) && !check.authored.creatures.iter().any(|known| known.id == each.monster && !known.boss) { wrong(format!("meets `{}`, which is no creature of the floor", each.monster)); }
@@ -1239,6 +1239,23 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_creature_of_a_ladder_floor_is_met_in_groups_of_four_at_most() {
+        let met_in = |floor: u8, most: u8| {
+            let check = probe();
+            let mut card = ordinary();
+            (card.group_min, card.group_max) = (1, most);
+            creature(&check, "floor-x-bestiary", "monster", floor, &Floor::default(), &Before::default(), &bounds(floor).unwrap(), &card, None);
+            said(&check, "group size")
+        };
+        assert!(met_in(11, 4).is_empty() && met_in(50, 4).is_empty());
+        for floor in [11, 50, 100] {
+            let found = met_in(floor, 5);
+            assert!(found.len() == 1 && found[0].contains("within 1..4"), "floor {floor}: {found:?}");
+        }
+        assert!(met_in(10, 5).is_empty() && met_in(10, 6).is_empty(), "floors 1 to 10 keep the groups their cards were written to");
     }
 
     #[test]

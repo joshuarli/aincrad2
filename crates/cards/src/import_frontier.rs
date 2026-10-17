@@ -90,18 +90,16 @@ fn ability(kind: &str) -> &'static str {
     }
 }
 
-/// The most of one creature the world meets at once: a wandering group is of no more.
-const LARGEST_GROUP: u8 = 4;
-
 /// A table of wandering groups as the world pack writes one. Smaller groups are met more
 /// often than larger ones of the same creature, and a group a card makes larger than the
 /// world meets is met at the world's largest.
 pub(crate) fn groups(out: &mut String, name: &str, encounters: &[Encounter], called: impl Fn(&str) -> String, notes: &mut Vec<String>) {
     let _ = writeln!(out, "encounter-table {name:?} {{");
     for encounter in encounters {
-        let most = encounter.count_max.min(LARGEST_GROUP);
+        let largest = crate::frontier_scale::LARGEST_GROUP;
+        let most = encounter.count_max.min(largest);
         let least = encounter.count_min.min(most);
-        if most < encounter.count_max { notes.push(format!("{name}: meets up to {} of {} at once; the world meets no more than {LARGEST_GROUP} of a creature, so it is met as {least} to {most}", encounter.count_max, encounter.monster)); }
+        if most < encounter.count_max { notes.push(format!("{name}: meets up to {} of {} at once; the world meets no more than {largest} of a creature, so it is met as {least} to {most}", encounter.count_max, encounter.monster)); }
         let sizes = u16::from(most - least) + 1;
         for count in least..=most {
             let weight = (encounter.weight * (sizes - u16::from(count - least)) * 2 / (sizes * (sizes + 1))).max(1);
