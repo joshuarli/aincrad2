@@ -58,7 +58,7 @@
     "boldness": 600,
     "retreat_below": 400,
     "focus": "nearest",
-    "notes": "Stands at a rack only to take the fish and fights only what stands between it and them; the swat comes round wide and the turn after it is slow, and hurt it breaks off with whatever is in its mouth."
+    "notes": "Comes to a rack for the fish and fights whoever is at the rack; the swat comes round wide and the turn after it is slow, and hurt it breaks off with whatever is in its mouth."
    },
    "group_min": 1,
    "group_max": 1,
@@ -84,8 +84,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work: it stops, pays the party no heed, and the fight begins only when someone is standing between it and the fish.",
-   "tell": "It sets both forepaws on the rail of the rack and stops before it takes anything, and a party that stands to one side of that line is passed over. If the way to the rack must be stood in, stand where the swat must come round wide, take the slow turn after it on a raised shield, and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.",
+   "lore": "A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work, and the fish are the reason it is there.",
+   "tell": "It sets both forepaws on the rail of the rack before it takes anything, and that is the beat to watch: the swat follows, coming round wide. Take the slow turn after it on a raised shield and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.",
    "verbs": [
     "swatted",
     "cuffed",
@@ -393,7 +393,7 @@
     "fire": 0
    },
    "moves": [
-    "gaff-hand-belt-pull",
+    "gaff-hand-belt-throw",
     "gaff-hand-pole-butt"
    ],
    "behavior": {
@@ -428,7 +428,7 @@
     "defense": 0
    },
    "lore": "One of the river people: grey-green and flecked along the flank like a trout, long in the arm and webbed to the first knuckle, leaning into a current rather than standing in it. He keeps the weir tops for a stone fence older than any weir, and he hooks anyone who stands on them with a belt to hold.",
-   "tell": "The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.",
+   "tell": "The butt of the pole goes down on the stone before the throw, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.",
    "verbs": [
     "hooked",
     "hauled",
@@ -1331,7 +1331,7 @@
      "sillgate-ankle-sweep",
      "sillgate-feint-gaff",
      "sillgate-gaff-sweep",
-     "sillgate-gaff-drag",
+     "sillgate-gaff-jerk",
      "sillgate-open-hand-tithe"
     ],
     "behavior": {
@@ -1398,7 +1398,7 @@
      "moves": [
       "sillgate-feint-gaff",
       "sillgate-gaff-sweep",
-      "sillgate-gaff-drag"
+      "sillgate-gaff-jerk"
      ],
      "adds": {
       "monster": "gaff-hand",
@@ -1498,7 +1498,7 @@
     "swept aside",
     "cuffed"
    ],
-   "description": "With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whatever stands between it and the fish goes with the swing."
+   "description": "With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whoever is at the rack goes with the swing."
   },
   {
    "card": "move",
@@ -1833,8 +1833,8 @@
   },
   {
    "card": "move",
-   "id": "gaff-hand-belt-pull",
-   "name": "belt pull",
+   "id": "gaff-hand-belt-throw",
+   "name": "belt throw",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
@@ -1885,9 +1885,9 @@
    ],
    "lookalike_of": null,
    "verbs": [
-    "hauled",
     "hooked",
-    "dragged"
+    "flung",
+    "threw down"
    ],
    "description": "The pole's butt goes down on the stone, the hook takes the belt or the shield arm, and the fighter is thrown off the weir stones and into the race."
   },
@@ -3268,8 +3268,8 @@
   },
   {
    "card": "move",
-   "id": "sillgate-gaff-drag",
-   "name": "gaff drag",
+   "id": "sillgate-gaff-jerk",
+   "name": "gaff jerk",
    "known_as": null,
    "user": "natural",
    "kind": "skill",
@@ -3303,10 +3303,10 @@
    "lookalike_of": null,
    "verbs": [
     "hooked",
-    "dragged",
-    "hauled"
+    "jerked",
+    "unbalanced"
    ],
-   "description": "A short pull on the hook at a fighter's belt, to bring him under the gaff's next stroke."
+   "description": "A short jerk on the hook at a fighter's belt that takes the footing from under him before the gaff's next stroke."
   },
   {
    "card": "move",

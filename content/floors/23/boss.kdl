@@ -164,8 +164,8 @@ battle {
         cooldown 300
     }
 
-    // A short pull on the hook at a fighter's belt, to bring him under the gaff's next stroke.
-    ability "sillgate-gaff-drag" tags="melee skill pointed natural lord-in-the-race" {
+    // A short jerk on the hook at a fighter's belt that takes the footing from under him before the gaff's next stroke.
+    ability "sillgate-gaff-jerk" tags="melee skill pointed natural lord-in-the-race" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=26
         cost stamina=9
@@ -199,7 +199,7 @@ battle {
         grants "sillgate-ankle-sweep"
         grants "sillgate-feint-gaff"
         grants "sillgate-gaff-sweep"
-        grants "sillgate-gaff-drag"
+        grants "sillgate-gaff-jerk"
         grants "sillgate-open-hand-tithe"
     }
 
@@ -264,7 +264,7 @@ battle {
     doctrine "sillgate-the-weir-lord-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="sillgate-feint-gaff" target="highest(threat)"
-        rule do="sillgate-gaff-drag" target="highest(threat)"
+        rule do="sillgate-gaff-jerk" target="highest(threat)"
         rule do="sillgate-gaff-sweep"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
@@ -306,7 +306,7 @@ text {
     term "ability" "sillgate-ankle-sweep" "ankle sweep"
     term "ability" "sillgate-feint-gaff" "gaff behind the hand"
     term "ability" "sillgate-gaff-sweep" "gaff sweep"
-    term "ability" "sillgate-gaff-drag" "gaff drag"
+    term "ability" "sillgate-gaff-jerk" "gaff jerk"
     term "ability" "sillgate-open-hand-tithe" "open hand"
     term "equipment" "sillgate-the-weir-lord-harpoon" "harpoon"
     term "equipment" "sillgate-the-weir-lord-gaff" "gaff"

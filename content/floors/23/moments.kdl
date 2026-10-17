@@ -2,7 +2,7 @@ pack "world"
 
 moment "The ring in the spray" {
     title "The ring in the spray"
-    describe "At first light, with the sun coming level down the gorge from the Head behind the rail, the mist thrown up by the fall takes it: a ring stands in the mist, flat below the rail, and the watcher's own shadow sits in the middle of it wearing a ring of light about the head. The person at the next post sees only their own."
+    describe "At first light the mist thrown up by the fall closes into a ring below the rail, and the watcher's shadow sits in the middle of it, crowned with light. A step sideways takes the ring along, and the person at the next post is looking at one of their own."
     location "The Lip"
     occasion "vista"
     flavour "wonder"
@@ -55,7 +55,7 @@ item "Scale from the spray" {
 
 moment "The blade of sun" {
     title "The blade of sun"
-    describe "In the dry weeks one blade of sun comes down the gorge between the walls and lies on the water above the Third Weir for as long as a meal, and everything with a shell is out on the sill stones in it, terrapins on the dressed basalt and crayfish at the lip. On the top of the sill six fish cut in the stone show their fins in the side light, five clear and one worn to a smooth oval, and in a joint of the sill under a finger of running water a rosette of blue-green leaves lies flat on the stone with one white flower the size of a thumbnail open on it."
+    describe "In the side light of the sun-blade the six fish cut in the top of the sill show their fins, five clear and the first worn to a smooth oval with an eye left in it. In a joint of the sill, under a finger of running water, a rosette of blue-green leaves lies flat on the stone with one white flower the size of a thumbnail open on it."
     location "Holdweir"
     occasion "vista"
     flavour "wonder"
@@ -76,7 +76,7 @@ item "Sill rosette" {
 
 moment "A note comes out of the roar" {
     title "A note comes out of the roar"
-    describe "One note of the roar drops and is not there; a breath later the weir above it drops its own, and the next, going up the gorge by ear to the Head. A keeper on the street stops with a net in his hand and does not finish the knot."
+    describe "A keeper mending a net on the street stops with the needle raised and turns his head a quarter-turn upstream, as a man turns who has heard his name. Nothing in the roar has changed that a stranger could tell; it is one weir's note, picked out by the one who knows it."
     location "Holdweir"
     occasion "walk"
     flavour "stillness"
@@ -124,7 +124,7 @@ moment "The roar turned aside" {
 
 moment "Otters two by two" {
     title "Otters two by two"
-    describe "At dusk the creel otters go along the creels on the sill stones two by two, one a body's length behind the other, and stop at each as if they were reading the label. The first bites and rolls into the race, and the second is already at the next creel."
+    describe "At dusk the creel otters go along the creels on the sill stones two by two, one a body's length behind the other, and stop at each as a buyer stops at a stall. The first bites and rolls into the race, and the second is already at the next creel."
     location "Cracked Helve"
     occasion "evening"
     flavour "delight"
@@ -299,7 +299,7 @@ moment "Bones laid head to the current" {
 
 moment "A fish on the Tenth Stone" {
     title "A fish on the Tenth Stone"
-    describe "On the waist-high slab at the water's edge a row of split fish lies counted out in tens with one in ten set apart at the end, and nobody is near; after a while a hand with webbing to the first knuckle comes out of the water and takes the tenth."
+    describe "On the waist-high slab at the water's edge lies the wet print of a hand with webbing to the first knuckle, drying from the edges inward, and nobody is near. The water at the foot of the stone is flat and clear to the gravel."
     location "Lastfish"
     occasion "walk"
     flavour "resolve"
@@ -321,9 +321,9 @@ moment "The lamp and the gaff" {
     notice 350
 }
 
-moment "The hand held out" {
-    title "The hand held out"
-    describe "On the far bank of the Pool a grey-green man stands at the water with his hand held out, open, to the keepers on this bank, and says nothing, and waits. The keeper does not look up from his line."
+moment "The man on the far bank" {
+    title "The man on the far bank"
+    describe "On the far bank of the Pool a grey-green man stands at the water's edge facing this bank, his arms hanging and his hands open, and does not move for as long as the watcher stays. The keeper fishing the margin does not look up from his line."
     location "The Pool"
     occasion "walk"
     flavour "resolve"

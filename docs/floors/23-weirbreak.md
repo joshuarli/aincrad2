@@ -137,8 +137,8 @@ sill of the Third Weir is dressed basalt pinned with iron, the gate boards in sl
 and six fish cut in the top where the keeper stands.
 
 **Cracked Helve** is the hammermen's hamlet at the Fourth Weir, an open zone of the floor and not
-a settlement, where the race has the longest fall on the floor, and it keeps the name of the first trip hammer, whose helve cracked and let
-the wheel run away with it. Five hammers stand along the race under one roof, each on its own
+a settlement, where the race has the longest fall on the floor. It keeps the name of the first
+trip hammer, whose helve cracked and let the wheel run away with it. Five hammers stand along the race under one roof, each on its own
 wheel. Blooms come up from Smokefall in cedar-bark sacks, are drawn out under the hammers and
 quenched in gorge water cold enough to crack a poor blade, so each trough is warmed with a hot
 stone first. That is the floor's steel. It is made here because the hammers need a head of water
@@ -253,10 +253,9 @@ the river people who take a tenth of it.
 the flank, has the wrong habit: a bear does not flank. The bears of the gorge are brown, deep
 through the shoulder and humped, and each holds what it fishes from: a stand at the foot of a
 weir, a rack, a cub. The **Rack Bear** comes to the racks of Holdweir and the Fourth Weir at
-night for the fish and not for people. It fights if someone stands between it and the fish, with
-one swat that comes round wide and a slow turn after it, and it breaks off hurt with whatever is
-in its mouth. It stops with both forepaws on the rail of a rack before it takes anything, and a
-party that stands to one side of that line is passed over. The **Cub Sow** fights to put herself
+night for the fish and not for people. It stops with both forepaws on the rail of a rack before it
+takes anything, and whoever is at the rack then meets one swat that comes round wide and a slow
+turn after it; it breaks off hurt with whatever is in its mouth. The **Cub Sow** fights to put herself
 between a party and her cubs, which sit in a cedar above and do nothing else. She gives a long
 warning of huffs and jaw-snaps, her blows are the hardest on the floor, and she never follows.
 When a party stops walking toward her cedar the fight is over.
@@ -276,7 +275,7 @@ rather than stand in it. They keep no boats, since a boat would not live in the 
 the stone fences at the Head and the Old Weir, which are older than any weir of the keepers, and
 they take the tenth. The **Gaff Hand** hooks a fighter by the belt or the shield arm and throws
 him off the weir stones into the race, where he is soaked; the butt of his pole goes down on the
-stone before the pull. The **Race Harpooner** fights from the far bank with a barbed harpoon on a
+stone before the throw. The **Race Harpooner** fights from the far bank with a barbed harpoon on a
 cedar-root line, and a hit pins the fighter to the line. The coil in his off hand lifts before
 the throw, and breaking that hand cuts the line free, whole. The **Sluice Warden** holds a sluice
 board as a shield on ground that is the sluice, and blows go into the board. When he lifts it the
@@ -386,9 +385,9 @@ Design reasons the content does not state:
   Harpooner's line cut before it pulls, a terrapin's shell plate, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town:
-the **Bench Hare** (Field Hare), about all day and all year, on the benches round Holdweir; the
-**Cedar Blacktail** (Venison, wants the Hunting Bow), at dawn and dusk on the balds, all year;
-the **Ledge Grouse** (Game Bird), on the benches in autumn only. Fish of the three waters: Slash
+the **Bench Hare** (Field Hare), about all day and all year, on the benches of Cracked Helve; the
+**Cedar Blacktail** (Venison, wants the Hunting Bow), on the balds of the Lip, all year; the
+**Ledge Grouse** (Game Bird), on the benches of Cracked Helve in autumn only. Fish of the three waters: Slash
 Trout, Cobble Sculpin, Riffle Whitefish and Gorge Lamprey of the Race; Pond Chub and Pond Sucker
 of the Pond; Gorge Salmon and Pool Shiner of the Pool; and the legends The Pool Keeper and
 Hookbearer. Ingredients for the judgement table: Gorge Salmon (fish, dangerous unless cooked
@@ -451,6 +450,9 @@ it to lift the board, as every keeper has since; the others are not stood on.
   throws and soaks and does not pull, a Race Harpooner's line pins, and neither fire nor salt takes
   a lamprey off a leg.
 - **Added to the roster.** The Old Stand Bear's gate has three Run Salmon bunched below it, and the
-  Weir Lord's last phase brings a Gaff Hand for every eight of the raid; the book had neither. The
+  Weir Lord's last phase brings a Gaff Hand for every eight of the raid; the sketch had neither, and
+  both are there only because the card check requires exactly one reinforcing phase for each boss.
+  The Rack Bear's book idea, that a party standing off the rail is passed over, is dropped: its
+  doctrine charges whoever is near, so the rack is where the fight is. The
   larder adds Cedar Tip, Maple Leaf and Sedge Root to the plants of the book, which are all there:
   camas and its double, seep cabbage, the cinnamon cap and the veil cap, nettle and the run berry.

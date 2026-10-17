@@ -18,7 +18,7 @@ battle {
     cue "gaff-hand-pole-turning-end-for-end"
 
     // The pole's butt goes down on the stone, the hook takes the belt or the shield arm, and the fighter is thrown off the weir stones and into the race.
-    ability "gaff-hand-belt-pull" tags="melee heavy pointed natural" {
+    ability "gaff-hand-belt-throw" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=22 resolve=3 recovery=38
         cost stamina=14
@@ -55,7 +55,7 @@ battle {
     equipment "gaff-hand-gaff" slot="jaws" natural=#true {
         weapon family="gaff-hook" power=5 channel="pierce" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
-        grants "gaff-hand-belt-pull"
+        grants "gaff-hand-belt-throw"
         grants "gaff-hand-pole-butt"
     }
 
@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.
+    // The butt of the pole goes down on the stone before the throw, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.
     species "gaff-hand" body="humanoid" doctrine="harry" bulk=1000 tags="humanoid skirmisher" mirrors-monster="Gaff Hand" {
         attribute "might" 14
         attribute "agility" 14
@@ -91,7 +91,7 @@ text {
     term "cue" "gaff-hand-hook-reaching-for-the-belt" "the iron hook reaching out for a fighter's belt"
     term "cue" "gaff-hand-hook-closing-on-the-belt" "the hook closing on the belt"
     term "cue" "gaff-hand-pole-turning-end-for-end" "the gaff pole turning end for end"
-    term "ability" "gaff-hand-belt-pull" "belt pull"
+    term "ability" "gaff-hand-belt-throw" "belt throw"
     term "ability" "gaff-hand-pole-butt" "pole butt"
     term "equipment" "gaff-hand-gaff" "gaff"
     term "species" "gaff-hand" "gaff hand" plural="gaff hands"

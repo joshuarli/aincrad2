@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Rack Bear. A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work: it stops, pays the party no heed, and the fight begins only when someone is standing between it and the fish.
+// Rack Bear. A brown bear of the gorge, deep through the shoulder and humped, that comes to the drying racks of Holdweir and the Fourth Weir after dark for the split salmon and not for the people asleep under them. Meeting one is meeting a bear at its work, and the fish are the reason it is there.
 
 world {
     monster "Rack Bear" {
@@ -18,7 +18,7 @@ battle {
     cue "rack-bear-hump-rolling"
     cue "rack-bear-rump-swinging-round"
 
-    // With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whatever stands between it and the fish goes with the swing.
+    // With its forepaws on the rail of the rack it swings the near one round wide, flat and heavy, as it would knock a fish out of a race, and whoever is at the rack goes with the swing.
     ability "rack-bear-rail-swat" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=38
@@ -75,7 +75,7 @@ battle {
         }
     }
 
-    // It sets both forepaws on the rail of the rack and stops before it takes anything, and a party that stands to one side of that line is passed over. If the way to the rack must be stood in, stand where the swat must come round wide, take the slow turn after it on a raised shield, and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.
+    // It sets both forepaws on the rail of the rack before it takes anything, and that is the beat to watch: the swat follows, coming round wide. Take the slow turn after it on a raised shield and strike in the turn; a bear hurt breaks off with the fish in its mouth, and nobody need follow it.
     species "rack-bear" body="quadruped" doctrine="mob" bulk=3200 tags="beast quadruped bruiser" mirrors-monster="Rack Bear" {
         attribute "might" 18
         attribute "agility" 9
