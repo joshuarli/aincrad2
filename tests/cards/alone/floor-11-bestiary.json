@@ -1,0 +1,67 @@
+{
+  "part": "floor-11-bestiary",
+  "cards": [
+    {
+      "card": "monster", "id": "trembling-elk", "name": "Trembling Elk", "plural": "Trembling Elk", "floor": 11, "zones": ["tallow-heath", "elk-king-labyrinth"],
+      "level": 11, "role": "bruiser", "body": "elk", "bulk": 2600,
+      "attributes": { "might": 14, "agility": 7, "endurance": 12, "perception": 7, "will": 9, "experience": 11 },
+      "natural_weapons": [{ "id": "elk-antlers", "name": "antlers", "type": "antler", "power": 5, "channel": "pierce", "accuracy": -10, "penetration": 100 }],
+      "wears": [], "hide": { "slash": 3, "pierce": 2, "blunt": 4, "fire": 0 }, "moves": ["antler-toss", "elk-rush"],
+      "behavior": { "doctrine": "mob", "boldness": 800, "retreat_below": 0, "focus": "nearest", "notes": "Rushes whoever stands farthest out, then turns slowly." },
+      "group_min": 1, "group_max": 3, "resists": [{ "channel": "blunt", "share": 200 }], "weak_to": [{ "channel": "pierce", "share": 150 }],
+      "breakable": [{ "part": "antlers", "drop": null, "disables": ["antler-toss"] }],
+      "drops": [{ "item": "elk-antler", "chance": 500, "quantity": 1 }], "col_min": 18200, "col_max": 20000,
+      "world": { "hp": 528, "attack": 0, "defense": 0 },
+      "lore": "Big as a cart and nervous with it. One alone will stand and stare; three will not.",
+      "tell": "The rush is slow to start and cannot turn: step off its line when the head goes down.",
+      "verbs": ["gored", "hooked", "trampled"]
+    },
+    {
+      "card": "boss", "id": "asterius-the-elk-king", "title": "Asterius the Elk King", "floor": 11, "room": "elk-king-hall",
+      "creature": {
+        "id": "asterius-the-elk-king", "name": "Asterius the Elk King", "plural": "Elk Kings", "floor": 11, "zones": ["elk-king-hall"],
+        "level": 12, "role": "field-boss", "body": "elk", "bulk": 9000,
+        "attributes": { "might": 18, "agility": 8, "endurance": 16, "perception": 10, "will": 16, "experience": 12 },
+        "natural_weapons": [{ "id": "elk-king-antlers", "name": "great antlers", "type": "antler", "power": 7, "channel": "pierce", "accuracy": -8, "penetration": 200 }],
+        "wears": [], "hide": { "slash": 4, "pierce": 3, "blunt": 5, "fire": 1 }, "moves": ["antler-toss", "elk-rush"],
+        "behavior": { "doctrine": "bold", "boldness": 1000, "retreat_below": 0, "focus": "threat", "notes": "Keeps to the middle of the hall where a rush has room." },
+        "group_min": 1, "group_max": 1, "resists": [{ "channel": "blunt", "share": 300 }], "weak_to": [],
+        "breakable": [{ "part": "antlers", "drop": null, "disables": ["antler-toss"] }],
+        "drops": [], "col_min": 0, "col_max": 0, "world": { "hp": 5000, "attack": 0, "defense": 0 },
+        "lore": "Half again the height of the hall's doors. It has never had to hurry.",
+        "tell": "Past half its strength it stops waiting and rushes without pawing first.",
+        "verbs": ["gored", "flung", "crushed"]
+      },
+      "phases": [
+        { "below": 1000, "pattern": "Antlers", "moves": ["antler-toss"], "adds": null, "status": null, "behavior": "Stands its ground and hooks at whoever is nearest." },
+        { "below": 500, "pattern": "The Rush", "moves": ["elk-rush", "antler-toss"], "adds": { "monster": "trembling-elk", "count": 1, "per_raiders": 4 }, "status": null, "behavior": "Rushes across the hall again and again." },
+        { "below": 250, "pattern": "Head Down", "moves": ["elk-rush"], "adds": null, "status": null, "behavior": "Gives up hooking and only rushes, slower each time." }
+      ],
+      "rumor": { "phase": 2, "believed": "The Bellow", "moves": [] },
+      "reward": "wind-fleuret", "recommended_party": 18, "recommended_level": 12
+    },
+    {
+      "card": "boss", "id": "elk-warden", "title": "Elk Warden", "floor": 11, "room": "tallow-heath",
+      "creature": {
+        "id": "elk-warden", "name": "Elk Warden", "plural": "Elk Wardens", "floor": 11, "zones": ["tallow-heath"],
+        "level": 11, "role": "field-boss", "body": "elk", "bulk": 4000,
+        "attributes": { "might": 16, "agility": 8, "endurance": 14, "perception": 9, "will": 13, "experience": 11 },
+        "natural_weapons": [{ "id": "elk-warden-antlers", "name": "scarred antlers", "type": "antler", "power": 6, "channel": "pierce", "accuracy": -8, "penetration": 150 }],
+        "wears": [], "hide": { "slash": 3, "pierce": 3, "blunt": 4, "fire": 0 }, "moves": ["antler-toss", "elk-rush"],
+        "behavior": { "doctrine": "bold", "boldness": 900, "retreat_below": 0, "focus": "nearest", "notes": "Stands in the track the herd takes to the labyrinth." },
+        "group_min": 1, "group_max": 1, "resists": [{ "channel": "blunt", "share": 250 }], "weak_to": [],
+        "breakable": [{ "part": "antlers", "drop": null, "disables": ["antler-toss"] }],
+        "drops": [], "col_min": 0, "col_max": 0, "world": { "hp": 1900, "attack": 0, "defense": 0 },
+        "lore": "The oldest of the herd, and the only one that does not scatter.",
+        "tell": "Below half its strength it stops hooking and runs the track end to end.",
+        "verbs": ["gored", "hooked", "flung"]
+      },
+      "phases": [
+        { "below": 1000, "pattern": "Standing Ground", "moves": ["antler-toss"], "adds": null, "status": null, "behavior": "Holds the track and hooks at whoever comes up it." },
+        { "below": 450, "pattern": "Running the Track", "moves": ["elk-rush", "antler-toss"], "adds": { "monster": "trembling-elk", "count": 2, "per_raiders": 0 }, "status": null, "behavior": "Runs the track end to end with the herd behind it." }
+      ],
+      "rumor": { "phase": 2, "believed": "The Stampede", "moves": [] },
+      "reward": "oxhide-jerkin", "recommended_party": 8, "recommended_level": 12
+    }
+  ]
+}

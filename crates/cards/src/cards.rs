@@ -736,7 +736,6 @@ pub struct Inventory {
     pub harmful_statuses: Vec<String>,
 }
 
-/// The words a species is tagged with to say what part it plays, which are no kind of creature.
 const ROLE_TAGS: [&str; 11] = ["fodder", "skirmisher", "bruiser", "packhunter", "ambusher", "guardian", "caster", "swarm", "elite", "fieldboss", "boss"];
 
 /// `Frenzy Boar` and `frenzy-boar` are the same thing.

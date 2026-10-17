@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 
 use a2_content::{Content, ItemKind, ItemRarity, LocationKind, Made, Origin};
 
-use crate::cards::{hyphenated, Encounter, Kind};
+use crate::cards::{hyphenated, Encounter, Kind, SourceKind};
 use crate::frontier::{self, FieldToolCard, LevelCard, Making, RemedyCard, STAIR_MINUTES};
 use crate::import::{Written, MARK};
 use crate::import_floors::{Floor, Writer};
@@ -278,6 +278,23 @@ fn making<'a>(writer: &mut Writer<'a, '_>, world: &Content, number: u8, more: &f
         let _ = writeln!(out, "}}\n");
     }
     Some(Written { path: format!("floors/{number}/making.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// How the remedies, field tools and plain gear that floor {number} gained are made, and the\n// pages that put each recipe in the floor's book of its craft.\n\n{out}") })
+}
+
+pub(crate) fn stock<'a>(writer: &Writer<'a, '_>, number: u8, more: &frontier::Floor<'a>) -> Option<Written> {
+    let mut counters: BTreeMap<String, Vec<(String, u32)>> = BTreeMap::new();
+    let mut shelve = |vendor: &str, name: &str, price: u32| counters.entry(writer.names.of(&[Kind::Vendor], vendor)).or_default().push((name.to_owned(), price));
+    for card in &more.weapons { for source in card.sources.iter().filter(|source| source.how == SourceKind::Shop) { if let (Some(vendor), Some(price)) = (&source.from, card.buy_price) { shelve(vendor, &card.name, price); } } }
+    for card in &more.armor { for source in card.sources.iter().filter(|source| source.how == SourceKind::Shop) { if let (Some(vendor), Some(price)) = (&source.from, card.buy_price) { shelve(vendor, &card.name, price); } } }
+    for card in &more.remedies { for vendor in &card.sold_by { shelve(vendor, &card.name, card.price); } }
+    for card in &more.tools { for vendor in &card.sold_by { shelve(vendor, &card.name, card.price); } }
+    if counters.is_empty() { return None; }
+    let mut out = String::new();
+    for (vendor, goods) in &counters {
+        let _ = writeln!(out, "shelf {vendor:?} {{");
+        for (name, price) in goods { let _ = writeln!(out, "    stock {name:?} price={price}"); }
+        let _ = writeln!(out, "}}\n");
+    }
+    Some(Written { path: format!("floors/{number}/stock.kdl"), text: format!("pack \"world\"\n\n{MARK}\n// What the shops of floor {number} sell of the weapons, armor, remedies and field tools the cards bring.\n\n{out}") })
 }
 
 /// The floor's further places to live.

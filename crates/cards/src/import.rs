@@ -265,8 +265,6 @@ impl Importer<'_> {
         let _ = writeln!(text, "    term \"status\" {:?} {:?}", card.id, card.seen_as);
     }
 
-    /// The statuses a shared technique applies that the tree does not have, each in a file of
-    /// its own. One that only a floor's creatures cause goes with that floor.
     fn statuses(&mut self, shared: &BTreeSet<&str>) -> Vec<Written> {
         let mut files = Vec::new();
         for card in self.statuses.clone() {
@@ -278,8 +276,6 @@ impl Importer<'_> {
         files
     }
 
-    /// The body plans of the pack that the tree does not have, each in a file of its own. A
-    /// slot the engine lacks is declared in the file of the first plan that needs it.
     fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Vec<Written> {
         let mut declared: BTreeSet<&str> = BTreeSet::new();
         let mut files = Vec::new();
@@ -631,6 +627,19 @@ pub(crate) mod tests {
         dir
     }
 
+    pub(crate) fn alone(name: &str) -> (PathBuf, Vec<PackPart>, Vec<crate::frontier::Part>) {
+        let dir = tree(name);
+        std::fs::create_dir_all(dir.join("floors/11")).unwrap();
+        std::fs::copy(root().join("tests/cards/alone/town.kdl"), dir.join("floors/11/town.kdl")).unwrap();
+        let mut files = Vec::new();
+        for place in ["content/cards/pack-01", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected", "tests/cards/alone"] {
+            for path in crate::cards::files(&root().join(place)).unwrap() { files.push((path.display().to_string(), std::fs::read_to_string(&path).unwrap())); }
+        }
+        files.push(("shared.json".to_owned(), std::fs::read_to_string(root().join("docs/content/prompt-example/shared.json")).unwrap()));
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::parse(&files).unwrap() else { panic!("the shipped packs are an arsenal pack") };
+        (dir, parts, frontier)
+    }
+
     /// A scratch tree whose upper-floor encounters and rewards are still owned by the
     /// arsenal import, so a replacement pack can replace them with its own definitions.
     pub(crate) fn replaceable_tree(name: &str) -> PathBuf {
@@ -671,11 +680,6 @@ pub(crate) mod tests {
         // would not build without it.
         let lives = ["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales and habits are imported files");
-        // The tree leans on what an earlier and larger pack brought: its statuses, its body
-        // plans and what creatures are born with. Its statuses and body plans stay where they
-        // are, kept by hand, and this pack adds only the ones the tree lacks. What creatures
-        // are born with is kept by hand here too, so that this small pack can be put in its
-        // place. Only that pack's floors are left as an import's.
         for entry in std::fs::read_dir(dir.join("arsenal/natural")).unwrap() {
             let path = entry.unwrap().path();
             std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();

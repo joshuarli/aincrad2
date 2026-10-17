@@ -274,16 +274,40 @@ fn level_zone(level: &LevelCard, before: Option<Connection>, after: Option<Conne
     }
 }
 
+/// Whether the frontier pack alone describes a floor: it is above the tenth and no arsenal part describes it with a `floor` card.
+pub fn alone(number: u8, arsenal: &[PackPart]) -> bool {
+    crate::frontier_scale::LADDER_FLOORS.contains(&number) && !arsenal.iter().any(|part| part.part == format!("floor-{number:02}") && part.cards.iter().any(|card| matches!(card, Arsenal::Floor(_))))
+}
+
+fn alone_part(number: u8, floor: &Floor) -> PackPart {
+    let lord = crate::frontier_scale::bounds(number).and_then(|bounds| floor.bosses.iter().find(|boss| boss.creature.level == bounds.lord_level.0));
+    let mut cards: Vec<Arsenal> = Vec::new();
+    cards.extend(floor.moves.iter().map(|card| Arsenal::Move((*card).clone())));
+    cards.extend(floor.zones.iter().map(|card| Arsenal::Zone((*card).clone())));
+    for (order, level) in floor.levels.iter().enumerate() {
+        let before = order.checked_sub(1).map(|below| Connection { to: floor.levels[below].id.clone(), minutes: STAIR_MINUTES });
+        let after = floor.levels.get(order + 1).map(|next| Connection { to: next.id.clone(), minutes: STAIR_MINUTES }).or_else(|| lord.map(|lord| Connection { to: lord.room.clone(), minutes: STAIR_MINUTES }));
+        cards.push(Arsenal::Zone(level_zone(level, before, after)));
+    }
+    cards.extend(floor.monsters.iter().map(|card| Arsenal::Monster((*card).clone())));
+    cards.extend(floor.bosses.iter().map(|card| Arsenal::Boss((*card).clone())));
+    cards.extend(floor.weapons.iter().map(|card| Arsenal::Weapon((*card).clone())));
+    cards.extend(floor.armor.iter().map(|card| Arsenal::Armor((*card).clone())));
+    PackPart { part: format!("floor-{number:02}"), cards }
+}
+
 /// The arsenal pack as the frontier pack leaves it: each floor that pack describes whole
 /// (with its `floor` card) with its creatures, bosses and zones rewritten under their
 /// ids, its field boss a boss and no longer a creature, its labyrinth a chain of level
 /// zones in place of the one zone, the new gear among its gear and on its shops'
 /// counters, and the items that are now remedies gone from its items. A floor the arsenal
 /// pack only adds to is left as it is: what a frontier pack brings such a floor is
-/// written apart.
+/// written apart. A floor above the tenth that the frontier pack alone describes is added
+/// as the floor its cards make.
 pub fn merge(arsenal: &[PackPart], frontier: &[Part]) -> Vec<PackPart> {
     let mut merged = arsenal.to_vec();
     for (number, floor) in by_floor(frontier) {
+        if alone(number, arsenal) { merged.push(alone_part(number, &floor)); continue; }
         let Some(part) = merged.iter_mut().find(|part| part.part == format!("floor-{number:02}") && part.cards.iter().any(|card| matches!(card, Arsenal::Floor(_)))) else { continue; };
         let cards = &mut part.cards;
         // A technique or a creature under an id the floor has takes its place; any other is new to the floor.

@@ -336,7 +336,10 @@ impl<'a> Writer<'a, '_> {
 
     /// What can be owned: the world's item, and for what is carried into a fight, the
     /// piece it is there and what it is called.
-    fn gear(&mut self, number: u8, floor: &Floor<'a>) -> Written { self.owned(floor, format!("floors/{number}/items.kdl"), &format!("What can be owned on floor {number}: the world's items, and for what is carried into a\n// fight, the piece it is there and what it is called.")) }
+    fn gear(&mut self, number: u8, floor: &Floor<'a>, alone: bool) -> Written {
+        let (file, what) = if alone { ("gear", format!("The weapons and armor of floor {number}")) } else { ("items", format!("What can be owned on floor {number}")) };
+        self.owned(floor, format!("floors/{number}/{file}.kdl"), &format!("{what}: the world's items, and for what is carried into a\n// fight, the piece it is there and what it is called."))
+    }
 
     /// The things of `floor` that can be owned, as the file at `path`.
     pub(crate) fn owned(&mut self, floor: &Floor<'a>, path: String, about: &str) -> Written {
@@ -429,26 +432,31 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
     // The room a floor's stair is climbed from: the boss room of the floor below.
     let mut below: Option<String> = have.entries.get(&Kind::Boss).and_then(|_| have.entries.get(&Kind::Zone)).and_then(|zones| zones.iter().find(|(id, _)| id.contains("chamber")).map(|(_, name)| name.clone()));
     for (number, floor) in &by_floor {
-        let Some(card) = floor.card else {
+        let alone = crate::frontier::alone(*number, parts);
+        if floor.card.is_none() && !alone {
             let count = floor.monsters.len() + floor.weapons.len() + floor.armor.len() + floor.items.len() + floor.quests.len() + floor.vendors.len() + floor.zones.len();
             writer.importer.notes.push(format!("floor {number}: {count} cards add to a floor the tree already has; they are not imported, because a tuned floor is changed by hand"));
             continue;
-        };
+        }
         let more = frontier.floors.get(number);
         let levels: &[&LevelCard] = more.map_or(&[], |more| &more.levels[..]);
         files.push(writer.world(*number, floor, below.take(), levels));
-        files.push(writer.gear(*number, floor));
+        files.push(writer.gear(*number, floor, alone));
         files.extend(writer.quests(*number, floor));
         for monster in &floor.monsters { files.push(writer.bestiary(*number, monster)); }
         let fallback = floor.monsters.first().copied();
         // The floor's own boss is the one its card names, or the only one it has.
-        let lord = |boss: &BossCard| boss.id == card.boss || floor.bosses.len() == 1;
+        let lord_level = crate::frontier_scale::bounds(*number).map(|bounds| bounds.lord_level.0);
+        let lord = |boss: &BossCard| match floor.card { Some(card) => boss.id == card.boss || floor.bosses.len() == 1, None => Some(boss.creature.level) == lord_level };
         for boss in &floor.bosses { files.push(writer.boss(*number, boss, fallback, lord(boss))); }
         below = floor.bosses.iter().copied().find(|boss| lord(boss)).map(|boss| writer.names.of(&[Kind::Zone], &boss.room));
-        if let Some(more) = more { crate::import_frontier::floor(&mut writer, frontier, *number, more, true, files); }
+        if let Some(more) = more {
+            crate::import_frontier::floor(&mut writer, frontier, *number, more, true, files);
+            if alone { files.extend(crate::import_frontier::stock(&writer, *number, more)); }
+        }
     }
     // A floor the tree keeps by hand gets what stands by itself, and the rest only when asked.
-    for (number, more) in frontier.floors.iter().filter(|(number, _)| by_floor.get(number).is_none_or(|floor| floor.card.is_none())) {
+    for (number, more) in frontier.floors.iter().filter(|(number, _)| by_floor.get(number).is_none_or(|floor| floor.card.is_none()) && !crate::frontier::alone(**number, parts)) {
         crate::import_frontier::floor(&mut writer, frontier, *number, more, false, files);
     }
 }
@@ -499,6 +507,36 @@ mod tests {
     fn a_boss_of_a_retired_floor_asks_what_it_always_did() {
         assert_eq!(raid_min_level_written(10, 50, 48, true), "raid-min-level 46");
         assert_eq!(raid_min_level_written(10, 48, 48, false), "raid-min-level 44");
+    }
+
+    #[test]
+    fn a_floor_above_the_tenth_is_built_from_its_frontier_parts_alone_over_the_files_of_its_own() {
+        let (dir, parts, frontier) = crate::import::tests::alone("alone-import");
+        let (imported, kept) = crate::import::into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
+        assert!(kept.iter().all(|path| !path.starts_with("floors/11/") && !path.starts_with("rules/")), "{kept:?}");
+        let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| path.starts_with("floors/11/")).collect();
+        assert_eq!(paths, ["floors/11/bestiary/trembling-elk.kdl", "floors/11/boss.kdl", "floors/11/field-boss.kdl", "floors/11/gear.kdl", "floors/11/labyrinth.kdl", "floors/11/stock.kdl", "floors/11/world.kdl"]);
+        assert!(dir.join("floors/11/town.kdl").is_file() && dir.join("rules/statuses/chilled.kdl").is_file(), "what is written by hand stays, and the shared part is written beside it");
+        crate::import::tests::builds(&dir, "1 2 3 4 5 6 7 8 9 10 11");
+        let world = a2_cardinal::compile(&dir).unwrap();
+        let place = |name: &str| world.locations.iter().find(|def| def.name == name).unwrap_or_else(|| panic!("the place {name}")).id;
+        let boss = |name: &str| world.bosses.iter().find(|def| def.name == name).unwrap_or_else(|| panic!("the boss {name}")).id;
+        let tower = world.labyrinth(11).expect("floor 11 has a labyrinth");
+        assert_eq!((tower.levels.len(), tower.levels[0].location, world.locations[tower.levels[0].location.index()].name.as_str()), (3, place("Labyrinth of the Elk King"), "Labyrinth of the Elk King"));
+        let (lord, field) = (boss("Asterius the Elk King"), boss("Elk Warden"));
+        assert_eq!((world.floors.iter().find(|floor| floor.number == 11).unwrap().boss, world.bars(field), world.bars(lord)), (Some(lord), Some(tower.entrance), None));
+        assert_eq!((world.bosses[lord.index()].location, world.bosses[field.index()].location), (place("Hall of the Elk King"), place("Tallow Heath")));
+        let last = &world.edges[tower.levels[2].stair.index()];
+        assert!([last.from, last.to].contains(&place("Hall of the Elk King")), "the last level's stair ends in the floor boss's room");
+        let walked = |from: &str, to: &str| world.edges.iter().any(|edge| (edge.from == place(from) && edge.to == place(to)) || (edge.to == place(from) && edge.from == place(to)));
+        assert!(walked("Quillmere", "Tallow Heath") && walked("Tallow Heath", "Labyrinth of the Elk King"), "the country is joined to the town the tree holds and to the labyrinth");
+        let smith = world.vendors.iter().find(|vendor| vendor.name == "quillmere-smith").unwrap();
+        let sells = |item: &str| smith.stock.iter().find(|stock| world.items[stock.item.index()].name == item).map(|stock| stock.price);
+        assert_eq!((sells("Wind Fleuret"), sells("Oxhide Jerkin")), (Some(11001), Some(38001)), "the cards put what the tree's own smith sells on its counter");
+        let once = std::fs::read_to_string(dir.join("floors/11/world.kdl")).unwrap();
+        crate::import::into(&dir, &parts, &frontier, &[], false).unwrap();
+        assert_eq!(std::fs::read_to_string(dir.join("floors/11/world.kdl")).unwrap(), once, "importing again writes the same floor");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
     #[test]

@@ -1,0 +1,40 @@
+pack "world"
+
+// What a floor lane writes by hand before its cards: the town, the stair that joins it to the
+// floor below, its smith and the material the creatures leave.
+location "Quillmere" {
+    kind "town"
+    safe #true
+    level-min 11
+    level-max 11
+    inn-price 1803
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+}
+
+edge "floor-11-stair" {
+    from "Serpent Banner Hall"
+    to "Quillmere"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+vendor "quillmere-smith" {
+    location "Quillmere"
+    smith #true
+}
+
+item "Elk Antler" {
+    rarity "common"
+    kind "material"
+    buy-price 0
+    sell-price 900
+}
+
+material "Elk Antler" {
+    stock "bone"
+    worth 60
+}
