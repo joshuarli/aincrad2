@@ -1,0 +1,242 @@
+// Imported from content cards.
+// The weapons and armor of floor 17: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A vine falcet with a row of the Great Olm's small teeth set along the back of the blade where the hook turns, white, even and needle-sharp; they were drawn from the jaw of a newt as long as a boat, and there were a great many to the row.
+    item "Olm-Tooth Falcet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 0
+        sell-price 20700
+    }
+
+    // A cooper's maul with a cast-iron head the size of a loaf and a haft cut from a spoiled cask stave, used in Stannard's first cellar to drive the bungs and the hoops, and carried by anyone who has seen what the stave is worth.
+    item "Cellar Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 14604
+        sell-price 4868
+    }
+
+    // A pick with a long narrow head ground to the point a limestone-breaker wants, made for clearing slabs out of a new plot and opening the wall of an old one; it goes into a joint in a shell the way it goes into a joint in the stone.
+    item "Wall Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 14925
+        sell-price 4975
+    }
+
+    // A short hooked knife with a blade the length of a hand and a handle of pine root, kept for the winter pruning of the dark vine; it takes a thumb off as cleanly as a cane.
+    item "Vine Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 15243
+        sell-price 5081
+    }
+
+    // A fork of two long tines socketed on a pine pole, made for pitching the pressed skins out of the trough and down the stone chute to the nearest sink; the tines are set wide and run to a point, and the pole is the length of a cart's shaft.
+    item "Pomace Fork" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 15567
+        sell-price 5189
+    }
+
+    // A hand adze with a hooked bearded blade, the one a cooper hollows a stave with, forged at Stannard's from iron that came up from Kemble; it takes a curve out of oak and a good deal out of anything else.
+    item "Cooper's Adze" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 15888
+        sell-price 5296
+    }
+
+    // A short mace of iron-banded pine, the block a cooper sets against a hoop and strikes, with a ring of the same hoop-iron for a head; it swings in the aisle between casks, where a longer weapon will not clear the rack.
+    item "Hoop Driver" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 16206
+        sell-price 5402
+    }
+
+    // A pole of black pine as long as a man and a half, shod in iron at the foot and slotted at the top for a lamp, so that the light is carried away from the body; it comes out of the slot and serves as a quarterstaff when the light is not wanted.
+    item "Lamp Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 16884
+        sell-price 5628
+    }
+
+    // A short broad sword of Kemble iron, hung at the belt and ground in the cellars of the town because a long blade will not clear an arch; it is plain in the guard and kept oiled with the same vinegar-wetted rag the town uses for everything.
+    item "Stannard Hanger" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 17520
+        sell-price 5840
+    }
+
+    // A greataxe faced with a thin plate of flowstone laid in rings, taken whole from between two seams of the shell and set in the head with pitch and iron pins; the plate rings like a bell when the axe is knocked, and the haft is the only timber on the floor that anyone has spent a year seasoning.
+    item "Calcite-Plate Greataxe" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "greataxe"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 354
+        buy-price 0
+        sell-price 27900
+    }
+
+    // Sleeves of stiff leather tanned in the leaf of the smoke bush, which turns a hide the colour of stubble and keeps it stiff, cut long to cover the hand that holds the pole; the leaf's colour comes off on a shirt for a month.
+    item "Smokebush-Tanned Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 50100
+        sell-price 16700
+    }
+
+    // Gaiters of the hide of the boars that come to the press-houses for the skins, tanned stiff and laced to the knee; the pomace they fed on lies in the hide as a dark smell that no tanning has taken out.
+    item "Press-Hide Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 56400
+        sell-price 18800
+    }
+
+}
+
+battle {
+    equipment "olm-tooth-falcet" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Olm-Tooth Falcet" {
+        weapon family="curved-sword" power=32 channel="slash" penetration=270 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "cellar-maul" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Cellar Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-3
+    }
+
+    equipment "wall-pick" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Wall Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=320 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "vine-knife" slot="main-hand" integrity=348 encumbrance=2 tags="able-to-parry" mirrors-item="Vine Knife" {
+        weapon family="knife" power=31 channel="slash" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "pomace-fork" slot="main-hand" integrity=354 encumbrance=6 tags="able-to-parry" mirrors-item="Pomace Fork" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "coopers-adze" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Cooper's Adze" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=130 reach=0 hands=1 block=4
+    }
+
+    equipment "hoop-driver" slot="main-hand" integrity=358 encumbrance=8 tags="able-to-parry" mirrors-item="Hoop Driver" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "lamp-pole" slot="main-hand" integrity=376 encumbrance=4 tags="able-to-parry" mirrors-item="Lamp Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "stannard-hanger" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Stannard Hanger" {
+        weapon family="sword" power=31 channel="slash" penetration=115 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "calcite-plate-greataxe" slot="main-hand" integrity=354 encumbrance=12 tags="able-to-parry" mirrors-item="Calcite-Plate Greataxe" {
+        weapon family="greataxe" power=35 channel="slash" penetration=300 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-4
+    }
+
+    equipment "smokebush-tanned-sleeves" slot="arms" integrity=400 encumbrance=4 mirrors-item="Smokebush-Tanned Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "press-hide-gaiters" slot="legs" integrity=396 encumbrance=5 mirrors-item="Press-Hide Gaiters" {
+        armor layer=1 {
+            covers "leg" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 4
+        }
+    }
+}
+
+text {
+    term "equipment" "olm-tooth-falcet" "Olm-Tooth Falcet"
+    term "equipment" "cellar-maul" "Cellar Maul"
+    term "equipment" "wall-pick" "Wall Pick"
+    term "equipment" "vine-knife" "Vine Knife"
+    term "equipment" "pomace-fork" "Pomace Fork"
+    term "equipment" "coopers-adze" "Cooper's Adze"
+    term "equipment" "hoop-driver" "Hoop Driver"
+    term "equipment" "lamp-pole" "Lamp Pole"
+    term "equipment" "stannard-hanger" "Stannard Hanger"
+    term "equipment" "calcite-plate-greataxe" "Calcite-Plate Greataxe"
+    term "equipment" "smokebush-tanned-sleeves" "Smokebush-Tanned Sleeves"
+    term "equipment" "press-hide-gaiters" "Press-Hide Gaiters"
+}

@@ -1,0 +1,205 @@
+// Imported from content cards.
+// The Great Olm, the field boss of floor 17, whose fall opens the way into its labyrinth. A blind white newt as long as a boat, in the lowest pool of the Great Sink at the foot of the stair into Brandt Cellars, its gills flared like red feathers. It is the pale olm grown to the size of the pool on what the floor's skins have fed.
+
+world {
+    pattern "The Edge" {
+    }
+
+    pattern "The Shore" {
+    }
+
+    pattern "The Frill Dive" {
+    }
+
+    boss "The Great Olm" {
+        location "The Great Sink"
+        sentinel "Pale Olm"
+        reward "Olm-Tooth Falcet"
+        recommended-power 3040
+        xp 3600
+        col 64830
+        raid-min-level 18
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Edge" hp=515
+        phase 2 below-hp=450 pattern="The Shore" hp=421
+    }
+}
+
+battle {
+    cue "the-great-olm-white-head-lying-on-the-stone"
+    cue "the-great-olm-jaws-opening-under-the-surface"
+    cue "the-great-olm-gills-ruffling"
+    cue "the-great-olm-frills-flaring-red"
+    cue "the-great-olm-forebody-lifting-onto-the-shelf"
+    cue "the-great-olm-body-swinging-on-the-shelf"
+    cue "the-great-olm-head-tipping-down-to-the-water"
+
+    // The olm takes whoever stands at the water's edge by the leg and draws him into the shallows, and a fighter held there is a fighter under a boat's length of white weight.
+    ability "the-great-olm-edge-seize" tags="melee heavy pointed natural the-edge" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=42
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=80
+            }
+        }
+        telegraph at=0 cue="the-great-olm-white-head-lying-on-the-stone" specificity=1
+        telegraph at=14 cue="the-great-olm-jaws-opening-under-the-surface" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A quick bite out of the shallows as the gills ruffle, and the cut taken in return is mended before the blade has come back.
+    ability "the-great-olm-shallows-bite" tags="melee skill pointed natural the-edge" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        effect "heal" share=50 who="actor"
+        telegraph at=0 cue="the-great-olm-gills-ruffling" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // Ashore, with the frills flared red round its head, it heaves its forebody up the shelf and lunges along the stone at whoever stands nearest, slow to start and long in the reach.
+    ability "the-great-olm-shore-lunge" tags="melee heavy blunt natural the-shore" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=100
+            }
+        }
+        telegraph at=0 cue="the-great-olm-frills-flaring-red" specificity=1
+        telegraph at=18 cue="the-great-olm-forebody-lifting-onto-the-shelf" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // From the shelf it swings the whole forebody across the stone, and a line of fighters at the water's edge is swept into the shallows.
+    ability "the-great-olm-shelf-sweep" tags="melee area blunt natural the-shore" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="the-great-olm-body-swinging-on-the-shelf" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The frills flare and the head tips down to the water as the olm drops back beneath the surface, the way the young ones in the Shelf Pool do, taking what stands at the edge with its fall.
+    ability "the-great-olm-frill-dive" tags="melee heavy blunt natural the-frill-dive" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "pinned" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-great-olm-frills-flaring-red" specificity=1
+        telegraph at=18 cue="the-great-olm-head-tipping-down-to-the-water" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-great-olm-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "the-great-olm-edge-seize"
+        grants "the-great-olm-shallows-bite"
+        grants "the-great-olm-shore-lunge"
+        grants "the-great-olm-shelf-sweep"
+        grants "the-great-olm-frill-dive"
+    }
+
+    equipment "the-great-olm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // In the shallows every cut but the head's is mended in a short count, so go for the head and its frills; and when the frills flare it is coming out and not going under, so the ground you give back from the water's edge is the ground it takes.
+    species "the-great-olm" body="amphibian" doctrine="lurk" bulk=3600 tags="amphibian boss fieldboss" {
+        attribute "might" 16
+        attribute "agility" 8
+        attribute "endurance" 18
+        attribute "perception" 4
+        attribute "experience" 18
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1084
+        scale "blood" 813
+        scale "shock" 542
+        scale "poise" 542
+        natural "the-great-olm-jaws"
+        natural "the-great-olm-hide"
+        ability "advance"
+    }
+
+    // It lies in the shallows with its head on the stone, and every cut on it but the head's mends in a short count; it takes whoever stands at the water's edge by the leg and draws him under, and the pale olms of the pool come up into the shallows beside it.
+    doctrine "the-great-olm-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-great-olm-edge-seize" target="highest(threat)"
+        rule do="the-great-olm-shallows-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // It comes ashore with the frills flared, climbs the shelf and lunges along the stone at whoever stands nearest; it is slow on land, and a frill cut ashore dries and does not mend, which ends the lunge for the phase.
+    doctrine "the-great-olm-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-great-olm-shore-lunge" target="highest(threat)"
+        rule do="the-great-olm-shelf-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Great Olm" species="the-great-olm" sentinel="pale-olm" {
+        phase below=1000 doctrine="the-great-olm-phase-1" adds=1 per=4
+        phase below=450 doctrine="the-great-olm-phase-2"
+        pattern "The Edge" tag="the-edge"
+        pattern "The Shore" tag="the-shore"
+        pattern "The Frill Dive" tag="the-frill-dive"
+        drop part="head" item="Olm's Cut Frill"
+    }
+}
+
+text {
+    term "cue" "the-great-olm-white-head-lying-on-the-stone" "the white head lying on the stone with the water lapping its jaw"
+    term "cue" "the-great-olm-jaws-opening-under-the-surface" "the jaws opening under the surface at a fighter's heel"
+    term "cue" "the-great-olm-gills-ruffling" "the red gills ruffling as the head turns on the stone"
+    term "cue" "the-great-olm-frills-flaring-red" "the red frills flaring wide round the head"
+    term "cue" "the-great-olm-forebody-lifting-onto-the-shelf" "the forebody heaving up onto the shelf of stone"
+    term "cue" "the-great-olm-body-swinging-on-the-shelf" "the long white body swinging round on the shelf"
+    term "cue" "the-great-olm-head-tipping-down-to-the-water" "the head tipping down to the water"
+    term "ability" "the-great-olm-edge-seize" "edge seize"
+    term "ability" "the-great-olm-shallows-bite" "shallows bite"
+    term "ability" "the-great-olm-shore-lunge" "shore lunge"
+    term "ability" "the-great-olm-shelf-sweep" "shelf sweep"
+    term "ability" "the-great-olm-frill-dive" "frill dive"
+    term "equipment" "the-great-olm-jaws" "jaws"
+    term "species" "the-great-olm" "the great olm" plural="great olms"
+}

@@ -1,0 +1,76 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 17 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "vinegar-pad" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Vinegar Pad" qty=3
+    difficulty 390
+    minutes 40
+    ingredient "Vinegar" 1
+    fuel "fibre" 5
+}
+
+recipe "dark-wine-caudle" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dark Wine Caudle" qty=2
+    difficulty 430
+    minutes 90
+    ingredient-of "fruit" 2
+    ingredient "Salt" 1
+    fuel "fibre" 4
+}
+
+recipe "sink-garlic-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sink Garlic Draught" qty=2
+    difficulty 405
+    minutes 60
+    ingredient-of "greens" 2
+    ingredient "Vinegar" 1
+    fuel "fibre" 4
+}
+
+recipe "hush-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hush Draught" qty=2
+    difficulty 590
+    minutes 75
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 4
+}
+
+recipe "pine-resin-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pine Resin Flask" qty=2
+    difficulty 395
+    minutes 45
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "prunings-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Prunings Smoke Pot" qty=2
+    difficulty 410
+    minutes 40
+    fuel "fibre" 6
+    part "pot" 1
+}
+

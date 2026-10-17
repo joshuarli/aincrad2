@@ -1,0 +1,76 @@
+// Imported from content cards.
+// Cellar Spider. A small body on legs like thread, hung in a web in a cellar corner that it shakes into a blur when anything comes near. Its bite is slight, and it cannot hold the blur for long.
+
+world {
+    monster "Cellar Spider" {
+        level 18
+        col-min 24400
+        col-max 25300
+        drop "Cave Silk" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "cellar-spider-web-trembling"
+    cue "cellar-spider-corner-going-to-a-blur"
+    cue "cellar-spider-thread-legs-drawing-in"
+
+    // The spider shakes its web until the corner is a blur and the loose threads sting across the faces nearest; it cannot be seen to be hit, and for a few breaths it is not.
+    ability "cellar-spider-web-shake" tags="melee area edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=900 channel="slash"
+        effect "apply-status" "dodging" ticks=100 who="actor"
+        telegraph at=0 cue="cellar-spider-web-trembling" specificity=2
+        telegraph at=8 cue="cellar-spider-corner-going-to-a-blur" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A slight bite taken as the web stills, enough to leave a numb patch where it landed.
+    ability "cellar-spider-thread-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=30
+            }
+        }
+        telegraph at=0 cue="cellar-spider-thread-legs-drawing-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "cellar-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "cellar-spider-web-shake"
+        grants "cellar-spider-thread-bite"
+    }
+
+    // Do not swing at the blur, which is thread; stand off until the web stills, which it must within a few breaths, and put the blade in then.
+    species "cellar-spider" body="spider" doctrine="lurk" bulk=80 tags="spider ambusher" mirrors-monster="Cellar Spider" {
+        attribute "might" 5
+        attribute "agility" 18
+        attribute "endurance" 5
+        attribute "perception" 14
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cellar-spider-fangs"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cellar-spider-web-trembling" "the whole web trembling in its corner"
+    term "cue" "cellar-spider-corner-going-to-a-blur" "the corner going to a blur of thread"
+    term "cue" "cellar-spider-thread-legs-drawing-in" "the thread-thin legs drawing in over the head"
+    term "ability" "cellar-spider-web-shake" "web shake"
+    term "ability" "cellar-spider-thread-bite" "thread bite"
+    term "equipment" "cellar-spider-fangs" "small fangs"
+    term "species" "cellar-spider" "cellar spider" plural="cellar spiders"
+}

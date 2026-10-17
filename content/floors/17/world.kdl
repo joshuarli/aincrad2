@@ -1,0 +1,315 @@
+pack "world"
+
+// Imported from content cards.
+
+// A drystone wall a mile long and shoulder-high runs the length of the rim, the last row of vines trained up over it to hang above the drop, the leaves white with dust to the veins and the grapes under them small and hard as shot. In the face of the hill under the wall the hardest-breathing cave on the floor opens in the rock, and the vines at its mouth lean away from it.
+location "Brandt's Parapet" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Brandt's Parapet"
+}
+
+// The best earth on the floor lies here in walled plots running from the middle of the hills toward the far lip of the Great Sink, brick-hard in the dry and a paste that keeps the shoe in the wet. The dark vine grows low on stakes in coils of old wood, with a few grains of the white dust on the underside of a leaf and no more, and the rows are humped from end to end by what works the soil.
+location "Treadwell's Rows" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Treadwell's Rows"
+}
+
+// A line of stone press-houses stands along the first mile of the Beck, each with a trough as long as a boat, a beam press whose beam is the oldest timber on the floor and a stone chute from the pressing floor to the lip of the nearest sink. The cask stacks in the cellars behind them are racked to the roof, and below every chute the spent skins lie in a heap under a pale cap.
+location "Ottley's Press" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Ottley's Press"
+}
+
+// The bare limestone of the core lies in slabs the size of tables with cracks between them that take a boot to the ankle, smoke bush growing in the cracks and partridges on the dry walls. Where the ground below is hollow the slab rocks underfoot, and the lichen is thickest on the slabs that do not move.
+location "Swale's Pavement" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Swale's Pavement"
+}
+
+// The cave head in the hill above Stannard's is a black dome of rock with a cone of guano under it taller than a house, and in the first gallery of its throat hams and cheeses hang in the draught. The cold breath of the cave comes out in the afternoon and draws in at dusk, and a spider hangs from the roof at the height of a raised lamp.
+location "Carrick's Hollow" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Carrick's Hollow"
+}
+
+// The biggest sink on the floor is a round pit with cliff sides and a floor of soft black soil, cold lying in it as water lies in a bowl, and the Beck falls down the cliff in two leaps by way of a ledge-pool to the lowest pool, where the rock swallows it with a long low drinking sound. At the foot of the stair down from Voss's, beside the lowest pool, the stair into Brandt Cellars goes up into the hill.
+location "The Great Sink" {
+    kind "field"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Great Sink"
+}
+
+// The deepest cellar, farthest into the hill and under the Rows on the far side of the sink, is a long chamber that falls away to a low end, its roof a curtain of stone with a single thread of drip falling from it. The thread has laid flowstone over everything beneath, and in the middle of the floor under it stands what looks like a heap of that stone.
+location "Brandt's Far Cellar" {
+    kind "boss"
+    safe #false
+    level-min 19
+    level-max 19
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The wet tier of Brandt's cellars is row on row of open-headed casks, each with a grey skin on the wine and a grey bloom on the staves, the arches sweating and the air as sharp as a cut lemon in the nose.
+location "Vinegar Cellars" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Vinegar Cellars"
+}
+
+// Brandt's own wine cellar is an arcade of vaults that opens from one to the next, a drip count painted in white on every arch and the numbers rising one by one as the vaults go in, with casks racked along both walls to the keystones.
+location "The Long Vault" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Long Vault"
+}
+
+// The top tier is a stair climbing between landings white to the width of a hand with salt bloom, on the steps, the walls and the rims of the empty casks, and nothing grows on any of it.
+location "The Bloom Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bloom Stair"
+}
+
+edge "floor-17-route-0" {
+    from "Brandt's Parapet"
+    to "Stannard's Cellars"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-1" {
+    from "Brandt's Parapet"
+    to "Treadwell's Rows"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-2" {
+    from "Stannard's Cellars"
+    to "Treadwell's Rows"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-3" {
+    from "Ottley's Press"
+    to "Treadwell's Rows"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-4" {
+    from "Ottley's Press"
+    to "Swale's Pavement"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-5" {
+    from "Swale's Pavement"
+    to "Voss's Sink"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-6" {
+    from "Swale's Pavement"
+    to "The Great Sink"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-7" {
+    from "Carrick's Hollow"
+    to "Stannard's Cellars"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-route-8" {
+    from "The Great Sink"
+    to "Voss's Sink"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-labyrinth-door" {
+    from "The Great Sink"
+    to "Vinegar Cellars"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-17-level-1-stair" {
+    from "The Long Vault"
+    to "Vinegar Cellars"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-17-level-2-stair" {
+    from "The Bloom Stair"
+    to "The Long Vault"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-17-level-3-stair" {
+    from "The Bloom Stair"
+    to "Brandt's Far Cellar"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Brandt's Parapet" {
+    group "Vine Beetle" count=1 weight=20
+    group "Vine Beetle" count=2 weight=13
+    group "Vine Beetle" count=3 weight=6
+    group "Cave Bat" count=2 weight=20
+    group "Cave Bat" count=3 weight=10
+    group "Row Burrower" count=1 weight=30
+}
+
+encounter-table "Treadwell's Rows" {
+    group "Row Burrower" count=1 weight=26
+    group "Row Burrower" count=2 weight=13
+    group "Vine Beetle" count=1 weight=26
+    group "Vine Beetle" count=2 weight=13
+    group "Cave Bat" count=2 weight=20
+}
+
+encounter-table "Ottley's Press" {
+    group "Cellar Centipede" count=1 weight=15
+    group "Cellar Centipede" count=2 weight=10
+    group "Cellar Centipede" count=3 weight=5
+    group "Cave Scorpion" count=1 weight=25
+    group "Cellar Hob" count=1 weight=25
+    group "Cellar Spider" count=1 weight=13
+    group "Cellar Spider" count=2 weight=6
+}
+
+encounter-table "Swale's Pavement" {
+    group "Sink Toad" count=1 weight=35
+    group "Sink Worm" count=1 weight=25
+    group "Cave Scorpion" count=1 weight=25
+    group "Pale Olm" count=1 weight=10
+    group "Pale Olm" count=2 weight=5
+}
+
+encounter-table "Carrick's Hollow" {
+    group "Cave Bat" count=3 weight=26
+    group "Cave Bat" count=4 weight=13
+    group "Karst Spider" count=1 weight=23
+    group "Karst Spider" count=2 weight=11
+    group "Cellar Centipede" count=1 weight=16
+    group "Cellar Centipede" count=2 weight=8
+}
+
+encounter-table "The Great Sink" {
+    group "Pale Olm" count=1 weight=23
+    group "Pale Olm" count=2 weight=11
+    group "Sink Toad" count=1 weight=30
+    group "Sink Worm" count=1 weight=35
+}
+
+encounter-table "Vinegar Cellars" {
+    group "Cellar Spider" count=1 weight=23
+    group "Cellar Spider" count=2 weight=11
+    group "Cellar Centipede" count=1 weight=17
+    group "Cellar Centipede" count=2 weight=11
+    group "Cellar Centipede" count=3 weight=5
+    group "Cellar Hob" count=1 weight=30
+}
+
+encounter-table "The Long Vault" {
+    group "Cellar Hob" count=1 weight=30
+    group "Cave Scorpion" count=1 weight=30
+    group "Cave Bat" count=2 weight=13
+    group "Cave Bat" count=3 weight=6
+    group "Cellar Spider" count=1 weight=13
+    group "Cellar Spider" count=2 weight=6
+}
+
+encounter-table "The Bloom Stair" {
+    group "Salt Beetle" count=1 weight=30
+    group "Salt Beetle" count=2 weight=15
+    group "Crust Lizard" count=1 weight=26
+    group "Crust Lizard" count=2 weight=13
+    group "Cave Bat" count=2 weight=10
+    group "Cave Bat" count=3 weight=5
+}
+

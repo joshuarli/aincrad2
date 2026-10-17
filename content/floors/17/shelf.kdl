@@ -1,0 +1,85 @@
+// Imported from content cards.
+// The shelf of floor 17: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Vinegar Pad" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6100
+        sell-price 1525
+    }
+
+    remedy "Vinegar Pad" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Dark Wine Caudle" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7300
+        sell-price 1825
+    }
+
+    remedy "Dark Wine Caudle" {
+        kind "slow-draught"
+        heals 1370
+    }
+
+    item "Sink Garlic Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6800
+        sell-price 1700
+    }
+
+    remedy "Sink Garlic Draught" {
+        kind "antidote"
+    }
+
+    item "Hush Draught" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 8200
+        sell-price 2050
+    }
+
+    remedy "Hush Draught" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+    }
+
+    item "Pine Resin Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5400
+        sell-price 1350
+    }
+
+    remedy "Pine Resin Flask" {
+        kind "fire-flask"
+    }
+
+    item "Prunings Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6300
+        sell-price 1575
+    }
+
+    remedy "Prunings Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+}
+
+battle {
+    item "vinegar-pad" ability="bind-wound" mirrors-item="Vinegar Pad"
+    item "dark-wine-caudle" ability="drink-slow-draught" mirrors-item="Dark Wine Caudle"
+    item "sink-garlic-draught" ability="drink-antidote" mirrors-item="Sink Garlic Draught"
+    item "hush-draught" ability="drink-nerve" mirrors-item="Hush Draught"
+    item "pine-resin-flask" ability="throw-flask" mirrors-item="Pine Resin Flask"
+    item "prunings-smoke-pot" ability="throw-smoke" mirrors-item="Prunings Smoke Pot"
+}
