@@ -1,0 +1,213 @@
+pack "world"
+
+trap "withy-ford-loop" {
+    location "Lingard's Beck"
+    kind "snare"
+    difficulty 530
+    describe "A loop of split sallow withy laid under the brown water of a rut where the track fords the Beck. A foot goes through it, and the wet withy tightens on the ankle."
+}
+
+trap "cracked-pan-hollow" {
+    location "Lingard's Beck"
+    kind "pit"
+    difficulty 530
+    describe "A hollow in the heather over a pan that a bad burn cracked. The water has gone down through it, and the sand lies over the crack as a skin that holds a step and gives on the next."
+}
+
+trap "skep-shelf-bone-line" {
+    location "Skepper's Rows"
+    kind "alarm"
+    difficulty 580
+    describe "A cord run along the shelf of a row from skep to skep, hung with bone rattles, so that a hand laid on one skep stirs the whole shelf. Nothing set it that anyone has seen."
+}
+
+trap "lip-gravel-skin" {
+    location "The Stone Row"
+    kind "pit"
+    difficulty 580
+    describe "The gravel at the turn of the ridge, which the wind has undercut until a skin of it lies over the drop to the cloud. It takes a step and no more."
+}
+
+trap "black-stump-hole" {
+    location "Fenwick's Rides"
+    kind "pit"
+    difficulty 630
+    describe "A stump burnt out to its roots under the black skin of a new length, so that the ash lies level over a hole as deep as a knee. The ground looks the same on every side of it."
+}
+
+trap "gorse-spring-stem" {
+    location "Whinney's Brake"
+    kind "dart"
+    difficulty 630
+    describe "A gorse stem bent back across the way and held by a juniper peg, which looses its thorns at the height of a shin when the peg is knocked out."
+}
+
+trap "dead-stem-mat" {
+    location "Whinney's Brake"
+    kind "snare"
+    difficulty 680
+    describe "Dead gorse stems laid in a mat across the floor of the brake with the hooks of their thorns all one way. A foot goes in easily and comes out hard."
+}
+
+trap "niche-skep-smoke" {
+    location "Beesley's Garth"
+    kind "gas"
+    difficulty 680
+    describe "An old black skep in its niche with a plug of burnt ling turf still packed in its door. Lifted, it breathes out a smoke that has been waiting in the straw for a long time."
+}
+
+trap "faggot-stack-slide" {
+    location "Ansell Beacon"
+    kind "pit"
+    difficulty 730
+    describe "A bay of furze faggots stacked butt out and gone brittle, with nothing behind them but a shaft. The stack slides under a hand, and takes whoever is leaning on it down with it."
+}
+
+trap "bay-lamp-ledge" {
+    location "Ansell Beacon"
+    kind "snuffer"
+    difficulty 730
+    describe "A rack of faggots built over the ledge where the wardens set their lamp, with a stick wedged under the top course. A light carried under it is put out by a fall of grey furze."
+}
+
+trap "ladder-board-cup" {
+    location "The Warden's Room"
+    kind "alarm"
+    difficulty 780
+    describe "The hinged board over the top of the ladder is hung from a rafter by a cord with a cup of pan-stone pebbles in it. Lifting the board spills the cup down the shaft with a noise that goes up the whole tower."
+}
+
+trap "bare-rung" {
+    location "The Warden's Ladder"
+    kind "pit"
+    difficulty 780
+    describe "A rung between the soot-black ones and the pale, pegged at one end only. It takes a hand and a foot and turns under the second."
+}
+
+trap "grain-dust-drift" {
+    location "The Warden's Ladder"
+    kind "gas"
+    difficulty 780
+    describe "A drift of the pale dust that is not sand, lying in a corner of the shaft beside the rungs and light enough to lift on a breath. A hand on the rung beside it sends it up in a cloud that takes the breath out of whoever is climbing."
+}
+
+hidden-room "keepers-sod-hut" {
+    location "Skepper's Rows"
+    difficulty 1330
+    describe "A sod hut built into the back of a row behind the last shelf, where a keeper slept in the robbing week. The hearth is cold and the floor is dry sand. Six can lie in it."
+    rest
+}
+
+hidden-room "garth-fortieth-niche" {
+    location "Beesley's Garth"
+    difficulty 1380
+    describe "The hollow behind the skep in the fortieth niche, where a pan-stone lid has been packed with clay. A little col lies in it, in a purse gone as hard as the pan."
+    cache col=1471
+}
+
+hidden-room "sandiford-slack" {
+    location "Fenwick's Rides"
+    difficulty 1280
+    describe "The slack between two ridges of loose white sand, with a pool lying flat and black in the bottom of it. The wind cannot get in. The only sound is sand running off a ridge a grain at a time."
+    quiet
+}
+
+hidden-room "hornet-heart" {
+    location "Whinney's Brake"
+    difficulty 1480
+    describe "The hollow heart of an old gorse stem as thick as a thigh, hung with grey paper from root to crown. The note of it is a long way down."
+    lair "Heath Hornet" count=3
+}
+
+chance-at "Lingard's Beck" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Skepper's Rows" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Stone Row" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Fenwick's Rides" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Whinney's Brake" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Beesley's Garth" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "Ansell Beacon" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Warden's Room" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Warden's Ladder" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chest "rows-back-wall-box" {
+    location "Skepper's Rows"
+    describe "A box of juniper board is let into the sod of the back wall of a row behind the shelf, with a skep set in front of it that nobody has robbed."
+    searching-min 780
+    book "The Wright's Juniper"
+    col 7013
+}
+
+chest "beck-alder-root-box" {
+    location "Lingard's Beck"
+    describe "A case of red leather is wedged among the roots of an alder where the bank has been undercut, with the Beck running brown over the lip of it."
+    searching-min 940
+    book "Two Hides, One Seam"
+    col 13149
+}
+
+chest "warden-s-room-bench-box" {
+    location "The Warden's Room"
+    describe "A box is let into the stone under the bench below the one sill worn smooth, behind a board that looks like part of the seat."
+    searching-min 1020
+    book "Under the First Stone"
+    col 19285
+}
+
+chest "rides-black-stump-tin" {
+    location "Fenwick's Rides"
+    describe "A tin box lies in the hollow of a charred stump on the oldest of the lengths, its lid welded to the rim by fire and cracked open since with a blow."
+    searching-min 1080
+    col 25425
+}
+
+chest "garth-fortieth-niche-box" {
+    location "Beesley's Garth"
+    describe "A pay box of pan-stone is mortared into the back of the niche that is nearest the gate, under an old skep, with its lid worn white by one hand."
+    searching-min 1160
+    col 31559
+}
+
+chest "ladder-hatch-pay-box" {
+    location "The Warden's Ladder"
+    describe "The warden's pay box is nailed under the hatch at the head of the ladder, on the side that the pin is not drawn from."
+    searching-min 1170
+    gear "Pan-Plated Cap"
+    col 43831
+}

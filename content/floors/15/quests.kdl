@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Keepers' Mace" {
+    location "Jessop's Green"
+    needs "Skep Hob's Smoke Pot"
+    quantity 1
+    reward "Smoke-Pot Mace"
+}

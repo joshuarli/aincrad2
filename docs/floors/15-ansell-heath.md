@@ -397,7 +397,7 @@ Design reasons the content does not state:
 town: the **Sand Hare** (Field Hare), about all day and all year, on the swells round the
 Green; the **Burn Grouse** (Game Bird), on the newest lengths round Fenwick's Stone; the
 **Heath Hind** (Venison, wants the Hunting Bow), on the green lengths from a month after the
-burn until the frost. Fish of the three waters: Rise Minnow and Rise Bullhead; Tea Trout, Beck
+burn until the frost. Fish of the three waters: Pit Minnow and Pit Bullhead; Tea Trout, Beck
 Eel, Sand Loach and Beck Lamprey; Mere Perch, Mere Crucian and Mere Pike; and the legends The
 Bran Trout and Heathcote's Pike. Ingredients for the judgement table: Skep Honey (sweet, safe
 raw); Ling Bells (safe raw, for ale); Gorse Blossom (safe raw) and its double Broom Bloom
