@@ -290,20 +290,40 @@ Every step builds against the tree as it stands, so the order is the order below
      part defines; a doctrine is one the tree has; a creature kind is a tag the tree's creatures
      carry or a body plan of the tree or the part; a status goes on a target if it binds, tires, saps or
      hurts and on its user if it does none of these.
-3. **The floor's own files, by hand, before its cards.** They must build without the cards, so they
-   name nothing a card makes:
-   - `floors/<n>/town.kdl`: its towns or villages, the stair `floor-<n>-stair` from the boss room of
-     the floor below (the tree builds only if every place is walked to from the start), and its
-     vendors, one a smith. The vendors' stock is not written here: the import puts the cards'
-     weapons, armor, remedies and field tools on their counters.
+3. **The floor's own files, by hand, before its cards.** The import tries what it writes on a copy
+   of the tree with the floor held and touches the tree only if that builds, so these files must
+   build with none of the floor's cards yet. They name nothing a card makes. Each rule below is a
+   build failure the order avoids:
+   - `floors/<n>/town.kdl`: the `floor-life` block (weather, `weather-note`, `scarce`) with no
+     `tempering-key`; each town or village as a `location` and a `town` block; the stair
+     `floor-<n>-stair` from the boss room of the floor below; its vendors, one a smith. The vendors'
+     stock is not written here beyond what a town sells by hand: the import puts the cards' weapons,
+     armor, remedies and field tools on their counters.
+     - *A second settlement needs a road of its own.* Write an `edge` from the first town to it
+       (floor 11's `floor-11-fold-road`). The cards' zones only exist after the import and join one
+       town the tree holds, so without the hand road the build stops at `location graph is
+       disconnected from the start`, and so does the import's trial build.
+     - *`house-dish` and `house-drink` must name things that exist.* In `items.kdl` the dish is an
+       `item` of kind `food` and a `dish` block (`savour`, `price`), the drink an `item` of kind
+       `drink` and a `drink` block (`kind`, `strength`). Without the `item` the build stops at
+       `unknown item <name>`, without the block at `its house-dish <name> is not a dish`. Their
+       recipes belong in `larder.kdl`, which is written after the import.
    - `floors/<n>/items.kdl` and `workshop.kdl`: the materials its creatures leave (`item` with
      `kind "material"`, and a `material` of the same name with its stock and worth) and its other
-     items. The import writes `gear.kdl` for the cards' weapons and armor, so `items.kdl` stays the
-     lane's.
+     items. The item of a key (`kind "key"`) may be written now; its `key` block may not (below).
+     The import writes `gear.kdl` for the cards' weapons and armor, so `items.kdl` stays the lane's.
+   - `floors/<n>/dwellings.kdl`: its rooms, leases and deeds need only their town, so they may be
+     written now. A dwelling with `feature "garden"` and no `plot` stops the build at `dwelling <name>
+     has a garden and no plot`, and a `plot` for a dwelling without the feature at `plot <name> is the
+     one garden of a dwelling with a garden`, so the feature in `dwellings.kdl` and the plot in
+     `gardens.kdl` are written in one change or not at all. A dwelling of a card (`lodgings.kdl`)
+     can never have one, since its plot would need a dwelling the import has not yet written; the
+     check refuses the feature on a card.
    - The tree must then build with the floor held: `a2-cardinal build` of a copy whose `pack.kdl`
      lists floors 1 to `<n>`, which `scripts/floor-check.sh <n>` does before it reports what the floor
      still lacks. The check and the import read the tree the same way, with every floor it holds a
-     directory for built, listed in `pack.kdl` or not.
+     directory for built, listed in `pack.kdl` or not. The check of the cards (step 4) reads these
+     files too and stops at `the tree holds no floor <n>` without them.
 4. **The floor's cards**, in `content/cards/pack-<n>/`: `floor-<n>-bestiary.json`,
    `floor-<n>-country.json` and `floor-<n>-places.json`, in that order.
    - *bestiary*: the floor's ordinary creatures (13 a floor from 11 to 30, fewer above, the
@@ -311,15 +331,17 @@ Every step builds against the tree as it stands, so the order is the order below
      no field boss), a `move` card for each move a creature or boss has (2 for a
      creature, 5 for a field boss, 9 for a floor boss), and the field boss's trophy weapon or armor.
      The floor boss is the boss fought at the floor boss's level, the field boss the one a level
-     below, as `a2_content::ladder` gives both.
+     below, as `a2_content::ladder` gives both. No creature says what it resists or is weak to
+     (`resists` and `weak_to` are `[]`): the battle pack has no place for it, so the import refuses
+     the card; the difference is the creature's `hide`.
    - *country*: the open zones, the zone of the floor boss's room (`kind` `boss-room`, with no way
      written and not counted among the open zones: the stair from the last level reaches it), the
      plain weapons its smith sells and two plain armors. A way to a town the tree holds names the
      town's id; two zones of the pack write a way from both ends with the same minutes; one zone
      leads to the first level of the labyrinth.
    - *places*: the three levels of the labyrinth (the first takes the labyrinth's id and is barred by
-     the field boss), a `zone-ground` for each open zone, one `creature-kinds` card, four remedies,
-     two field tools and the let rooms and leases with their beds. A dwelling has no `garden`: its
+     the field boss), a `zone-ground` for each open zone, one `creature-kinds` card, four remedies
+     of four different kinds, two field tools and the let rooms and leases with their beds. A dwelling has no `garden`: its
      plot is a hand file that needs the dwelling, and the dwelling needs the plot, so take
      `lodgings.kdl` over by hand when a lane adds gardens.
    - Check: `a2-cards check-cards content/cards/<stratum> content/cards/pack-<n> --world W --battle W`.
@@ -333,11 +355,20 @@ Every step builds against the tree as it stands, so the order is the order below
    floor: `world.kdl` (open zones, the boss room, the ways between them and the groups met), `bestiary/<creature>.kdl`,
    `boss.kdl` and `field-boss.kdl`, `gear.kdl`, `labyrinth.kdl`, `shelf.kdl` (remedies and tools),
    `stock.kdl` (what the tree's vendors sell of them), `making.kdl` and `lodgings.kdl`.
-   Importing again writes the same files.
-6. **The rest by hand**, which names what the cards made, so after the import: `dungeon.kdl`,
-   `codex.kdl`, `whimsy-codex.kdl`, `whimsy-larder.kdl`, `moments.kdl`, `larder.kdl`, `dwellings.kdl`,
-   `waters.kdl`, `game.kdl`, `gardens.kdl`, `library.kdl` and `quests.kdl`. `scripts/floor-check.sh <n>`
-   lists what is missing and reports `codex-gaps`.
+   Importing again writes the same files. The check can be run again on the imported tree and says the
+   same as before the import: what the import wrote (the plain weapons on the smith's counter, the cues
+   of the weapon types it defined) is not counted as what the floor had before the cards.
+6. **The rest by hand**, which names what the cards made, so after the import:
+   - In `town.kdl`, the `tempering-key` lines of `floor-life`, and each `vista`, which names a place
+     of the cards' zones (before the import the build stops at `unknown location <name>`); an
+     `errand` that asks only for materials of `items.kdl` builds before the import. In `workshop.kdl`, the `key`
+     blocks: each names a creature or a boss and a part (`from how="drop" id="<creature>"`, `from
+     how="boss-part" id="<boss>"`), which exist only after the import (`unknown boss <name>`). A
+     `tempering-key` before its `key` block stops the build at `its tempering-key <name> is not a
+     key`, so the two are written together.
+   - Then `dungeon.kdl`, `codex.kdl`, `whimsy-codex.kdl`, `whimsy-larder.kdl`, `moments.kdl`,
+     `larder.kdl`, `waters.kdl`, `game.kdl`, `gardens.kdl`, `library.kdl` and `quests.kdl`.
+     `scripts/floor-check.sh <n>` lists what is missing and reports `codex-gaps`.
 
 Floors 1 to 10 keep their arsenal packs and the old rules. `docs/battle/AUTHORING.md` is the guide
 to writing the KDL a card cannot say.

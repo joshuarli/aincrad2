@@ -1,6 +1,6 @@
 The exact shape of a part. A part is one JSON object:
 
-- `part` (string): `shared`, or `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
+- `part` (string): `shared`, or `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`. A part of a floor written as a frontier pack (every floor above the tenth) adds the half it holds, `-bestiary`, `-country` or `-places`: `floor-11-bestiary`, `floor-100-places`.
 - `cards` (list of cards): the cards of the part, each one of the kinds below.
 
 Rules that hold everywhere:
