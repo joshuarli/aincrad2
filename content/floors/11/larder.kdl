@@ -1,0 +1,340 @@
+world {
+    item "Down Mutton" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 505
+        sell-price 126
+    }
+
+    ingredient "Down Mutton" {
+        group "red-meat"
+        from how="drop" id="Down Ewe"
+        raw-risk "food-poisoned"
+    }
+
+    item "Hung Mutton" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 650
+        sell-price 162
+    }
+
+    ingredient "Hung Mutton" {
+        group "red-meat"
+        from how="quest" id="fleece-by-the-weight"
+    }
+
+    item "Flour Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 216
+        sell-price 54
+    }
+
+    ingredient "Flour Paste Bait" {
+        group "bait"
+        from how="shop" id="taft-general"
+    }
+
+    item "Bourne Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 216
+        sell-price 54
+    }
+
+    ingredient "Bourne Shrimp Bait" {
+        group "bait"
+        from how="forage" id="Ledgard's Walk"
+    }
+
+    item "Mutton Fat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 216
+        sell-price 54
+    }
+
+    ingredient "Mutton Fat Bait" {
+        group "bait"
+        from how="drop" id="Down Ewe"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "taft-mutton-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Taft Mutton Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Down Mutton" 2
+        ingredient "Down Thyme" 1
+        ingredient "Juniper Berries" 1
+        ingredient "Turnips" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Shearing Supper"
+    }
+
+    recipe "fold-tench-in-cress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fold Tench in Cress" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Pond Tench" 2
+        ingredient "Bourne Cress" 2
+        ingredient "Salt" 1
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Shearing Supper"
+    }
+
+    item "Hare with Thyme" {
+        rarity "common"
+        kind "food"
+        buy-price 2880
+        sell-price 720
+    }
+
+    dish "Hare with Thyme" {
+        savour "red-meat"
+        price 2880
+    }
+
+    recipe "hare-with-thyme" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Thyme" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Down Thyme" 1
+        ingredient "Turnips" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Shearing Supper"
+    }
+
+    item "Grayling in Thyme" {
+        rarity "common"
+        kind "food"
+        buy-price 2750
+        sell-price 687
+    }
+
+    dish "Grayling in Thyme" {
+        savour "fish"
+        price 2750
+    }
+
+    recipe "grayling-in-thyme" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Grayling in Thyme" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Bourne Grayling" 2
+        ingredient "Down Thyme" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Shearing Supper"
+    }
+
+    item "Washpool Chub Pasty" {
+        rarity "common"
+        kind "food"
+        buy-price 2600
+        sell-price 650
+    }
+
+    dish "Washpool Chub Pasty" {
+        savour "grain"
+        price 2600
+    }
+
+    recipe "washpool-chub-pasty" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Washpool Chub Pasty" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Washpool Chub" 2
+        ingredient "Flour" 2
+        ingredient "Garden Sage" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Shearing Supper"
+    }
+
+    item "Turnip and Sage Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 520
+        sell-price 130
+    }
+
+    dish "Turnip and Sage Pottage" {
+        savour "greens"
+        price 520
+    }
+
+    recipe "turnip-and-sage-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Turnip and Sage Pottage" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Turnips" 3
+        ingredient "Broad Beans" 2
+        ingredient "Garden Sage" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Shearing Supper"
+    }
+
+    item "Spit-Roast Wheatear" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 8500
+        sell-price 2125
+    }
+
+    dish "Spit-Roast Wheatear" {
+        savour "red-meat"
+        price 8500
+    }
+
+    recipe "spit-roast-wheatear" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Spit-Roast Wheatear" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Salad Burnet" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Shearing Supper"
+    }
+
+    item "Roe Haunch in Juniper" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 9100
+        sell-price 2275
+    }
+
+    dish "Roe Haunch in Juniper" {
+        savour "red-meat"
+        price 9100
+    }
+
+    recipe "roe-haunch-in-juniper" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Roe Haunch in Juniper" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Venison" 2
+        ingredient "Juniper Berries" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Shearing Supper"
+    }
+
+    item "Lamprey Pie" {
+        rarity "rare"
+        kind "food"
+        buy-price 14400
+        sell-price 3600
+    }
+
+    dish "Lamprey Pie" {
+        savour "fish"
+        price 14400
+    }
+
+    recipe "lamprey-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Lamprey Pie" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Silt Lamprey" 2
+        ingredient "Flour" 3
+        ingredient "Down Thyme" 1
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Shearing Supper"
+    }
+
+    item "The Wool Beam Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 14400
+        sell-price 3600
+    }
+
+    dish "The Wool Beam Table" {
+        savour "fish"
+        price 14400
+    }
+
+    recipe "the-wool-beam-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Wool Beam Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Ferrar's Tench" 1
+        ingredient "Dry-Year Trout" 1
+        ingredient "Down Mutton" 3
+        ingredient "Down Thyme" 2
+        ingredient "Juniper Berries" 2
+        ingredient "Turnips" 4
+        servings 12
+        in-book "The Shearing Supper"
+    }
+
+    recipe "taft-cowslip-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Taft Cowslip Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Cowslip" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Thyme and Comfrey"
+    }
+
+    recipe "fold-elderflower-cordial" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Fold Elderflower Cordial" qty=1
+        difficulty 452
+        minutes 15
+        ingredient "Elderflower" 3
+        ingredient "Sugar" 2
+        in-book "Thyme and Comfrey"
+    }
+
+}

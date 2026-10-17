@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -442,5 +442,38 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
+Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
+Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
+Cowslip	sweet	11	safe-raw				Safe raw; analogue: cowslip flowers
+Bourne Cress	greens	11	dangerous-unless-prepared	food-poisoned	250	cook-through	Cress cut from running water can carry liver-fluke cysts, and it is cooked before it is eaten.
+Kingcup	greens	11	poisonous-raw	food-poisoned		none	Kingcup is a marsh marigold whose raw leaf blisters the mouth, and its irritant is not cooked out.
+Turf Mushroom	mushroom	11	poisonous-raw	food-poisoned		cook-through	Turf mushrooms are good on the fire but carry a gut irritant that makes a raw one sickening, and they are eaten only cooked through.
+Yellow Stainer	mushroom	11	poisonous-raw	food-poisoned		none	The yellow stainer is a field-mushroom look-alike whose gut irritant is not cooked out.
+Ring Mushroom	mushroom	11	poisonous-raw	food-poisoned		cook-through	Ring mushrooms are tough raw and carry an irritant that only a long cook removes.
+Fool's Funnel	mushroom	11	poisonous-raw	violent-sickness		none	The fool's funnel is a pale ring-mushroom look-alike whose muscarine brings on sweating and vomiting, however it is cooked.
+Elderflower	sweet	11	safe-raw				Safe raw; analogue: elderflower
+Dwarf Elder	sweet	11	poisonous-raw	violent-sickness		none	Dwarf elder is the low stalk-elder whose flowers and berries purge violently, and cooking does not take the harm out.
+Mullein Leaf	greens	11	safe-raw				Safe raw; analogue: mullein leaf
+Blackberries	fruit	11	safe-raw				Safe raw; analogue: blackberries
+Dwale	fruit	11	poisonous-raw	poisoning		none	Dwale is deadly nightshade, and its berries are as poisonous cooked as raw.
+Sloes	fruit	11	safe-raw				Safe raw; analogue: sloes (astringent until the frost has been on them)
+Cobnuts	grain	11	safe-raw				Safe raw; analogue: hazelnut
+Juniper Berries	spice	11	safe-raw				Safe raw; analogue: juniper berry (spice amount)
+Down Mutton	red-meat	11	dangerous-unless-prepared	food-poisoned		cook-through	Uncured meat carries gut germs and must be cooked through, or cured.
+Hung Mutton	red-meat	11	safe-raw				Safe raw; analogue: air-dried mutton
+Flour Paste Bait	bait	11	safe-raw				Safe raw; analogue: flour-and-water dough bait
+Bourne Shrimp Bait	bait	11	safe-raw				Safe raw; analogue: freshwater shrimp
+Mutton Fat Bait	bait	11	dangerous-unless-prepared	food-poisoned		cook-through	Raw animal fat carries gut germs and is not eaten uncooked.
+Bourne Minnow	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Stone Bullhead	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bourne Gudgeon	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Rudd	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Washpool Chub	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pond Tench	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bourne Grayling	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bourne Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Silt Lamprey	fish	11	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw lamprey blood holds a toxin that sickens, which cooking breaks down, so a lamprey is never eaten raw.
+Ferrar's Tench	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Dry-Year Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

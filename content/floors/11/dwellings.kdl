@@ -91,6 +91,7 @@ dwelling "The Turnip Garth" {
     comfort 3
     feature "kitchen"
     feature "larder"
+    feature "garden"
     furnish-slots 6
     describe "A house at the foot of Taft with a walled garth behind it where turnips, broad beans, cabbage and sage are grown, and thyme and burnet sown in beds by the door."
     drawback "The garth wall is flint and flint keeps the frost, so the garth is the last in Taft to thaw and the first to freeze."
@@ -120,6 +121,7 @@ dwelling "The Chalk Pit House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The house at the lip of Taft's chalk pit, built of the first blocks cut from it, with a walled garth, a cellar dug down into the chalk, a kitchen, a bench, and a window over the whole town."
     drawback "The pit is the town's quarry and the cutters work the face below the house, so it shakes whenever they take out a block."

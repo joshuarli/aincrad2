@@ -1,0 +1,131 @@
+pack "world"
+
+plot "The Turnip Garth" {
+    dwelling "The Turnip Garth"
+    area 5
+    soil "loam"
+}
+
+plot "The Chalk Pit House" {
+    dwelling "The Chalk Pit House"
+    area 4
+    soil "stony"
+}
+
+plot "Taft allotment 1" {
+    location "Taft"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Taft allotment 2" {
+    location "Taft"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Taft allotment 3" {
+    location "Taft"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Ferrar's Fold allotment 1" {
+    location "Ferrar's Fold"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Ferrar's Fold allotment 2" {
+    location "Ferrar's Fold"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Ferrar's Fold allotment 3" {
+    location "Ferrar's Fold"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Thyme Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Burnet Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Cowslip Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Elder Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+crop "Down Thyme" {
+    seed "Thyme Seed"
+    days 30
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=500
+    hardy #true
+    thirst 7
+    blight 6
+}
+
+crop "Salad Burnet" {
+    seed "Burnet Seed"
+    days 28
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 6
+    blight 8
+}
+
+crop "Cowslip" {
+    seed "Cowslip Roots"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=600
+    season "autumn" yield=500
+    thirst 5
+    blight 12
+}
+
+crop "Elderflower" {
+    seed "Elder Cuttings"
+    days 60
+    yield 2
+    season "spring" yield=900
+    season "summer" yield=1000
+    thirst 4
+    blight 10
+    stray "Dwarf Elder" chance=120
+}

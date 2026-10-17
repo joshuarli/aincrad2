@@ -1,0 +1,32 @@
+pack "world"
+
+game "Down Hare" {
+    location "Ledgard's Walk"
+    meat "Field Hare"
+    stock 14
+    regrow 3
+    wariness 140
+    hide 1
+}
+
+game "Down Wheatear" {
+    location "Ledgard's Walk"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 210
+    season "spring"
+    season "summer"
+}
+
+game "Thicket Roe" {
+    location "Havelock's Brow"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 380
+    hide 3
+    bone 2
+    from-hour 5
+    to-hour 8
+}

@@ -100,26 +100,29 @@ vista "The Bourne Posts" {
 errand "the-year-s-strap" {
     title "The Year's Strap"
     giver "Taft"
-    summary "The strap for the year's bell is cut at the long board before the shearing, and the cutter has used his last good hide. He pays for four lengths of Whited Hide, and for two rivets to mend last year's bell."
+    summary "The strap for the year's bell is cut at the long board before the shearing, and the cutter has used his last good hide. He pays for four lengths of Whited Hide, and for two rivets to mend last year's bell, and gives the bell's old clapper to whoever brings them."
     needs "Whited Hide" 4
     needs "Bell Rivet" 2
+    reward-key "Bell Clapper"
     reward-col 2700
 }
 
 errand "fleece-by-the-weight" {
     title "Fleece by the Weight"
     giver "Ferrar's Fold"
-    summary "The weigher at the Fold is short of fleece for the sorting floor before the flocks come in, and pays by the weight for what the ewes of the downs have left on the turf and the thorn."
+    summary "The weigher at the Fold is short of fleece for the sorting floor before the flocks come in, and pays by the weight for what the ewes of the downs have left on the turf and the thorn, with a side of the Fold's own hung mutton."
     needs "Down Fleece" 8
+    reward-ingredient "Hung Mutton"
     reward-col 3600
 }
 
 errand "iron-for-the-smith" {
     title "Iron for the Smith"
     giver "Taft"
-    summary "Taft's smith grinds shear blades to slivers and has no iron left to draw. He pays for three blades and three crook-irons taken out of the dead on the barrow tops, which are the only iron the floor has of its own."
+    summary "Taft's smith grinds shear blades to slivers and has no iron left to draw. He pays for three blades and three crook-irons taken out of the dead on the barrow tops, which are the only iron the floor has of its own, and lends the pattern of the Taft bell, which every bell on the floor keeps."
     needs "Shear Blade" 3
     needs "Crook Iron" 3
+    reward-book "The Pattern of the Bell"
     reward-col 3900
 }
 
@@ -149,6 +152,10 @@ vendor "taft-grocer" {
     stock "Seed Beans" price=5
     stock "Sage Seed" price=5
     stock "Comfrey Root" price=6
+    stock "Thyme Seed" price=4
+    stock "Burnet Seed" price=4
+    stock "Cowslip Roots" price=6
+    stock "Elder Cuttings" price=7
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -203,10 +210,23 @@ vendor "ferrars-fold-grocer" {
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Sage Seed" price=5
+    stock "Thyme Seed" price=4
+    stock "Burnet Seed" price=4
+    stock "Cowslip Roots" price=6
+    stock "Elder Cuttings" price=7
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "taft-general" {
+    stock "Flour Paste Bait" price=216
+    stock "A Smith without Iron" price=7212
+    stock "A Hand for Wool" price=5050
+    stock "The Shearing Supper" price=4327
+    stock "Thyme and Comfrey" price=5049
+    stock "The Downs and Their Waters" price=2885
 }
