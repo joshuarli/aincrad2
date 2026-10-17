@@ -1,0 +1,101 @@
+world {
+    material "Hornet Red Chitin" {
+        stock "bone"
+        worth 50
+    }
+
+    material "Mason Wasp Wing" {
+        stock "fibre"
+        worth 52
+    }
+
+    material "Fig Nest Paper" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Flying-Fox Fur" {
+        stock "hide"
+        worth 56
+    }
+
+    material "Fig Moth Scale" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Windfall Boar Hide" {
+        stock "hide"
+        worth 60
+    }
+
+    material "Brown Adder Skin" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Channel Snake Scale" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Stair Frog Skin" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Black Newt Skin" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Hornet Sting" {
+        stock "bone"
+        worth 92
+    }
+
+    material "Mason Wasp Sting" {
+        stock "bone"
+        worth 96
+    }
+
+    material "Fig Nest Stalk" {
+        stock "wood"
+        worth 100
+    }
+
+    material "Flying-Fox Wing Skin" {
+        stock "hide"
+        worth 104
+    }
+
+    material "Hawk Moth Tongue" {
+        stock "fibre"
+        worth 108
+    }
+
+    material "Sour Boar Tusk" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Wall Boar Bristle" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Mender's Bar End" {
+        stock "metal"
+        worth 150
+    }
+
+    material "Wall Adder Fang" {
+        stock "bone"
+        worth 124
+    }
+
+    material "Leaf-Green Snakeskin" {
+        stock "hide"
+        worth 128
+    }
+}

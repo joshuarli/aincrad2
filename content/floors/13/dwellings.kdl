@@ -1,0 +1,115 @@
+pack "world"
+
+dwelling "The Almond Cracker's Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 13700
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room beside the cracking floor where the almonds of the drop are split on stone blocks, with a bench under the window and a drift of broken shell in the angle of the walls that no sweeping has ever got out."
+    drawback "Cracking begins when the shadow of the wall leaves the yard and every blow of the mallets comes through the floor."
+}
+
+dwelling "The Fig-Leaf Cutter's Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 16300
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A narrow room over the cutter's table where fig leaves are twisted to cones for the weighing of salt, with a rack across the beams where the green leaves hang to wilt and a smell of the milk of the fig that is in the wood of the walls."
+    drawback "The leaves are cut green and the milk of the fig blisters the lips, so the tenant does not touch his face when the cutting is on."
+}
+
+dwelling "The Trestle Room" {
+    location "Venn's Yard"
+    rung "let-room"
+    rent-weekly 22300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room above the long row of trestles at the broad end of the yard, with a window from which the lowest wall and the white of the cloud beyond it are in sight, and the wind from the rim comes in clean and steady."
+    drawback "The wind that comes in at the window rattles every loose tray on the trestles below it and does not drop day or night."
+}
+
+dwelling "The Spout Room" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 12600
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A chamber in the wall at the foot of one of the stone spouts, where the water drops into its bowl and the bowl answers with its hollow note, a short flat sound like a hen in a barn."
+    drawback "The bowl answers at every hour of the night, and the note is not the same as that of the bowl at the next wall."
+}
+
+dwelling "The Coping Stair Room" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 18900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the head of the stair that goes up through the thickness of the wall to its coping, with a slit window onto the strip below and the cut stone of the steps worn to a dish in the middle."
+    drawback "A mender goes up the stair at first light tapping every coping with a cane, and the sound comes down the shaft into the room."
+}
+
+dwelling "The Mortar Room" {
+    location "Lisle's Wall"
+    rung "let-room"
+    rent-weekly 24800
+    beds 2
+    comfort 4
+    feature "bench"
+    furnish-slots 4
+    describe "A warm room behind the hearth where the menders mix the clay and lime that goes in the joints of the wall, with a bench along the chimney side and the grey dust of a hundred mixings in the grain of the beams."
+    drawback "The mortar is mixed at dawn in a trough under the window and the lime dust gets into the bed and into the throat."
+}
+
+dwelling "The Kiln-House Lodge" {
+    location "Venn's Yard"
+    rung "lease"
+    rent-weekly 101300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "forge"
+    furnish-slots 6
+    describe "The old kiln-house where the stair from below comes up, let by the half: a low vaulted hall with a kitchen at one end and a small forge in the arch where the carters' bars were straightened, and a cool larder cut into the hill beside the stair."
+    drawback "Everyone who climbs the stair from the floor below comes out in the hall, and the carters want the forge at all hours."
+}
+
+dwelling "The Wall Warden's Lodging" {
+    location "Lisle's Wall"
+    rung "lease"
+    rent-weekly 114700
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "bench"
+    feature "view"
+    furnish-slots 6
+    describe "A double-faced house in the thickness of the wall, built round its own length of the chimney core, with a kitchen on the outer face, a bench along the inner one and a window that looks out over the whole hill to the cloud."
+    drawback "The house stands in the highest wall anyone still mends and the next fall, when it comes, will come down on the strip it is built over."
+}
+
+dwelling "The Foot Wall House" {
+    location "Venn's Yard"
+    rung "deed"
+    price 9382000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house built against the lowest wall on the floor, from the stones of the first fall of that wall, with a cellar under it cut into the hill, a kitchen with an oven, a bench and a window over the Spill and the cloud beyond it."
+    drawback "The wall behind the house is the one that stands over the Spill, and when the drop comes the whole floor's fruit is carried past the door."
+}

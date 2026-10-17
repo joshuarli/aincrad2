@@ -1,0 +1,159 @@
+pack "world"
+
+floor-life "13" {
+    weather "clear" 250
+    weather "wind" 220
+    weather "overcast" 170
+    weather "heat" 140
+    weather "rain" 140
+    weather "fog" 80
+    weather-note "In the dry weeks a fine brown dust comes over the rim from the cut faces above and browns the light, and in the weeks after the drop every path is a skin of crushed fruit that sticks to a boot and draws wasps."
+    scarce "wood"
+}
+
+location "Venn's Yard" {
+    kind "town"
+    safe #true
+    level-min 13
+    level-max 13
+    inn-price 1988
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Lisle's Wall" {
+    kind "village"
+    safe #true
+    level-min 13
+    level-max 13
+    inn-price 1988
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-13-stair" {
+    from "Corbet Great Chamber"
+    to "Venn's Yard"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-13-wall-road" {
+    from "Venn's Yard"
+    to "Lisle's Wall"
+    minutes 75
+    hidden #false
+    encounter-rate 0
+}
+
+town "Venn's Yard" {
+    tavern "The Tray Room"
+    describe "The tables are drying trays laid on trestles, cane with a raised lip, scrubbed pale; in the week after the drop the same trays are carried out to the yard for the split figs, and the room is not laid again until they come back."
+    house-dish "Yard Fig and Almond Bar"
+    house-drink "Yard Fig Wine"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Lisle's Wall" {
+    tavern "The Throughstone"
+    describe "One chamber of the wall goes through from face to face, a stone passage with a lamp in a niche and a bench down each side, and it is the only place in the village that has daylight from both ways."
+    house-dish "Lisle Bay Snails"
+    house-drink "Wall Weep Water"
+    kitchen-fee 6
+    market-day 4
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+vendor "venns-yard-tavern" {
+    location "Venn's Yard"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Table Wine" price=40
+    stock "Yard Fig Wine" price=640
+}
+
+vendor "venns-yard-grocer" {
+    location "Venn's Yard"
+    smith #false
+    stock "Flour" price=11
+    stock "Salt" price=16
+    stock "Cooking Oil" price=6
+    stock "Vinegar" price=5
+    stock "Leaven" price=5
+    stock "Black Pepper" price=14
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "venns-yard-smith" {
+    location "Venn's Yard"
+    smith #true
+}
+
+vendor "venns-yard-armorer" {
+    location "Venn's Yard"
+    smith #false
+}
+
+vendor "venns-yard-general" {
+    location "Venn's Yard"
+    smith #false
+    stock "Weep Draught" price=5964
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "venns-yard-apothecary" {
+    location "Venn's Yard"
+    smith #false
+}
+
+vendor "lisles-wall-tavern" {
+    location "Lisle's Wall"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Wall Weep Water" price=440
+}
+
+vendor "lisles-wall-grocer" {
+    location "Lisle's Wall"
+    smith #false
+    stock "Flour" price=12
+    stock "Salt" price=17
+    stock "Cooking Oil" price=6
+    stock "Vinegar" price=5
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Seed Beans" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
