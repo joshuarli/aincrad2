@@ -152,7 +152,6 @@ vendor "wykes-landing-grocer" {
     stock "Turnip Seed" price=3
     stock "Kale Seed" price=4
     stock "Moss Berry Runners" price=7
-    stock "Bogbean Rhizomes" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -207,7 +206,6 @@ vendor "carews-stack-grocer" {
     stock "Turnip Seed" price=3
     stock "Kale Seed" price=4
     stock "Moss Berry Runners" price=7
-    stock "Bogbean Rhizomes" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220

@@ -68,13 +68,6 @@ item "Moss Berry Runners" {
     sell-price 1
 }
 
-item "Bogbean Rhizomes" {
-    rarity "common"
-    kind "seed"
-    buy-price 6
-    sell-price 1
-}
-
 crop "Landing Kale" {
     seed "Kale Seed"
     days 45
@@ -95,15 +88,4 @@ crop "Moss Berries" {
     season "summer" yield=900
     thirst 9
     blight 8
-}
-
-crop "Bogbean Leaf" {
-    seed "Bogbean Rhizomes"
-    days 50
-    yield 3
-    season "spring" yield=1000
-    season "summer" yield=1000
-    season "autumn" yield=600
-    thirst 10
-    blight 10
 }
