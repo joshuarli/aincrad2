@@ -611,8 +611,7 @@ read by the ox plan as a part on a pair; if the engine's group cannot share a pa
 **CASTLE.md section 5 and the spine's kin column** take the lineages of section 3: each floor of 91 to 99 stands in the rows its hooks
 belong to, hobs read 92 and kobolds 91 and 96, and the bull-men and snake-folk rows read 91 where they had waited for the Crown. The
 kin column drops what this page does not write: the mantis, weasel and frog of 92, the cat and bear of 93, the bats and wasps of 95, the
-stone-eaters of 96, the spiders and passers of 97, the crocodile and great bird of 98 and the seal of 99. The statues and keepers row
-takes 100 with the book of floor 100.
+stone-eaters of 96, the spiders and passers of 97, the crocodile and great bird of 98 and the seal of 99.
 
 ## 8. What the towers show
 
