@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 27 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "ronbaru-apothecary" {
+    stock "Terebinth Bandage" price=8700
+    stock "Squab Broth" price=8300
+    stock "Resin Sting Salve" price=15800
+    stock "Cistern Cold Cloth" price=19400
+    stock "Lamp Oil Flask" price=8500
+    stock "Goat Hair Net" price=9700
+}
+
+shelf "ronbaru-armorer" {
+    stock "Felt-Quilted Sleeves" price=86000
+    stock "Terebinth-Tanned Gaiters" price=96000
+}
+
+shelf "ronbaru-smith" {
+    stock "Cutter's Pick" price=24000
+    stock "Block Adze" price=24400
+    stock "Door Lever" price=24800
+    stock "Passage Spear" price=25200
+    stock "Lamp Hook" price=25600
+    stock "Wedge Maul" price=26000
+    stock "Wick Knife" price=26400
+    stock "Apricot Pin Club" price=26800
+}
+

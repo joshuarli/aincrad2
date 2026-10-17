@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Cell Kobold. A small grey digger, long in the jaw, who cuts the round holes between the rooms and works the Middle Rooms through the night in holes too small for a person. He comes out of a hole with a pick shaped like a bird's beak, strikes and goes back in.
+
+world {
+    monster "Cell Kobold" {
+        level 30
+        col-min 40000
+        col-max 41300
+        drop "Digger Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cell-kobold-hole-mouth-darker"
+    cue "cell-kobold-pick-point-showing"
+    cue "cell-kobold-grey-shoulder-at-hole"
+    cue "cell-kobold-pick-low-at-the-hole"
+
+    // The pick comes out of a hole too small for a person, drives once at the joint of the armour, and is back in the hole with the kobold behind it.
+    ability "cell-kobold-hole-pick-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="cell-kobold-hole-mouth-darker" specificity=1
+        telegraph at=10 cue="cell-kobold-pick-point-showing" specificity=2
+        telegraph at=16 cue="cell-kobold-grey-shoulder-at-hole" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A digger's pick is as good against a shin as against tuff, and he swings it at the shins he can reach from his hole.
+    ability "cell-kobold-shin-pick" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="cell-kobold-pick-low-at-the-hole" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "cell-kobold-pick-natural" slot="jaws" natural=#true {
+        weapon family="kobold-pick" power=5 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cell-kobold-hole-pick-strike"
+        grants "cell-kobold-shin-pick"
+    }
+
+    equipment "cell-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A hole in the wall gone darker than its neighbours is a kobold in it. Keep your back to the wall and he has fewer holes to come out of, and a fighter who has met him once never stands with a hole at his shin.
+    species "cell-kobold" body="humanoid" doctrine="harry" bulk=400 tags="humanoid skirmisher" mirrors-monster="Cell Kobold" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cell-kobold-pick-natural"
+        natural "cell-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "cell-kobold-hole-mouth-darker" "the mouth of a round hole in the wall gone darker than its neighbours"
+    term "cue" "cell-kobold-pick-point-showing" "the point of a pick showing at the lip of the hole"
+    term "cue" "cell-kobold-grey-shoulder-at-hole" "a small grey shoulder turning in the hole to bring the pick across"
+    term "cue" "cell-kobold-pick-low-at-the-hole" "the pick held low at the lip of the hole, at the height of a shin"
+    term "ability" "cell-kobold-hole-pick-strike" "hole pick strike"
+    term "ability" "cell-kobold-shin-pick" "shin pick"
+    term "equipment" "cell-kobold-pick-natural" "pick"
+    term "species" "cell-kobold" "cell kobold" plural="cell kobolds"
+}

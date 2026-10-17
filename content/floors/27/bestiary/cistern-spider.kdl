@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Cistern Spider. A grey spider the width of a shield that spins a web over the mouth of a cistern shaft as thin as a skin and dusts it pale, so that it is neither tidy nor torn but exactly like the floor beside it. The first fighter across is in the web and the cold water below it, and the spider comes up the silk.
+
+world {
+    monster "Cistern Spider" {
+        level 30
+        col-min 40300
+        col-max 42200
+        drop "Shaft Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "cistern-spider-cold-breath-ankle"
+    cue "cistern-spider-drip-below"
+    cue "cistern-spider-floor-giving"
+    cue "cistern-spider-silk-drawing-taut"
+
+    // The skin over the shaft takes the first foot and lets it through, and the fighter is in the web with the cold water under him while the spider comes up the silk to meet him.
+    ability "cistern-spider-skin-web-drop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="cistern-spider-cold-breath-ankle" specificity=1
+        telegraph at=12 cue="cistern-spider-drip-below" specificity=2
+        telegraph at=20 cue="cistern-spider-floor-giving" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Up the line it has laid the spider comes to the fighter hanging in it and bites once, close, and is back on the silk.
+    ability "cistern-spider-silk-climb-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="cistern-spider-silk-drawing-taut" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "cistern-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "cistern-spider-skin-web-drop"
+        grants "cistern-spider-silk-climb-bite"
+    }
+
+    equipment "cistern-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Look for the cold breath at the ankle and listen for a drip below the floor: a pale patch with either is a shaft, and a floor that gives a finger under a heel is a web over it. Test an unmarked stretch with a pole before the party's weight.
+    species "cistern-spider" body="spider" doctrine="lurk" bulk=180 tags="spider ambusher" mirrors-monster="Cistern Spider" {
+        attribute "might" 12
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cistern-spider-fangs"
+        natural "cistern-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cistern-spider-cold-breath-ankle" "a cold breath at the ankle off a floor that looks like the rest"
+    term "cue" "cistern-spider-drip-below" "a drip heard falling somewhere below the floor"
+    term "cue" "cistern-spider-floor-giving" "the pale floor giving a finger's depth under a fighter's weight"
+    term "cue" "cistern-spider-silk-drawing-taut" "the skin of web drawing taut in a line toward one fighter"
+    term "ability" "cistern-spider-skin-web-drop" "skin web drop"
+    term "ability" "cistern-spider-silk-climb-bite" "silk climb bite"
+    term "equipment" "cistern-spider-fangs" "fangs"
+    term "species" "cistern-spider" "cistern spider" plural="cistern spiders"
+}

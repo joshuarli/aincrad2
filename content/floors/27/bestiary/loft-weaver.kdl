@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Loft Weaver. A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already round his arm.
+
+world {
+    monster "Loft Weaver" {
+        level 31
+        col-min 40500
+        col-max 41600
+        drop "Bead Line" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "loft-weaver-doves-gone-quiet"
+    cue "loft-weaver-thread-glint"
+    cue "loft-weaver-bead-swinging"
+    cue "loft-weaver-bead-smelling-of-moth"
+
+    // A sticky bead whirls out of the dark of the loft on its line and wraps the arm of the fighter at the door, and the line goes taut behind it.
+    ability "loft-weaver-bead-throw" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=60
+            }
+        }
+        telegraph at=0 cue="loft-weaver-doves-gone-quiet" specificity=1
+        telegraph at=14 cue="loft-weaver-thread-glint" specificity=2
+        telegraph at=20 cue="loft-weaver-bead-swinging" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The bead it lets down on the line smells of a moth, and where it touches a fighter the moths of the loft come looking for what it has marked.
+    ability "loft-weaver-moth-bead" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        effect "summon" species="lantern-moth" count=1
+        telegraph at=0 cue="loft-weaver-bead-smelling-of-moth" specificity=2
+        interrupt by="stagger"
+        cooldown 420
+    }
+
+    equipment "loft-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "loft-weaver-bead-throw"
+        grants "loft-weaver-moth-bead"
+    }
+
+    equipment "loft-weaver-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // The doves go quiet before it throws, and a thread glints across the loft door in the light: keep a pace out of the door and the bead falls short. Cut the line where it wraps and the moths it called are the second fight.
+    species "loft-weaver" body="spider" doctrine="thrower" bulk=60 tags="spider ambusher" mirrors-monster="Loft Weaver" {
+        attribute "might" 8
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "loft-weaver-fangs"
+        natural "loft-weaver-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "loft-weaver-doves-gone-quiet" "the doves in the nearest lofts falling quiet one pair after another"
+    term "cue" "loft-weaver-thread-glint" "a thread glinting across the loft door in the light"
+    term "cue" "loft-weaver-bead-swinging" "a bead swinging on its line as a herdsman swings a bolas"
+    term "cue" "loft-weaver-bead-smelling-of-moth" "a bead on its line giving off the powdery smell of a moth"
+    term "ability" "loft-weaver-bead-throw" "bead throw"
+    term "ability" "loft-weaver-moth-bead" "moth bead"
+    term "equipment" "loft-weaver-fangs" "fangs"
+    term "species" "loft-weaver" "loft weaver" plural="loft weavers"
+}

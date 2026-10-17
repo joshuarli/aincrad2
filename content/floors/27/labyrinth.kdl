@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 27 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Dung Stair" {
+    entrance "floor-27-labyrinth-door"
+    level "The Dung Stair" stair="floor-27-level-1-stair" difficulty=520 barred-by="The Doorstone" {
+        describe "A round hall at the foot of the Needle with three stairs going up out of it, its floor deep in guano that the airings have swept down the shafts from the lofts and that lies in drifts against every wall; two of the stairs end a few flights up in holes that have been blocked, and the third has treads as bare as a swept step."
+        holds "The way on is the stair whose treads are nearly bare, since the up-draught that blew the guano into the corners runs up it, and a flame held at its foot leans the way you are going."
+    }
+    level "The Cell Rooms" stair="floor-27-level-2-stair" difficulty=560 {
+        describe "A ring of kobold cells round a well, each with its round hole and its stone, the walls pocked with the holes of a Tuff Worm that has been through them; the grooves of the stones are full of dust, and the cells smell of lamp oil that has been burned and cooled."
+        holds "The way on is the one groove that is bright from rolling, in a ring where every other is full of dust: the stair is behind that stone."
+    }
+    level "The Soot Stair" stair="floor-27-level-3-stair" difficulty=600 {
+        describe "A stair that climbs the last of the Needle between walls pocked with lamp niches, each with a black stain of soot above it that grows heavier at every landing; on the top flight tufts of silver grass stand in the dust of the treads, and in the dust are the marks of a single hoof that is not cloven."
+        holds "The way on is up the flights where the soot thickens, to the landing where one niche is clean and the draught from the stair behind it will not let a wick burn."
+    }
+}
+
+ground "The Face" {
+    is "open"
+    is "heights"
+    note "Galleries a cart wide run along the cliff on ledges cut in it, with a drop of the whole cliff at the outer edge and a door behind every few paces; a fighter knocked back along a gallery goes on over the ledge."
+}
+
+ground "The Crown" {
+    is "open"
+    is "loose-footing"
+    note "The crust rings underfoot and is cracked in seams a pace wide, with warm loose dust in the hollows that a foot sinks into; the cones are the only cover, and a seam is the only way a thing can come up from under."
+}
+
+ground "The Long Stair" {
+    is "narrow"
+    is "dark"
+    note "The stair-streets are a shoulder wide and the floors dip in the middle, so two fighters cannot stand abreast; every wall has a round hole in it a body wide, and a heel on a thin floor sounds hollow."
+}
+
+ground "The Lower City" {
+    is "dark"
+    is "narrow"
+    note "No light here but what the party carries, in galleries where the passage-stones lie in their grooves ready to roll; the cold and the stillness make a lamp the one reach a fighter has."
+}
+
+ground "The Draught Room" {
+    is "dark"
+    is "overlooked"
+    note "A plain cell swept clean to the stone by a draught that leans every lamp, with a round hole in each of two walls and nowhere in the room that is not seen from both."
+}
+
+ground "The Fallen Loft" {
+    is "heights"
+    is "loose-footing"
+    note "The dung on the floor is warm and five paces deep and gives under a boot to the knee, with the tiers of the loft climbing the walls above it and the open roof overhead."
+}
+
+ground "The Dung Stair" {
+    is "dark"
+    is "loose-footing"
+}
+
+ground "The Cell Rooms" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Soot Stair" {
+    is "heights"
+    is "dark"
+}
+
