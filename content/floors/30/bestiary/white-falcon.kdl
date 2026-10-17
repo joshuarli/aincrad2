@@ -1,0 +1,95 @@
+// Imported from content cards.
+// White Falcon. A pale falcon that hunts by the hour over open snow, stooping, climbing and stooping again without landing. Its early stoops strike the guard and nothing else, each a little heavier, until the arm is tired and the next is the cut.
+
+world {
+    monster "White Falcon" {
+        level 35
+        col-min 49000
+        col-max 50200
+        drop "White Falcon Pinion" chance=600 quantity=1
+        drop "Falcon Hind Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "white-falcon-shadow-crossing-the-snow"
+    cue "white-falcon-wings-folding"
+    cue "white-falcon-talons-at-the-guard"
+    cue "white-falcon-feet-thrust-forward"
+
+    // The falcon folds and stoops on the raised guard of a fighter, striking the arm that holds it and wearing the strength out of it.
+    ability "white-falcon-arm-tiring-stoop" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=160
+            }
+        }
+        telegraph at=0 cue="white-falcon-shadow-crossing-the-snow" specificity=1
+        telegraph at=14 cue="white-falcon-wings-folding" specificity=2
+        telegraph at=20 cue="white-falcon-talons-at-the-guard" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // Feet forward and open, the falcon stoops again at the fighter it has tired and cuts through the guard it has loosened.
+    ability "white-falcon-cutting-stoop" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=6 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=84
+            }
+        }
+        telegraph at=0 cue="white-falcon-shadow-crossing-the-snow" specificity=1
+        telegraph at=8 cue="white-falcon-feet-thrust-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "white-falcon-talons" slot="jaws" natural=#true {
+        weapon family="white-falcon-talons" power=4 channel="slash" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-44
+        grants "white-falcon-arm-tiring-stoop"
+        grants "white-falcon-cutting-stoop"
+    }
+
+    equipment "white-falcon-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It never lands: a falcon circling high with its shadow crossing the snow is stooping on the party within the minute. The early stoops go for the guard and tire the arm, and the stoop with its feet forward is the one that cuts, so keep the guard up for the first and your feet moving for the last.
+    species "white-falcon" body="bird" doctrine="harry" bulk=110 tags="bird skirmisher" mirrors-monster="White Falcon" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "white-falcon-talons"
+        natural "white-falcon-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "white-falcon-shadow-crossing-the-snow" "a shadow crossing the snow and stopping over a fighter"
+    term "cue" "white-falcon-wings-folding" "the pale wings folding to the body"
+    term "cue" "white-falcon-talons-at-the-guard" "the talons striking at the raised guard"
+    term "cue" "white-falcon-feet-thrust-forward" "the feet thrust forward and the talons opened"
+    term "ability" "white-falcon-arm-tiring-stoop" "arm-tiring stoop"
+    term "ability" "white-falcon-cutting-stoop" "cutting stoop"
+    term "equipment" "white-falcon-talons" "talons"
+    term "species" "white-falcon" "white falcon" plural="white falcons"
+}

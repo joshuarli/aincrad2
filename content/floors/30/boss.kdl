@@ -1,0 +1,311 @@
+// Imported from content cards.
+// Whiterack The Old Bull, lord of floor 30. The oldest reindeer on the floor, white with age, who leads the herd across the lake each year and winters in the White Court at the top of Cutthrough, with the herd in the folds under the tor. He walks the round of the court in the click of his own hooves, as he has every winter since before there was a stair.
+
+world {
+    pattern "The Click" {
+    }
+
+    pattern "The Rack" {
+    }
+
+    pattern "The Cross" {
+    }
+
+    pattern "The Followed Track" {
+    }
+
+    boss "Whiterack The Old Bull" {
+        location "White Court"
+        sentinel "Fell Reindeer"
+        reward "Old Bull's Cast Rack Mace"
+        recommended-power 14000
+        xp 33500
+        col 305630
+        raid-min-level 35
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Click" hp=2646
+        phase 2 below-hp=650 pattern="The Rack" hp=2646
+        phase 3 below-hp=300 pattern="The Cross" hp=2268
+    }
+}
+
+battle {
+    cue "whiterack-hooves-clicking-in-step"
+    cue "whiterack-head-turning-from-the-pool"
+    cue "whiterack-rack-hooking-up"
+    cue "whiterack-hooves-clicking-out-of-step"
+    cue "whiterack-rack-dropping-low"
+    cue "whiterack-haunches-driving"
+    cue "whiterack-head-swinging-wide"
+    cue "whiterack-cows-hooves-drumming"
+    cue "whiterack-white-head-lifting"
+    cue "whiterack-herd-breaking-into-a-run"
+    cue "whiterack-herd-closing-on-the-raid"
+    cue "whiterack-head-held-level-along-the-track"
+
+    // As he passes the pool on his round he swings the rack low and hooks up under whoever stands at its rim.
+    ability "whiterack-pool-hook" tags="melee heavy pointed natural the-click" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-in-step" specificity=1
+        telegraph at=14 cue="whiterack-head-turning-from-the-pool" specificity=2
+        telegraph at=22 cue="whiterack-rack-hooking-up" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // One forehoof comes down on the glazed floor in the beat of the round, and the stamp goes through the ice into the feet of the nearest fighter.
+    ability "whiterack-click-stamp" tags="melee skill blunt natural the-click" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-in-step" specificity=1
+        interrupt by="stagger"
+    }
+
+    // He breaks off the round, lowers the whole rack to the glazed floor and runs the length of the court with it, wheeling at the far wall for a second pass.
+    ability "whiterack-rack-low-charge" tags="melee heavy pointed natural the-rack" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "stunned" ticks=24
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-out-of-step" specificity=1
+        telegraph at=18 cue="whiterack-rack-dropping-low" specificity=2
+        telegraph at=26 cue="whiterack-haunches-driving" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A short upward stab of the brow tine from the middle of the rack, quick and mean, into the nearest fighter's thigh.
+    ability "whiterack-brow-tine-jab" tags="melee skill pointed natural the-rack" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-out-of-step" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // The head swings wide and the whole breadth of the rack goes round the raid, a door-wide sweep that takes the front rank off its feet.
+    ability "whiterack-rack-sweep" tags="melee area pointed natural the-rack" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-out-of-step" specificity=1
+        telegraph at=12 cue="whiterack-head-swinging-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // He leads the cows across the court at a run, at the head of them, and the herd goes through the raid in his track.
+    ability "whiterack-cross-run" tags="melee heavy pointed natural the-cross" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="whiterack-cows-hooves-drumming" specificity=1
+        telegraph at=18 cue="whiterack-white-head-lifting" specificity=2
+        telegraph at=26 cue="whiterack-herd-breaking-into-a-run" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // At the head of the cross he gores the first fighter in his way and tosses him aside to the cows.
+    ability "whiterack-lead-gore" tags="melee skill pointed natural the-cross" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="whiterack-cows-hooves-drumming" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The whole herd goes through the raid behind him, and every fighter in its path is trampled in the passing.
+    ability "whiterack-herd-through" tags="melee area blunt natural the-cross" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+            }
+        }
+        telegraph at=0 cue="whiterack-cows-hooves-drumming" specificity=1
+        telegraph at=12 cue="whiterack-herd-closing-on-the-raid" specificity=2
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The walk that the old story tells of, in which the bull turns from the pool and leads a party along his own track, which is the safe way across the court.
+    ability "whiterack-track-walk" tags="melee heavy pointed natural the-followed-track" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="whiterack-hooves-clicking-in-step" specificity=1
+        telegraph at=14 cue="whiterack-head-held-level-along-the-track" specificity=2
+        cooldown 220
+    }
+
+    equipment "whiterack-the-old-bull-rack" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "whiterack-pool-hook"
+        grants "whiterack-click-stamp"
+        grants "whiterack-rack-low-charge"
+        grants "whiterack-brow-tine-jab"
+        grants "whiterack-rack-sweep"
+        grants "whiterack-cross-run"
+        grants "whiterack-lead-gore"
+        grants "whiterack-herd-through"
+        grants "whiterack-track-walk"
+    }
+
+    equipment "whiterack-the-old-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // His hooves click in time as he walks the round of the pool, and when they click out of step the rack is coming down the length of the court. Where he has walked is not the safe ground: he walks the sound ice to lead a party onto the thin. Break the rack and he has nothing left to fight with, and the white tine comes away whole.
+    species "whiterack-the-old-bull" body="ox" doctrine="bold" bulk=11000 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 14
+        attribute "endurance" 19
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "whiterack-the-old-bull-rack"
+        natural "whiterack-the-old-bull-hide"
+        ability "advance"
+    }
+
+    // Walks the round of the court about the frozen pool with his hooves clicking in time on the glazed floor, and hooks at whoever stands near the pool as he passes.
+    doctrine "whiterack-the-old-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="whiterack-pool-hook" target="highest(threat)"
+        rule do="whiterack-click-stamp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Stops the round, drops the rack and charges the length of the court with it low and turns at the wall to come back; his hooves click out of step on the glazed floor first.
+    doctrine "whiterack-the-old-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="whiterack-rack-low-charge" target="highest(threat)"
+        rule do="whiterack-brow-tine-jab" target="highest(threat)"
+        rule do="whiterack-rack-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Leads the cows across the court at a run with the herd going through the raid, he at its head, and the drumming of their hooves drowns his click.
+    doctrine "whiterack-the-old-bull-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="whiterack-cross-run" target="highest(threat)"
+        rule do="whiterack-lead-gore" target="highest(threat)"
+        rule do="whiterack-herd-through" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Whiterack The Old Bull" species="whiterack-the-old-bull" sentinel="fell-reindeer" {
+        phase below=1000 doctrine="whiterack-the-old-bull-phase-1"
+        phase below=650 doctrine="whiterack-the-old-bull-phase-2"
+        phase below=300 doctrine="whiterack-the-old-bull-phase-3" adds=2
+        pattern "The Click" tag="the-click"
+        pattern "The Rack" tag="the-rack"
+        pattern "The Cross" tag="the-cross"
+        pattern "The Followed Track" tag="the-followed-track"
+        drop part="horns" item="Whiterack's White Tine"
+    }
+}
+
+text {
+    term "cue" "whiterack-hooves-clicking-in-step" "the hooves clicking in step on the glazed floor"
+    term "cue" "whiterack-head-turning-from-the-pool" "the white head turning from the pool toward the raid"
+    term "cue" "whiterack-rack-hooking-up" "the rack hooking up from the knee"
+    term "cue" "whiterack-hooves-clicking-out-of-step" "the hooves clicking out of step on the glazed floor"
+    term "cue" "whiterack-rack-dropping-low" "the white rack dropping to the floor"
+    term "cue" "whiterack-haunches-driving" "the haunches driving in a run the length of the court"
+    term "cue" "whiterack-head-swinging-wide" "the whole head swinging wide with the rack"
+    term "cue" "whiterack-cows-hooves-drumming" "the hooves of the cows drumming through the floor"
+    term "cue" "whiterack-white-head-lifting" "the white head lifting at the head of the herd"
+    term "cue" "whiterack-herd-breaking-into-a-run" "the herd breaking into a run across the court"
+    term "cue" "whiterack-herd-closing-on-the-raid" "the herd closing on the raid from the far wall"
+    term "cue" "whiterack-head-held-level-along-the-track" "the white head held level along the round"
+    term "ability" "whiterack-pool-hook" "pool hook"
+    term "ability" "whiterack-click-stamp" "click stamp"
+    term "ability" "whiterack-rack-low-charge" "low-rack charge"
+    term "ability" "whiterack-brow-tine-jab" "brow-tine jab"
+    term "ability" "whiterack-rack-sweep" "rack sweep"
+    term "ability" "whiterack-cross-run" "cross run"
+    term "ability" "whiterack-lead-gore" "lead gore"
+    term "ability" "whiterack-herd-through" "herd through"
+    term "ability" "whiterack-track-walk" "track walk"
+    term "equipment" "whiterack-the-old-bull-rack" "rack"
+    term "species" "whiterack-the-old-bull" "whiterack the old bull" plural="whiterack bulls"
+}

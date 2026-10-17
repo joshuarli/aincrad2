@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Ice Otter. The otter of the lake, as long as a lamb, white-brown and heavy, that keeps one hole open in the shelf ice all winter and will have nothing within a pole's length of it. Past that length it does not come.
+
+world {
+    monster "Ice Otter" {
+        level 35
+        col-min 48900
+        col-max 50100
+        drop "Ice Otter Pelt" chance=600 quantity=1
+        drop "Ice Otter Claw" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ice-otter-head-low-at-the-lip"
+    cue "ice-otter-jaws-opening"
+    cue "ice-otter-forefeet-planting"
+    cue "ice-otter-belly-going-flat"
+
+    // The otter takes a fighter's leg at the lip of the hole and drags him toward the water, the icewater running off its jaws.
+    ability "ice-otter-hole-drag" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=120
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="ice-otter-head-low-at-the-lip" specificity=1
+        telegraph at=14 cue="ice-otter-jaws-opening" specificity=2
+        telegraph at=22 cue="ice-otter-forefeet-planting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Flat on its belly, the otter shoots across the ice through everyone within a pole's length of the hole, and the slide ends in a bite.
+    ability "ice-otter-belly-slide" tags="melee area blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+                effect "apply-status" "chilled" ticks=60
+            }
+        }
+        telegraph at=0 cue="ice-otter-head-low-at-the-lip" specificity=1
+        telegraph at=10 cue="ice-otter-belly-going-flat" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "ice-otter-teeth" slot="jaws" natural=#true {
+        weapon family="icewater-teeth" power=5 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ice-otter-hole-drag"
+        grants "ice-otter-belly-slide"
+    }
+
+    equipment "ice-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It lies flat at the lip of the hole and comes across the ice on its belly, in a slide that covers the whole radius and ends in a bite. Stay a pole's length off and it does not come; inside the stakes, fight with your feet planted, because the slide takes a standing fighter's balance from under him.
+    species "ice-otter" body="tailed-quadruped" doctrine="warden" bulk=450 tags="beast tailed-quadruped guardian" mirrors-monster="Ice Otter" {
+        attribute "might" 13
+        attribute "agility" 14
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ice-otter-teeth"
+        natural "ice-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ice-otter-head-low-at-the-lip" "the head laid low at the lip of the hole"
+    term "cue" "ice-otter-jaws-opening" "the jaws opening with the water streaming off them"
+    term "cue" "ice-otter-forefeet-planting" "the forefeet planting on the ice at the lip"
+    term "cue" "ice-otter-belly-going-flat" "the whole body going flat to the ice with the hind feet gathering"
+    term "ability" "ice-otter-hole-drag" "hole drag"
+    term "ability" "ice-otter-belly-slide" "belly slide"
+    term "equipment" "ice-otter-teeth" "teeth"
+    term "species" "ice-otter" "ice otter" plural="ice otters"
+}

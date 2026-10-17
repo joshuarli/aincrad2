@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Snowbank Lynx. A lynx the colour of the crust with feet as wide as a hand, tufted ears and a stub of tail, that lies in a hollow it has scooped in the lee of a drift. It drops on a fighter's back out of the snow with its claws in and holds on.
+
+world {
+    monster "Snowbank Lynx" {
+        level 34
+        col-min 47100
+        col-max 48200
+        drop "Drift Lynx Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "snowbank-lynx-breath-off-the-drift"
+    cue "snowbank-lynx-ear-tufts-rising"
+    cue "snowbank-lynx-drift-lifting"
+
+    // The lynx rises out of its hollow and lands on a fighter's back with every claw sunk in at the shoulder blades, bearing him down into the snow.
+    ability "snowbank-lynx-drift-drop" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=40
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="snowbank-lynx-breath-off-the-drift" specificity=1
+        telegraph at=16 cue="snowbank-lynx-ear-tufts-rising" specificity=2
+        telegraph at=24 cue="snowbank-lynx-drift-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With its claws already in, the lynx works them, raking along the ribs and wringing the fighter round until he can neither run nor swing.
+    ability "snowbank-lynx-claws-working" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=96
+            }
+        }
+        telegraph at=0 cue="snowbank-lynx-breath-off-the-drift" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "snowbank-lynx-claws" slot="jaws" natural=#true {
+        weapon family="snowbank-lynx-claws" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "snowbank-lynx-drift-drop"
+        grants "snowbank-lynx-claws-working"
+    }
+
+    equipment "snowbank-lynx-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A thread of breath rising off a drift in the cold is the lynx, for it lies so still that nothing else gives it away. The first blow is the least of it, because the claws stay in and go on working, so cut it off the back at once and do not wait for it to let go.
+    species "snowbank-lynx" body="quadruped" doctrine="lurk" bulk=500 tags="beast quadruped ambusher" mirrors-monster="Snowbank Lynx" {
+        attribute "might" 12
+        attribute "agility" 16
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "snowbank-lynx-claws"
+        natural "snowbank-lynx-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "snowbank-lynx-breath-off-the-drift" "a thread of breath rising off a drift in the cold"
+    term "cue" "snowbank-lynx-ear-tufts-rising" "two ear tufts rising out of the snow"
+    term "cue" "snowbank-lynx-drift-lifting" "the whole bank of the drift lifting and sliding"
+    term "ability" "snowbank-lynx-drift-drop" "drift drop"
+    term "ability" "snowbank-lynx-claws-working" "claws working"
+    term "equipment" "snowbank-lynx-claws" "claws"
+    term "species" "snowbank-lynx" "snowbank lynx" plural="snowbank lynxes"
+}

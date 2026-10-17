@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Blue Fox. A fox smaller than any dog, the colour of old ice in the morning shade and brown in the thaw, that follows a party's trail at a half run, never nearer than a throw. It takes the first thing dropped.
+
+world {
+    monster "Blue Fox" {
+        level 34
+        col-min 45938
+        col-max 46800
+        drop "Blue Fox Brush" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "blue-fox-nose-down-on-the-trail"
+
+    // A dart in at a fighter's hands for whatever has just been let go, and a snap on the wrist when the grip is not quite loosed.
+    ability "blue-fox-dropped-thing-snatch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=100
+            }
+        }
+        telegraph at=0 cue="blue-fox-nose-down-on-the-trail" specificity=1
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    // A quick nip at the heel of the last fighter in the file, and the fox is a throw's length off again.
+    ability "blue-fox-trail-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=18
+            }
+        }
+        telegraph at=0 cue="blue-fox-nose-down-on-the-trail" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "blue-fox-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "blue-fox-dropped-thing-snatch"
+        grants "blue-fox-trail-nip"
+    }
+
+    equipment "blue-fox-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It trails the party at the edge of a throw and comes in when something is dropped, and a dropped mitten will pull it off the whole trail. It is the first thing met on the road and the easiest beaten, it calls nobody, and its winter pelt comes away whole from a tail that has been broken off.
+    species "blue-fox" body="tailed-quadruped" doctrine="bold" bulk=100 tags="beast tailed-quadruped fodder" mirrors-monster="Blue Fox" {
+        attribute "might" 7
+        attribute "agility" 16
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "blue-fox-teeth"
+        natural "blue-fox-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "blue-fox-nose-down-on-the-trail" "the nose down on the trail and the brush held low"
+    term "ability" "blue-fox-dropped-thing-snatch" "dropped-thing snatch"
+    term "ability" "blue-fox-trail-nip" "trail nip"
+    term "equipment" "blue-fox-teeth" "teeth"
+    term "species" "blue-fox" "blue fox" plural="blue foxes"
+}

@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Ice Burbot. A long brown fish that lies under the ice at a hole and coils like an eel, with a barbel on its chin and a body of cold muscle. It takes the hand put into the hole, winds round the forearm and pulls the fighter down, face to the ice.
+
+world {
+    monster "Ice Burbot" {
+        level 35
+        col-min 49700
+        col-max 50700
+        drop "Burbot Skin" chance=600 quantity=1
+        drop "Burbot Barbel" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ice-burbot-barbel-wavering"
+    cue "ice-burbot-body-uncoiling"
+    cue "ice-burbot-tail-whipping-up"
+
+    // The long body whips out of the hole and winds twice round a forearm, and the weight of the fish hauls the fighter down toward the ice.
+    ability "ice-burbot-forearm-coil" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=140
+                effect "drain" gauge="stamina" amount=100
+            }
+        }
+        telegraph at=0 cue="ice-burbot-barbel-wavering" specificity=1
+        telegraph at=12 cue="ice-burbot-body-uncoiling" specificity=2
+        telegraph at=18 cue="ice-burbot-tail-whipping-up" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With the coil already on, the fish pulls again, hard and low, and the fighter's face goes toward the ice.
+    ability "ice-burbot-face-down-pull" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+                effect "apply-status" "off-balance" ticks=72
+            }
+        }
+        telegraph at=0 cue="ice-burbot-barbel-wavering" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "ice-burbot-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "ice-burbot-forearm-coil"
+        grants "ice-burbot-face-down-pull"
+    }
+
+    equipment "ice-burbot-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // The barbel on its chin shows first, wavering in the black of the hole. The hold is of body and not of jaw, so the coil is on the arm before the fish is seen: keep a hand out of the water, stand rather than kneel at the lip, and cut the coil, not the head.
+    species "ice-burbot" body="fish" doctrine="lurk" bulk=250 tags="fish ambusher" mirrors-monster="Ice Burbot" {
+        attribute "might" 12
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ice-burbot-jaws"
+        natural "ice-burbot-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ice-burbot-barbel-wavering" "a barbel wavering in the black of the hole"
+    term "cue" "ice-burbot-body-uncoiling" "the long brown body uncoiling in the water"
+    term "cue" "ice-burbot-tail-whipping-up" "the tail whipping up out of the hole"
+    term "ability" "ice-burbot-forearm-coil" "forearm coil"
+    term "ability" "ice-burbot-face-down-pull" "face-down pull"
+    term "equipment" "ice-burbot-jaws" "jaws"
+    term "species" "ice-burbot" "ice burbot" plural="ice burbots"
+}

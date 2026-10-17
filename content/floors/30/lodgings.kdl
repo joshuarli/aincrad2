@@ -1,0 +1,157 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 30 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Stake Cairn Room" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 32250
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room in a turf house at the head of the track, where the stair's pit is ringed with cairns and flagged with antler stakes, with a hearth of one stone slab and a stake with a rag on it standing in the corner for the lodger to hang his boots on."
+    drawback "The wind goes through the stakes of the pit all night and sings, and the hide at the door never quite shuts out the note."
+}
+
+dwelling "Pole Rack Room" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 39400
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A low room against the end of the Racks with a hatch in the floor that opens on a pen for a single beast, and the long birch poles of the Racks laid across the roof so that the lodger sleeps under the strips."
+    drawback "The cull is brought in and hung at first light in the weeks of the killing, and the poles shake with every strip."
+}
+
+dwelling "Shore Shelf Room" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 51300
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the shore side of a turf house, with a slit of window cut toward the lake and a shelf of ice at the foot of the town that is the first sound ice of the year."
+    drawback "The Stalks groan in the night as the spray freezes on them, and the groan carries through the wall like a stick drawn along a fence."
+}
+
+dwelling "Hide-Roofed Room" {
+    location "Sledgemark"
+    rung "let-room"
+    rent-weekly 62500
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A long room under a roof of smoked hide laid over cast antler rafters, with a bench of split birch along the lee wall where the lodger sits to mend harness by the light of a bone-fat lamp."
+    drawback "The hide is taken down and scraped every spring, and for a week the room has the sky for a roof."
+}
+
+dwelling "Racks House" {
+    location "Sledgemark"
+    rung "lease"
+    rent-weekly 280200
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the family who keep the first of the Racks, built of turf over a frame of bent birch and antler, with a kitchen where the strips are shaved on blood bread, a cellar cut into the frozen gravel and a bench along the lee wall where the cull is cut."
+    drawback "The cull is dried at the door, and for the weeks of the killing the house smells of blood and the wind brings in every fly of the fell."
+}
+
+dwelling "Cord House" {
+    location "Sledgemark"
+    rung "lease"
+    rent-weekly 322500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The cord-maker's house on the track, with a window cut through the turf at the front that opens on the street for the sale of sinew thread, snare cord and bowstring, a rack across the beams where the strands are hung to cure and a larder dug into the north wall."
+    drawback "The strands are twisted on a walk the length of the house from the first light, and the wheel never stops."
+}
+
+dwelling "Sledge Shed Room" {
+    location "Holefast"
+    rung "let-room"
+    rent-weekly 30800
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room cut off the end of a sledge shed with a hide, where the runners of the idle sledges are racked along the wall and the lodger has the shed's warmth and the sledges' creak for company."
+    drawback "The sledges are dragged out and in at the turn of every shift, and the floor is gravel."
+}
+
+dwelling "Last Hole Back Room" {
+    location "Holefast"
+    rung "let-room"
+    rent-weekly 37000
+    beds 2
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "The room behind the trap hut, warm from the kettle's fire through the turf and the steam off the hole, with a tub of cut stone beside the wall that the kettle fills."
+    drawback "The line down the trap is never pulled up, and the lodger hears it creak whenever the hut is quiet."
+}
+
+dwelling "Shelf Edge Room" {
+    location "Holefast"
+    rung "let-room"
+    rent-weekly 45300
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room on the stone above the shelf with its door toward the ice, a bench along the wall where a fisher's chisel is ground, and the smoke of the camp standing straight up outside the door."
+    drawback "The chisels ring from before light and the bench shakes with each of them."
+}
+
+dwelling "Far Shore Room" {
+    location "Holefast"
+    rung "let-room"
+    rent-weekly 54700
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the camp's end with a window cut toward the near shore, from which the smoke of Sledgemark can be seen on a clear day across the whole length of the lake."
+    drawback "The window is cut in the turf and there is no way to shut it but by hanging a hide over it, and the wind is the one thing the camp is never short of."
+}
+
+dwelling "Mender's House" {
+    location "Holefast"
+    rung "lease"
+    rent-weekly 267200
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of the man who mends the camp's hooks and chisels, framed in antler and fell birch over a stone floor, with a kitchen where the catch is baked on a hot stone, a cellar for the frozen fish and a bench worn bright by the file."
+    drawback "The grinding begins at first light and the house has the smell of hot iron and cold fish together."
+}
+
+dwelling "Vendace House" {
+    location "Holefast"
+    rung "lease"
+    rent-weekly 231300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A smoke-black house on the shore where the vendace of the shelf are jigged by thousands and smoked in the rafters over a fire of dwarf birch root, with a larder cut in the stone and a rack that runs the whole length of the roof."
+    drawback "The smoke never leaves the house, and the vendace in the roof drip on the sleepers in the heat of the day."
+}
+
