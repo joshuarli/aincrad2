@@ -59,7 +59,7 @@ dwelling "The Coping Stair Room" {
     drawback "A mender goes up the stair at first light tapping every coping with a cane, and the sound comes down the shaft into the room."
 }
 
-dwelling "The Mortar Room" {
+dwelling "The Hearting Room" {
     location "Lisle's Wall"
     rung "let-room"
     rent-weekly 24800
@@ -67,8 +67,8 @@ dwelling "The Mortar Room" {
     comfort 4
     feature "bench"
     furnish-slots 4
-    describe "A warm room behind the hearth where the menders mix the clay and lime that goes in the joints of the wall, with a bench along the chimney side and the grey dust of a hundred mixings in the grain of the beams."
-    drawback "The mortar is mixed at dawn in a trough under the window and the lime dust gets into the bed and into the throat."
+    describe "A warm room behind the hearth where the menders sort the small hearting stones that go into the core of a wall, with a bench along the chimney side, a basket for every size and the grey grit of a hundred sortings in the grain of the beams."
+    drawback "The stones are tipped out on the bench and sorted at dawn, and the grit gets into the bed and into the throat."
 }
 
 dwelling "The Kiln-House Lodge" {
@@ -85,7 +85,7 @@ dwelling "The Kiln-House Lodge" {
     drawback "Everyone who climbs the stair from the floor below comes out in the hall, and the carters want the forge at all hours."
 }
 
-dwelling "The Wall Warden's Lodging" {
+dwelling "The Core Flue House" {
     location "Lisle's Wall"
     rung "lease"
     rent-weekly 114700

@@ -60,7 +60,7 @@ edge "floor-13-wall-road" {
 
 town "Venn's Yard" {
     tavern "The Tray Room"
-    describe "The tables are drying trays laid on trestles, cane with a raised lip, scrubbed pale; in the week after the drop the same trays are carried out to the yard for the split figs, and the room is not laid again until they come back."
+    describe "The tables are drying trays laid on trestles, cane with a raised lip, scrubbed pale, and the lip of each one is worn smooth at the places where a hundred elbows have leaned."
     house-dish "Yard Fig and Almond Bar"
     house-drink "Yard Fig Wine"
     brewhouse #true
@@ -98,7 +98,7 @@ vista "The First Bowl" {
 errand "paper-for-the-trays" {
     title "Paper for the Trays"
     giver "Venn's Yard"
-    summary "The Yard lines its trays with sheet paper beaten from the grey nests of the orchard, so that split fruit does not stick to the cane, and the stock the dryers laid in is gone. They pay for four pieces of nest paper and two stalks to peg the sheets down."
+    summary "The Yard lines the trays of the first pressing with sheet beaten from the grey nests of the orchard, so that the fruit does not take the taste of the cane, and the stock the dryers laid in is gone. They pay for four pieces of nest paper and two stalks to peg the sheets down."
     needs "Fig Nest Paper" 4
     needs "Fig Nest Stalk" 2
     reward-col 2980
@@ -107,7 +107,7 @@ errand "paper-for-the-trays" {
 errand "bars-for-the-menders" {
     title "Bars for the Menders"
     giver "Lisle's Wall"
-    summary "The menders lose a bar into the earth every time a wall comes down, and the wall boars root them out again with the grubs. They pay for three bar ends turned up by the boars and for the bristle to make the mortar brushes, which is the only fibre the Wall has of its own."
+    summary "The menders lose a bar into the earth every time a wall comes down, and the wall boars root them out again with the grubs. They pay for three bar ends turned up by the boars and for the bristle to sweep each bedding clean before a coping goes back, which is the only fibre the Wall has of its own."
     needs "Mender's Bar End" 3
     needs "Wall Boar Bristle" 4
     reward-col 4300

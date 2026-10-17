@@ -5,7 +5,7 @@ pack "world"
 
 shelf "venns-yard-apothecary" {
     stock "Oil and Cane-Leaf Dressing" price=4210
-    stock "Fig and Oil Posset" price=4960
+    stock "Fig and Oil Pap" price=4960
     stock "Houseleek Sting Juice" price=7420
     stock "Maidenhair Cough Syrup" price=8880
     stock "Cane Basket Net" price=5200

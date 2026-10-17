@@ -315,12 +315,12 @@
     },
     {
       "card": "remedy",
-      "id": "fig-oil-posset",
-      "name": "Fig and Oil Posset",
+      "id": "fig-oil-pap",
+      "name": "Fig and Oil Pap",
       "floor": 13,
       "rarity": "common",
       "kind": "slow-draught",
-      "describe": "Dried figs stewed down in oil to a paste that is eaten off the spoon. It comes back into a body slowly and treats neither venom nor a wound still open.",
+      "describe": "Dried figs stewed down in oil to a soft paste that is eaten off the spoon. It comes back into a body slowly and treats neither venom nor a wound still open.",
       "heals": 1090,
       "over_ticks": 2400,
       "treats": null,
@@ -536,7 +536,7 @@
       ],
       "furnish_slots": 4,
       "describe": "A loft over the tray store, where the cane trays stand in stacks to the rafters and a rack under the ridge holds dried fig and almond in leaf-wrapped bars beside the beds.",
-      "drawback": "In the week of the drop every tray comes down the ladder at first light, and the stacks are rebuilt there from noon."
+      "drawback": "The trays go out to the yard when the shadow of the wall leaves it and come in again at the first bat, and the ladder is busy at both."
     },
     {
       "card": "dwelling",

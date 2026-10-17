@@ -13,7 +13,7 @@ dwelling "Tray Stack Loft" {
     feature "curing-rack"
     furnish-slots 4
     describe "A loft over the tray store, where the cane trays stand in stacks to the rafters and a rack under the ridge holds dried fig and almond in leaf-wrapped bars beside the beds."
-    drawback "In the week of the drop every tray comes down the ladder at first light, and the stacks are rebuilt there from noon."
+    drawback "The trays go out to the yard when the shadow of the wall leaves it and come in again at the first bat, and the ladder is busy at both."
 }
 
 dwelling "Kiln Back Room" {

@@ -15,11 +15,11 @@ recipe "oil-cane-dressing" {
     fuel "fibre" 6
 }
 
-recipe "fig-oil-posset" {
+recipe "fig-oil-pap" {
     craft "mixing"
     station "kitchen"
     tier "common"
-    makes "Fig and Oil Posset" qty=2
+    makes "Fig and Oil Pap" qty=2
     difficulty 400
     minutes 90
     ingredient-of "fruit" 2

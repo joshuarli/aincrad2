@@ -3,7 +3,7 @@
 // fight, the piece it is there and what it is called.
 
 world {
-    // The mallet the pressmen drove their wedges with, a block of hollow-olive burr with an almond haft pegged through it; it is the heaviest thing the Yard makes and it drives a stake as readily as a wedge.
+    // The mallet the pressmen drove their wedges with, a head of almond wood, the hardest on the floor, on an olive haft pegged through it; it is the heaviest thing the Yard makes and it drives a stake as readily as a wedge.
     item "Olive Press Mallet" {
         rarity "common"
         kind "weapon"
@@ -68,7 +68,7 @@ world {
         sell-price 4220
     }
 
-    // A club of almond wood studded with the pegs the press-beam was pinned with, driven in at the head and left standing; almond is the hardest wood on the floor and the pegs never worked loose.
+    // A club of olive burr studded with the almond pegs the press-beam was pinned with, driven in at the head and left standing; almond is the hardest wood on the floor and the pegs never worked loose.
     item "Almond-Peg Club" {
         rarity "common"
         kind "weapon"
