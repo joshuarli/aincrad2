@@ -283,7 +283,7 @@ names which branch it holds and what the country did to it.
 
 | Lineage | Begins | What stays | What the country changes |
 |---|---|---|---|
-| Kobolds | 1 | small, tool-using, in bands | what they mine, steal and keep |
+| Kobolds | 1, 51, 91, 96 | small, tool-using, in bands | what they mine, steal and keep |
 | Wolves and hounds | 1, 3, 5, 9 | the pack and the flank | pack size, what they run down, who feeds them |
 | Boars | 1, 10 | the charge | hide, tusk, temper |
 | Wasps and hornets | 1, 2, 28 | the sting from above | nest, venom, swarm size |
@@ -314,7 +314,7 @@ names which branch it holds and what the country did to it.
 | Frogs and newts | 14, 17, 22, 24, 29, 32, 33, 37, 38, 45, 60, 76, 87, 92 | wet skin, the leap and the tongue | the pool, and what the skin carries |
 | Gnawers and swarms | 16, 21, 26, 28, 41, 48, 50, 57, 59, 63, 70, 88, 92 | numbers: a few are nothing and a year of them is a country | what they strip: grain, bark, rope, timber |
 | Mantises | 8, 20, 47, 92, 95 | stillness, then the strike with both forelimbs | what they pass for: leaf, bark or flower |
-| Hobs | 12, 15, 16, 17 | small house-folk, one office each, no rank | what the country asked them to keep: a hedge, a skep, a mill, a still |
+| Hobs | 12, 15, 16, 17, 92 | small house-folk, one office each, no rank | what the country asked them to keep: a hedge, a skep, a mill, a still |
 | Herd grazers | 21, 22, 28 to 31, 39, 41, 43, 53, 60, 82, 88, 93 | the herd, and the old one that stands apart | size, what they browse, whether anything follows them |
 | Bears | 23, 29, 31, 44, 55, 60, 74, 93, 96 | weight, the stand on hind legs, the long memory of a place to feed | what they eat: fish, honey, carrion, grass |
 | Giants | 25, 93 | a people of great size, the thrown stone, rank by height | what they herd or keep, and whether they hold a wall |
