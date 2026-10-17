@@ -477,3 +477,4 @@ Bourne Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond
 Silt Lamprey	fish	11	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw lamprey blood holds a toxin that sickens, which cooking breaks down, so a lamprey is never eaten raw.
 Ferrar's Tench	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Dry-Year Trout	fish	11	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Yew Aril	fruit	64,65	dangerous-unless-prepared	poisoning		dress	The red cup is sweet and safe once the hard seed is spat; the seed in it is the poison.
