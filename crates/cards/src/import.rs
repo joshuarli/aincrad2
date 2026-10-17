@@ -265,22 +265,25 @@ impl Importer<'_> {
         let _ = writeln!(text, "    term \"status\" {:?} {:?}", card.id, card.seen_as);
     }
 
-    /// The statuses a shared technique applies. One that only a floor's creatures cause
-    /// goes with that floor; one nothing causes is named in the notes.
-    fn statuses(&mut self, shared: &BTreeSet<&str>) -> Option<Written> {
-        let (mut battle, mut text) = (String::new(), String::new());
+    /// The statuses a shared technique applies that the tree does not have, each in a file of
+    /// its own. One that only a floor's creatures cause goes with that floor.
+    fn statuses(&mut self, shared: &BTreeSet<&str>) -> Vec<Written> {
+        let mut files = Vec::new();
         for card in self.statuses.clone() {
-            if shared.contains(card.id.as_str()) { self.status(card, &mut battle, &mut text); }
+            if !shared.contains(card.id.as_str()) || self.have.has(Kind::Status, &card.id) { continue; }
+            let (mut battle, mut text) = (String::new(), String::new());
+            self.status(card, &mut battle, &mut text);
+            files.push(Written { path: format!("rules/statuses/{}.kdl", card.id), text: format!("{MARK}\n// A state a pack of cards brought: {}.\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.seen_as) });
         }
-        if battle.is_empty() { return None; }
-        Some(Written { path: "rules/statuses.kdl".to_owned(), text: format!("{MARK}\n// States a pack of cards brought, and how each reads on someone.\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n") })
+        files
     }
 
-    fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Option<Written> {
-        if plans.is_empty() { return None; }
-        let mut slots: BTreeSet<&str> = BTreeSet::new();
-        let mut battle = String::new();
-        for plan in plans {
+    /// The body plans of the pack that the tree does not have, each in a file of its own. A
+    /// slot the engine lacks is declared in the file of the first plan that needs it.
+    fn bodies(&mut self, plans: &[&BodyPlanCard]) -> Vec<Written> {
+        let mut declared: BTreeSet<&str> = BTreeSet::new();
+        let mut files = Vec::new();
+        for plan in plans.iter().filter(|plan| !self.engine.bodies.iter().any(|(known, _)| *known == plan.id)) {
             let tagged = |tag: &str| -> Vec<usize> { plan.parts.iter().enumerate().filter(|(_, part)| part.tags.iter().any(|known| known == tag)).map(|(index, _)| index).collect() };
             let root = plan.parts.iter().position(|part| part.parent.is_none()).unwrap_or(0);
             // What carries it about: legs if it has them, wings beside them, and failing both whatever limbs it has.
@@ -298,7 +301,8 @@ impl Importer<'_> {
             // Where its weapons sit: the first part of each kind carries the slot for it.
             let mount = |tag: &str, slot: &'static str| tagged(tag).first().map(|&index| (index, slot));
             let mounts: Vec<(usize, &'static str)> = [mount("head", "jaws"), mount("horn", "horns"), mount("tail", "tail"), mount("wing", "wings"), mount("leg", "claws"), Some((root, "natural")), Some((root, "hide"))].into_iter().flatten().collect();
-            if !battle.is_empty() { battle.push('\n'); }
+            let mut slots: BTreeSet<&str> = BTreeSet::new();
+            let mut battle = String::new();
             let _ = writeln!(battle, "// {}", plan.notes);
             let _ = writeln!(battle, "body-plan {:?} engage={} {{", plan.id, (plan.parts.len() / 2).clamp(2, 4));
             for (index, part) in plan.parts.iter().enumerate() {
@@ -312,14 +316,15 @@ impl Importer<'_> {
                 }
                 for (_, slot) in mounts.iter().filter(|(at, _)| *at == index) {
                     let _ = writeln!(battle, "        slot {slot:?}");
-                    if !self.engine.slots.iter().any(|known| known == slot) { slots.insert(slot); }
+                    if !self.engine.slots.iter().any(|known| known == slot) && declared.insert(slot) { slots.insert(slot); }
                 }
                 let _ = writeln!(battle, "    }}");
             }
             let _ = writeln!(battle, "}}");
+            let defined: String = slots.iter().map(|slot| format!("slot {slot:?}\n")).collect();
+            files.push(Written { path: format!("rules/battle/body-plans/{}.kdl", plan.id), text: format!("pack \"battle\"\n\n{MARK}\n\n{defined}{}{battle}", if defined.is_empty() { "" } else { "\n" }) });
         }
-        let defined: String = slots.iter().map(|slot| format!("slot {slot:?}\n")).collect();
-        Some(Written { path: "rules/battle/body-plans.kdl".to_owned(), text: format!("pack \"battle\"\n\n{MARK}\n// Body plans a pack of cards brought. What each part can do (see, carry, hold) and where\n// natural weapons sit follow from the part's tags.\n\n{defined}{}{battle}", if defined.is_empty() { "" } else { "\n" }) })
+        files
     }
 }
 
@@ -667,14 +672,10 @@ pub(crate) mod tests {
         let lives = ["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap());
         assert!(lives.iter().all(|text| text.contains(MARK)), "the shipped scales and habits are imported files");
         // The tree leans on what an earlier and larger pack brought: its statuses, its body
-        // plans and what creatures are born with. For this small pack to be put in its
-        // place, all of that is kept by hand here, under another name where both packs
-        // write the same file. Only that pack's floors are left as an import's.
-        for path in ["rules/statuses.kdl", "rules/battle/body-plans.kdl"] {
-            let kept = std::fs::read_to_string(dir.join(path)).unwrap().replace(MARK, "// Kept by hand.");
-            std::fs::write(dir.join(path.replace(".kdl", "-kept.kdl")), kept).unwrap();
-            std::fs::remove_file(dir.join(path)).unwrap();
-        }
+        // plans and what creatures are born with. Its statuses and body plans stay where they
+        // are, kept by hand, and this pack adds only the ones the tree lacks. What creatures
+        // are born with is kept by hand here too, so that this small pack can be put in its
+        // place. Only that pack's floors are left as an import's.
         for entry in std::fs::read_dir(dir.join("arsenal/natural")).unwrap() {
             let path = entry.unwrap().path();
             std::fs::write(&path, std::fs::read_to_string(&path).unwrap().replace(MARK, "// Kept by hand.")).unwrap();
@@ -695,13 +696,19 @@ pub(crate) mod tests {
         assert_eq!(crate::cards::check(&parts, &have), Vec::<String>::new());
         let imported = import(&parts, &have, &engine);
         let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
-        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans.kdl", "rules/statuses.kdl"]);
+        assert_eq!(paths, ["arsenal/estoc.kdl", "arsenal/natural/antler.kdl", "floors/2/bestiary/trembling-elk.kdl", "floors/2/boss.kdl", "floors/2/items.kdl", "floors/2/quests.kdl", "floors/2/world.kdl", "rules/battle/body-plans/elk.kdl", "rules/statuses/chilled.kdl"]);
         assert!(imported.files.iter().all(|file| file.text.lines().take(4).any(|line| line == MARK)));
         // Putting it in clears what the earlier import left, and its floors, and leaves a life pack's files as they were.
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
         assert!(!dir.join("floors/3/world.kdl").exists() && !dir.join("floors/2/bestiary/windwasp.kdl").exists(), "what the earlier import wrote is gone");
         assert_eq!(["rules/world/scales.kdl", "rules/world/habits.kdl"].map(|path| std::fs::read_to_string(dir.join(path)).unwrap()), lives);
         builds(&dir, "1 2");
+        let battle = a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
+        assert!(battle.statuses.iter().any(|status| status.name == "chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
+        assert!(dir.join("rules/statuses.kdl").exists() && dir.join("rules/battle/body-plans.kdl").exists(), "the statuses and body plans kept by hand are left alone");
+        let once = sources(&dir);
+        assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
+        assert_eq!(sources(&dir), once, "importing again replaces the files it wrote and nothing else");
         // An import that would not build changes nothing: here one whose only file breaks the battle pack.
         let before = std::fs::read_to_string(dir.join("arsenal/estoc.kdl")).unwrap();
         let broken = Imported { files: vec![Written { path: "arsenal/estoc.kdl".to_owned(), text: format!("{MARK}\n\nbattle {{\n    family \"estoc\" {{\n        ability \"no-such-technique\"\n    }}\n}}\n") }], notes: Vec::new(), removes: Vec::new() };
