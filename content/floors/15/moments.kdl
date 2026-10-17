@@ -1,0 +1,344 @@
+pack "world"
+
+moment "The gate among the stones" {
+    title "The gate among the stones"
+    describe "The sun goes down behind the whole width of the heath and the light comes along it level. The shadow of every stone of the Row goes out over the lip and lies on the cloud, as long as a street with a round head at the far end, and the shadow of the firebreak gate lies among them like a ladder laid down."
+    location "The Stone Row"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+}
+
+moment "The cone below the shadows" {
+    title "The cone below the shadows"
+    describe "On a clear evening the shadows of the stones run on down the cloud, and a long way below them the cone of the castle goes down into its own shadow, with the Row laid across it."
+    location "The Stone Row"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Seven brown stones" {
+    title "Seven brown stones"
+    describe "At the far end of the Row, where it turns along the lip, seven stones stand brown where the rest are grey. They are pitted all over like a sponge, each between a hip and a shoulder high, a stride from the next and plumb to a hand's breadth, with the sand bare at their feet. The grey stones are lichened on their north faces and have heather grown up round them; on these there is not a thread of either."
+    location "The Stone Row"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    keepsake "Pan-stone crumb"
+}
+
+item "Pan-stone crumb" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A flower with a coal in it" {
+    title "A flower with a coal in it"
+    describe "In the black of a burnt length, at the foot of a charred gorse stump, stands a small grey-felted plant with one head the size of a thumbnail, of yellow florets like paper that do not wither. A spark laid in the felt of its stem does not go out. It glows as a coal does, with no flame, from the morning until the dark."
+    location "Fenwick's Rides"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Grey-felted head"
+}
+
+item "Grey-felted head" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pods in the afternoon" {
+    title "Pods in the afternoon"
+    describe "When the afternoon light is in the brake the ripe pods split with a click like a thumbnail on a board, and the seed flicks out and ticks on the stems. A hundred go off in a minute within earshot, and between the clicks the whole heath is as quiet as a held breath."
+    location "Whinney's Brake"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 14 17
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The long gaps" {
+    title "The long gaps"
+    describe "After dark the pods fall to one now and then. A person standing on the white sand of a ride counts the gap between them, and the longer the gaps grow the later it is."
+    location "Fenwick's Rides"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 21 65535
+    notice 350
+}
+
+moment "Straw over the rim" {
+    title "Straw over the rim"
+    describe "A single long yellow stalk of straw drifts down the Row on the wind and lodges against the foot of a stone. It is clean and has no ear on it. Another comes, and another, until the straw lies caught in the ling along the gravel as if it had been combed with a hand."
+    location "The Stone Row"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 35 65535
+    notice 350
+    weather "wind"
+    keepsake "Skep-straw stalk"
+}
+
+item "Skep-straw stalk" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bells over the rim" {
+    title "Bells over the rim"
+    describe "A gale takes the dry brown bells off the ling by the thousand and carries them along the Row and over the lip in a rattle like rain on a board. They go out over the cloud, and the stems are bare behind them."
+    location "The Stone Row"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 49 65535
+    notice 350
+    weather "wind"
+}
+
+moment "The long room is warm" {
+    title "The long room is warm"
+    describe "The Heather Copper is built round the copper, and its brick flue runs up through the thatch, so that the long room is warm on the coldest night. Whoever comes in with the cold on them takes the bench nearest the brick, and the ale comes hung with ling bells."
+    location "Jessop's Green"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 14 65535
+    notice 350
+}
+
+moment "The Rise runs white" {
+    title "The Rise runs white"
+    describe "The Rise runs faintly white from the lip of the pit and smells of bran, as it does on the days the mill above is grinding. A minnow comes up to the white as if to a crumb, and the children of the Green say the old trout is rolling under it."
+    location "Jessop's Green"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 7 65535
+    notice 350
+}
+
+moment "The bowl at the head of the row" {
+    title "The bowl at the head of the row"
+    describe "At the head of every row stands the bowl of the first pressing that was set out at dusk. In the morning each is empty and as clean as if it had been licked, and nobody has seen what by."
+    location "Skepper's Rows"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 21 65535
+    notice 350
+}
+
+moment "The vane at supper" {
+    title "The vane at supper"
+    describe "When supper is cleared the people of the Stone go out one at a time, look up at the vane on the roof of the Brand Shed, and come in again without saying which way it points."
+    location "Fenwick's Stone"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 35 65535
+    notice 350
+}
+
+moment "Comb at first light" {
+    title "Comb at first light"
+    describe "A keeper cuts a skep open at first light, with the cold still in the row and the smoke of the hob's pot lying low along the shelf. The comb comes away in a dark slab that does not run, and a taste from the point of the knife is thick and sweet and tastes of the ling."
+    location "Skepper's Rows"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 5 8
+    days 0 65535
+    notice 450
+}
+
+moment "Ceps in the needles" {
+    title "Ceps in the needles"
+    describe "After rain the ceps stand up through the needles at the foot of the Stone. The pickers turn each one over to look at the pores before it goes in the basket, and set the red-pored ones to one side."
+    location "Fenwick's Rides"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 28 65535
+    notice 350
+    weather "rain"
+}
+
+moment "Coconut in the gorse" {
+    title "Coconut in the gorse"
+    describe "Gorse flowers in every month, and a handful picked in the dead of winter smells of coconut, which nothing else on the floor does. A person holding the flowers under the nose stops where they stand."
+    location "Whinney's Brake"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "Sap in the bottle" {
+    title "Sap in the bottle"
+    describe "Where a bough has been cut at the margin of a hollow the sap runs clear and cold into the bottle hung under it, tasting of water with a little sugar in it. By the evening it is already working, and by the end of the week it is wine."
+    location "Lingard's Beck"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A skep coiled in the lee" {
+    title "A skep coiled in the lee"
+    describe "In the lee of a straw stack a skep-maker coils skep-straw on a rope of itself no thicker than a thumb, binding each turn to the last with a split bramble stem and turning the dome in his lap as it grows. The dome has one low door, and nobody on the heath has seen a bee."
+    location "Jessop's Green"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Bramble binding"
+}
+
+item "Bramble binding" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Besoms bound under the pines" {
+    title "Besoms bound under the pines"
+    describe "Under the pines a besom-binder stands a bundle of green birch twigs on its butt, squeezes it round with a bramble strip and ties it off with a knee in the bundle. The twigs were cut at the margins of the hollows and the besoms are bound one after another, each the length of an arm."
+    location "Fenwick's Stone"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Birch twig tie"
+}
+
+item "Birch twig tie" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Hides in the red vat" {
+    title "Hides in the red vat"
+    describe "In the yard behind the Tormentil Yard Room hind and hare hides lie in vats of tormentil root and come out the colour of the pan. The tanner lifts one on a pole and turns it to the light to see how far the red has gone through."
+    location "Jessop's Green"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+    keepsake "Red hide offcut"
+}
+
+item "Red hide offcut" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Thatch laid in ling" {
+    title "Thatch laid in ling"
+    describe "A thatcher lays ling on a roof in courses with the root ends down, combing each course flat with a rake and pegging it with juniper until the roof is four feet through. The heath grows more thatch than it can use."
+    location "Jessop's Green"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 56 65535
+    notice 350
+}
+
+moment "Stop at the hiss" {
+    title "Stop at the hiss"
+    describe "A child is shown a stone with an adder lying flat on its sunward face, hissing, and is told to stop where she is and wait. It takes a long time. The adder does not bite while she waits, and when it has stopped hissing she is told to walk on by the other side."
+    location "The Stone Row"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "Close the line" {
+    title "Close the line"
+    describe "A string of people crosses a ride close together with a lurcher pacing them through the ling. It takes nothing while the line holds, and whoever is last in it is told to keep up and not to look round."
+    location "Fenwick's Rides"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 16
+    days 21 65535
+    notice 350
+}
+
+moment "A ring raked for no one" {
+    title "A ring raked for no one"
+    describe "Every firestead is raked bare in the spring, forty paces across, so that a fire goes round it. One more ring is raked with them that nobody living holds, its lines fresh on it and the sand dark from being turned."
+    location "Skepper's Rows"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 35 65535
+    notice 350
+}
+
+moment "A red light in the rows" {
+    title "A red light in the rows"
+    describe "Along the shelf of the skeps a small red light moves, stops, and moves on, up the row and back. Whoever sees it from the ride stays on the ride until it is light, and the light does not come out of the row."
+    location "Skepper's Rows"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 21 23
+    days 49 65535
+    notice 350
+}
