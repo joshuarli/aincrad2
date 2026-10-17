@@ -1,0 +1,483 @@
+pack "world"
+
+item "Moss Berries" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moss Berries" {
+    group "fruit"
+    from how="forage" id="The Planks"
+}
+
+find "Moss Berries" {
+    location "The Planks"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Bogbean Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bogbean Leaf" {
+    group "greens"
+    from how="forage" id="Haldane's Eye"
+    raw-risk "violent-sickness" chance=400
+    prepare "boil"
+}
+
+find "Bogbean Leaf" {
+    location "Haldane's Eye"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Sedge Hearts" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sedge Hearts" {
+    group "greens"
+    from how="forage" id="Haldane's Eye"
+}
+
+find "Sedge Hearts" {
+    location "Haldane's Eye"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Carr Brittlegill" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Carr Brittlegill" {
+    group "mushroom"
+    from how="forage" id="Irlam's Carr"
+    raw-risk "food-poisoned"
+}
+
+item "Carr Sickener" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Carr Sickener" {
+    group "mushroom"
+    from how="forage" id="Irlam's Carr"
+}
+
+find "Carr Brittlegill" {
+    location "Irlam's Carr"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=2
+    look-alike "Carr Sickener" cooked-as="Carr Sickener Fry" difficulty=570 chance=350 harm="violent-sickness" trained="Carr Brittlegill has cream gills that snap off like chalk when pressed; Carr Sickener has white gills that bend before they break, and a cap that burns the tongue."
+}
+
+item "Carr Birch Sap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Carr Birch Sap" {
+    group "sweet"
+    from how="forage" id="Irlam's Carr"
+}
+
+find "Carr Birch Sap" {
+    location "Irlam's Carr"
+    hours 5 10
+    weather "clear"
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Willow Bark" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Willow Bark" {
+    group "spice"
+    from how="forage" id="Irlam's Carr"
+}
+
+find "Willow Bark" {
+    location "Irlam's Carr"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Keg Butter" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Keg Butter" {
+    group "dairy"
+    from how="forage" id="Holcroft's Cuttings"
+}
+
+item "Grave Wax" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Grave Wax" {
+    group "dairy"
+    from how="forage" id="Holcroft's Cuttings"
+}
+
+find "Keg Butter" {
+    location "Holcroft's Cuttings"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Grave Wax" cooked-as="Waxed Bannock" difficulty=600 chance=350 harm="violent-sickness" trained="Keg Butter is yellow right through and smells of cheese; Grave Wax is pale under a grey skin and smells of cold earth."
+}
+
+item "Finger Heather" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Finger Heather" {
+    group "spice"
+    from how="forage" id="Carew's Rows"
+}
+
+find "Finger Heather" {
+    location "Carew's Rows"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Brittlegill Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Brittlegill Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Brittlegill Fry" {
+    rule "fills-more" amount=2
+}
+
+recipe "brittlegill-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Brittlegill Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Carr Brittlegill" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Buttered Kale" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Buttered Kale" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Buttered Kale" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "buttered-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Buttered Kale" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Keg Butter" 1
+    ingredient "Landing Kale" 1
+    servings 2
+}
+
+item "Moss Berry Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moss Berry Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Moss Berry Compote" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "moss-berry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moss Berry Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Berries" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Bogbean Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bogbean Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Bogbean Broth" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "bogbean-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bogbean Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bogbean Leaf" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Salted Sedge Hearts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Sedge Hearts" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Salted Sedge Hearts" {
+    rule "no-kitchen"
+}
+
+recipe "salted-sedge-hearts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Sedge Hearts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sedge Hearts" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Heather Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Heather Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Heather Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "heather-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Heather Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Finger Heather" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Willow Bark Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Willow Bark Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Willow Bark Steep" {
+    rule "settles-stomach"
+}
+
+recipe "willow-bark-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Willow Bark Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Willow Bark" 2
+    servings 2
+}
+
+item "Birch Sap Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Birch Sap Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Birch Sap Cup" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "birch-sap-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Birch Sap Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Carr Birch Sap" 2
+    servings 2
+}
+
+creature-taste "Bog Frog" {
+    loves "Red Worms" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bog frog takes worms that fall into the water at a pool's lip, and will snap at one held out on a line. The reek of vinegar on the air sends it under."
+}
+
+creature-taste "Peat Adder" {
+    loves "Frog Leg Bait" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "The peat adder lives on the frogs of the pool lips and stops for the leg of one. Pepper in the nose makes it strike at the nearest thing that moves, however cold the bank."
+}
+
+creature-taste "Black Snapper" {
+    loves "Game Bird" does="leaves-fight"
+    hates "Garden Sage" does="driven-off"
+    note "A snapper takes teal off the water and will leave a fight to go after bird meat dropped in the pool. Sage on the wind sends her back to the bottom."
+}
+
+creature-taste "Cutting Crayfish" {
+    loves "Drain Roach" does="stops-to-eat"
+    hates "Sharp Mint" does="driven-off"
+    note "A cutting crayfish feeds on whatever drowns in the Hole, and stops for a dead roach laid on the shell bed. Mint in the water drives it into the marl."
+}
+
+creature-taste "Sundew Mat" {
+    loves "Crane-Fly Grub Bait" does="stops-to-eat"
+    hates "Hill Thyme" does="driven-off"
+    note "The sundew mat lives on crane flies and the grubs of them, and a grub dropped on its leaves holds its leaves still while it closes on it. Thyme crushed beside the mat sends its leaves curling inward on nothing."
+}
+
+gift-rule "Moss Berries" {
+    welcome "sociability" 0
+}
+
+gift-rule "Grave Wax" {
+    slight "sociability" 0
+}
+
+item "Carr Sickener Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Carr Sickener Fry" {
+    savour "greens"
+}
+
+recipe "carr-sickener-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Carr Sickener Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Carr Sickener" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Waxed Bannock" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Waxed Bannock" {
+    savour "grain"
+}
+
+recipe "waxed-bannock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Waxed Bannock" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Grave Wax" 1
+    ingredient "Flour" 1
+    servings 2
+}

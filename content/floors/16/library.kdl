@@ -1,0 +1,188 @@
+pack "world"
+
+item "The Bloom and the Bill" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 9205
+    sell-price 2301
+}
+
+book "The Bloom and the Bill" {
+    craft "smithing"
+    teaches "make-stackyard-hand-axe"
+    teaches "make-thatching-knife"
+    teaches "make-flint-toothed-maul"
+    teaches "make-goat-horn-mace"
+    teaches "make-cowhorn-lantern"
+    teaches "fit-bloom-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="kemble-general"
+    price 9205
+}
+
+item "Hemp over Chaff" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6445
+    sell-price 1611
+}
+
+book "Hemp over Chaff" {
+    craft "tailoring"
+    teaches "make-sieve-street-jerkin"
+    teaches "make-sacking-hood"
+    teaches "make-goat-hair-hood"
+    teaches "make-hob-cloth-mitts"
+    teaches "make-chaff-palliasse"
+    min-proficiency 0
+    from how="shop" id="kemble-general"
+    price 6445
+}
+
+item "Crumbs and the Crust" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5523
+    sell-price 1380
+}
+
+book "Crumbs and the Crust" {
+    craft "cooking"
+    teaches "kemble-fried-crumbs"
+    teaches "steelyard-hare-and-bread"
+    teaches "ring-loaf"
+    teaches "grayling-on-rise-cress"
+    teaches "perch-in-garlic-oil"
+    teaches "chub-in-malt-batter"
+    teaches "bean-and-onion-pottage"
+    teaches "partridge-in-garlic-crumbs"
+    teaches "quail-pie"
+    teaches "pike-baked-in-barley"
+    teaches "eel-in-a-loaf-crust"
+    teaches "the-toll-room-table"
+    min-proficiency 0
+    from how="shop" id="kemble-general"
+    price 5523
+}
+
+item "Garlic and Lavender" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6444
+    sell-price 1611
+}
+
+book "Garlic and Lavender" {
+    craft "mixing"
+    teaches "maltbys-heather-beer"
+    teaches "steelyard-barley-water"
+    teaches "eel-slime-salve"
+    min-proficiency 0
+    from how="shop" id="kemble-general"
+    price 6444
+}
+
+item "The Cut and Its Weirs" {
+    rarity "common"
+    kind "book"
+    buy-price 3682
+    sell-price 920
+}
+
+book "The Cut and Its Weirs" {
+    fact "The Rise is at Kemble and begins a fresh day with one hundred and thirty catches."
+    fact "Rise grayling bites between hours 6 and 11, and Rise trout between hours 5 and 10."
+    fact "Crayfish come to a worm on a string in the gravel of the Rise between hours 20 and 3."
+    fact "The Cut is at Rudge Mill and begins a fresh day with one hundred and ten catches."
+    fact "Race barbel bites between hours 5 and 9, and race eel between hours 19 and 23."
+    fact "Wheel Pike takes roach strip bait in overcast weather between hours 17 and 19."
+    fact "Garner's Reach is in Bushell's Reach and begins a fresh day with ninety catches."
+    fact "Reach perch bites between hours 10 and 15, and reach pike between hours 5 and 9."
+    fact "Field Eel takes rat haunch bait in the rain between hours 21 and 3."
+    fact "Neither Wheel Pike nor Field Eel can be held on any rod but the Pit Rod."
+    fact "Stubble Hare lies out in Pargeter's Floor all year, and Stubble Partridge keeps to Bushell's Reach between hours 5 and 8."
+    fact "Wheat Quail comes to Tasker's Mills in spring and summer only."
+    min-proficiency 0
+    from how="shop" id="kemble-general"
+    price 3682
+}
+
+item "The Dresser's Steel" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Dresser's Steel" {
+    craft "smithing"
+    teaches "make-tooth-edged-knife"
+    teaches "make-hob-flail"
+    teaches "make-hob-dressed-bill"
+    min-proficiency 760
+    from how="chest" id="bin-lofts-hoist-box"
+    copies 2
+}
+
+item "The Quilted Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Quilted Hide" {
+    craft "tailoring"
+    teaches "make-dun-hide-coat"
+    min-proficiency 760
+    from how="chest" id="sack-lofts-sewing-case"
+    copies 1
+}
+
+item "Pollard and Crate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pollard and Crate" {
+    craft "carpentry"
+    teaches "make-willow-rod"
+    teaches "make-pit-rod"
+    teaches "make-weighing-trestle"
+    teaches "make-granary-tally-rack"
+    teaches "shape-helve-haft"
+    min-proficiency 760
+    from how="chest" id="drip-lofts-crate"
+    copies 1
+}
+
+item "The Hammer and the Seal" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hammer and the Seal" {
+    craft "smithing"
+    teaches "make-weigh-house-seal-press"
+    min-proficiency 760
+    from how="quest" id="iron-for-the-tilt-hammer"
+}
+
+item "The Granary Account" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Granary Account" {
+    craft "carpentry"
+    teaches "make-seasoned-crosspole"
+    min-proficiency 890
+    from how="find" id="Pargeter's Bay"
+    copies 1
+}

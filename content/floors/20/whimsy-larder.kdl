@@ -1,0 +1,646 @@
+pack "world"
+
+item "Holm Acorn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Holm Acorn" {
+    group "grain"
+    from how="forage" id="Pelham's Mast"
+}
+
+find "Holm Acorn" {
+    location "Pelham's Mast"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Cork Acorn" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cork Acorn" {
+    group "grain"
+    from how="forage" id="Escott's Stand"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+find "Cork Acorn" {
+    location "Escott's Stand"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Rain Truffle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rain Truffle" {
+    group "mushroom"
+    from how="forage" id="Yardley's Fall"
+}
+
+find "Rain Truffle" {
+    location "Yardley's Fall"
+    hours 0 23
+    after "rain"
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Oak Caesar" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Oak Caesar" {
+    group "mushroom"
+    from how="forage" id="Escott's Stand"
+    raw-risk "food-poisoned"
+}
+
+item "Glade Fly Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Glade Fly Cap" {
+    group "mushroom"
+    from how="forage" id="Escott's Stand"
+}
+
+find "Oak Caesar" {
+    location "Escott's Stand"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=300 condition="warmed-through"
+    look-alike "Glade Fly Cap" cooked-as="Glade Fly Cap Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Oak Caesar rises from an egg-white sac with yellow gills and a yellow stem under a smooth orange cap; Glade Fly Cap has a red cap warted white all over, white gills, and no sac at its foot."
+}
+
+item "Glade Leek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Glade Leek" {
+    group "greens"
+    from how="forage" id="Yardley's Fall"
+}
+
+item "Star Bulb" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Star Bulb" {
+    group "greens"
+    from how="forage" id="Yardley's Fall"
+}
+
+find "Glade Leek" {
+    location "Yardley's Fall"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Star Bulb" cooked-as="Star Bulb Stew" difficulty=560 chance=350 harm="violent-sickness" trained="Glade Leek has flat leaves folded at the base and smells of onion when a leaf is torn; Star Bulb has channelled leaves with a pale stripe down them, white six-petalled flowers in spring, and smells of nothing."
+}
+
+item "Glade Cardoon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Glade Cardoon" {
+    group "greens"
+    from how="forage" id="Pelham's Mast"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Glade Cardoon" {
+    location "Pelham's Mast"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Scrub Strawberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Scrub Strawberry" {
+    group "fruit"
+    from how="forage" id="Tunstall's Grove"
+    season "autumn"
+}
+
+find "Scrub Strawberry" {
+    location "Tunstall's Grove"
+    hours 6 18
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Asphodel Tuber" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Asphodel Tuber" {
+    group "greens"
+    from how="forage" id="Pelham's Mast"
+}
+
+find "Asphodel Tuber" {
+    location "Pelham's Mast"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Rockrose Gum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rockrose Gum" {
+    group "spice"
+    from how="forage" id="Yardley's Fall"
+}
+
+find "Rockrose Gum" {
+    location "Yardley's Fall"
+    hours 0 23
+    rule "gives-light" amount=75 condition="lantern-light"
+}
+
+item "Polypody Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Polypody Root" {
+    group "sweet"
+    from how="forage" id="Tunstall's Grove"
+}
+
+find "Polypody Root" {
+    location "Tunstall's Grove"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Milk Thistle Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Milk Thistle Seed" {
+    group "spice"
+    from how="forage" id="Pelham's Mast"
+}
+
+find "Milk Thistle Seed" {
+    location "Pelham's Mast"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Roast Holm Acorns" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Holm Acorns" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Roast Holm Acorns" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-holm-acorns" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Holm Acorns" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Holm Acorn" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Leached Acorn Bread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Leached Acorn Bread" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Leached Acorn Bread" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "leached-acorn-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leached Acorn Bread" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cork Acorn" 1
+    ingredient "Flour" 1
+    step "soak"
+    servings 2
+}
+
+item "Rain Truffle Toast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rain Truffle Toast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Rain Truffle Toast" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "rain-truffle-toast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Truffle Toast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rain Truffle" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Oak Caesar Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Oak Caesar Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Oak Caesar Fry" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "oak-caesar-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Oak Caesar Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Oak Caesar" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Glade Leek Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Glade Leek Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Glade Leek Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "glade-leek-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Glade Leek Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glade Leek" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Glade Cardoon" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Glade Cardoon" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Glade Cardoon" {
+    rule "settles-stomach"
+}
+
+recipe "boiled-glade-cardoon" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Glade Cardoon" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glade Cardoon" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Scrub Strawberry Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Scrub Strawberry Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Scrub Strawberry Compote" {
+    rule "eases-homesick"
+}
+
+recipe "scrub-strawberry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Scrub Strawberry Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Scrub Strawberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Roast Asphodel" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Asphodel" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Asphodel" {
+    rule "no-kitchen"
+}
+
+recipe "roast-asphodel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Asphodel" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Asphodel Tuber" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Rockrose Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Rockrose Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Rockrose Tea" {
+    rule "gives-light" amount=75 condition="lantern-light"
+}
+
+recipe "rockrose-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rockrose Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rockrose Gum" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Polypody Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Polypody Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Polypody Tea" {
+    rule "ends-hangover"
+}
+
+recipe "polypody-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Polypody Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Polypody Root" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Thistle Seed Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Thistle Seed Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Thistle Seed Cakes" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "thistle-seed-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thistle Seed Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Milk Thistle Seed" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+creature-taste "Acorn Pig" {
+    loves "Holm Acorn" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A pig stops under a holm oak for a sweet acorn held out, though the whole drove is running. The sting of pepper on the air sends it away from the hand that holds it."
+}
+
+creature-taste "Oak Boar" {
+    loves "Rain Truffle" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A boar that has been put out of the drove still roots for a truffle and will leave a fight for one held out. Pepper in the nose makes him wild."
+}
+
+creature-taste "Acorn Jay" {
+    loves "Holm Acorn" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A jay buries sweet acorns against the winter and stops for one whatever else is going on. The sour smell of vinegar sends it up into the crown."
+}
+
+creature-taste "Oak Goshawk" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A goshawk takes a bird whenever one is held out, even in the open. Pepper in the air turns it off the line."
+}
+
+creature-taste "Drove Mastiff" {
+    loves "Acorn Pork Loin" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mastiff gone from its drove stops for a loin as for the pig it came from. The smell of vinegar on the cloth makes it let go."
+}
+
+creature-taste "Cork Wolf" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Rockrose Gum" does="driven-off"
+    note "A wolf that paces the wood takes a hare thrown ahead of it and stops to eat. The resin of rockrose, which fringes every glade, is the smell it keeps out of a glade for."
+}
+
+creature-taste "Gall Wasp" {
+    loves "Scrub Strawberry" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A gall wasp comes down to a ripe strawberry from the scrub as it comes to a bud. Vinegar on the air drives it back up under the oak."
+}
+
+creature-taste "Timber Beaver" {
+    loves "Polypody Root" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A beaver living badly on birch roots will stop for the sweet root of a fern. Pepper in the nose sends it back into the wall."
+}
+
+gift-rule "Scrub Strawberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Glade Fly Cap" {
+    slight "sociability" 0
+}
+
+item "Glade Fly Cap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Glade Fly Cap Fry" {
+    savour "greens"
+}
+
+recipe "glade-fly-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Glade Fly Cap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Glade Fly Cap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Star Bulb Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Star Bulb Stew" {
+    savour "greens"
+}
+
+recipe "star-bulb-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Star Bulb Stew" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Star Bulb" 1
+    ingredient "Salt" 1
+    servings 2
+}

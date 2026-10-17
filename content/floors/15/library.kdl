@@ -1,0 +1,185 @@
+pack "world"
+
+item "Thin Steel and Pan-Stone" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8766
+    sell-price 2192
+}
+
+book "Thin Steel and Pan-Stone" {
+    craft "smithing"
+    teaches "make-furze-billhook"
+    teaches "make-sliver-sword"
+    teaches "make-peg-maul"
+    teaches "make-pan-plated-cap"
+    teaches "make-turf-pot-lamp"
+    teaches "fit-kemble-fittings"
+    min-proficiency 0
+    from how="shop" id="jessops-green-general"
+    price 8766
+}
+
+item "A Hide the Colour of the Pan" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6138
+    sell-price 1534
+}
+
+book "A Hide the Colour of the Pan" {
+    craft "tailoring"
+    teaches "make-red-hide-jerkin"
+    teaches "make-ling-rope-cap"
+    teaches "make-lurcher-pelt-gloves"
+    teaches "make-straw-stuffed-coverlet"
+    min-proficiency 0
+    from how="shop" id="jessops-green-general"
+    price 6138
+}
+
+item "The Straw Barn Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 5259
+    sell-price 1314
+}
+
+book "The Straw Barn Table" {
+    craft "cooking"
+    teaches "green-juniper-hare"
+    teaches "fenwick-smoked-eel"
+    teaches "honeyed-burn-grouse"
+    teaches "smoked-hind-haunch"
+    teaches "tea-trout-in-juniper-smoke"
+    teaches "mere-perch-and-crucian-pot"
+    teaches "carlin-pea-pottage"
+    teaches "cep-and-cabbage-pan"
+    teaches "lamprey-pasty"
+    teaches "the-copper-table"
+    min-proficiency 0
+    from how="shop" id="jessops-green-general"
+    price 5259
+}
+
+item "Bells, Bran and Honey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 6137
+    sell-price 1534
+}
+
+book "Bells, Bran and Honey" {
+    craft "mixing"
+    teaches "heather-copper-ale"
+    teaches "fenwick-birch-wine"
+    teaches "gorse-blossom-wine"
+    teaches "bran-fin-salve"
+    min-proficiency 0
+    from how="shop" id="jessops-green-general"
+    price 6137
+}
+
+item "The Heath and Its Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 3507
+    sell-price 876
+}
+
+book "The Heath and Its Waters" {
+    fact "Jessop's Rise is in Jessop's Green and begins a fresh day with seventy catches."
+    fact "Bran Trout takes bran paste bait between hours 8 and 16."
+    fact "Lingard's Beck is in Lingard's Beck and begins a fresh day with ninety catches."
+    fact "Tea trout bites between hours 5 and 10, and beck eel and beck lamprey between hours 19 and 23."
+    fact "Heathcote's Mere is in The Stone Row and begins a fresh day with one hundred catches."
+    fact "Mere pike bites between hours 5 and 10."
+    fact "Heathcote's Pike takes mere fry bait in fog between hours 5 and 9."
+    fact "Neither Bran Trout nor Heathcote's Pike can be held on any rod but the Thorn-Line Rod."
+    fact "Sand Hare lies out in Skepper's Rows all year."
+    fact "Burn Grouse keeps to Fenwick's Rides all year, and Heath Hind keeps to it from spring to autumn, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="jessops-green-general"
+    price 3507
+}
+
+item "The Hob's Pot" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Hob's Pot" {
+    craft "smithing"
+    teaches "make-smoke-pot-mace"
+    min-proficiency 760
+    from how="quest" id="pot-feet-for-the-smith"
+}
+
+item "The Wright's Juniper" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Wright's Juniper" {
+    craft "carpentry"
+    teaches "shape-juniper-haft"
+    teaches "make-juniper-heart-stave"
+    teaches "make-pine-board-table"
+    teaches "make-sallow-rod"
+    teaches "make-thorn-line-rod"
+    teaches "make-hawk-fletched-bow"
+    min-proficiency 760
+    from how="chest" id="rows-back-wall-box"
+    copies 1
+}
+
+item "Two Hides, One Seam" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Two Hides, One Seam" {
+    craft "tailoring"
+    teaches "make-pan-red-greatcoat"
+    min-proficiency 760
+    from how="chest" id="beck-alder-root-box"
+    copies 1
+}
+
+item "Under the First Stone" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the First Stone" {
+    craft "smithing"
+    teaches "make-pike-tooth-skep-knife"
+    teaches "make-cresset-basket"
+    min-proficiency 760
+    from how="chest" id="warden-s-room-bench-box"
+    copies 2
+}
+
+item "The Warden's Reckoning" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Warden's Reckoning" {
+    craft "carpentry"
+    teaches "make-fang-point-spear"
+    teaches "make-skep-shelf"
+    min-proficiency 890
+    from how="find" id="The Cresset"
+    copies 1
+}

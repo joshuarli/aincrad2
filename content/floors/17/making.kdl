@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 17 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "vinegar-pad" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Vinegar Pad" qty=3
+    difficulty 390
+    minutes 40
+    ingredient "Vinegar" 1
+    fuel "fibre" 5
+    in-book "Smoke-Bush Leather"
+}
+
+recipe "dark-wine-caudle" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dark Wine Caudle" qty=2
+    difficulty 430
+    minutes 90
+    ingredient-of "fruit" 2
+    ingredient "Salt" 1
+    fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "sink-garlic-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sink Garlic Draught" qty=2
+    difficulty 405
+    minutes 60
+    ingredient-of "greens" 2
+    ingredient "Vinegar" 1
+    fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "hush-draught" {
+    craft "mixing"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hush Draught" qty=2
+    difficulty 590
+    minutes 75
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 4
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "pine-resin-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pine Resin Flask" qty=2
+    difficulty 395
+    minutes 45
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "prunings-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Prunings Smoke Pot" qty=2
+    difficulty 410
+    minutes 40
+    fuel "fibre" 6
+    part "pot" 1
+    in-book "Vinegar and Dark Wine"
+}
+
+recipe "make-cellar-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cellar Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-wall-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Wall Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-vine-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Vine Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-pomace-fork" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pomace Fork" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-coopers-adze" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cooper's Adze" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-hoop-driver" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hoop Driver" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-lamp-pole" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Lamp Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-stannard-hanger" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stannard Hanger" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Cooper's Iron"
+}
+
+recipe "make-smokebush-tanned-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smokebush-Tanned Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke-Bush Leather"
+}
+
+recipe "make-press-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Press-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke-Bush Leather"
+}
+
+pages "Smoke-Bush Leather" {
+    teaches "vinegar-pad"
+    teaches "make-smokebush-tanned-sleeves"
+    teaches "make-press-hide-gaiters"
+}
+
+pages "The Cooper's Iron" {
+    teaches "make-cellar-maul"
+    teaches "make-wall-pick"
+    teaches "make-vine-knife"
+    teaches "make-pomace-fork"
+    teaches "make-coopers-adze"
+    teaches "make-hoop-driver"
+    teaches "make-lamp-pole"
+    teaches "make-stannard-hanger"
+}
+
+pages "Vinegar and Dark Wine" {
+    teaches "dark-wine-caudle"
+    teaches "sink-garlic-draught"
+    teaches "hush-draught"
+    teaches "pine-resin-flask"
+    teaches "prunings-smoke-pot"
+}
+

@@ -1,0 +1,318 @@
+pack "world"
+
+// Imported from content cards.
+
+// The oldest cork oaks on the floor stand in open order on wide turf cropped to a lawn, the trunks of the last three summers orange and red nearest the Yard and the older ones copper, bronze and brown behind them, each with one white figure; the wind never drops, and beyond the rail of oak poles at the lip the cloud lies bright as a sheet.
+location "Escott's Stand" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Escott's Stand"
+}
+
+// Holm oaks lopped into round heads stand a long stride apart over drifts of acorn, cup and husk as loose as shingle, and the grass between is torn into rooted patches where the droves have been; the sun comes in below the crowns in long bars, and somewhere on the floor, at every hour, mast is cracking under hooves.
+location "Pelham's Mast" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pelham's Mast"
+}
+
+// A small glade where the roof's thread is thickest: the water comes down from a crack in the roof under a fringe of white roots, breaks into rain at the height of a tall oak and drops into a cleft in the limestone, and in the afternoon the glade is a mile of low mist with a rainbow standing in it.
+location "Yardley's Fall" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Yardley's Fall"
+}
+
+// A stand of cork oaks at the foot of the scrub below the great hollow oak, the trunks bare and red to the height of a boar's shoulder and grey above, with the ground between them trodden to mud; behind the stand the kermes oak and the strawberry tree begin, as high as a man and dim, and the grass gives out.
+location "Tunstall's Grove" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Tunstall's Grove"
+}
+
+// The swallow-hole of the black pond at the foot of the scrub: the water turns once in a morning over a funnel of wet limestone with a slow circuit of drowned leaves, and an acorn dropped in is counted to nine before it is heard to land; the rock round the lip is polished and the air that comes up is cold.
+location "Orme's Throat" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Orme's Throat"
+}
+
+// A walled pound in the scrub, chest-high in fitted stone, its gate still shut and a thicket grown up inside it; the gateposts are cut with ear-notches as the board of the Roll is, and half of them match no name on the board.
+location "Quilter's Pound" {
+    kind "field"
+    safe #false
+    level-min 22
+    level-max 23
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Quilter's Pound"
+}
+
+// The top of the hollow oak, where the stair comes out under a wide limb: a floor of cork dust and wing-cases below, white roots as thick as a wrist hanging through the crack in the roof, and the wings of jays and bats banked among the roots.
+location "Dunstan's Crown" {
+    kind "boss"
+    safe #false
+    level-min 23
+    level-max 23
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The foot of a cork oak nobody ever stripped, so wide that a cart could turn in it and hollow from root to crown, opens on a room of arched roots with husks and old cork on its floor; every arch is barked and mossed but one, which is rubbed bare at the height of a pig's shoulder and a man's hip.
+location "Dunstan Oak" {
+    kind "labyrinth"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Dunstan Oak"
+}
+
+// A spiral of hatchet notches in the rotted wall of the hollow, a cork tread laid in each, with a corker's white figure painted beside the notches from one to nine, climbing; the white roots hang through the wall at the height of a hand and are gnawed at their ends.
+location "The Heartwood Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Heartwood Stair"
+}
+
+// A room of braided limbs under the roof of the oak with the light coming through the leaves, frost lying on the limbs in the shade of the crack, and the timbers of the stair out gnawed through in clean rings.
+location "The Crown Room" {
+    kind "labyrinth"
+    safe #false
+    level-min 22
+    level-max 23
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Crown Room"
+}
+
+edge "floor-20-route-0" {
+    from "Escott's Stand"
+    to "Lorimer's Corkyard"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-1" {
+    from "Escott's Stand"
+    to "Pelham's Mast"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-2" {
+    from "Dunstan's Glade"
+    to "Pelham's Mast"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-3" {
+    from "Pelham's Mast"
+    to "Yardley's Fall"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-4" {
+    from "Pelham's Mast"
+    to "Tunstall's Grove"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-5" {
+    from "Dunstan's Glade"
+    to "Yardley's Fall"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-route-6" {
+    from "Orme's Throat"
+    to "Tunstall's Grove"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-20-route-7" {
+    from "Quilter's Pound"
+    to "Tunstall's Grove"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-20-labyrinth-door" {
+    from "Dunstan Oak"
+    to "Tunstall's Grove"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-20-level-1-stair" {
+    from "Dunstan Oak"
+    to "The Heartwood Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-20-level-2-stair" {
+    from "The Crown Room"
+    to "The Heartwood Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-20-level-3-stair" {
+    from "Dunstan's Crown"
+    to "The Crown Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Escott's Stand" {
+    group "Bark Mantis" count=1 weight=30
+    group "Oak Hornet" count=1 weight=16
+    group "Oak Hornet" count=2 weight=8
+    group "Oak Goshawk" count=1 weight=16
+    group "Oak Goshawk" count=2 weight=8
+    group "Twig Mantis" count=1 weight=20
+}
+
+encounter-table "Pelham's Mast" {
+    group "Acorn Pig" count=3 weight=20
+    group "Acorn Pig" count=4 weight=10
+    group "Oak Boar" count=1 weight=15
+    group "Acorn Jay" count=1 weight=13
+    group "Acorn Jay" count=2 weight=6
+    group "Cork Wolf" count=2 weight=23
+    group "Cork Wolf" count=3 weight=11
+}
+
+encounter-table "Yardley's Fall" {
+    group "Drove Mastiff" count=1 weight=20
+    group "Drove Mastiff" count=2 weight=10
+    group "Oak Goshawk" count=1 weight=16
+    group "Oak Goshawk" count=2 weight=8
+    group "Leaf Mantis" count=1 weight=13
+    group "Leaf Mantis" count=2 weight=6
+    group "Acorn Pig" count=3 weight=16
+    group "Acorn Pig" count=4 weight=8
+}
+
+encounter-table "Tunstall's Grove" {
+    group "Oak Boar" count=1 weight=25
+    group "Cork Wolf" count=2 weight=16
+    group "Cork Wolf" count=3 weight=8
+    group "Leaf Mantis" count=1 weight=13
+    group "Leaf Mantis" count=2 weight=6
+    group "Gall Wasp" count=1 weight=20
+    group "Gall Wasp" count=2 weight=10
+}
+
+encounter-table "Orme's Throat" {
+    group "Cork Wolf" count=2 weight=23
+    group "Cork Wolf" count=3 weight=11
+    group "Acorn Pig" count=3 weight=23
+    group "Acorn Pig" count=4 weight=11
+    group "Oak Hornet" count=1 weight=20
+    group "Oak Hornet" count=2 weight=10
+}
+
+encounter-table "Quilter's Pound" {
+    group "Drove Mastiff" count=1 weight=20
+    group "Drove Mastiff" count=2 weight=10
+    group "Acorn Pig" count=3 weight=16
+    group "Acorn Pig" count=4 weight=8
+    group "Leaf Mantis" count=1 weight=16
+    group "Leaf Mantis" count=2 weight=8
+    group "Twig Mantis" count=1 weight=20
+}
+
+encounter-table "Dunstan Oak" {
+    group "Oak Hornet" count=1 weight=23
+    group "Oak Hornet" count=2 weight=11
+    group "Gall Wasp" count=1 weight=20
+    group "Gall Wasp" count=2 weight=10
+    group "Acorn Jay" count=1 weight=23
+    group "Acorn Jay" count=2 weight=11
+}
+
+encounter-table "The Heartwood Stair" {
+    group "Timber Beaver" count=1 weight=26
+    group "Timber Beaver" count=2 weight=13
+    group "Gall Wasp" count=1 weight=16
+    group "Gall Wasp" count=2 weight=8
+    group "Leaf Mantis" count=1 weight=23
+    group "Leaf Mantis" count=2 weight=11
+}
+
+encounter-table "The Crown Room" {
+    group "Frost Cur" count=1 weight=23
+    group "Frost Cur" count=2 weight=11
+    group "Timber Beaver" count=1 weight=16
+    group "Timber Beaver" count=2 weight=8
+    group "Twig Mantis" count=1 weight=20
+    group "Leaf Mantis" count=1 weight=13
+    group "Leaf Mantis" count=2 weight=6
+}
+

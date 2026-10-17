@@ -23,9 +23,9 @@ world {
         col 140010
         raid-min-level 15
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Dew" hp=2240
-        phase 2 below-hp=650 pattern="The Closing" hp=2240
-        phase 3 below-hp=300 pattern="The Draw" hp=1920
+        phase 1 below-hp=1000 pattern="The Dew" hp=1120
+        phase 2 below-hp=650 pattern="The Closing" hp=1120
+        phase 3 below-hp=300 pattern="The Draw" hp=960
     }
 }
 
@@ -214,10 +214,10 @@ battle {
         attribute "experience" 15
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8888
-        scale "blood" 6666
-        scale "shock" 4444
-        scale "poise" 4444
+        scale "vitality" 4444
+        scale "blood" 3333
+        scale "shock" 2222
+        scale "poise" 2222
         natural "the-great-sundew-leaves"
         natural "the-great-sundew-hide"
         ability "advance"

@@ -2150,10 +2150,7 @@
         {
           "part": "tail",
           "drop": null,
-          "disables": [
-            "heath-coiler-arm-binding-coil",
-            "heath-coiler-slow-squeeze"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2732,10 +2729,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "skep-hob-turn-the-pot",
-            "skep-hob-rap-the-boards"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2989,12 +2983,7 @@
           {
             "part": "spinnerets",
             "drop": "weaver-s-thorn-silk",
-            "disables": [
-              "the-gorse-weaver-thorn-haul",
-              "the-gorse-weaver-hub-bite",
-              "the-gorse-weaver-stem-run",
-              "the-gorse-weaver-dead-stem-snare"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -3122,16 +3111,7 @@
           {
             "part": "head",
             "drop": "old-adder-s-left-fang",
-            "disables": [
-              "the-old-adder-sunward-strike",
-              "the-old-adder-hole-snap",
-              "the-old-adder-turn-strike",
-              "the-old-adder-far-side-bite",
-              "the-old-adder-double-strike",
-              "the-old-adder-hot-flag-bite",
-              "the-old-adder-flags-sweep",
-              "the-old-adder-hole-withdraw"
-            ]
+            "disables": []
           }
         ],
         "drops": [],

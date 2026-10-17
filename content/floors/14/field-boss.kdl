@@ -19,9 +19,9 @@ world {
         xp 2050
         col 56000
         raid-min-level 14
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="At the Lip" hp=1320
-        phase 2 below-hp=450 pattern="On the Planks" hp=1080
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="At the Lip" hp=412
+        phase 2 below-hp=450 pattern="On the Planks" hp=337
     }
 }
 
@@ -149,10 +149,10 @@ battle {
         attribute "experience" 14
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3571
-        scale "blood" 2678
-        scale "shock" 1785
-        scale "poise" 1785
+        scale "vitality" 1116
+        scale "blood" 837
+        scale "shock" 558
+        scale "poise" 558
         natural "the-great-snapper-beak"
         natural "the-great-snapper-hide"
         ability "advance"

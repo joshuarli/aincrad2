@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Cooper's Racking Knife" {
+    location "Stannard's Cellars"
+    needs "Hushed Wing-Bone"
+    quantity 1
+    reward "Racking Knife"
+}

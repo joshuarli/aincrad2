@@ -1,0 +1,29 @@
+pack "world"
+
+game "Cork Stag" {
+    location "Escott's Stand"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 400
+    hide 3
+    bone 2
+}
+
+game "Rockrose Hare" {
+    location "Pelham's Mast"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Holm Thrush" {
+    location "Pelham's Mast"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "winter"
+}

@@ -1,0 +1,833 @@
+world {
+    material "Cave Bat Wing Skin" {
+        stock "hide"
+        worth 54
+    }
+
+    material "Olm Skin" {
+        stock "hide"
+        worth 56
+    }
+
+    material "Toad Hide" {
+        stock "hide"
+        worth 58
+    }
+
+    material "Cave Silk" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Chafer Wing-Case" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Pale Chitin" {
+        stock "bone"
+        worth 64
+    }
+
+    material "Burrower Pelt" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Worm Casing" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Hob Stavecloth" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Salt Crust Plate" {
+        stock "bone"
+        worth 72
+    }
+
+    material "Crust Lizard Hide" {
+        stock "hide"
+        worth 74
+    }
+
+    material "Bat Wing-Bone" {
+        stock "bone"
+        worth 110
+    }
+
+    material "Olm Gill Plume" {
+        stock "fibre"
+        worth 114
+    }
+
+    material "Toad Sinew" {
+        stock "fibre"
+        worth 118
+    }
+
+    material "Chafer Plate" {
+        stock "bone"
+        worth 122
+    }
+
+    material "Centipede Fang" {
+        stock "bone"
+        worth 126
+    }
+
+    material "Scorpion Sting" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Burrower Claw" {
+        stock "bone"
+        worth 134
+    }
+
+    material "Hob Hoop Iron" {
+        stock "metal"
+        worth 164
+    }
+
+    material "Cask Stave Oak" {
+        stock "wood"
+        worth 142
+    }
+
+    key "Olm's Cut Frill" {
+        from how="boss-part" id="The Great Olm"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Flowstone Thin Plate" {
+        from how="boss-part" id="The Flowstone Beetle"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Hushed Wing-Bone" {
+        from how="drop" id="Cave Bat"
+        harvest part="left-wing" state="broken"
+        chance 250
+    }
+
+    key "Hob's Oak Cup" {
+        from how="drop" id="Cellar Hob"
+        harvest part="left-hand" state="broken"
+        chance 400
+    }
+
+    key "Lamp-Low Spider Leg" {
+        from how="drop" id="Karst Spider"
+        harvest part="left-legs" state="broken"
+        chance 300
+    }
+
+    item "Lees Carp Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lees Carp Scale" {
+        from how="fish" id="The Shelf Pool"
+        chance 1000
+    }
+
+    item "Downrunner Eel-Slime" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Downrunner Eel-Slime" {
+        from how="fish" id="The Beck"
+        chance 1000
+    }
+
+    item "Seasoned Cornel Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Seasoned Cornel Wand" {
+        from how="chest" id="vinegar-cellars-wand-niche"
+        chance 1000
+    }
+
+    item "Vintner's Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 356
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-vintner-s-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Vintner's Billhook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Chute Halberd" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chute-halberd" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Chute Halberd" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Smokebush Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-smokebush-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Smokebush Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Smoke-Bush Leather"
+    }
+
+    item "Press-Cloth Hood" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-press-cloth-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Press-Cloth Hood" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Smoke-Bush Leather"
+    }
+
+    item "Scorpion-Sting Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scorpion-sting-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Scorpion-Sting Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Fang-Edged Vine Knife" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "knife"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 356
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fang-edged-vine-knife" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Fang-Edged Vine Knife" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Chafer-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-chafer-plate-cap" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Chafer-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Sinew-Laced Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sinew-laced-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sinew-Laced Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Smoke-Bush Leather"
+    }
+
+    item "Cave Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cave Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-cave-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Cave Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "The Cooper's Iron"
+    }
+
+    item "Sink-Floor Coverlet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Sink-Floor Coverlet" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-sink-floor-coverlet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Sink-Floor Coverlet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "Smoke-Bush Leather"
+    }
+
+    item "Cask-Head Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Cask-Head Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-cask-head-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cask-Head Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Stave and Hoop"
+    }
+
+    item "Cornel Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Cornel Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-cornel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Cornel Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Stave and Hoop"
+    }
+
+    item "Reach Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-reach-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Reach Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 614
+        fuel "bone" 215
+        part "fittings" 1
+        key "Lamp-Low Spider Leg" 1
+        in-book "Stave and Hoop"
+    }
+
+    item "Racking Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-racking-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Racking Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Hushed Wing-Bone" 1
+        in-book "Beneath the Wall"
+    }
+
+    item "Olm-Frill Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-olm-frill-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "rare"
+        makes "Olm-Frill Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Olm's Cut Frill" 1
+        in-book "The Olm Hide"
+    }
+
+    item "Smokebush Hide Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-smokebush-hide-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Smokebush Hide Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "The Olm Hide"
+    }
+
+    item "Lid-Cup Shelf" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Lid-Cup Shelf" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-lid-cup-shelf" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lid-Cup Shelf" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Hob's Oak Cup" 1
+        in-book "The Lid-Cup Pattern"
+    }
+
+    item "Drip-Count Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Drip-Count Board" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-drip-count-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Drip-Count Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        in-book "Stave and Hoop"
+    }
+
+    item "Lees Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Lees Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Downrunner"
+        opens "The Lees Carp"
+    }
+
+    recipe "make-lees-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lees Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Seasoned Cornel Wand" 1
+        in-book "Stave and Hoop"
+    }
+
+    item "Downrunner Eel Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Downrunner Eel Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "downrunner-eel-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Downrunner Eel Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Downrunner Eel-Slime" 1
+        ingredient "Sink Garlic" 2
+        ingredient-of "greens" 3
+        in-book "Vinegar and Dark Wine"
+    }
+
+    item "Cellar-Door Shield" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "shield"
+        defense 38
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-cellar-door-shield" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Cellar-Door Shield" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Flowstone Thin Plate" 1
+        key "Lees Carp Scale" 1
+        in-book "The Far Cellar's Count"
+    }
+
+    recipe "shape-stave-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Stave and Hoop"
+    }
+
+    recipe "fit-hoop-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "The Cooper's Iron"
+    }
+}
+
+battle {
+    equipment "vintner-s-billhook" slot="main-hand" integrity=356 encumbrance=4 tags="able-to-parry" mirrors-item="Vintner's Billhook" {
+        weapon family="billhook" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "chute-halberd" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Chute Halberd" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "smokebush-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Smokebush Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "press-cloth-hood" slot="head" integrity=380 encumbrance=3 mirrors-item="Press-Cloth Hood" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "scorpion-sting-pick" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Scorpion-Sting Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=330 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "fang-edged-vine-knife" slot="main-hand" integrity=356 encumbrance=3 tags="able-to-parry" mirrors-item="Fang-Edged Vine Knife" {
+        weapon family="knife" power=32 channel="slash" penetration=200 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "chafer-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Chafer-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "sinew-laced-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Sinew-Laced Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "reach-pole" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Reach Pole" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "racking-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Racking Knife" {
+        weapon family="knife" power=33 channel="slash" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "olm-frill-hood" slot="head" integrity=410 encumbrance=5 mirrors-item="Olm-Frill Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 1
+        }
+    }
+
+    equipment "smokebush-hide-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Smokebush Hide Coat" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "cellar-door-shield" slot="off-hand" integrity=440 encumbrance=9 mirrors-item="Cellar-Door Shield" {
+        armor layer=2 {
+            covers "arm" 430
+            covers "torso" 340
+            protection "slash" 11
+            protection "pierce" 9
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "vintner-s-billhook" "Vintner's Billhook"
+    term "equipment" "chute-halberd" "Chute Halberd"
+    term "equipment" "smokebush-jerkin" "Smokebush Jerkin"
+    term "equipment" "press-cloth-hood" "Press-Cloth Hood"
+    term "equipment" "scorpion-sting-pick" "Scorpion-Sting Pick"
+    term "equipment" "fang-edged-vine-knife" "Fang-Edged Vine Knife"
+    term "equipment" "chafer-plate-cap" "Chafer-Plate Cap"
+    term "equipment" "sinew-laced-gloves" "Sinew-Laced Gloves"
+    term "equipment" "reach-pole" "Reach Pole"
+    term "equipment" "racking-knife" "Racking Knife"
+    term "equipment" "olm-frill-hood" "Olm-Frill Hood"
+    term "equipment" "smokebush-hide-coat" "Smokebush Hide Coat"
+    term "equipment" "cellar-door-shield" "Cellar-Door Shield"
+}

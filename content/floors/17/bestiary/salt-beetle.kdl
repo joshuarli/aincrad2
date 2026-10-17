@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Salt Beetle. A dull white beetle with a crust on its back, living badly in the salt bloom of the top stair, where the crust is cracking off it in plates. Its bite packs salt into the wound.
+
+world {
+    monster "Salt Beetle" {
+        level 19
+        col-min 24800
+        col-max 25800
+        drop "Salt Crust Plate" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "salt-beetle-jaws-parting-white"
+    cue "salt-beetle-crust-grinding"
+    cue "salt-beetle-head-lowering-behind-the-plates"
+
+    // The jaws close and the salt they carry is packed into the wound, which keeps it open and bleeding long after the beetle is dead.
+    ability "salt-beetle-salt-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=220
+            }
+        }
+        telegraph at=0 cue="salt-beetle-jaws-parting-white" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The beetle puts its head down behind what is left of its crust and drives it into the front rank, and the white plates break against the armour as hard as the armour breaks under them.
+    ability "salt-beetle-crust-ram" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "armor-cracked" ticks=96
+            }
+        }
+        telegraph at=0 cue="salt-beetle-crust-grinding" specificity=1
+        telegraph at=14 cue="salt-beetle-head-lowering-behind-the-plates" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "salt-beetle-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "salt-beetle-salt-bite"
+        grants "salt-beetle-crust-ram"
+    }
+
+    equipment "salt-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 8
+            protection "pierce" 4
+            protection "blunt" 2
+        }
+    }
+
+    // Slashes slide off the crust it has left, so bring a hammer or a point, and bind the bite at once: the salt keeps it bleeding.
+    species "salt-beetle" body="insect" doctrine="lurk" bulk=220 tags="insect bruiser" mirrors-monster="Salt Beetle" {
+        attribute "might" 11
+        attribute "agility" 7
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "salt-beetle-jaws"
+        natural "salt-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "salt-beetle-jaws-parting-white" "the jaws parting white with salt"
+    term "cue" "salt-beetle-crust-grinding" "the crust grinding on the plates of the back"
+    term "cue" "salt-beetle-head-lowering-behind-the-plates" "the head lowering behind the shoulder plates"
+    term "ability" "salt-beetle-salt-bite" "salt bite"
+    term "ability" "salt-beetle-crust-ram" "crust ram"
+    term "equipment" "salt-beetle-jaws" "salt-packed jaws"
+    term "species" "salt-beetle" "salt beetle" plural="salt beetles"
+}

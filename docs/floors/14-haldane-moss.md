@@ -3,10 +3,10 @@
 Blanket bog and old peat cuttings, cotton-grass, black pools and bog oak. Plain country, soft
 underfoot, that keeps whatever it takes.
 
-Written ahead of its content: the floor has no directory in the tree and is not listed in
-`content/pack.kdl`, and its words, cards and KDL follow this book. [SPINE.md](SPINE.md) holds
-its interfaces and [11-20-stratum.md](11-20-stratum.md) its roster; the book keeps the design
-the content will not state.
+Built in `content/floors/14/` and `content/cards/pack-14/`, and not yet listed in
+`content/pack.kdl`. Its words, cards and KDL follow this book, which keeps the design the
+content will not state. [SPINE.md](SPINE.md) holds its interfaces and
+[11-20-stratum.md](11-20-stratum.md) its roster.
 
 ## The country
 
@@ -287,7 +287,7 @@ veteran of that stair arrives with both lessons wrong. The **Bog Frog** is the s
 and the colour of a red hummock, and sits at the lip of a pool as a hummock would. It never
 leaves the water's edge and never leaps. Its tongue is its whole weapon: it reaches past sword
 length, holds a fighter on the bank and hauls him a pace toward the pool at each throw, and
-lets go when the tongue is cut or the frog is badly hurt. The fight is the distance from the
+lets go when its head is broken or it is badly hurt. The fight is the distance from the
 lip. The **Black Pool Newt** is black, an arm long and slow, and what the country did to it is
 the tail: seized, it leaves the tail in the hand, and the tail thrashes on at whoever held it
 while the newt slips off and comes back for a bite. The veteran learned from the Seep Newt to
@@ -359,7 +359,7 @@ fought in two phases. In **At the Lip** she lies with only her head above the wa
 leg from the plank and holds it, and hauls back. In **On the Planks** she drags herself up
 onto the span and fights on dry wood, slow and wide, the planks groaning under her. Her shell
 turns every blow but a hammer's. A hammer on the hook of her beak while she holds makes her
-let go, and the hook comes away whole. The tell is the water: it sheets off her back as the
+let go: a broken head leaves her nothing to bite with, and the hook comes away whole. The tell is the water: it sheets off her back as the
 head draws in, and a sheet is the bite.
 
 *The false story.* **The Breathing Pool**: that she must surface to breathe and is helpless
@@ -377,8 +377,8 @@ the foot of the stack, with one red rosette in the middle and a thousand glisten
 The room is the creature. In **The Dew** the leaves wet the floor with glue and hold whoever
 walks it (netted). In **The Closing** they curl inward on whatever they hold, and in **The
 Draw** the mat itself sinks and pulls the held down into the water under it (bogged). It wants
-a raid. Cutting the red rosette from the middle breaks the mat's hold, and it comes away
-whole. The tell is the dew: a leaf whose beads stand clear on the tips of its hairs is open,
+a raid. Cutting the red rosette from the middle takes the mat's hold with it, so that the leaves
+have nothing left to close with, and the rosette comes away whole. The tell is the dew: a leaf whose beads stand clear on the tips of its hairs is open,
 and when the hairs swing together toward the middle the leaf is closing.
 
 *The false story.* **The Closed Leaf**: that a leaf that has curled shut is spent and safe to
@@ -450,6 +450,13 @@ snare. Three waters: Haldane's Drain, Holcroft's Cuttings, Culcheth's Hole. Rows
 - Poisonous, heat no help: Carr Sickener (mushroom) and Grave Wax (dairy), each the double of
   what it imitates and lying beside it, the wax in the hollows of the kegs and the sickener
   under the birch where the brittlegill comes up. Violent sickness.
+- Also judged, from the same plant list and the same waters: Moss Berries, Sedge Hearts, Carr
+  Birch Sap, Willow Bark, Finger Heather, Landing Kale and Stack Hung Eel, safe raw; Marl
+  Crayfish, dangerous unless boiled; Frog Leg Bait and Crayfish Tail Bait, raw meat that
+  must be cooked; Crane-Fly Grub Bait, safe. The floor's flower is a keepsake of a small
+  wonder, not an ingredient, so that it is called only by where it grows.
+- The plant list gives eight finds, not twelve, and the content stops there: a bog that
+  "grows little that anything can eat" does not carry a twelfth.
 
 ## The First Company
 

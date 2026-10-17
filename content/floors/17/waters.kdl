@@ -1,0 +1,320 @@
+pack "world"
+
+item "Gravel Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 97
+    sell-price 97
+}
+
+fish "Gravel Loach" {
+}
+
+item "Leak Shrimp" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 97
+    sell-price 97
+}
+
+fish "Leak Shrimp" {
+    raw-risk "food-poisoned"
+}
+
+item "Beck Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 775
+    sell-price 775
+}
+
+fish "Beck Chub" {
+}
+
+item "Leak Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 858
+    sell-price 858
+}
+
+fish "Leak Roach" {
+}
+
+item "Pomace Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 914
+    sell-price 914
+}
+
+fish "Pomace Carp" {
+}
+
+item "Beck Crayfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3287
+    sell-price 3287
+}
+
+fish "Beck Crayfish" {
+    raw-risk "food-poisoned"
+}
+
+item "Sink Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 15470
+    sell-price 15470
+}
+
+fish "Sink Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Downrunner" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 92200
+    sell-price 92200
+}
+
+fish "The Downrunner" {
+    named #true
+    strength 950
+    raw-risk "violent-sickness" chance=400
+    lore "Voss's says the flood-back is the Downrunner turning round in the mouth of the sink to look behind him."
+}
+
+item "The Lees Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 92200
+    sell-price 92200
+}
+
+fish "The Lees Carp" {
+    named #true
+    strength 950
+    lore "Voss's says it drinks what is poured into the Shelf Pool and has taken the colour of it."
+}
+
+water "The Beck" {
+    location "Treadwell's Rows"
+    describe "The one stream that crosses the floor in the open, running out of the Leak Pools over clean gravel between the walls of the plots, drinkable below its second bridge and sweet by its third. Fish live in it from the first bridge to the last pool above the lip of the Great Sink, deep and black."
+    stock-per-day 120
+    named-fish "The Downrunner"
+    catch "Gravel Loach" weight=360 min-proficiency=0
+    catch "Beck Chub" weight=330 min-proficiency=300 from-hour=18 to-hour=22
+    catch "Beck Crayfish" weight=309 min-proficiency=250 from-hour=20 to-hour=3 bait="Red Worms"
+    catch "The Downrunner" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="overcast" bait="Cave Crickets"
+}
+
+water "The Leak Pools" {
+    location "Carrick's Hollow"
+    describe "The bitter water in the cave head behind Stannard's, green with slime where the light from the mouth reaches, as salt as the seep it comes from. Nothing lives in it that does not like salt."
+    stock-per-day 80
+    catch "Leak Roach" weight=620 min-proficiency=0
+    catch "Leak Shrimp" weight=380 min-proficiency=330 from-hour=0 to-hour=23
+}
+
+water "The Shelf Pool" {
+    location "Voss's Sink"
+    describe "The catch-basin half-way down the Great Sink, where the Beck falls onto a ledge and fills a basin before it falls on. Voss's built up its stone lip to keep the carp, which eat the skins, and the eels wait in it for the way down."
+    stock-per-day 90
+    named-fish "The Lees Carp"
+    catch "Pomace Carp" weight=520 min-proficiency=0
+    catch "Sink Eel" weight=479 min-proficiency=650 from-hour=19 to-hour=4 bait="Pomace Bait"
+    catch "The Lees Carp" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="rain" bait="Pomace Bait"
+}
+
+
+battle {
+    cue "the-downrunner-lifts-in-the-black-pool"
+
+    status "work-the-downrunner-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-downrunner-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-downrunner-lifts-in-the-black-pool" specificity=1
+        telegraph at=12 cue="the-downrunner-lifts-in-the-black-pool" specificity=2
+        telegraph at=24 cue="the-downrunner-lifts-in-the-black-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downrunner-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "the-downrunner-goes-down-the-throat-of-the-sink"
+
+    status "work-the-downrunner-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-downrunner-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-downrunner-goes-down-the-throat-of-the-sink" specificity=1
+        telegraph at=12 cue="the-downrunner-goes-down-the-throat-of-the-sink" specificity=2
+        telegraph at=24 cue="the-downrunner-goes-down-the-throat-of-the-sink" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downrunner-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "the-downrunner-rolls-in-the-shallows"
+
+    status "work-the-downrunner-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-downrunner-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-downrunner-rolls-in-the-shallows" specificity=1
+        telegraph at=12 cue="the-downrunner-rolls-in-the-shallows" specificity=2
+        telegraph at=24 cue="the-downrunner-rolls-in-the-shallows" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downrunner-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-downrunner" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-downrunner-phase-1"
+        ability "work-the-downrunner-phase-2"
+        ability "work-the-downrunner-phase-3"
+    }
+
+    work-bout "work-the-downrunner" kind="line" title="The Downrunner" worker="work-worker" challenge="work-the-downrunner" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Downrunner" {
+        grades 30 50 70 90
+
+        phase "the eel lifting in the black pool" ability="work-the-downrunner-phase-1" response="work-give-line" cue="the-downrunner-lifts-in-the-black-pool" mishap="work-the-downrunner-line-fouled"
+
+        phase "the eel making for the mouth of the sink" ability="work-the-downrunner-phase-2" response="work-turn-the-fish" cue="the-downrunner-goes-down-the-throat-of-the-sink" mishap="work-the-downrunner-line-snagged"
+
+        phase "the eel in the shallows above the lip" ability="work-the-downrunner-phase-3" response="work-strike" cue="the-downrunner-rolls-in-the-shallows" mishap="work-the-downrunner-hook-slipped"
+
+    }
+    cue "the-lees-carp-turns-below-the-stair"
+
+    status "work-the-lees-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lees-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-lees-carp-turns-below-the-stair" specificity=1
+        telegraph at=12 cue="the-lees-carp-turns-below-the-stair" specificity=2
+        telegraph at=24 cue="the-lees-carp-turns-below-the-stair" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lees-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "the-lees-carp-drinks-down-the-skins"
+
+    status "work-the-lees-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lees-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-lees-carp-drinks-down-the-skins" specificity=1
+        telegraph at=12 cue="the-lees-carp-drinks-down-the-skins" specificity=2
+        telegraph at=24 cue="the-lees-carp-drinks-down-the-skins" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lees-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "the-lees-carp-rolls-on-the-ledge"
+
+    status "work-the-lees-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-lees-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="the-lees-carp-rolls-on-the-ledge" specificity=1
+        telegraph at=12 cue="the-lees-carp-rolls-on-the-ledge" specificity=2
+        telegraph at=24 cue="the-lees-carp-rolls-on-the-ledge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lees-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-lees-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lees-carp-phase-1"
+        ability "work-the-lees-carp-phase-2"
+        ability "work-the-lees-carp-phase-3"
+    }
+
+    work-bout "work-the-lees-carp" kind="line" title="The Lees Carp" worker="work-worker" challenge="work-the-lees-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lees Carp" {
+        grades 30 50 70 90
+
+        phase "the carp turning below the stair" ability="work-the-lees-carp-phase-1" response="work-give-line" cue="the-lees-carp-turns-below-the-stair" mishap="work-the-lees-carp-line-fouled"
+
+        phase "the carp running under the stone lip" ability="work-the-lees-carp-phase-2" response="work-turn-the-fish" cue="the-lees-carp-drinks-down-the-skins" mishap="work-the-lees-carp-line-snagged"
+
+        phase "the carp on the ledge of the pool" ability="work-the-lees-carp-phase-3" response="work-strike" cue="the-lees-carp-rolls-on-the-ledge" mishap="work-the-lees-carp-hook-slipped"
+
+    }
+}
