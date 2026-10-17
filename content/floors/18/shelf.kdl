@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 18: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Brine Pack" {
+        rarity "common"
+        kind "consumable"
+        buy-price 5400
+        sell-price 1350
+    }
+
+    remedy "Brine Pack" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Sweet-Water Eye Wash" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9800
+        sell-price 2450
+    }
+
+    remedy "Sweet-Water Eye Wash" {
+        kind "tonic"
+    }
+
+    item "Reed-Shoot Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7300
+        sell-price 1825
+    }
+
+    remedy "Reed-Shoot Broth" {
+        kind "slow-draught"
+        heals 1440
+    }
+
+    item "Dyke Vinegar Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 9400
+        sell-price 2350
+    }
+
+    remedy "Dyke Vinegar Antidote" {
+        kind "antidote"
+    }
+
+    item "Bitter Dust Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8300
+        sell-price 2075
+    }
+
+    remedy "Bitter Dust Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Tamarisk Withy Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 6900
+        sell-price 1725
+    }
+
+    remedy "Tamarisk Withy Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "brine-pack" ability="bind-wound" mirrors-item="Brine Pack"
+    item "sweet-water-eye-wash" ability="drink-tonic" mirrors-item="Sweet-Water Eye Wash"
+    item "reed-shoot-broth" ability="drink-slow-draught" mirrors-item="Reed-Shoot Broth"
+    item "dyke-vinegar-antidote" ability="drink-antidote" mirrors-item="Dyke Vinegar Antidote"
+    item "bitter-dust-pot" ability="throw-smoke" mirrors-item="Bitter Dust Pot"
+    item "withy-net" ability="throw-net" mirrors-item="Tamarisk Withy Net"
+}

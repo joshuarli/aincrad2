@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 18 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Cistern Stair Room" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 24500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room over the foot of the cistern stair with a window that looks down on the cistern and the household queue at its bucket-rail, and a hook by the bed for the traveller's one bucket."
+    drawback "The stair carries every traveller up and down past the door, and the bucket-rail chimes on the stone from first light."
+}
+
+dwelling "Trestle-Foot Room" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 18900
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A low room at the end of the pipe where the last trestle stands in the yard, with a bench under the window and the pitch of the final joint within reach of the sill."
+    drawback "The weeping joint is next to the window and the household on the length keeps a lantern there through the night."
+}
+
+dwelling "Pickle Loft" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 31800
+    beds 3
+    comfort 3
+    feature "larder"
+    furnish-slots 5
+    describe "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor above, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards."
+    drawback "The vinegar comes up through the floor and the whole loft smells of it, and nothing left open there keeps its own taste."
+}
+
+dwelling "Tryhouse Garret" {
+    location "Garrard's Wich"
+    rung "let-room"
+    rent-weekly 27400
+    beds 3
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A garret under the Tryhouse roof with a loom against one wall for the sacking the plates are weighed in, and a hatch to the beam-room where the horn pans hang."
+    drawback "The beam is trued at dawn and the stone weights are set down on the floor below it, one by one, the length of the house."
+}
+
+dwelling "Garrard Row House" {
+    location "Garrard's Wich"
+    rung "lease"
+    rent-weekly 112400
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A tall house of clay block in the row the Garrards built for their boilers, with a kitchen on the ground floor, a cellar cut down to the dry clay under the crust, and a long bench in the back room where the household sorted pot-cake by the grain."
+    drawback "The row was built for boilers and the chimneys draw from the old flues, so the house is warm in winter and the walls give up the smell of reed smoke all summer."
+}
+
+dwelling "Pipe-Keeper's House" {
+    location "Garrard's Wich"
+    rung "lease"
+    rent-weekly 168900
+    beds 5
+    comfort 4
+    feature "shopfront"
+    feature "larder"
+    feature "view"
+    furnish-slots 7
+    describe "The house at the cistern end of the pipe where salt is sold across a counter to anyone who comes with a clean length, with a larder cut into the north wall and a window along the whole run of the trestles."
+    drawback "A stained length is a household at the shop door, and the keeper hears all the town's shame before breakfast."
+}
+
+dwelling "Cart-Body Room" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 19600
+    beds 2
+    comfort 2
+    feature "stable"
+    furnish-slots 3
+    describe "A cart-body set on blocks in the lee of the Wall and let whole, a bunk to each end and a stall for a beast under the overhang of the tilt, with the wheels off and stacked behind."
+    drawback "It is a wagon bed and rocks to every step on the board, and the wind finds every seam in the planks."
+}
+
+dwelling "Weigher's Room" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 33100
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room at the end of the crest road where the carters' weights are called and the day's marks are cut in the bench, with a window on the whole line of waiting wagons."
+    drawback "The loads are called aloud from first light and the shouting comes in at the window."
+}
+
+dwelling "Lee-Wall Room" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 16300
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A room dug into the lee of the Wall behind the oxen's fold, its back wall the clay of the dyke itself, with a rack under the roof for hides and a floor of beaten clay."
+    drawback "The clay sweats in the evenings, and every crack of the Wall nearby is a way in for something small."
+}
+
+dwelling "Sluice-Post Room" {
+    location "Ingram's Dyke"
+    rung "let-room"
+    rent-weekly 41200
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the lip of the crest beside the plank sluice and the post with its flat hand bell, with a window on the cloud beyond the white face of the dust-covered Wall."
+    drawback "The board knocks on the stone in a wind and the bell gives its note, and the room hears both in every gust."
+}
+
+dwelling "Teamsters' Row House" {
+    location "Ingram's Dyke"
+    rung "lease"
+    rent-weekly 101300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long house on the crest road with a kitchen big enough for a wagon's crew, a cellar of clay block for the harness oil, and a bench the length of the lee wall where the loads are tallied."
+    drawback "A cart coming in at midnight is a cart coming past the door, and the crew goes on talking until it is unloaded."
+}
+
+dwelling "Sluice House" {
+    location "Ingram's Dyke"
+    rung "lease"
+    rent-weekly 150700
+    beds 5
+    comfort 4
+    feature "shopfront"
+    feature "stable"
+    feature "view"
+    furnish-slots 7
+    describe "The house of the sluice-keeper below the lip, with a shopfront on the road and a stable at the back for the oxen of a tenant, and a view along the whole length of the Wall."
+    drawback "It is the nearest house to the Old Cracks, and the dyke scorpions are the keeper's neighbours after dark."
+}
+

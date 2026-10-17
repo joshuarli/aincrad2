@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 18 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "garrards-wich-apothecary" {
+    stock "Brine Pack" price=5400
+    stock "Sweet-Water Eye Wash" price=9800
+    stock "Reed-Shoot Broth" price=7300
+    stock "Dyke Vinegar Antidote" price=9400
+    stock "Bitter Dust Pot" price=8300
+    stock "Tamarisk Withy Net" price=6900
+}
+
+shelf "garrards-wich-armorer" {
+    stock "Salt-Hide Sleeves" price=55200
+    stock "Harness-Leather Gaiters" price=61500
+}
+
+shelf "garrards-wich-smith" {
+    stock "Pan Knife" price=15228
+    stock "Reed Bill" price=16176
+    stock "Salt Rake" price=16650
+    stock "Eel Leister" price=17124
+    stock "Crust Maul" price=17598
+    stock "Weigh-Stone Mace" price=18072
+    stock "Dyke Pick" price=18546
+    stock "Carter's Pitch-Blade" price=19020
+}
+

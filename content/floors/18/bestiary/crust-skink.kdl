@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Crust Skink. A long-bodied skink that swims through the loose salt of Dutton's Drift with its legs folded to its sides. It eats the grubs and the cast eggs of the drift and comes up for nothing else.
+
+world {
+    monster "Crust Skink" {
+        level 20
+        col-min 26400
+        col-max 27100
+        drop "Skink Scale-Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "crust-skink-salt-trembling"
+    cue "crust-skink-ridge-rising"
+
+    // The salt under a fighter's foot parts and the skink is there with its jaws open, the first blow its own, and it is under again before the second.
+    ability "crust-skink-first-strike" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="crust-skink-salt-trembling" specificity=1
+        telegraph at=10 cue="crust-skink-ridge-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // As it goes under it takes the ground with it, and a fighter who was standing on a crust finds himself in loose salt to the knee.
+    ability "crust-skink-parting-crust" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=96
+            }
+        }
+        telegraph at=0 cue="crust-skink-salt-trembling" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "crust-skink-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "crust-skink-first-strike"
+        grants "crust-skink-parting-crust"
+    }
+
+    equipment "crust-skink-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Keep to the plank-walks: it can swim under loose salt but not under a plank. Where there are no planks, expect the first blow from under a boot, and do not stand still on a drift.
+    species "crust-skink" body="lizard" doctrine="lurk" bulk=420 tags="lizard ambusher" mirrors-monster="Crust Skink" {
+        attribute "might" 9
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crust-skink-jaws"
+        natural "crust-skink-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crust-skink-salt-trembling" "the loose salt trembling under a boot"
+    term "cue" "crust-skink-ridge-rising" "a small ridge of salt rising under the foot"
+    term "ability" "crust-skink-first-strike" "first strike"
+    term "ability" "crust-skink-parting-crust" "parting crust"
+    term "equipment" "crust-skink-jaws" "small jaws"
+    term "species" "crust-skink" "crust skink" plural="crust skinks"
+}

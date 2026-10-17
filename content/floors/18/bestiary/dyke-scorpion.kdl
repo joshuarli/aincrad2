@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Dyke Scorpion. A pale scorpion of the cracks in the face of the Wall that comes out at night to eat crickets and the beetles that come for the dew. Its sting has put down more carters than the oxen have.
+
+world {
+    monster "Dyke Scorpion" {
+        level 20
+        col-min 26200
+        col-max 27000
+        drop "Scorpion Husk" chance=600 quantity=1
+        drop "Dyke Sting" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "dyke-scorpion-tail-showing-in-the-crack"
+    cue "dyke-scorpion-tail-arching"
+    cue "dyke-scorpion-claws-feeling-out"
+
+    // The tail comes out of the crack in the face of the Wall and arches over the road to whoever is nearest, and the sting goes in the first time it strikes.
+    ability "dyke-scorpion-crack-sting" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=200
+            }
+        }
+        telegraph at=0 cue="dyke-scorpion-tail-showing-in-the-crack" specificity=1
+        telegraph at=12 cue="dyke-scorpion-tail-arching" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // Having struck once it has little left to do but nip with the small claws, short quick pinches at the hand nearest the crack, until it draws back into the clay.
+    ability "dyke-scorpion-pincer-nip" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 channel="slash"
+        telegraph at=0 cue="dyke-scorpion-claws-feeling-out" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "dyke-scorpion-sting" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=220 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "dyke-scorpion-crack-sting"
+        grants "dyke-scorpion-pincer-nip"
+    }
+
+    equipment "dyke-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // Walk the far side of the road after dark and it cannot reach you. If you must go by the wall, expect one sting out of a crack at the nearest fighter and carry an antidote: the venom is the whole of its danger.
+    species "dyke-scorpion" body="insect" doctrine="lurk" bulk=420 tags="insect ambusher" mirrors-monster="Dyke Scorpion" {
+        attribute "might" 11
+        attribute "agility" 13
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "dyke-scorpion-sting"
+        natural "dyke-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "dyke-scorpion-tail-showing-in-the-crack" "a pale tail showing over the lip of a crack"
+    term "cue" "dyke-scorpion-tail-arching" "the tail arching out over the road"
+    term "cue" "dyke-scorpion-claws-feeling-out" "the small claws feeling out of the crack"
+    term "ability" "dyke-scorpion-crack-sting" "crack sting"
+    term "ability" "dyke-scorpion-pincer-nip" "pincer nip"
+    term "equipment" "dyke-scorpion-sting" "sting and pincers"
+    term "species" "dyke-scorpion" "dyke scorpion" plural="dyke scorpions"
+}

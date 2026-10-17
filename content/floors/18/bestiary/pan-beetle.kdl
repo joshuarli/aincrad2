@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Pan Beetle. The darkling beetle of the pan banks, white-crusted on its back, that comes up out of the bank-foot at dusk and stands on its head to drink the dew as it runs down its shell. It eats the dead flies on the crust and the kernels of split burrs.
+
+world {
+    monster "Pan Beetle" {
+        level 19
+        col-min 25700
+        col-max 26400
+        drop "Beetle Wing-Case" chance=600 quantity=1
+        drop "Brine Gland" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "pan-beetle-standing-on-its-head"
+    cue "pan-beetle-tail-tip-glistening"
+    cue "pan-beetle-head-lowering"
+
+    // Head down and tail raised to the wind, the beetle throws a fine jet of brine from the tip of its tail, and it goes into the eyes of the fighter in front.
+    ability "pan-beetle-brine-spray" tags="melee area pointed natural" {
+        intent "control" "area"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "apply-status" "smoke-blind" ticks=100
+        telegraph at=0 cue="pan-beetle-standing-on-its-head" specificity=2
+        telegraph at=8 cue="pan-beetle-tail-tip-glistening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Down on all six legs it comes in head first with its crusted back level, the plain charge of a heavy beetle.
+    ability "pan-beetle-head-down-charge" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        telegraph at=0 cue="pan-beetle-head-lowering" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "pan-beetle-mandibles" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "pan-beetle-brine-spray"
+        grants "pan-beetle-head-down-charge"
+    }
+
+    equipment "pan-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Carry sweet water: the spray goes into the eyes of the front fighter, and what takes it out is a skin of the pipe's water, which is why every raker has one. The charge after it is plain, so mend the eyes and the rest is a beetle.
+    species "pan-beetle" body="insect" doctrine="lurk" bulk=280 tags="insect bruiser" mirrors-monster="Pan Beetle" {
+        attribute "might" 10
+        attribute "agility" 9
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pan-beetle-mandibles"
+        natural "pan-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pan-beetle-standing-on-its-head" "the beetle standing on its head with its tail to the wind"
+    term "cue" "pan-beetle-tail-tip-glistening" "the tip of the tail glistening wet"
+    term "cue" "pan-beetle-head-lowering" "the head lowering over the forelegs"
+    term "ability" "pan-beetle-brine-spray" "brine spray"
+    term "ability" "pan-beetle-head-down-charge" "head-down charge"
+    term "equipment" "pan-beetle-mandibles" "crusted jaws"
+    term "species" "pan-beetle" "pan beetle" plural="pan beetles"
+}

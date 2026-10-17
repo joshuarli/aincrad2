@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Glare Lizard. A lizard of the white salt that lies out on the crust in the glare and eats the flies and beetles that settle on it. The salt throws the noon back and doubles it, and the lizard is slow or quick by the heat of the hour.
+
+world {
+    monster "Glare Lizard" {
+        level 20
+        col-min 26400
+        col-max 27200
+        drop "Glare Lizard Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "glare-lizard-lying-flat"
+    cue "glare-lizard-legs-straightening"
+    cue "glare-lizard-heat-shimmer-on-the-back"
+
+    // It rises off the salt on straight legs and the jaws come across the crust low, one long bite from a lizard that has lain in the sun until it is warm enough.
+    ability "glare-lizard-lying-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="glare-lizard-lying-flat" specificity=1
+        telegraph at=14 cue="glare-lizard-legs-straightening" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // At noon it is on the next blow before the first has finished, a short run and a snap at a fighter's hand, and every dart makes the next quicker.
+    ability "glare-lizard-noon-dart" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=6 resolve=1 recovery=12
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="slash"
+        effect "apply-status" "hasted" ticks=32 who="actor"
+        telegraph at=0 cue="glare-lizard-heat-shimmer-on-the-back" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "glare-lizard-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "glare-lizard-lying-bite"
+        grants "glare-lizard-noon-dart"
+    }
+
+    equipment "glare-lizard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Watch the legs: it stands up off the salt on straight legs when it is warm enough to move. Meet it at dawn or dusk and step over it; meet it at noon and it acts twice to your once, so choose your hour before you choose your fight.
+    species "glare-lizard" body="lizard" doctrine="lurk" bulk=900 tags="lizard bruiser" mirrors-monster="Glare Lizard" {
+        attribute "might" 12
+        attribute "agility" 10
+        attribute "endurance" 11
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glare-lizard-jaws"
+        natural "glare-lizard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glare-lizard-lying-flat" "the body lying flat on the crust, the colour of the crust"
+    term "cue" "glare-lizard-legs-straightening" "the legs straightening under the body"
+    term "cue" "glare-lizard-heat-shimmer-on-the-back" "a shimmer of heat on the lizard's back"
+    term "ability" "glare-lizard-lying-bite" "lying bite"
+    term "ability" "glare-lizard-noon-dart" "noon dart"
+    term "equipment" "glare-lizard-jaws" "jaws"
+    term "species" "glare-lizard" "glare lizard" plural="glare lizards"
+}

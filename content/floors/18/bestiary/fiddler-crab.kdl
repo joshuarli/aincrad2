@@ -1,0 +1,100 @@
+// Imported from content cards.
+// Fiddler Crab. A crab of the lake mud and the banks of the Lead with one claw as big as its body and one a pick, which it waves from the mouth of its burrow at anything that passes. It combs the mud for algal film and fly grubs and will fight one thing at a time.
+
+world {
+    monster "Fiddler Crab" {
+        level 19
+        col-min 25800
+        col-max 26500
+        drop "Fiddler Shell" chance=600 quantity=1
+        drop "Fiddler's Pick" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "fiddler-crab-great-claw-waving"
+    cue "fiddler-crab-claw-stilling"
+    cue "fiddler-crab-claw-lifting-high"
+
+    // The big claw rises and waves, slow and wide, and the crab comes in on whoever raised a hand or a weapon to answer it, the claw dropping across him.
+    ability "fiddler-crab-answering-wave" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=42
+            }
+        }
+        telegraph at=0 cue="fiddler-crab-great-claw-waving" specificity=1
+        telegraph at=7 cue="fiddler-crab-claw-stilling" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The same wave, and then the claw goes up over the back and comes down with the whole weight of the crab behind it.
+    ability "fiddler-crab-claw-crash" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=200
+            }
+        }
+        telegraph at=0 cue="fiddler-crab-great-claw-waving" specificity=1
+        telegraph at=10 cue="fiddler-crab-claw-lifting-high" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "fiddler-crab-great-claw" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "fiddler-crab-answering-wave"
+        grants "fiddler-crab-claw-crash"
+    }
+
+    equipment "fiddler-crab-pick" slot="natural" natural=#true {
+        weapon family="claw" power=2 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+    }
+
+    equipment "fiddler-crab-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // One of you answers the wave and the rest stand back: it fights only the fighter who answered, and it will not turn on the others. The great claw is the part to break, and it grows back small, so a claw taken whole is worth more than the crab.
+    species "fiddler-crab" body="turtle" doctrine="duelist" bulk=650 tags="turtle skirmisher" mirrors-monster="Fiddler Crab" {
+        attribute "might" 14
+        attribute "agility" 10
+        attribute "endurance" 9
+        attribute "perception" 10
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fiddler-crab-great-claw"
+        natural "fiddler-crab-pick"
+        natural "fiddler-crab-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fiddler-crab-great-claw-waving" "the great claw waving slowly from side to side"
+    term "cue" "fiddler-crab-claw-stilling" "the great claw stopping dead over the mud"
+    term "cue" "fiddler-crab-claw-lifting-high" "the great claw lifting high over its back"
+    term "ability" "fiddler-crab-answering-wave" "answering wave"
+    term "ability" "fiddler-crab-claw-crash" "claw crash"
+    term "equipment" "fiddler-crab-great-claw" "great claw"
+    term "equipment" "fiddler-crab-pick" "pick claw"
+    term "species" "fiddler-crab" "fiddler crab" plural="fiddler crabs"
+}

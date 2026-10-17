@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Salt Gull. The grey-backed gull of the dead lake's shore, standing in hundreds on the dyke and the reed bank. It takes shrimp, flies and killifish and anything wounded at the shore, and it roosts on the parapet of the Drying Floor.
+
+world {
+    monster "Salt Gull" {
+        level 19
+        col-min 25700
+        col-max 26400
+        drop "Gull Feather" chance=600 quantity=1
+        drop "Gull Bill" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "salt-gull-eye-on-the-wounded"
+    cue "salt-gull-wings-folding"
+
+    // The gull has marked the one who is bleeding, and it folds its wings and comes down on him alone with the bill forward.
+    ability "salt-gull-wounded-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=112
+            }
+        }
+        telegraph at=0 cue="salt-gull-eye-on-the-wounded" specificity=2
+        telegraph at=12 cue="salt-gull-wings-folding" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // It lands on a wound and goes at the edge of it with the hooked bill, tearing small and quick, and is off the ground again when the others turn.
+    ability "salt-gull-bill-snatch" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="salt-gull-eye-on-the-wounded" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "salt-gull-bill" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "salt-gull-wounded-stoop"
+        grants "salt-gull-bill-snatch"
+    }
+
+    equipment "salt-gull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It does nothing to a man who is whole. Bind a wound before you cross its shore: it comes only for the one who is bleeding, and it goes when the others turn on it.
+    species "salt-gull" body="bird" doctrine="carrion" bulk=170 tags="bird skirmisher" mirrors-monster="Salt Gull" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 7
+        attribute "perception" 13
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "salt-gull-bill"
+        natural "salt-gull-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "salt-gull-eye-on-the-wounded" "one gull's head turning toward a fighter who is bleeding"
+    term "cue" "salt-gull-wings-folding" "the wings folding back for the stoop"
+    term "ability" "salt-gull-wounded-stoop" "wounded stoop"
+    term "ability" "salt-gull-bill-snatch" "bill snatch"
+    term "equipment" "salt-gull-bill" "hooked bill"
+    term "species" "salt-gull" "salt gull" plural="salt gulls"
+}
