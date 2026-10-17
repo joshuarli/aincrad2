@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The tongue, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "throat-pulsing"
+    cue "jaws-parting-slack"
+    cue "tongue-curling-back"
+    cue "tongue-tip-unrolling"
+
+    // A long wet organ that reaches past a sword's length: a quick slap, a lash that rocks a fighter on his feet and a sticky catch that holds him where he stands.
+    family "tongue" {
+        ability "tongue-flick"
+        ability "tongue-whip"
+        ability "tongue-snare"
+    }
+
+    // A snap of the tongue that is gone again before it can be watched for.
+    ability "tongue-flick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=13
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=6 channel="blunt"
+    }
+
+    // The tongue is thrown out and snapped back across the chest like a wet rope: a blow that rocks more than it wounds.
+    ability "tongue-whip" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=130
+            }
+        }
+        telegraph at=0 cue="throat-pulsing" specificity=1
+        telegraph at=5 cue="jaws-parting-slack" specificity=2
+        telegraph at=8 cue="tongue-curling-back" specificity=3
+        interrupt by="stagger"
+    }
+
+    // The tongue goes out flat and sticky, and whatever it touches is held where it stands while the animal decides what to do with it.
+    ability "tongue-snare" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=21 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=40
+            }
+        }
+        telegraph at=0 cue="throat-pulsing" specificity=1
+        telegraph at=5 cue="jaws-parting-slack" specificity=2
+        telegraph at=14 cue="tongue-tip-unrolling" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "tongue" "tongue"
+    term "ability" "tongue-flick" "flick of the tongue"
+    term "ability" "tongue-whip" "lash of the tongue"
+    term "ability" "tongue-snare" "sticky catch"
+    term "cue" "throat-pulsing" "the throat pulsing in and out"
+    term "cue" "jaws-parting-slack" "the jaws parting and the mouth hanging slack"
+    term "cue" "tongue-curling-back" "the tongue curling back on itself behind the teeth"
+    term "cue" "tongue-tip-unrolling" "the tongue unrolling flat and wet with its tip aimed"
+    verbs "tongue" family="tongue" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "flicked" "slapped" "lashed"
+        tier 2 "flicked" "slapped" "lashed"
+        tier 3 "caught" "snared" "held fast"
+        finisher "struck down" "felled"
+    }
+    verbs "tongue-whip" ability="tongue-whip" {
+        tier 1 "lashed" "whipped" "slapped across"
+        tier 2 "lashed" "whipped" "slapped across"
+        tier 3 "lashed" "whipped" "slapped across"
+    }
+    verbs "tongue-snare" ability="tongue-snare" {
+        tier 1 "caught" "snared" "held fast"
+        tier 2 "caught" "snared" "held fast"
+        tier 3 "caught" "snared" "held fast"
+    }
+}

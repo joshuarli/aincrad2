@@ -1,0 +1,236 @@
+// Imported from content cards.
+// The billhook: the techniques it grants and how they look coming, the plain weapon of the kind, and the words for it.
+
+world {
+    weapon-type "billhook" {
+        title "Billhook"
+    }
+}
+
+battle {
+    cue "billhook-low-carry"
+    cue "billhook-hook-dipping"
+    cue "hedge-draw-roll"
+    cue "laying-cut-edge-down"
+    cue "weapon-lifted-over-guard"
+    cue "guard-rim-measured"
+    cue "hook-turning-outward"
+    cue "arm-flung-wide"
+    cue "weapon-trailing-behind-the-turn"
+    cue "bramble-sweep-level"
+    cue "billhook-shoulders-squaring"
+    cue "quickset-fell-drop"
+
+    // A hedger's hooked blade: it draws a leg or a shield arm off its line and cuts low through whatever stands in the way, at the cost of reach and of any blow that ends a fight at once.
+    family "billhook" {
+        ability "billhook-chop"
+        ability "billhook-placed-cut"
+        ability "billhook-parting-pull"
+        ability "hedge-draw"
+        ability "laying-cut"
+        ability "shield-hook"
+        ability "bramble-sweep"
+        ability "quickset-fell"
+    }
+
+    // The hedger's plain stroke: the belly of the blade brought down from the wrist, short and quick.
+    ability "billhook-chop" tags="melee basic edged" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=5 cue="cut-committed" specificity=2
+    }
+
+    // The heel of the blade laid on one chosen part, the legs most often: slower than the chop and sure where it lands.
+    ability "billhook-placed-cut" tags="melee aimed edged" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7 focus=15
+        selector "enemy"
+        effect "damage" scale=950 accuracy=5
+        telegraph at=0 cue="measuring-stance" specificity=1
+        telegraph at=8 cue="cut-committed" specificity=2
+        aimable
+    }
+
+    // As someone turns from the fight the hook goes after the near leg and draws it back: little harm, and the leg is not where its owner left it.
+    ability "billhook-parting-pull" tags="melee counter pointed" {
+        intent "damage" "single"
+        cost stamina=4
+        selector "enemy"
+        effect "damage" scale=800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        reaction on="leaves-reach" delay=6
+    }
+
+    // The hook goes round the near leg and the wrist hauls: the leg comes off its line and the body follows it.
+    ability "hedge-draw" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=45
+                effect "drain" gauge="poise" amount=90
+            }
+        }
+        telegraph at=0 cue="billhook-low-carry" specificity=1
+        telegraph at=5 cue="billhook-hook-dipping" specificity=2
+        telegraph at=8 cue="hedge-draw-roll" specificity=3
+        interrupt by="stagger"
+        proficiency 220
+    }
+
+    // The cut a hedger lays a stem with, put through the legs instead: low, level and through, and what it opens does not close for a while.
+    ability "laying-cut" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+            }
+        }
+        telegraph at=0 cue="billhook-low-carry" specificity=1
+        telegraph at=5 cue="billhook-hook-dipping" specificity=2
+        telegraph at=11 cue="laying-cut-edge-down" specificity=3
+        interrupt by="stagger"
+        proficiency 400
+        aimable
+    }
+
+    // The beard of the hook goes over the top of a raised guard and pulls: the arm behind it comes away from the body and the footing goes with it.
+    ability "shield-hook" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 {
+            on-hit {
+                effect "drain" gauge="poise" amount=220
+            }
+        }
+        telegraph at=0 cue="weapon-lifted-over-guard" specificity=1
+        telegraph at=6 cue="guard-rim-measured" specificity=2
+        telegraph at=10 cue="hook-turning-outward" specificity=3
+        interrupt by="stagger"
+        proficiency 560
+    }
+
+    // The stroke a hedger clears a bank of bramble with, turned on the front rank: a flat sweep that catches everyone in reach and leaves bleeding cuts.
+    ability "bramble-sweep" tags="melee skill edged area" {
+        intent "damage" "area"
+        phases startup=15 resolve=3 recovery=28
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-2 {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="arm-flung-wide" specificity=1
+        telegraph at=6 cue="weapon-trailing-behind-the-turn" specificity=2
+        telegraph at=10 cue="bramble-sweep-level" specificity=3
+        interrupt by="stagger"
+        proficiency 700
+    }
+
+    // The whole arm and the hips behind one downward stroke, the one that fells a quickset stem at the root. Once the shoulders have squared it cannot be called back.
+    ability "quickset-fell" tags="melee skill edged" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=32
+        cost stamina=19
+        selector "enemy"
+        effect "damage" scale=1750 accuracy=-2 {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="curved-sword-high-draw" specificity=2
+        telegraph at=13 cue="billhook-shoulders-squaring" specificity=2
+        telegraph at=18 cue="quickset-fell-drop" specificity=3
+        interrupt by="stagger"
+        proficiency 860
+    }
+
+    // The plain billhook: numbers derived from the timing of its basic attack.
+    equipment "billhook" slot="main-hand" integrity=120 encumbrance=5 {
+        weapon family="billhook" power=13 channel="slash" penetration=0 reach=0 hands=1 block=4
+    }
+}
+
+text {
+    term "family" "billhook" "billhook"
+    term "equipment" "billhook" "billhook"
+    term "ability" "billhook-chop" "short hooked chop"
+    term "ability" "billhook-placed-cut" "placed hook cut"
+    term "ability" "billhook-parting-pull" "pull of the hook"
+    term "ability" "hedge-draw" "hook round the near leg" known="Hedge Draw"
+    term "ability" "laying-cut" "low laying cut" known="Laying Cut"
+    term "ability" "shield-hook" "hook over the rim" known="Shield Hook"
+    term "ability" "bramble-sweep" "clearing sweep" known="Bramble Sweep"
+    term "ability" "quickset-fell" "felling stroke" known="Quickset Fell"
+    term "cue" "billhook-low-carry" "the hook carried low beside the knee"
+    term "cue" "billhook-hook-dipping" "the hook dipping toward the ankle"
+    term "cue" "hedge-draw-roll" "the wrist rolling the hook in behind the leg"
+    term "cue" "laying-cut-edge-down" "the edge turning down to sweep at knee height"
+    term "cue" "weapon-lifted-over-guard" "the weapon lifting high and out to clear a raised guard"
+    term "cue" "guard-rim-measured" "the eyes dropping to the rim of the guard"
+    term "cue" "hook-turning-outward" "the hook turning outward to catch the rim"
+    term "cue" "arm-flung-wide" "the striking arm flung wide of the body"
+    term "cue" "weapon-trailing-behind-the-turn" "the weapon trailing behind the turning shoulders"
+    term "cue" "bramble-sweep-level" "the hook levelling at knee height for a flat sweep"
+    term "cue" "billhook-shoulders-squaring" "the shoulders squaring to the line of the stroke"
+    term "cue" "quickset-fell-drop" "the hook dropping straight down its line"
+    verbs "billhook" family="billhook" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "chopped" "cut" "hacked"
+        tier 2 "chopped" "cut" "hacked"
+        tier 3 "felled" "hewed through" "brought down"
+        finisher "cut down" "felled"
+    }
+    verbs "billhook-placed-cut" ability="billhook-placed-cut" {
+        tier 1 "nicked" "cut into" "laid open"
+        tier 2 "nicked" "cut into" "laid open"
+        tier 3 "nicked" "cut into" "laid open"
+    }
+    verbs "billhook-parting-pull" ability="billhook-parting-pull" {
+        tier 1 "hooked" "dragged at" "caught"
+        tier 2 "hooked" "dragged at" "caught"
+        tier 3 "hooked" "dragged at" "caught"
+    }
+    verbs "hedge-draw" ability="hedge-draw" {
+        tier 1 "hooked" "drew" "hauled"
+        tier 2 "hooked" "drew" "hauled"
+        tier 3 "hooked" "drew" "hauled"
+    }
+    verbs "laying-cut" ability="laying-cut" {
+        tier 1 "laid" "cut down" "sliced through"
+        tier 2 "laid" "cut down" "sliced through"
+        tier 3 "laid" "cut down" "sliced through"
+    }
+    verbs "shield-hook" ability="shield-hook" {
+        tier 1 "hooked" "dragged" "pulled aside"
+        tier 2 "hooked" "dragged" "pulled aside"
+        tier 3 "hooked" "dragged" "pulled aside"
+    }
+    verbs "bramble-sweep" ability="bramble-sweep" {
+        tier 1 "swept" "raked" "scored"
+        tier 2 "swept" "raked" "scored"
+        tier 3 "swept" "raked" "scored"
+    }
+    verbs "quickset-fell" ability="quickset-fell" {
+        tier 1 "felled" "hewed through" "brought down"
+        tier 2 "felled" "hewed through" "brought down"
+        tier 3 "felled" "hewed through" "brought down"
+    }
+}

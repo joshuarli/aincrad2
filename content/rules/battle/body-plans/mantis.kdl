@@ -1,0 +1,36 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A long thorax carrying two folded strike limbs that can be struck off one at a time: the limbs are what it fights with and what it drops, the legs and wings are only how it moves.
+body-plan "mantis" engage=4 {
+    part "thorax" weight=22 integrity=80 tags="vital torso" vital-share=1000 {
+        capacity "breath" 1000
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="thorax" weight=7 integrity=32 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "left-forelimb" parent="thorax" weight=14 integrity=50 tags="arm limb" severable=#true vital-share=300 side="left" {
+        capacity "grip" 500
+    }
+    part "right-forelimb" parent="thorax" weight=14 integrity=50 tags="arm limb" severable=#true vital-share=300 side="right" {
+        capacity "grip" 500
+    }
+    part "legs" parent="thorax" weight=12 integrity=55 tags="leg limb" vital-share=350 {
+        capacity "mobility" 333
+        capacity "balance" 1000
+        slot "claws"
+    }
+    part "left-wing" parent="thorax" weight=7 integrity=22 tags="wing limb" severable=#true vital-share=250 side="left" {
+        capacity "mobility" 333
+        slot "wings"
+    }
+    part "right-wing" parent="thorax" weight=7 integrity=22 tags="wing limb" severable=#true vital-share=250 side="right" {
+        capacity "mobility" 333
+    }
+    part "abdomen" parent="thorax" weight=17 integrity=60 tags="vital abdomen" vital-share=1000 {
+    }
+}

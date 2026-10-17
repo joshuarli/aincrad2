@@ -1,0 +1,89 @@
+// Imported from content cards.
+// The raptorial limbs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "forelimbs-folded-high"
+    cue "forelimbs-parting"
+    cue "raptorial-rake-turn"
+    cue "raptorial-clasp-open"
+
+    // Folded, spined forelimbs that open faster than a fighter can follow: an accurate strike, a raking cut, and a closing of both limbs that holds what they caught.
+    family "raptorial" {
+        ability "raptorial-strike"
+        ability "raptorial-rake"
+        ability "raptorial-clasp"
+    }
+
+    // The limbs open and shut in one motion: the spines find their mark before the fighter has seen them move.
+    ability "raptorial-strike" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=8 channel="pierce"
+    }
+
+    // One limb comes across with the spines turned out and drags them through whatever is in reach.
+    ability "raptorial-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=80
+            }
+        }
+        telegraph at=0 cue="forelimbs-folded-high" specificity=1
+        telegraph at=4 cue="forelimbs-parting" specificity=2
+        telegraph at=6 cue="raptorial-rake-turn" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Both limbs open wide and shut on whoever stands between them: the spines meet through the target and it is held there.
+    ability "raptorial-clasp" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=18 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=40
+            }
+        }
+        telegraph at=0 cue="forelimbs-folded-high" specificity=1
+        telegraph at=4 cue="forelimbs-parting" specificity=2
+        telegraph at=12 cue="raptorial-clasp-open" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "raptorial" "raptorial limbs"
+    term "ability" "raptorial-strike" "snap of the forelimbs"
+    term "ability" "raptorial-rake" "rake of the spines"
+    term "ability" "raptorial-clasp" "closing of both limbs"
+    term "cue" "forelimbs-folded-high" "the forelimbs folded high under the chin"
+    term "cue" "forelimbs-parting" "the two limbs parting at the elbow"
+    term "cue" "raptorial-rake-turn" "one limb turning its spines outward"
+    term "cue" "raptorial-clasp-open" "both limbs opening wide with the spines facing in"
+    verbs "raptorial" family="raptorial" {
+        tier 0 "pricked" "grazed"
+        tier 1 "speared" "struck" "hooked"
+        tier 2 "speared" "struck" "hooked"
+        tier 3 "clasped" "impaled" "pinned"
+        finisher "ran through" "felled"
+    }
+    verbs "raptorial-rake" ability="raptorial-rake" {
+        tier 1 "raked" "scored" "tore"
+        tier 2 "raked" "scored" "tore"
+        tier 3 "raked" "scored" "tore"
+    }
+    verbs "raptorial-clasp" ability="raptorial-clasp" {
+        tier 1 "clasped" "impaled" "pinned"
+        tier 2 "clasped" "impaled" "pinned"
+        tier 3 "clasped" "impaled" "pinned"
+    }
+}
