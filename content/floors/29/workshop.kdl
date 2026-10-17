@@ -318,6 +318,386 @@ world {
     tool "Iced Bucket Rod" {
         kind "rod"
         grade-shift 2
+        opens "The Chain Jackfish"
+        opens "The Bucket Grayling"
+    }
+
+    key "Black Pool Leech's Ringed Sucker" {
+        from how="boss-part" id="Black Pool Leech"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Thatchback's Moss Mat" {
+        from how="boss-part" id="Thatchback The Mire Bear"
+        harvest part="body" state="broken"
+        chance 1000
+    }
+
+    key "Plank Moose's Palm Antler" {
+        from how="drop" id="Plank Moose"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Bog Lynx's Ear-Tuft" {
+        from how="drop" id="Bog Lynx"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Trap Chain Link" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Trap Chain Link" {
+        from how="fish" id="The Brown Run"
+        chance 1000
+    }
+
+    item "Grayling Sail Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Grayling Sail Fin" {
+        from how="fish" id="The Cold Bowl"
+        chance 1000
+    }
+
+    item "Tamarack Rod-Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tamarack Rod-Stave" {
+        from how="chest" id="tick-stair-bare-lintel-box"
+        chance 1000
+    }
+
+    item "Line-Keeper's Brand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Line-Keeper's Brand" {
+        from how="quest" id="marks-for-the-door"
+        chance 1000
+    }
+
+    item "Cold Bowl Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Cold Bowl Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-long-leech-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Long Leech Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-set-pole-spear" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Set-Pole Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-babiche-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Babiche Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-sleeper-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sleeper Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-sinew-backed-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sinew-Backed Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-moosehide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Moosehide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-veil-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Veil Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-lichen-lined-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lichen-Lined Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-marten-fur-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Marten Fur Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-smudge-stand" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Smudge Stand" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-veil-frame" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Veil Frame" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "wood" 118
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-sleeper-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sleeper Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-ring-pike" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ring Pike" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Black Pool Leech's Ringed Sucker" 1
+        in-book "The Ringed Pole"
+    }
+
+    recipe "make-chain-link-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Chain-Link Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Trap Chain Link" 1
+        in-book "The Ringed Pole"
+    }
+
+    recipe "make-antler-backed-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Antler-Backed Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Plank Moose's Palm Antler" 1
+        in-book "The Antler Bow"
+    }
+
+    recipe "make-tuft-cap" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Tuft Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Bog Lynx's Ear-Tuft" 1
+        in-book "Tuft and Thatch"
+    }
+
+    recipe "make-thatch-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Thatch Mantle" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1600
+        fuel "fibre" 400
+        part "fittings" 1
+        key "Thatchback's Moss Mat" 1
+        in-book "The Moss and the Hummock"
+    }
+
+    recipe "make-iced-bucket-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Iced Bucket Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Tamarack Rod-Stave" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-line-brand-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Line Brand Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Line-Keeper's Brand" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-cold-bowl-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Cold Bowl Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Grayling Sail Fin" 1
+        ingredient "Ridge Fireweed" 2
+        ingredient-of "fruit" 3
+        in-book "Gum and Fireweed"
+    }
+
+    recipe "shape-spruce-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "fit-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron by the Pinch"
     }
 }
 

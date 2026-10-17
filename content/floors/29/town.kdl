@@ -10,6 +10,9 @@ floor-life "29" {
     weather "snow" 40
     weather-note "The flies are the weather: the blackfly come with the sun and drop at dusk, the mosquitoes rise from every standing pool, and in every month single flakes of snow come over the north rim on the wind, melt on the first spruce they touch and never reach the water."
     scarce "wood"
+    tempering-key "Black Pool Leech's Ringed Sucker"
+    tempering-key "Plank Moose's Palm Antler"
+    tempering-key "Trap Chain Link"
 }
 
 location "Cartfast" {
@@ -81,6 +84,48 @@ town "Flyyear" {
     grocer-lacks "Eggs"
 }
 
+errand "straps-for-the-sets" {
+    title "Straps for the Sets"
+    giver "Flyyear"
+    summary "The line-keepers of Flyyear re-lace every set on the lines in the autumn, and the lynxes cut the straps from the sets and from the packs of the careless. They pay for cut pack straps, since they know the cut, and for the springs of sets a lynx has dragged off, since iron is dear and a spring can be laid again."
+    needs "Cut Pack Strap" 6
+    needs "Sprung Trap Spring" 3
+    reward-book "The Antler Bow"
+    reward-col 8100
+}
+
+errand "marks-for-the-door" {
+    title "Marks for the Door"
+    giver "Flyyear"
+    summary "The marks of the old lines are burned into the stove-house door with a hot brand, and the brands are worn thin. The keepers want leech jaw plates to cut new brand-heads and pitcher leaves to wrap the grips, and give the brand of the oldest line to whoever brings them."
+    needs "Leech Jaw Plate" 3
+    needs "Pitcher Leaf" 6
+    reward-key "Line-Keeper's Brand"
+    reward-col 7500
+}
+
+errand "fur-for-the-grader" {
+    title "Fur for the Grader"
+    giver "Cartfast"
+    summary "The pelt buyer at Cartfast sells to whoever has come up with salt and has more salt than fur on his shelf in the cold half. He pays in cloudberries put up in their own juice for marten collars and for the pelts of the lynxes that cut the straps."
+    needs "Marten Fur" 6
+    needs "Limb-Worn Pelt" 4
+    reward-ingredient "Cloudberry Jar"
+    reward-col 7800
+}
+
+vista "The Last Board" {
+    location "Boardwalk's End"
+    describe "The way ends at the lip of the last pool in a single board hung out over the water, and on the morning after the first hard frost it is white. The pool has a skin of ice thin as a paring, the last spruce stand stiff with rime and the sun comes in along the rim and lights every strand of lichen at once; the flies are gone and the whine has stopped, and the channel can be heard falling at the notch, where the ice bends and breaks in plates that slide over. Below is cloud, and when it thins the first mile of a brown river across the plain."
+    best-at "dawn"
+}
+
+vista "The Plank Across the Sky" {
+    location "Wide Water"
+    describe "At dusk on the middle strings every pool is black and gives back the roof, so that a walker on the causeway is going along a plank laid across the sky, and the one open pool of the floor turns the whole sheet of it over once as the light goes."
+    best-at "dusk"
+}
+
 
 vendor "cartfast-tavern" {
     location "Cartfast"
@@ -97,6 +142,18 @@ vendor "cartfast-grocer" {
     stock "Salt" price=42
     stock "Leaven" price=10
     stock "Vinegar" price=14
+    stock "Dried Reindeer" price=1560
+    stock "Rendered Fat" price=186
+    stock "Fireweed Rootstock" price=6
+    stock "Cranberry Cuttings" price=8
+    stock "Cotton-Grass Tufts" price=5
+    stock "Sedge Seed Heads" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "cartfast-smith" {
@@ -136,4 +193,25 @@ vendor "flyyear-grocer" {
     stock "Salt" price=44
     stock "Leaven" price=10
     stock "Vinegar" price=14
+    stock "Sedge Rat" price=1210
+    stock "Rendered Fat" price=190
+    stock "Fireweed Rootstock" price=6
+    stock "Cranberry Cuttings" price=8
+    stock "Cotton-Grass Tufts" price=5
+    stock "Sedge Seed Heads" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+shelf "cartfast-general" {
+    stock "Dried Curd Bait" price=520
+    stock "Iron by the Pinch" price=17364
+    stock "Moosehide and Babiche" price=12155
+    stock "The Cartfast Pot" price=10418
+    stock "Gum and Fireweed" price=12155
+    stock "Bowl, Run and Wide" price=6946
 }

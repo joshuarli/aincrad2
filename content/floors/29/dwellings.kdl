@@ -30,6 +30,7 @@ dwelling "The Carrier's Rest" {
     rent-weekly 236000
     beds 5
     comfort 3
+    feature "garden"
     feature "kitchen"
     feature "bench"
     feature "curing-rack"
@@ -48,6 +49,7 @@ dwelling "The Hub Pillar House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The log house at the south end of the street built on the oldest gravel of the knoll under its first pine, with a cellar dug two men deep to the cold water, a kitchen with a stove of Holdweir iron and a bench under the south window that looks down the street to the cart's tongue."
     drawback "The pine sheds needles on the sod roof in every wind, and the cellar is never dry."
@@ -71,6 +73,7 @@ dwelling "The Burned Marks House" {
     rent-weekly 205000
     beds 4
     comfort 3
+    feature "garden"
     feature "kitchen"
     feature "bench"
     feature "cellar"

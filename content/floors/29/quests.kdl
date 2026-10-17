@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Ringed Pike" {
+    location "Cartfast"
+    needs "Black Pool Leech's Ringed Sucker"
+    quantity 1
+    reward "Ring Pike"
+}

@@ -1,0 +1,184 @@
+pack "world"
+
+item "Iron by the Pinch" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 17364
+    sell-price 4341
+}
+
+book "Iron by the Pinch" {
+    craft "smithing"
+    teaches "make-long-leech-hook"
+    teaches "make-set-pole-spear"
+    teaches "make-babiche-hatchet"
+    teaches "make-smudge-stand"
+    teaches "fit-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="cartfast-general"
+    price 17364
+}
+
+item "Moosehide and Babiche" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12155
+    sell-price 3038
+}
+
+book "Moosehide and Babiche" {
+    craft "tailoring"
+    teaches "make-moosehide-jerkin"
+    teaches "make-veil-cap"
+    teaches "make-lichen-lined-gloves"
+    teaches "make-marten-fur-hood"
+    teaches "make-veil-frame"
+    min-proficiency 0
+    from how="shop" id="cartfast-general"
+    price 12155
+}
+
+item "The Cartfast Pot" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10418
+    sell-price 2604
+}
+
+book "The Cartfast Pot" {
+    craft "cooking"
+    teaches "hare-pot"
+    teaches "sedge-rat-with-cranberries"
+    teaches "trail-cake"
+    teaches "ash-bannock"
+    teaches "fried-pickerel"
+    teaches "pool-duck-roast"
+    teaches "grayling-in-ash"
+    teaches "wide-water-chowder"
+    teaches "moose-haunch-and-cranberry"
+    teaches "the-quiet-supper"
+    min-proficiency 0
+    from how="shop" id="cartfast-general"
+    price 10418
+}
+
+item "Gum and Fireweed" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12155
+    sell-price 3038
+}
+
+book "Gum and Fireweed" {
+    craft "mixing"
+    teaches "fireweed-tea"
+    teaches "cloudberry-cordial"
+    teaches "make-cold-bowl-salve"
+    min-proficiency 0
+    from how="shop" id="cartfast-general"
+    price 12155
+}
+
+item "Bowl, Run and Wide" {
+    rarity "common"
+    kind "book"
+    buy-price 6946
+    sell-price 1736
+}
+
+book "Bowl, Run and Wide" {
+    fact "The Cold Bowl is in Flyyear and begins a fresh day with ninety catches."
+    fact "Bowl grayling lies in the run below the fall and bowl cisco in the deep of it, and cisco comes up between hours 5 and 10."
+    fact "The Bucket Grayling takes fly larva bait in a fog between hours 5 and 9."
+    fact "The Brown Run is in Boardwalk's End and begins a fresh day with one hundred catches."
+    fact "Run pickerel lies in the slack water at any hour, and run jackfish takes minnow bait and no other."
+    fact "The Chain Jackfish takes minnow bait in rain between hours 17 and 21."
+    fact "Wide Water is in Wide Water and begins a fresh day with ninety catches, and wide perch lies in the sedge at its edge."
+    fact "Wide dace takes snail bait and no other."
+    fact "Neither The Chain Jackfish nor The Bucket Grayling can be held on any rod but the Iced Bucket Rod."
+    fact "Ridge hare lies out in Dropped Pack all year, and pool duck keeps to Loud Planks in autumn."
+    fact "Fool hen sits in the spruce at Wide Water all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="cartfast-general"
+    price 6946
+}
+
+item "Under the Sleeper" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Sleeper" {
+    craft "carpentry"
+    teaches "shape-spruce-haft"
+    teaches "make-sleeper-maul"
+    teaches "make-sinew-backed-bow"
+    teaches "make-sleeper-rod"
+    teaches "make-iced-bucket-rod"
+    teaches "make-line-brand-board"
+    min-proficiency 760
+    from how="chest" id="dropped-pack-tamarack-hollow"
+    copies 1
+}
+
+item "Tuft and Thatch" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tuft and Thatch" {
+    craft "tailoring"
+    teaches "make-tuft-cap"
+    min-proficiency 760
+    from how="chest" id="boot-pot-boot-cache"
+    copies 1
+}
+
+item "The Ringed Pole" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Ringed Pole" {
+    craft "smithing"
+    teaches "make-ring-pike"
+    teaches "make-chain-link-spear"
+    min-proficiency 760
+    from how="chest" id="plank-gallery-red-plank-box"
+    copies 2
+}
+
+item "The Antler Bow" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Antler Bow" {
+    craft "carpentry"
+    teaches "make-antler-backed-bow"
+    min-proficiency 760
+    from how="quest" id="straps-for-the-sets"
+}
+
+item "The Moss and the Hummock" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Moss and the Hummock" {
+    craft "tailoring"
+    teaches "make-thatch-mantle"
+    min-proficiency 890
+    from how="find" id="Plank Hall"
+    copies 1
+}

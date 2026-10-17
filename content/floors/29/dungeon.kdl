@@ -1,0 +1,178 @@
+pack "world"
+
+trap "last-board-sag" {
+    location "Boardwalk's End"
+    kind "pit"
+    difficulty 450
+    describe "The last board hangs out over the water on a stringer that has been sinking since it was laid, and the board beside it looks as sound and gives way at the first weight."
+}
+
+trap "lynx-limb-snare" {
+    location "Dropped Pack"
+    kind "snare"
+    difficulty 500
+    describe "A loop of babiche pegged across the way under the tamarack at the height of a shin, set for a lynx by a trapper and left for whoever comes next."
+}
+
+trap "green-skin-pool" {
+    location "Picker's Hand"
+    kind "pit"
+    difficulty 500
+    describe "A patch of bright green with no sedge in it between two crowns, which is a pool under a skin, and takes a boot to the thigh."
+}
+
+trap "boot-pot-pitcher-lip" {
+    location "Loud Planks"
+    kind "pit"
+    difficulty 550
+    describe "A hummock beside the planks with a clump of red pitchers on it, where a trapper's boot went in to the ankle and stayed; the lips are waxed and the throats are lined with hairs that point down."
+}
+
+trap "sunk-causeway-plank" {
+    location "Wide Water"
+    kind "pit"
+    difficulty 550
+    describe "A plank of the causeway that has sunk a hand and been laid over with a plank of grey rotted spruce, which looks like its neighbour and does not hold."
+}
+
+trap "spur-reed-cord" {
+    location "The Black Pool"
+    kind "alarm"
+    difficulty 600
+    describe "A cord of dry reed stems strung across the spur at the height of a knee, which clatters at a touch and carries a long way over the still water."
+}
+
+trap "spur-drowned-board" {
+    location "The Black Pool"
+    kind "pit"
+    difficulty 650
+    describe "A board of the spur that the pool has taken to the ankle, with a clean-looking board laid over the sunk one, and black water that has no floor under it."
+}
+
+trap "tick-lintel-fall" {
+    location "Tick Stair"
+    kind "dart"
+    difficulty 650
+    describe "A lintel hung with ticks swollen to a pea, over a doorway that looks like the way on; a hand on the frame shakes down a handful of them."
+}
+
+trap "grey-plank-gap" {
+    location "Plank Gallery"
+    kind "pit"
+    difficulty 700
+    describe "A grey plank among the red ones, rotted from the underside, over standing water a man's height deep."
+}
+
+trap "iced-landing-glaze" {
+    location "Ice Stair"
+    kind "pit"
+    difficulty 750
+    describe "A landing glazed with ice in the middle of summer, over the open well of the stair, where the rime hides the edge."
+}
+
+hidden-room "found-carrier-hollow" {
+    location "The Black Pool"
+    difficulty 1300
+    describe "A round pool in the drowned forest a bowshot off the way, white-sanded and weedless, where a cold spring brings the clear water up through the peat again and no fly crosses the rim; the whine falls away at the edge of the hollow and a party hears itself breathe."
+    quiet
+}
+
+hidden-room "pickers-berry-blind" {
+    location "Picker's Hand"
+    difficulty 1250
+    describe "A blind of woven spruce boughs on a dry crown at the far edge of the berry flat, where pickers lie out of the wind with a clay pot of coals, roofed with moss and big enough for six."
+    rest
+}
+
+hidden-room "old-plank-stack-cache" {
+    location "Dropped Pack"
+    difficulty 1300
+    describe "Under a stack of rotted planks gone to red mush, a tin box in a fold of moose-hide, the savings of a household that let its length of the way go; a little col lies in it."
+    cache col=4380
+}
+
+hidden-room "raft-spider-sedge-nest" {
+    location "Wide Water"
+    difficulty 1400
+    describe "A tangle of sedge at the pool's edge bound together with grey silk, with the pale stripes of raft spiders moving in it; the silk floats on the water like a raft."
+    lair "Raft Spider" count=2
+}
+
+chance-at "Boardwalk's End" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Dropped Pack" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Picker's Hand" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Loud Planks" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "Wide Water" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Black Pool" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Tick Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Plank Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Ice Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "dropped-pack-tamarack-hollow" {
+    location "Dropped Pack"
+    describe "A box of split tamarack sealed with spruce pitch is wedged into the hollow of the one thick tree at the first bend, behind bark that has grown a hand over the join."
+    searching-min 700
+    book "Under the Sleeper"
+    col 13900
+}
+
+chest "boot-pot-boot-cache" {
+    location "Loud Planks"
+    describe "The trapper's boot that stayed in the pitchers on the hummock beside the planks has a roll of hide pushed down its leg, tied with a babiche thong and dry inside."
+    searching-min 860
+    book "Tuft and Thatch"
+    col 26000
+}
+
+chest "tick-stair-bare-lintel-box" {
+    location "Tick Stair"
+    describe "On the sill under the one bare lintel, wrapped in a strip of moose-hide and out of the water, a stave of tamarack lies as long as the doorway is tall."
+    searching-min 940
+    key "Tamarack Rod-Stave"
+    col 38200
+}
+
+chest "plank-gallery-red-plank-box" {
+    location "Plank Gallery"
+    describe "Under the last of the red planks, laid in the dry between two sleepers, a box of tamarack has been pegged shut with a peg of spruce root."
+    searching-min 1000
+    book "The Ringed Pole"
+    col 50300
+}

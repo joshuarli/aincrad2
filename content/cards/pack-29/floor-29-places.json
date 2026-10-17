@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "tick-stair-bare-lintel-box"
+   ],
    "holds": "The way on is the bare lintel with the cold draught, and the doorway under it goes up."
   },
   {
@@ -84,7 +86,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "plank-gallery-red-plank-box"
+   ],
    "holds": "The way on is the line of red planks, which leads to the stair at the far end of the gallery."
   },
   {

@@ -1,0 +1,133 @@
+pack "world"
+
+plot "The Carrier's Rest" {
+    dwelling "The Carrier's Rest"
+    area 3
+    soil "stony"
+}
+
+plot "The Hub Pillar House" {
+    dwelling "The Hub Pillar House"
+    area 4
+    soil "stony"
+}
+
+plot "The Burned Marks House" {
+    dwelling "The Burned Marks House"
+    area 3
+    soil "stony"
+}
+
+plot "Cartfast allotment 1" {
+    location "Cartfast"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Cartfast allotment 2" {
+    location "Cartfast"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Cartfast allotment 3" {
+    location "Cartfast"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Flyyear allotment 1" {
+    location "Flyyear"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Flyyear allotment 2" {
+    location "Flyyear"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Flyyear allotment 3" {
+    location "Flyyear"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Fireweed Rootstock" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Cranberry Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Cotton-Grass Tufts" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Sedge Seed Heads" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+crop "Ridge Fireweed" {
+    seed "Fireweed Rootstock"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    hardy #true
+    thirst 4
+    blight 5
+}
+
+crop "Muskeg Cranberry" {
+    seed "Cranberry Cuttings"
+    days 80
+    yield 2
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 6
+    blight 7
+}
+
+crop "Cotton-Grass Root" {
+    seed "Cotton-Grass Tufts"
+    days 55
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    thirst 7
+    blight 6
+}
+
+crop "Sedge Seed" {
+    seed "Sedge Seed Heads"
+    days 65
+    yield 2
+    season "summer" yield=900
+    season "autumn" yield=1000
+    thirst 5
+    blight 8
+}
