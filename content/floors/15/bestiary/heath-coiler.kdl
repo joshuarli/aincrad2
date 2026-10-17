@@ -15,14 +15,15 @@ battle {
     cue "heath-coiler-ling-bending"
     cue "heath-coiler-body-looping"
     cue "heath-coiler-coil-closing-on-the-arms"
+    cue "heath-coiler-coil-drawing-tight"
 
     // The coil comes up out of the ling slowly enough to be seen the whole way and takes a fighter across the arms, pinning both to his sides before it tightens; it has no use for a fang and has never wanted one.
-    ability "heath-coiler-arm-binding-coil" tags="melee skill blunt natural" {
+    ability "heath-coiler-arm-binding-coil" tags="melee heavy blunt natural" {
         intent "damage" "single"
-        phases startup=30 resolve=2 recovery=36
+        phases startup=34 resolve=2 recovery=36
         cost stamina=16
         selector "enemy"
-        effect "damage" scale=1600 accuracy=-2 channel="blunt" {
+        effect "damage" scale=2600 accuracy=-2 channel="blunt" {
             on-hit {
                 effect "apply-status" "constricted" ticks=136
             }
@@ -31,21 +32,21 @@ battle {
         telegraph at=16 cue="heath-coiler-body-looping" specificity=2
         telegraph at=26 cue="heath-coiler-coil-closing-on-the-arms" specificity=3
         interrupt by="stagger"
-        cooldown 160
+        cooldown 300
     }
 
     // With the coil home it draws tighter by an inch at each breath the fighter takes, and the breath goes out of him first.
-    ability "heath-coiler-slow-squeeze" tags="melee basic blunt natural" {
+    ability "heath-coiler-slow-squeeze" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=24
-        cost stamina=6
-        overdraw
+        cost stamina=8
         selector "enemy"
-        effect "damage" scale=1000 channel="blunt" {
+        effect "damage" scale=1500 channel="blunt" {
             on-hit {
                 effect "drain" gauge="stamina" amount=140
             }
         }
+        telegraph at=0 cue="heath-coiler-coil-drawing-tight" specificity=2
         interrupt by="stagger"
     }
 
@@ -66,8 +67,8 @@ battle {
         }
     }
 
-    // It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring, and cut the tail and there is no coil.
-    species "heath-coiler" body="serpent" doctrine="skilled" bulk=450 tags="serpent elite" mirrors-monster="Heath Coiler" {
+    // It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring while the ling moves, and cut the tail and there is no coil.
+    species "heath-coiler" body="serpent" doctrine="lurk" bulk=450 tags="serpent elite" mirrors-monster="Heath Coiler" {
         attribute "might" 14
         attribute "agility" 6
         attribute "endurance" 14
@@ -85,6 +86,7 @@ text {
     term "cue" "heath-coiler-ling-bending" "the ling bending in a slow ring round a fighter's feet"
     term "cue" "heath-coiler-body-looping" "a smooth grey body looping up the fighter's side"
     term "cue" "heath-coiler-coil-closing-on-the-arms" "a coil closing across the fighter's upper arms"
+    term "cue" "heath-coiler-coil-drawing-tight" "the coil drawing tighter round a fighter's chest"
     term "ability" "heath-coiler-arm-binding-coil" "arm-binding coil"
     term "ability" "heath-coiler-slow-squeeze" "slow squeeze"
     term "equipment" "heath-coiler-coil" "coil"

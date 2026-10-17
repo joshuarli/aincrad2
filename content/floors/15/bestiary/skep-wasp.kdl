@@ -15,6 +15,7 @@ battle {
     cue "skep-wasp-door-darkening"
     cue "skep-wasp-column-forming"
     cue "skep-wasp-column-leaning"
+    cue "skep-wasp-hive-lifting"
 
     // The low door of the skep goes dark and six wasps pour out of it as a single stroke, a column as wide as the door, and every one of them is on the same fighter before the first has struck.
     ability "skep-wasp-door-pour" tags="melee heavy pointed natural" {
@@ -34,22 +35,27 @@ battle {
         cooldown 320
     }
 
-    // Off its door the hive hangs in a brown skein and stings the nearest fighter from every side at once, so that the blow is the whole hive's and not one wasp's.
-    ability "skep-wasp-hive-sting" tags="melee basic pointed natural" {
-        intent "damage" "single"
-        phases startup=8 resolve=1 recovery=16
-        cost stamina=4
-        overdraw
-        selector "enemy"
-        effect "damage" scale=1000 channel="pierce"
+    // The hive lifts off its door and spreads over the front rank in one brown cloud, so that every fighter within reach is stung from above before the cloud has come down; the blow is the whole hive's and not one wasp's.
+    ability "skep-wasp-hive-cloud" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=8
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=40
+            }
+        }
+        telegraph at=0 cue="skep-wasp-hive-lifting" specificity=2
         interrupt by="stagger"
+        cooldown 260
     }
 
     equipment "skep-wasp-sting" slot="natural" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=160 hands=0
+        weapon family="bite" power=4 channel="pierce" penetration=160 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "skep-wasp-door-pour"
-        grants "skep-wasp-hive-sting"
+        grants "skep-wasp-hive-cloud"
     }
 
     equipment "skep-wasp-hide" slot="hide" natural=#true {
@@ -61,8 +67,8 @@ battle {
         }
     }
 
-    // Six wasps fight as one body, so a wound to any is a wound to the hive and they fall together; a smoke pot thrown at the door sends the whole hive dull, and the pour comes out of the front cluster, which is the part to break.
-    species "skep-wasp" body="swarm" doctrine="mob" bulk=260 tags="insect swarm swarm" mirrors-monster="Skep Wasp" {
+    // Six wasps fight as one body, so a wound to any is a wound to the hive and they fall together; a smoke pot thrown at the door sends the whole hive dull, and the front cluster is the part that sees: break it and the hive is blind.
+    species "skep-wasp" body="swarm" doctrine="lurk" bulk=260 tags="insect swarm swarm" mirrors-monster="Skep Wasp" {
         attribute "might" 5
         attribute "agility" 14
         attribute "endurance" 8
@@ -80,8 +86,9 @@ text {
     term "cue" "skep-wasp-door-darkening" "the low door of the skep going dark as the hum drops"
     term "cue" "skep-wasp-column-forming" "the hive drawing itself into a column in the mouth of the door"
     term "cue" "skep-wasp-column-leaning" "the column leaning out of the door toward one fighter"
+    term "cue" "skep-wasp-hive-lifting" "the hive lifting off its door in a brown skein"
     term "ability" "skep-wasp-door-pour" "door pour"
-    term "ability" "skep-wasp-hive-sting" "hive sting"
+    term "ability" "skep-wasp-hive-cloud" "hive cloud"
     term "equipment" "skep-wasp-sting" "sting"
     term "species" "skep-wasp" "skep wasp" plural="skep wasps"
 }

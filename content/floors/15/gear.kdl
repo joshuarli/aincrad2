@@ -3,7 +3,7 @@
 // fight, the piece it is there and what it is called.
 
 world {
-    // A stave of juniper cut on the ridges, slow-grown and as hard as horn, peeled in a spring and rubbed with honey-wax; it is the post of a skep row as much as it is a weapon, and there is one in every house on the Green.
+    // A stave of juniper cut on the ridges, slow-grown and as hard as horn, peeled in a spring and cured in the smoke of the Copper; it is the post of a skep row as much as it is a weapon, and there is one in every house on the Green.
     item "Juniper Stave" {
         rarity "common"
         kind "weapon"

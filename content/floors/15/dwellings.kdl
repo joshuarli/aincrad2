@@ -81,7 +81,7 @@ dwelling "The Honey House" {
     feature "larder"
     feature "shopfront"
     furnish-slots 6
-    describe "A long house on the Green with a honey press in the back room and a rack along one wall where combs are hung to drain, a counter by the door for selling dark honey in the comb, and a kitchen at the back that smells of ling and wax."
+    describe "A long house on the Green with a honey press in the back room and a rack along one wall where combs are hung to drain, a counter by the door for selling dark honey in the comb, and a kitchen at the back that smells of ling and hot honey."
     drawback "The press weeps into every crack of the floor, the whole house is sticky from the sill up, and the wasps come in at the shutters on every warm afternoon."
 }
 

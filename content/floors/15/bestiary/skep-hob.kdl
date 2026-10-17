@@ -63,7 +63,7 @@ battle {
         }
     }
 
-    // The hob is the one to kill first, since each rap of its pot wakes a skep; break the hand that holds the pot and the smoke is gone, and the pot comes away whole from a hob that is killed without it.
+    // The hob is the one to kill first, since each rap of its pot wakes a skep and its smoke blinds the front rank; break the hand that holds the pot and both are gone, and a hob killed with that hand unhurt leaves the pot whole.
     species "skep-hob" body="humanoid" doctrine="lurk" bulk=350 tags="humanoid elite" mirrors-monster="Skep Hob" {
         attribute "might" 12
         attribute "agility" 10

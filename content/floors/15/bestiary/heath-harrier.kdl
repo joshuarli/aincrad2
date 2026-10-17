@@ -15,17 +15,17 @@ battle {
     cue "heath-harrier-line-dropping-on-one-fighter"
     cue "heath-harrier-turning-hard-aside"
 
-    // It folds its wings and drops on one fighter in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing.
-    ability "heath-harrier-feint-dive" tags="melee basic edged natural" {
+    // It folds its wings and drops at one fighter's face in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing.
+    ability "heath-harrier-feint-dive" tags="melee aimed edged natural" {
         intent "control" "single"
         phases startup=12 resolve=1 recovery=14
         cost stamina=4
-        overdraw
         selector "enemy"
         effect "drain" gauge="poise" amount=120
         telegraph at=0 cue="heath-harrier-wings-folding" specificity=1
         telegraph at=8 cue="heath-harrier-line-dropping-on-one-fighter" specificity=2
         interrupt by="stagger"
+        aimable
     }
 
     // The same fall as the feint, held to the last stride, and then the harrier turns in the air and rakes the fighter who is standing next to the one it dived at.
@@ -61,7 +61,7 @@ battle {
     }
 
     // Its first dive is a feint and ends short: wait for the second sign, the body turning hard aside, and the stroke comes at the next fighter along the line, not the one it dived on.
-    species "heath-harrier" body="bird" doctrine="duelist" bulk=220 tags="bird skirmisher" mirrors-monster="Heath Harrier" {
+    species "heath-harrier" body="bird" doctrine="opportunist" bulk=220 tags="bird skirmisher" mirrors-monster="Heath Harrier" {
         attribute "might" 7
         attribute "agility" 15
         attribute "endurance" 8

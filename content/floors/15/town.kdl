@@ -101,7 +101,7 @@ vista "The Burnt Lengths" {
 errand "the-keepers-pots" {
     title "The Keepers' Pots"
     giver "Jessop's Green"
-    summary "The keepers' smoke pots are packed with turf cut from the rides, and the turf the hobs burn in their pots is better than any the keepers can cut. They pay for six bundles of it, and for two barbs from the skeps to show the potters how long to make the lids."
+    summary "The pots the Green sells to the keepers for the robbing are packed with ling turf, and the potters are short of it before the robbing. They pay for six bundles of the dry turf the hobs burn, and for two stings from the skeps, to see what the rows are holding."
     needs "Smoke Turf" 6
     needs "Skep Sting" 2
     reward-col 3300
@@ -110,7 +110,7 @@ errand "the-keepers-pots" {
 errand "sinew-for-the-stalkers" {
     title "Sinew for the Stalkers"
     giver "Jessop's Green"
-    summary "The stalkers of the Green restring their bows before the hind come onto a new length, and a lurcher's sinew is the one gut that does not stretch in the heat of a burnt length. They pay for three lengths of it and four quills to fletch with."
+    summary "The stalkers of the Green want sinew for their bowstrings before the hind come onto the new length, and quills to fletch with. They pay for three lengths of lurcher sinew and four hawk quills, and ask nothing of how they are come by."
     needs "Lurcher Sinew" 3
     needs "Hawk Quill" 4
     reward-col 4400
@@ -119,7 +119,7 @@ errand "sinew-for-the-stalkers" {
 errand "quills-for-the-lengths" {
     title "Quills for the Lengths"
     giver "Fenwick's Stone"
-    summary "The keeper of the Brand Shed marks the year each length was last fired in charcoal on the lee face of the Stone, and writes with the quill of a crow that has walked the black. He pays for six quills and four hanks of funnel silk to bind them."
+    summary "The keepers of the Stone are short of quills and silk for binding the torches before the burn. They pay for six cinder quills and four hanks of funnel silk."
     needs "Cinder Quill" 6
     needs "Funnel Silk" 4
     reward-col 4750

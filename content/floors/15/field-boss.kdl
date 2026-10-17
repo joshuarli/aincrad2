@@ -114,9 +114,9 @@ battle {
         cooldown 300
     }
 
-    equipment "the-gorse-weaver-fangs" slot="jaws" natural=#true {
-        weapon family="mandible" power=6 channel="pierce" penetration=260 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+    equipment "the-gorse-weaver-thorn-lines" slot="tail" natural=#true {
+        weapon family="tail" power=5 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
         grants "the-gorse-weaver-thorn-haul"
         grants "the-gorse-weaver-hub-bite"
         grants "the-gorse-weaver-stem-run"
@@ -124,9 +124,9 @@ battle {
         grants "the-gorse-weaver-beaded-haul"
     }
 
-    equipment "the-gorse-weaver-thorn-lines" slot="natural" natural=#true {
-        weapon family="lash" power=5 channel="pierce" penetration=200 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
+    equipment "the-gorse-weaver-fangs" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=260 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "the-gorse-weaver-hide" slot="hide" natural=#true {
@@ -139,7 +139,7 @@ battle {
         }
     }
 
-    // The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and she cannot haul or snare at all.
+    // The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and every move that needs a thread is gone: she is left with her fangs.
     species "the-gorse-weaver" body="spider" doctrine="lurk" bulk=2600 tags="spider boss fieldboss" {
         attribute "might" 13
         attribute "agility" 13
@@ -152,8 +152,8 @@ battle {
         scale "blood" 2636
         scale "shock" 1757
         scale "poise" 1757
-        natural "the-gorse-weaver-fangs"
         natural "the-gorse-weaver-thorn-lines"
+        natural "the-gorse-weaver-fangs"
         natural "the-gorse-weaver-hide"
         ability "advance"
     }
@@ -201,7 +201,7 @@ text {
     term "ability" "the-gorse-weaver-stem-run" "stem run"
     term "ability" "the-gorse-weaver-dead-stem-snare" "dead-stem snare"
     term "ability" "the-gorse-weaver-beaded-haul" "beaded haul"
-    term "equipment" "the-gorse-weaver-fangs" "fangs"
     term "equipment" "the-gorse-weaver-thorn-lines" "thorn lines"
+    term "equipment" "the-gorse-weaver-fangs" "fangs"
     term "species" "the-gorse-weaver" "the gorse weaver" plural="gorse weavers"
 }

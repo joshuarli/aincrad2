@@ -30,13 +30,12 @@ battle {
     }
 
     // From inside the cloud it goes for the back of a hand with teeth no longer than a barley awn, again and again, too quick to count.
-    ability "chaff-mouse-husk-bite" tags="melee basic pointed natural" {
+    ability "chaff-mouse-husk-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=14
         cost stamina=3
-        overdraw
         selector "enemy"
-        effect "damage" scale=1000 accuracy=4 channel="pierce"
+        effect "damage" scale=1300 accuracy=4 channel="pierce"
         interrupt by="stagger"
     }
 

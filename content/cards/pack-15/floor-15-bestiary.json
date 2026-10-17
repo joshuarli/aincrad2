@@ -59,32 +59,47 @@
     },
     {
       "card": "move",
-      "id": "skep-wasp-hive-sting",
-      "name": "hive sting",
+      "id": "skep-wasp-hive-cloud",
+      "name": "hive cloud",
       "known_as": null,
       "user": "natural",
-      "kind": "basic",
+      "kind": "area",
       "channel": "pierce",
-      "damage": 1000,
+      "damage": 1200,
       "accuracy": 0,
-      "startup": 8,
-      "active": 1,
-      "recovery": 16,
-      "stamina": 4,
-      "cooldown": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 260,
       "aimable": false,
-      "area": false,
+      "area": true,
       "min_proficiency": 0,
       "interruptible": true,
-      "effects": [],
-      "tells": [],
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skep-wasp-hive-lifting",
+          "looks_like": "the hive lifting off its door in a brown skein",
+          "specificity": 2
+        }
+      ],
       "lookalike_of": null,
       "verbs": [
-        "stung",
-        "jabbed",
+        "clouded",
+        "stung from above",
         "ringed"
       ],
-      "description": "Off its door the hive hangs in a brown skein and stings the nearest fighter from every side at once, so that the blow is the whole hive's and not one wasp's."
+      "description": "The hive lifts off its door and spreads over the front rank in one brown cloud, so that every fighter within reach is stung from above before the cloud has come down; the blow is the whole hive's and not one wasp's."
     },
     {
       "card": "move",
@@ -277,15 +292,15 @@
       "name": "arm-binding coil",
       "known_as": null,
       "user": "natural",
-      "kind": "skill",
+      "kind": "heavy",
       "channel": "blunt",
-      "damage": 1600,
+      "damage": 2600,
       "accuracy": -2,
-      "startup": 30,
+      "startup": 34,
       "active": 2,
       "recovery": 36,
       "stamina": 16,
-      "cooldown": 160,
+      "cooldown": 300,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -333,14 +348,14 @@
       "name": "slow squeeze",
       "known_as": null,
       "user": "natural",
-      "kind": "basic",
+      "kind": "skill",
       "channel": "blunt",
-      "damage": 1000,
+      "damage": 1500,
       "accuracy": 0,
       "startup": 14,
       "active": 2,
       "recovery": 24,
-      "stamina": 6,
+      "stamina": 8,
       "cooldown": 0,
       "aimable": false,
       "area": false,
@@ -353,7 +368,14 @@
           "amount": 140
         }
       ],
-      "tells": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-coiler-coil-drawing-tight",
+          "looks_like": "the coil drawing tighter round a fighter's chest",
+          "specificity": 2
+        }
+      ],
       "lookalike_of": null,
       "verbs": [
         "squeezed",
@@ -424,14 +446,14 @@
       "name": "ground rake",
       "known_as": null,
       "user": "natural",
-      "kind": "basic",
+      "kind": "skill",
       "channel": "slash",
-      "damage": 1000,
+      "damage": 1400,
       "accuracy": 0,
       "startup": 9,
       "active": 1,
       "recovery": 18,
-      "stamina": 5,
+      "stamina": 6,
       "cooldown": 0,
       "aimable": false,
       "area": false,
@@ -462,7 +484,7 @@
       "recovery": 14,
       "stamina": 4,
       "cooldown": 0,
-      "aimable": false,
+      "aimable": true,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
@@ -493,7 +515,7 @@
         "dived at",
         "stooped short of"
       ],
-      "description": "It folds its wings and drops on one fighter in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing."
+      "description": "It folds its wings and drops at one fighter's face in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing."
     },
     {
       "card": "move",
@@ -870,7 +892,7 @@
       "recovery": 16,
       "stamina": 4,
       "cooldown": 0,
-      "aimable": false,
+      "aimable": true,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
@@ -1120,9 +1142,9 @@
       "name": "husk bite",
       "known_as": null,
       "user": "natural",
-      "kind": "basic",
+      "kind": "skill",
       "channel": "pierce",
-      "damage": 1000,
+      "damage": 1300,
       "accuracy": 4,
       "startup": 8,
       "active": 1,
@@ -1838,7 +1860,7 @@
         {
           "id": "skep-wasp-sting",
           "name": "sting",
-          "type": "sting",
+          "type": "bite",
           "power": 5,
           "channel": "pierce",
           "accuracy": 0,
@@ -1854,14 +1876,14 @@
       },
       "moves": [
         "skep-wasp-door-pour",
-        "skep-wasp-hive-sting"
+        "skep-wasp-hive-cloud"
       ],
       "behavior": {
-        "doctrine": "mob",
-        "boldness": 800,
+        "doctrine": "lurk",
+        "boldness": 700,
         "retreat_below": 0,
-        "focus": "threat",
-        "notes": "Comes out of its skep door against whoever has hurt it most and does not go back in. Smoke sends it dull, the way the keepers smoked these hives every autumn, and it stays dull until the smoke lifts."
+        "focus": "nearest",
+        "notes": "Waits at its skep door with no rule that advances and fights what comes within reach of it. Smoke sends it dull, the way the keepers smoked these hives every autumn, and it stays dull until the smoke lifts."
       },
       "group_min": 1,
       "group_max": 2,
@@ -1871,9 +1893,7 @@
         {
           "part": "front",
           "drop": null,
-          "disables": [
-            "skep-wasp-door-pour"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1896,7 +1916,7 @@
         "defense": 0
       },
       "lore": "A wasp as long as a thumb-joint and the grey of old paper, which went into the straw skeps the keepers set out for bees and has held them since; six come out of a skep door as one dark thumb. The first sign of a hive is a hum inside the straw dome and a sweetness in the air like burnt honey, and the second is the whole hum at your wrist.",
-      "tell": "Six wasps fight as one body, so a wound to any is a wound to the hive and they fall together; a smoke pot thrown at the door sends the whole hive dull, and the pour comes out of the front cluster, which is the part to break.",
+      "tell": "Six wasps fight as one body, so a wound to any is a wound to the hive and they fall together; a smoke pot thrown at the door sends the whole hive dull, and the front cluster is the part that sees: break it and the hive is blind.",
       "verbs": [
         "stung",
         "swarmed",
@@ -2116,11 +2136,11 @@
         "heath-coiler-slow-squeeze"
       ],
       "behavior": {
-        "doctrine": "skilled",
+        "doctrine": "lurk",
         "boldness": 400,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Slow in everything and never bites. It leads with the coil while it has the wind for it and squeezes while it holds, and the whole weight of the fight is in what the coil has bound."
+        "notes": "Slow in everything and never bites. It lies in the ling with no rule that advances, throws the coil at what comes within reach of it and squeezes while the coil holds, and the whole weight of the fight is in what the coil has bound."
       },
       "group_min": 1,
       "group_max": 1,
@@ -2131,7 +2151,8 @@
           "part": "tail",
           "drop": null,
           "disables": [
-            "heath-coiler-arm-binding-coil"
+            "heath-coiler-arm-binding-coil",
+            "heath-coiler-slow-squeeze"
           ]
         }
       ],
@@ -2155,7 +2176,7 @@
         "defense": 0
       },
       "lore": "A smooth grey snake as thick as a man's arm and longer than a spear, which lies in the ling beside a warm stone that an adder has left, since adders are what it eats. It is the only snake on the heath that never bites, and a fighter who has found one knows it by the ling moving in a ring about his feet.",
-      "tell": "It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring, and cut the tail and there is no coil.",
+      "tell": "It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring while the ling moves, and cut the tail and there is no coil.",
       "verbs": [
         "coiled",
         "squeezed",
@@ -2187,7 +2208,7 @@
         {
           "id": "burn-hawk-talons",
           "name": "talons",
-          "type": "claw",
+          "type": "bite",
           "power": 8,
           "channel": "pierce",
           "accuracy": -2,
@@ -2206,11 +2227,11 @@
         "burn-hawk-ground-rake"
       ],
       "behavior": {
-        "doctrine": "mob",
+        "doctrine": "lurk",
         "boldness": 900,
         "retreat_below": 0,
-        "focus": "threat",
-        "notes": "Follows the fire front when there is one and sits over the newest length when there is not. It stoops once and then fights on the ground until its stoop is ready again."
+        "focus": "nearest",
+        "notes": "Follows the fire front when there is one and sits over the newest length when there is not, with no rule that advances. It stoops once and then fights on the ground until its stoop is ready again."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2220,9 +2241,7 @@
         {
           "part": "left-wing",
           "drop": null,
-          "disables": [
-            "burn-hawk-long-stoop"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2245,7 +2264,7 @@
         "defense": 0
       },
       "lore": "A hawk the grey-brown of a burnt stem, with a barred tail and eyes like drops of resin, that hangs over the newest length of the heath and follows the fire front on the day of the burn, taking what the flames drive out. A fighter who sees one knows by its stillness that it has already chosen him.",
-      "tell": "The stoop nearly kills what it lands on and then the hawk is helpless on the ground for a long count: that is when to strike it. Break a wing and it cannot stoop at all.",
+      "tell": "The stoop nearly kills what it lands on and then the hawk is helpless on the ground for a long count: that is when to strike it, and a wing broken in that count gives up a flight feather.",
       "verbs": [
         "stooped",
         "raked",
@@ -2297,11 +2316,11 @@
         "heath-harrier-next-fighter-strike"
       ],
       "behavior": {
-        "doctrine": "duelist",
+        "doctrine": "opportunist",
         "boldness": 700,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Quarters low over the unburnt ling and dives at one fighter, then at another; the dive is thrown first and the stroke after, and with a single fighter before it there is no next fighter to strike."
+        "notes": "Quarters low over the unburnt ling and dives at one fighter, then at another; the dive is aimed at a fighter's face and the stroke goes to the next, and with a single fighter before it there is no next fighter to strike."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2434,7 +2453,7 @@
         {
           "id": "funnel-spider-fangs",
           "name": "fangs",
-          "type": "mandible",
+          "type": "bite",
           "power": 5,
           "channel": "pierce",
           "accuracy": 2,
@@ -2616,7 +2635,7 @@
         "heath-lurcher-line-snap"
       ],
       "behavior": {
-        "doctrine": "skilled",
+        "doctrine": "opportunist",
         "boldness": 750,
         "retreat_below": 300,
         "focus": "weakest",
@@ -2703,7 +2722,7 @@
         "boldness": 450,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Strong in the firestead of the row it served and poor outside it, and it has no quarrel with anyone who passes along the ride. In its firestead it turns the pot on the party and raps the boards, and kill it first or the hive comes out a skep at a time."
+        "notes": "Strong in the firestead of the row it served and poor outside it, and it has no quarrel with anyone who passes along the ride. In its firestead it turns the pot on the party and raps the boards, waits while both are resting, and kill it first or the hive comes out a skep at a time."
       },
       "group_min": 1,
       "group_max": 1,
@@ -2714,7 +2733,8 @@
           "part": "right-hand",
           "drop": null,
           "disables": [
-            "skep-hob-turn-the-pot"
+            "skep-hob-turn-the-pot",
+            "skep-hob-rap-the-boards"
           ]
         }
       ],
@@ -2733,7 +2753,7 @@
         "defense": 0
       },
       "lore": "A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the bowl of first pressing left at the head of the row at dusk is empty by morning, though nobody has seen the hob take it.",
-      "tell": "The hob is the one to kill first, since each rap of its pot wakes a skep; break the hand that holds the pot and the smoke is gone, and the pot comes away whole from a hob that is killed without it.",
+      "tell": "The hob is the one to kill first, since each rap of its pot wakes a skep and its smoke blinds the front rank; break the hand that holds the pot and both are gone, and a hob killed with that hand unhurt leaves the pot whole.",
       "verbs": [
         "smoked",
         "rapped",
@@ -2922,6 +2942,15 @@
         },
         "natural_weapons": [
           {
+            "id": "the-gorse-weaver-thorn-lines",
+            "name": "thorn lines",
+            "type": "tail",
+            "power": 6,
+            "channel": "pierce",
+            "accuracy": -2,
+            "penetration": 200
+          },
+          {
             "id": "the-gorse-weaver-fangs",
             "name": "fangs",
             "type": "mandible",
@@ -2929,15 +2958,6 @@
             "channel": "pierce",
             "accuracy": 0,
             "penetration": 260
-          },
-          {
-            "id": "the-gorse-weaver-thorn-lines",
-            "name": "thorn lines",
-            "type": "lash",
-            "power": 6,
-            "channel": "pierce",
-            "accuracy": -2,
-            "penetration": 200
           }
         ],
         "wears": [],
@@ -2959,7 +2979,7 @@
           "boldness": 800,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Hangs at the hub of the web while her lines are live and hauls from it. When her life is under half she lets go of the lines and hunts along the floor of the brake among the dead stems, with the funnels of the brake opening round her."
+          "notes": "Hangs at the hub of the web while her lines are live and hauls from it. When her life is under half she lets go of the lines and hunts along the floor of the brake among the dead stems, with the funnels of the brake opening round her. Her thread moves all come from the spinnerets."
         },
         "group_min": 1,
         "group_max": 1,
@@ -2971,6 +2991,8 @@
             "drop": "weaver-s-thorn-silk",
             "disables": [
               "the-gorse-weaver-thorn-haul",
+              "the-gorse-weaver-hub-bite",
+              "the-gorse-weaver-stem-run",
               "the-gorse-weaver-dead-stem-snare"
             ]
           }
@@ -2984,7 +3006,7 @@
           "defense": 0
         },
         "lore": "A spider the size of a hound that has hung in the biggest gorse on the floor since before the Green was raked, with every strand of her web threaded through thorn so that a fighter who cuts one cuts his hand. The roof drips on the brake and the dew beads the old, slack lines, which are all it shows; the live ones she strings after the dew has gone, thin and bare.",
-        "tell": "The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and she cannot haul or snare at all.",
+        "tell": "The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and every move that needs a thread is gone: she is left with her fangs.",
         "verbs": [
           "bit",
           "hauled",
@@ -3102,8 +3124,13 @@
             "drop": "old-adder-s-left-fang",
             "disables": [
               "the-old-adder-sunward-strike",
+              "the-old-adder-hole-snap",
               "the-old-adder-turn-strike",
-              "the-old-adder-double-strike"
+              "the-old-adder-far-side-bite",
+              "the-old-adder-double-strike",
+              "the-old-adder-hot-flag-bite",
+              "the-old-adder-flags-sweep",
+              "the-old-adder-hole-withdraw"
             ]
           }
         ],
@@ -3116,7 +3143,7 @@
           "defense": 0
         },
         "lore": "The oldest adder of the heath, thick as a thigh and as long as the Cresset is wide, grey with a zigzag worn to a smudge, that lies under the first stone of the Row in the holes the sun warms first. He is fast on warm stone and slow on cold, and the flags of the Cresset are warm after a day of the roof's light; he bites and does not coil.",
-        "tell": "Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his long left fang and the heavy bites are gone, and the fang comes away whole.",
+        "tell": "Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his head and every bite he has goes with it, and the long left fang comes away whole.",
         "verbs": [
           "bit",
           "struck",

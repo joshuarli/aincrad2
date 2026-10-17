@@ -212,7 +212,7 @@ battle {
         }
     }
 
-    // Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his long left fang and the heavy bites are gone, and the fang comes away whole.
+    // Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his head and every bite he has goes with it, and the long left fang comes away whole.
     species "the-old-adder" body="serpent" doctrine="lurk" bulk=9000 tags="serpent boss fieldboss" {
         attribute "might" 17
         attribute "agility" 18
