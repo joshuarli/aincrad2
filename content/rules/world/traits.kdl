@@ -963,23 +963,3 @@ trait "feast-goer" {
     modifier stat="enjoys:feasting" kind="scale" amount=60 per-level=#true
     earned-by "Two feast-day gatherings at a tavern earn the first level, and every two more the next."
 }
-
-trait "aptitude-billhook" {
-    family "aptitude"
-    title "Billhook Aptitude"
-    describe "Sees where the hook will take a leg or a shield rim before the stroke is thrown, so the low cut and the pull come right sooner than they should."
-    weight 1
-    levels "Billhook Aptitude"
-    about-weapon "billhook"
-    modifier stat="family-gain:billhook" kind="scale" amount=20 per-level=#true
-}
-
-trait "aptitude-flail" {
-    family "aptitude"
-    title "Flail Aptitude"
-    describe "Lets the head do the work on the end of its chain, starting the swing from the hips and bringing it back across the body before its weight can carry the fighter off his feet."
-    weight 1
-    levels "Flail Aptitude"
-    about-weapon "flail"
-    modifier stat="family-gain:flail" kind="scale" amount=20 per-level=#true
-}
