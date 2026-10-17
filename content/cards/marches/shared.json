@@ -345,6 +345,15 @@
       "damage_over_time": 0, "control": false, "immunity": 0, "seen_as": "coughing and blinking through the dust"
     },
     {
+      "card": "status", "id": "galled", "name": "galled", "tags": ["gall"], "duration": 240,
+      "modifiers": [
+        { "stat": "rate", "kind": "permille", "amount": -150 },
+        { "stat": "accuracy", "kind": "permille", "amount": -100 },
+        { "stat": "evasion", "kind": "permille", "amount": -100 }
+      ],
+      "damage_over_time": 0, "control": false, "immunity": 0, "seen_as": "favouring a limb swollen hot and hard"
+    },
+    {
       "card": "body-plan", "id": "amphibian", "name": "amphibian",
       "notes": "A low body with a wide head that carries the tongue, small forelegs and a heavy pair of hind legs that are the whole of its mobility: cripple them and it cannot leap.",
       "parts": [
@@ -388,6 +397,32 @@
         { "id": "left-wing", "parent": "thorax", "weight": 7, "integrity": 22, "tags": ["wing", "limb"], "vital_share": 250, "severable": true },
         { "id": "right-wing", "parent": "thorax", "weight": 7, "integrity": 22, "tags": ["wing", "limb"], "vital_share": 250, "severable": true },
         { "id": "abdomen", "parent": "thorax", "weight": 17, "integrity": 60, "tags": ["vital", "abdomen"], "vital_share": 1000, "severable": false }
+      ]
+    },
+    {
+      "card": "body-plan", "id": "boar", "name": "boar",
+      "notes": "A boar on the ground with the tusks set apart from the head as parts of their own: each can be struck off, and the head is only what the boar sees and breathes with.",
+      "parts": [
+        { "id": "body", "parent": null, "weight": 42, "integrity": 100, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false },
+        { "id": "head", "parent": "body", "weight": 14, "integrity": 55, "tags": ["vital", "head", "sense"], "vital_share": 1500, "severable": true },
+        { "id": "left-tusk", "parent": "head", "weight": 4, "integrity": 35, "tags": ["horn"], "vital_share": 100, "severable": true },
+        { "id": "right-tusk", "parent": "head", "weight": 4, "integrity": 35, "tags": ["horn"], "vital_share": 100, "severable": true },
+        { "id": "left-foreleg", "parent": "body", "weight": 11, "integrity": 40, "tags": ["limb", "leg"], "vital_share": 500, "severable": true },
+        { "id": "right-foreleg", "parent": "body", "weight": 11, "integrity": 40, "tags": ["limb", "leg"], "vital_share": 500, "severable": true },
+        { "id": "left-hindleg", "parent": "body", "weight": 11, "integrity": 40, "tags": ["limb", "leg"], "vital_share": 500, "severable": true },
+        { "id": "right-hindleg", "parent": "body", "weight": 11, "integrity": 40, "tags": ["limb", "leg"], "vital_share": 500, "severable": true }
+      ]
+    },
+    {
+      "card": "body-plan", "id": "scorpion", "name": "scorpion",
+      "notes": "A low flat body carrying two claws that can be struck off one at a time and a tail that carries the sting over its back: the claws and the tail are what it fights with, the legs only how it moves, and it has no wings.",
+      "parts": [
+        { "id": "carapace", "parent": null, "weight": 30, "integrity": 90, "tags": ["vital", "torso"], "vital_share": 1000, "severable": false },
+        { "id": "head", "parent": "carapace", "weight": 6, "integrity": 35, "tags": ["vital", "head", "sense"], "vital_share": 1300, "severable": false },
+        { "id": "left-claw", "parent": "carapace", "weight": 16, "integrity": 55, "tags": ["arm", "limb"], "vital_share": 300, "severable": true },
+        { "id": "right-claw", "parent": "carapace", "weight": 16, "integrity": 55, "tags": ["arm", "limb"], "vital_share": 300, "severable": true },
+        { "id": "legs", "parent": "carapace", "weight": 14, "integrity": 55, "tags": ["leg", "limb"], "vital_share": 350, "severable": false },
+        { "id": "tail", "parent": "carapace", "weight": 18, "integrity": 60, "tags": ["tail", "limb"], "vital_share": 600, "severable": true }
       ]
     }
   ]

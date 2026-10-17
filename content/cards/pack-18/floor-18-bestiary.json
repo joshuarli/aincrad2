@@ -17,7 +17,7 @@
         ],
         "level": 19,
         "role": "field-boss",
-        "body": "mantis",
+        "body": "scorpion",
         "bulk": 2600,
         "attributes": {
           "might": 17,
@@ -74,7 +74,7 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "left-forelimb",
+            "part": "left-claw",
             "drop": "pan-scorpion-s-left-claw",
             "disables": []
           }

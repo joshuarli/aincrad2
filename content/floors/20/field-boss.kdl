@@ -120,7 +120,7 @@ battle {
         cooldown 240
     }
 
-    equipment "the-black-boar-tusks" slot="tusks" natural=#true {
+    equipment "the-black-boar-tusks" slot="jaws" natural=#true {
         weapon family="tusk" power=6 channel="pierce" penetration=180 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "the-black-boar-row-charge"
@@ -140,8 +140,8 @@ battle {
         }
     }
 
-    // His ears are the tell: they lie flat on the charge and come up on the toss. Break the head and he has nothing left to fight with, and the left tusk comes away whole.
-    species "the-black-boar" body="tusker" doctrine="bold" bulk=4800 tags="beast tusker boss fieldboss" {
+    // His ears are the tell: they lie flat on the charge and come up on the toss. Break the left tusk and it comes away whole; the right is still on him.
+    species "the-black-boar" body="boar" doctrine="bold" bulk=4800 tags="beast boar boss fieldboss" {
         attribute "might" 19
         attribute "agility" 10
         attribute "endurance" 18
@@ -184,7 +184,7 @@ battle {
         pattern "The Drove Run" tag="the-drove-run"
         pattern "The Wallow" tag="the-wallow"
         pattern "The Drove First" tag="the-drove-first"
-        drop part="head" item="Black Boar's Left Tusk"
+        drop part="left-tusk" item="Black Boar's Left Tusk"
     }
 }
 
