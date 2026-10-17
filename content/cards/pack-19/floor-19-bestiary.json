@@ -1,0 +1,3495 @@
+{
+  "part": "floor-19-bestiary",
+  "cards": [
+    {
+      "card": "armor",
+      "id": "dusk-wolf-mantle",
+      "name": "Dusk Wolf Mantle",
+      "floor": 19,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 820,
+      "encumbrance": 6,
+      "durability": 430,
+      "buy_price": null,
+      "sell_price": 20400,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-dusk-wolf"
+        }
+      ],
+      "flavor": "The ash-grey pelt of the wolf who never howled, cured in the lee of a clamp until it is smoke-brown at the edges and still grey in the middle, with the long guard hairs of the shoulder left on for the cold."
+    },
+    {
+      "card": "boss",
+      "id": "the-dusk-wolf",
+      "title": "The Dusk Wolf",
+      "floor": 19,
+      "room": "the-hills",
+      "creature": {
+        "id": "the-dusk-wolf",
+        "name": "The Dusk Wolf",
+        "plural": "Dusk Wolves",
+        "floor": 19,
+        "zones": [
+          "the-hills"
+        ],
+        "level": 20,
+        "role": "field-boss",
+        "body": "quadruped",
+        "bulk": 2400,
+        "attributes": {
+          "might": 17,
+          "agility": 18,
+          "endurance": 15,
+          "perception": 17,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-dusk-wolf-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-dusk-wolf-last-leg-take",
+          "the-dusk-wolf-gap-close",
+          "the-dusk-wolf-turned-back-bite",
+          "the-dusk-wolf-ring-sweep",
+          "the-dusk-wolf-long-howl"
+        ],
+        "behavior": {
+          "doctrine": "wolf-pack",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "Leads the Beech Wolves from Hobday's Ring at the foot of the Corpse Way and takes the last fighter first and then the next last; in his second half he leaves the pack and comes alone at the back of whoever has turned it to the dark."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "dusk-wolf-s-right-canine",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 3360,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A wolf the colour of old ash, as tall as a man at the shoulder, that leads the Beech Wolves in Hobday's Ring at the foot of the Corpse Way, the only way up Wardle Hill. He has never howled in this wood, where a keener would answer, and the pack runs to the silence.",
+        "tell": "Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the long right canine comes away whole.",
+        "verbs": [
+          "bit",
+          "tore",
+          "bore down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Tail of the File",
+          "moves": [
+            "the-dusk-wolf-last-leg-take",
+            "the-dusk-wolf-gap-close"
+          ],
+          "adds": {
+            "monster": "beech-wolf",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "The pack closes on the rearmost fighter and the Dusk Wolf takes him out of the line by the leg and into the trunks, then the wolves close the gap behind him; the ticks of the leaves stop where the pack stops."
+        },
+        {
+          "below": 450,
+          "pattern": "The Turned Back",
+          "moves": [
+            "the-dusk-wolf-turned-back-bite",
+            "the-dusk-wolf-ring-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He comes at the ring from nowhere and takes whoever has turned his back on the dark to bind a wound or drink; a raid in a ring has nobody last, but its fighters turn."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Long Howl",
+        "moves": [
+          "the-dusk-wolf-long-howl"
+        ]
+      },
+      "reward": "dusk-wolf-mantle",
+      "recommended_party": 8,
+      "recommended_level": 21
+    },
+    {
+      "card": "boss",
+      "id": "the-collier",
+      "title": "The Collier",
+      "floor": 19,
+      "room": "wardle-nave",
+      "creature": {
+        "id": "the-collier",
+        "name": "The Collier",
+        "plural": "Colliers",
+        "floor": 19,
+        "zones": [
+          "wardle-nave"
+        ],
+        "level": 21,
+        "role": "field-boss",
+        "body": "skeletal-humanoid",
+        "bulk": 9500,
+        "attributes": {
+          "might": 18,
+          "agility": 12,
+          "endurance": 18,
+          "perception": 13,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-collier-rake",
+            "name": "rake",
+            "type": "billhook",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 160
+          },
+          {
+            "id": "the-collier-brand",
+            "name": "brand",
+            "type": "mace",
+            "power": 8,
+            "channel": "fire",
+            "accuracy": 0,
+            "penetration": 80
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 3,
+          "fire": 9
+        },
+        "moves": [
+          "the-collier-ankle-hook",
+          "the-collier-bed-rake",
+          "the-collier-shoulder-drive",
+          "the-collier-brand-swing",
+          "the-collier-brand-touch",
+          "the-collier-draught-flare",
+          "the-collier-coal-sweep",
+          "the-collier-fall-in-flare",
+          "the-collier-overhead-sweep"
+        ],
+        "behavior": {
+          "doctrine": "captain",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps a clamp at the centre of the nave and fights from beside it, the rake in one hand and the brand in the other; the further the clamp has burned the hotter he fights, and the rake hand is the part that keeps the rake."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "right-hand",
+            "drop": "collier-s-rake-head",
+            "disables": []
+          },
+          {
+            "part": "left-hand",
+            "drop": null,
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 9000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The burner who made the owners' beds, a thin dead man in a stiff apron and a cap of beaten fungus, his face black to the eyes, in the nave of Wardle Chapel with a rake in one hand and a brand in the other. His office was the bed, and nobody has asked him for one since.",
+        "tell": "Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the wrought-iron head comes away whole.",
+        "verbs": [
+          "hooked",
+          "branded",
+          "raked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Banked Clamp",
+          "moves": [
+            "the-collier-ankle-hook",
+            "the-collier-bed-rake",
+            "the-collier-shoulder-drive"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The dome at the centre of the nave is shut and dark, and the Collier fights with the rake, hooking a fighter by the ankle and dragging him to the hot shoulder of the dome and then driving the rake into it."
+        },
+        {
+          "below": 650,
+          "pattern": "The Open Draught",
+          "moves": [
+            "the-collier-brand-swing",
+            "the-collier-brand-touch",
+            "the-collier-draught-flare"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He knocks open the vents, the dome roars and the nave is hot, and he fights with the brand in long burning arcs and short stabs while the draught takes the breath of the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "The Burn-Through",
+          "moves": [
+            "the-collier-coal-sweep",
+            "the-collier-fall-in-flare"
+          ],
+          "adds": {
+            "monster": "litter-dead",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "berserk",
+          "behavior": "The dome falls in and coals lie across the whole floor of the nave; the burners laid under them rise, and he sweeps the coals at the knees of the raid with the rake he has gone mad with."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Raised Rake",
+        "moves": [
+          "the-collier-overhead-sweep"
+        ]
+      },
+      "reward": "the-colliers-brand",
+      "recommended_party": 20,
+      "recommended_level": 21
+    },
+    {
+      "card": "monster",
+      "id": "cross-bearer",
+      "name": "Cross Bearer",
+      "plural": "Cross Bearers",
+      "floor": 19,
+      "zones": [
+        "the-foot-graves",
+        "the-sextons-vaults"
+      ],
+      "level": 21,
+      "role": "guardian",
+      "body": "skeletal-humanoid",
+      "bulk": 950,
+      "attributes": {
+        "might": 16,
+        "agility": 7,
+        "endurance": 16,
+        "perception": 9,
+        "will": 15,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "cross-bearer-cross",
+          "name": "cross",
+          "type": "staff",
+          "power": 8,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 5,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "cross-bearer-over-the-rank",
+        "cross-bearer-crosspiece-hook"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Plants the cross he was buried under at the head of his own grave and holds it in both hands, and does not step off the mound; a party that passes at the length of the cross and a pace is let alone."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-arm",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "cross-beech",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crossing-peg",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27600,
+      "col_max": 28800,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The dead man the Foot Graves keep upright, grey to the elbows, holding in both hands a beech cross twice his height that was planted at his head and has not leaned since. Every other cross in the wood tilts; the one that stands plumb has someone holding it.",
+      "tell": "He will not leave his mound, so walk past at the cross's length and a pace and he lets you go; fight him and the fall of the cross is meant for the rank behind the first, so keep the second rank wide, and break the arm that holds the cross to bring its crosspiece away.",
+      "verbs": [
+        "laid across",
+        "hooked",
+        "brought down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-digger",
+      "name": "Grave Digger",
+      "plural": "Grave Diggers",
+      "floor": 19,
+      "zones": [
+        "the-hills",
+        "lumleys-hall",
+        "the-sextons-vaults"
+      ],
+      "level": 20,
+      "role": "bruiser",
+      "body": "skeletal-humanoid",
+      "bulk": 800,
+      "attributes": {
+        "might": 15,
+        "agility": 10,
+        "endurance": 13,
+        "perception": 10,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-digger-spade",
+          "name": "spade",
+          "type": "hand-axe",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 4,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "grave-digger-open-the-pit",
+        "grave-digger-lip-strike"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Works the same hill he worked in life and fights from the edge of the hole he makes; the pit opens first and the spade follows it, and the spade hand is the part that keeps the spade."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sexton-rag",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "spade-iron",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27200,
+      "col_max": 28400,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A gaunt dead man in the rags of a sexton, with a spade shod in Kemble iron that he still uses on the hills he dug for the owners. The cutters of floor 14 use the spade on a man's body; he uses it on the footing.",
+      "tell": "Watch the litter and not the man: when it dishes under your feet the pit is already opening, so step off the sag at once, and a fighter caught in the hole should be got out before the point comes down on him from the lip.",
+      "verbs": [
+        "struck down",
+        "dropped",
+        "drove the point into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "litter-dead",
+      "name": "Litter Dead",
+      "plural": "Litter Dead",
+      "floor": 19,
+      "zones": [
+        "the-foot-graves",
+        "marlows-fell",
+        "pettifers-room",
+        "lumleys-hall",
+        "the-sextons-vaults"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "skeletal-humanoid",
+      "bulk": 800,
+      "attributes": {
+        "might": 12,
+        "agility": 11,
+        "endurance": 11,
+        "perception": 8,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "litter-dead-hands",
+          "name": "scorched hands",
+          "type": "slam",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 3,
+        "blunt": 0,
+        "fire": 7
+      },
+      "moves": [
+        "litter-dead-rise-under",
+        "litter-dead-scorched-grip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Lies down in the litter when struck hard and rises somewhere else, and never walks on bare turf; its first blow is the party's surprise."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "right-hand",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "soot-cloth",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "apron-buckle",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27000,
+      "col_max": 28200,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A burner who died at his clamp and was laid under the leaves by his fellows to be fetched in the morning, and was not. Where the litter lies in a long low hump that beech nuts roll off, he is under it.",
+      "tell": "The tell is the hump the mast will not stay on: step off it before it lifts, and when he has been struck hard enough to lie down again, look for the next hump and not for him; the fire that killed him has left him nothing to fear from it.",
+      "verbs": [
+        "rose under",
+        "gripped",
+        "heaved up"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-keener",
+      "name": "Grave Keener",
+      "plural": "Grave Keeners",
+      "floor": 19,
+      "zones": [
+        "the-hills",
+        "pettifers-room",
+        "the-sextons-vaults"
+      ],
+      "level": 20,
+      "role": "fodder",
+      "body": "skeletal-humanoid",
+      "bulk": 650,
+      "attributes": {
+        "might": 6,
+        "agility": 9,
+        "endurance": 8,
+        "perception": 12,
+        "will": 17,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-keener-hands",
+          "name": "nails",
+          "type": "slam",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "grave-keener-wail",
+        "grave-keener-grave-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 350,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits at a grave in her hood and keens at any cry, and wherever a fight goes on near the Hills one comes to it; she has no blade and is frail, and the wail is nearly all she is."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mourning-hood",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "keening-comb",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26900,
+      "col_max": 28000,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "One of the hired women who sat at the burials of the owners and keened for pay, still sitting, hooded, at a grave on the hills. A cry on a still night starts her, and the keening goes round the hills from one keener to the next until it fails.",
+      "tell": "She is the weakest thing on the hills and the one to break first: a fighter with pitch in his ears is deaf to the wail, which halves it, but then he cannot hear the wolves that arrive in silence.",
+      "verbs": [
+        "keened at",
+        "raked",
+        "wailed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beech-wolf",
+      "name": "Beech Wolf",
+      "plural": "Beech Wolves",
+      "floor": 19,
+      "zones": [
+        "the-long-ride",
+        "marlows-fell",
+        "lumleys-hall"
+      ],
+      "level": 20,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 750,
+      "attributes": {
+        "might": 11,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beech-wolf-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "beech-wolf-straggler-take",
+        "beech-wolf-flank-snap"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Grey, silent and wide-ranging, a real wolf and not a farm dog gone wrong; the pack goes for the rearmost of a file, and these wolves have learnt that a keener answers a howl, so they do not howl."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "beech-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "wolf-carnassial",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27300,
+      "col_max": 28400,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf of the great wood, as long in the leg as a calf, that dens in the fallen rooms of the hills and ranges the rides in files of three and four. It makes no sound, and a party learns it is hunted when it is one shorter.",
+      "tell": "Keep the rearmost fighter of the file close to the rest and never let him straggle, since the pack takes the last and the next last, and a wolf that has had its fill of one flank is quick to turn its jaws to the next.",
+      "verbs": [
+        "took",
+        "snapped at",
+        "tore"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "clamp-cur",
+      "name": "Clamp Cur",
+      "plural": "Clamp Curs",
+      "floor": 19,
+      "zones": [
+        "marlows-fell"
+      ],
+      "level": 20,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 520,
+      "attributes": {
+        "might": 13,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 11,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "clamp-cur-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 70
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 5
+      },
+      "moves": [
+        "clamp-cur-glow-lunge",
+        "clamp-cur-ember-snap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies at the edge of a burning clamp's glow and never leaves it; it backs toward the fire before a party, so that a party tired and cold follows it into the one place it fights best."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "singed-cur-hide",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27100,
+      "col_max": 28300,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The burners' dog, a thick-chested brindle cur singed to the colour of ash along the flank that lies to the clamp, which eats the mice and voles that come to the heat and whatever the colliers throw it. It will not be drawn from the glow by a thrown stone or a thrown loaf.",
+      "tell": "It grows quick only inside the clamp's glow, so do not follow it back toward the fire when it retreats, and fight it on the dark side of the stead where its lunge is plain to see and its coat gives it nothing.",
+      "verbs": [
+        "lunged at",
+        "singed",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-boar",
+      "name": "Grave Boar",
+      "plural": "Grave Boars",
+      "floor": 19,
+      "zones": [
+        "the-foot-graves",
+        "the-hills"
+      ],
+      "level": 21,
+      "role": "elite",
+      "body": "tusker",
+      "bulk": 1000,
+      "attributes": {
+        "might": 17,
+        "agility": 9,
+        "endurance": 15,
+        "perception": 8,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-boar-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "grave-boar-grave-charge",
+        "grave-boar-root-toss"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Roots the shallow graves for the truffles that grow over them and for what is in them, and leaves them open across the ground it has dug; it charges in a straight line over that ground, which it knows, and over no other."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "mould-bristle",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "grave-tusk",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 41200,
+      "col_max": 43600,
+      "world": {
+        "hp": 1512,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The wood's boar grown black and huge on mast and what the graves hold, with a bristle stiff with mould and tusks yellowed to the colour of old bone. Nobody in Ralberg eats one, since every boar here has rooted graves.",
+      "tell": "Its charge cannot turn once it has begun, so step aside onto firm ground and let it run into its own holes, where it lies stunned; the other toss starts with the same dropped head, but the snout goes into the litter and not the forefeet scraping.",
+      "verbs": [
+        "gored",
+        "tossed",
+        "ran down"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beech-bat",
+      "name": "Beech Bat",
+      "plural": "Beech Bats",
+      "floor": 19,
+      "zones": [
+        "the-foot-graves",
+        "the-long-ride"
+      ],
+      "level": 20,
+      "role": "skirmisher",
+      "body": "bat",
+      "bulk": 130,
+      "attributes": {
+        "might": 7,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "beech-bat-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "beech-bat-flank-cut",
+        "beech-bat-outer-turn"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Never sleeps, this floor being always at dusk, and hunts the rides in a flock circling; each pass is a cut at the flank and none stays, and four are met together though the wood tells of five."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "bat-down",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27000,
+      "col_max": 28100,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark bat as broad across the wings as a man's forearm is long, that hangs in no cave because there is no day to hang through and circles the rides from the first grey to the last. Floor 12's elm bat strikes the head and floor 17's cave bat the one who spoke last; this one goes for the flank.",
+      "tell": "Do not chase a pass: the flock never stays, and a party that turns outward to follow it is turned further by the next, so keep a fixed line and strike the bat that has just cut, and break a wing to ground it.",
+      "verbs": [
+        "cut across",
+        "clipped",
+        "buffeted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "leaf-moth",
+      "name": "Leaf Moth",
+      "plural": "Leaf Moths",
+      "floor": 19,
+      "zones": [
+        "the-long-ride",
+        "pettifers-room",
+        "the-sextons-vaults"
+      ],
+      "level": 20,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 60,
+      "attributes": {
+        "might": 3,
+        "agility": 15,
+        "endurance": 5,
+        "perception": 12,
+        "will": 7,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "leaf-moth-wings",
+          "name": "wings",
+          "type": "slam",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "leaf-moth-face-drop",
+        "leaf-moth-scale-shake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Passes for a beech leaf and hangs among the falling ones; the sign is the one sound of the wood, a leaf that falls without a tick or from the height of a head."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "moth-scale",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 26900,
+      "col_max": 27900,
+      "world": {
+        "hp": 960,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A copper moth with the veining and the curl of a dead beech leaf, which drifts down among the real ones. In a wood this still a veteran hears every leaf land within fifty paces, and the one that does not is not a leaf.",
+      "tell": "Count the ticks and not the leaves: one that falls silent or hangs at head height is the moth, and it is worth a blow in the air before it settles, since once it is on the face the scales blind the fighter and the fight is the others' to carry.",
+      "verbs": [
+        "settled on",
+        "dusted",
+        "smothered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "grave-spider",
+      "name": "Grave Spider",
+      "plural": "Grave Spiders",
+      "floor": 19,
+      "zones": [
+        "the-hills",
+        "lumleys-hall",
+        "the-sextons-vaults"
+      ],
+      "level": 21,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 300,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 11,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "grave-spider-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "grave-spider-pit-drag",
+        "grave-spider-grave-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Has no web: it lives in an open grave under a lid of silk and litter that looks too tidy, and the Digger's pits and the boar's rooting are its larders."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "spinnerets",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "grave-silk",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "pit-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27800,
+      "col_max": 29000,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bloated brown spider that nests in the graves the boars and the Diggers open, under a lid of silk laid so flat that the litter over it looks swept. Floor 12's weaver spans a lane and floor 15's funnel spider hides in the heather; this one waits in a hole.",
+      "tell": "A square of litter that lies too tidy among the heaped and tumbled is a lid, so sound it with a rod before stepping, and a fighter who goes through it should be cut free quickly, for the spider drags with the first bite.",
+      "verbs": [
+        "dragged down",
+        "fanged",
+        "bit"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sexton-beetle",
+      "name": "Sexton Beetle",
+      "plural": "Sexton Beetles",
+      "floor": 19,
+      "zones": [
+        "the-long-ride",
+        "marlows-fell"
+      ],
+      "level": 21,
+      "role": "bruiser",
+      "body": "insect",
+      "bulk": 320,
+      "attributes": {
+        "might": 12,
+        "agility": 9,
+        "endurance": 14,
+        "perception": 10,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sexton-beetle-mandibles",
+          "name": "shovel mandibles",
+          "type": "bite",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 1,
+        "fire": 2
+      },
+      "moves": [
+        "sexton-beetle-bury-the-fallen",
+        "sexton-beetle-litter-heap"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Ignores the standing and goes for the downed, burying a man under litter at every pass; it comes in only when its side has the better of a fight and goes when it is struck by many."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "banded-wing-case",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "burial-mandible",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27800,
+      "col_max": 29000,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black beetle the length of a forearm with two bands of orange across its wing-cases, that eats what is small and dead and buries what it cannot eat at once. It lets a fight run and comes to the man it has put on the ground.",
+      "tell": "It will not touch a fighter on his feet, so a man down is the whole fight: get him up before the beetle is on him, and keep the carapace in blunt strokes, since the wing-cases turn an edge and a point.",
+      "verbs": [
+        "buried",
+        "heaped",
+        "covered"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sill-mantis",
+      "name": "Sill Mantis",
+      "plural": "Sill Mantises",
+      "floor": 19,
+      "zones": [
+        "the-sextons-vaults"
+      ],
+      "level": 21,
+      "role": "ambusher",
+      "body": "mantis",
+      "bulk": 150,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sill-mantis-forelimbs",
+          "name": "forelimbs",
+          "type": "raptorial",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sill-mantis-sill-sweep",
+        "sill-mantis-light-fan"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "An oak-country mantis, green on grey stone, which sits on the clean sill of the one open window in the light as a lizard sits on a warm stone, and strikes once a fighter is beneath it and goes back to the sill."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-forelimb",
+          "drop": null,
+          "disables": []
+        },
+        {
+          "part": "right-forelimb",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "sill-husk",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "forelimb-hook",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27700,
+      "col_max": 28900,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A mantis of the sunny floor above that has come down a stair with the draught and found the one lit window on this floor to sit in. It is still enough that a party passes the sill twice.",
+      "tell": "It strikes once and goes back to the sill, so the time to hit it is while it is on the stone and still, and a fighter who does not look up into the white of the window is the one it takes.",
+      "verbs": [
+        "swept",
+        "struck at",
+        "raked across"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "bark-wasp",
+      "name": "Bark Wasp",
+      "plural": "Bark Wasps",
+      "floor": 19,
+      "zones": [
+        "the-sextons-vaults"
+      ],
+      "level": 21,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 13,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "bark-wasp-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "bark-wasp-passing-sting",
+        "bark-wasp-bark-burst"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Nests behind curls of cork bark that the stair has packed into the corner of the last turn, and stings once as a fighter passes and hides again; striking the corner opens the nest."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cork-paper",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "cork-sting",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 27700,
+      "col_max": 28800,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wasp of the oak galls above, grown fat on flies and the moths of the gallery, nesting in the cork bark the stair has swept into its corner as wind sweeps leaves. A paper nest hangs behind the curls, grey and round.",
+      "tell": "Leave the corner alone and pass at the far side of the stair: it stings once from the bark and no more, and it is only a fighter who strikes the cork who opens the whole nest on himself.",
+      "verbs": [
+        "stung",
+        "pricked",
+        "burst over"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "cross-bearer-over-the-rank",
+      "name": "over the rank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cross-bearer-cross-head-lifting",
+          "looks_like": "the head of the cross lifting off the mound",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "cross-bearer-cross-leaning-out",
+          "looks_like": "the whole height of the cross leaning out over the front rank",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "cross-bearer-crosspiece-falling-long",
+          "looks_like": "the crosspiece falling long, over the head of the front fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "laid across",
+        "brought down on",
+        "felled"
+      ],
+      "description": "He tips the cross forward on its foot without taking a step, and its whole height comes down over the front rank onto whoever stands behind it, in the one place a fighter at arm's length from him believes himself safe."
+    },
+    {
+      "card": "move",
+      "id": "cross-bearer-crosspiece-hook",
+      "name": "crosspiece hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cross-bearer-cross-head-lifting",
+          "looks_like": "the head of the cross lifting off the mound",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "cross-bearer-crosspiece-turning-low",
+          "looks_like": "the crosspiece turning down to the height of an ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "cross-bearer-over-the-rank",
+      "verbs": [
+        "hooked",
+        "caught",
+        "dragged at"
+      ],
+      "description": "The head of the cross lifts as for the long fall, and then the crosspiece swings low instead and hooks the ankle of the nearest fighter, drawing the leg from under him."
+    },
+    {
+      "card": "move",
+      "id": "grave-digger-open-the-pit",
+      "name": "open the pit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-digger-spade-driven-in",
+          "looks_like": "the spade driven into the litter at a fighter's feet",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "grave-digger-litter-dishing",
+          "looks_like": "the litter dishing under a fighter's feet",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "grave-digger-yellow-sand-welling",
+          "looks_like": "yellow sand welling up through the brown litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped",
+        "let fall",
+        "swallowed"
+      ],
+      "description": "He drives the spade in at a fighter's feet and heaves, and the litter dishes and the ground under it goes, a pit a body deep opening in the time it takes to look down, the sand he throws up lying yellow on the brown."
+    },
+    {
+      "card": "move",
+      "id": "grave-digger-lip-strike",
+      "name": "lip strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-digger-spade-hoisted",
+          "looks_like": "the spade hoisted back over a shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "grave-digger-point-turned-down",
+          "looks_like": "the point of the spade turned down",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck down",
+        "drove the point into",
+        "chopped at"
+      ],
+      "description": "From the lip of the hole he has made he brings the spade down point first on whoever lies in it, a dead man's stroke with no more reason in it than a grave has."
+    },
+    {
+      "card": "move",
+      "id": "litter-dead-rise-under",
+      "name": "rise under",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-dead-nuts-rolling-off-the-hump",
+          "looks_like": "beech nuts rolling off a long low hump in the litter",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "litter-dead-hump-lifting",
+          "looks_like": "the hump lifting under a fighter's feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rose under",
+        "heaved up",
+        "threw up"
+      ],
+      "description": "A long low hump in the litter that the mast does not stay on lifts under a fighter's feet, and the burner who has lain there since the last fell comes up through the leaves with his first blow already given."
+    },
+    {
+      "card": "move",
+      "id": "litter-dead-scorched-grip",
+      "name": "scorched grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "litter-dead-blackened-hand-opening",
+          "looks_like": "a hand blackened to the wrist opening",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "clamped on",
+        "held"
+      ],
+      "description": "Hands scorched black to the wrist by the clamp he died at close on a boot or a forearm and do not let go until they are broken or he is."
+    },
+    {
+      "card": "move",
+      "id": "grave-keener-wail",
+      "name": "wail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 850
+        },
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 140
+        },
+        {
+          "effect": "apply-status",
+          "status": "berserk",
+          "ticks": 140,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-keener-hood-tipping-back",
+          "looks_like": "the hood tipping back from an open mouth",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "grave-keener-long-breath-drawn",
+          "looks_like": "a long breath drawn in under the hood",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "keened at",
+        "wailed over",
+        "shook"
+      ],
+      "description": "She tips back her hood and lets out the keen of a woman hired to mourn, which goes through the wood from hill to hill; every fighter in hearing of it feels the nerve go out of him, and the keener herself goes wild on her own noise."
+    },
+    {
+      "card": "move",
+      "id": "grave-keener-grave-rake",
+      "name": "grave rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-keener-nails-rising-from-the-lap",
+          "looks_like": "nails rising from a hooded lap",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "tore at"
+      ],
+      "description": "Between wails she rakes with the nails of both hands at anyone who has come close enough to hush her."
+    },
+    {
+      "card": "move",
+      "id": "beech-wolf-straggler-take",
+      "name": "straggler take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-wolf-head-low-behind-the-file",
+          "looks_like": "a grey head carried low behind the last fighter of the file",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "beech-wolf-hind-legs-gathering",
+          "looks_like": "the hind legs gathering under a grey body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took",
+        "tore",
+        "dragged at"
+      ],
+      "description": "Without a sound the wolf closes on the rearmost fighter and has him by the leg before the others know there was a wolf, and the pack is round the gap he leaves."
+    },
+    {
+      "card": "move",
+      "id": "beech-wolf-flank-snap",
+      "name": "flank snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-wolf-ears-laid-flat",
+          "looks_like": "ears laid flat without a sound",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "beech-wolf-shoulder-dropping",
+          "looks_like": "a shoulder dropping toward a flank",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "slashed at"
+      ],
+      "description": "Where the first wolf takes the straggler the others snap at the flanks and run on, never baying, so that nobody hears the pack and everybody feels it."
+    },
+    {
+      "card": "move",
+      "id": "clamp-cur-glow-lunge",
+      "name": "glow lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hasted",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clamp-cur-eyes-lit-in-the-glow",
+          "looks_like": "eyes catching the clamp's glow from the edge of the dark",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "clamp-cur-haunches-sinking",
+          "looks_like": "the haunches sinking where the glow is brightest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lunged at",
+        "sprang on",
+        "bore down on"
+      ],
+      "description": "From the edge of the clamp's glow the cur comes in low and hard on the nearest fighter, quick only where the heat is on its coat, and goes back into the warmth with its mouth full."
+    },
+    {
+      "card": "move",
+      "id": "clamp-cur-ember-snap",
+      "name": "ember snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 7,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "clamp-cur-coat-smouldering",
+          "looks_like": "sparks rising from a smouldering coat",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "singed",
+        "bit"
+      ],
+      "description": "A cur that lies against a clamp all day carries live ash in its coat, and whatever it bites it leaves with a scorch on it."
+    },
+    {
+      "card": "move",
+      "id": "grave-boar-grave-charge",
+      "name": "grave charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-boar-head-dropping",
+          "looks_like": "the head dropping to the height of a fighter's knees",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "grave-boar-forefeet-scraping",
+          "looks_like": "the forefeet scraping at the litter",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "grave-boar-haunches-bunching",
+          "looks_like": "the haunches bunching behind a straight line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bore over",
+        "smashed into"
+      ],
+      "description": "It lowers its head and runs straight and blind across the ground it has dug, and cannot turn from the line it has chosen; whatever stands on the line is thrown, and whoever steps aside onto the firm leaves the boar to its own holes."
+    },
+    {
+      "card": "move",
+      "id": "grave-boar-root-toss",
+      "name": "root toss",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-boar-head-dropping",
+          "looks_like": "the head dropping to the height of a fighter's knees",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "grave-boar-snout-sinking",
+          "looks_like": "the snout sinking into the litter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "grave-boar-grave-charge",
+      "verbs": [
+        "tossed",
+        "scooped up",
+        "rooted under"
+      ],
+      "description": "Where it has rooted a grave open it puts its snout down beside the fighter and comes up under him, the tusks taking him off his feet in the boar's own spoil."
+    },
+    {
+      "card": "move",
+      "id": "beech-bat-flank-cut",
+      "name": "flank cut",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-bat-wheel-tightening",
+          "looks_like": "the flock's wheel tightening toward the party's flank",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "beech-bat-wing-edge-dropping",
+          "looks_like": "a wing edge dropping to the height of a shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut across",
+        "clipped",
+        "slashed past"
+      ],
+      "description": "The flock circles the party at a head's height, tightening, and each bat in turn drops a wing's breadth and cuts at the nearest flank on its way past, never slowing and never staying."
+    },
+    {
+      "card": "move",
+      "id": "beech-bat-outer-turn",
+      "name": "outer turn",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "focus",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beech-bat-flock-reversing",
+          "looks_like": "the whole flock reversing its wheel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "swept past",
+        "beat at"
+      ],
+      "description": "When the flock reverses its wheel every fighter turns to keep a face to it, and the next pass comes from the side that was turned away, so that a party facing outward is a party being turned."
+    },
+    {
+      "card": "move",
+      "id": "leaf-moth-face-drop",
+      "name": "face drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 16,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 8,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-moth-leaf-falling-without-a-tick",
+          "looks_like": "a leaf falling without a tick on the litter",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "leaf-moth-leaf-at-head-height",
+          "looks_like": "a leaf hanging at the height of a head",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "leaf-moth-wings-opening-grey",
+          "looks_like": "a leaf opening grey wings",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "settled on",
+        "smothered"
+      ],
+      "description": "The leaf that falls from the height of a head does not land: it settles on a fighter's face and opens, and the grey scales of its wings go into his eyes and mouth."
+    },
+    {
+      "card": "move",
+      "id": "leaf-moth-scale-shake",
+      "name": "scale shake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "leaf-moth-wings-trembling-on-a-face",
+          "looks_like": "wings trembling on a fighter's face",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shook scales over",
+        "beat at",
+        "dusted"
+      ],
+      "description": "Once down, it beats its wings on the face it has found, and each beat shakes out another breath of scales."
+    },
+    {
+      "card": "move",
+      "id": "grave-spider-pit-drag",
+      "name": "pit drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-spider-lid-trembling",
+          "looks_like": "a lid of silk and litter trembling over an open grave",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "grave-spider-lid-giving",
+          "looks_like": "the lid giving way under a fighter's foot",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "grave-spider-fangs-through-the-silk",
+          "looks_like": "fangs rising through the silk",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged down",
+        "bit and drew",
+        "hauled into the grave"
+      ],
+      "description": "It takes the fighter who has fallen through its lid by the leg and bites, and draws him down the grave into the dark under the silk."
+    },
+    {
+      "card": "move",
+      "id": "grave-spider-grave-bite",
+      "name": "grave bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "grave-spider-forelegs-over-the-rim",
+          "looks_like": "forelegs coming over the rim of a grave",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "fanged",
+        "stung with venom"
+      ],
+      "description": "Between drags it bites at whoever stands at the rim, and what the grave has stored in its fangs goes in with them."
+    },
+    {
+      "card": "move",
+      "id": "sexton-beetle-bury-the-fallen",
+      "name": "bury the fallen",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sexton-beetle-wing-cases-lifting",
+          "looks_like": "black wing-cases with two bands of orange lifting over a fallen fighter",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "sexton-beetle-forelegs-shovelling",
+          "looks_like": "forelegs shovelling litter toward a fallen fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buried",
+        "heaped litter on",
+        "covered"
+      ],
+      "description": "It climbs on a fighter who is down and heaps litter over him with both forelegs, pass after pass, until he is a mound in the leaves and has to be got up."
+    },
+    {
+      "card": "move",
+      "id": "sexton-beetle-litter-heap",
+      "name": "litter heap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sexton-beetle-forelegs-scooping",
+          "looks_like": "forelegs scooping at the leaf litter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaped",
+        "shovelled onto",
+        "smothered"
+      ],
+      "description": "Passing a fighter who is still on his feet it shovels a drift of litter against his legs, and the standing man is a little more buried than he was."
+    },
+    {
+      "card": "move",
+      "id": "sill-mantis-sill-sweep",
+      "name": "sill sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sill-mantis-forelimbs-unfolding",
+          "looks_like": "folded forelimbs unfolding on the sill",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "sill-mantis-sweep-spread-wide",
+          "looks_like": "both forelimbs spread wide across the whole width of the stair",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked across",
+        "struck at"
+      ],
+      "description": "From the sill it opens both forelimbs at once across the width of the stair and takes everyone beneath it in the single stroke, and is back on the stone before the first of them has turned."
+    },
+    {
+      "card": "move",
+      "id": "sill-mantis-light-fan",
+      "name": "light fan",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 6,
+      "cooldown": 200,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sill-mantis-wings-fanning-in-the-window",
+          "looks_like": "green wings fanning white in the window",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flashed",
+        "dazzled",
+        "fanned at"
+      ],
+      "description": "It fans its wings in the white light of the open window, and the flash of them goes down the stair into the eyes of whoever is looking up."
+    },
+    {
+      "card": "move",
+      "id": "bark-wasp-passing-sting",
+      "name": "passing sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bark-wasp-cork-curl-shifting",
+          "looks_like": "a curl of cork bark shifting in the corner",
+          "specificity": 2
+        },
+        {
+          "at": 6,
+          "cue": "bark-wasp-sting-showing",
+          "looks_like": "a sting showing at the edge of the bark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pricked",
+        "darted at"
+      ],
+      "description": "As a fighter passes the corner it comes out of the bark and stings him once, in the neck or the back of the hand, and is behind the cork again before he has felt it."
+    },
+    {
+      "card": "move",
+      "id": "bark-wasp-bark-burst",
+      "name": "bark burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bark-wasp-paper-nest-humming",
+          "looks_like": "a humming from behind the bark",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "bark-wasp-bark-curls-lifting",
+          "looks_like": "the curls of cork lifting together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst over",
+        "stung",
+        "poured over"
+      ],
+      "description": "If the corner itself is struck, the curls of bark lift together and the whole paper nest empties over the stair, and every fighter near it is stung once."
+    },
+    {
+      "card": "move",
+      "id": "the-dusk-wolf-last-leg-take",
+      "name": "last leg take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dusk-wolf-head-low-along-the-file",
+          "looks_like": "an ash-grey head carried low along the flank of the file",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-dusk-wolf-leaf-ticks-stopping",
+          "looks_like": "the ticks of the leaves stopping where the pack stops",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "the-dusk-wolf-forequarters-dropping",
+          "looks_like": "the forequarters dropping behind the last fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took by the leg",
+        "dragged off",
+        "hauled into the trunks"
+      ],
+      "description": "The ash-grey wolf closes on the rearmost fighter of the line and takes him by the leg out of it and into the trunks, and the pack closes the gap behind him without a sound."
+    },
+    {
+      "card": "move",
+      "id": "the-dusk-wolf-gap-close",
+      "name": "gap close",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dusk-wolf-flank-shadow-leaning",
+          "looks_like": "a grey shadow leaning along the flank of the line",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "tore at",
+        "ran past and bit"
+      ],
+      "description": "While the pack closes the gap he has made, the wolf runs the length of the line behind it and snaps at whoever is now last."
+    },
+    {
+      "card": "move",
+      "id": "the-dusk-wolf-turned-back-bite",
+      "name": "turned back bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dusk-wolf-ash-shape-between-trunks",
+          "looks_like": "an ash-grey shape moving between two trunks",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-dusk-wolf-shape-narrowing-on-a-back",
+          "looks_like": "the shape narrowing on a fighter who has his back to the dark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bore down",
+        "took from behind",
+        "pulled down"
+      ],
+      "description": "He comes at the ring from the dark between the trunks and takes whoever has turned his back to bind a wound or drink, bearing him down by the shoulder before the nearest fighter has heard a step."
+    },
+    {
+      "card": "move",
+      "id": "the-dusk-wolf-ring-sweep",
+      "name": "ring sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dusk-wolf-ash-shape-between-trunks",
+          "looks_like": "an ash-grey shape moving between two trunks",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-dusk-wolf-circling-the-ring",
+          "looks_like": "the shape circling the whole ring at a run",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran round",
+        "snapped across",
+        "circled"
+      ],
+      "description": "He runs the circuit of the raid at the full stretch of his legs, a snap at every fighter that turns, and leaves the ring staggering and facing in every direction."
+    },
+    {
+      "card": "move",
+      "id": "the-dusk-wolf-long-howl",
+      "name": "long howl",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-dusk-wolf-head-low-along-the-file",
+          "looks_like": "an ash-grey head carried low along the flank of the file",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-dusk-wolf-throat-lifting-to-howl",
+          "looks_like": "the throat lifting as if to howl",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-dusk-wolf-last-leg-take",
+      "verbs": [
+        "howled",
+        "called",
+        "bayed"
+      ],
+      "description": "A howl from the leader that would call the pack in; in the Lowlands every pack gave one before it ran, and in this wood a keener would answer it, so he has never given it."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-ankle-hook",
+      "name": "ankle hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-rake-raised-overhead",
+          "looks_like": "the rake raised overhead on its haft",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-collier-rake-head-turning-to-the-ankle",
+          "looks_like": "the iron head of the rake turning down to an ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "drew across",
+        "dragged"
+      ],
+      "description": "The rake comes up and over and down along the floor, hooks a fighter by the ankle and draws him across the boards toward the hot shoulder of the dome."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-bed-rake",
+      "name": "bed rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-rake-low-and-sweeping",
+          "looks_like": "the rake carried low and sweeping the boards",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "levelled",
+        "laid out",
+        "raked under"
+      ],
+      "description": "He rakes the black dust of the floor level under a fighter's feet as he once raked it level for the owners' dead, and the fighter finds himself laid down on a bed made for him."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-shoulder-drive",
+      "name": "shoulder drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-rake-raised-overhead",
+          "looks_like": "the rake raised overhead on its haft",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-collier-rake-point-turning-to-the-dome",
+          "looks_like": "the point of the rake turning to the dome",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "the-collier-dome-shoulder-cracking",
+          "looks_like": "the turf on the dome's shoulder cracking",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove into the dome",
+        "threw coals at",
+        "scattered"
+      ],
+      "description": "The rake is driven into the shoulder of the dome, and the turf and the glowing billets under it burst out low across the floor in a fan of coals that catches every fighter who is standing in it."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-brand-swing",
+      "name": "brand swing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-brand-drawn-back",
+          "looks_like": "the brand drawn back, glowing at its tip",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-collier-brand-trailing-sparks",
+          "looks_like": "the brand trailing sparks through the roaring air",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swung at",
+        "branded",
+        "burned across"
+      ],
+      "description": "With the vents open and the dome roaring behind him, the Collier swings the brand from the hip in a long burning arc that takes the nearest fighter across the chest."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-brand-touch",
+      "name": "brand touch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "fire",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-brand-held-at-the-hip",
+          "looks_like": "the brand held low at the hip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "touched",
+        "seared",
+        "pricked with fire"
+      ],
+      "description": "A short stab with the red tip of the brand, aimed at the face or the open hand, that burns where it touches and is gone."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-draught-flare",
+      "name": "draught flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 550
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-vents-opening",
+          "looks_like": "the vents of the dome knocked open one after another",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-collier-dome-roar-rising",
+          "looks_like": "the roar of the dome rising to a note",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flared over",
+        "roared at",
+        "blasted"
+      ],
+      "description": "He knocks the vents open one after another and the dome flares through all of them at once, a draught of fire across the nave that takes the breath of every fighter in it."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-coal-sweep",
+      "name": "coal sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "fire",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-coals-drawn-back",
+          "looks_like": "the rake drawn back through a bed of coals",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-collier-coals-lifting-on-the-tines",
+          "looks_like": "the coals lifting on the tines",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept coals at",
+        "raked fire over",
+        "threw"
+      ],
+      "description": "With the dome fallen in and coals lying across the floor, he draws the rake through them and sweeps a wave of them across the boards at the knees of the raid."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-fall-in-flare",
+      "name": "fall-in flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-fallen-dome-glowing",
+          "looks_like": "the fallen dome glowing up through its black dust",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flared over",
+        "burst across",
+        "ignited"
+      ],
+      "description": "The fallen dome gutters and flares across the whole width of the nave as the last billets catch, and the coals underfoot flare with it."
+    },
+    {
+      "card": "move",
+      "id": "the-collier-overhead-sweep",
+      "name": "overhead sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-collier-rake-raised-overhead",
+          "looks_like": "the rake raised overhead on its haft",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-collier-rake-head-swinging-level",
+          "looks_like": "the head of the rake swinging level above the heads of the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-collier-shoulder-drive",
+      "verbs": [
+        "swept over",
+        "passed above",
+        "raked the air"
+      ],
+      "description": "A sweep of the rake level over the heads of the raid, the kind of stroke a raid can drop beneath; the Collier has never made it, and the raid that has been told he does goes down flat in the way of the coals."
+    }
+  ]
+}

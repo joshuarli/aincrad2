@@ -1,0 +1,307 @@
+pack "world"
+
+item "Mast Oil" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 893
+    sell-price 223
+}
+
+ingredient "Mast Oil" {
+    group "spice"
+    from how="shop" id="ralberg-general"
+}
+
+item "Mast Meal Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 326
+    sell-price 81
+}
+
+ingredient "Mast Meal Bait" {
+    group "bait"
+    from how="shop" id="ralberg-general"
+}
+
+item "Grub Cake Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 326
+    sell-price 81
+}
+
+ingredient "Grub Cake Bait" {
+    group "bait"
+    from how="quest" id="cloth-for-the-watch"
+}
+
+recipe "wake-room-rowan-stag" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wake Room Rowan Stag" qty=1
+    difficulty 460
+    minutes 80
+    ingredient "Venison" 2
+    ingredient "Gate Rowan Berry" 2
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    step "boil"
+    servings 4
+    in-book "The Larder Under the House"
+}
+
+recipe "thorne-beech-leaf-trout" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thorne Beech-Leaf Trout" qty=1
+    difficulty 462
+    minutes 75
+    ingredient "Brook Trout" 2
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Larder Under the House"
+}
+
+item "Clamp-Smoked Squirrel" {
+    rarity "common"
+    kind "food"
+    buy-price 3900
+    sell-price 975
+}
+
+dish "Clamp-Smoked Squirrel" {
+    savour "red-meat"
+    price 3900
+}
+
+recipe "clamp-smoked-squirrel" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clamp-Smoked Squirrel" qty=1
+    difficulty 456
+    minutes 70
+    ingredient "Field Hare" 2
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Larder Under the House"
+}
+
+item "Clamp-Smoked Grouse" {
+    rarity "common"
+    kind "food"
+    buy-price 3980
+    sell-price 995
+}
+
+dish "Clamp-Smoked Grouse" {
+    savour "red-meat"
+    price 3980
+}
+
+recipe "clamp-smoked-grouse" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clamp-Smoked Grouse" qty=1
+    difficulty 460
+    minutes 75
+    ingredient "Game Bird" 2
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "The Larder Under the House"
+}
+
+item "Sour Kale" {
+    rarity "common"
+    kind "food"
+    buy-price 3820
+    sell-price 955
+}
+
+dish "Sour Kale" {
+    savour "greens"
+    price 3820
+}
+
+recipe "sour-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sour Kale" qty=1
+    difficulty 452
+    minutes 60
+    ingredient "Cross Kale" 3
+    ingredient "Vinegar" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Larder Under the House"
+}
+
+item "Stool Cap Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 4050
+    sell-price 1012
+}
+
+dish "Stool Cap Stew" {
+    savour "greens"
+    price 4050
+}
+
+recipe "stool-cap-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stool Cap Stew" qty=1
+    difficulty 466
+    minutes 80
+    ingredient "Stool Cap" 2
+    ingredient "Turnips" 2
+    ingredient "Mast Oil" 1
+    servings 4
+    in-book "The Larder Under the House"
+}
+
+item "Collier's Supper" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 12900
+    sell-price 3225
+}
+
+dish "Collier's Supper" {
+    savour "red-meat"
+    price 12900
+}
+
+recipe "colliers-supper" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Collier's Supper" qty=1
+    difficulty 650
+    minutes 90
+    ingredient "Game Bird" 1
+    ingredient "Turnips" 2
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Larder Under the House"
+}
+
+item "Crayfish in Ash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 13300
+    sell-price 3325
+}
+
+dish "Crayfish in Ash" {
+    savour "fish"
+    price 13300
+}
+
+recipe "crayfish-in-ash" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Crayfish in Ash" qty=1
+    difficulty 658
+    minutes 90
+    ingredient "Head Crayfish" 3
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "The Larder Under the House"
+}
+
+item "Truffle on Boiled Roots" {
+    rarity "rare"
+    kind "food"
+    buy-price 21500
+    sell-price 5375
+}
+
+dish "Truffle on Boiled Roots" {
+    savour "greens"
+    price 21500
+}
+
+recipe "truffle-on-boiled-roots" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Truffle on Boiled Roots" qty=1
+    difficulty 842
+    minutes 110
+    ingredient "Beech Truffle" 2
+    ingredient "Turnips" 3
+    ingredient "Cross Kale" 2
+    ingredient "Mast Oil" 1
+    ingredient "Salt" 1
+    servings 6
+    in-book "The Larder Under the House"
+}
+
+item "The Wake Board" {
+    rarity "epic"
+    kind "food"
+    buy-price 21500
+    sell-price 5375
+}
+
+dish "The Wake Board" {
+    savour "fish"
+    price 21500
+}
+
+recipe "the-wake-board" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Wake Board" qty=1
+    difficulty 950
+    minutes 90
+    ingredient "The Lip Trout" 1
+    ingredient "The Bier Pike" 1
+    ingredient "Beech Truffle" 3
+    ingredient "Turnips" 4
+    ingredient "Mast Oil" 2
+    ingredient "Salt" 1
+    servings 12
+    in-book "The Larder Under the House"
+}
+
+recipe "wake-room-mast-brew" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wake Room Mast Brew" qty=1
+    difficulty 440
+    minutes 30
+    ingredient "Mast Kernel" 2
+    in-book "Pitch and Leaf"
+}
+
+recipe "thorne-leaf-cordial" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Thorne Leaf Cordial" qty=1
+    difficulty 640
+    minutes 60
+    ingredient-of "greens" 4
+    ingredient "Barley" 2
+    batch-days 10
+    ages #true
+    needs-cask #true
+    in-book "Pitch and Leaf"
+}

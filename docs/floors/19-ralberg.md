@@ -330,7 +330,7 @@ Dusk Wolf takes him out of the line by the leg, into the trunks, and the pack cl
 behind; the tell is that the ticks of the leaves stop where the pack stops. In **The Turned
 Back** he comes at a ring from nowhere and takes whoever has turned his back on the dark to bind
 a wound or drink: a raid in a ring has nobody last, but its fighters turn. Breaking the lower jaw
-takes the drag out of the bite, and the long right canine comes away whole, grey as ash.
+brings the long right canine away whole, grey as ash.
 
 *The false story.* **The Long Howl**: that the pack waits for its leader's howl, so a raid braces
 at the howl. Every pack in the Lowlands howled before it ran, and a raid believes what a pack has
@@ -347,9 +347,8 @@ from the chapel: the benches, the screen, the doors, and at last the roof-tree. 
 three phases. In **The Banked Clamp** the dome is shut and dark and he fights with the rake,
 hooking a fighter by the ankle and dragging him to the hot shoulder of the dome. In **The Open
 Draught** he opens the vents, the dome roars and the nave is hot, and he fights with the brand.
-In **The Burn-Through** the dome falls in and coals lie across the floor. Breaking the rake takes
-the drag out of the hook, and the wrought-iron head comes away whole, its tines tempered by years
-of heat.
+In **The Burn-Through** the dome falls in and coals lie across the floor. Breaking the hand that
+holds the rake brings the wrought-iron head away whole, its tines tempered by years of heat.
 
 *The false story.* **The Raised Rake**: that a rake raised overhead is a sweep, so the raid drops
 flat to pass under it. It is the setup for a drive into the dome's shoulder that throws coals low

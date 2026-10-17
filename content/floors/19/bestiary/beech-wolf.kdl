@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Beech Wolf. A grey wolf of the great wood, as long in the leg as a calf, that dens in the fallen rooms of the hills and ranges the rides in files of three and four. It makes no sound, and a party learns it is hunted when it is one shorter.
+
+world {
+    monster "Beech Wolf" {
+        level 20
+        col-min 27300
+        col-max 28400
+        drop "Beech Wolf Pelt" chance=600 quantity=1
+        drop "Wolf Carnassial" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "beech-wolf-head-low-behind-the-file"
+    cue "beech-wolf-hind-legs-gathering"
+    cue "beech-wolf-ears-laid-flat"
+    cue "beech-wolf-shoulder-dropping"
+
+    // Without a sound the wolf closes on the rearmost fighter and has him by the leg before the others know there was a wolf, and the pack is round the gap he leaves.
+    ability "beech-wolf-straggler-take" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=60
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="beech-wolf-head-low-behind-the-file" specificity=2
+        telegraph at=8 cue="beech-wolf-hind-legs-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // Where the first wolf takes the straggler the others snap at the flanks and run on, never baying, so that nobody hears the pack and everybody feels it.
+    ability "beech-wolf-flank-snap" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="beech-wolf-ears-laid-flat" specificity=1
+        telegraph at=6 cue="beech-wolf-shoulder-dropping" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "beech-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "beech-wolf-straggler-take"
+        grants "beech-wolf-flank-snap"
+    }
+
+    equipment "beech-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Keep the rearmost fighter of the file close to the rest and never let him straggle, since the pack takes the last and the next last, and a wolf that has had its fill of one flank is quick to turn its jaws to the next.
+    species "beech-wolf" body="quadruped" doctrine="opportunist" bulk=750 tags="beast quadruped packhunter" mirrors-monster="Beech Wolf" {
+        attribute "might" 11
+        attribute "agility" 15
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beech-wolf-jaws"
+        natural "beech-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beech-wolf-head-low-behind-the-file" "a grey head carried low behind the last fighter of the file"
+    term "cue" "beech-wolf-hind-legs-gathering" "the hind legs gathering under a grey body"
+    term "cue" "beech-wolf-ears-laid-flat" "ears laid flat without a sound"
+    term "cue" "beech-wolf-shoulder-dropping" "a shoulder dropping toward a flank"
+    term "ability" "beech-wolf-straggler-take" "straggler take"
+    term "ability" "beech-wolf-flank-snap" "flank snap"
+    term "equipment" "beech-wolf-jaws" "jaws"
+    term "species" "beech-wolf" "beech wolf" plural="beech wolves"
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Litter Dead. A burner who died at his clamp and was laid under the leaves by his fellows to be fetched in the morning, and was not. Where the litter lies in a long low hump that beech nuts roll off, he is under it.
+
+world {
+    monster "Litter Dead" {
+        level 20
+        col-min 27000
+        col-max 28200
+        drop "Soot Cloth" chance=650 quantity=1
+        drop "Apron Buckle" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "litter-dead-nuts-rolling-off-the-hump"
+    cue "litter-dead-hump-lifting"
+    cue "litter-dead-blackened-hand-opening"
+
+    // A long low hump in the litter that the mast does not stay on lifts under a fighter's feet, and the burner who has lain there since the last fell comes up through the leaves with his first blow already given.
+    ability "litter-dead-rise-under" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=49
+            }
+        }
+        telegraph at=0 cue="litter-dead-nuts-rolling-off-the-hump" specificity=1
+        telegraph at=12 cue="litter-dead-hump-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Hands scorched black to the wrist by the clamp he died at close on a boot or a forearm and do not let go until they are broken or he is.
+    ability "litter-dead-scorched-grip" tags="melee skill blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="litter-dead-blackened-hand-opening" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "litter-dead-hands" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "litter-dead-rise-under"
+        grants "litter-dead-scorched-grip"
+    }
+
+    equipment "litter-dead-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "fire" 7
+        }
+    }
+
+    // The tell is the hump the mast will not stay on: step off it before it lifts, and when he has been struck hard enough to lie down again, look for the next hump and not for him; the fire that killed him has left him nothing to fear from it.
+    species "litter-dead" body="skeletal-humanoid" doctrine="lurk" bulk=800 tags="humanoid skeletal-humanoid ambusher" mirrors-monster="Litter Dead" {
+        attribute "might" 12
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "litter-dead-hands"
+        natural "litter-dead-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "litter-dead-nuts-rolling-off-the-hump" "beech nuts rolling off a long low hump in the litter"
+    term "cue" "litter-dead-hump-lifting" "the hump lifting under a fighter's feet"
+    term "cue" "litter-dead-blackened-hand-opening" "a hand blackened to the wrist opening"
+    term "ability" "litter-dead-rise-under" "rise under"
+    term "ability" "litter-dead-scorched-grip" "scorched grip"
+    term "equipment" "litter-dead-hands" "scorched hands"
+    term "species" "litter-dead" "litter dead" plural="litter dead"
+}

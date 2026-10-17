@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Grave Spider. A bloated brown spider that nests in the graves the boars and the Diggers open, under a lid of silk laid so flat that the litter over it looks swept. Floor 12's weaver spans a lane and floor 15's funnel spider hides in the heather; this one waits in a hole.
+
+world {
+    monster "Grave Spider" {
+        level 21
+        col-min 27800
+        col-max 29000
+        drop "Grave Silk" chance=550 quantity=1
+        drop "Pit Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "grave-spider-lid-trembling"
+    cue "grave-spider-lid-giving"
+    cue "grave-spider-fangs-through-the-silk"
+    cue "grave-spider-forelegs-over-the-rim"
+
+    // It takes the fighter who has fallen through its lid by the leg and bites, and draws him down the grave into the dark under the silk.
+    ability "grave-spider-pit-drag" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=108
+            }
+        }
+        telegraph at=0 cue="grave-spider-lid-trembling" specificity=1
+        telegraph at=10 cue="grave-spider-lid-giving" specificity=2
+        telegraph at=18 cue="grave-spider-fangs-through-the-silk" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Between drags it bites at whoever stands at the rim, and what the grave has stored in its fangs goes in with them.
+    ability "grave-spider-grave-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=84
+            }
+        }
+        telegraph at=0 cue="grave-spider-forelegs-over-the-rim" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "grave-spider-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "grave-spider-pit-drag"
+        grants "grave-spider-grave-bite"
+    }
+
+    equipment "grave-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+        }
+    }
+
+    // A square of litter that lies too tidy among the heaped and tumbled is a lid, so sound it with a rod before stepping, and a fighter who goes through it should be cut free quickly, for the spider drags with the first bite.
+    species "grave-spider" body="spider" doctrine="lurk" bulk=300 tags="spider ambusher" mirrors-monster="Grave Spider" {
+        attribute "might" 10
+        attribute "agility" 12
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "grave-spider-fangs"
+        natural "grave-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "grave-spider-lid-trembling" "a lid of silk and litter trembling over an open grave"
+    term "cue" "grave-spider-lid-giving" "the lid giving way under a fighter's foot"
+    term "cue" "grave-spider-fangs-through-the-silk" "fangs rising through the silk"
+    term "cue" "grave-spider-forelegs-over-the-rim" "forelegs coming over the rim of a grave"
+    term "ability" "grave-spider-pit-drag" "pit drag"
+    term "ability" "grave-spider-grave-bite" "grave bite"
+    term "equipment" "grave-spider-fangs" "fangs"
+    term "species" "grave-spider" "grave spider" plural="grave spiders"
+}

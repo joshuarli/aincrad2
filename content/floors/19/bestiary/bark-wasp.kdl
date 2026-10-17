@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Bark Wasp. A wasp of the oak galls above, grown fat on flies and the moths of the gallery, nesting in the cork bark the stair has swept into its corner as wind sweeps leaves. A paper nest hangs behind the curls, grey and round.
+
+world {
+    monster "Bark Wasp" {
+        level 21
+        col-min 27700
+        col-max 28800
+        drop "Cork Paper" chance=650 quantity=1
+        drop "Cork Sting" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "bark-wasp-cork-curl-shifting"
+    cue "bark-wasp-sting-showing"
+    cue "bark-wasp-paper-nest-humming"
+    cue "bark-wasp-bark-curls-lifting"
+
+    // As a fighter passes the corner it comes out of the bark and stings him once, in the neck or the back of the hand, and is behind the cork again before he has felt it.
+    ability "bark-wasp-passing-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=105
+            }
+        }
+        telegraph at=0 cue="bark-wasp-cork-curl-shifting" specificity=2
+        telegraph at=6 cue="bark-wasp-sting-showing" specificity=3
+        interrupt by="stagger"
+    }
+
+    // If the corner itself is struck, the curls of bark lift together and the whole paper nest empties over the stair, and every fighter near it is stung once.
+    ability "bark-wasp-bark-burst" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=40
+            }
+        }
+        telegraph at=0 cue="bark-wasp-paper-nest-humming" specificity=1
+        telegraph at=10 cue="bark-wasp-bark-curls-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "bark-wasp-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=5 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "bark-wasp-passing-sting"
+        grants "bark-wasp-bark-burst"
+    }
+
+    equipment "bark-wasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Leave the corner alone and pass at the far side of the stair: it stings once from the bark and no more, and it is only a fighter who strikes the cork who opens the whole nest on himself.
+    species "bark-wasp" body="insect" doctrine="lurk" bulk=90 tags="insect ambusher" mirrors-monster="Bark Wasp" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 7
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bark-wasp-sting"
+        natural "bark-wasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bark-wasp-cork-curl-shifting" "a curl of cork bark shifting in the corner"
+    term "cue" "bark-wasp-sting-showing" "a sting showing at the edge of the bark"
+    term "cue" "bark-wasp-paper-nest-humming" "a humming from behind the bark"
+    term "cue" "bark-wasp-bark-curls-lifting" "the curls of cork lifting together"
+    term "ability" "bark-wasp-passing-sting" "passing sting"
+    term "ability" "bark-wasp-bark-burst" "bark burst"
+    term "equipment" "bark-wasp-sting" "sting"
+    term "species" "bark-wasp" "bark wasp" plural="bark wasps"
+}

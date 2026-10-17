@@ -1,0 +1,617 @@
+pack "world"
+
+item "Mast Kernel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mast Kernel" {
+    group "grain"
+    from how="forage" id="The Hills"
+    raw-risk "food-poisoned" chance=300
+}
+
+find "Mast Kernel" {
+    location "The Hills"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Litter Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Litter Sorrel" {
+    group "greens"
+    from how="forage" id="Pettifer's Room"
+}
+
+find "Litter Sorrel" {
+    location "Pettifer's Room"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Gate Rowan Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gate Rowan Berry" {
+    group "fruit"
+    from how="forage" id="The Foot Graves"
+    raw-risk "food-poisoned" chance=350
+    prepare "boil"
+}
+
+find "Gate Rowan Berry" {
+    location "The Foot Graves"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Cross Kale" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cross Kale" {
+    group "greens"
+    from how="forage" id="The Foot Graves"
+}
+
+find "Cross Kale" {
+    location "The Foot Graves"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Stool Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stool Cap" {
+    group "mushroom"
+    from how="forage" id="Marlow's Fell"
+    raw-risk "food-poisoned" chance=350
+}
+
+item "Funeral Bell" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Funeral Bell" {
+    group "mushroom"
+    from how="forage" id="Marlow's Fell"
+}
+
+find "Stool Cap" {
+    location "Marlow's Fell"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=2
+    look-alike "Funeral Bell" cooked-as="Funeral Bell Stew" difficulty=600 chance=350 harm="poisoning" trained="Stool Cap has a scaly stalk below its ring and a cap that dries paler from the middle; Funeral Bell has a smooth stalk below the ring and a cap of one colour all over."
+}
+
+item "Ride Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ride Bilberry" {
+    group "fruit"
+    from how="forage" id="The Long Ride"
+}
+
+item "Lover's Knot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lover's Knot" {
+    group "fruit"
+    from how="forage" id="The Long Ride"
+}
+
+find "Ride Bilberry" {
+    location "The Long Ride"
+    hours 0 23
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+    look-alike "Lover's Knot" cooked-as="Lover's Knot Compote" difficulty=560 chance=350 harm="violent-sickness" trained="Ride Bilberry grows on a low woody shrub with many small leaves and a blue-black berry with a crown at its tip; Lover's Knot has four leaves in one whorl on a single bare stem and one black berry on top."
+}
+
+item "Ride Parasol" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ride Parasol" {
+    group "mushroom"
+    from how="forage" id="The Long Ride"
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Dapperling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dapperling" {
+    group "mushroom"
+    from how="forage" id="The Long Ride"
+}
+
+find "Ride Parasol" {
+    location "The Long Ride"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Dapperling" cooked-as="Dapperling Fry" difficulty=620 chance=350 harm="poisoning" trained="Ride Parasol stands as tall as a forearm on a stalk banded like a snake with a ring that slides; Dapperling is small, with a smooth stalk, a fixed ring and scales set in rings on the cap."
+}
+
+item "Beech Truffle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Beech Truffle" {
+    group "mushroom"
+    from how="forage" id="The Hills"
+}
+
+item "Deer Truffle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Deer Truffle" {
+    group "mushroom"
+    from how="forage" id="The Hills"
+}
+
+find "Beech Truffle" {
+    location "The Hills"
+    hours 0 23
+    rule "loosens-tongue"
+    look-alike "Deer Truffle" cooked-as="Deer Truffle Shavings" difficulty=640 chance=350 harm="food-poisoned" trained="Beech Truffle cuts to a marbled pale flesh and smells of garlic and old cheese; Deer Truffle cuts to a hard, dark, powdery inside and has no smell."
+}
+
+item "Roast Mast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Mast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Roast Mast" {
+    rule "no-kitchen"
+}
+
+recipe "roast-mast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Mast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mast Kernel" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sorrel Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel Salad" {
+    rule "ends-hangover"
+}
+
+recipe "sorrel-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Litter Sorrel" 1
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Rowan Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rowan Jelly" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Rowan Jelly" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "rowan-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rowan Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gate Rowan Berry" 2
+    step "boil"
+    servings 2
+}
+
+item "Kale Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kale Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Kale Broth" {
+    rule "settles-stomach"
+}
+
+recipe "kale-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kale Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cross Kale" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bilberry Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bilberry Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bilberry Compote" {
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+}
+
+recipe "bilberry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bilberry Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ride Bilberry" 2
+    servings 2
+}
+
+item "Parasol Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parasol Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Parasol Fry" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "parasol-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parasol Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ride Parasol" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Truffle Shavings" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Truffle Shavings" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Truffle Shavings" {
+    rule "loosens-tongue"
+}
+
+recipe "truffle-shavings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Truffle Shavings" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beech Truffle" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Clamp Turnip" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Clamp Turnip" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Clamp Turnip" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "clamp-turnip" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clamp Turnip" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Turnips" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rowan Tisane" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Rowan Tisane" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Rowan Tisane" {
+    rule "eases-homesick"
+}
+
+recipe "rowan-tisane" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rowan Tisane" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gate Rowan Berry" 1
+    ingredient "Litter Sorrel" 1
+    step "boil"
+    servings 2
+}
+
+item "Mast Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Mast Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Mast Tea" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "mast-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mast Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mast Kernel" 1
+    servings 2
+}
+
+creature-taste "Beech Wolf" {
+    loves "Venison" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf of the rides takes the stag's calves and leaves a file for a haunch of venison held out, and does not make a sound over it. Pepper in the air drives the pack back under the trunks."
+}
+
+creature-taste "Clamp Cur" {
+    loves "Clamp-Smoked Grouse" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "The burners throw their dog the bird of the day's smoking, and it stops at the edge of the glow to eat it. Sage on the air sends it back to the clamp."
+}
+
+creature-taste "Grave Boar" {
+    loves "Beech Truffle" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A boar roots the graves for the truffles that grow over them and stops in its charge for one held out. Pepper in its snout sends it blind at whatever stands nearest."
+}
+
+creature-taste "Sexton Beetle" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The beetle buries what is small and dead and stops to bury a hare laid out for it. Vinegar on the litter drives it off the ground."
+}
+
+creature-taste "Leaf Moth" {
+    loves "Mast Oil" does="leaves-fight"
+    hates "Garden Sage" does="driven-off"
+    note "A moth that passes for a leaf comes to the light of a lamp and leaves its fall for the smell of mast oil. Sage on the air sends it back into the beeches."
+}
+
+creature-taste "Bark Wasp" {
+    loves "Rowan Jelly" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The wasp of the gallery stops at sweet things, and a spoon of rowan jelly set out holds it in its bark. Pepper drives it from the corner of the stair."
+}
+
+gift-rule "Gate Rowan Berry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Funeral Bell" {
+    slight "sociability" 0
+}
+
+item "Funeral Bell Stew" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Funeral Bell Stew" {
+    savour "greens"
+}
+
+recipe "funeral-bell-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Funeral Bell Stew" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Funeral Bell" 1
+    ingredient "Mast Oil" 1
+    servings 2
+}
+
+item "Lover's Knot Compote" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Lover's Knot Compote" {
+    savour "sweet"
+}
+
+recipe "lovers-knot-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lover's Knot Compote" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Lover's Knot" 1
+    servings 2
+}
+
+item "Dapperling Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dapperling Fry" {
+    savour "greens"
+}
+
+recipe "dapperling-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dapperling Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dapperling" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Deer Truffle Shavings" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Deer Truffle Shavings" {
+    savour "greens"
+}
+
+recipe "deer-truffle-shavings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Deer Truffle Shavings" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Deer Truffle" 1
+    ingredient "Salt" 1
+    servings 2
+}

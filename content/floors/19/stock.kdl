@@ -1,0 +1,33 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 19 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "ralberg-apothecary" {
+    stock "Pitch Salve" price=6400
+    stock "Charcoal Water" price=7300
+    stock "Cold Leaf Poultice" price=9800
+    stock "Pitch Flask" price=6300
+    stock "Clamp Smoke Pot" price=5900
+}
+
+shelf "ralberg-armorer" {
+    stock "Smoke-Tanned Sleeves" price=56400
+    stock "Tarred Hemp Gaiters" price=61500
+}
+
+shelf "ralberg-grocer" {
+    stock "Pitch Pellets" price=8200
+}
+
+shelf "ralberg-smith" {
+    stock "Sounding Rod" price=16200
+    stock "Beech Maul" price=16650
+    stock "Shoulder Hatchet" price=17100
+    stock "Grave Spade" price=17550
+    stock "Stairhouse Sword" price=18000
+    stock "Turf Knife" price=18450
+    stock "Mast Spear" price=18900
+    stock "Pitch-Ball Mace" price=19350
+}
+

@@ -1,0 +1,240 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 19 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pitch-salve" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pitch Salve" qty=2
+    difficulty 380
+    minutes 50
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+    in-book "Pitch and Leaf"
+}
+
+recipe "charcoal-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Charcoal Water" qty=3
+    difficulty 395
+    minutes 40
+    fuel "wood" 3
+    in-book "Pitch and Leaf"
+}
+
+recipe "cold-leaf-poultice" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cold Leaf Poultice" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "greens" 2
+    fuel "wood" 1
+    in-book "Pitch and Leaf"
+}
+
+recipe "pitch-pellets" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pitch Pellets" qty=4
+    difficulty 430
+    minutes 45
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+    in-book "Pitch and Leaf"
+}
+
+recipe "pitch-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pitch Flask" qty=2
+    difficulty 400
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "wood" 2
+    part "pot" 1
+    in-book "Pitch and Leaf"
+}
+
+recipe "clamp-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Clamp Smoke Pot" qty=2
+    difficulty 385
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+    in-book "Pitch and Leaf"
+}
+
+recipe "make-sounding-rod" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sounding Rod" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-beech-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Beech Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-shoulder-hatchet" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Shoulder Hatchet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-grave-spade" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Grave Spade" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-stairhouse-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stairhouse Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-turf-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Turf Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-mast-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Mast Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-pitch-ball-mace" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pitch-Ball Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up Three Stairs"
+}
+
+recipe "make-smoke-tanned-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Smoke-Tanned Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke and Hemp"
+}
+
+recipe "make-tarred-hemp-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tarred Hemp Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoke and Hemp"
+}
+
+pages "Iron Up Three Stairs" {
+    teaches "make-sounding-rod"
+    teaches "make-beech-maul"
+    teaches "make-shoulder-hatchet"
+    teaches "make-grave-spade"
+    teaches "make-stairhouse-sword"
+    teaches "make-turf-knife"
+    teaches "make-mast-spear"
+    teaches "make-pitch-ball-mace"
+}
+
+pages "Pitch and Leaf" {
+    teaches "pitch-salve"
+    teaches "charcoal-water"
+    teaches "cold-leaf-poultice"
+    teaches "pitch-pellets"
+    teaches "pitch-flask"
+    teaches "clamp-smoke-pot"
+}
+
+pages "Smoke and Hemp" {
+    teaches "make-smoke-tanned-sleeves"
+    teaches "make-tarred-hemp-gaiters"
+}
+
