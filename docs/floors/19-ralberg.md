@@ -3,10 +3,9 @@
 Autumn beechwood and burial hills under a roof that lets the sun in only at the rim. The feared
 floor of the Marches.
 
-Not yet built: the tree holds no directory for this floor and `content/pack.kdl` does not list
-it. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
-[11-20-stratum.md](11-20-stratum.md); words, cards and KDL follow this book, which keeps the
-design they will not state.
+Built in `content/floors/19/` and `content/cards/pack-19/`; `content/pack.kdl` does not list it.
+Its interfaces are in [SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md);
+words, cards and KDL follow this book, which keeps the design they will not state.
 
 ## The country
 
@@ -224,7 +223,8 @@ the funeral bell, a small brown cap that grows in the same clumps, and hoof fung
 brackets on the fallen trunks. The parasol stands on the turf of the rides, tall as a forearm,
 and the dapperling beside it, smaller and scalier, which kills. Under the roots grows the
 truffle, and the deer truffle among it, black and warty, which is not the same. Ralberg's gardens
-are kale, turnips, beets and onions, in terraces on the inland slope where the sun reaches. The
+are kale, turnips, beets and onions, in terraces on the inland slope where the sun reaches, and the
+dealer sells wood-sorrel seed, bilberry cuttings and rowan whips for a bed in the same sun. The
 floor grows no grain and no orchard.
 
 The mast is eaten under the litter by the wood mouse and the bank vole, in the crowns by the mast
@@ -304,7 +304,7 @@ into its own holes, where it lies stunned.
 
 **Bats and moths: what they come to.** Floor 12's elm bat strikes the head at dusk, and floor
 17's cave bat the one who spoke last. The **Beech Bat** never sleeps, since this floor is always
-at dusk, and hunts the rides in a flock of five circling, each pass a cut at the party's flank
+at dusk, and hunts the rides in a flock of three or four circling, each pass a cut at the party's flank
 and none staying, so that the party turns outward and stays turned. The **Leaf Moth** passes for
 a beech leaf, and the tell is the one sound: a leaf that falls without a tick, or from the height
 of a head, is not a leaf. It drops on a fighter's face and its scales blind him (dust-choked).
@@ -401,6 +401,12 @@ Design reasons the content does not state:
   in the evening the leaf cordial of spring beech leaves steeped in the lees spirit of Brandt
   Hills. A spoon of powdered charcoal in water is the cure for a sick belly, pitch the salve for
   a cut and the cold flower for a burn.
+- Fish are taken on a beech rod with a hemp line. The Lip Trout takes mast meal bait in the wind
+  at the evening hours; The Bier Pike takes the burners' grub cake in the fog before the grey.
+  Neither can be held on the common rod: a Wake Rod is cut by a carpenter who has the book from
+  the box sunk at the foot of the last cross of the Fence, from the grey wand that lies along
+  the charcoal bed in the last row of Pettifer's Room, laid with the dead where another man's rod
+  would be.
 - The keys that finish good gear come from fights read rightly: the Dusk Wolf's right canine, the
   Collier's rake head, a Digger's spade taken from his hand, a Bearer's cross broken at the arm,
   and the two fish of legend.
@@ -481,7 +487,7 @@ next to come, and the next.
   Way, not at the foot of Ralberg's Cross, because a field boss bars the tower's first stair. The
   crosses are read as a way-mark across the bare hill. The pale bat and the litter spider that
   floor 18 gives to its tower are named here as this floor's. Hobday's Ring, Lumley's Hall,
-  Pettifer's Tar Hearth, Gresley's Cut, the Fells, the Foot Graves, the Hills and the Notch are
+  Pettifer's Room, Gresley's Cut, the Fells, the Foot Graves, the Hills and the Notch are
   places its zones did not name.
 - **Against the spine.** None. The brook's fall is read as landing where floor 18's book puts it,
   and the noon as the one hour the sun stands down the Long Ride.

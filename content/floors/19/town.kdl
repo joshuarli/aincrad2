@@ -72,7 +72,7 @@ town "Ralberg" {
 
 town "Thorne's Clamp" {
     tavern "The Blue Smoke"
-    describe "A bench of split beech stands in the lee of the busiest clamp, and the day's burns are called there in low voices by the colour of the smoke at the flue, white for a clamp not done and blue for one finished, and a burn called blue is drunk to before the turf comes off."
+    describe "A bench of split beech stands in the lee of the busiest clamp, and the day's burns are called there in low voices by the colour of the smoke at the flue, white for a clamp not done and blue for one finished, and nobody argues the colour."
     house-dish "Thorne Beech-Leaf Trout"
     house-drink "Thorne Leaf Cordial"
     kitchen-fee 7

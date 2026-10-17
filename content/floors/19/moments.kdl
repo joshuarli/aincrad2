@@ -15,12 +15,12 @@ moment "A red coin at the end of the road" {
 
 moment "Light at the head of the Ride" {
     title "Light at the head of the Ride"
-    describe "At noon on a clear day the mouth of the Long Ride is white, a patch of turf where the sun gets in between two trunks and lies a few paces down the ribbon before the beeches take it. Behind the party the wood is the grey of the half hour after sunset, and in front of it there is one stripe of day."
+    describe "Late in the afternoon on a clear day the mouth of the Long Ride is lit, a patch of turf where the low sun gets in under the roof between two trunks and lies a few paces down the ribbon before the beeches take it. Behind the party the wood is the grey of the half hour after sunset, and in front of it there is one stripe of day."
     location "The Long Ride"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
-    hours 11 13
+    hours 15 17
     days 14 65535
     notice 450
     weather "clear"
@@ -78,7 +78,7 @@ moment "Cold water in the sand" {
 
 moment "Smoke standing straight" {
     title "Smoke standing straight"
-    describe "On a windless hour the white smoke of a clamp not done goes straight up through the trunks to the canopy and flattens against it, and the blue of a finished burn rises beside it without a lean. The burners at the steads speak low and walk round the domes in the old order."
+    describe "On a windless hour the white smoke of a clamp not done goes straight up through the trunks to the canopy and flattens against it, and the blue of a finished burn rises beside it without a lean. The burners at the steads speak low."
     location "Marlow's Fell"
     occasion "walk"
     flavour "stillness"
@@ -90,7 +90,7 @@ moment "Smoke standing straight" {
 
 moment "The bench in the lee of the clamp" {
     title "The bench in the lee of the clamp"
-    describe "In the lee of the busiest clamp a bench of split beech takes the evening's talk in low voices, and the day's burns are called by the colour of the smoke at the flue. A burn called blue is drunk to before the turf comes off."
+    describe "In the lee of the busiest clamp a bench of split beech takes the evening's talk in low voices, and the day's burns are called by the colour of the smoke at the flue. White is steam and a clamp not done; blue is a burn finished."
     location "Thorne's Clamp"
     occasion "evening"
     flavour "stillness"
