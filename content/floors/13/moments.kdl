@@ -238,7 +238,7 @@ item "Fig-leaf cone" {
 
 moment "Sweeping the kiln-dust" {
     title "Sweeping the kiln-dust"
-    describe "Before the trays go out, a sweeper goes over the drying floors with a besom of cane tops, drawing the night's fine brown kiln-dust into a heap at the wall foot. The cane tips wear down to stubs."
+    describe "Before the trays go out, a sweeper goes over the drying floors with a besom of cane tops, drawing the night's fine brown kiln-dust into a heap at the wall foot. Some mornings the heap is as deep after a night with the kilns banked cold as after a night with them lit, and the sweeper does not remark on it."
     location "Venn's Yard"
     occasion "walk"
     flavour "craft"
