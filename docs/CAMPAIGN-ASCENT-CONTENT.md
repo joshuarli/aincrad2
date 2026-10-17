@@ -15,7 +15,7 @@ Deliverables:
    floor a book, words, cards and KDL in `content/floors/<n>/`, reviewed.
 5. **Icon prompts.** The template [content/icon-prompt.template.md](content/icon-prompt.template.md), an `a2-cards` command that fills it
    from the codex of a stratum, and the prompts for floors 11 to 100 written to `.work/icons/`. Drawing icons is not part of it.
-6. **Soundtrack mega-prompt.** The authored track list of the whole game (floors 1 to 100 and the global set, about 860 tracks), a style bible, and one command that
+6. **Soundtrack mega-prompt.** The authored track list of the whole game (floors 1 to 100 and the global set, about 850 tracks), a style bible, and one command that
    assembles them into a single prompt file, `.work/ost/OST-MEGA-PROMPT.md`, with a prescribed filename for every track. Generating audio is not part of it.
 
 ## Charter
@@ -70,7 +70,7 @@ Deliverables:
   minor-key pathos with a touch of Celtic modal colour, and guitar-and-orchestra drive in battle; (c) pastoral whimsy: pizzicato, accordion, clarinet, bassoon, piano ostinato and small waltzes; (d) tender, sweeping romantic piano and strings, a music box, long melodic lines.
   Composer and work names appear only in the style bible's reference note for the owner, not in any prompt line the generator is fed.
 - *Tracks per floor, fixed roles in this order:* `town`, `day`, `night`, `labyrinth`, `field-boss`, `boss-1`, `boss-2`, `quiet`. The roles map to the floor's book: the town; the country by day and its one sound; the night the book names; the tower; the field boss; the floor boss in two phases; and one small moment (the edge, the flower or the day of the year). The quiet floor of a stratum keeps all eight but its `boss-*` tracks are the only ones above a walking tempo; a feared floor leads with its ground or dark before any creature.
-- *Global set* (about 60): `g-title`, `g-menu`, `g-login`, `g-gate`, `g-inn`, `g-tavern`, `g-raid-gather`, `g-boss-clear`, `g-loss`, `g-nerve`, `g-feast-<day>` (five), `g-season-<name>` (four), `g-rain`, `g-snow`, `g-battle-<kind>` for each kind of encounter the battle pack has (ordinary, elite, ambush, duel, flight, victory), `g-stratum-<n>` an overture for each of the nine strata and the Lowlands, `g-company-<k>` a motif for the First Company in nine variations (one per figure: scoring thins as floors climb, so a listener can count the figures left), `g-finale` and `g-credits`.
+- *Global set* (48, spelled out in `docs/content/ost/STYLE.md`): `g-title`, `g-menu`, `g-login`, `g-gate`, `g-inn`, `g-tavern`, `g-raid-gather`, `g-boss-clear`, `g-loss`, `g-nerve`, `g-feast-<day>` (five), `g-season-<name>` (four), `g-rain`, `g-snow`, `g-battle-<kind>` for each kind of encounter the battle pack has (ordinary, elite, ambush, duel, flight, victory), `g-stratum-<n>` an overture for each of the nine strata and the Lowlands, `g-company-<k>` a motif for the First Company in nine variations (one per figure: scoring thins as floors climb, so a listener can count the figures left), `g-finale` and `g-credits`.
 - *Motifs.* One theme for the castle, one for the First Company (carried by solo instruments, one fewer voice at each stratum), each stratum's theme named in its sketch. Floor tracks quote them; no track states an outcome.
 - *Filenames.* Each track has an `id` (`f<FF>-<role>` with FF the floor number to two digits, or the `g-…` forms above), unique, lowercase, hyphenated. The file is `<NNN>_<id>.mp3`, NNN the track's place in album order, three digits from 001. Album order: the global set by section, then floors 1 to 100 in role order. The generator assigns NNN; nobody types it. Any file maps back by its id alone.
 - *Track prompt shape* (Suno-style): a title (at most 6 words, concrete, in the repo's voice), a style prompt of at most 900 characters naming instrumentation, tempo in BPM, key or mode, mood and arc in plain musical words and one image drawn from the floor's book, an `instrumental` marker, a short exclude list (`vocals, lyrics, electronic drums, synth leads`), a length target in minutes and whether it loops. No artist, composer, work or character names in any prompt line.
@@ -193,6 +193,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 
 (one line per judgment call: the call and why)
 
+- 2026-10-16: OST-1 followed the spine's company count (voices drop at the eight stopper floors), not 'one fewer per stratum'; kept `g-battle-victory` as a sting although the battle pack has no victory encounter kind; the album is 848 tracks (48 global).
 - 2026-10-16: a commit `begin` landed on `ascent-content` before G0 and holds the planning docs; kept, history is not rewritten.
 - 2026-10-16: SPN-1 read CASTLE §8's nine stoppers plus the one who went on as one more than nine; it counts one figure left from floor 73 to 86 and "1, as told" above; CASTLE §12 item 4 records it. The Crown lane settles it (Decisions), the spine stands.
 - 2026-10-16: floor 88 is "the Salar" in the spine because "Salt" is an item name already.
