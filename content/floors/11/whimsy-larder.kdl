@@ -620,7 +620,7 @@ item "Kingcup Greens" {
 }
 
 dish "Kingcup Greens" {
-    savour "grain"
+    savour "greens"
 }
 
 recipe "kingcup-greens" {
@@ -643,7 +643,7 @@ item "Yellow Stainer Fry" {
 }
 
 dish "Yellow Stainer Fry" {
-    savour "grain"
+    savour "greens"
 }
 
 recipe "yellow-stainer-fry" {
@@ -712,7 +712,7 @@ item "Dwale Dumplings" {
 }
 
 dish "Dwale Dumplings" {
-    savour "grain"
+    savour "sweet"
 }
 
 recipe "dwale-dumplings" {
