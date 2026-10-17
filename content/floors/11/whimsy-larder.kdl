@@ -1,0 +1,728 @@
+pack "world"
+
+item "Down Thyme" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Down Thyme" {
+    group "spice"
+    from how="forage" id="Ledgard's Walk"
+}
+
+find "Down Thyme" {
+    location "Ledgard's Walk"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Salad Burnet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Salad Burnet" {
+    group "greens"
+    from how="forage" id="Ledgard's Walk"
+}
+
+find "Salad Burnet" {
+    location "Ledgard's Walk"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Cowslip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cowslip" {
+    group "sweet"
+    from how="forage" id="Ledgard's Walk"
+}
+
+find "Cowslip" {
+    location "Ledgard's Walk"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Bourne Cress" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bourne Cress" {
+    group "greens"
+    from how="forage" id="Ledgard's Walk"
+    raw-risk "food-poisoned" chance=250
+}
+
+item "Kingcup" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Kingcup" {
+    group "greens"
+    from how="forage" id="Ledgard's Walk"
+}
+
+find "Bourne Cress" {
+    location "Ledgard's Walk"
+    hours 0 23
+    after "rain"
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Kingcup" cooked-as="Kingcup Greens" difficulty=560 chance=350 harm="food-poisoned" trained="Bourne Cress has small leaflets in pairs round a hollow stem and bites the tongue like pepper; Kingcup has large round glossy leaves on separate stalks and tastes of nothing until it burns."
+}
+
+item "Turf Mushroom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Turf Mushroom" {
+    group "mushroom"
+    from how="forage" id="Gorley's Rounds"
+    raw-risk "food-poisoned"
+}
+
+item "Yellow Stainer" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Yellow Stainer" {
+    group "mushroom"
+    from how="forage" id="Gorley's Rounds"
+}
+
+find "Turf Mushroom" {
+    location "Gorley's Rounds"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=2
+    look-alike "Yellow Stainer" cooked-as="Yellow Stainer Fry" difficulty=570 chance=350 harm="food-poisoned" trained="Turf Mushroom has pink gills that darken to brown and smells of fresh earth; Yellow Stainer bruises chrome yellow at the foot of the stem and smells of ink."
+}
+
+item "Ring Mushroom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ring Mushroom" {
+    group "mushroom"
+    from how="forage" id="Gorley's Rounds"
+    raw-risk "food-poisoned"
+}
+
+item "Fool's Funnel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fool's Funnel" {
+    group "mushroom"
+    from how="forage" id="Gorley's Rounds"
+}
+
+find "Ring Mushroom" {
+    location "Gorley's Rounds"
+    hours 0 23
+    after "rain"
+    rule "keeps-walking" amount=240 condition="long-stride"
+    look-alike "Fool's Funnel" cooked-as="Fool's Funnel Barley Cakes" difficulty=590 chance=350 harm="violent-sickness" trained="Ring Mushroom is buff with a small knob at the middle of the cap and smells of almonds; Fool's Funnel is whitish, dished at the middle and smells of stale meal."
+}
+
+item "Elderflower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Elderflower" {
+    group "sweet"
+    from how="forage" id="Gorley's Rounds"
+}
+
+item "Dwarf Elder" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dwarf Elder" {
+    group "sweet"
+    from how="forage" id="Gorley's Rounds"
+}
+
+find "Elderflower" {
+    location "Gorley's Rounds"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Dwarf Elder" cooked-as="Dwarf Elder Fritters" difficulty=540 chance=350 harm="violent-sickness" trained="Elderflower is a flat white head on a woody bush and smells sweet; Dwarf Elder is a flat head on a soft stalk that dies to the ground and smells rank."
+}
+
+item "Mullein Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mullein Leaf" {
+    group "greens"
+    from how="forage" id="Gorley's Rounds"
+}
+
+find "Mullein Leaf" {
+    location "Gorley's Rounds"
+    hours 0 23
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+item "Blackberries" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Blackberries" {
+    group "fruit"
+    from how="forage" id="Havelock's Brow"
+}
+
+item "Dwale" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dwale" {
+    group "fruit"
+    from how="forage" id="Havelock's Brow"
+}
+
+find "Blackberries" {
+    location "Havelock's Brow"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Dwale" cooked-as="Dwale Dumplings" difficulty=600 chance=350 harm="poisoning" trained="Blackberries hang in dull clusters on a thorned cane; Dwale carries one shining berry in a green star on a smooth stalk."
+}
+
+item "Sloes" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sloes" {
+    group "fruit"
+    from how="forage" id="Havelock's Brow"
+}
+
+find "Sloes" {
+    location "Havelock's Brow"
+    hours 5 10
+    weather "clear"
+    rule "settles-stomach"
+}
+
+item "Cobnuts" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cobnuts" {
+    group "grain"
+    from how="forage" id="Havelock's Brow"
+}
+
+find "Cobnuts" {
+    location "Havelock's Brow"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Juniper Berries" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Juniper Berries" {
+    group "spice"
+    from how="forage" id="Askew's Stones"
+}
+
+find "Juniper Berries" {
+    location "Askew's Stones"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Turf Mushroom Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Turf Mushroom Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Turf Mushroom Fry" {
+    rule "fills-more" amount=2
+}
+
+recipe "turf-mushroom-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Turf Mushroom Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Turf Mushroom" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Ring Mushroom Barley Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ring Mushroom Barley Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Ring Mushroom Barley Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "ring-mushroom-barley-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ring Mushroom Barley Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ring Mushroom" 1
+    ingredient "Barley" 1
+    servings 2
+}
+
+item "Elderflower Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Elderflower Fritters" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Elderflower Fritters" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "elderflower-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Elderflower Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Elderflower" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bourne Cress Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bourne Cress Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Bourne Cress Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "bourne-cress-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bourne Cress Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bourne Cress" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Blackberry Dumplings" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Blackberry Dumplings" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Blackberry Dumplings" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "blackberry-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blackberry Dumplings" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Blackberries" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Juniper Barley Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Juniper Barley Broth" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Juniper Barley Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "juniper-barley-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Juniper Barley Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Juniper Berries" 1
+    ingredient "Barley" 1
+    servings 2
+}
+
+item "Salted Cobnuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Cobnuts" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Salted Cobnuts" {
+    rule "no-kitchen"
+}
+
+recipe "salted-cobnuts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salted Cobnuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cobnuts" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Thyme Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Thyme Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Thyme Tea" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "thyme-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thyme Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Down Thyme" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Burnet Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Burnet Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Burnet Cup" {
+    rule "ends-hangover"
+}
+
+recipe "burnet-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Burnet Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Salad Burnet" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cowslip Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cowslip Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cowslip Tea" {
+    rule "eases-homesick"
+}
+
+recipe "cowslip-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cowslip Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cowslip" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Down Ewe" {
+    loves "Salad Burnet" does="stops-to-eat"
+    hates "Juniper Berries" does="driven-off"
+    note "Salad burnet grows through the turf a ewe crops, and a ewe stops for a sprig held out. The resin of juniper on the air sends the file back down the slope."
+}
+
+creature-taste "Chalk Ram" {
+    loves "Juniper Berries" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A chalk ram eats the tips of the juniper on his ridge and will leave a fight for the berries. Pepper in the nose sends him at the nearest thing that moves."
+}
+
+creature-taste "Drover Collie" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Garden Sage" does="driven-off"
+    note "A collie takes a hare whenever one lies out, and leaves its work for a held one. Sage on the wind confuses its nose and it backs off."
+}
+
+creature-taste "Gaunt Cur" {
+    loves "Mutton Fat Bait" does="stops-to-eat"
+    hates "Down Thyme" does="enraged"
+    note "A cur that has been hunting ewes stops for the fat of one. Thyme crushed under its nose makes it savage."
+}
+
+creature-taste "Down Mole" {
+    loves "Wasp Grubs" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A mole stops for any soft white grub, and a wasp grub is as good as a chafer's. Pepper in the air drives it back under the turf."
+}
+
+creature-taste "Barrow Wasp" {
+    loves "Down Mutton" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "A barrow wasp carries meat down to its grubs and stops for a piece set out. The smell of sage drives it from the mouth of its nest."
+}
+
+gift-rule "Cowslip" {
+    welcome "sociability" 0
+}
+
+gift-rule "Kingcup" {
+    slight "sociability" 0
+}
+
+item "Kingcup Greens" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Kingcup Greens" {
+    savour "grain"
+}
+
+recipe "kingcup-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kingcup Greens" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Kingcup" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Yellow Stainer Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Yellow Stainer Fry" {
+    savour "grain"
+}
+
+recipe "yellow-stainer-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yellow Stainer Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Yellow Stainer" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Fool's Funnel Barley Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Fool's Funnel Barley Cakes" {
+    savour "grain"
+}
+
+recipe "fool-s-funnel-barley-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fool's Funnel Barley Cakes" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Fool's Funnel" 1
+    ingredient "Barley" 1
+    servings 2
+}
+
+item "Dwarf Elder Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dwarf Elder Fritters" {
+    savour "grain"
+}
+
+recipe "dwarf-elder-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dwarf Elder Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dwarf Elder" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Dwale Dumplings" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dwale Dumplings" {
+    savour "grain"
+}
+
+recipe "dwale-dumplings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dwale Dumplings" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dwale" 1
+    ingredient "Flour" 1
+    servings 2
+}
