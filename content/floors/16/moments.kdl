@@ -297,7 +297,7 @@ item "Staddle chip" {
 
 moment "A ladder drawn up" {
     title "A ladder drawn up"
-    describe "At dusk each keeper climbs his granary ladder, draws it up after him and lays it along the boards, and the ground under every staddle is empty. Nobody speaks until the last is drawn up."
+    describe "At dusk each keeper climbs his granary ladder, draws it up after him and lays it along the boards, and the ground under every staddle is empty. Talk along the row stops ladder by ladder, and the last keeper up gets no answer when he calls goodnight."
     location "Nesbit's Granary"
     occasion "walk"
     flavour "resolve"
@@ -309,7 +309,7 @@ moment "A ladder drawn up" {
 
 moment "Garlic on the doors" {
     title "Garlic on the doors"
-    describe "At dusk the string of garlic goes up on each granary door at Kemble and the door is shut, and the last keeper stands with a hand on the latch until the string has stopped swinging."
+    describe "At dusk the string of garlic goes up on each granary door at Kemble and the door is shut, and the last keeper holds the string by its end until it hangs still, then lets it go."
     location "Kemble"
     occasion "walk"
     flavour "resolve"

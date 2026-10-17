@@ -186,7 +186,7 @@ vendor "nesbits-granary-grocer" {
 
 vista "The Spill-Race" {
     location "Tasker's Mills"
-    describe "At the east end of the Loading Rim a stone channel cut to take flood water over the lip stands dry and swept, its sluice-board lifted in the slot on a rack of iron teeth with nothing on either side that needs shutting; in a gust the board shifts, the pawl drops one tooth with a knock, and the board does not move again until the next."
+    describe "At the east end of the Loading Rim a stone channel cut to take flood water over the lip stands dry and swept, its sluice-board lifted in the slot on a rack of iron teeth, with no water in the channel for it to turn; in a gust the board shifts, the pawl drops one tooth with a knock, and the board does not move again until the next."
     best-at "dusk"
 }
 
