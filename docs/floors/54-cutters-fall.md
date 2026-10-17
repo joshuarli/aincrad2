@@ -498,8 +498,7 @@ came to the stakes after the rope had gone, having learned that a rope hung ther
   the head of the Terrace Way and the Buttress lines, reads the Fixed Rope as one of several at old stakes,
   and puts the Long Lid over the Great Slot between the Rope House and the stair. It adds ice-axes, ochre,
   hazel, seal oil, glass and flour to what the camp buys, and horn and glints to what it sells.
-- **Against the spine.** One reading. The spine has the melt reach the moraine lakes of 53 through the blue
-  caves; this book sends it down the Drain and through the stone, to come out of the roof of 53 in a
-  curtain, because this floor's rim lies inside that one's and cannot spill onto it (53's book says the
-  same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
+- **Against the spine.** None. The spine's rows send the melt through the blue caves to the Drain, down
+  through the stone and out of the roof of 53 in a curtain, because this floor's rim lies inside that
+  one's and cannot spill onto it (53's book says the same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
   55's.

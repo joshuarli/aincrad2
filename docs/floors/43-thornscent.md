@@ -446,7 +446,6 @@ standing and mended it, and have mended it every year since.
   Cold Hole, the Singing Stand, the Stripping Ground and the three tower levels are places the sketch's
   zones did not name, and the Lac Bug, Pan Gerbil, Thorn Weaver, Dung Roller and oxpeckers are the food
   web's small things, not roster creatures. The Tusker stands apart from every herd because he has none.
-- **Against the spine.** The spine says the waterholes spill in one stream across the scrub to the mounds;
-  as the stratum sketch notes, a stream on 43 can only reach 42 over the rim, and this book reads it so,
-  from the north edge, and the herders' name for the bed is the name 42 gives the fall. The Foot is read as
-  the cliff foot of the spine's water row.
+- **Against the spine.** None. The spine's rows have the stream leave by the north edge and go over the lip,
+  as a stream on 43 can only reach 42 over the rim, and the herders' name for the bed is the name 42 gives
+  the fall. The Foot is read as the cliff foot of the spine's water row.

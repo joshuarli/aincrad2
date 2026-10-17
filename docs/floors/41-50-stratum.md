@@ -85,8 +85,7 @@ the spine's rows give each floor's side of every handover:
 - 44 to 43: the cliff seeps under the rim wall and rises in the waterholes of the thorn scrub.
 - 43 to 42: the waterholes spill in the wet season in one stream, which leaves the scrub by its
   low edge and falls onto the mound savanna as a seasonal river that floods the swales between
-  the mounds. (The spine's rows say the stream crosses the scrub to the mounds; a stream on 43
-  can only reach 42 over the rim, and this page reads it so.)
+  the mounds. (A stream on 43 can only reach 42 over the rim, and the spine's rows read it so.)
 - 42 to 41: the flood falls to the prairie, is lost in the tallgrass and rises as creeks.
 - 41 to 40: the creeks join and fall over the east rim into the ravine of floor 40.
 

@@ -55,9 +55,10 @@ fall onto the high meadow of 57, whose streams sink at the meadow's foot and go 
 into the lava tubes of 56. The tubes carry the water down and break out as warm springs inside the
 West Mountain of 55. The city's mill race and the mountain's melt leave over the rim as the Iron
 Fall onto the head of the icefall of 54, which refreezes it, sheds it through blue caves under the
-ice and sends it milky with rock flour into the moraine lakes of 53. The lakes' outflow is the only
-permanent stream of the red badlands of 52. It runs red with ochre and is dammed into the hammer
-ponds of 51, whose overflow, warm from the furnaces, goes over the rim onto the canals of floor 50.
+ice to the Drain, and sends it down through the stone and out of the roof of 53 in a curtain, milky
+with rock flour, into the moraine lakes. The lakes' outflow is the only permanent stream of the red
+badlands of 52. It runs red with ochre and is dammed into the hammer ponds of 51, whose overflow, warm
+from the furnaces, goes over the rim onto the canals of floor 50.
 
 **What falls.** Lime blossom on 60 from the avenues of 61; sulphur dust on 59 from the basin of
 60; red clover heads on 58 from the hill pasture of 59; dried cod heads dropped by gulls on 57

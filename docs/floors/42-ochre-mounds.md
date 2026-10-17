@@ -445,5 +445,5 @@ the niche so that the figures would stand out of the wet.
   places the sketch's zones did not name, a pangolin that is not fought, the Mound Fowl, Dust Hare and
   Swale Wallaby as game, and the Wardens as an office. The trace sits in the Tallest Mound, which the
   sketch calls the oldest.
-- **Against the spine.** The spine says the stream crosses the scrub to the mounds; as the stratum
-  sketch notes, a stream on 43 can only reach this floor over the rim, and this book reads it so.
+- **Against the spine.** None. A stream on 43 can only reach this floor over the rim, and the spine's rows
+  read it so.

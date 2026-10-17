@@ -454,6 +454,6 @@ about the direction and always lie about the place.
   ridge. The sawdust comes from the cypress yards of Bottomless, and the sketch's gentian is described and not named. The
   Black Pane, the Kennel Ring, the Bearing House, the middens and the midden beech are the book's own, and the Moraine Hare,
   Flour Partridge, Scrub Roe, Rim Goose and the plants are the food web's small things, not roster creatures.
-- **Against the spine.** The spine has the melt coming out of the blue caves into the lakes. This book keeps it, and says
-  the caves are the icefall's and the water reaches this floor through the stone and the roof, since that floor's rim lies
-  inside this one's. The blue ice falls on the rim grass and not in the lakes.
+- **Against the spine.** None. The spine's rows have the caves the icefall's and the water reaching this floor through
+  the stone and the roof, since that floor's rim lies inside this one's. The blue ice falls on the rim grass and not in
+  the lakes.
