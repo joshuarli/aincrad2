@@ -296,9 +296,9 @@ these three are the heath's. The **Burn Hawk** follows the fire, and on any othe
 over the newest length; it climbs out of sight and comes down in one long stoop that nearly
 kills what it lands on, and then is on the ground and helpless for a long count. The **Heath
 Harrier** quarters low over the unburnt ling, dives at one fighter and strikes the next: the
-dive is the feint. The **Cinder Crow** does not attack a party. It waits at the edge of a
-fight and takes only a fighter who is burning, burned or low, and leaves when the rest turn on
-it.
+dive is the feint. The **Cinder Crow** never starts a fight. It waits at the edge of a
+fight and comes in once the party is losing, takes only the lowest fighter, and leaves when the rest
+turn on it.
 
 **Spiders: what the web is strung on.** Here it is thorn and heather stem. The **Funnel
 Spider** keeps a silk funnel at the foot of the ling, strikes up at a passing ankle and drops
@@ -392,6 +392,14 @@ Design reasons the content does not state:
 - The keys that finish good gear come from fights read rightly: the Weaver's thorn-silk, the
   Old Adder's left fang, a flight feather from a burn hawk in its helpless count, the Skep
   Hob's pot dropped when it is killed first, and the two fish of legend.
+- The heath leaves six boxes and one book on the flags to be found, all of them craft the
+  household trades teach: a pine-wright's book of juniper (a box let into the back wall of a
+  row), a tanner's book of one coat, the Pan-Red Greatcoat, of two hind hides cured in
+  tormentil and held by a single seam (a case of red leather in the alder roots), a smith's
+  plans (a box under the Warden's Room bench), the Pan-Plated Cap in the warden's pay box
+  under the Ladder hatch, and two pay boxes of plain col, one in a stump on the oldest length
+  and one in a niche of Beesley's Garth. The Warden's Reckoning lies in the Cresset. None of
+  them teaches a trade the Green does not already practise, and none sets a custom.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a
 town: the **Sand Hare** (Field Hare), about all day and all year, on the swells round the

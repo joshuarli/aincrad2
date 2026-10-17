@@ -12,7 +12,7 @@ dwelling "Sod Wall Room" {
     comfort 3
     feature "bench"
     furnish-slots 4
-    describe "A room in the thickness of a wall of heath sods laid grass-side down and mortared with clay, warm in the cold weeks and cool in the hot, with a bench along the inner wall and a window the width of a hand."
+    describe "A room in the thickness of a wall of heath sods laid grass-side down and mortared with clay, warm in the cold weeks and cool in the hot, with a bench along the inner wall and a window cut no wider than the sod is deep."
     drawback "The sods settle, and after a wet week the ceiling drops a finger and the door must be planed to shut."
 }
 
@@ -37,7 +37,7 @@ dwelling "Tormentil Yard Room" {
     feature "curing-rack"
     furnish-slots 4
     describe "A room over the yard where hind and hare hides are cured in vats of tormentil root, with a rack across the beams for the finished leather, and the whole room as red as the pan."
-    drawback "The tormentil is steeped by the week, and the smell of the vats comes up through the boards into the bed and the clothes."
+    drawback "The tormentil is steeped by the week, and the red of the vats climbs the posts of the bed and stains the sheets."
 }
 
 dwelling "Ling Bell Loft" {
@@ -63,7 +63,7 @@ dwelling "Skepper's Hall" {
     feature "bench"
     feature "shopfront"
     furnish-slots 7
-    describe "The long hall at the head of the Green where the skep-makers and the keepers meet in the week before the robbing, with a counter by the door for selling dark honey in the comb, a bench the length of the room for coiling, and a cellar dug into the cold sand under the kitchen."
+    describe "The long hall by the straw stacks where the skep-makers and the keepers meet in the week before the robbing, with a counter by the door for selling dark honey in the comb, a bench the length of the room for coiling, and a cellar dug into the cold sand under the kitchen."
     drawback "The cellar is kept for the whole Green, and on the first morning of a robbing week the keepers come at first light and take it over, with their smoke, whether the tenant is up or not."
 }
 
@@ -89,7 +89,7 @@ dwelling "Pine Needle Loft" {
     comfort 2
     feature "larder"
     furnish-slots 3
-    describe "A loft under the pines of the Stone, floored with sawn pine boards over a bed of needles a foot deep, with a shelf cut into the beam where bread and cheese keep."
+    describe "A loft under the pines of the Stone, floored with sawn pine boards over a bed of needles a foot deep, with a shelf cut into the beam where bread and honey keep."
     drawback "Resin sticks to everything that touches the roof or the beam, and cones drop on the thatch through the night."
 }
 

@@ -534,7 +534,7 @@ Mere Pike	fish	15	safe-raw				Safe raw; no species-specific raw hazard beyond th
 Tea Trout	fish	15	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Bran Trout	fish	15	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Heathcote's Pike	fish	15	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
-Beck Eel	fish	15	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+Beck Eel	fish	15	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw Beck eel blood holds a toxin that sickens until the eel has been cooked through, which is why the Brand Shed will not serve one any other way.
 Beck Lamprey	fish	15	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw lamprey flesh carries a slime toxin that sickens, and only the pot breaks it down.
 Yew Aril	fruit	64,65	dangerous-unless-prepared	poisoning		dress	The red cup is sweet and safe once the hard seed is spat; the seed in it is the poison.
 Orsley Fig	fruit	13	safe-raw				Safe raw; analogue: fig
