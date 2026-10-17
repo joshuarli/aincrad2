@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Wheat Scarecrow. A scarecrow set at the sowing to stand in a strip, which has learned that what stands among the corner posts is not looked at. It stands as a post until the party is among them, and then it is a man of sacking and straw on a pole, with a crosspole for arms.
+
+world {
+    monster "Wheat Scarecrow" {
+        level 18
+        col-min 24200
+        col-max 25400
+        drop "Sacking Patch" chance=650 quantity=1
+        drop "Crosspole Oak" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "wheat-scarecrow-post-leaning"
+    cue "wheat-scarecrow-sleeves-lifting"
+    cue "wheat-scarecrow-sack-head-turning"
+    cue "wheat-scarecrow-arms-spreading"
+
+    // The post leans, pulls out of the clay and comes down with the sacking man still on it, a long fall onto whoever passed it.
+    ability "wheat-scarecrow-post-lunge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="wheat-scarecrow-post-leaning" specificity=1
+        telegraph at=16 cue="wheat-scarecrow-sleeves-lifting" specificity=2
+        telegraph at=22 cue="wheat-scarecrow-sack-head-turning" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The crosspole that serves it for arms swings out level and sweeps the whole width of the strip.
+    ability "wheat-scarecrow-crosspole-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1250 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="wheat-scarecrow-arms-spreading" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "wheat-scarecrow-crosspole" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "wheat-scarecrow-post-lunge"
+        grants "wheat-scarecrow-crosspole-sweep"
+    }
+
+    equipment "wheat-scarecrow-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 3
+        }
+    }
+
+    // A strip has a post at each corner and none between, and a post standing in the middle of a strip's side is not wood. It has no blood and it burns, so the reapers fire an extra post from upwind before they cut. Break the post and it cannot lunge.
+    species "wheat-scarecrow" body="effigy" doctrine="lurk" bulk=650 tags="effigy ambusher" mirrors-monster="Wheat Scarecrow" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 14
+        attribute "perception" 7
+        attribute "experience" 18
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wheat-scarecrow-crosspole"
+        natural "wheat-scarecrow-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wheat-scarecrow-post-leaning" "a post leaning a little out of true"
+    term "cue" "wheat-scarecrow-sleeves-lifting" "the sacking sleeves lifting off the crosspole"
+    term "cue" "wheat-scarecrow-sack-head-turning" "the sack head turning to follow a fighter"
+    term "cue" "wheat-scarecrow-arms-spreading" "the sacking arms spreading along the crosspole"
+    term "ability" "wheat-scarecrow-post-lunge" "post lunge"
+    term "ability" "wheat-scarecrow-crosspole-sweep" "crosspole sweep"
+    term "equipment" "wheat-scarecrow-crosspole" "crosspole"
+    term "species" "wheat-scarecrow" "wheat scarecrow" plural="wheat scarecrows"
+}

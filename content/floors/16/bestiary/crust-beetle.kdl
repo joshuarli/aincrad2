@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Crust Beetle. A beetle crusted in lime from the drip, which lives in the white-crusted pans of the top lofts and eats the mould of the old bins. Its back is a plate of crust that blades skate across.
+
+world {
+    monster "Crust Beetle" {
+        level 18
+        col-min 24100
+        col-max 25200
+        drop "Lime Crust" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "crust-beetle-crust-flexing"
+    cue "crust-beetle-mandibles-parting"
+    cue "crust-beetle-back-lowering"
+
+    // The mandibles part and close on a leg and hold it in the lime, and the weight of the beetle sits down on the foot.
+    ability "crust-beetle-lime-clamp" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=84
+            }
+        }
+        telegraph at=0 cue="crust-beetle-crust-flexing" specificity=1
+        telegraph at=14 cue="crust-beetle-mandibles-parting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The beetle lowers its crust and rams with the whole slab of its back, a blow that shoves more than it wounds.
+    ability "crust-beetle-shell-ram" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="crust-beetle-back-lowering" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "crust-beetle-mandibles" slot="jaws" natural=#true {
+        weapon family="mandible" power=4 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "crust-beetle-lime-clamp"
+        grants "crust-beetle-shell-ram"
+    }
+
+    equipment "crust-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 11
+            protection "pierce" 10
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // Slashes glance off its back and only a blunt blow breaks it, so bring a mace or a maul and leave the edges to the others. It is slow, and its mandibles part before they close.
+    species "crust-beetle" body="insect" doctrine="lurk" bulk=280 tags="insect bruiser" mirrors-monster="Crust Beetle" {
+        attribute "might" 12
+        attribute "agility" 6
+        attribute "endurance" 18
+        attribute "perception" 7
+        attribute "experience" 18
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crust-beetle-mandibles"
+        natural "crust-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crust-beetle-crust-flexing" "the white crust flexing along the back"
+    term "cue" "crust-beetle-mandibles-parting" "the mandibles parting"
+    term "cue" "crust-beetle-back-lowering" "the crusted back lowering toward the boards"
+    term "ability" "crust-beetle-lime-clamp" "lime clamp"
+    term "ability" "crust-beetle-shell-ram" "shell ram"
+    term "equipment" "crust-beetle-mandibles" "mandibles"
+    term "species" "crust-beetle" "crust beetle" plural="crust beetles"
+}

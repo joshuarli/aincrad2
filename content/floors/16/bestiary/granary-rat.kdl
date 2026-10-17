@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Granary Rat. The granary's own rat, fat on spilt wheat and grey as the dust of the bins, with teeth long enough to go through lacing and strap. A pack of four comes out of the stack at once, and the next four are already behind them.
+
+world {
+    monster "Granary Rat" {
+        level 17
+        col-min 23300
+        col-max 24100
+        drop "Grey Rat Pelt" chance=600 quantity=1
+        drop "Rat Incisor" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "granary-rat-teeth-bared"
+    cue "granary-rat-haunches-gathering"
+    cue "granary-rat-eyes-on-the-throat"
+
+    // The teeth go for lacing and strap before flesh, and a gnawed buckle gives way a moment before the skin under it does.
+    ability "granary-rat-lace-gnaw" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="granary-rat-teeth-bared" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A rat with the bin wall at its back stops giving ground and goes up at the throat with all four feet.
+    ability "granary-rat-cornered-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="granary-rat-haunches-gathering" specificity=1
+        telegraph at=12 cue="granary-rat-eyes-on-the-throat" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "granary-rat-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "granary-rat-lace-gnaw"
+        grants "granary-rat-cornered-lunge"
+    }
+
+    equipment "granary-rat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Fire turns them and so does garlic, which Kemble hangs on every granary door. Strike the rat that comes in and the rest fall back and come again from the other side, so hold a wall at your back and let them come.
+    species "granary-rat" body="quadruped" doctrine="herd" bulk=140 tags="beast quadruped swarm" mirrors-monster="Granary Rat" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 17
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "granary-rat-teeth"
+        natural "granary-rat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "granary-rat-teeth-bared" "the long front teeth bared as the head ducks"
+    term "cue" "granary-rat-haunches-gathering" "the haunches gathering under the body"
+    term "cue" "granary-rat-eyes-on-the-throat" "both eyes fixed on a fighter's throat"
+    term "ability" "granary-rat-lace-gnaw" "lace gnaw"
+    term "ability" "granary-rat-cornered-lunge" "cornered lunge"
+    term "equipment" "granary-rat-teeth" "gnawing teeth"
+    term "species" "granary-rat" "granary rat" plural="granary rats"
+}

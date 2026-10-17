@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Thresher Hob. A small grey figure no taller than a child that keeps one floor of the ring at Pargeter's, and has kept it since the households left, working a flail whose swingle goes over a raised guard. It takes the bowl set at its door and gives nobody orders.
+
+world {
+    monster "Thresher Hob" {
+        level 18
+        col-min 24500
+        col-max 25500
+        drop "Hob Sackcloth" chance=450 quantity=1
+        drop "Hob Flail Chain" chance=210 quantity=1
+    }
+}
+
+battle {
+    // The head of the flail lifts high, goes out over a raised guard on its chain and comes down behind it on the arm that holds the guard up.
+    ability "thresher-hob-guard-breaker" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=81
+            }
+        }
+        telegraph at=0 cue="weapon-lifted-over-guard" specificity=1
+        telegraph at=6 cue="guard-rim-measured" specificity=2
+        telegraph at=16 cue="chain-arching-over" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The hob turns on the middle of its floor with the head level on its chain, and the dust and chaff of the beaten clay rise round the swing.
+    ability "thresher-hob-ring-round" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+                effect "apply-status" "dust-choked" ticks=100
+            }
+        }
+        telegraph at=0 cue="arm-flung-wide" specificity=1
+        telegraph at=16 cue="threshing-round-whirl" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "thresher-hob-flail" slot="main-hand" integrity=100 {
+        weapon family="flail" power=6 channel="blunt" penetration=150 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "thresher-hob-guard-breaker"
+        grants "thresher-hob-ring-round"
+    }
+
+    equipment "thresher-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A shield is worse than none against it: the swingle comes over the guard and pins the arm it lands on, so fight it with the guard down and watch the head lift. It is strongest on its own floor and slight anywhere else, and a broken hand cannot swing.
+    species "thresher-hob" body="humanoid" doctrine="lurk" bulk=450 tags="humanoid bruiser" mirrors-monster="Thresher Hob" {
+        attribute "might" 15
+        attribute "agility" 10
+        attribute "endurance" 13
+        attribute "perception" 10
+        attribute "experience" 18
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thresher-hob-hide"
+        carries "thresher-hob-flail"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "ability" "thresher-hob-guard-breaker" "guard breaker"
+    term "ability" "thresher-hob-ring-round" "ring round"
+    term "equipment" "thresher-hob-flail" "flail"
+    term "species" "thresher-hob" "thresher hob" plural="thresher hobs"
+}

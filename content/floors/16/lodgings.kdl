@@ -1,0 +1,158 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 16 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Winnowing Barn Loft" {
+    location "Kemble"
+    rung "let-room"
+    rent-weekly 14700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over a winnowing barn on Floor Row, with a window onto the south gate where the carts come in at first light, and the smell of the afternoon's winnowing in the boards."
+    drawback "The barn is worked in the afternoon wind and the chaff comes up through the gaps in the floor for the whole of it."
+}
+
+dwelling "Sieve-Wright's Room" {
+    location "Kemble"
+    rung "let-room"
+    rent-weekly 18800
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 4
+    describe "A back room behind a sieve-wright's shop on Sieve Street, with a cool shelf cut into the wall for flour and a stack of unstrung sieve frames in the corner that the tenant may use for a table."
+    drawback "The shop keeps its hours by the wheel, and the knock of hoops on frames begins before it is light."
+}
+
+dwelling "Cut Side Room" {
+    location "Kemble"
+    rung "let-room"
+    rent-weekly 24200
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room on the water side of Mill Street with a bench under the window above the tail-race, where the whole length of the Cut can be seen going down to the second wheel."
+    drawback "Every wheel in the street shakes the wall, and in a hard frost the race ices and the wheel rumbles the louder."
+}
+
+dwelling "Rim Stair Room" {
+    location "Kemble"
+    rung "let-room"
+    rent-weekly 31200
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room at the head of the stair-yard with a window on the Loading Rim and the cloud beyond it, where a lamp burns all night on the weigh-house wall opposite and the carts can be counted from the bed."
+    drawback "The stair-yard is where the loaf of the Head Mill is broken in the first week of the cutting and the whole of the plain's gangs come through it."
+}
+
+dwelling "Flailers' Row House" {
+    location "Kemble"
+    rung "lease"
+    rent-weekly 98500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A tall house on the corner of Floor Row with a kitchen on the ground floor, a cellar dug into the clay, and a long bench in the back room where the household of flailers sat in winter to mend their swingles."
+    drawback "It is clay under thatch, and the damp of the cellar comes up the walls in the wet months."
+}
+
+dwelling "Seal-Cutter's House" {
+    location "Kemble"
+    rung "lease"
+    rent-weekly 169800
+    beds 5
+    comfort 4
+    feature "shopfront"
+    feature "loom"
+    feature "curing-rack"
+    feature "view"
+    furnish-slots 7
+    describe "The house of the man who cut the clay seals for the weigh-house, with a shopfront on the Loading Rim, a loom in the loft for the hemp cords the seals are tied with and a rack under the eaves where the cords are hung to dry."
+    drawback "The shop faces the rim and the wind comes straight through the shopfront from the cloud beyond."
+}
+
+dwelling "Owl-Hole Loft" {
+    location "Nesbit's Granary"
+    rung "let-room"
+    rent-weekly 13900
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft in a granary at Nesbit's with a square owl-hole in the gable and a landing board under it, which looks across the stubble to the foot of the Great Granary and the long line of the road."
+    drawback "The owls come in at the hole after dark and perch on the ridge of the room, and there is no keeping them out."
+}
+
+dwelling "Granary Ladder Room" {
+    location "Nesbit's Granary"
+    rung "let-room"
+    rent-weekly 17400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room under an emptied granary on its staddles, reached by a ladder that the tenant draws up behind him, with the flat caps of the staddle stones on every side of it at the height of the sill."
+    drawback "The wind comes up between the staddles all night and the room is never still."
+}
+
+dwelling "Weighing Room Loft" {
+    location "Nesbit's Granary"
+    rung "let-room"
+    rent-weekly 22900
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A long loft over the room where the keepers once weighed out the grain, with the iron rings of the old weighing-frames set into the boards and a bench under the window with a view up the stair of the Great Granary."
+    drawback "The long beam of the Steelyard below creaks in every wind and the creak runs up the wall to the bed."
+}
+
+dwelling "Rat-Guard Room" {
+    location "Nesbit's Granary"
+    rung "let-room"
+    rent-weekly 29800
+    beds 3
+    comfort 3
+    feature "larder"
+    furnish-slots 5
+    describe "A stone room with a larder, built under a granary's floor so that sacks of meal can be stood in it out of the reach of a rat, with garlic hung from the beam above the door and a ring of staddle stones round the walls."
+    drawback "In a rat year every rat on the plain tries the walls once, and the tenant listens to them do it."
+}
+
+dwelling "Staddle Row House" {
+    location "Nesbit's Granary"
+    rung "lease"
+    rent-weekly 92300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house at the end of the staddle row with a kitchen at the back, a cellar kept at the cool of the granaries and a bench along the south wall, from which the Great Granary is the only thing on the skyline."
+    drawback "The row stands in the open and the afternoon's wind blows the dust of every threshing floor in the plain across its door."
+}
+
+dwelling "Pindar's Gate House" {
+    location "Nesbit's Granary"
+    rung "lease"
+    rent-weekly 154000
+    beds 5
+    comfort 4
+    feature "stable"
+    feature "shopfront"
+    feature "view"
+    furnish-slots 7
+    describe "The house at the gate of Pindar's Pound, with a stable for three, a shopfront on the road for the counting of strays and a window over the ring of the Pound where the cows stand with their calves."
+    drawback "The gate has been off its post for as long as anyone knows, and the cows are not always in the Pound."
+}
+

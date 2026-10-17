@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 16 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "kemble-apothecary" {
+    stock "Garlic Flour Poultice" price=5400
+    stock "Lavender Barley Water" price=6100
+    stock "Garlic Oil Antidote" price=9200
+    stock "Miller's Lavender Tea" price=10100
+    stock "Lamp-Oil Pot" price=5200
+    stock "Sack-Hemp Net" price=6300
+}
+
+shelf "kemble-armorer" {
+    stock "Chaff-Quilt Sleeves" price=48600
+    stock "Oak-Tanned Gaiters" price=52800
+}
+
+shelf "kemble-smith" {
+    stock "Pearwood Flail" price=13812
+    stock "Sheaf Fork" price=14157
+    stock "Mill Bill" price=14502
+    stock "Scythe-Blade Halberd" price=14847
+    stock "Stone-Dresser's Pick" price=15192
+    stock "Bloom Maul" price=15537
+    stock "Ground Reaping Hook" price=15882
+    stock "Kemble Iron Sword" price=16920
+}
+

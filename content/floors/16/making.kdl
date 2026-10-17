@@ -1,0 +1,77 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 16 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "garlic-flour-poultice" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Garlic Flour Poultice" qty=2
+    difficulty 385
+    minutes 50
+    ingredient "Flour" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 5
+}
+
+recipe "lavender-barley-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Lavender Barley Water" qty=2
+    difficulty 420
+    minutes 90
+    ingredient "Barley" 2
+    ingredient-of "spice" 1
+    fuel "fibre" 4
+}
+
+recipe "garlic-oil-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Garlic Oil Antidote" qty=2
+    difficulty 400
+    minutes 60
+    ingredient "Cooking Oil" 1
+    ingredient-of "spice" 1
+    fuel "fibre" 2
+}
+
+recipe "miller-lavender-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Miller's Lavender Tea" qty=2
+    difficulty 440
+    minutes 70
+    ingredient-of "greens" 2
+    ingredient-of "spice" 1
+    fuel "fibre" 3
+}
+
+recipe "lamp-oil-pot" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Lamp-Oil Pot" qty=2
+    difficulty 395
+    minutes 45
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+
+recipe "sack-hemp-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sack-Hemp Net" qty=2
+    difficulty 410
+    minutes 60
+    fuel "fibre" 8
+    part "fittings" 1
+}
+

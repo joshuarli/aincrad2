@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Miller Hob. The hob of a mill, which knows its stones blind and keeps the lid of the flour bin in its hand. It shakes flour into the air until every fighter in the room fights in a haze, and fights from the haze with the bill a stone-dresser sets in a millstone.
+
+world {
+    monster "Miller Hob" {
+        level 18
+        col-min 24300
+        col-max 25300
+        drop "Hob Sackcloth" chance=450 quantity=1
+        drop "Mill Bill Head" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "miller-hob-hand-on-the-bin-lid"
+    cue "miller-hob-flour-lifting-off-the-bin"
+    cue "miller-hob-bill-lifting-out-of-the-haze"
+
+    // The hob lifts the bin lid and shakes the flour into the air in a white cloud over the whole room, so that every eye and every lung fills with it.
+    ability "miller-hob-flour-shake" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=200
+            }
+        }
+        telegraph at=0 cue="miller-hob-hand-on-the-bin-lid" specificity=1
+        telegraph at=9 cue="miller-hob-flour-lifting-off-the-bin" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The bill comes out of the haze at whoever has not got the flour out of his eyes, short and hard, the stroke that dresses a stone.
+    ability "miller-hob-bill-dress" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=48
+            }
+        }
+        telegraph at=0 cue="miller-hob-bill-lifting-out-of-the-haze" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "miller-hob-bill" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="war-pick" power=5 channel="pierce" penetration=300 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "miller-hob-flour-shake"
+        grants "miller-hob-bill-dress"
+    }
+
+    equipment "miller-hob-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The haze is the wind of the stones and settles when a stone stops, but the sluice-board that stops it is outside the wall, and whoever goes to shut it leaves the party for a long moment. Strike toward the bill hand: with it broken the hob cannot dress.
+    species "miller-hob" body="humanoid" doctrine="lurk" bulk=450 tags="humanoid skirmisher" mirrors-monster="Miller Hob" {
+        attribute "might" 11
+        attribute "agility" 14
+        attribute "endurance" 11
+        attribute "perception" 17
+        attribute "experience" 18
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "miller-hob-hide"
+        carries "miller-hob-bill"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "miller-hob-hand-on-the-bin-lid" "a small hand laid on the lid of the bin"
+    term "cue" "miller-hob-flour-lifting-off-the-bin" "flour lifting off the bin in a white sheet"
+    term "cue" "miller-hob-bill-lifting-out-of-the-haze" "a bill lifting out of the haze at the height of a head"
+    term "ability" "miller-hob-flour-shake" "flour shake"
+    term "ability" "miller-hob-bill-dress" "bill dress"
+    term "equipment" "miller-hob-bill" "mill bill"
+    term "species" "miller-hob" "miller hob" plural="miller hobs"
+}
