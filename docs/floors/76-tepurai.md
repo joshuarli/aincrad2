@@ -105,21 +105,21 @@ rock of 75, for three reasons. A slab as long as a hall has fallen across a spli
 paces back from the lip, and what is under it is the one roofed ground on the floor, dry, with the drip running off its back
 into a channel. The stair from the Hypogeum Crown climbs inside the rock and comes out through the back wall of the cleft by
 a low arch the guides call the Door, so that every party from 75 stands in the cleft first and has a guide offered it. And
-the Net Line is a trough's length away. The slab is the **Lintel**. Under it the houses are dry stone of the table's own
-rock, roofed with slabs the width of a door, in two rows with a lane between; the Lintel House and the Cord Reader's seat are
+the Net Line is a trough's length away. The slab is the **Wedge**. Under it the houses are dry stone of the table's own
+rock, roofed with slabs the width of a door, in two rows with a lane between; the Wedge House and the Cord Reader's seat are
 cut white stone from Barkam, mortared in its lime.
 
-The **Lintel House** is the guides' house, a long room at the head of the lane where the Long Cord hangs. The inn is the
-**Lee Beds**, shelves cut in the lee wall of the Lintel on heath-lath frames, with an esparto mat from Collinia on each and a
+The **Wedge House** is the guides' house, a long room at the head of the lane where the Long Cord hangs. The inn is the
+**Lee Beds**, shelves cut in the lee wall of the Wedge on heath-lath frames, with an esparto mat from Collinia on each and a
 cord across it to tie a sleeper by on the opening night. The tavern is the **Black Kettle**, a hearth and a copper of heath
 tea steeped to the colour of a pool, serving cavy stewed with chive, quail baked on a hot slab and wheat cooked in the tea,
 and its back wall has a peg for every guide the cleft has lost, each hung with a bare cord. The **Hook Rack** is the counter
-at the Lintel House door where the guides' gear and the sealed flasks of pitcher medicine are sold. The **Steep** is a pool
+at the Wedge House door where the guides' gear and the sealed flasks of pitcher medicine are sold. The **Steep** is a pool
 in the cleft floor, two paces across and as deep as a man, where the guides soak cords and hides and boil the black water
 down to tannin. It has no spider: its first guides emptied it, scraped the silk off the bottom and let it fill from the drip,
 and a Water Spider cannot cross rock.
 
-**The Long Cord** is the pattern of the way across, and it hangs on pegs along the back wall of the Lintel House. It is
+**The Long Cord** is the pattern of the way across, and it hangs on pegs along the back wall of the Wedge House. It is
 twisted from baobab-bark fibre, dyed black in the Steep and rubbed with bird fat, in two strands, a left-hand and a
 right-hand, with a knot tied in one or the other at every place the way divides: a left turn in the left strand, a right turn
 in the right. A fork is where one way becomes two, and a cross of four ways is two forks. The path across the table has
@@ -140,7 +140,7 @@ the path, so that those cracks have no pitcher to draw for a year; each is marke
 
 **The Net Line, the Fall Ledge and the Fall Head.** The nets comb the cloud as it streams over the lip and let it run down
 the **Raikora**, a trough of hollowed heath and clay a hundred and fifty paces long that ends in the cistern behind the
-Lintel House: the only drinking water on the floor that does not taste of peat. The Net-menders keep the nets. The Fall Ledge
+Wedge House: the only drinking water on the floor that does not taste of peat. The Net-menders keep the nets. The Fall Ledge
 is the shelf of the north brink where the river's water lands in the rains, scoured to bare rock, with the pins lying in its
 cracks the morning after. The Fall Head is the table's water leaving: a cleft in the brink where the drains of the pools meet
 in a pool of their own, the **Fall Pool**, and go over in four threads.
@@ -157,7 +157,7 @@ far side and a Water Spider on its bottom. The guides fish it from the **Fishing
 from the lip. The **Camp Shelf** at the sixteenth fork is the first night out, a bench with a waist-high cairn at its upwind
 end and a hollow behind it out of the drip, where a party sleeps one rest. The **Old Cairn** is at the twentieth. At the
 eighteenth, in the dim under the south edge of the benches, a squeeze that a man passes sideways opens into the **Glass
-Hollow**, a dry chamber the size of the Lintel House, floored and walled with clear quartz points as long as an arm, where
+Hollow**, a dry chamber the size of the Wedge House, floored and walled with clear quartz points as long as an arm, where
 the cloud does not come and the Roll Frogs do not sit. The dead of Kamarai are laid there, not buried: there is no soil, and
 a heath fire costs a year's cutting. Each is laid on his back with his cord, into which the Cord Reader has tied all
 forty-one knots, the free end at his head, so that read backwards from it, it is the road home from the end of the path. The
@@ -357,9 +357,10 @@ Design reasons the content does not state:
   one stair to Collinia, for the bruises of the bouts, and up one to Umivo, which lives on one well, and on to Rahtala.
   Tannin goes down one to Collinia, whose tanners use it on sheep and hare skins whenever the stair is open and fig bark when
   it is not, and up one to Umivo, whose lizard hides and baobab cord rot without it. The guides' work is paid by the knot and
-  is not carried.
+  is not carried. A load that goes on up past Umivo on 77 to Rahtala pays the Carry Shed there a tenth in kind, and so does a load that comes down
+  past Umivo to Kamarai: what is only passing arrives nine in ten.
 - What Kamarai buys it buys from somewhere named. Lime and cut white stone come up one stair from Barkam on 75, for the
-  mortar and walls of the Lintel House and the lime of the Steep, with esparto matting. Honey and wax come up three from the
+  mortar and walls of the Wedge House and the lime of the Steep, with esparto matting. Honey and wax come up three from the
   stilt landings of Senumdi on 73. Iron, the black-sand steel of the hooks, the staff shoes and the nails, comes up four from
   Dukhmalt on 72, with volcanic glass for the knives. Sesame oil comes up six from the oasis on 70 for the lamps, and rock
   salt seven from the Sands on 69. Glass flasks come up thirteen from the Reach on 63. Flour comes up twenty-eight from the

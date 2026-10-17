@@ -124,7 +124,7 @@ does not).
 | 76 | A skin laid over a hollow that passes for a pool | The pools are the only water and the only mirror on the table-top, and a thing that passes for one finds that it works | Isolation |
 | 77 | Everything armed | Water is the only prize on the floor and falls once a year; every living thing is armed to hold it or to take it | Weather |
 | 77 | Trunks swollen as cisterns; a centipede that lies dormant as a root | They drink the one rain and keep it; it wakes when water touches it | Weather |
-| 77 | A lizard that shuts its crack with its tail, and a hawk that reaches into hollows | The floor has little shelter from heat or from the hawk, and the cracks and hollow trunks are all of it | Weather, size |
+| 77 | A lizard that cracks snail shells, and armour with them, and a hawk that reaches into hollows | The only wet thing on the pavement is a snail shut in a crack, and with little shelter from heat or from the hawk, the cracks and hollow trunks are all there is | Weather, size |
 | 78 | Crowns shaped like umbrellas that comb the mist | The mist is the water, and the shape is what takes it | Weather |
 | 78 | Trees that bleed red | Resin seals the cut that mist would rot, and the red is its tannin | Weather |
 | 78 | Only old trees: no seedling grows | One flock of goats eats every seedling it can reach and has nothing else to eat | Size |
@@ -186,11 +186,11 @@ cones on 73, mangrove pods on 72 and ash on 71. The teak leaves that fall on 70 
 | 71 | teak seasoned two rains, rattan, black pepper | rice, iron, salt, cloth, lamp oil |
 | 72 | black-sand steel, volcanic glass, taro, pumice | teak charcoal, rice, cloth, salt |
 | 73 | honey and wax, dried fish, shrimp paste, mangrove bark and tanned reptile hide | rice, iron, salt, cloth |
-| 74 | boar ham, fir pitch, beech charcoal | iron, fish, cloth, rice |
+| 74 | boar ham, fir pitch, beech charcoal, the water of the Cold Mouths | iron, fish, cloth, rice |
 | 75 | lime and cut white stone, a place to stand a raid | water jars, oil, grain, cloth, meat for the pits |
 | 76 | pitcher medicine, black-pool tannin, guides | everything |
-| 77 | baobab rope and sacking, thorn-wood | grain, cloth, iron |
-| 78 | red resin, incense, aloe | grain, meat, cloth, iron, water jars |
+| 77 | baobab rope and sacking, thorn-wood, the carry (a tenth of every load, in kind) | grain, cloth, iron |
+| 78 | red resin, incense, aloe | grain, meat, cloth, iron, water jars and the water to fill them |
 | 79 | flax cloth, feather cloaks, bird fat | iron, salt, grain, cloth |
 | 80 | guano, feathers | everything |
 
@@ -252,7 +252,7 @@ hook for each branch, and no hook is used twice.
 | Wasps and hornets | 71 | The weather | Waves in the minute after rain stops, and none in rain |
 | Leeches and biting flies | 71 | The flood, and how far up a body it reaches | A patch of the flood that climbs a wader from the knee and drinks without pain |
 | Boars | 71 (t), 72, 74 | What they wallow in and what they are fed | 71: a charge that throws the sand it wears. 72: a plate of baked ash, stopped by a terrace wall. 74: too fat to charge, it leans |
-| Lizards and lizard-men | 71 (t), 72, 73, 74, 77, 78, 79, 79 (t), 80 | What keeps each warm and quick: a flue, sand, creek water, bulk and stone, a thorn, mist, cold, lava | 71: a gecko quick only on the warm wall. 72: a spearman who is best at night, a skink that runs through the line, a hammerer too slow to be dodged. 73: a net, and a spear from a plank walk. 74: a hot stone on a pole, a warden with no slow hour, a skirmisher quick only in a patch of sun. 77: a chameleon whose tongue takes the weapon, and a lizard that shuts its crack with its tail. 78: a gecko quick only in mist, and a carpet of skinks. 79: a tuatara that wakes in the cold and holds on. 80: an iguana that must lie on warm lava first |
+| Lizards and lizard-men | 71 (t), 72, 73, 74, 77, 78, 79, 79 (t), 80 | What keeps each warm and quick: a flue, sand, creek water, bulk and stone, a thorn, mist, cold, lava | 71: a gecko quick only on the warm wall. 72: a spearman who is best at night, a skink that runs through the line, a hammerer too slow to be dodged. 73: a net, and a spear from a plank walk. 74: a hot stone on a pole, a warden with no slow hour, a skirmisher quick only in a patch of sun. 77: a chameleon whose tongue takes the weapon, and a lizard that cracks armour as it cracks a snail's shell. 78: a gecko quick only in mist, and a carpet of skinks. 79: a tuatara that wakes in the cold and holds on. 80: an iguana that must lie on warm lava first |
 | Crocodiles | 73 | The tide | Dangerous only while the creek is high |
 | Crabs and turtles | 72 (t), 73, 80 | The shell and what it holds | 72: a pit that rises and falls. 73: a root arch with a door's worth of claw. 80: a tortoise that is a wall, and a crab that wastes the first blow |
 | Wolves and hounds | 73 (t), 74, 75 | The dogs of the lords and of the arena | 73: goes only for the bleeding. 74: holds quarry for a lizard-man. 75: a rush of four in iron collars |
@@ -516,7 +516,7 @@ cistern at the foot and a stair wound up the inside of its wall to the crown.
 | **Dry Coil** | scorpions, centipedes and beetles; the dry paths | A centipede that lies dormant through the dry as a dead twisted root, until water falls on it | Lies as a root on the path. Rain, a poured cup or a leaking skin wakes it: it uncoils in one move, quick and heavy, and a fighter who was carrying water is the one it takes. Dry, it does nothing |
 | **Thorn Boa** | serpents; the spiny crowns | A boa that hangs from a branch by its tail among the thorns, which its scales shed | Takes a fighter by the arm from above and lifts him into the thorns (constricted); he bleeds on the way up and again each round he is held (bleeding) until he is cut down |
 | **Spiny Chameleon** | lizards and lizard-men; the spiny trees | Turns the colour of whatever it sits on, and sits on thorns | Takes the weapon from a fighter's hand with its tongue from three bands away (disarmed) and keeps it until it is killed. A fighter with nothing in his hand is not touched |
-| **Plug Lizard** | lizards and lizard-men; the cracks of the limestone | A lizard the length of an arm that backs into a crack in the rock and shuts it with its tail, a plug of spines | Whatever reaches into the crack meets the tail, which lashes (bleeding) and cannot be got past. Break the tail off and the plug is gone, and the lizard, which has nothing else to fight with, bolts |
+| **Midden Lizard** | lizards and lizard-men; the cracks of the limestone pavement | A stout lizard the length of an arm with a broad head and flat round teeth, that eats the snails sealed in the cracks and sits in a fan of their broken shells | Waits until the fighter in the most metal stands within a pace of its midden, lunges and crushes the lower edge of plate or mail (armor-cracked) for the rest of the fight; bites flesh for little (bleeding) and goes back to its midden. Leather and sacking are bitten for that little, and a party that keeps off the fan is not struck |
 | **Reaching Hawk** | birds of prey and carrion; the tree holes | A harrier-hawk with legs that bend both ways, used to reach into hollow trunks | Comes in low and puts its long leg round a raised shield and into the gap of the armour: a guard does not stop it, and a fighter in the open is struck no harder than one behind a shield |
 | **Stair Billy** | cattle and goats; the Fat Tree (tower) | An old billy of the resin trees, strayed down the stair after bark, his horns caked red; he leaves the red on the stair walls where he rubs | Stands apart from the fight until a fighter is hurt, then charges that fighter alone, a horn at the open wound (bleeding); he herds nothing, and fighters who are whole are left |
 

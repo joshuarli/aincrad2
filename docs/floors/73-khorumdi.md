@@ -353,7 +353,7 @@ Design reasons the content does not state:
 
 - The floor's trade is honey and wax, dried fish, shrimp paste, mangrove bark and tanned reptile hide. Honey, wax, dried fish and
   paste go up one stair to the lords' villages of 74, which must buy fish and use wax to seal the cut face of a ham, and honey,
-  wax and fish go on up three to the guide-house of Kamarai on 76. Hide goes up one for the retainers' better coats. It goes down
+  wax and fish go on up three to the guide-house of Kamarai on 76, and honey and fish five to Rahtala on 78. Hide goes up one for the retainers' better coats. It goes down
   one to the bloomeries of Dukhmalt on 72, which want it for bellows and aprons, with fish and paste for a floor that has nothing
   but taro and beeswax for the Bowl House's bowl, and down two to Kamthal on 71 with honey and paste, where leather is the scarce
   thing. The stratum's armour is the colour of tea because of the Bark Yards. Red bark leaves in bundles for the tanners who have

@@ -325,13 +325,14 @@ Design reasons the content does not state:
   whoever else will burn them; aloe goes down six to Dukhmalt on 72, whose smelters burn their hands for a living. Red resin is
   what the castle seals, varnishes and dyes with, and pale incense is the sweet smoke that sits in its rooms.
 - What Rahtala buys it buys from somewhere named. Flour comes up thirty from the mills of Lindarth on 48; the clay jars come up
-  thirty-six from Redwash on 42, through the Jar Court of Collinia, and the water that fills them comes up four from the Cold
-  Mouths of Kamdet on 74, sealed with red tears. Salt comes up nine from the Sands on 69, in the same packs that went down with
+  thirty-six from Redwash on 42, are filled at the Cold Mouths of Kamdet on 74, four below, and are counted through the Jar Court of
+  Collinia on 75 before Rahtala seals them with red tears. Salt comes up nine from the Sands on 69, in the same packs that went down with
   incense. Black-sand steel for the billhooks and the Beam's weights comes up six from Dukhmalt on 72. Boar ham and beech charcoal
   come up four from the Ham Lofts and the Pitch Yard of Kamdet on 74, dried fish and honey five from Senumdi on 73, and rattan for stiff
   baskets seven from Kamthal on 71. Baobab rope, sacking and thorn-wood for the collars of cut trunks come up one from Umivo on 77, and
   pitcher medicine, for the scorpion's sting, two from Kamarai on 76. From above come flax cloth and bird fat, down one from Ruhtara on 79:
-  the cloth is the plain wear of the town and the fat burns in its lamps beside the goat's tallow. Flour, water and iron are the dear
+  the cloth is the plain wear of the town and the fat burns in its lamps beside the goat's tallow. Whatever passes Umivo on 77, up to Rahtala or
+  down from it, leaves a tenth of the load with the Carry Shed in kind, so it arrives nine in ten. Flour, water and iron are the dear
   things: a jar of the Cold Mouths costs a day's tapping, and the prices at the Whorl Room are reckoned in jars.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
   77 and 78 that is the Hollow Hawk in the crown of the Fat Tree: until a raid has taken her, nothing comes up and nothing goes down,

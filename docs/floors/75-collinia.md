@@ -356,7 +356,7 @@ the first cistern and to be older than the first ward. Nobody has landed either.
 Design reasons the content does not state:
 
 - The floor's trade is lime and cut white stone, esparto rope and matting, and the use of the sand. Lime burned at Barkam goes
-  down three stairs to the smelters of Dukhmalt on 72, who flux the black sand with it and send back chisels, picks and wedges of
+  down one stair to the ham lofts of Kamdet on 74 and three to the smelters of Dukhmalt on 72, who flux the black sand with it and send back chisels, picks and wedges of
   black-sand steel; lime and cut stone go up one to the guide-house of Kamarai on 76, for its mortar and its walls, with esparto
   rope and matting. The Keepers let the sand to a raid for a fee, clear it for the day and close the tiers, and the Pit Year is
   paid for from it.
@@ -364,7 +364,7 @@ Design reasons the content does not state:
   the boar is the pits' ration, the pitch seals the jars' mouths, and the charcoal feeds the kilns. Rock salt comes up six from the
   Sands on 69. The blue, red, yellow and green wool of the sashes comes up fifteen from the Dyers' Steps on 60, and plain grey and
   brown wool sixteen from Danac on 59. Water jars come up thirty-three from the clay of Redwash on 42, and the jars that 78 buys
-  pass through the Jar Court on their way. Flour comes up twenty-seven from the mills of Lindarth on 48, and tea-seed oil
+  pass through the Jar Court on their way, filled at the Cold Mouths of 74. Flour comes up twenty-seven from the mills of Lindarth on 48, and tea-seed oil
   twenty-six from Myujen on 49 for the lamps. Pitcher medicine and black-pool tannin come down one from Kamarai on 76, for
   bruises and for hides. Flour, oil and jars are the dear things, and a cracked jar is a quarrel between wards.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.

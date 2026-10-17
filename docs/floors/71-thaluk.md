@@ -368,7 +368,7 @@ Design reasons the content does not state:
   goes down one stair to the oasis, which has no timber and pays in dates. Teak charcoal, burned in clamps from the
   fringe stands' dead limbs, goes up one to the terraces of 72, which smelt on it, and so do teak beams, since nothing
   on 72 grows taller than a casuarina. Rattan goes up one to 72 for plaited shields, down one to the oasis for its
-  pickers' baskets, two to the Sands for pack-frames and ten to Selmburg on 61 for chairs. Black Pepper goes down one to
+  pickers' baskets, two to the Sands for pack-frames, seven up to Rahtala on 78 for stiff baskets and ten to Selmburg on 61 for chairs. Black Pepper goes down one to
   the Date Store's court, then to the Gate on 69 and on to Selmburg.
 - What the Rise buys it buys from somewhere named. Lamp oil is the oasis's sesame oil, up one stair; the sweet is its
   dates, date syrup and pomegranates, since nothing sweet keeps in a wet half but a date. Palm rope for the falls comes
