@@ -145,7 +145,7 @@ with gut, a stride across inside, the shape every plate is cut to; the Gauge-kee
 a plate that does not lie flat is sold short, by the sixth, at a price the keeper names. Prices are reckoned in sixths and
 settled in col. The **Salt Wall** is the year's cut, stacked on the bank above the Market in a rampart of plates on edge, white
 as the bank, the highest thing in Lipside; it is the town's store and a household's share is a length of it. White blocks for
-the tables of the Crown are sawn from the sixths with a hair cord and the grit of Streamfoot, in the Sawing Yard behind the Wall.
+the tables of the Crown's households are sawn from the sixths with a hair cord and the grit of Streamfoot, in the Sawing Yard behind the Wall.
 
 The Market opens when the walkers are in. At first light two **walkers** to a lane go out along it to its end and back, and a
 stake that has fallen in the night is set again, because a seller who sends a buyer out along a lane with a stake down has sent
@@ -332,11 +332,15 @@ Design reasons the content does not state:
   sold grey from the lower crust, for curing, or sawn into white blocks for tables. Block salt goes down to the floors that
   have none of their own: two to Drywood on 86, three to Limeburn on 85, whose pits are too foul to boil for it, and five to Haulout
   on 83 for its cod and skins. It goes up one to Streamfoot on 89 and, past it when the flights are open, to the Crown, which
-  buys salt and makes none: three to the farm of 91, four to the kitchen garden of 92, five to the park of 93. Felt, pressed
+  buys salt and makes none: three to the farm of 91, four to the kitchen garden of 92, five to the park of 93, six to the
+  arboretum of 94, seven to the glasshouse of 95, nine to the sculptors of 97, ten to the menagerie of 98 and eleven to the falconer's
+  roof of 99, where the carrying stops, since the palace of 100 keeps no market. Felt, pressed
   from the llama's coarse wool in warm brine, goes down one to Lampmouth on 87, which lists cloth, two to Drywood, three to
   Limeburn, four to Netline on 84 and five to Haulout, for the households that can pay; it goes up one
-  to Streamfoot and two to Claypit on 90, for veils. The fine fleece of the vicuña goes up as thread and as cloth, woven in the
-  Camp, to Streamfoot and past it to the Crown, which buys cloth. The fuel of the Isle, the dead cushion cut in blocks by the
+  to Streamfoot and two to Claypit on 90, for veils, three to Byre End on 91, for coats, and eight to the Burnishing Shed on 96, for the
+  arming coats and the pads. The fine fleece of the vicuña goes up as thread and as cloth, woven in the
+  Camp, to Streamfoot and past it to the Crown, which buys cloth only at the Burnishing Shed, eight up, and the Sculptors' Lodge on 97,
+  nine up, for veils. The fuel of the Isle, the dead cushion cut in blocks by the
   Camp's tally, goes up one to Streamfoot and two to the kilns of Claypit, where nothing burns.
 - What Lipside buys it buys from somewhere named. Flour comes up forty from the mills of Lindarth on 48, and iron as bars, hooks,
   blades and rings sixteen from Dukhmalt on 72, mended and shaped by whoever holds the file, the dearest tool in the Market. Seal
@@ -344,7 +348,8 @@ Design reasons the content does not state:
   off-cuts with the fewest years branded, poles for the Frame and the door of the Cap, with charcoal for the file-holder's fire
   and resin for torches. Cave guano comes up one from Lampmouth on 87 for the Beds. From above come grit and whetstones, down
   one from Streamfoot on 89, grit for the cord that saws white blocks and stones for the picks and axes, and the jars and
-  bricks of Claypit on 90 that Streamfoot does not buy, down two with the grit. Flour, iron and a stake are the dear things: a
+  bricks of Claypit on 90 that Streamfoot does not buy, down two with the grit. Apple cheese and goose down come down three from Byre End on
+  91, when the stairs are open, for the very sick and the very rich. Flour, iron and a stake are the dear things: a
   sack of Lindarth flour costs a whole plate.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 87 and 88 that is the Roof Centipede in the Chimney Head, at the top of the Chimney: until a raid has
@@ -434,7 +439,8 @@ where the road was. That is all Lipside holds of it.
   the Grove sends wood, charcoal and resin up two; the book keeps all of it. Book 89 has Streamfoot dug by seven households of
   Lipside, buying felt and fleece from the Wool Camp and block salt and fuel from Lipside, selling grit and whetstones down
   the Collar, and the pebbles thumb-sized; the book keeps all of it. Book 90 buys fuel and felt two up and takes its last two
-  flights of flour from Lipside, where the caravans stop; the book keeps all of it. Book 81 buys its salt from the Sands of 69 and
+  flights of flour from Lipside, where the caravans stop; the book keeps all of it. Books 91 to 99 buy block salt from Lipside at three to eleven floors, and books 91, 96 and 97
+  buy felt and fleece cloth at three, eight and nine; the book keeps all of it. Book 81 buys its salt from the Sands of 69 and
   not from 88, and nothing in 81 or 82 buys felt, so this book sells to neither.
 - **Against the spine.** None. The brine rises from the lake of 89 under the pan, the Rain-Lake drains through the Drain to the
   roof of 87, the threes fall at the rim, the plates go over it, the tower shows pebbles, ice and a dry cold, the day is the
