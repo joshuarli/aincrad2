@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Wood Grouse. The cock is as big as a goose, black, with a fanned tail, and he holds the ground of a granite back and drives at what walks on it. He hurts nobody much, but the hens nest along the edge of his ground, and a party that has gone onto it has gone onto a nest.
+
+world {
+    monster "Wood Grouse" {
+        level 23
+        col-min 29700
+        col-max 30900
+        drop "Grouse Wing Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "wood-grouse-cork-pop"
+    cue "wood-grouse-tail-fanning-and-wings-up"
+    cue "wood-grouse-hiss-like-a-scythe"
+
+    // He comes at the fighter with both wings beating and the whole weight of the cock behind them, and drives him off the ground he holds.
+    ability "wood-grouse-driving-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=12
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="wood-grouse-cork-pop" specificity=1
+        telegraph at=10 cue="wood-grouse-tail-fanning-and-wings-up" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The wing comes round in a flat beat at a fighter's head, and a fighter hit in the middle of another blow loses it.
+    ability "wood-grouse-wing-scythe" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=8
+            }
+        }
+        telegraph at=0 cue="wood-grouse-hiss-like-a-scythe" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "wood-grouse-wings" slot="jaws" natural=#true {
+        weapon family="grouse-wings" power=2 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "wood-grouse-driving-charge"
+        grants "wood-grouse-wing-scythe"
+    }
+
+    equipment "wood-grouse-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // He is heard before he is seen, a pop like a cork drawn and then a hiss like a scythe on a stone, and then he comes. The buffet does little harm and a great deal to a fighter's feet in the middle of another fight, so keep him off the front rank.
+    species "wood-grouse" body="bird" doctrine="harry" bulk=180 tags="bird skirmisher" mirrors-monster="Wood Grouse" {
+        attribute "might" 9
+        attribute "agility" 13
+        attribute "endurance" 11
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wood-grouse-wings"
+        natural "wood-grouse-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wood-grouse-cork-pop" "a pop like a cork drawn"
+    term "cue" "wood-grouse-tail-fanning-and-wings-up" "the tail fanned and both wings raised"
+    term "cue" "wood-grouse-hiss-like-a-scythe" "a hiss like a scythe on a stone"
+    term "ability" "wood-grouse-driving-charge" "driving charge"
+    term "ability" "wood-grouse-wing-scythe" "wing scythe"
+    term "equipment" "wood-grouse-wings" "wings"
+    term "species" "wood-grouse" "wood grouse" plural="wood grouse"
+}

@@ -572,7 +572,13 @@
    "group_max": 4,
    "resists": [],
    "weak_to": [],
-   "breakable": [],
+   "breakable": [
+    {
+     "part": "body",
+     "drop": null,
+     "disables": []
+    }
+   ],
    "drops": [
     {
      "item": "kiln-wolf-pelt",

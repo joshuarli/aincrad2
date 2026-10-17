@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Ash Raven. A raven of the ash heaps, where the ash melts the snow and a burner's scraps lie. They sit in a row on the lip of a pit and watch a party go by, and they are not hostile to a party that is whole.
+
+world {
+    monster "Ash Raven" {
+        level 23
+        col-min 29700
+        col-max 30900
+        drop "Ash Raven Quill" chance=600 quantity=1
+        drop "Heavy Raven Bill" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "ash-raven-heads-all-turning-one-way"
+    cue "ash-raven-bill-drawn-back"
+    cue "ash-raven-bill-lowering-to-the-face"
+
+    // The stout bill goes in at a wound that is already open, and a wound that has been pecked does not close.
+    ability "ash-raven-bleeder-stab" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="ash-raven-heads-all-turning-one-way" specificity=1
+        telegraph at=10 cue="ash-raven-bill-drawn-back" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // It goes for the eyes of one who is down, and a fighter who has had a peck at the eyes does not see well after.
+    ability "ash-raven-eye-peck" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=30
+            }
+        }
+        telegraph at=0 cue="ash-raven-bill-lowering-to-the-face" specificity=2
+        interrupt by="stagger"
+        cooldown 110
+    }
+
+    equipment "ash-raven-bill" slot="jaws" natural=#true {
+        weapon family="raven-bill" power=4 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "ash-raven-bleeder-stab"
+        grants "ash-raven-eye-peck"
+    }
+
+    equipment "ash-raven-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Do not bleed in front of them. A wound is the call, and then they come at the one who bears it, in numbers; bind it before you fight and keep the hurt out of the front rank.
+    species "ash-raven" body="bird" doctrine="carrion" bulk=110 tags="bird skirmisher" mirrors-monster="Ash Raven" {
+        attribute "might" 8
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ash-raven-bill"
+        natural "ash-raven-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ash-raven-heads-all-turning-one-way" "every black head turning the same way"
+    term "cue" "ash-raven-bill-drawn-back" "the heavy bill drawn back over the shoulder"
+    term "cue" "ash-raven-bill-lowering-to-the-face" "the bill lowering to a fighter's face"
+    term "ability" "ash-raven-bleeder-stab" "bleeder stab"
+    term "ability" "ash-raven-eye-peck" "eye peck"
+    term "equipment" "ash-raven-bill" "heavy bill"
+    term "species" "ash-raven" "ash raven" plural="ash ravens"
+}

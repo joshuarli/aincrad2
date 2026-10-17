@@ -1,0 +1,321 @@
+// Imported from content cards.
+// Ashrack The Standing Bull, lord of floor 21. The elk of the oldest rack on the floor, who stands in the Mouth of the Tall Kiln among the young birch round the bare floor, and has stood there since before the burners, apart, as the old one does. Nothing hunts him and he hunts nothing.
+
+world {
+    pattern "Standing Apart" {
+    }
+
+    pattern "Rack Down" {
+    }
+
+    pattern "The Long Run (Ashrack The Standing Bull)" {
+    }
+
+    pattern "The Lowered Head" {
+    }
+
+    boss "Ashrack The Standing Bull" {
+        location "The Bare Floor"
+        sentinel "Ash Raven"
+        reward "Old Bull Bow"
+        recommended-power 9600
+        xp 7200
+        col 197000
+        raid-min-level 24
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Standing Apart" hp=1814
+        phase 2 below-hp=650 pattern="Rack Down" hp=1814
+        phase 3 below-hp=300 pattern="The Long Run (Ashrack The Standing Bull)" hp=1555
+    }
+}
+
+battle {
+    cue "ashrack-steam-from-both-nostrils"
+    cue "ashrack-head-dropping-to-the-turf"
+    cue "ashrack-forehoof-rising"
+    cue "ashrack-forehoof-raking-the-turf"
+    cue "ashrack-rack-coming-level-with-the-belt"
+    cue "ashrack-forefeet-gathering"
+    cue "ashrack-rack-closing-on-the-trunk"
+    cue "ashrack-head-swinging-low"
+    cue "ashrack-rack-held-low-at-the-run"
+    cue "ashrack-rack-coming-up-from-the-ground"
+    cue "ashrack-head-turning-at-the-wall"
+    cue "ashrack-rack-coming-up-at-the-flank"
+
+    // He does not move; a forehoof comes down on whoever stands within a rack's width, and the rack stays where it was.
+    ability "ashrack-forehoof-drop" tags="melee heavy blunt natural standing-apart" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=12
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=10 cue="ashrack-head-dropping-to-the-turf" specificity=2
+        telegraph at=18 cue="ashrack-forehoof-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The forehoof rakes back along the ground and takes the footing from whoever stands at it.
+    ability "ashrack-turf-scrape" tags="melee skill blunt natural standing-apart" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=6 cue="ashrack-forehoof-raking-the-turf" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    // He goes down the Mouth from end to end with the rack low, and what is in front of him is carried on it until a young trunk stops them both.
+    ability "ashrack-rack-down-charge" tags="melee heavy pointed natural rack-down" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=16 cue="ashrack-rack-coming-level-with-the-belt" specificity=2
+        telegraph at=26 cue="ashrack-forefeet-gathering" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The rack comes up under a fighter who stands against a young birch and holds him there, tines either side of him in the bark.
+    ability "ashrack-trunk-pin" tags="melee heavy pointed natural rack-down" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=140
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=14 cue="ashrack-rack-closing-on-the-trunk" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A sweep of the tines at the knee, from a bull that has charged and turned.
+    ability "ashrack-rack-sweep" tags="melee skill pointed natural rack-down" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="ashrack-head-swinging-low" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The round of the clearing is his and the lap takes the whole of it, front and rear rank alike, with the tines at the height of a shin.
+    ability "ashrack-long-lap" tags="melee area pointed natural the-long-run-ashrack-the-standing-bull" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=12 cue="ashrack-rack-held-low-at-the-run" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The rack is carried at the height of a shin and comes up at the end of the lap, and whoever was passing the flank is the one it finds.
+    ability "ashrack-low-rack-hook" tags="melee heavy pointed natural the-long-run-ashrack-the-standing-bull" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3500 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=56
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=14 cue="ashrack-rack-coming-up-from-the-ground" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // At the end of the lap he turns on the nearest and tosses once, and goes on.
+    ability "ashrack-lap-end-toss" tags="melee skill pointed natural the-long-run-ashrack-the-standing-bull" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="ashrack-head-turning-at-the-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The head goes down to the ground as a bull's does when he feeds, and the flank a hunter passes is where the rack comes up.
+    ability "ashrack-lowered-rake" tags="melee heavy blunt natural the-lowered-head" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=12
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="ashrack-steam-from-both-nostrils" specificity=1
+        telegraph at=10 cue="ashrack-head-dropping-to-the-turf" specificity=2
+        telegraph at=18 cue="ashrack-rack-coming-up-at-the-flank" specificity=3
+        cooldown 240
+    }
+
+    equipment "ashrack-the-standing-bull-rack" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "ashrack-forehoof-drop"
+        grants "ashrack-turf-scrape"
+        grants "ashrack-rack-down-charge"
+        grants "ashrack-trunk-pin"
+        grants "ashrack-rack-sweep"
+        grants "ashrack-long-lap"
+        grants "ashrack-low-rack-hook"
+        grants "ashrack-lap-end-toss"
+        grants "ashrack-lowered-rake"
+    }
+
+    equipment "ashrack-the-standing-bull-forehooves" slot="jaws" natural=#true {
+        weapon family="hoof" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "ashrack-the-standing-bull-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 6
+        }
+    }
+
+    // Steam from both nostrils is the tell, in the coldest place on the floor with the roof's draught coming down the stair. Break the rack and he has nothing of his own left to throw at you, and the long tine comes away whole.
+    species "ashrack-the-standing-bull" body="ox" doctrine="lurk" bulk=9000 tags="beast ox boss fieldboss" {
+        attribute "might" 19
+        attribute "agility" 13
+        attribute "endurance" 18
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 18
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "ashrack-the-standing-bull-rack"
+        natural "ashrack-the-standing-bull-forehooves"
+        natural "ashrack-the-standing-bull-hide"
+        ability "advance"
+    }
+
+    // Does not move; only a forehoof strikes, at whoever is within a rack's width, and steam rises from both nostrils before it falls.
+    doctrine "ashrack-the-standing-bull-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ashrack-forehoof-drop" target="highest(threat)"
+        rule do="ashrack-turf-scrape" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Charges the length of the Mouth with the rack down and pins whoever is in front of him against a young trunk.
+    doctrine "ashrack-the-standing-bull-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ashrack-rack-down-charge" target="highest(threat)"
+        rule do="ashrack-trunk-pin" target="highest(threat)"
+        rule do="ashrack-rack-sweep" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps drop in through the roof for whoever he leaves down; there is no place on the bare floor to stand.
+    doctrine "ashrack-the-standing-bull-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="ashrack-low-rack-hook" target="highest(threat)"
+        rule do="ashrack-lap-end-toss" target="highest(threat)"
+        rule do="ashrack-long-lap"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Ashrack The Standing Bull" species="ashrack-the-standing-bull" sentinel="ash-raven" {
+        phase below=1000 doctrine="ashrack-the-standing-bull-phase-1"
+        phase below=650 doctrine="ashrack-the-standing-bull-phase-2"
+        phase below=300 doctrine="ashrack-the-standing-bull-phase-3" adds=1 per=8
+        pattern "Standing Apart" tag="standing-apart"
+        pattern "Rack Down" tag="rack-down"
+        pattern "The Long Run (Ashrack The Standing Bull)" tag="the-long-run-ashrack-the-standing-bull"
+        pattern "The Lowered Head" tag="the-lowered-head"
+        drop part="horns" item="Ashrack's Long Tine"
+    }
+}
+
+text {
+    term "cue" "ashrack-steam-from-both-nostrils" "steam breathed from both nostrils"
+    term "cue" "ashrack-head-dropping-to-the-turf" "the head dropping toward the turf"
+    term "cue" "ashrack-forehoof-rising" "a forehoof rising under the lowered brow"
+    term "cue" "ashrack-forehoof-raking-the-turf" "a forehoof raking the turf back"
+    term "cue" "ashrack-rack-coming-level-with-the-belt" "the rack coming down level with a fighter's belt"
+    term "cue" "ashrack-forefeet-gathering" "the forefeet gathering under the chest"
+    term "cue" "ashrack-rack-closing-on-the-trunk" "the rack closing in on a young trunk with a fighter before it"
+    term "cue" "ashrack-head-swinging-low" "the head swinging low and sideways"
+    term "cue" "ashrack-rack-held-low-at-the-run" "the rack held low at the run"
+    term "cue" "ashrack-rack-coming-up-from-the-ground" "the rack coming up from the ground at the flank"
+    term "cue" "ashrack-head-turning-at-the-wall" "the head turning at the wall of birch"
+    term "cue" "ashrack-rack-coming-up-at-the-flank" "the rack coming up from the turf at the flank"
+    term "ability" "ashrack-forehoof-drop" "forehoof drop"
+    term "ability" "ashrack-turf-scrape" "turf scrape"
+    term "ability" "ashrack-rack-down-charge" "rack down charge"
+    term "ability" "ashrack-trunk-pin" "trunk pin"
+    term "ability" "ashrack-rack-sweep" "rack sweep"
+    term "ability" "ashrack-long-lap" "long lap"
+    term "ability" "ashrack-low-rack-hook" "low rack hook"
+    term "ability" "ashrack-lap-end-toss" "lap-end toss"
+    term "ability" "ashrack-lowered-rake" "lowered rake"
+    term "equipment" "ashrack-the-standing-bull-rack" "rack"
+    term "equipment" "ashrack-the-standing-bull-forehooves" "forehooves"
+    term "species" "ashrack-the-standing-bull" "ashrack the standing bull" plural="standing bulls"
+}

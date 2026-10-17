@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Stump Owl. A brown owl that lives in the broken tops of the stems of Peeled Row, in a hole the black woodpecker began. It sits in its hole through the day, and nobody sees it until it has struck.
+
+world {
+    monster "Stump Owl" {
+        level 24
+        col-min 29900
+        col-max 31300
+        drop "Owl Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "stump-owl-dark-hole-in-the-stump"
+    cue "stump-owl-soft-wings-opening"
+    cue "stump-owl-round-head-turning"
+
+    // It comes out of the hole with no sound at all and strikes the last fighter in the file, and the first the party knows is the fighter's cry.
+    ability "stump-owl-rear-rank-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=30
+            }
+        }
+        telegraph at=0 cue="stump-owl-dark-hole-in-the-stump" specificity=1
+        telegraph at=10 cue="stump-owl-soft-wings-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // A rake from the hollow's mouth at whoever passes it, the curved black talons dragged back as the owl goes in.
+    ability "stump-owl-hollow-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=5 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="stump-owl-round-head-turning" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "stump-owl-talons" slot="jaws" natural=#true {
+        weapon family="owl-talons" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "stump-owl-rear-rank-drop"
+        grants "stump-owl-hollow-rake"
+    }
+
+    equipment "stump-owl-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It takes the last of the party, so keep the rank at the back guarded and do not let a wounded fighter lag. A hole in a dead stem with white droppings under it is a stump owl's.
+    species "stump-owl" body="bird" doctrine="harry" bulk=100 tags="bird skirmisher" mirrors-monster="Stump Owl" {
+        attribute "might" 8
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stump-owl-talons"
+        natural "stump-owl-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stump-owl-dark-hole-in-the-stump" "the dark of a hole in a dead stem"
+    term "cue" "stump-owl-soft-wings-opening" "soft broad wings opening without a sound"
+    term "cue" "stump-owl-round-head-turning" "the round head turning all the way round"
+    term "ability" "stump-owl-rear-rank-drop" "rear rank drop"
+    term "ability" "stump-owl-hollow-rake" "hollow rake"
+    term "equipment" "stump-owl-talons" "talons"
+    term "species" "stump-owl" "stump owl" plural="stump owls"
+}

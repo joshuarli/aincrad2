@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Pond Mink. The mink that lives in a hole in the bank of a pond and raids the burners' fish traps for what is in them. It is long, low and quick, and it is under the bank again before a blow comes down where it was.
+
+world {
+    monster "Pond Mink" {
+        level 23
+        col-min 29700
+        col-max 30900
+        drop "Mink Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "pond-mink-head-out-of-the-bank"
+    cue "pond-mink-jaws-opening"
+    cue "pond-mink-whiskers-forward"
+
+    // It comes out of the bank at the height of a calf and its teeth go in to the bone, and the bite is out again before the blow that answers it.
+    ability "pond-mink-bank-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=72
+            }
+        }
+        telegraph at=0 cue="pond-mink-head-out-of-the-bank" specificity=1
+        telegraph at=8 cue="pond-mink-jaws-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The small quick bite that has the fish out of a burner's trap, aimed at a hand that is in the way.
+    ability "pond-mink-trap-nip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=32
+            }
+        }
+        telegraph at=0 cue="pond-mink-whiskers-forward" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "pond-mink-teeth" slot="jaws" natural=#true {
+        weapon family="mink-teeth" power=3 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "pond-mink-bank-bite"
+        grants "pond-mink-trap-nip"
+    }
+
+    equipment "pond-mink-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It lands one bite and goes, then comes again when it can: do not chase it down the bank. A blow in the moment it has bitten finds it; a blow in the moment after finds only the bank.
+    species "pond-mink" body="tailed-quadruped" doctrine="harry" bulk=120 tags="beast tailed-quadruped skirmisher" mirrors-monster="Pond Mink" {
+        attribute "might" 8
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pond-mink-teeth"
+        natural "pond-mink-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pond-mink-head-out-of-the-bank" "a long dark head coming out of the bank"
+    term "cue" "pond-mink-jaws-opening" "the jaws opening along the fighter's calf"
+    term "cue" "pond-mink-whiskers-forward" "the whiskers pushed forward over the bank"
+    term "ability" "pond-mink-bank-bite" "bank bite"
+    term "ability" "pond-mink-trap-nip" "trap nip"
+    term "equipment" "pond-mink-teeth" "teeth"
+    term "species" "pond-mink" "pond mink" plural="pond minks"
+}

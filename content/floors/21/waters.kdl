@@ -1,0 +1,305 @@
+pack "world"
+
+item "Burn Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 118
+    sell-price 118
+}
+
+fish "Burn Minnow" {
+}
+
+item "Cut Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1045
+    sell-price 1045
+}
+
+fish "Cut Roach" {
+}
+
+item "Cut Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1180
+    sell-price 1180
+}
+
+fish "Cut Crucian" {
+}
+
+item "Burn Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4690
+    sell-price 4690
+}
+
+fish "Burn Trout" {
+}
+
+item "Held Perch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3990
+    sell-price 3990
+}
+
+fish "Held Perch" {
+}
+
+item "Held Pike" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 5480
+    sell-price 5480
+}
+
+fish "Held Pike" {
+    raw-risk "food-poisoned"
+}
+
+item "The Thaw Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 111900
+    sell-price 111900
+}
+
+fish "The Thaw Trout" {
+    named #true
+    strength 950
+    lore "Pitchfall says it is so old and so slow that it lies in the pool at First Thaw whether the Burn runs sweet or not, and rises to the sap on the sap-run morning."
+}
+
+item "The Slab Bream" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 111900
+    sell-price 111900
+}
+
+fish "The Slab Bream" {
+    named #true
+    strength 950
+    lore "The Held Water says it lies under the wall of the Tall Kiln in the deepest place, as broad as a door, in water that does not freeze."
+}
+
+water "The Burn" {
+    location "Pitchfall"
+    describe "The stream that rises as a spring at First Thaw and runs down past Pitchfall to the Skinned Pond, clear over granite gravel and cold enough to numb a hand, and faintly sweet below the tapped slope on the morning of the sap-run. What lives in it lives on mayflies, caddis and midge larvae, and the pool at its head stays open in the hardest frost."
+    stock-per-day 100
+    named-fish "The Thaw Trout"
+    catch "Burn Minnow" weight=560 min-proficiency=0
+    catch "Burn Trout" weight=439 min-proficiency=480 from-hour=5 to-hour=10
+    catch "The Thaw Trout" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="clear" bait="Sap Bait"
+}
+
+water "The Cuts" {
+    location "Flood Meadow"
+    describe "The straight-sided canals the beavers cut across the sedge of the second pond's bed, brown, still and deeper than they look, choked with lily and pondweed. The crucian lie in the mud through the winter without air, and the roach come up to the lily leaves at dusk."
+    stock-per-day 90
+    catch "Cut Roach" weight=600 min-proficiency=0 from-hour=17 to-hour=22
+    catch "Cut Crucian" weight=400 min-proficiency=350
+}
+
+water "The Held Water" {
+    location "Third Dam"
+    describe "The deepest and coldest pond on the floor, held back by the Third Dam and fished from its crown: alder carr at the shore, the drip from the roof falling in it all day, and under the wall of the Tall Kiln a black pool that does not freeze. The pike lie in it on perch, roach and crucian, and come up the Burn into the sedge when they spawn."
+    stock-per-day 80
+    named-fish "The Slab Bream"
+    catch "Held Perch" weight=520 min-proficiency=0
+    catch "Held Pike" weight=479 min-proficiency=650 from-hour=4 to-hour=9
+    catch "The Slab Bream" weight=1 min-proficiency=950 from-hour=21 to-hour=3 bait="Lily Root Bait"
+}
+
+battle {
+    cue "thaw-trout-rises-to-the-sap"
+
+    status "work-the-thaw-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-thaw-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="thaw-trout-rises-to-the-sap" specificity=1
+        telegraph at=12 cue="thaw-trout-rises-to-the-sap" specificity=2
+        telegraph at=24 cue="thaw-trout-rises-to-the-sap" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-thaw-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "thaw-trout-slides-under-the-ice-shelf"
+
+    status "work-the-thaw-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-thaw-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="thaw-trout-slides-under-the-ice-shelf" specificity=1
+        telegraph at=12 cue="thaw-trout-slides-under-the-ice-shelf" specificity=2
+        telegraph at=24 cue="thaw-trout-slides-under-the-ice-shelf" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-thaw-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "thaw-trout-turns-in-the-spring-pool"
+
+    status "work-the-thaw-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-thaw-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="thaw-trout-turns-in-the-spring-pool" specificity=1
+        telegraph at=12 cue="thaw-trout-turns-in-the-spring-pool" specificity=2
+        telegraph at=24 cue="thaw-trout-turns-in-the-spring-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-thaw-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-thaw-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-thaw-trout-phase-1"
+        ability "work-the-thaw-trout-phase-2"
+        ability "work-the-thaw-trout-phase-3"
+    }
+
+    work-bout "work-the-thaw-trout" kind="line" title="The Thaw Trout" worker="work-worker" challenge="work-the-thaw-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Thaw Trout" {
+        grades 30 50 70 90
+
+        phase "the trout rising to the sap" ability="work-the-thaw-trout-phase-1" response="work-give-line" cue="thaw-trout-rises-to-the-sap" mishap="work-the-thaw-trout-line-fouled"
+
+        phase "the trout under the shelf of ice" ability="work-the-thaw-trout-phase-2" response="work-turn-the-fish" cue="thaw-trout-slides-under-the-ice-shelf" mishap="work-the-thaw-trout-line-snagged"
+
+        phase "the trout in the spring pool" ability="work-the-thaw-trout-phase-3" response="work-strike" cue="thaw-trout-turns-in-the-spring-pool" mishap="work-the-thaw-trout-hook-slipped"
+    }
+
+    cue "slab-bream-lifts-off-the-mud"
+
+    status "work-the-slab-bream-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-slab-bream-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="slab-bream-lifts-off-the-mud" specificity=1
+        telegraph at=12 cue="slab-bream-lifts-off-the-mud" specificity=2
+        telegraph at=24 cue="slab-bream-lifts-off-the-mud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-slab-bream-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "slab-bream-lies-against-the-wall"
+
+    status "work-the-slab-bream-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-slab-bream-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="slab-bream-lies-against-the-wall" specificity=1
+        telegraph at=12 cue="slab-bream-lies-against-the-wall" specificity=2
+        telegraph at=24 cue="slab-bream-lies-against-the-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-slab-bream-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "slab-bream-rolls-flat-in-the-pool"
+
+    status "work-the-slab-bream-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-slab-bream-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="slab-bream-rolls-flat-in-the-pool" specificity=1
+        telegraph at=12 cue="slab-bream-rolls-flat-in-the-pool" specificity=2
+        telegraph at=24 cue="slab-bream-rolls-flat-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-slab-bream-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-slab-bream" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-slab-bream-phase-1"
+        ability "work-the-slab-bream-phase-2"
+        ability "work-the-slab-bream-phase-3"
+    }
+
+    work-bout "work-the-slab-bream" kind="line" title="The Slab Bream" worker="work-worker" challenge="work-the-slab-bream" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Slab Bream" {
+        grades 30 50 70 90
+
+        phase "the bream lifting off the mud" ability="work-the-slab-bream-phase-1" response="work-give-line" cue="slab-bream-lifts-off-the-mud" mishap="work-the-slab-bream-line-fouled"
+
+        phase "the bream against the kiln wall" ability="work-the-slab-bream-phase-2" response="work-turn-the-fish" cue="slab-bream-lies-against-the-wall" mishap="work-the-slab-bream-line-snagged"
+
+        phase "the bream rolling flat" ability="work-the-slab-bream-phase-3" response="work-strike" cue="slab-bream-rolls-flat-in-the-pool" mishap="work-the-slab-bream-hook-slipped"
+    }
+
+}

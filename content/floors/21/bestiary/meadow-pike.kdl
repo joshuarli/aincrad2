@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Meadow Pike. A pike as long as a man's arm and reckless in the month of spawning, lying across a ford in the flooded sedge. The first sign of it is the sedge parting in a line against the current.
+
+world {
+    monster "Meadow Pike" {
+        level 24
+        col-min 29900
+        col-max 31300
+        drop "Pike Skin" chance=600 quantity=1
+        drop "Pike Tooth" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "meadow-pike-sedge-parting-against-the-current"
+    cue "meadow-pike-long-jaw-rising"
+    cue "meadow-pike-sedge-whipping"
+
+    // It takes the leg in its jaws, the needle teeth set inward, and what it has taken it does not give up while it lives.
+    ability "meadow-pike-ford-hold" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=100
+            }
+        }
+        telegraph at=0 cue="meadow-pike-sedge-parting-against-the-current" specificity=1
+        telegraph at=14 cue="meadow-pike-long-jaw-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // With a leg in its jaws it thrashes, and the teeth that hold it open the leg as they hold.
+    ability "meadow-pike-thrash" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="meadow-pike-sedge-whipping" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "meadow-pike-jaws" slot="jaws" natural=#true {
+        weapon family="pike-jaws" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "meadow-pike-ford-hold"
+        grants "meadow-pike-thrash"
+    }
+
+    equipment "meadow-pike-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The grip opens to a blow on the head and to nothing else, so fight the head and not the body. Do not wade the ford at Bitten Ford in the thaw if there is a way round.
+    species "meadow-pike" body="fish" doctrine="lurk" bulk=300 tags="fish ambusher" mirrors-monster="Meadow Pike" {
+        attribute "might" 13
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "meadow-pike-jaws"
+        natural "meadow-pike-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "meadow-pike-sedge-parting-against-the-current" "the sedge parting in a line against the current"
+    term "cue" "meadow-pike-long-jaw-rising" "a long flat jaw rising at a wading leg"
+    term "cue" "meadow-pike-sedge-whipping" "the sedge whipping round the pike's body"
+    term "ability" "meadow-pike-ford-hold" "ford hold"
+    term "ability" "meadow-pike-thrash" "thrash"
+    term "equipment" "meadow-pike-jaws" "jaws"
+    term "species" "meadow-pike" "meadow pike" plural="meadow pike"
+}

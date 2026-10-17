@@ -33,6 +33,7 @@ dwelling "The Seasoner's House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "The house built along the end of the Bark Loft, where peeled sheets are laid flat in tiers to season, with a hearth on the flue of the loft's stove, a rack across the roof-tree for hides and a bench along the wall that the tiers lean on."
     drawback "The sheets are turned and re-tiered every dawn, and the tiers creak through the wall whenever one is moved."
@@ -48,6 +49,7 @@ dwelling "The Slipped Clay House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The house at the head of the street, built of the clay lining that slid in the first kiln and was dug out of the water afterwards, with a cellar cut into the till, a kitchen on a hearth of fitted granite and a bench under the south window that looks down the street to the Pit."
     drawback "The clay never dried through, and in the wet months the north wall sweats a grey water that smells faintly of tar."

@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Girdle Vole. The small grey vole that gnaws young birch and rowan round and kills the stem, met a few at a time under the snow in most winters. Every fourth winter or so is a vole year, and then the crust is hollow with their runs and they come up twenty at a time.
+
+world {
+    monster "Girdle Vole" {
+        level 23
+        col-min 29700
+        col-max 30900
+        drop "Vole Down" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "girdle-vole-crust-sagging"
+    cue "girdle-vole-grey-backs-rising"
+    cue "girdle-vole-runs-converging"
+
+    // The crust goes in a ring round a fighter's feet and a rank of voles comes up through it together, each one a nip.
+    ability "girdle-vole-crust-burst" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=3 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="girdle-vole-crust-sagging" specificity=1
+        telegraph at=10 cue="girdle-vole-grey-backs-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // They go round a leg the way they go round a young stem, ring after ring of small bites, and a stem girdled all the way round does not live.
+    ability "girdle-vole-ankle-girdle" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=40
+            }
+        }
+        telegraph at=0 cue="girdle-vole-runs-converging" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "girdle-vole-teeth" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "girdle-vole-crust-burst"
+        grants "girdle-vole-ankle-girdle"
+    }
+
+    equipment "girdle-vole-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A swarm is thinned by the flanks, and the front cluster is the one that finds the way: break it and the rest are slow to find a fighter. Keep to ground the crust has not undermined and do not stand still in a run.
+    species "girdle-vole" body="swarm" doctrine="mob" bulk=300 tags="swarm swarm" mirrors-monster="Girdle Vole" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "girdle-vole-teeth"
+        natural "girdle-vole-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "girdle-vole-crust-sagging" "the snow crust sagging in a ring round the fighter's boots"
+    term "cue" "girdle-vole-grey-backs-rising" "grey backs rising in the cracks of the crust"
+    term "cue" "girdle-vole-runs-converging" "the runs in the snow converging on one boot"
+    term "ability" "girdle-vole-crust-burst" "crust burst"
+    term "ability" "girdle-vole-ankle-girdle" "ankle girdle"
+    term "equipment" "girdle-vole-teeth" "teeth"
+    term "species" "girdle-vole" "girdle vole" plural="girdle voles"
+}

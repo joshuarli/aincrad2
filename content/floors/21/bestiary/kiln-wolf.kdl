@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Kiln Wolf. The wolf of the kiln pits, which stay warm for a week after the fire is out and have tar on their floors. It comes out of the cooled pit in a line with its legs black to the hock, and every bite it lands leaves a smear of tar.
+
+world {
+    monster "Kiln Wolf" {
+        level 24
+        col-min 29900
+        col-max 31300
+        drop "Kiln Wolf Pelt" chance=600 quantity=1
+        drop "Kiln Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "kiln-wolf-line-rising-out-of-the-pit"
+    cue "kiln-wolf-line-straightening"
+    cue "kiln-wolf-black-hocks-bunching"
+
+    // The line comes out of the pit at a run, one behind another, and the first wolf's teeth are the end of a line of five.
+    ability "kiln-wolf-pit-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "tarred" ticks=108
+            }
+        }
+        telegraph at=0 cue="kiln-wolf-line-rising-out-of-the-pit" specificity=1
+        telegraph at=14 cue="kiln-wolf-line-straightening" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It goes low for the leg with legs that are black to the hock, and what it touches is tarred.
+    ability "kiln-wolf-black-hock-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "tarred" ticks=128
+            }
+        }
+        telegraph at=0 cue="kiln-wolf-black-hocks-bunching" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "kiln-wolf-fangs" slot="jaws" natural=#true {
+        weapon family="tar-fangs" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "kiln-wolf-pit-rush"
+        grants "kiln-wolf-black-hock-bite"
+    }
+
+    equipment "kiln-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Its bite tars a fighter, which slows the feet; the line is long and straight, and a flask thrown into it catches the line and its fur. A pelt that was not burned is worth more than three that were, so take them with the steel.
+    species "kiln-wolf" body="quadruped" doctrine="wolf-pack" bulk=900 tags="beast quadruped packhunter" mirrors-monster="Kiln Wolf" {
+        attribute "might" 13
+        attribute "agility" 14
+        attribute "endurance" 13
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "kiln-wolf-fangs"
+        natural "kiln-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "kiln-wolf-line-rising-out-of-the-pit" "a line of black-legged wolves rising out of a cooled pit"
+    term "cue" "kiln-wolf-line-straightening" "the line drawing out straight, one wolf behind the next"
+    term "cue" "kiln-wolf-black-hocks-bunching" "the black hocks bunching under the flank"
+    term "ability" "kiln-wolf-pit-rush" "pit rush"
+    term "ability" "kiln-wolf-black-hock-bite" "black hock bite"
+    term "equipment" "kiln-wolf-fangs" "tar-black teeth"
+    term "species" "kiln-wolf" "kiln wolf" plural="kiln wolves"
+}

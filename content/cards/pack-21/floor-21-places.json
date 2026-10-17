@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "the-char-floor-ash-cache"
+   ],
    "holds": "The way on is the one clay plug that is dry and pale."
   },
   {
@@ -84,7 +86,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "the-post-ring-rowan-box"
+   ],
    "holds": "The way on is the door the rowan post hangs over."
   },
   {

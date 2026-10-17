@@ -1,0 +1,243 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 21 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "pitch-lint-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Pitch-Lint Bandage" qty=2
+    difficulty 375
+    minutes 50
+    ingredient-of "greens" 1
+    fuel "wood" 3
+    fuel "fibre" 4
+    in-book "Red Hide and Tar"
+}
+
+recipe "cowberry-sap-cordial" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Sap Cordial" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "fruit" 1
+    ingredient-of "sweet" 1
+    fuel "wood" 1
+    in-book "Sap, Rowan and Cup"
+}
+
+recipe "pollen-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Pollen Vinegar Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "fruit" 1
+    fuel "wood" 1
+    in-book "Sap, Rowan and Cup"
+}
+
+recipe "pollen-dust-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Pollen Dust Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "sweet" 1
+    ingredient-of "spice" 1
+    fuel "wood" 1
+    in-book "Sap, Rowan and Cup"
+}
+
+recipe "kiln-tar-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Kiln Tar Flask" qty=2
+    difficulty 400
+    minutes 55
+    fuel "wood" 4
+    part "pot" 1
+    in-book "Sap, Rowan and Cup"
+}
+
+recipe "bark-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bark Smoke Pot" qty=2
+    difficulty 385
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+    in-book "Sap, Rowan and Cup"
+}
+
+recipe "make-burners-felling-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Burner's Felling Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-peelers-spud" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Peeler's Spud" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-burners-vent-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Burner's Vent Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-bark-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Bark Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-birch-stave-bow" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Birch Stave Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-tar-paddle" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Tar Paddle" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-door-plate-mallet" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Door-Plate Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-burl-club" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Burl Club" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron by the Count"
+}
+
+recipe "make-red-elk-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Red Elk Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Red Hide and Tar"
+}
+
+recipe "make-tar-curried-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tar-Curried Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Red Hide and Tar"
+}
+
+pages "Iron by the Count" {
+    teaches "make-burners-felling-axe"
+    teaches "make-peelers-spud"
+    teaches "make-burners-vent-hook"
+    teaches "make-bark-knife"
+    teaches "make-birch-stave-bow"
+    teaches "make-tar-paddle"
+    teaches "make-door-plate-mallet"
+    teaches "make-burl-club"
+}
+
+pages "Red Hide and Tar" {
+    teaches "pitch-lint-bandage"
+    teaches "make-red-elk-bracers"
+    teaches "make-tar-curried-leggings"
+}
+
+pages "Sap, Rowan and Cup" {
+    teaches "cowberry-sap-cordial"
+    teaches "pollen-vinegar-antidote"
+    teaches "pollen-dust-tonic"
+    teaches "kiln-tar-flask"
+    teaches "bark-smoke-pot"
+}
+

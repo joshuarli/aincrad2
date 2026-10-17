@@ -1,0 +1,186 @@
+pack "world"
+
+item "Iron by the Count" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 11700
+    sell-price 2925
+}
+
+book "Iron by the Count" {
+    craft "smithing"
+    teaches "make-pit-door-halberd"
+    teaches "make-tar-edge-sword"
+    teaches "make-sap-run-hatchet"
+    teaches "make-tine-tipped-spear"
+    teaches "make-hooded-kiln-lamp"
+    teaches "fit-door-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="pitchfall-general"
+    price 11700
+}
+
+item "Red Hide and Tar" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8200
+    sell-price 2050
+}
+
+book "Red Hide and Tar" {
+    craft "tailoring"
+    teaches "make-roe-hide-jerkin"
+    teaches "make-bark-plank-cap"
+    teaches "make-elk-hide-gloves"
+    teaches "make-peelers-bark-cap"
+    min-proficiency 0
+    from how="shop" id="pitchfall-general"
+    price 8200
+}
+
+item "The Spile House Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7020
+    sell-price 1755
+}
+
+book "The Spile House Table" {
+    craft "cooking"
+    teaches "bark-baked-perch"
+    teaches "roe-with-cowberry"
+    teaches "bark-bread"
+    teaches "dried-boletes"
+    teaches "hare-in-rowan-jelly"
+    teaches "crucian-and-turnip-pottage"
+    teaches "carr-hen-with-cherries"
+    teaches "pike-in-pollen-crust"
+    teaches "burn-trout-in-sap"
+    teaches "the-sap-run-table"
+    min-proficiency 0
+    from how="shop" id="pitchfall-general"
+    price 7020
+}
+
+item "Sap, Rowan and Cup" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8190
+    sell-price 2047
+}
+
+book "Sap, Rowan and Cup" {
+    craft "mixing"
+    teaches "sap-wine"
+    teaches "rowan-cup"
+    teaches "make-thaw-salve"
+    min-proficiency 0
+    from how="shop" id="pitchfall-general"
+    price 8190
+}
+
+item "The Chain's Three Waters" {
+    rarity "common"
+    kind "book"
+    buy-price 4680
+    sell-price 1170
+}
+
+book "The Chain's Three Waters" {
+    fact "The Burn is in Pitchfall and begins a fresh day with one hundred catches."
+    fact "Burn minnow takes any bait at any hour, and Burn trout bites between hours 5 and 10."
+    fact "The Thaw Trout takes sap bait on a clear morning between hours 5 and 9."
+    fact "The Cuts are in Flood Meadow and begin a fresh day with ninety catches, and cut roach comes up to the line between hours 17 and 22."
+    fact "Cut crucian takes any bait at any hour."
+    fact "The Held Water is in Third Dam and begins a fresh day with eighty catches."
+    fact "Held perch takes any bait at any hour, and held pike bites between hours 4 and 9."
+    fact "The Slab Bream takes lily root bait and no other, between hours 21 and 3."
+    fact "Neither The Thaw Trout nor The Slab Bream can be held on any rod but Burner's Long Rod."
+    fact "Birch hare lies out in Peeled Row all year, and carr hen keeps to the alders of the Held Water in autumn."
+    fact "Meadow roe grazes Flood Meadow at any hour of day, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="pitchfall-general"
+    price 4680
+}
+
+item "A Hook for the Vent" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Hook for the Vent" {
+    craft "smithing"
+    teaches "make-burners-long-hook"
+    min-proficiency 760
+    from how="quest" id="hides-for-the-raft-lashings"
+}
+
+item "Birch and Tar" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Birch and Tar" {
+    craft "carpentry"
+    teaches "shape-birch-haft"
+    teaches "make-burl-head-maul"
+    teaches "make-tarred-bark-table"
+    teaches "make-spile-rod"
+    teaches "make-burners-long-rod"
+    teaches "make-gap-fletch-bow"
+    teaches "make-locked-rack-mantel"
+    teaches "make-plate-stone-lamp"
+    min-proficiency 760
+    from how="chest" id="kilnside-hollow-birch"
+    copies 1
+}
+
+item "Scute and Hood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Scute and Hood" {
+    craft "tailoring"
+    teaches "make-scute-faced-jerkin"
+    teaches "make-wolf-pelt-hood"
+    min-proficiency 760
+    from how="chest" id="first-thaw-moss-ledge"
+    copies 1
+}
+
+item "Tine and Pick" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Tine and Pick" {
+    craft "smithing"
+    teaches "make-rack-tine-pick"
+    min-proficiency 760
+    from how="chest" id="the-post-ring-rowan-box"
+    copies 2
+}
+
+item "The Standing Bull" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Standing Bull" {
+    craft "smithing"
+    teaches "make-long-tine-spear"
+    min-proficiency 890
+    from how="find" id="The Bare Floor"
+    copies 1
+}
