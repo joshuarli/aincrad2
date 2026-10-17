@@ -108,7 +108,7 @@ A technique, of a weapon type or of a creature's own body.
 - `name` (string): what it is when nobody knows its name: "rapid diagonal cut".
 - `known_as` (string or null): the name it is known by once learned: "Slant". Null for plain attacks.
 - `user` (string): the weapon type that grants it, or `natural` for a creature's own.
-- `kind` (one of `basic`, `skill`, `heavy`, `area`, `defensive`, `mobility`, `utility`)
+- `kind` (one of `basic`, `skill`, `heavy`, `area`, `defensive`, `mobility`, `utility`, `ultimate`): `ultimate` is a held weapon type's last word, and a held weapon type (one with a move that asks for skill) has exactly one: `min_proficiency` 900, `interruptible` true, at least three tells, `damage` 2000 to 3200 (a front rank at the low end, one target at the high), and, as the others are, the look-alike of its heaviest skill. It is paid for in the fight and used once a fight, which the import writes. A creature has none.
 - `channel` (damage kind or null)
 - `damage` (u16): damage as permille of the weapon's ordinary blow; 0 for a technique that does none.
 - `accuracy` (i8)

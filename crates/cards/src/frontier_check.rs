@@ -306,7 +306,8 @@ fn technique(check: &Check, part: &str, floor: &Floor, creature: &MonsterCard, c
     if !begins_with_name(&card.id, &creature.id) { wrong(format!("its id does not begin with the name of {}, which uses it", creature.id)); }
     if card.known_as.is_some() || card.user != "natural" || card.min_proficiency != 0 { wrong("a creature's move has `known_as` null, `user` natural and `min_proficiency` 0".to_owned()); }
     if card.damage > 0 && card.channel.is_none() { wrong("does damage and names no channel".to_owned()); }
-    let damage = match card.kind { MoveKind::Basic => Some((1000, 1000)), MoveKind::Skill => Some((1300, 1800)), MoveKind::Heavy => Some((2400, 3600)), MoveKind::Area => Some((900, 1500)), MoveKind::Defensive | MoveKind::Mobility | MoveKind::Utility => None };
+    let damage = match card.kind { MoveKind::Basic => Some((1000, 1000)), MoveKind::Skill => Some((1300, 1800)), MoveKind::Heavy => Some((2400, 3600)), MoveKind::Area => Some((900, 1500)), MoveKind::Defensive | MoveKind::Mobility | MoveKind::Utility | MoveKind::Ultimate => None };
+    if card.kind == MoveKind::Ultimate { wrong("an ultimate is a held weapon's last word, not a creature's".to_owned()); }
     if let Some(range) = damage && card.damage != 0 && !within(card.damage, range) { wrong(format!("damage {} is outside {}..{} for its kind", card.damage, range.0, range.1)); }
     for (what, value, range) in [("startup", card.startup, (6, 36)), ("active", card.active, (1, 3)), ("recovery", card.recovery, (12, 44)), ("stamina", card.stamina, (0, 30)), ("cooldown", card.cooldown, (0, 600))] {
         if !within(value, range) { wrong(format!("{what} {value} is outside {}..{}", range.0, range.1)); }

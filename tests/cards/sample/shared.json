@@ -4,7 +4,7 @@
     {
       "card": "weapon-type", "id": "estoc", "name": "estoc", "plural": "estocs", "hands": 1, "reach": "medium",
       "channels": ["pierce"], "identity": "Fast and exact, with little behind it: wins by never being where the answer lands.",
-      "basic_move": "estoc-thrust", "moves": ["estoc-thrust", "linear-lunge"], "first_floor": 1
+      "basic_move": "estoc-thrust", "moves": ["estoc-thrust", "linear-lunge", "star-lunge"], "first_floor": 1
     },
     {
       "card": "move", "id": "estoc-thrust", "name": "quick thrust", "known_as": null, "user": "estoc", "kind": "basic",
@@ -22,6 +22,19 @@
         { "at": 7, "cue": "estoc-glow", "looks_like": "pale light gathering along a thin blade", "specificity": 3 }
       ],
       "lookalike_of": null, "verbs": ["transfixed", "ran through", "drove a point into"], "description": "One long step and the whole arm behind the point."
+    },
+    {
+      "card": "move", "id": "star-lunge", "name": "long running lunge", "known_as": "Star Lunge", "user": "estoc", "kind": "ultimate",
+      "channel": "pierce", "damage": 2800, "accuracy": 24, "startup": 24, "active": 2, "recovery": 44, "stamina": 26, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 900, "interruptible": true,
+      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 200 }],
+      "tells": [
+        { "at": 0, "cue": "point-drawn-back", "looks_like": "a point drawn back to the shoulder", "specificity": 1 },
+        { "at": 16, "cue": "estoc-run-up", "looks_like": "the back foot digging in for a running start", "specificity": 2 },
+        { "at": 20, "cue": "estoc-star", "looks_like": "a pale point of light at the tip of the blade", "specificity": 3 }
+      ],
+      "lookalike_of": "linear-lunge", "verbs": ["transfixed", "ran through", "drove a point into"],
+      "description": "The estoc's last word: a running lunge that starts as a linear lunge and does not stop where that one does."
     },
     {
       "card": "status", "id": "chilled", "name": "chilled", "tags": ["cold"], "duration": 200,

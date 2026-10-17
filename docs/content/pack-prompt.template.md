@@ -142,9 +142,10 @@ Things that belong to no one floor.
   (first found on Floor 10, by way of the curved sword), and claws or a whip if you want
   more. Add only those the inventory lacks and the floors of this request need. Say on
   which floor of this request each first appears.
-- **Moves for each weapon type**: 7 to 10 each. One basic attack, one aimed attack that
+- **Moves for each weapon type**: 8 to 11 each. One basic attack, one aimed attack that
   can be placed on a body part, one defensive or parting move, and 4 to 7 sword skills
-  with rising `min_proficiency`. Give every skill tells. Within and across weapon types,
+  with rising `min_proficiency`, and then the weapon's one `ultimate` (its last word,
+  `min_proficiency` 900, the look-alike of its heaviest skill). Give every skill tells. Within and across weapon types,
   write several look-alike pairs.
 - **Body plans** for creature shapes the inventory lacks; each creature needs a plan, and
   a shape no plan fits needs a new one.

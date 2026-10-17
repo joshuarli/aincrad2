@@ -242,7 +242,7 @@ pub struct ArmorCard {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum MoveKind { Basic, Skill, Heavy, Area, Defensive, Mobility, Utility }
+pub enum MoveKind { Basic, Skill, Heavy, Area, Defensive, Mobility, Utility, Ultimate }
 
 /// One step of what an onlooker sees before a technique lands.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -909,6 +909,11 @@ impl Inventory {
     pub fn has(&self, kind: Kind, id: &str) -> bool { self.entries.get(&kind).is_some_and(|list| list.iter().any(|(known, _)| known == id)) }
 }
 
+/// The skill a weapon's ultimate asks for, permille: the top of it.
+const ULTIMATE_PROFICIENCY: u16 = 900;
+/// The damage of an ultimate, permille of an ordinary blow: a single target at the top, a front rank at the bottom.
+const ULTIMATE_DAMAGE: std::ops::RangeInclusive<u16> = 2000..=3200;
+
 /// The written format of a pack part, field by field, as the prompt shows it. It is
 /// hand-kept beside the Rust card types; a test fails when it lacks a card kind or a field.
 const FORMAT: &str = include_str!("../../../docs/content/card-format.md");
@@ -961,6 +966,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
     }
 
     let known = |kind: Kind, id: &str| defined.contains_key(&(kind, id.to_owned())) || have.has(kind, id);
+    let moves: HashMap<&str, &MoveCard> = parts.iter().flat_map(|part| &part.cards).filter_map(|card| match card { Card::Move(card) => Some((card.id.as_str(), card)), _ => None }).collect();
     let parts_of = |plan: &str| -> Option<Vec<&str>> {
         parts.iter().flat_map(|part| &part.cards).find_map(|card| match card { Card::BodyPlan(card) if card.id == plan => Some(card.parts.iter().map(|part| part.id.as_str()).collect()), _ => None })
     };
@@ -1044,6 +1050,11 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     if card.channels.is_empty() { wrong(own.0, own.1, "deals no kind of damage".to_owned()); }
                     if !card.moves.contains(&card.basic_move) { wrong(own.0, own.1, format!("its basic move `{}` is not among its moves", card.basic_move)); }
                     for id in &card.moves { refer!(own, id, "move", Kind::Move); }
+                    if !have.has(Kind::WeaponType, &card.id) {
+                        let given: Vec<&MoveCard> = card.moves.iter().filter_map(|id| moves.get(id.as_str()).copied()).collect();
+                        let ultimates = given.iter().filter(|given| given.kind == MoveKind::Ultimate).count();
+                        if crate::import::held(card, &given) && ultimates != 1 { wrong(own.0, own.1, format!("a weapon type that is held has exactly one move of kind `ultimate`, its last word; this has {ultimates}")); }
+                    }
                 }
                 Card::Weapon(card) => {
                     let own = (Kind::Weapon, card.id.as_str());
@@ -1075,6 +1086,13 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                     if card.damage > 0 && card.channel.is_none() && card.user == "natural" { wrong(own.0, own.1, "a creature's damaging move names its channel".to_owned()); }
                     if card.damage >= 1500 && card.tells.is_empty() { wrong(own.0, own.1, "a technique this heavy can be seen coming: give it tells".to_owned()); }
                     if card.damage > 0 && card.verbs.len() < 3 { wrong(own.0, own.1, "needs at least three verbs".to_owned()); }
+                    if card.kind == MoveKind::Ultimate {
+                        if card.user == "natural" { wrong(own.0, own.1, "an ultimate is a held weapon's last word, not a creature's".to_owned()); }
+                        if card.min_proficiency != ULTIMATE_PROFICIENCY { wrong(own.0, own.1, format!("an ultimate asks for the top of the weapon's skill: min_proficiency {ULTIMATE_PROFICIENCY}, not {}", card.min_proficiency)); }
+                        if !card.interruptible { wrong(own.0, own.1, "an ultimate is read and punished: a stagger must break its wind-up".to_owned()); }
+                        if card.tells.len() < 3 { wrong(own.0, own.1, "an ultimate shows its wind-up from the first tick and its exact moment only late: three tells at least".to_owned()); }
+                        if !ULTIMATE_DAMAGE.contains(&card.damage) { wrong(own.0, own.1, format!("damage {} is outside {:?} for an ultimate", card.damage, ULTIMATE_DAMAGE)); }
+                    }
                     let mut last = 0;
                     for tell in &card.tells {
                         if !kebab(&tell.cue) { wrong(own.0, own.1, format!("cue `{}` is not lowercase words joined by hyphens", tell.cue)); }
@@ -1284,6 +1302,23 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_held_weapon_type_brings_exactly_one_ultimate_and_it_keeps_to_the_scale() {
+        for (find, replace, expected) in [
+            ("\"moves\": [\"estoc-thrust\", \"linear-lunge\", \"star-lunge\"]", "\"moves\": [\"estoc-thrust\", \"linear-lunge\"]", "shared / weapon-type estoc: a weapon type that is held has exactly one move of kind `ultimate`, its last word; this has 0"),
+            ("\"known_as\": \"Linear Lunge\", \"user\": \"estoc\", \"kind\": \"skill\"", "\"known_as\": \"Linear Lunge\", \"user\": \"estoc\", \"kind\": \"ultimate\"", "this has 2"),
+            ("\"area\": false, \"min_proficiency\": 900", "\"area\": false, \"min_proficiency\": 500", "shared / move star-lunge: an ultimate asks for the top of the weapon's skill: min_proficiency 900, not 500"),
+            ("\"min_proficiency\": 900, \"interruptible\": true", "\"min_proficiency\": 900, \"interruptible\": false", "shared / move star-lunge: an ultimate is read and punished"),
+            ("\"damage\": 2800", "\"damage\": 1700", "shared / move star-lunge: damage 1700 is outside 2000..=3200 for an ultimate"),
+            ("{ \"at\": 16, \"cue\": \"estoc-run-up\", \"looks_like\": \"the back foot digging in for a running start\", \"specificity\": 2 },", "", "shared / move star-lunge: an ultimate shows its wind-up from the first tick"),
+        ] {
+            let problems = check(&sample(&[(find, replace)]), first_floor());
+            assert!(problems.iter().any(|problem| problem.contains(expected)), "wanted `{expected}` among {problems:#?}");
+        }
+        let kept = check(&sample(&[("\"moves\": [\"estoc-thrust\", \"linear-lunge\", \"star-lunge\"]", "\"moves\": [\"estoc-thrust\", \"linear-lunge\"]"), ("\"id\": \"estoc\", \"name\": \"estoc\"", "\"id\": \"sword\", \"name\": \"estoc\"")]), first_floor());
+        assert!(kept.iter().all(|problem| !problem.contains("ultimate")), "a type the tree holds is the tree's to keep as it is: {kept:#?}");
+    }
+
+    #[test]
     fn an_unknown_field_or_card_is_refused_when_read() {
         let stray = include_str!("../../../tests/cards/sample/shared.json").replacen("\"hands\": 1,", "\"hands\": 1, \"damage_type\": \"sharp\",", 1);
         assert!(serde_json::from_str::<PackPart>(&stray).unwrap_err().to_string().contains("damage_type"));
@@ -1376,7 +1411,7 @@ pub(crate) mod tests {
             ("zone kind", words!(ZoneKind: Town, Village, Field, Forest, Cave, Ruin, Swamp, Mountain, Water, Dungeon, Labyrinth, BossRoom, Hidden)),
             ("reach", words!(Reach: Short, Medium, Long)), ("slot", words!(ArmorSlot: Head, Torso, Arms, Legs, Shield, Cloak)),
             ("class", words!(ArmorClass: Cloth, Leather, Hide, Mail, Scale, Plate)),
-            ("move kind", words!(MoveKind: Basic, Skill, Heavy, Area, Defensive, Mobility, Utility)),
+            ("move kind", words!(MoveKind: Basic, Skill, Heavy, Area, Defensive, Mobility, Utility, Ultimate)),
             ("modifier kind", words!(ModifierKind: Flat, Permille, Stage)),
             ("role", words!(Role: Fodder, Skirmisher, Bruiser, PackHunter, Ambusher, Guardian, Caster, Swarm, Elite, FieldBoss)),
             ("focus", words!(Focus: Nearest, Weakest, Threat)), ("item kind", words!(ItemKind: Material, Consumable, Quest, Key, Trophy)),

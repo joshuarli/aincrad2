@@ -68,6 +68,9 @@ fn harm(channel: Channel) -> &'static str {
     match channel { Channel::Slash => "edged", Channel::Pierce => "pointed", Channel::Blunt => "blunt", Channel::Fire => "fire" }
 }
 
+/// What an ultimate costs in momentum beside its stamina: about two blows landed running.
+const ULTIMATE_MOMENTUM: u16 = 12;
+
 /// Whether a weapon type is something held and practised: one of its techniques asks for skill.
 pub(crate) fn held(kind: &WeaponTypeCard, moves: &[&MoveCard]) -> bool {
     moves.iter().any(|card| card.user == kind.id && card.min_proficiency > 0)
@@ -113,11 +116,12 @@ impl Importer<'_> {
     pub(crate) fn ability(&mut self, card: &MoveCard, kind: &WeaponTypeCard, natural: bool, patterns: &[String], out: &mut String) {
         let weapon = kind.channels.first().copied();
         let place = if card.kind == MoveKind::Basic && card.id != kind.basic_move && card.aimable { "aimed" } else {
-            match card.kind { MoveKind::Basic => "basic", MoveKind::Skill => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
+            match card.kind { MoveKind::Basic => "basic", MoveKind::Skill | MoveKind::Ultimate => "skill", MoveKind::Heavy => "heavy", MoveKind::Area => "area", MoveKind::Defensive => "counter", MoveKind::Mobility => "movement", MoveKind::Utility => "utility" }
         };
         let mut tags = vec!["melee", place];
         if let Some(channel) = card.channel.or(weapon) { tags.push(harm(channel)); }
         if card.area && place != "area" { tags.push("area"); }
+        if card.kind == MoveKind::Ultimate { tags.push("ultimate"); }
         if natural { tags.push("natural"); }
         tags.extend(patterns.iter().map(String::as_str));
         let _ = writeln!(out, "    // {}", card.description);
@@ -131,7 +135,8 @@ impl Importer<'_> {
         let parting = card.kind == MoveKind::Defensive && card.damage > 0;
         if !parting { let _ = writeln!(out, "        phases startup={} resolve={} recovery={}", card.startup, card.active.max(1), card.recovery); }
         let focus = if place == "aimed" && !natural { " focus=15" } else { "" };
-        let _ = writeln!(out, "        cost stamina={}{focus}", if parting { card.stamina.min(4) } else { card.stamina });
+        let momentum = if card.kind == MoveKind::Ultimate { format!(" momentum={ULTIMATE_MOMENTUM}") } else { String::new() };
+        let _ = writeln!(out, "        cost stamina={}{focus}{momentum}", if parting { card.stamina.min(4) } else { card.stamina });
         if place == "basic" { let _ = writeln!(out, "        overdraw"); }
         if card.damage > 0 || afflicts { let _ = writeln!(out, "        selector \"enemy\"{}", if card.area { " shape=\"row(front)\"" } else { "" }); }
         let mut on_hit = String::new();
@@ -177,6 +182,7 @@ impl Importer<'_> {
         if rest != card.cooldown { self.notes.push(format!("move {}: given a cooldown of {rest} ticks; the card had none", card.id)); }
         if rest > 0 && !parting { let _ = writeln!(out, "        cooldown {rest}"); }
         if card.min_proficiency > 0 { let _ = writeln!(out, "        proficiency {}", card.min_proficiency); }
+        if card.kind == MoveKind::Ultimate { let _ = writeln!(out, "        charges 1"); }
         if card.aimable && !parting { let _ = writeln!(out, "        aimable"); }
         let _ = writeln!(out, "    }}");
     }
@@ -236,7 +242,7 @@ impl Importer<'_> {
             Channel::Blunt => ("\"clipped\" \"glanced off\"", "\"struck down\" \"felled\""),
             Channel::Fire => ("\"singed\" \"licked\"", "\"burned down\" \"felled\""),
         };
-        let strongest = ordered.iter().copied().filter(|card| card.damage > 0).max_by_key(|card| card.damage).unwrap_or(ordered[0]);
+        let strongest = ordered.iter().copied().filter(|card| card.damage > 0 && card.kind != MoveKind::Ultimate).max_by_key(|card| card.damage).unwrap_or(ordered[0]);
         let _ = write!(text, "    verbs {:?} family={:?} {{\n        tier 0 {graze}\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n        finisher {finish}\n    }}\n", kind.id, kind.id, quote(&ordered[0].verbs), quote(&ordered[0].verbs), quote(&strongest.verbs));
         for card in ordered.iter().skip(1).filter(|card| card.damage > 0 && !card.verbs.is_empty()) {
             let _ = write!(text, "    verbs {:?} ability={:?} {{\n        tier 1 {}\n        tier 2 {}\n        tier 3 {}\n    }}\n", card.id, card.id, quote(&card.verbs), quote(&card.verbs), quote(&card.verbs));
@@ -718,6 +724,9 @@ pub(crate) mod tests {
         let battle = a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
         assert!(battle.statuses.iter().any(|status| status.name == "chilled") && battle.bodies.iter().any(|body| body.name == "elk"), "the status and the body plan the pack brings are in the tree");
         assert!(dir.join("rules/statuses.kdl").exists() && dir.join("rules/battle/body-plans.kdl").exists(), "the statuses and body plans kept by hand are left alone");
+        let star = battle.abilities.iter().find(|ability| ability.name == "star-lunge").unwrap();
+        assert!(battle.tag("ultimate").is_some_and(|ultimate| star.tags.contains(&ultimate)), "an ultimate card is the weapon's ultimate technique");
+        assert!(star.costs.iter().any(|&(gauge, amount)| Some(gauge) == battle.core.momentum && amount == i32::from(ULTIMATE_MOMENTUM)) && star.charges == 1 && star.proficiency == 900, "it is paid for in momentum, used once a fight and asks for the top of the weapon's skill");
         let once = sources(&dir);
         assert_eq!(apply(&dir, &imported, owns).unwrap(), Vec::<String>::new());
         assert_eq!(sources(&dir), once, "importing again replaces the files it wrote and nothing else");
