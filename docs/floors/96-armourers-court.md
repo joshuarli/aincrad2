@@ -32,7 +32,7 @@ core, at the head of the ice house where it meets the Ice Yard, and falls into t
 pipe under the Armoury's foot to the Great Trough in the Quench Yard. It comes in floods a day or two after rain has fallen somewhere above and thins between them to a trickle, and the Shed reads
 the Stair Basin's lip for it. It still tastes faintly of straw and animal, and the pond loses that in a night. The water is as cold as marble is and hard with it:
 it leaves a white ring on a kettle, and the ice cut from it is clear at the edge and milk-white at the heart. The vault
-melts all year, a little, and its floor falls to a sump under the Roof; the melt and the trough's overflow both go into the
+melts all year, a little, and its floor falls to a sump under the Roof; the melt and the trough's overflow, which comes by way of the Spill, both go into the
 Melt Pipe, a lead pipe a barrel wide that takes them down through the floor to the glasshouse cisterns of 95. Nothing
 leaves over the rim as water. The Shed drinks the leat and the pond, and not the water that stands in the lead gutters of
 the Rack Hall roof, which is sweet and poisons slowly.
@@ -138,8 +138,8 @@ bench with a rack over it, where arms taken from the Rack Walk are burnished, fi
 at the price of the work; the iron is nobody's. It sells the bill, the halberd, the arming sword, the war hammer, the pike
 and the quarterstaff, the pad and the buckskin mitt, a flask of blade oil, a pot of wax and a pinch of whiting. The **Ice
 Counter** is in the Cold Room, the vault's passage behind a door of its own, where blocks stand in rows by the year they were
-cut, each stamped, and the price is by the row: the day's own block is the dearest and each older row is dearer by what it
-has kept, since a block shrinks a fingerbreadth a year and clouds from the heart out.
+cut, each stamped, and the price is by the row: the day's own block is the dearest and each older row is cheaper by what it
+has lost, since a block shrinks a fingerbreadth a year and clouds from the heart out.
 
 **The Rack Walk** is the arcade round the Great Court, a covered walk with a back wall of racks from floor to beam: pikes, bills,
 halberds, arming swords, hammers, staves and knives, each in a slot cut for its kind, thousands of arms and all of them unused.
@@ -206,7 +206,8 @@ the Quench Gallery, where the draught stops.
 The floor's ground is a thin turf on cut stone, and the web is small. **Butt Turf** is the short grass of the Butts, limed
 white by the dust and the sweetest on the floor. **Garth Rye** grows in the Straw Plot and in the cracks of the court, a
 rye that is cut for straw and never for grain, and seeds itself back; the Shed grinds what it can find. **Walk Pea** is a wild
-pea that climbs the Walk Gable, with small green pods and a violet flower. **Butt Bramble** hangs over the Butts' banks and
+pea that climbs the Walk Gable, with small green pods and a violet flower. **Shed Kale** is the hardy leaf the burnishers keep
+in tubs by the Shed door, picked all winter. **Butt Bramble** hangs over the Butts' banks and
 fruits in the last warm weeks. **Pond Rush** edges the far bank of the pond, and **Vault Moss** is the pale moss on the
 vault's walls where the melt runs. **Trough Green** is the slime on the Trough's stones and the Stair Pool's rim. **Mound Yew**
 stands on the north face of the Roof, a ring of old trees with a red sweet aril round a seed that kills. The one flower grows
@@ -226,7 +227,7 @@ pigeon and the Trough Carp and drinks the Trough, and it is thin for its size. N
 legends are not known to eat.
 
 People eat rye flat-bread baked on the Whetting Room's stove plate, hare stewed in plum cordial, pigeon pie with apple cheese,
-tench baked in a rye crust, roach fried, the pods of the Walk Pea boiled, Butt Bramble raw and in a fool with
+tench baked in a rye crust, roach fried, the pods of the Walk Pea boiled, Shed Kale boiled with rye, Butt Bramble raw and in a fool with
 cream carried up, and ices of plum cordial shaved from the Ice Counter. They eat no hound, kobold, bear, wyvern, goldfish or
 blindfish, which is bitter. What kills them is the Walk Chain Pod taken for the pea, a fall from the Roof's End, the water
 of the lead gutters, the Hall Door, thin ice, a coat of mail dropped from a high rack, a night out in the cold and the Bear at
@@ -324,7 +325,7 @@ Design reasons the content does not state:
   Flour and charcoal are the dear things: a bench of the Shed keeps its own sack.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
   Between 95 and 96 that is the Marked Queen at the head of the glass gallery: until a raid has taken her no wax or honey comes
-  up the Stove Stair and no ice or straw goes down it, and the Shed makes do with tallow. Between 96 and 97 it is the Quench
+  up the Stove Stair and no ice or straw goes down it, and the Shed's ale goes unsweetened and its salve is made with seal oil. Between 96 and 97 it is the Quench
   Wyvern over the Great Trough: until it is down no whiting comes down the Armoury stair, no flour or steel goes up it, and the Shed polishes with what it has stored.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is Mound Yew, a limb at a time from
   the north face of the Roof, and yew is the grip and haft of the Shed. The oak of the racks is not cut, nothing is cut from
