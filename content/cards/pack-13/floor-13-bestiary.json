@@ -1172,8 +1172,8 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "weeped on",
-        "sweated on",
+        "wept on",
+        "beaded on",
         "slid over"
       ],
       "description": "The skin of the newt beads and runs at a touch, and everyone within a hand's breadth of it has the seep on them."
@@ -2608,7 +2608,7 @@
         "boldness": 500,
         "retreat_below": 600,
         "focus": "nearest",
-        "notes": "Lies in a chink of the wall at the height of a hand and is not seen until it has bitten. It makes one venomous strike and holds a long dodge as it withdraws into the stone, and comes out again only for a hand."
+        "notes": "Lies in a chink of the wall at the height of a head and is not seen until it has bitten. It makes one venomous strike and holds a long dodge as it withdraws into the stone, and comes out again only for a hand."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2977,8 +2977,8 @@
       "lore": "A black newt an arm long that sits in the seep on the stair and makes no move at anyone who walks by. The skin beads grey on it a moment before it weeps, and a party that has been warned goes round it at a pace.",
       "tell": "Do not strike it and do not stand close to it: the weep poisons everyone in reach, and a fighter who goes at it quickly is the one who takes it first.",
       "verbs": [
-        "weeped on",
-        "sweated on",
+        "wept on",
+        "beaded on",
         "slid over"
       ]
     },

@@ -144,8 +144,6 @@ vendor "venns-yard-grocer" {
     stock "Vinegar" price=5
     stock "Leaven" price=5
     stock "Black Pepper" price=14
-    stock "Cabbage Seed" price=4
-    stock "Seed Beans" price=5
     stock "Mallow Seed" price=4
     stock "Chicory Seed" price=4
     stock "Bay Cuttings" price=7
@@ -198,8 +196,6 @@ vendor "lisles-wall-grocer" {
     stock "Vinegar" price=5
     stock "Leaven" price=5
     stock "Black Pepper" price=15
-    stock "Cabbage Seed" price=4
-    stock "Seed Beans" price=5
     stock "Mallow Seed" price=4
     stock "Chicory Seed" price=4
     stock "Bay Cuttings" price=7

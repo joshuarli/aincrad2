@@ -146,7 +146,9 @@ pale. The grocer has no cream and no honey: nothing on the floor is milked and n
 keeps bees. The sweet is the fig, the fat is the oil, and salt is weighed by the pinch into a
 fig leaf twisted to a cone. The Yard sells its figs as smoked and gives the smoke as the
 reason for the taste of the bog in them; the taste is in the fig before it is cut from the
-tree.
+tree. The trays of the first pressing are lined with sheet beaten from the grey paper of
+hornet nests, so that the fruit does not take the taste of the cane, and the Yard pays a cake
+of the first olive pressing to whoever brings it paper.
 
 **Lisle's Wall** stands at the Head, in the highest wall that anyone still mends. A wall fails
 first where the water is newest, and what fails there falls onto the strip below and takes
@@ -431,8 +433,11 @@ Design reasons the content does not state:
   moths take.
 - The cooks have a split fig stuffed with almond and pressed into a bar that keeps, olives,
   snails stewed in oil with bay, partridge and thrush with fig, carp and eel, and the
-  drop-morning pot, a boar loin stewed with fresh figs. The remedies are houseleek juice for a
-  sting, maidenhair syrup from the spout fern for a cough, and oil for the rest.
+  drop-morning pot, a boar loin stewed with fresh figs. The Tray Room pours a fig wine, dried figs
+  crushed with leaven and left ten days. The remedies are houseleek juice for a sting,
+  maidenhair syrup from the spout fern for a cough, fig stewed in oil to a pap for strength, a
+  pad of oiled cane leaf for a boar's rip, a net of split cane and a flask of press oil to throw
+  lit, and oil for the rest.
 - The keys that finish good gear come from fights read rightly: the Paper Queen's sting taken
   in her turn, the Roost Mother's thumb-claw, a Wall Boar's tusk taken with the wall standing,
   and the two fish of legend.
