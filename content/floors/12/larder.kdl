@@ -1,0 +1,337 @@
+world {
+    item "Pomace Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 227
+        sell-price 57
+    }
+
+    ingredient "Pomace Paste Bait" {
+        group "bait"
+        from how="shop" id="cross-general"
+    }
+
+    item "Garth Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 227
+        sell-price 57
+    }
+
+    ingredient "Garth Snail Bait" {
+        group "bait"
+        from how="forage" id="Corbet's Garth"
+        raw-risk "food-poisoned"
+    }
+
+    item "Sow Fat Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 227
+        sell-price 57
+    }
+
+    ingredient "Sow Fat Bait" {
+        group "bait"
+        from how="drop" id="Hedge Sow"
+        raw-risk "food-poisoned"
+    }
+
+    item "Brash-Smoked Rabbit" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 683
+        sell-price 170
+    }
+
+    ingredient "Brash-Smoked Rabbit" {
+        group "red-meat"
+        from how="quest" id="hurdles-for-the-press"
+    }
+
+    item "Verjuice" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 6
+        sell-price 1
+    }
+
+    ingredient "Verjuice" {
+        group "spice"
+        from how="shop" id="press-grocer"
+    }
+
+    recipe "cross-rabbit-in-cider" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cross Rabbit in Cider" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Cider Apple" 2
+        ingredient "Bank Garlic" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    recipe "press-baked-apples" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Press Baked Apples" qty=1
+        difficulty 458
+        minutes 60
+        ingredient "Cider Apple" 3
+        ingredient "Sugar" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    item "Cabbage and Bean Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 546
+        sell-price 136
+    }
+
+    dish "Cabbage and Bean Pottage" {
+        savour "greens"
+        price 546
+    }
+
+    recipe "cabbage-and-bean-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cabbage and Bean Pottage" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Garden Cabbage" 3
+        ingredient "Broad Beans" 2
+        ingredient "Garden Sage" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    item "Pomace-Smoked Perch" {
+        rarity "common"
+        kind "food"
+        buy-price 2888
+        sell-price 722
+    }
+
+    dish "Pomace-Smoked Perch" {
+        savour "fish"
+        price 2888
+    }
+
+    recipe "pomace-smoked-perch" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Pomace-Smoked Perch" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Press Perch" 2
+        ingredient "Cider Apple" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Laying Supper"
+    }
+
+    item "Bream in Verjuice" {
+        rarity "common"
+        kind "food"
+        buy-price 2730
+        sell-price 682
+    }
+
+    dish "Bream in Verjuice" {
+        savour "fish"
+        price 2730
+    }
+
+    recipe "bream-in-verjuice" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bream in Verjuice" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Press Bream" 2
+        ingredient "Verjuice" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    item "Cobnut and Apple Tart" {
+        rarity "common"
+        kind "food"
+        buy-price 3000
+        sell-price 750
+    }
+
+    dish "Cobnut and Apple Tart" {
+        savour "sweet"
+        price 3000
+    }
+
+    recipe "cobnut-and-apple-tart" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cobnut and Apple Tart" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Hedge Cobnut" 2
+        ingredient "Cider Apple" 2
+        ingredient "Flour" 2
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    item "Roe Haunch with Haws" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 9555
+        sell-price 2388
+    }
+
+    dish "Roe Haunch with Haws" {
+        savour "red-meat"
+        price 9555
+    }
+
+    recipe "roe-haunch-with-haws" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Roe Haunch with Haws" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Venison" 2
+        ingredient "Hedge Haw" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Laying Supper"
+    }
+
+    item "Pigeon Stewed with Pears" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 8925
+        sell-price 2231
+    }
+
+    dish "Pigeon Stewed with Pears" {
+        savour "red-meat"
+        price 8925
+    }
+
+    recipe "pigeon-stewed-with-pears" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pigeon Stewed with Pears" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Perry Pear" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Laying Supper"
+    }
+
+    item "Eel Stewed in Cider" {
+        rarity "rare"
+        kind "food"
+        buy-price 15120
+        sell-price 3780
+    }
+
+    dish "Eel Stewed in Cider" {
+        savour "fish"
+        price 15120
+    }
+
+    recipe "eel-stewed-in-cider" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Eel Stewed in Cider" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Leat Eel" 2
+        ingredient "Bank Garlic" 2
+        ingredient "Verjuice" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Laying Supper"
+    }
+
+    item "The Friday Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 15120
+        sell-price 3780
+    }
+
+    dish "The Friday Table" {
+        savour "fish"
+        price 15120
+    }
+
+    recipe "the-friday-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Friday Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "Sedley's Eel" 1
+        ingredient "Friday Carp" 1
+        ingredient "Game Bird" 2
+        ingredient "Perry Pear" 2
+        ingredient "Hedge Haw" 2
+        ingredient "Cider Apple" 3
+        servings 12
+        in-book "The Laying Supper"
+    }
+
+    recipe "cross-small-cider" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cross Small Cider" qty=1
+        difficulty 440
+        minutes 30
+        ingredient "Cider Apple" 4
+        ingredient "Leaven" 1
+        in-book "Cider and Verjuice"
+    }
+
+    recipe "press-perry" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Press Perry" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Perry Pear" 6
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Cider and Verjuice"
+    }
+
+}

@@ -23,9 +23,9 @@ world {
         col 120900
         raid-min-level 12
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Short Count" hp=1890
-        phase 2 below-hp=650 pattern="The Long Count" hp=1890
-        phase 3 below-hp=300 pattern="The Full Reckoning" hp=1620
+        phase 1 below-hp=1000 pattern="The Short Count" hp=945
+        phase 2 below-hp=650 pattern="The Long Count" hp=945
+        phase 3 below-hp=300 pattern="The Full Reckoning" hp=810
     }
 }
 
@@ -193,7 +193,7 @@ battle {
         }
     }
 
-    // He counts under his breath and the tip of his stick dips at each number: strike on the count and never into the heavy blow. Break the hand that holds the stick and he can count no higher than three.
+    // He counts under his breath and the tip of his stick dips at each number: strike on the count and never into the heavy blow. Break the hand that holds the stick and it comes away whole, cut with the account; the knife's count goes on.
     species "gorleys-reeve" body="skeletal-humanoid" doctrine="captain" bulk=11000 tags="humanoid skeletal-humanoid boss fieldboss" {
         attribute "might" 17
         attribute "agility" 12
@@ -202,10 +202,10 @@ battle {
         attribute "experience" 12
         attribute "will" 18
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9375
-        scale "blood" 7031
-        scale "shock" 4687
-        scale "poise" 4687
+        scale "vitality" 4687
+        scale "blood" 3515
+        scale "shock" 2343
+        scale "poise" 2343
         natural "gorleys-reeve-hide"
         carries "gorleys-reeve-knife"
         ability "advance"

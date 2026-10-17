@@ -19,9 +19,9 @@ world {
         xp 1350
         col 48360
         raid-min-level 11
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Long Run" hp=1045
-        phase 2 below-hp=450 pattern="The Portal Stand" hp=855
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Long Run" hp=326
+        phase 2 below-hp=450 pattern="The Portal Stand" hp=266
     }
 }
 
@@ -136,7 +136,7 @@ battle {
         }
     }
 
-    // The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the right horn at the root and the rake that follows a dodge is gone.
+    // The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the horns at the root and he has nothing left to run or rake with; the right horn comes away whole.
     species "the-old-tup" body="ox" doctrine="bold" bulk=4200 tags="beast ox boss fieldboss" {
         attribute "might" 17
         attribute "agility" 9
@@ -145,10 +145,10 @@ battle {
         attribute "experience" 11
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3598
-        scale "blood" 2698
-        scale "shock" 1799
-        scale "poise" 1799
+        scale "vitality" 1123
+        scale "blood" 842
+        scale "shock" 561
+        scale "poise" 561
         natural "the-old-tup-horns"
         natural "the-old-tup-hide"
         ability "advance"

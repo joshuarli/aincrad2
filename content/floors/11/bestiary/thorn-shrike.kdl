@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a broken wing stops the drop.
+    // Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a shrike struck in the head has no drop and no bill.
     species "thorn-shrike" body="bird" doctrine="lurk" bulk=80 tags="bird ambusher" mirrors-monster="Thorn Shrike" {
         attribute "might" 8
         attribute "agility" 13

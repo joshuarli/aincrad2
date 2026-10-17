@@ -95,8 +95,9 @@ dwelling "The Cooper's Yard" {
     feature "bench"
     feature "cellar"
     feature "shopfront"
+    feature "garden"
     furnish-slots 6
-    describe "A yard behind the pound-house where chestnut staves are stacked to season, with a bench for the hoops, a shopfront that sells casks to the carters and a cellar dug under the yard where the empty casks are kept sweet."
+    describe "A yard behind the pound-house where chestnut staves are stacked to season, with a bench for the hoops, a shopfront that sells casks to the carters, a cellar dug under the yard where the empty casks are kept sweet, and a strip of garden along the orchard side where orache and primroses come up among the cabbages."
     drawback "The staves are bent over a fire in the open yard all day and the hoops are driven home after dark, and the ring of the hammer carries to every house in the Press."
 }
 
@@ -110,7 +111,8 @@ dwelling "The Parting Pool House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
-    describe "The house on the lip of the Parting Pool, built of slates split from the rise, with a kitchen over the sluice, a cellar cut down into the sandstone beside it, a bench along the window and a view of the Leat ending in the pool and the pool going out by three sluices into three lanes."
+    describe "The house on the lip of the Parting Pool, built of slates split from the rise, with a kitchen over the sluice, a cellar cut down into the sandstone beside it, a bench along the window and a view of the Leat ending in the pool and the pool going out by three sluices into three lanes, and below the pool wall a garden where cabbage, broad beans and sage are grown and bank garlic is sown on the shaded side."
     drawback "The sluices are drawn at first light and shut at dusk, and the roar of the pool and the cold off it come into every room of the house."
 }

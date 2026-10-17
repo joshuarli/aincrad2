@@ -60,7 +60,7 @@ battle {
         }
     }
 
-    // Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot drop, and the dark above the stair is clear of it until the others come.
+    // Where an owl strikes once, it strikes and returns and strikes again, so hit it as it drops and not while it hangs. Break a wing and it cannot regain the roof, and the dark above the stair is clear of it until the others come.
     species "rafter-bat" body="bat" doctrine="carrion" bulk=60 tags="bat skirmisher" mirrors-monster="Rafter Bat" {
         attribute "might" 6
         attribute "agility" 17

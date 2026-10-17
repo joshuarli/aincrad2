@@ -2041,9 +2041,7 @@
         {
           "part": "horns",
           "drop": null,
-          "disables": [
-            "bell-wether-bell-toll"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2066,7 +2064,7 @@
         "defense": 0
       },
       "lore": "He leads a flock, and wears for it the riveted iron bell Taft buckles on its lead wether at the shearing, boot-shaped, on a leather strap behind the horns. He fights little and rings a great deal, and every ewe within hearing of the bell comes to the fight.",
-      "tell": "Cut the strap behind his horns and the bell stops calling; let him ring, and two more ewes come every time it speaks.",
+      "tell": "Let him ring, and two more ewes come every time it speaks; a wether with his horns broken has nothing left to ring or butt with, and the strap behind them may come away whole.",
       "verbs": [
         "rang at",
         "hooked",
@@ -2131,9 +2129,7 @@
         {
           "part": "horns",
           "drop": null,
-          "disables": [
-            "chalk-ram-straight-run"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2475,20 +2471,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "left-wing",
+          "part": "legs",
           "drop": null,
-          "disables": [
-            "down-kestrel-hover-stoop",
-            "down-kestrel-talon-rake"
-          ]
-        },
-        {
-          "part": "right-wing",
-          "drop": null,
-          "disables": [
-            "down-kestrel-hover-stoop",
-            "down-kestrel-talon-rake"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2506,7 +2491,7 @@
         "defense": 0
       },
       "lore": "A small russet falcon of the open down that hangs on the updraught of the scarp for as long as there is anything small below it. It takes voles, lark chicks and wheatears, and a party is a large thing to hang over; it hangs over it anyway.",
-      "tell": "It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike a wing, since a kestrel on the turf is only a bird.",
+      "tell": "It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike the legs, since a kestrel with its feet broken has no stoop and no rake.",
       "verbs": [
         "stooped on",
         "struck",
@@ -2580,9 +2565,7 @@
         {
           "part": "left-digger",
           "drop": null,
-          "disables": [
-            "down-mole-hill-heave"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2600,7 +2583,7 @@
         "defense": 0
       },
       "lore": "A mole of chalk country, big as a hound, with a coat like black velvet and hands like shovels. Its hills run in lines along the deeper ground of the sheepwalk and stop dead where the flint comes near the turf, so a party that reads the turf can tell where it is.",
-      "tell": "Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a broken digging hand cannot heave the ground.",
+      "tell": "Read the hills: it comes up behind the rear rank for one bite, so do not leave the last fighter alone, and a mole with its left digger broken has no heave and no bite.",
       "verbs": [
         "surfaced and bit",
         "tore at",
@@ -2666,9 +2649,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "barrow-shepherd-ankle-hook"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2686,7 +2667,7 @@
         "defense": 0
       },
       "lore": "One of the Gorleys' own shepherds, buried on his barrow with his crook and walking its top in the round he walked living. He counts a flock that is not there, and whoever stands on his barrow is counted into it.",
-      "tell": "He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he cannot hook, and watch his lips, since the count lands on someone.",
+      "tell": "He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he has neither hook nor count, and watch his lips, since the count lands on someone.",
       "verbs": [
         "hooked",
         "dragged at",
@@ -2751,11 +2732,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "left-arm",
+          "part": "right-hand",
           "drop": null,
-          "disables": [
-            "barrow-shearer-second-pass"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -2839,9 +2818,7 @@
         {
           "part": "right-hand",
           "drop": null,
-          "disables": [
-            "barrow-tallyman-third-stroke"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -3008,18 +2985,9 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "left-wing",
+          "part": "head",
           "drop": null,
-          "disables": [
-            "thorn-shrike-drop-pin"
-          ]
-        },
-        {
-          "part": "right-wing",
-          "drop": null,
-          "disables": [
-            "thorn-shrike-drop-pin"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -3037,7 +3005,7 @@
         "defense": 0
       },
       "lore": "The hedge bird of the floor above, small, grey-backed, with a black mask across the eyes, come down with the roots into the dark of the stair. It hangs its beetles and mice on the bramble thorns where a hedge would carry them, and waits above them for something larger.",
-      "tell": "Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a broken wing stops the drop.",
+      "tell": "Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a shrike struck in the head has no drop and no bill.",
       "verbs": [
         "dropped on",
         "stabbed",
@@ -3110,9 +3078,7 @@
           {
             "part": "horns",
             "drop": "old-tup-s-right-horn",
-            "disables": [
-              "the-old-tup-horn-rake"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -3124,7 +3090,7 @@
           "defense": 0
         },
         "lore": "The oldest ram of the downs, grown to the size of an ox, standing in the mouth of the Gorley Barrow between the portal stones, where no ewe grazes. The bell about his neck is the one every bell on the floor was cast to, and its clapper is held fast in the strap that has grown over, so it speaks only when he throws his head.",
-        "tell": "The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the right horn at the root and the rake that follows a dodge is gone.",
+        "tell": "The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the horns at the root and he has nothing left to run or rake with; the right horn comes away whole.",
         "verbs": [
           "gored",
           "flung",
@@ -3240,10 +3206,7 @@
           {
             "part": "left-hand",
             "drop": "reeve-s-tally-stick",
-            "disables": [
-              "gorleys-reeve-fourth-stroke",
-              "gorleys-reeve-fifth-stroke"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -3255,7 +3218,7 @@
           "defense": 0
         },
         "lore": "The steward of the Gorley estate, a tall dead man in a coat of undyed wool, standing among bundles of tally sticks in the counting room of the long barrow with a knife in one hand and a stick in the other. His account is not closed, and he wants a raid to close it with.",
-        "tell": "He counts under his breath and the tip of his stick dips at each number: strike on the count and never into the heavy blow. Break the hand that holds the stick and he can count no higher than three.",
+        "tell": "He counts under his breath and the tip of his stick dips at each number: strike on the count and never into the heavy blow. Break the hand that holds the stick and it comes away whole, cut with the account; the knife's count goes on.",
         "verbs": [
           "cut",
           "notched",

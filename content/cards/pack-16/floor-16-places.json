@@ -72,7 +72,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "sack-lofts-sewing-case"
+      ],
       "holds": "A track one barrow wide runs across the boards through the dust, dark and polished by wheels, and leads to the stair."
     },
     {
@@ -112,7 +114,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "drip-lofts-crate"
+      ],
       "holds": "The chaff on the boards drifts one way, toward the stair-well, because the stair breathes up."
     },
     {

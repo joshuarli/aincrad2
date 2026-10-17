@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he cannot hook, and watch his lips, since the count lands on someone.
+    // He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he has neither hook nor count, and watch his lips, since the count lands on someone.
     species "barrow-shepherd" body="skeletal-humanoid" doctrine="lurk" bulk=850 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Barrow Shepherd" {
         attribute "might" 12
         attribute "agility" 9
