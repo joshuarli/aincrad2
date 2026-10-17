@@ -99,4 +99,33 @@ world {
         worth 142
     }
 
+    key "Olm's Cut Frill" {
+        from how="boss-part" id="The Great Olm"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Flowstone Thin Plate" {
+        from how="boss-part" id="The Flowstone Beetle"
+        harvest part="left-wing" state="broken"
+        chance 1000
+    }
+
+    key "Hushed Wing-Bone" {
+        from how="drop" id="Cave Bat"
+        harvest part="left-wing" state="broken"
+        chance 250
+    }
+
+    key "Hob's Oak Cup" {
+        from how="drop" id="Cellar Hob"
+        harvest part="left-hand" state="broken"
+        chance 400
+    }
+
+    key "Lamp-Low Spider Leg" {
+        from how="drop" id="Karst Spider"
+        harvest part="left-legs" state="broken"
+        chance 300
+    }
 }
