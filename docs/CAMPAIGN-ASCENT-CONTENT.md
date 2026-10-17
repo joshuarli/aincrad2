@@ -18,6 +18,8 @@ Deliverables:
 
 ## Charter
 
+- **Content standard.** The best of floors 1 to 10 is the floor, not the ceiling: every floor lane reads the books and codex of floors 5, 8 and 10 before writing, and a floor that reads thinner than them is rejected. The fortieth entry is written as well as the fourth.
+  No filler, no sentence a neighbour could share, no padding to reach a count (a count below the volume table is better than a weak entry), no invented fact that contradicts the spine or CASTLE. REV-f may send a floor back twice; after the second return the integrator rewrites or reassigns the weak parts rather than lowering the bar.
 - Decide, log the call in the decision log, keep going. Run until every deliverable is met or every remaining item is parked.
 - **Authority granted by the owner:** commit to local branches; merge the campaign branch `ascent-content` into `main` (local only) at the close of each
   stratum and at the end, after its checks pass. **Never push.** Never `git reset --hard`, force-delete a branch or rewrite history.
@@ -136,6 +138,7 @@ Nothing waits on the owner.
 
 ## Gates for every floor (REV-f applies these)
 
+- The floor reads as well as the best of floors 5, 8 and 10: the reviewer quotes the weakest three entries and each must stand beside theirs.
 - A sentence of the book could not move to another floor and stay true.
 - Every creature, plant, dish and material comes from a named animal or place on this floor or below; every `eats` names only what this floor or a lower one names.
 - Two creatures do not fight or read alike; entries do not share one sentence shape.
