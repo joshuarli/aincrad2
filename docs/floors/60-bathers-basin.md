@@ -214,7 +214,7 @@ comes down from the pines to the warm ground in the snow months and eats pine nu
 bilberry and young pine in the Cold Ring. The **Rut Bull** and the **Basin Hind** graze the Ring Grass in summer and the Run
 Sedge in winter. The **Steam Bear** eats frogs, rudd and what the pools drown, the **Lean Bear** eats what a pack holds and,
 failing a pack, elk calves, and the **Sinter Bear** eats elk and char. The one kept animal is the **Cut Duck**, a small white
-duck, reared from ducklings the carriers bring up and run on the duckweed of the pans for its eggs. The strays of the tower eat what runs in the drip: the Basin Otter, fry that
+duck, reared from ducklings the carriers bring up from the Tarn Duck's nests on Haul Tarn, six stairs down on 54, in the thaw weeks, and run on the duckweed of the pans for its eggs. The strays of the tower eat what runs in the drip: the Basin Otter, fry that
 come up the stair in the wet, and the Basin Egret, the flies of the top basin. Nothing hunts the Sinter Bear, and nothing
 hunts the Throat Serpent, which eats what each surge brings down the throat. The **Kettle Carp** is said to live in the hottest
 pool of the Plain and the **Downgoer** in the Swallow.
@@ -329,7 +329,7 @@ Design reasons the content does not state:
 
 - The floor's trade is baths, dyed wool, white terrace stone and sulphur. The bathers come up the stairs with their knees and their
   coughs, and a bath costs the turn. Dyed wool and dyed thread go up one stair to Selmburg on 61, which buys dye and has not enough
-  yellow, and down five to Granzam on 55, which counts colour a luxury, and ten to Algade on 50. White terrace stone goes down in slabs to
+  yellow, in bales on the carriers' backs: a carrier climbs the Boiler Stair on the knock, waits in a niche of the Refuge Stair while the small play goes by, and crosses the Throat Court in the quiet after the fall, when the Throat Serpent has struck at the empty court and gone down, and is on the flight before the next play. They go down five to Granzam on 55, which counts colour a luxury, and ten to Algade on 50. White terrace stone goes down in slabs to
   Danac on 59, one, for troughs and cisterns, to Salters' Strand on 58, two, for salting troughs, and to Marten on 57, three, for curd
   tables, because it takes a scrub and a scald. Sulphur goes down one to Danac when the yellow fall has been thin, and ten to Algade, whose
   vintners burn it in casks and whose apothecaries make a salve of it.
