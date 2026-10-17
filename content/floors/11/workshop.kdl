@@ -107,4 +107,723 @@ world {
         harvest part="horns" state="broken"
         chance 250
     }
+
+    item "Tench Slime" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tench Slime" {
+        from how="fish" id="Ferrar's Pond"
+        chance 1000
+    }
+
+    item "Dry-Year Trout Scale" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Dry-Year Trout Scale" {
+        from how="fish" id="The Bourne"
+        chance 1000
+    }
+
+    item "Barrow Hazel Wand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Barrow Hazel Wand" {
+        from how="chest" id="barrow-passage-wand-niche"
+        chance 1000
+    }
+
+    item "Unground Shear Blade" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Unground Shear Blade" {
+        from how="chest" id="rounds-shearers-pouch"
+        chance 1000
+    }
+
+    item "Bell Clapper" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Bell Clapper" {
+        from how="quest" id="the-year-s-strap"
+        chance 1000
+    }
+
+    item "Ewe-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-ewe-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Ewe-Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "A Smith without Iron"
+    }
+
+    item "Barrow-Iron Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-barrow-iron-sword" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Barrow-Iron Sword" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+        in-book "A Smith without Iron"
+    }
+
+    item "Whited Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-whited-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Whited Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "A Hand for Wool"
+    }
+
+    item "Felt Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-felt-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Felt Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "A Hand for Wool"
+    }
+
+    item "Flint-Faced Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-flint-faced-maul" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Flint-Faced Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "A Smith without Iron"
+    }
+
+    item "Horn-Knob Crook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "staff"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-knob-crook" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Horn-Knob Crook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Hazel and the Holt"
+    }
+
+    item "Horn-Plated Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-horn-plated-cap" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Horn-Plated Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 880
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "A Smith without Iron"
+    }
+
+    item "Velvet-Lined Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-velvet-lined-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Velvet-Lined Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "The White Hide"
+    }
+
+    item "Horn-Pane Lantern" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Horn-Pane Lantern" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-horn-pane-lantern" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Horn-Pane Lantern" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "A Smith without Iron"
+    }
+
+    item "Felted Fleece Coverlet" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Felted Fleece Coverlet" {
+        kind "bedding"
+        comfort 2
+    }
+
+    recipe "make-felted-fleece-coverlet" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Felted Fleece Coverlet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "hide" 118
+        part "fittings" 1
+        in-book "A Hand for Wool"
+    }
+
+    item "Hurdle-Board Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Hurdle-Board Table" {
+        kind "table"
+        comfort 1
+    }
+
+    recipe "make-hurdle-board-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hurdle-Board Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Hazel and the Holt"
+    }
+
+    item "Hazel Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Hazel Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-hazel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Hazel Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Hazel and the Holt"
+    }
+
+    item "Ferrar's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Ferrar's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "Ferrar's Tench"
+        opens "Dry-Year Trout"
+    }
+
+    recipe "make-ferrars-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ferrar's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Barrow Hazel Wand" 1
+        in-book "Hazel and the Holt"
+    }
+
+    item "Tup Horn Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tup-horn-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Tup Horn Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Old Tup's Right Horn" 1
+        in-book "Beneath the Barrow Stone"
+    }
+
+    item "Standing-Stone Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-standing-stone-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Standing-Stone Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Jammed Ram Horn" 1
+        in-book "Beneath the Barrow Stone"
+    }
+
+    item "Shearer's Long Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-shearers-long-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Shearer's Long Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Unground Shear Blade" 1
+        in-book "Beneath the Barrow Stone"
+    }
+
+    item "Bell-Strap Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-bell-strap-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Bell-Strap Coat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Wether's Bell Strap" 1
+        in-book "The White Hide"
+    }
+
+    item "Counting Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-counting-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Counting Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Reeve's Tally Stick" 1
+        key "Dry-Year Trout Scale" 1
+        in-book "The Reeve's Account"
+    }
+
+    item "Estate Tally Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Estate Tally Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-estate-tally-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Estate Tally Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        in-book "The Reeve's Account"
+    }
+
+    item "Taft Wether Bell" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Taft Wether Bell" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-taft-wether-bell" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Taft Wether Bell" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 107
+        part "fittings" 1
+        key "Bell Clapper" 1
+        in-book "The Pattern of the Bell"
+    }
+
+    item "Tench Slime Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Tench Slime Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "tench-slime-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Tench Slime Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Tench Slime" 1
+        ingredient "Down Thyme" 2
+        ingredient-of "greens" 3
+        in-book "Thyme and Comfrey"
+    }
+
+    recipe "shape-hazel-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Hazel and the Holt"
+    }
+
+    recipe "fit-crook-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "A Smith without Iron"
+    }
+}
+
+battle {
+    equipment "ewe-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Ewe-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "barrow-iron-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Barrow-Iron Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=110 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "whited-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Whited Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "felt-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Felt Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "flint-faced-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Flint-Faced Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "horn-knob-crook" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Knob Crook" {
+        weapon family="staff" power=32 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "horn-plated-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Horn-Plated Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "velvet-lined-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Velvet-Lined Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "tup-horn-maul" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Tup Horn Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "standing-stone-pick" slot="main-hand" integrity=360 encumbrance=7 tags="able-to-parry" mirrors-item="Standing-Stone Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "shearer-s-long-knife" slot="main-hand" integrity=360 encumbrance=3 tags="able-to-parry" mirrors-item="Shearer's Long Knife" {
+        weapon family="knife" power=33 channel="slash" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=5
+    }
+
+    equipment "bell-strap-coat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Bell-Strap Coat" {
+        armor layer=2 {
+            covers "torso" 760
+            covers "arm" 380
+            protection "slash" 10
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "counting-staff" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="Counting Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "ewe-hook" "Ewe-Hook"
+    term "equipment" "barrow-iron-sword" "Barrow-Iron Sword"
+    term "equipment" "whited-jerkin" "Whited Jerkin"
+    term "equipment" "felt-cap" "Felt Cap"
+    term "equipment" "flint-faced-maul" "Flint-Faced Maul"
+    term "equipment" "horn-knob-crook" "Horn-Knob Crook"
+    term "equipment" "horn-plated-cap" "Horn-Plated Cap"
+    term "equipment" "velvet-lined-gloves" "Velvet-Lined Gloves"
+    term "equipment" "tup-horn-maul" "Tup Horn Maul"
+    term "equipment" "standing-stone-pick" "Standing-Stone Pick"
+    term "equipment" "shearer-s-long-knife" "Shearer's Long Knife"
+    term "equipment" "bell-strap-coat" "Bell-Strap Coat"
+    term "equipment" "counting-staff" "Counting Staff"
 }
