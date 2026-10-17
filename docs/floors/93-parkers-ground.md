@@ -193,7 +193,7 @@ order, and each has a name on a stake.
 
 ## Who eats whom
 
-Snow is the floor, and the Brook is the one thing in it that grows. Along the Warm Bank the **Brook Cress** fills the water in dark
+Snow is the floor, and the Brook is the one thing in it that grows. Along the Warm Bank the **Steam Cress** fills the water in dark
 rounded sprays, peppery and cold, and among it, with a leaf of the same glossy green and a shape a little more cut, grows the
 **Brook Crowfoot**, which is taken for it and blisters the mouth. The turf of the Bank is **Bank Fescue**, fine and sweet, with
 **Bank Mallow** in the shelter of the briar, a soft round-leaved green eaten raw. The briar is the **Bank Briar**, and its **Bank
@@ -350,16 +350,16 @@ about all day and all year on the Warm Bank; the **Pine Roe** (Venison, wants th
 the belts round the Hay Ground; and the **Belt Grouse** (Game Bird), in the pine belts, autumn and winter only. The Pale Hind and
 Pale Stag are not game: nobody hunts the herd, and the roe are not the herd. Wood: scarce, windfall pine only. Fish of the three
 waters, eight, and two of legend: Steam Carp and Steam Loach; Bank Trout and Bank Dace; Lodge Char and Lodge Grayling; and The
-Vein Carp and The Dusk Char. Look-alikes, two: Brook Crowfoot beside the Brook Cress and Pine Hotcap beside the Belt Milkcap.
-Gardens: Brook Cress and Bank Mallow in troughs of Brook water in the Lodge court, each with its seed. Fodder entries: Bank
-Fescue, Bank Mallow and Brook Cress for the hare; Belt Juniper tips, Bank Briar tips and Pine Beard for the roe; Belt Pine buds and
+Vein Carp and The Dusk Char. Look-alikes, two: Brook Crowfoot beside the Steam Cress and Pine Hotcap beside the Belt Milkcap.
+Gardens: Steam Cress and Bank Mallow in troughs of Brook water in the Lodge court, each with its seed. Fodder entries: Bank
+Fescue, Bank Mallow and Steam Cress for the hare; Belt Juniper tips, Bank Briar tips and Pine Beard for the roe; Belt Pine buds and
 Belt Juniper berries for the grouse. House dishes to write: cress soup and roe broth at the Dog Kitchen (cooked to be eaten at
 once), and stockfish and cheese, which keep. The house drink is the hot plum cordial. Rows for `docs/ingredient-judgement.tsv`,
 floor 93 (Field Hare, Game Bird and Venison take 93 in their floors column):
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
-| Brook Cress | greens | safe-raw | the peppery cress of the warm brook; no sheep graze above it |
+| Steam Cress | greens | safe-raw | the peppery cress of the warm brook; no sheep graze above it |
 | Brook Crowfoot | greens | poisonous-raw, poisoning, no preparation | the glossy cut-leaved water plant taken for the cress; blisters mouth and gut, and cooking does not take it out |
 | Bank Mallow | greens | safe-raw | the soft round-leaved mallow of the Bank |
 | Bank Hip | fruit | dangerous-unless-prepared, food-poisoned, boil | the red hip, whose hairy seeds gripe the gut unless boiled and strained |
