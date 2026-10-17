@@ -2,7 +2,7 @@
 
 Status: **ready to execute** (preflight 2026-10-16, base commit `2d6b25b2` plus the uncommitted docs of this change). The campaign writes
 the content of floors 11 to 100 from [CASTLE.md](CASTLE.md), by the process of [CONTENT.md §2](CONTENT.md#2-how-a-floor-is-made),
-and ends by delivering the prompts that ask for their icons. The simulation does not read it: floors stay out of `pack.kdl`
+and ends by delivering the prompts that ask for their icons and for a full album soundtrack of the whole game. The simulation does not read it: floors stay out of `pack.kdl`
 (`floors 1 … 10`).
 
 Deliverables:
@@ -15,6 +15,8 @@ Deliverables:
    floor a book, words, cards and KDL in `content/floors/<n>/`, reviewed.
 5. **Icon prompts.** The template [content/icon-prompt.template.md](content/icon-prompt.template.md), an `a2-cards` command that fills it
    from the codex of a stratum, and the prompts for floors 11 to 100 written to `.work/icons/`. Drawing icons is not part of it.
+6. **Soundtrack mega-prompt.** The authored track list of the whole game (floors 1 to 100 and the global set, about 860 tracks), a style bible, and one command that
+   assembles them into a single prompt file, `.work/ost/OST-MEGA-PROMPT.md`, with a prescribed filename for every track. Generating audio is not part of it.
 
 ## Charter
 
@@ -44,6 +46,7 @@ Deliverables:
 - The `u32` widening of the money fields is approved.
 - The executor picks the ladder numbers inside the bounds below and records them in `docs/DECISIONS.md`.
 - Icon prompt templates are the last stage; no image work is in the campaign.
+- Soundtrack (added 2026-10-16): the music generator is Suno-style text-to-music; the album is fully instrumental (no lyrics, no voice); about 8 tracks a floor plus a global set; everything in one mega-prompt file.
 
 **Prescribed.**
 - *Ladder bounds* (reason: measured envelope). Creature and boss levels stay at most 105 (`xp_to_next` panics past level 110 at `xp-growth` 1150).
@@ -61,6 +64,17 @@ Deliverables:
 - *Canon:* use CASTLE §11's anchors; marks † are unchecked, so choose plainly and claim no canon (CONTENT §3). Web reads for the real country of a floor are allowed; nothing is downloaded or run.
 - *Name uniqueness* is enforced by building with every floor held (duplicate names are compile errors) and by `rg` over the books before naming.
 - *The ninth of the First Company and floor 100's boss* are the Crown lane's call inside CASTLE §8: it rewards nothing, starts no quest chain, claims no whole account.
+
+- *Soundtrack vibe* (the owner's brief): intimate, lyrical and a little austere, warm in small things, and about time passing. Four registers, named here by their musical traits and never by artist or work in any track prompt:
+  (a) quiet chamber orchestra, solo piano, harp, flute, oboe and warm strings, nostalgic and restrained, the music of a long journey remembered; (b) the original castle's register: wordless layered choir, dramatic strings,
+  minor-key pathos with a touch of Celtic modal colour, and guitar-and-orchestra drive in battle; (c) pastoral whimsy: pizzicato, accordion, clarinet, bassoon, piano ostinato and small waltzes; (d) tender, sweeping romantic piano and strings, a music box, long melodic lines.
+  Composer and work names appear only in the style bible's reference note for the owner, not in any prompt line the generator is fed.
+- *Tracks per floor, fixed roles in this order:* `town`, `day`, `night`, `labyrinth`, `field-boss`, `boss-1`, `boss-2`, `quiet`. The roles map to the floor's book: the town; the country by day and its one sound; the night the book names; the tower; the field boss; the floor boss in two phases; and one small moment (the edge, the flower or the day of the year). The quiet floor of a stratum keeps all eight but its `boss-*` tracks are the only ones above a walking tempo; a feared floor leads with its ground or dark before any creature.
+- *Global set* (about 60): `g-title`, `g-menu`, `g-login`, `g-gate`, `g-inn`, `g-tavern`, `g-raid-gather`, `g-boss-clear`, `g-loss`, `g-nerve`, `g-feast-<day>` (five), `g-season-<name>` (four), `g-rain`, `g-snow`, `g-battle-<kind>` for each kind of encounter the battle pack has (ordinary, elite, ambush, duel, flight, victory), `g-stratum-<n>` an overture for each of the nine strata and the Lowlands, `g-company-<k>` a motif for the First Company in nine variations (one per figure: scoring thins as floors climb, so a listener can count the figures left), `g-finale` and `g-credits`.
+- *Motifs.* One theme for the castle, one for the First Company (carried by solo instruments, one fewer voice at each stratum), each stratum's theme named in its sketch. Floor tracks quote them; no track states an outcome.
+- *Filenames.* Each track has an `id` (`f<FF>-<role>` with FF the floor number to two digits, or the `g-…` forms above), unique, lowercase, hyphenated. The file is `<NNN>_<id>.mp3`, NNN the track's place in album order, three digits from 001. Album order: the global set by section, then floors 1 to 100 in role order. The generator assigns NNN; nobody types it. Any file maps back by its id alone.
+- *Track prompt shape* (Suno-style): a title (at most 6 words, concrete, in the repo's voice), a style prompt of at most 900 characters naming instrumentation, tempo in BPM, key or mode, mood and arc in plain musical words and one image drawn from the floor's book, an `instrumental` marker, a short exclude list (`vocals, lyrics, electronic drums, synth leads`), a length target in minutes and whether it loops. No artist, composer, work or character names in any prompt line.
+- *Mega-prompt size.* About 860 rows at about 800 characters is roughly 700 KB. The owner asked for a single file; the generator writes one by default and, with `--split stratum`, writes the identical preamble with one section per stratum as a fallback if the agent's context cannot take the whole.
 
 **Delegated** (inside bounds, log each): the exact ladder numbers; creature counts within the volume table; which new lineages a stratum adds (added to CASTLE §5 first); the order of floors inside a stratum after the pilot.
 
@@ -122,6 +136,11 @@ None. The content is read by nothing yet. The one measured item is the widening'
   codex entries of the stratum's floors in floor then codex order, `number,name,kind,description` with the kind from the template's closed list. A name whose icon slug already has a file in `content/icons/` is skipped, and two names with one slug are one row.
   The last board may be short and its `{{COUNT}}` is truthful. Reuse `icon_slug` of `crates/cardinal/src/codex.rs`; do not copy it. Tests: a 250-name fixture gives three boards, skips an existing slug, merges a shared slug, leaves no placeholder, and fails on an entry with no description.
 - **ICN-2** Run it for floors 11 to 100 into `.work/icons/<stratum>/board-NNN.md` and report the board counts. No images are made.
+- **OST-1** (owns `docs/content/ost/STYLE.md`, `docs/content/ost-prompt.template.md`; may start any time after SPN-1, since it needs only CASTLE and the spine). The style bible and the self-contained preamble of the mega-prompt, for an agent that knows nothing of the project:
+  what is being made, the four registers above with their instruments and the shared palette per stratum (a stratum's instruments follow its materials and its one sound, as the spine records), the motif system, loop and length rules, the filename rule, the row format, and what not to write. Include a table that gives each stratum's palette and tempo range.
+- **OST-2** Track rows, one lane per stratum, after that stratum's books exist (the global set and the Lowlands rows after the strata they overture; the Crown's after all): `docs/content/ost/<stratum>.csv` with columns `id,floor,role,title,minutes,loop,bpm,prompt,exclude`. Every row is written from its floor's book, codex and spine row, so the instruments, the hour and the image are true of that floor and no other. A reviewer lane per file applies the content standard: read the rows as a listener would, reject any pair of tracks that could swap their prompts, and any stock phrase ("epic", "cinematic journey") used in place of an image.
+- **OST-3** (owns `crates/cards`). `a2-cards ost-prompt --template T --tracks DIR --out FILE [--split stratum]`: assemble the preamble and all rows, assign NNN, print each row with its filename. It fails loudly on a duplicate id, a prompt over 900 characters, a missing role on any floor, a floor with other than eight tracks, an unfilled placeholder, or any denied name (`rg`-style list in the template's source: the composers, works and characters named in the owner's brief and in CASTLE §10 and §11). Tests on a fixture of two floors and three global rows.
+- **OST-4** Run it into `.work/ost/OST-MEGA-PROMPT.md` and report the track count, size in characters and the per-stratum counts.
 - **FIN-1** `code-review` at high effort on the Rust changes; fix P1 and P2 findings. Run full `make test` and `make determinism` once (report before running; expensive) and the perf gate per Baseline. Delete dead code. Final report.
 
 ## Acceptance
@@ -132,6 +151,7 @@ None. The content is read by nothing yet. The one measured item is the widening'
 | 2 | `a2-cards check-cards` on the old packs still gives the 36-problem baseline set, and on a new floor's cards gives none; `scripts/floor-check.sh 11` exits 0, and non-zero when a required file is removed |
 | 3 | `rg` finds a row for every floor 11 to 100 with every column filled; `mdtool check --untracked docs/floors/SPINE.md` is clean |
 | 4 | For each floor f: `scripts/floor-check.sh f` exits 0; its cards pass `check-cards`; REV-f lists no failed gate (each failure fixed and re-reviewed); `make quick` passes at each CLOSE-n; `git diff main -- content/floors/1 … content/floors/10` shows no value change |
+| 6 | The OST-3 tests pass; `.work/ost/OST-MEGA-PROMPT.md` exists, holds 8 tracks for each of floors 1 to 100 plus the global set, every id unique, every prompt at most 900 characters, no denied name (the command's own checks), and `rg -c '^### '` equals the report's track count |
 | 5 | The ICN-1 tests pass; `.work/icons/` holds a prompt set per stratum and `rg -l '\{\{' .work/icons` finds none |
 
 Nothing waits on the owner.
@@ -150,11 +170,11 @@ Nothing waits on the owner.
 ## Execution boundary
 
 Authorized: local commits and merges to `main` as in the Charter; builds into `.work/`; web reads for facts. Forbidden: pushing; effects outside the repo; changing floors 1 to 10 values; listing floors; dependencies; CI; formatters.
-**Contract changes this campaign makes, for the owner at the close:** the `u32` money fields of the content schema and release format; the ladder source and `a2-cards` bounds; new shared arsenal types, statuses and doctrines per stratum; new lineages in CASTLE §5; the `a2-cards icon-prompts` command.
+**Contract changes this campaign makes, for the owner at the close:** the `u32` money fields of the content schema and release format; the ladder source and `a2-cards` bounds; new shared arsenal types, statuses and doctrines per stratum; new lineages in CASTLE §5; the `a2-cards icon-prompts` and `a2-cards ost-prompt` commands.
 
 ## Non-goals
 
-Drawing icons or cutting boards; listing floors in `pack.kdl`; battle sweeps and world-batch calibration; engine behavior beyond FND-1; changing the content of floors 1 to 10; new gameplay systems for the frontier (ROADMAP); optimization.
+Drawing icons or cutting boards; generating, mixing or naming audio beyond the filename rule; listing floors in `pack.kdl`; battle sweeps and world-batch calibration; engine behavior beyond FND-1; changing the content of floors 1 to 10; new gameplay systems for the frontier (ROADMAP); optimization.
 
 ## Reference
 
@@ -180,5 +200,6 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 ## For the owner afterwards
 
 - Read each stratum sketch and the spine first, then one floor book per stratum.
+- Listen to a handful of generated tracks (a town, a boss, `g-company-9`) before generating the album, and adjust `STYLE.md` and the rows that miss.
 - Draw one board from `.work/icons/` and run it through `decompose.py` before trusting the template at scale.
 - The contract changes above.
