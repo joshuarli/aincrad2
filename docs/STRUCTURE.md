@@ -213,6 +213,9 @@ and make `ld.mold` available. Other targets keep their platform linker.
   [architecture.md](architecture.md) §11.
 - **Floor level or price.** Take it from the floor's rung in `a2_content::ladder` ([LADDER.md](LADDER.md)); floors 1 to 10 keep their
   shipped values.
+- **Money field of the content schema.** `u32`, at most `i32::MAX` (the width of a recorded transaction; `Content::validate_integrity`
+  refuses more), priced from the ladder. Widening or narrowing one bumps `PACK_FORMAT` and edits its row of
+  [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md); the release roster records the pack's format version and needs no change of its own.
 - **Battle counterpart.** Every world monster, weapon, armor and draught needs one
   (`mirrors-monster` / `mirrors-item`), written in the same file;
   `a2-cardinal check-bridge content content` enforces it

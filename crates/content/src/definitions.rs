@@ -189,7 +189,7 @@ impl Default for PopulationDef {
         backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new(),cast:false,cast_extended_from:0 } }
 }
 definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bool,
-    level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u16,
+    level_min:u16, level_max:u16, hidden:bool, difficulty:u16, inn_price:u32,
     encounter_table:Option<EncounterTableId>, encounters_per_hour:u16, spawn_pool:u16, respawn_per_hour:u16,
     tavern_sessions:Vec<(u16,u16)>, monument:bool });
 /// When a route can first be walked: from the start, once a boss has fallen, or once
@@ -201,7 +201,7 @@ definition!(
     /// `difficulty` is how hard a hidden route is to find, against the finder's Searching.
     EdgeDef { id:EdgeId, from:LocationId, to:LocationId, minutes:u16, hidden:bool, encounter_rate:u16, difficulty:u16, opens:Opens });
 definition!(DropDef { item:ItemKindId, chance:Permille, quantity:u16 });
-definition!(MonsterDef { id:MonsterId, name:String, level:u16, col_min:u16, col_max:u16, drops:Vec<DropDef> });
+definition!(MonsterDef { id:MonsterId, name:String, level:u16, col_min:u32, col_max:u32, drops:Vec<DropDef> });
 definition!(EncounterGroupDef { monster:MonsterId, count:u16, weight:u16 });
 definition!(EncounterTableDef { id:EncounterTableId, name:String, groups:Vec<EncounterGroupDef> });
 definition!(PatternDef { id:PatternId, name:String });
@@ -219,11 +219,11 @@ definition!(
     FloorDef { number:u8, locations:Vec<LocationId>, monsters:Vec<MonsterId>, boss:Option<BossId>, items:Vec<ItemKindId>, vendors:Vec<VendorId>, quests:Vec<QuestId> });
 definition!(
     /// `weapon_type` belongs only to weapons; `armor_slot` belongs to every armor item.
-    ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16, weapon_type:Option<WeaponTypeId>, armor_slot:Option<a2_base::ArmorSlot> });
+    ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u32, sell_price:u32, weapon_type:Option<WeaponTypeId>, armor_slot:Option<a2_base::ArmorSlot> });
 definition!(
     /// A kind of weapon the world knows: what an aptitude is for and what a weapon is one of.
     WeaponTypeDef { id:WeaponTypeId, name:String, title:String });
-definition!(VendorStockDef { item:ItemKindId, price:u16 });
+definition!(VendorStockDef { item:ItemKindId, price:u32 });
 definition!(VendorDef { id:VendorId, name:String, location:LocationId, smith:bool, stock:Vec<VendorStockDef> });
 definition!(QuestFactDef { kind:FactKindId, a:u32, b:u32 });
 definition!(
@@ -643,7 +643,7 @@ definition!(
     /// how it is cooked; a genuine dish has none, and is only ever found. A dish that
     /// `keeps` is cured, dried, smoked or baked hard: it travels, and feeds for less than a
     /// meal cooked to be eaten at once.
-    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool, keeps:bool });
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u32>, home_food:Option<ComfortFoodId>, genuine:bool, keeps:bool });
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold, or for a tool of game, the
@@ -653,7 +653,7 @@ definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8 });
 definition!(
     /// The only record of which recipes a book teaches: a recipe does not say its book.
     /// `craft` is absent on a book of facts, `copies` on one of which any number exist.
-    BookDef { item:ItemKindId, craft:Option<SkillId>, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u16> });
+    BookDef { item:ItemKindId, craft:Option<SkillId>, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u32> });
 definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, col:u32 });
 definition!(DwellingDef { id:DwellingId, name:String, location:LocationId, rung:DwellingRung, rent_weekly:Option<u32>, price:Option<u32>, beds:u8, comfort:u8, features:Vec<DwellingFeature>, furnish_slots:u8, describe:String, drawback:String });
 impl DwellingDef {
@@ -675,7 +675,7 @@ definition!(
     /// week, 0..=6; `grocer_lacks` are the staples its grocer never has. `rooms` are the
     /// beds its tavern lets by the night: a tavern with rooms is the town's inn, and whoever
     /// keeps it takes what its beds are paid.
-    TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u16>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId>, rooms:u8 });
+    TownDef { location:LocationId, tavern:String, describe:String, house_dish:ItemKindId, house_drink:ItemKindId, bathhouse_fee:Option<u32>, brewhouse:bool, kitchen_fee:u16, market_day:Option<u8>, grocer_lacks:Vec<ItemKindId>, rooms:u8 });
 definition!(
     /// What brewing asks and gives beyond what one recipe says. A drink that stands in a
     /// cask is drawn off by the cup: `cask_cups` of it for each the recipe makes. A

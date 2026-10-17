@@ -64,7 +64,7 @@ impl World {
     pub(crate) fn kept_by(&self,id:PlayerId)->Option<usize> {self.taverns.iter().position(|tavern|tavern.keeper==Some(id))}
     /// What the town asks each week of whoever keeps its tavern: so many nights of its bunk.
     pub(crate) fn tavern_rent(&self,index:usize)->u32 {
-        u32::from(self.content.locations[self.content.towns[index].location.index()].inn_price)*u32::from(self.content.world_physics.tavern_rent_nights)
+        self.content.locations[self.content.towns[index].location.index()].inn_price.checked_mul(u32::from(self.content.world_physics.tavern_rent_nights)).expect("tavern rent fits")
     }
     /// The keeper of a tavern, while they are alive and in its town to keep it.
     pub(crate) fn keeper_here(&self,index:usize)->Option<PlayerId> {

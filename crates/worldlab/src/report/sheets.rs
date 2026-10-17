@@ -1232,7 +1232,7 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
         if item.buy_price>0 {
-            let money=|amount:u16|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
+            let money=|amount:u32|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
             figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",money(item.buy_price)),("{sell}",money(item.sell_price)),("{col}",self.mention(Word::Col))])));
         }
         assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");

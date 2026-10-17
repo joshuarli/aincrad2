@@ -79,7 +79,7 @@ impl Content {
     /// The one thing of its own an errand gives: its book, else its key, else its ingredient.
     pub fn errand_reward(errand:&ErrandDef)->Option<ItemKindId> { errand.reward_book.or(errand.reward_key).or(errand.reward_ingredient) }
     /// The books a shop sells: those it is named for, and those every shop has.
-    pub fn books_sold(&self,vendor:VendorId)->impl Iterator<Item=(&BookDef,u16)> {
+    pub fn books_sold(&self,vendor:VendorId)->impl Iterator<Item=(&BookDef,u32)> {
         self.books.iter().filter_map(move |book|match (book.from,book.price) {(Origin::Shop(seller),Some(price)) if seller.is_none_or(|seller|seller==vendor)=>Some((book,price)),_=>None})
     }
     /// The recipes nobody can be taught but by this book.

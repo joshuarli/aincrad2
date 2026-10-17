@@ -162,7 +162,7 @@ fn mix_makings(view: &AgentView<'_>, content: &Content, free: u32) -> Option<(Ve
                 .filter(|(_, stock)| stock.buy_price > 0 && fits(content, recipe, need, stock.kind) && !super::larder::knows_harm(view, content, stock.kind))
                 .min_by_key(|(vendor, stock)| (stock.buy_price, stock.kind, *vendor)).map(|(vendor, stock)| (vendor, stock.kind, stock.buy_price, qty))
         }).collect::<Option<_>>()?;
-        let each: u32 = lines.iter().map(|(_, _, price, qty)| price * u32::from(*qty)).sum();
+        let each = lines.iter().try_fold(0u32, |sum, (_, _, price, qty)| price.checked_mul(u32::from(*qty)).and_then(|part| sum.checked_add(part)))?;
         (each > 0).then_some((recipe, lines, each))
     }).min_by_key(|(recipe, _, each)| (*each, recipe.id))?;
     let rounds = (free / each).min(u32::from(content.counters.diners_per_hour));
@@ -328,7 +328,7 @@ mod tests {
         content.leisure.evening_from = 1080;
         let mixing = SkillId(u16::try_from(content.skills.len()).unwrap());
         content.skills.push(SkillDef { id: mixing, name: "mixing".into() });
-        let mut add = |name: &str, kind: ItemKind, price: u16| {
+        let mut add = |name: &str, kind: ItemKind, price: u32| {
             let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
             content.items.push(ItemKindDef { id, name: name.into(), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: price, sell_price: 1, weapon_type: None, armor_slot: None });
             id

@@ -1192,3 +1192,15 @@ tree, not the old `bounds` table of `crates/cards` or the scale of the pack prom
 least kill pay is 5 times that table's. Floors 1 to 9 get levels and a bed price only, because the tree priced them
 by hand. This adds the module and no format change. *Reversed by* an owner decision to pace money or levels
 differently; the rates are the constants of `ladder.rs`.
+
+### D134 — The money a floor writes is `u32`, and a pack refuses money past a transaction
+Ascent content campaign, 2026-10-16. Floor 10 already prices armor at 50,660 Col, beside the `u16` ceiling of 65,535, and the
+ladder of D133 takes a bed to 138,694 and a kill to 1.5 million by floor
+100. Monster `col_min` and `col_max`, item `buy_price` and `sell_price`, vendor stock `price`, location `inn_price`, dish and book `price` and town
+`bathhouse_fee` are `u32`, and `PACK_FORMAT` is 86. `Content::validate_integrity` refuses any of them above `i32::MAX`, the width
+of a recorded transaction, so a price that loads can be recorded; sites that multiplied a price by a count in `u32` are checked or
+`i64`. Fees the floors do not scale (`kitchen_fee`, station, pastime and medicine fees, cask hire, material `worth`) stay `u16`; dwelling rents and
+prices were `u32` already. Postcard writes a `u16` and a `u32` below 65,536 as the same bytes, so the world pack of floors 1 to 10 is
+byte for byte the same apart from its format number, and `RELEASE_FORMAT`, `SAVE_FORMAT` and `RUN_FORMAT` do not change: a release or run
+of an older pack is refused by the pack's version, as before. This changes the content schema and the release's world payload. *Reversed
+by* an owner decision to cap a floor's money at `u16`, which would end the ladder at floor 10.

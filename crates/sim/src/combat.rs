@@ -394,7 +394,7 @@ impl World {
             let xp=mul_div(i64::from(self.content.tuning.encounter_xp),i64::from(share),1000);
             let xp=u32::try_from(mul_div(xp,i64::from(party_factor),1000)).expect("xp fits");
             let mut rng=self.chance_stream(RngTag::Drop,u64::from(episode.0),u64::from(index));
-            let col=rng.range(self,DrawKind::DropCol,winners[0],u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
+            let col=rng.range(self,DrawKind::DropCol,winners[0],definition.col_min,definition.col_max+1).checked_mul(slain).expect("kill pay fits");
             let each=u32::try_from(mul_div(i64::from(col),1,i64::try_from(winners.len()).expect("party fits"))).expect("col fits");
             rewards=Vec::with_capacity(winners.len());
             let causes=decision.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();

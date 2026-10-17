@@ -43,7 +43,7 @@ pub(crate) mod fixture {
         pub loin:ItemKindId, pub cress:ItemKindId,
         pub tavern:VendorId,
     }
-    pub(crate) const PRICES:[(u16,u16);8]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3),(8,4)];
+    pub(crate) const PRICES:[(u16,u32);8]=[(0,4),(1,20),(2,90),(3,10),(4,12),(5,14),(7,3),(8,4)];
 
     /// What a tavern laid in `at` sells, and two ingredients it does not.
     pub(crate) struct Served { pub bread:ItemKindId, pub chowder:ItemKindId, pub coffee:ItemKindId, pub ale:ItemKindId, pub cider:ItemKindId, pub loin:ItemKindId, pub cress:ItemKindId, pub beer:ItemKindId, pub tavern:VendorId }
@@ -128,7 +128,7 @@ pub(crate) mod fixture {
         let field=content.locations[1].clone();
         content.locations.push(LocationDef {id:HOLLOW,name:"Hollow".into(),..field});
         content.edges.push(EdgeDef {id:EdgeId(1),from:TOWN,to:HOLLOW,minutes:30,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
-        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)};
+        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u32|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)};
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];

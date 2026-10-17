@@ -95,12 +95,25 @@ impl Content {
         self.integrity_rules()?;
         self.integrity_calibration()?;
         self.integrity_method_expansion()?;
+        self.integrity_money()?;
         self.validate_numeric_rules()?;
         self.validate_armor_slots()?;
         self.validate_dwelling_capacities()?;
         self.validate_public_briefings()?;
         self.validate_countryside()?;
         self.validate_garden()?;
+        Ok(())
+    }
+
+    fn integrity_money(&self)->Result<(),String> {
+        let fits=|what:&str,name:&str,amount:u32|if i32::try_from(amount).is_ok() {Ok(())}else{Err(format!("{what} {name} is {amount} Col; money in a world is at most {}",i32::MAX))};
+        for monster in &self.monsters {fits("monster",&monster.name,monster.col_max)?;}
+        for item in &self.items {fits("item",&item.name,item.buy_price.max(item.sell_price))?;}
+        for vendor in &self.vendors {for line in &vendor.stock {fits("vendor",&vendor.name,line.price)?;}}
+        for location in &self.locations {fits("location",&location.name,location.inn_price)?;}
+        for dish in &self.dishes {fits("dish",&self.items[dish.item.index()].name,dish.price.unwrap_or(0))?;}
+        for book in &self.books {fits("book",&self.items[book.item.index()].name,book.price.unwrap_or(0))?;}
+        for town in &self.towns {fits("town",&self.locations[town.location.index()].name,town.bathhouse_fee.unwrap_or(0))?;}
         Ok(())
     }
 
@@ -323,6 +336,36 @@ mod tests {
         content.locations[0].id=LocationId(0);content.locations[0].encounter_table=Some(EncounterTableId(9));
         assert!(content.validate_integrity().unwrap_err().contains("encounter_tables"));
         assert!(Content::from_bytes(&content.to_bytes()).is_err());
+    }
+
+    fn thing(id:u16,kind:ItemKind,buy:u32,sell:u32)->ItemKindDef {ItemKindDef {id:ItemKindId(id),name:format!("thing-{id}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:buy,sell_price:sell,weapon_type:None,armor_slot:None}}
+
+    fn the_hundredth_floor()->Content {
+        let top=crate::ladder::rung(crate::ladder::LAST_FLOOR).unwrap();let prices=top.prices.unwrap();
+        let mut content=Content::empty("hundredth floor");
+        content.locations.push(LocationDef {inn_price:top.bed_price,..location()});
+        content.monsters.push(MonsterDef {id:MonsterId(0),name:"guard".into(),level:u16::from(top.new_levels.most),col_min:prices.kill_pay.least,col_max:prices.kill_pay.most,drops:Vec::new()});
+        content.items.extend([thing(0,ItemKind::Armor,prices.armor_price.most,prices.armor_price.most/3),thing(1,ItemKind::Food,0,0),thing(2,ItemKind::Drink,0,0),thing(3,ItemKind::Book,prices.lease_rent.most,prices.lease_rent.most/3)]);
+        content.items[0].armor_slot=Some(ArmorSlot::Torso);
+        content.vendors.push(VendorDef {id:VendorId(0),name:"armorer".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(0),price:prices.armor_price.most}]});
+        content.dishes.push(DishDef {item:ItemKindId(1),savour:FoodGroup::Grain,price:Some(prices.trophy_sell.most),home_food:None,genuine:false,keeps:false});
+        content.books.push(BookDef {item:ItemKindId(3),craft:None,teaches:Vec::new(),facts:vec!["A fact.".into()],min_proficiency:0,from:Origin::Shop(None),copies:None,price:Some(prices.lease_rent.most)});
+        content.towns.push(TownDef {location:LocationId(0),tavern:"Inn".into(),describe:String::new(),house_dish:ItemKindId(1),house_drink:ItemKindId(2),bathhouse_fee:Some(prices.trophy_sell.most),brewhouse:false,kitchen_fee:6,market_day:None,grocer_lacks:Vec::new(),rooms:0});
+        content
+    }
+
+    #[test]
+    fn the_money_of_the_hundredth_floor_is_kept_and_money_past_a_transaction_is_refused() {
+        let content=the_hundredth_floor();
+        content.validate_integrity().unwrap();
+        let decoded=Content::from_bytes(&content.to_bytes()).unwrap();
+        assert_eq!((decoded.monsters,decoded.items,decoded.vendors,decoded.locations,decoded.dishes,decoded.books,decoded.towns),(content.monsters.clone(),content.items.clone(),content.vendors.clone(),content.locations.clone(),content.dishes.clone(),content.books.clone(),content.towns.clone()));
+        let mut dear=the_hundredth_floor();dear.monsters[0].col_max=u32::MAX;
+        assert!(dear.validate_integrity().unwrap_err().contains("guard"));
+        let mut dear=the_hundredth_floor();dear.items[0].sell_price=i32::MAX as u32+1;
+        assert!(dear.validate_integrity().unwrap_err().contains("thing-0"));
+        let mut dear=the_hundredth_floor();dear.towns[0].bathhouse_fee=Some(u32::MAX);
+        assert!(Content::from_bytes(&dear.to_bytes()).is_err());
     }
 
     #[test]

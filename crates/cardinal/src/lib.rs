@@ -488,6 +488,15 @@ mod tests {
         assert_eq!((u32::from(pay.clone().map(|monster|monster.col_min).min().unwrap()),u32::from(pay.map(|monster|monster.col_max).max().unwrap())),(prices.kill_pay.least,prices.kill_pay.most));
     }
     #[test]
+    fn the_cost_of_a_level_fits_at_the_top_of_the_ladder() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let highest=a2_content::ladder::rungs().map(|rung|rung.lord_level).max().unwrap();
+        assert!(highest<=a2_content::ladder::LEVEL_CEILING);
+        let cost=pack.tuning.xp_to_next(a2_content::ladder::LEVEL_CEILING);
+        assert!(cost>pack.tuning.xp_to_next(highest));
+        assert!(pack.tuning.total_xp(a2_content::ladder::LEVEL_CEILING,cost-1)>u64::from(cost));
+    }
+    #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());

@@ -51,7 +51,7 @@ impl World {
         Some(item)
     }
     /// What a shop charges for a book it sells that is not on its shelves with its other stock.
-    pub(crate) fn shop_book_price(&self,vendor:VendorId,item:ItemKindId)->Option<u16> {
+    pub(crate) fn shop_book_price(&self,vendor:VendorId,item:ItemKindId)->Option<u32> {
         self.content.books_sold(vendor).find(|(book,_)|book.item==item).map(|(_,price)|price)
     }
     pub(crate) fn note_book_bought(&mut self,id:PlayerId,item:ItemId) {

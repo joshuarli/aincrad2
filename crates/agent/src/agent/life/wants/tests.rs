@@ -21,7 +21,7 @@ fn brook() -> Brook {
     fixture::lay(&mut content);
     content.skills.push(SkillDef { id: COOKING, name: "cooking".into() });
     content.skills.push(SkillDef { id: FISHING, name: "fishing".into() });
-    let add = |content: &mut Content, name: &str, kind: ItemKind, rarity: ItemRarity, sell: u16| {
+    let add = |content: &mut Content, name: &str, kind: ItemKind, rarity: ItemRarity, sell: u32| {
         let id = ItemKindId(u16::try_from(content.items.len()).unwrap());
         content.items.push(ItemKindDef { id, name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell, sell_price: sell, weapon_type: None, armor_slot: None });
         id

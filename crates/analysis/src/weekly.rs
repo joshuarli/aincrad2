@@ -26,12 +26,12 @@ pub struct Trade {pub skill:SkillId,pub practitioners:u32,pub output_total:u64}
 
 /// The authored shelf price, before any buyer-specific bargaining. This is static within a pack.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct ShelfPrice {pub vendor:VendorId,pub item:ItemKindId,pub price:u16}
+pub struct ShelfPrice {pub vendor:VendorId,pub item:ItemKindId,pub price:u32}
 
 /// Authored service and shelf prices are static. Stock prices are this calendar week's runtime
 /// market prices in Stock::ALL order, before any buyer-specific bargaining; no market means None.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Town {pub location:LocationId,pub authored_inn_price:u16,pub authored_kitchen_fee:u16,pub authored_bathhouse_fee:Option<u16>,pub authored_shelf_prices:Vec<ShelfPrice>,pub stock_prices:Option<[u32;5]>}
+pub struct Town {pub location:LocationId,pub authored_inn_price:u32,pub authored_kitchen_fee:u16,pub authored_bathhouse_fee:Option<u32>,pub authored_shelf_prices:Vec<ShelfPrice>,pub stock_prices:Option<[u32;5]>}
 
 /// Ordered by ascending floor number, skill ID and town location ID. Size depends on the pack,
 /// never the population or decision count; only the caller's number of saved samples grows.

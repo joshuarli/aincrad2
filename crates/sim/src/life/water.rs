@@ -311,7 +311,7 @@ mod tests {
     fn pack()->Content {
         let mut content=crate::tests::fixture();
         content.tuning.hop_decay=1000;
-        let mut item=|name:&str,of:ItemKind,rarity:ItemRarity,sell:u16|{let id=ItemKindId(u16::try_from(content.items.len()).unwrap());content.items.push(ItemKindDef {id,name:name.into(),kind:of,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot:if of==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});id};
+        let mut item=|name:&str,of:ItemKind,rarity:ItemRarity,sell:u32|{let id=ItemKindId(u16::try_from(content.items.len()).unwrap());content.items.push(ItemKindDef {id,name:name.into(),kind:of,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot:if of==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});id};
         let (minnow,trout,char,koi,king)=(item("minnow",ItemKind::Ingredient,ItemRarity::Poor,2),item("trout",ItemKind::Ingredient,ItemRarity::Uncommon,20),item("char",ItemKind::Ingredient,ItemRarity::Uncommon,30),item("koi",ItemKind::Ingredient,ItemRarity::Rare,100),item("king",ItemKind::Ingredient,ItemRarity::Epic,2000));
         let (worm,rod,scale)=(item("worm",ItemKind::Ingredient,ItemRarity::Common,1),item("rod",ItemKind::Tool,ItemRarity::Uncommon,40),item("scale",ItemKind::Key,ItemRarity::Epic,0));
         for (fish,named) in [(minnow,false),(trout,false),(char,false),(koi,false),(king,true)] {content.fish.push(FishDef {item:fish,named,strength:named.then_some(600),lore:None});}
