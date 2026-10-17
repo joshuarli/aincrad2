@@ -271,7 +271,7 @@ mist brings. Nothing hunts the Pool Bear, the Glutton or Hurrod.
 People eat creek whitefish dried in strips, which is the trade, and grayling baked in clay on a hot
 bar, goose, hare, sorrel, bar root dug in spring, cranberries and rose hips in autumn, and moose when a
 fight or a flood has left one. They eat bread of Kemble's flour and cakes of it baked on hot stones, and
-dried reindeer that comes up from Sledgemark. What kills them is the water: a wade in the afternoon rise,
+dried reindeer that comes up the tower stair from Sledgemark. What kills them is the water: a wade in the afternoon rise,
 a flat that takes a boot, a channel that was a bar. After that come the dog on the old line, the bear at
 the ford, and the moose in the thicket in the weeks of the calf. The ferrymen lose a person or two in a
 year, and say so at the Last Fare in a lowered voice.
@@ -417,7 +417,7 @@ Design reasons the content does not state:
   Kemble on 16 and salt thirteen from Garrard's Wich on 18, both dear. Birch tar comes up ten stairs from
   Pitchfall on 21, for the seams of every punt and the skin of every bowl-boat. Hard steel comes up eight
   stairs from Holdweir on 23, in bars, and the smith makes of it every hook, shoe and spearhead on the
-  floor. Dried reindeer, sinew and antler come up one stair from Sledgemark on 30: sinew for nets and
+  floor. Dried reindeer, sinew and antler come up the tower stair from Sledgemark on 30, carried past the wolverine and Whiterack by whoever will risk it: sinew for nets and
   bowstrings, antler for stake points and plates on a jacket. From 32, one stair down, come the roasted
   bean, which the Last Fare serves beside the willow tea, moss felt as packing for the punts and lining for
   the ferrymen's boots, and bark cloth for the skin of the bowl-boats. Salt and iron are the dear

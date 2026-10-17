@@ -586,7 +586,7 @@ both are listed under 'What a card cannot say yet'.
 | Family | First | Moves, by the kind a doctrine asks for |
 |---|---|---|
 | hoof | 21 | `hoof-strike` basic; `hoof-kick` heavy (pushes one band, off-balance); `hoof-stamp` area (off-balance); `hoof-rear` skill (poise) |
-| wing | 21 | `wing-beat` basic; `wing-buffet` skill (poise, staggered for 10 ticks); `wing-flurry` area (off-balance) |
+| wing | 21 | `wing-beat` basic; `wing-clout` skill (poise, staggered for 10 ticks); `wing-flurry` area (off-balance) |
 | sucker | 23 | `sucker-cling` basic; `sucker-rasp` skill (bleeding); `sucker-clamp` heavy (constricted, stamina) |
 | thrown-stone | 25 | `stone-lob` basic; `stone-hurl` heavy (pushes one band, off-balance); `stone-shower` area (poise) |
 
@@ -978,6 +978,17 @@ the books follow.
   aptitudes from the trait pool, so adding them before the floors that hold the types are listed in
   `pack.kdl` changes who is dealt what on floors 1 to 10; the aptitudes are added with those floors,
   as the billhook's and the flail's were taken out until theirs.
+- What the built floors settled that departs from the page above:
+  - The Kiln Wolf fights as `wolf-pack`, which reaches only its family's tarred snap, so its two own
+    moves are in the card and seen in a fight under no doctrine yet.
+  - Floor 26 has three settlements, Turnback, Whistle Pass and Cairnfoot, because the checker spreads
+    the card dwellings over every settlement of the book; the volume table's two are three there.
+  - Floor 22's tower is the Mere Tower with Brimful Hall for its boss room, and floor 24's sill is the
+    Hem (the vista the Hem Fold). Nothing in the stratum is called the Brim.
+  - The wing family's skill move is `wing-clout`, not `wing-buffet`, because the Marches' shared part
+    already holds a `wing-buffet` weapon family.
+  - Each boss has exactly one phase with reinforcements: the card check requires it, so a book gives
+    every floor and field boss one phase that brings adds.
 
 ## Process notes for floor-book lanes
 

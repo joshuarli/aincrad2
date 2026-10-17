@@ -96,6 +96,19 @@ Checking `pack-12` alone fails with `unknown location Gorley's Counting Room`, a
     sides at a conflict, and do not reorder.
 22. **Do not edit `.git/info/exclude`.** It is shared by every worktree; scratch lives under `.work/tmp`, which is
     already ignored.
+23. **The import lists pack-01, pack-04/corrected, pack-05/corrected, every shared directory (marches, lakes and any
+    later stratum's) and every floor pack, never pack-02 or pack-03:** they conflict with pack-01.
+    `check-cards` takes the shared directories and the floor packs, never pack-01: it reports 36 spurious problems.
+24. **Delete `content/floors/<n>/making.kdl` before a re-import,** or plain gear loses its books.
+25. **A re-import also rewrites other floors' generated files.** Revert all but your floor's before committing.
+26. **`a2-cards pack-prompt` fails with the examples directory** (a status already exists). Print it with an empty
+    examples directory.
+27. **The importer writes `shelf`, `world`, `boss`, `field-boss` and `labyrinth`.** They are not on the hand-file
+    list; do not write them by hand.
+28. **A key taken from an ordinary creature's part lists that part in `breakable`.**
+29. **Each boss has exactly one phase with reinforcements.** The check requires it.
+30. **A creature's weapon family comes from `content/cards/<stratum>/shared-families-NN.json`.**
+31. **A stair's `from` is the lower floor's boss room, spelled exactly,** with the 'The' when the name has one.
 
 ## Deliver
 

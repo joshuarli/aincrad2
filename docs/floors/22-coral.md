@@ -488,7 +488,7 @@ round it.
     the Empty Pond, Long Look holds Slipped Load, Splint Bay holds Dropped Pike and the Drain, and
     Dry Crossing holds Landed Boat and First Stranger. The Empty Pond, the Drain, First Stranger and
     Landed Boat are hidden rooms of their zones. The tower is the Mere Tower and the boss room Brimful Hall, because floor 24's
-    sill is the Brim. The Drain is a shelf of gravel above the lake's bed, a hidden room of Splint Bay
+    sill is the Hem. The Drain is a shelf of gravel above the lake's bed, a hidden room of Splint Bay
     and not a place of the Fifth Lake itself.
   - *Creatures.* The Holt Otter is met in fours, the fifth keeping the holt, because a group is at
     most four. A creature's weapon carries no reach, so the polecat's spray breaks in the face of the
