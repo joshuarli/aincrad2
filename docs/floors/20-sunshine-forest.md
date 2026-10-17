@@ -237,7 +237,8 @@ in the black mud and the roach the small life of the drowned leaves. Nothing hun
 people and the kites, and the two fish of legend eat as their kind do.
 
 People eat acorn, roasted sweet or leached and ground, acorn pork and the ham of it, lard and
-cracklings, leek and cardoon, the Oak Caesar cooked through, the truffle, stag, hare and thrush,
+cracklings, rockrose gum warmed into a tea or rubbed on stag (the Count House presses its seal
+into a bead of it too), leek and cardoon, the Oak Caesar cooked through, the truffle, stag, hare and thrush,
 every fish, and flour and wine from below. What kills them is the limb that comes down on a still
 afternoon, the Oak Boar, hornets they have disturbed, the pigs of a bolting drove, the mantises,
 and the swallow-holes, which take a pig or a child in a year.

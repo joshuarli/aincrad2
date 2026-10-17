@@ -161,7 +161,7 @@ item "Spent acorn cup" {
 
 moment "The lamp at the door" {
     title "The lamp at the door"
-    describe "In the Cork House the keeper takes each guest's lamp at the door, trims it, and sets it on the shelf above the door with a numbered cork disc beneath it. At light the discs are handed back to the guests, and each one finds his own lamp."
+    describe "In the Cork House the keeper takes each guest's lamp at the door, trims it, and and sets it on the shelf above the door among the others. At light he reaches for it by the dent in the tin, and every guest finds his own."
     location "Dunstan's Glade"
     occasion "evening"
     flavour "delight"
@@ -323,7 +323,7 @@ moment "A cut bound in the middle" {
 
 moment "The count through the gate" {
     title "The count through the gate"
-    describe "At dusk the swineherds count the droves through the pound gate, tapping each pig on the rump with a pole as it passes, and a short count sends a man back out among the oaks before the gate is shut. The gate is never shut until the count is right."
+    describe "At dusk the swineherds count the droves through the pound gate, tapping each pig on the rump with a pole as it passes, and the gate is shut behind the last."
     location "Dunstan's Glade"
     occasion "walk"
     flavour "resolve"
