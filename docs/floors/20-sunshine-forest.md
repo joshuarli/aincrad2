@@ -3,9 +3,9 @@
 Open oak and bright glades, cork, acorn pigs and mantises. Plain country, lit and grazed, and
 stripped on a nine-year round.
 
-Written ahead of its content: no directory exists for this floor and `content/pack.kdl` does not
-list it. [SPINE.md](SPINE.md) fixes its interfaces and [11-20-stratum.md](11-20-stratum.md) its
-roster; words, cards and KDL follow this book, which keeps what they will not state.
+Built in `content/floors/20/` and `content/cards/pack-20/`, and not yet listed in
+`content/pack.kdl`. [SPINE.md](SPINE.md) fixes its interfaces and [11-20-stratum.md](11-20-stratum.md)
+its roster; words, cards and KDL follow this book, which keeps what they will not state.
 
 ## The country
 
@@ -132,7 +132,7 @@ the one thing the corkers are never short of. The planks stand in long open stac
 crossed courses so the wind goes through, and between the stacks are the boiling pits, cut into
 the ledge and clay-lined, filled by hand from the small glade below, whose pond the boiling
 water has spoiled. Its tavern, the Count House, is the clerks' shed. Every stripping is written on
-a curl of ledger-bark in gall ink and hung from a cord on the rafter, so the roof is white to the
+a curl of ledger-bark in gall ink with a pen cut from a jay's feather, and hung from a cord on the rafter, so the roof is white to the
 ridge with hundreds of curls all rustling in the rim wind, and the tables stand under them. The
 oldest are brown and brittle and none is taken down.
 
@@ -483,3 +483,12 @@ The ring is the pot's base. They went on in the morning and left the table behin
   the fall of a pig cannot be tied to a pig, and the false story is read the other way: clearing
   the pigs first costs the raid its strength and buys it nothing.
 - **Against the spine.** None.
+- **In the content, where the compiler cannot say what the book says.** A water has one place, so
+  Dunstan's Pond is fished at Dunstan's Glade, Yardley's Fall at its own glade and Penhale's Pond at
+  Tunstall's Grove, whose foot it lies at; nothing says in which months the ponds are low, so the
+  Glade's gauge of ledges is only in the words. A game has one range of hours or none, so the Cork
+  Stag has none and the Holm Thrush is a winter animal for all its hours, and stalking needs an unsafe
+  field, so the Rockrose Hare is stalked in Pelham's Mast and not on the margins of the Glade's own
+  lawn. The stair into the floor starts from the boss room of floor 16, since floors 17 to 19 do not
+  stand in the tree this floor was built against, and moves to floor 19's boss room when they do.
+  Two hidden places are hidden: Orme's Throat is a cave and Quilter's Pound a ruin.
