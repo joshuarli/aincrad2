@@ -340,7 +340,8 @@ Design reasons the content does not state:
   up twelve from Ruhtara on 79, and felt for coats three from Lipside. Lamp oil comes up ten from Ropehead on 81, fulmar oil by
   the spoon. Pans and crocks, plaster and brick come up one from Claypit on 90: the farm needs pans for the cheese and plaster
   and brick for walls it cannot make, and the pink-grey courses among the old red in the Dovecote are Claypit's. From above,
-  when the stair is open, come the Still-Room's pickles, cordials and seed, down one; ice from the Burnishing Shed on 96, stamped with its year, down five
+  when the stair is open, come the Still-Room's pickles, cordials and seed, down one; shed antler for harness toggles and deer hide for harness leather,
+  down two from Park Lodge on 93; ice from the Burnishing Shed on 96, stamped with its year, down five
   for the dairy; and slabs of marble from the Sculptors' Lodge on 97, down six for its cold shelves. Flour and iron are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
   Between 90 and 91 that is the Clay Wright on the Rolling Stair of the Last Ridge: until a raid has taken him no pan or brick
