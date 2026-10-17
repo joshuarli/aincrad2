@@ -1,0 +1,80 @@
+pack "world"
+
+dwelling "The Spile Cutter's Loft" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 22400
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over the Spile House where the alder spiles are split and grooved through the winter, with a bench under the roof window that holds the knives and the bundles waiting to be tied in the year's bast."
+    drawback "The shavings fall through the boards into the room below and the room above fills with the smell of cut alder, which is red when it is fresh and goes dark by evening."
+}
+
+dwelling "The Raft End Room" {
+    location "Pitchfall"
+    rung "let-room"
+    rent-weekly 31000
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room at the end of the raft landing where the casks of the kilns across the pond are poled over on two empty casks lashed under poles, with a window on the Skinned Pond and the sheen that the tar left on it."
+    drawback "The rafts come over in the dark when the burns are drawn, and the landing creaks under every cask."
+}
+
+dwelling "The Seasoner's House" {
+    location "Pitchfall"
+    rung "lease"
+    rent-weekly 142000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "The house built along the end of the Bark Loft, where peeled sheets are laid flat in tiers to season, with a hearth on the flue of the loft's stove, a rack across the roof-tree for hides and a bench along the wall that the tiers lean on."
+    drawback "The sheets are turned and re-tiered every dawn, and the tiers creak through the wall whenever one is moved."
+}
+
+dwelling "The Slipped Clay House" {
+    location "Pitchfall"
+    rung "deed"
+    price 13865000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the head of the street, built of the clay lining that slid in the first kiln and was dug out of the water afterwards, with a cellar cut into the till, a kitchen on a hearth of fitted granite and a bench under the south window that looks down the street to the Pit."
+    drawback "The clay never dried through, and in the wet months the north wall sweats a grey water that smells faintly of tar."
+}
+
+dwelling "The Stack Corner Room" {
+    location "Third Dam"
+    rung "let-room"
+    rent-weekly 18700
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A room in the corner of the Pole Shed where the poles of the households stand until the laying, with a rack across the rafters for hides and the smell of aspen bark in every board."
+    drawback "The poles are drawn out in autumn and the room stands open to the dam until the stack is built again."
+}
+
+dwelling "The Cooling House" {
+    location "Third Dam"
+    rung "lease"
+    rent-weekly 126000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    furnish-slots 6
+    describe "The house of the household whose turn it is to watch a kiln through its cooling, with a kitchen on the same flue as the vent, a cellar cut into the dam's clay and a bench where the hooks and the torches are kept."
+    drawback "The kiln is never left, and one of the household is out at the vent from the lighting to the cooling whatever the hour or the weather."
+}
