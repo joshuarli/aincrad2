@@ -362,6 +362,12 @@ Every step builds against the tree as it stands, so the order is the order below
    own file carries the tag of the pattern of every phase that throws it, which is what a briefing about
    that pattern teaches; a technique shared with another creature is written with that creature and
    cannot, so the import names each pattern no written technique carries.
+   A boss is as hard to kill as floors 2 to 10 were tuned to make theirs, which the importer applies to
+   the card's hit points on a floor above the tenth: its phases divide half of a floor boss's `hp` and
+   five sixteenths of a field boss's, and its `scale "vitality"` is that share at 48 hit points a level
+   of its card (4,375 for a floor boss and 1,041 for a field boss of the card's 8.75 and 3.33 times a creature of its
+   level that floors 4 to 10 have; `blood` three quarters of it, `shock` and `poise` half). A floor boss
+   asks a raid of three and a field boss one person, as on floors 1 to 10.
    Importing again writes the same files. The check can be run again on the imported tree and says the
    same as before the import: what the import wrote (the plain weapons on the smith's counter, the cues
    of the weapon types it defined) is not counted as what the floor had before the cards.

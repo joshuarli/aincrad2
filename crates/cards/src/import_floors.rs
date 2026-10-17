@@ -12,6 +12,7 @@ use std::fmt::Write as _;
 
 use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
 use crate::frontier::LevelCard;
+use crate::frontier_scale::BossBudget;
 use crate::import::{Importer, MARK, Written, channel, held};
 
 /// Everything a pack says about one floor.
@@ -134,9 +135,10 @@ impl<'a> Writer<'a, '_> {
             .find(|slot| slots.contains(slot) && !taken.contains(slot))
     }
 
-    /// A creature as the three packs hold it. `boss` marks the floor's lord, whose
-    /// life is scaled rather than taken from a creature of its level.
-    fn creature(&mut self, card: &'a MonsterCard, floor: u8, boss: bool, patterns: &BTreeMap<&str, Vec<String>>, world: &mut String, battle: &mut String, text: &mut String) {
+    /// A creature as the three packs hold it. A boss comes with the budget its life is
+    /// scaled by, where an ordinary creature's is the engine's own.
+    fn creature(&mut self, card: &'a MonsterCard, floor: u8, budget: Option<BossBudget>, patterns: &BTreeMap<&str, Vec<String>>, world: &mut String, battle: &mut String, text: &mut String) {
+        let boss = budget.is_some();
         // The world's view: its level, the Col it carries and what it leaves.
         if !boss {
             let _ = writeln!(world, "    monster {:?} {{\n        level {}\n        col-min {}\n        col-max {}", card.name, card.level, card.col_min, card.col_max);
@@ -216,10 +218,8 @@ impl<'a> Writer<'a, '_> {
             let _ = writeln!(battle, "        attribute {name:?} {value}");
         }
         let _ = writeln!(battle, "        gauges \"blood\" \"stamina\" \"shock\" \"poise\"");
-        if boss {
-            // A lord takes as much more killing as the world says: its hit points against a
-            // creature of its level, which has about 48 a level.
-            let scale = (u64::from(card.world.hp) * 1000 / (48 * u64::from(card.level.max(1)))).clamp(2000, 12_000);
+        if let Some(budget) = budget {
+            let scale = budget.vitality;
             let _ = writeln!(battle, "        scale \"vitality\" {scale}\n        scale \"blood\" {}\n        scale \"shock\" {}\n        scale \"poise\" {}", scale * 3 / 4, scale / 2, scale / 2);
         }
         for id in &natural { let _ = writeln!(battle, "        natural {id:?}"); }
@@ -235,7 +235,7 @@ impl<'a> Writer<'a, '_> {
 
     pub(crate) fn bestiary(&mut self, floor: u8, card: &'a MonsterCard) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
-        self.creature(card, floor, false, &BTreeMap::new(), &mut world, &mut battle, &mut text);
+        self.creature(card, floor, None, &BTreeMap::new(), &mut world, &mut battle, &mut text);
         Written { path: format!("floors/{floor}/bestiary/{}.kdl", card.id), text: format!("{MARK}\n// {}. {}\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n\ntext {{\n{text}}}\n", card.name, card.lore) }
     }
 
@@ -244,6 +244,7 @@ impl<'a> Writer<'a, '_> {
     pub(crate) fn boss(&mut self, floor: u8, card: &'a BossCard, fallback: Option<&'a MonsterCard>, lord: bool) -> Written {
         let (mut world, mut battle, mut text) = (String::new(), String::new(), String::new());
         let creature = &card.creature;
+        let budget = crate::frontier_scale::boss_budget(floor, lord, creature.world.hp, creature.level);
         // The world knows patterns by name, and two bosses may not share one: a name already
         // taken is told apart by whose it is.
         let mut own = |pattern: &str| if self.written.insert(format!("pattern:{pattern}")) { pattern.to_owned() } else { format!("{pattern} ({})", card.title) };
@@ -258,10 +259,10 @@ impl<'a> Writer<'a, '_> {
         let pay = if crate::frontier_scale::LADDER_FLOORS.contains(&floor) { crate::frontier_scale::boss_pay(floor, lord, self.tuning.expect("a ladder floor's boss is paid over the tree's tuning")) } else { None };
         let (xp, col) = pay.map_or((UNTUNED_BOSS_XP, power * 4), |pay| (pay.xp, pay.col));
         let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp {xp}\n        col {col}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward));
-        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord));
+        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size {}", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord), crate::frontier_scale::boss_raid_min_size(lord));
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
-            let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;
+            let hp = budget.hit_points * (u32::from(phase.below) - next) / 1000;
             let _ = writeln!(world, "        phase {} below-hp={} pattern={:?} hp={}", index + 1, phase.below, patterns[index], hp.max(1));
         }
         let _ = writeln!(world, "    }}");
@@ -270,7 +271,7 @@ impl<'a> Writer<'a, '_> {
         for (moves, pattern) in phase_moves.zip(&patterns) {
             for id in moves { tagged.entry(id.as_str()).or_default().push(crate::cards::slug(pattern)); }
         }
-        self.creature(creature, floor, true, &tagged, &mut world, &mut battle, &mut text);
+        self.creature(creature, floor, Some(budget), &tagged, &mut world, &mut battle, &mut text);
         // How it fights in each phase: its phase's techniques when it can, its plain blow when it cannot.
         for (index, phase) in card.phases.iter().enumerate() {
             let _ = write!(battle, "\n    // {}\n    doctrine \"{}-phase-{}\" {{\n        rule do=\"advance\" target=\"nearest\" when=\"not(in-range(engaged))\"\n", phase.behavior, card.id, index + 1);
@@ -490,11 +491,14 @@ mod tests {
         crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
     }
 
-    fn boss_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String {
+    fn boss_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String { boss_written_with_hp(floor, level, recommended, lord, None) }
+
+    fn boss_written_with_hp(floor: u8, level: u8, recommended: u8, lord: bool, hp: Option<u32>) -> String {
         let text = std::fs::read_to_string(crate::import::tests::root().join("content/cards/pack-05/corrected/floor-10-bestiary.json")).unwrap();
         let part: crate::frontier::Part = serde_json::from_str(&text).unwrap();
         let Some(crate::frontier::Card::Boss(mut boss)) = part.cards.into_iter().find(|card| matches!(card, crate::frontier::Card::Boss(_))) else { panic!("floor 10 has a boss") };
         (boss.floor, boss.creature.level, boss.recommended_level) = (floor, level, recommended);
+        if let Some(hp) = hp { boss.creature.world.hp = hp; }
         let have = crate::cards::Inventory::default();
         let engine = crate::import::Engine { slots: Vec::new(), bodies: Vec::new() };
         let mut importer = Importer { have: &have, engine: &engine, moves: Vec::new(), statuses: Vec::new(), cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new() };
@@ -529,6 +533,32 @@ mod tests {
         assert_eq!(raid_min_level_written(11, 12, 12, true), "raid-min-level 12");
         assert_eq!(raid_min_level_written(11, 11, 12, false), "raid-min-level 11");
         assert_eq!(raid_min_level_written(100, 101, 101, true), "raid-min-level 101");
+    }
+
+    fn vitality_written(text: &str) -> u32 { line_written(text, "scale \"vitality\"").trim_start_matches("scale \"vitality\"").trim().parse().unwrap() }
+
+    fn phase_hit_points_written(text: &str) -> Vec<u32> {
+        text.lines().filter(|line| line.trim_start().starts_with("phase ") && line.contains(" below-hp=")).map(|line| line.rsplit("hp=").next().unwrap().trim().parse().unwrap()).collect()
+    }
+
+    #[test]
+    fn a_boss_of_a_ladder_floor_is_as_hard_to_kill_as_the_tuned_floors_make_theirs() {
+        let (lord, field) = (boss_written_with_hp(11, 12, 12, true, Some(5400)), boss_written_with_hp(11, 11, 12, false, Some(1920)));
+        assert_eq!(vitality_written(&lord), 4687, "{lord}");
+        assert_eq!(vitality_written(&field), 1136, "{field}");
+        assert_eq!(phase_hit_points_written(&lord).iter().sum::<u32>(), 2700);
+        assert_eq!(phase_hit_points_written(&field).iter().sum::<u32>(), 600);
+        let old = boss_written_with_hp(10, 50, 48, true, Some(21000));
+        assert_eq!(vitality_written(&old), 8750, "a floor of the first ten is written as before");
+        assert_eq!(phase_hit_points_written(&old).iter().sum::<u32>(), 21000);
+    }
+
+    #[test]
+    fn a_field_boss_admits_one_person_and_a_floor_boss_a_company_of_three() {
+        for floor in [10, 11, 50] {
+            assert_eq!(line_written(&boss_written(floor, 12, 12, true), "raid-min-size"), "raid-min-size 3");
+            assert_eq!(line_written(&boss_written(floor, 11, 12, false), "raid-min-size"), "raid-min-size 1");
+        }
     }
 
     #[test]

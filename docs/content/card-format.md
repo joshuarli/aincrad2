@@ -379,7 +379,7 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 
 ### WorldStats
 
-The rough numbers the world once used to judge a creature before anyone has fought it. Only the hit points are still read, and only for a floor lord: they set how much more killing it takes than a creature of its level (about 48 hit points a level) and how its phases divide its life. Attack and defense are accepted and not used.
+The rough numbers the world once used to judge a creature before anyone has fought it. Only the hit points of a boss are still read: they set how much more killing it takes than a creature of its level (about 48 hit points a level) and how its phases divide its life. On a floor above the tenth the import takes half of a floor boss's card hit points and five sixteenths of a field boss's, because that is what floors 2 to 10 were tuned to by battle sweeps, so a card states the boss as the design scale has it (a floor boss 8 to 10 times a creature of its level, a field boss 3 to 4 times) and the fight is a fraction of that. Attack and defense are accepted and not used.
 
 - `hp` (u32)
 - `attack` (u16)

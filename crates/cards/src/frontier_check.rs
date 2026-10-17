@@ -10,7 +10,7 @@ use a2_content::{Content, HarvestState, ItemKind, ItemRarity, LocationKind, Orig
 
 use crate::cards::{hyphenated, ArmorCard, ArmorClass, ArmorSlot, BossCard, Card as Arsenal, Channel, Encounter, Inventory, Kind, MonsterCard, MoveCard, MoveEffect, MoveKind, PackPart, Rarity, Role, SourceKind, VendorKind, WeaponCard, ZoneCard, ZoneKind};
 use crate::frontier::{by_floor, part_of, Card, Floor, Making, Part, HALVES};
-use crate::frontier_scale::{self, bounds, BedsIn, Bounds};
+use crate::frontier_scale::{self, bounds, BedsIn, Bounds, HP_PER_LEVEL};
 use crate::life::{Dwelling, Tenure};
 
 const GAUGES: [&str; 5] = ["stamina", "poise", "shock", "focus", "morale"];
@@ -27,8 +27,7 @@ const SHELF_TAKEN: [&str; 8] = ["herbal-draught", "strong-draught", "bandage", "
 const TOOLS: [(&str, &str, (u32, u32)); 4] = [("smoke-pot", "smoke-blind", (300, 600)), ("net", "netted", (150, 300)), ("fire-flask", "burning", (60, 200)), ("venom-phial", "poisoned", (300, 600))];
 const CRAFTS: [(&str, &[&str]); 3] = [("mixing", &["still", "kitchen"]), ("tailoring", &["loom"]), ("smithing", &["forge"])];
 
-/// Hit points a creature has for each of its levels, and how far a card may stand from that, permille.
-const HP_PER_LEVEL: u32 = 48;
+/// How far a card's hit points may stand from a creature's for its level, permille.
 const HP_SLACK: u32 = 100;
 /// Texts at least this alike, permille, are near-copies; shorter prose than this many characters is not compared.
 const NEAR_COPY: usize = 720;

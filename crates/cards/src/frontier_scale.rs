@@ -20,6 +20,12 @@ const FLOOR_TEN_LORD_COL: u64 = 115_200;
 const FIELD_BOSS_COL_FIFTHS_OF_LORD: u64 = 2;
 const BOSS_XP_STEP: u32 = 50;
 const BOSS_COL_STEP: u64 = 10;
+const LORD_SHARE_OF_CARD: (u64, u64) = (1, 2);
+const FIELD_BOSS_SHARE_OF_CARD: (u64, u64) = (5, 16);
+const LORD_RAID_SIZE: u16 = 3;
+const FIELD_BOSS_RAID_SIZE: u16 = 1;
+const UNTUNED_VITALITY_BOUNDS: (u64, u64) = (2000, 12_000);
+pub const HP_PER_LEVEL: u32 = 48;
 
 #[derive(Clone, Copy)]
 pub enum BedsIn {
@@ -235,6 +241,33 @@ pub fn boss_pay(floor: u8, lord: bool, tuning: &a2_content::TuningDef) -> Option
     let col = if lord { lord_col } else { rounded(lord_col * FIELD_BOSS_COL_FIFTHS_OF_LORD / 5, BOSS_COL_STEP) };
     Some(BossPay { xp: boss_xp(rung.field_boss_level, tuning), col: u32::try_from(col).expect("a boss's pay fits") })
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BossBudget {
+    pub hit_points: u32,
+    pub vitality: u32,
+}
+
+fn share_of(value: u32, share: (u64, u64)) -> u32 {
+    u32::try_from(u64::from(value) * share.0 / share.1).expect("a share of a count fits the count")
+}
+
+fn vitality_for(hit_points: u32, level: u8) -> u64 {
+    u64::from(hit_points) * 1000 / u64::from(HP_PER_LEVEL * u32::from(level.max(1)))
+}
+
+pub fn tuned_boss_budget(lord: bool, card_hit_points: u32, level: u8) -> BossBudget {
+    let hit_points = share_of(card_hit_points, if lord { LORD_SHARE_OF_CARD } else { FIELD_BOSS_SHARE_OF_CARD });
+    BossBudget { hit_points, vitality: u32::try_from(vitality_for(hit_points, level)).expect("a boss's vitality scale fits") }
+}
+
+pub fn boss_budget(floor: u8, lord: bool, card_hit_points: u32, level: u8) -> BossBudget {
+    if LADDER_FLOORS.contains(&floor) { return tuned_boss_budget(lord, card_hit_points, level); }
+    let vitality = vitality_for(card_hit_points, level).clamp(UNTUNED_VITALITY_BOUNDS.0, UNTUNED_VITALITY_BOUNDS.1);
+    BossBudget { hit_points: card_hit_points, vitality: u32::try_from(vitality).expect("a boss's vitality scale fits") }
+}
+
+pub fn boss_raid_min_size(lord: bool) -> u16 { if lord { LORD_RAID_SIZE } else { FIELD_BOSS_RAID_SIZE } }
 
 pub fn raid_min_level(floor: u8, level: u8, recommended: u8, floor_boss: bool) -> u8 {
     if LADDER_FLOORS.contains(&floor) { level } else { recommended.saturating_sub(if floor_boss { 2 } else { 4 }).max(1) }
@@ -461,5 +494,33 @@ mod tests {
         assert_eq!((lord.xp, field.xp, u64::from(field.col) * 5), (boss_xp(11, &tuning), boss_xp(11, &tuning), u64::from(lord.col) * 2));
         let (last_lord, last_field) = (boss_pay(100, true, &tuning).unwrap(), boss_pay(100, false, &tuning).unwrap());
         assert!(last_lord.xp > lord.xp && last_lord.col > lord.col && last_field.col < last_lord.col);
+    }
+
+    fn tuned_boss_cards(floor: u8) -> Vec<crate::cards::BossCard> {
+        let dir = if floor <= 3 { "pack-04/corrected" } else { "pack-05/corrected" };
+        let text = std::fs::read_to_string(crate::import::tests::root().join(format!("content/cards/{dir}/floor-{floor:02}-bestiary.json"))).unwrap();
+        let part: crate::frontier::Part = serde_json::from_str(&text).unwrap();
+        part.cards.into_iter().filter_map(|card| match card { crate::frontier::Card::Boss(boss) => Some(boss), _ => None }).collect()
+    }
+
+    fn tuned_budget_written(floor: u8, file: &str) -> BossBudget {
+        let text = std::fs::read_to_string(crate::import::tests::root().join(format!("content/floors/{floor}/{file}.kdl"))).unwrap();
+        let vitality = text.lines().find_map(|line| line.trim().strip_prefix("scale \"vitality\" ").map(|rest| rest.parse().unwrap())).expect("a boss file scales vitality");
+        let hit_points = text.lines().filter(|line| line.trim_start().starts_with("phase ") && line.contains(" below-hp=")).map(|line| line.rsplit("hp=").next().unwrap().trim().parse::<u32>().unwrap()).sum();
+        BossBudget { hit_points, vitality }
+    }
+
+    #[test]
+    fn the_budget_of_a_ladder_boss_is_the_one_floors_2_to_10_were_tuned_to() {
+        for floor in 2..=10u8 {
+            let lord_level = bounds(floor).unwrap().lord_level;
+            for card in tuned_boss_cards(floor) {
+                let lord = (lord_level.0..=lord_level.1).contains(&card.creature.level);
+                let file = if lord { "boss" } else { "field-boss" };
+                let (rule, written) = (tuned_boss_budget(lord, card.creature.world.hp, card.creature.level), tuned_budget_written(floor, file));
+                assert!(rule.vitality.abs_diff(written.vitality) <= 1, "floor {floor} {file}: the rule gives {rule:?}, the tuned file {written:?}");
+                assert!(rule.hit_points.abs_diff(written.hit_points) * 500 <= rule.hit_points, "floor {floor} {file}: the rule gives {rule:?}, the tuned file {written:?}");
+            }
+        }
     }
 }
