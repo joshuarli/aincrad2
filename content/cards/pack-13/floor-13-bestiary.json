@@ -1,0 +1,3329 @@
+{
+  "part": "floor-13-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "fig-hornet-edge-sting",
+      "name": "edge sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 450
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 36,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-hornet-red-wings-whining",
+          "looks_like": "the red-brown wings whining up to a hum",
+          "specificity": 1
+        },
+        {
+          "at": 5,
+          "cue": "fig-hornet-abdomen-bending",
+          "looks_like": "the abdomen bending under to the sting",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "speared",
+        "pricked"
+      ],
+      "description": "The hornet drops on the fighter at the end of the line, stabs once with the whole length of its body behind the sting and is already backing out on the wing."
+    },
+    {
+      "card": "move",
+      "id": "fig-hornet-ripe-dart",
+      "name": "ripe dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 7,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 70
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "nipped",
+        "flicked"
+      ],
+      "description": "A quick jab at the nearest hand, drunk on the sugar of the fruit, that does little but make the fighter spend breath on a blow that finds nothing."
+    },
+    {
+      "card": "move",
+      "id": "mason-wasp-keeping-sting",
+      "name": "keeping sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 650
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 90,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "mason-wasp-legs-dangling",
+          "looks_like": "the long legs hanging down under it as it hovers at the wall",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "mason-wasp-wings-stilling",
+          "looks_like": "the wings stilling an instant before the stab",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "pinned with a sting",
+        "speared"
+      ],
+      "description": "The wasp hangs a moment on the wall face, stills its wings and stabs, and the fighter it has struck stands stupid while it goes back to its cells."
+    },
+    {
+      "card": "move",
+      "id": "mason-wasp-cell-dart",
+      "name": "cell dart",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "jabbed",
+        "nicked"
+      ],
+      "description": "A short stab at whatever stands nearest the cell it is guarding, with none of the care of the first sting."
+    },
+    {
+      "card": "move",
+      "id": "false-fig-eye-burst",
+      "name": "eye burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 650
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "false-fig-green-skin-still",
+          "looks_like": "a grey-green fig hanging among the dark ones with nothing wrong with it",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "false-fig-eye-widening",
+          "looks_like": "the eye at the stalk end opening wider than any fig's",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst over",
+        "stung",
+        "poured over"
+      ],
+      "description": "The mouth of the nest opens under a reaching hand and the hornets come out in a sheet, stinging every fighter within arm's length of the branch."
+    },
+    {
+      "card": "move",
+      "id": "false-fig-stalk-guard",
+      "name": "stalk guard",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "swarmed",
+        "pricked"
+      ],
+      "description": "What is left of the nest after the burst hangs from its stalk and sends its hornets at the nearest fighter in a thin, steady stream."
+    },
+    {
+      "card": "move",
+      "id": "fruit-bat-wind-buffet",
+      "name": "wind buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fruit-bat-crown-shuddering",
+          "looks_like": "the fig crown shuddering as the bats let go of it",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "fruit-bat-wings-flaring",
+          "looks_like": "a wing as long as an arm flaring wide on the wind",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat down",
+        "swept off his feet"
+      ],
+      "description": "The bat comes down the wind with both wings spread and strikes with the flat of the near one, and a fighter braced against a bite is knocked flat by a blow he was not braced for."
+    },
+    {
+      "card": "move",
+      "id": "fruit-bat-rising-rake",
+      "name": "rising rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 40,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fruit-bat-wings-folding",
+          "looks_like": "the wings folding to a point as the bat drops into the dive",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fruit-bat-thumb-claw-hooking",
+          "looks_like": "the hooked thumb of the wing swinging out ahead of it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "hooked",
+        "tore at"
+      ],
+      "description": "On the climb out of its pass the bat swings the hooked thumb of its wing across the fighter beneath, and keeps the evasion of its rise for the moment after."
+    },
+    {
+      "card": "move",
+      "id": "fig-moth-cloud-settle",
+      "name": "cloud settle",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 900,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 3,
+      "recovery": 28,
+      "stamina": 6,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-moth-sheds-breathing",
+          "looks_like": "the pale cloud lifting out of the drying shed like flour off a board",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "fig-moth-cloud-drifting-down",
+          "looks_like": "the cloud drifting down over the cloth of the line",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "dusted",
+        "drifted over"
+      ],
+      "description": "The cloud comes down over the whole line at once and does no hurt to the flesh it lands on, and a fighter finds the lining of his coat gone to lace when it has lifted."
+    },
+    {
+      "card": "move",
+      "id": "fig-moth-wing-beat",
+      "name": "wing beat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "fluttered into",
+        "batted"
+      ],
+      "description": "A few of the moths beat their wings at a face, no harm in them, and the fighter takes a step back from the dust before he knows he has."
+    },
+    {
+      "card": "move",
+      "id": "hawk-moth-blossom-snare",
+      "name": "blossom snare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 550
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hawk-moth-wings-blurring",
+          "looks_like": "the wings blurring to a haze that holds the moth in one place",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "hawk-moth-tongue-coiling",
+          "looks_like": "the tongue coiling at the tip like a spring-loaded ribbon",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snared",
+        "coiled round",
+        "wrapped"
+      ],
+      "description": "The tongue flicks out the length of a sword and a half and coils round a fighter's weapon arm, and the moth holds him there by it while its wings keep it still in the air."
+    },
+    {
+      "card": "move",
+      "id": "hawk-moth-tongue-lash",
+      "name": "tongue lash",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hawk-moth-wings-blurring",
+          "looks_like": "the wings blurring to a haze that holds the moth in one place",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "hawk-moth-tongue-unrolling",
+          "looks_like": "the tongue unrolling from under the head like a ribbon",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lashed",
+        "whipped",
+        "flicked"
+      ],
+      "description": "The tongue unrolls and lashes across the face or the hands from beyond a sword's length, and a fighter put off his footing by it is slow to step in."
+    },
+    {
+      "card": "move",
+      "id": "windfall-boar-veering-charge",
+      "name": "veering charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": -8,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "windfall-boar-head-swaying",
+          "looks_like": "the head swaying from side to side as if it could not choose",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "windfall-boar-forefeet-slewing",
+          "looks_like": "the forefeet slewing sideways in the mud as the run begins",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "windfall-boar-shoulder-dropping",
+          "looks_like": "the near shoulder dropping into the line of the run",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "gored",
+        "bowled over"
+      ],
+      "description": "The boar starts straight and veers as it comes, a drunk's charge that is dangerous only to whoever it happens to end on, and when it lands it lands with its whole weight and goes down on its knees."
+    },
+    {
+      "card": "move",
+      "id": "windfall-boar-sour-gore",
+      "name": "sour gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": -3,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "windfall-boar-head-swaying",
+          "looks_like": "the head swaying from side to side as if it could not choose",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "windfall-boar-tusks-coming-up",
+          "looks_like": "the tusks coming up out of the mud in a drunk's lunge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "ripped",
+        "hooked"
+      ],
+      "description": "A swing of the head from the knee, with the tusks coming up under the belt, and a smear of fermented juice left in the wound."
+    },
+    {
+      "card": "move",
+      "id": "wall-boar-wall-fall",
+      "name": "wall fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "staggered",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-boar-red-earth-spilling",
+          "looks_like": "fresh red earth spilling over the coping of the wall above",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "wall-boar-coping-stones-shifting",
+          "looks_like": "the coping stones rocking on their bed",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "brought the wall down on",
+        "buried",
+        "crushed"
+      ],
+      "description": "The boar drives its shoulder into the wall from behind and the stones come down together, a tumble of limestone on whoever stands in the strip below."
+    },
+    {
+      "card": "move",
+      "id": "wall-boar-tusk-rip",
+      "name": "tusk rip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 11,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-boar-head-lowering",
+          "looks_like": "the great head lowering to the line of the knee",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ripped",
+        "gored",
+        "slashed"
+      ],
+      "description": "A flat swing of the tusks along the ground that opens the legs of whoever is nearest, with the weight of the wall boar's shoulders behind it."
+    },
+    {
+      "card": "move",
+      "id": "wall-adder-chink-strike",
+      "name": "chink strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 6,
+      "startup": 14,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 120,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-adder-chink-shadow",
+          "looks_like": "a chink at head height that is darker than the others",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "wall-adder-neck-kinking",
+          "looks_like": "the neck kinking back in the chink like a drawn bow",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "struck",
+        "speared"
+      ],
+      "description": "The adder comes out of the stone in one long line, fastens on the hand or the forearm and is back in the chink before the fighter has drawn it away."
+    },
+    {
+      "card": "move",
+      "id": "wall-adder-coping-bite",
+      "name": "coping bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "bit",
+        "flicked at"
+      ],
+      "description": "A short bite at whatever is nearest the mouth of the chink, with little venom behind it."
+    },
+    {
+      "card": "move",
+      "id": "channel-snake-wading-coil",
+      "name": "wading coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "channel-snake-brown-water-swelling",
+          "looks_like": "the brown water of the channel swelling in a slow ring",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "channel-snake-coil-rising",
+          "looks_like": "the first coil rising out of the water round a wader's shins",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled",
+        "wrapped",
+        "crushed"
+      ],
+      "description": "The snake rises out of the channel round a wader's legs and throws coil after coil up him until he is held at the waist, and tightens each time he breathes out."
+    },
+    {
+      "card": "move",
+      "id": "channel-snake-tail-slap",
+      "name": "tail slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "lashed",
+        "swept"
+      ],
+      "description": "On the stone it has only the end of its tail, and it swings that at the knees of whoever stands on the edge of the channel."
+    },
+    {
+      "card": "move",
+      "id": "fig-snake-leaf-drop",
+      "name": "leaf drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fig-snake-leaf-trembling",
+          "looks_like": "a single fig leaf trembling in still air",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "fig-snake-green-coil-loosening",
+          "looks_like": "a green coil loosening from a twig above a head",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "struck"
+      ],
+      "description": "The snake lets go of its twig and falls the length of itself onto a shoulder, bites and is up in the leaves again, and the venom takes the fighter's speed away a long while afterwards."
+    },
+    {
+      "card": "move",
+      "id": "fig-snake-quiet-bite",
+      "name": "quiet bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped",
+        "pricked"
+      ],
+      "description": "A bite so light that the fighter takes it for a thorn, and that begins to tell on his breath only after the snake has gone."
+    },
+    {
+      "card": "move",
+      "id": "stair-frog-leap-back",
+      "name": "leap back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 150,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 50,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stair-frog-throat-pulsing",
+          "looks_like": "the throat pulsing fast under the jaw",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "stair-frog-hindlegs-bunching",
+          "looks_like": "the hind legs bunching under the body",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt into",
+        "struck",
+        "slammed"
+      ],
+      "description": "The frog springs clear of the blade that was swung at it and comes back off the wall into the fighter's face, striking with the whole of its hind legs."
+    },
+    {
+      "card": "move",
+      "id": "stair-frog-wet-slap",
+      "name": "wet slap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "slapped",
+        "smacked",
+        "struck"
+      ],
+      "description": "A quick blow of a wet forefoot, slick with the damp of the stair, that rings in the ear."
+    },
+    {
+      "card": "move",
+      "id": "seep-newt-skin-weep",
+      "name": "skin weep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 10,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 4,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "seep-newt-skin-beading",
+          "looks_like": "the black skin beading with a grey seep",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "weeped on",
+        "sweated on",
+        "slid over"
+      ],
+      "description": "The skin of the newt beads and runs at a touch, and everyone within a hand's breadth of it has the seep on them."
+    },
+    {
+      "card": "move",
+      "id": "seep-newt-hunch",
+      "name": "hunch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 2,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "braced",
+          "ticks": 100,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "hunched",
+        "settled",
+        "drew in"
+      ],
+      "description": "The newt draws its head in under its shoulders and sits as a stone sits, the way it sits through the water when nothing comes."
+    },
+    {
+      "card": "move",
+      "id": "the-paper-queen-file-sting",
+      "name": "file sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 150,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-paper-queen-nest-note-dropping",
+          "looks_like": "the note of the nest dropping to a hum",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-paper-queen-nest-note-rising",
+          "looks_like": "the hum rising to a whine as the mouth opens",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured over",
+        "stung",
+        "swarmed"
+      ],
+      "description": "The workers come out of the mouth in files and break round the front rank, each file stinging the fighters it passes and wheeling back to the paper."
+    },
+    {
+      "card": "move",
+      "id": "the-paper-queen-guard-buffet",
+      "name": "guard buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "buffeted",
+        "batted"
+      ],
+      "description": "The hornets that have not yet flown beat round the mouth of the nest and drive the nearest fighter back from it on their wings."
+    },
+    {
+      "card": "move",
+      "id": "the-paper-queen-turn-sting",
+      "name": "turn sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 900
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-paper-queen-mouth-dark",
+          "looks_like": "the mouth of the nest going dark as something heavy fills it",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-paper-queen-sting-showing",
+          "looks_like": "a black sting as long as a hand showing at the lip of the paper",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "speared",
+        "drove her sting into"
+      ],
+      "description": "The queen comes down to the mouth of the nest, drives the whole of her sting into whoever stands nearest and goes back inside, and the needle is barbed once, so she cannot always withdraw it clean."
+    },
+    {
+      "card": "move",
+      "id": "the-paper-queen-guard-file",
+      "name": "guard file",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-paper-queen-guards-crawling",
+          "looks_like": "a larger, slower file of hornets crawling out after the queen",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "swarmed",
+        "crowded"
+      ],
+      "description": "The guards, bigger and slower than the workers, come after the queen in a file that walks more than it flies and stings with a heavier venom."
+    },
+    {
+      "card": "move",
+      "id": "the-paper-queen-smoke-hush",
+      "name": "smoke hush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-paper-queen-nest-note-dropping",
+          "looks_like": "the note of the nest dropping to a hum",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-paper-queen-nest-note-staying-low",
+          "looks_like": "the hum staying low with the mouth shut",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-paper-queen-file-sting",
+      "verbs": [
+        "hushed",
+        "quieted",
+        "stilled"
+      ],
+      "description": "What the raid believes a smoked nest does: the note stays low, the mouth stays shut and the queen does not come out."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-screw-drop",
+      "name": "screw drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-beam-creaking",
+          "looks_like": "the press-beam creaking as her weight leaves it",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-roost-mother-wings-rustling-open",
+          "looks_like": "a rustle like a sail being let out, the wings coming open",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "wrapped",
+        "folded round"
+      ],
+      "description": "She lets go of the beam and falls straight down on whoever stands under the screw-head, wraps that fighter in both wings and is on the beam again before the raid can answer."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-beam-claw",
+      "name": "beam claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-thumb-claw-hooking",
+          "looks_like": "the thumb of her left wing hooking out from the beam",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "raked",
+        "tore at"
+      ],
+      "description": "From the beam she reaches down with the hooked thumb of one wing at a fighter on the edge of the screw's shadow."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-round-buffet",
+      "name": "round buffet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "downed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-wings-lifting-off-the-beam",
+          "looks_like": "the great wings lifting her off the beam into the loft",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "the-roost-mother-wind-on-the-rank",
+          "looks_like": "a cold wind running along a rank of the raid ahead of her",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "swept",
+        "beat down"
+      ],
+      "description": "She flies the loft in a ring and strikes each rank of the raid with her wing as she passes it, one rank after another, and the fighters on the end are swept off their feet."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-round-drop",
+      "name": "round drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-beam-creaking",
+          "looks_like": "the press-beam creaking as her weight leaves it",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-roost-mother-ring-tightening",
+          "looks_like": "the ring of her flight tightening toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "wrapped",
+        "folded round"
+      ],
+      "description": "At the end of the round she turns out of the ring and drops on one fighter from the height of the loft, the same wrap as before, from further and with more behind it."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-round-pass",
+      "name": "round pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "passed over",
+        "buffeted"
+      ],
+      "description": "A low pass over the heads of the rear rank in the flow of the ring, taking the wind out of whoever does not duck."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-lintel-wrap",
+      "name": "lintel wrap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-lintel-swaying",
+          "looks_like": "the head-down shape on the lintel of the stair swaying toward the stair",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "the-roost-mother-wings-rustling-open",
+          "looks_like": "a rustle like a sail being let out, the wings coming open",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wrapped",
+        "folded round",
+        "gathered up"
+      ],
+      "description": "Hanging head-down from the lintel of the stair she wraps without dropping, and the fighter she holds is the one nearest the stair."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-lintel-claw",
+      "name": "lintel claw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-thumb-claw-hooking",
+          "looks_like": "the thumb of her left wing hooking out from the lintel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "raked",
+        "tore"
+      ],
+      "description": "She hooks the nearest fighter with the thumb-claw of her left wing and drags him in under her."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-lintel-shriek",
+      "name": "lintel shriek",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-mouth-opening",
+          "looks_like": "the dog's mouth opening wide under the lintel",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shrieked at",
+        "screamed over",
+        "deafened"
+      ],
+      "description": "A cry from the low roost that goes through the raid like a blade of cold air and shakes every fighter in the loft."
+    },
+    {
+      "card": "move",
+      "id": "the-roost-mother-light-shrink",
+      "name": "light shrink",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-roost-mother-beam-creaking",
+          "looks_like": "the press-beam creaking as her weight leaves it",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "the-roost-mother-wings-drawing-in",
+          "looks_like": "the wings drawing in round her as if from the light",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-roost-mother-screw-drop",
+      "verbs": [
+        "shrank",
+        "drew in",
+        "cringed"
+      ],
+      "description": "What the raid believes she does when the shutters are open: she draws her wings in round her and hangs back from the light."
+    },
+    {
+      "card": "monster",
+      "id": "fig-hornet",
+      "name": "Fig Hornet",
+      "plural": "Fig Hornets",
+      "floor": 13,
+      "zones": [
+        "ashbys-figs",
+        "orsley-press-house",
+        "the-first-terrace"
+      ],
+      "level": 13,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 90,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 10,
+        "will": 6,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "fig-hornet-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "fig-hornet-edge-sting",
+        "fig-hornet-ripe-dart"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Comes in from the edge of the party and never the front. After each sting it keeps a dodge up for a moment, which carries it out of reach, and the stings fall on whoever stands at the end of the line."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "abdomen",
+          "drop": null,
+          "disables": [
+            "fig-hornet-edge-sting"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "hornet-red-chitin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "hornet-sting",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20100,
+      "col_max": 21000,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The orchard's own hornet, red-brown and as long as a finger, which lives on the sugar of ripe figs and carries the flesh home to its grubs. Four come over a ripe crown in a whine that reaches the edge of a party before the sting does.",
+      "tell": "It stings once and is out of reach in the same breath, so do not chase it; close the line shoulder to shoulder, since the one who stands at the edge is the one that is stung.",
+      "verbs": [
+        "stung",
+        "darted at",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "mason-wasp",
+      "name": "Mason Wasp",
+      "plural": "Mason Wasps",
+      "floor": 13,
+      "zones": [
+        "cobbolds-almonds",
+        "mardens-olives",
+        "tarrants-flights"
+      ],
+      "level": 13,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 110,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 11,
+        "will": 7,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "mason-wasp-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "mason-wasp-keeping-sting",
+        "mason-wasp-cell-dart"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 500,
+        "focus": "nearest",
+        "notes": "Stings to keep a fighter, not to kill one, and goes straight back to its wall after the first sting. Whatever else is on the terrace is what finishes the stunned fighter."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": [
+            "mason-wasp-keeping-sting"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "mason-wasp-wing",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "mason-wasp-sting",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20300,
+      "col_max": 21200,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black-and-yellow wasp that builds clay cells in the faces of the terrace walls and stocks each with caterpillars and chink spiders stung still and kept alive. A pair patrol a wall face, and a party that stops beside one is looked over before it is stung.",
+      "tell": "Its sting stuns for a short count, so keep a fighter free to cover whoever is struck, and do not fight it with a boar or an adder within a pace.",
+      "verbs": [
+        "stung",
+        "pricked",
+        "spiked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "false-fig",
+      "name": "False Fig",
+      "plural": "False Figs",
+      "floor": 13,
+      "zones": [
+        "ashbys-figs"
+      ],
+      "level": 13,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 6,
+        "agility": 10,
+        "endurance": 10,
+        "perception": 8,
+        "will": 5,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "false-fig-stings",
+          "name": "stings",
+          "type": "sting",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "false-fig-eye-burst",
+        "false-fig-stalk-guard"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs among the fruit and does nothing until a hand comes to it. The burst at the eye is its whole opening, and a nest that has burst fights as a plain swarm."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": [
+            "false-fig-eye-burst"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "fig-nest-paper",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "fig-nest-stalk",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20500,
+      "col_max": 21500,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A nest of the orchard's hornets built into the shape of a fig, the grey-green of an unripe one, with a round mouth at the stalk end where a fig has its eye. It has found that hanging fruit is left alone, and the hornets inside do not know what a fig is.",
+      "tell": "By the ripe weeks every true fig has gone dark and the nest stays green; take the fruit with a cane hook and never a hand, or the whole nest stings every hand in reach at once.",
+      "verbs": [
+        "stung",
+        "swarmed",
+        "poured over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fruit-bat",
+      "name": "Fruit Bat",
+      "plural": "Fruit Bats",
+      "floor": 13,
+      "zones": [
+        "ashbys-figs",
+        "harcourts-cistern",
+        "orsley-press-house",
+        "tarrants-flights"
+      ],
+      "level": 14,
+      "role": "pack-hunter",
+      "body": "bat",
+      "bulk": 500,
+      "attributes": {
+        "might": 11,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 10,
+        "will": 6,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "fruit-bat-wing",
+          "name": "wing",
+          "type": "slam",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "fruit-bat-wind-buffet",
+        "fruit-bat-rising-rake"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "threat",
+        "notes": "Does not bite. It rides the wind off a crown and comes in with the wing, and a fighter guarding his throat is no safer for it, since the blow takes him off his feet. Four ride together and climb out of reach after each pass."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": [
+            "fruit-bat-rising-rake"
+          ]
+        },
+        {
+          "part": "right-wing",
+          "drop": null,
+          "disables": [
+            "fruit-bat-wind-buffet"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "flying-fox-fur",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "flying-fox-wing-skin",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21000,
+      "col_max": 22000,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A flying fox with a wing as long as an arm and a dog's face, hung by day in the oldest crowns and out at dusk to the ripe fruit. Four leave a crown together and come down the wind at a party in file.",
+      "tell": "It never bites, so a raised guard does not stop it; the wing takes a fighter off his feet, so keep a second fighter standing over anyone knocked down.",
+      "verbs": [
+        "buffeted",
+        "beat down",
+        "swept"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fig-moth",
+      "name": "Fig Moth",
+      "plural": "Fig Moths",
+      "floor": 13,
+      "zones": [
+        "cobbolds-almonds",
+        "harcourts-cistern",
+        "orsley-press-house"
+      ],
+      "level": 13,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 80,
+      "attributes": {
+        "might": 3,
+        "agility": 12,
+        "endurance": 6,
+        "perception": 8,
+        "will": 4,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "fig-moth-wings",
+          "name": "wings",
+          "type": "slam",
+          "power": 1,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "fig-moth-cloud-settle",
+        "fig-moth-wing-beat"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Weak and many, and does almost nothing to the one who wears the cloth. It is the cloth that suffers, so a fighter in cloth and thin leather finds his lining gone and his armour open at the seams."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "fig-moth-scale",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20036,
+      "col_max": 20800,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small pale moth whose grubs eat dried fig and sacking, bred in the rotted racks of Cobbold's Sheds and risen from them as a cloud. It comes down over a party like flour off a board and hurts nothing it touches but what the party wears.",
+      "tell": "It is weak and its blows are nothing; wear what you can afford to lose, and do not stand in the cloud to fight it, since every moment in it costs the lining of the armour.",
+      "verbs": [
+        "settled on",
+        "dusted",
+        "fluttered round"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "hawk-moth",
+      "name": "Hawk Moth",
+      "plural": "Hawk Moths",
+      "floor": 13,
+      "zones": [
+        "cobbolds-almonds"
+      ],
+      "level": 14,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 120,
+      "attributes": {
+        "might": 6,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 12,
+        "will": 7,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "hawk-moth-tongue",
+          "name": "tongue",
+          "type": "tongue",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "hawk-moth-blossom-snare",
+        "hawk-moth-tongue-lash"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Hangs in the air at the blossom and does not close. It keeps outside the length of a sword and fights with a tongue as long as a hand, so the fight is the closing, and inside the reach of the tongue it has nothing to fight with."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "hawk-moth-blossom-snare",
+            "hawk-moth-tongue-lash"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "hawk-moth-tongue",
+          "chance": 280,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21200,
+      "col_max": 22100,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A moth the size of a sparrow that hovers at the almond blossom and drinks on a tongue as long as a hand, and at dusk at the white trumpets of the bindweed. It is the first tongue a party meets in the castle, and it hangs just beyond a sword's length, humming.",
+      "tell": "Its tongue reaches past a sword, so a fighter who stands off to wait for it is lashed to pieces; close at once, since inside the reach of the tongue it has almost nothing to fight with.",
+      "verbs": [
+        "lashed",
+        "whipped",
+        "snared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "windfall-boar",
+      "name": "Windfall Boar",
+      "plural": "Windfall Boars",
+      "floor": 13,
+      "zones": [
+        "mardens-olives"
+      ],
+      "level": 14,
+      "role": "bruiser",
+      "body": "tusker",
+      "bulk": 1000,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 13,
+        "perception": 6,
+        "will": 6,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "windfall-boar-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 7,
+          "channel": "pierce",
+          "accuracy": -3,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "windfall-boar-veering-charge",
+        "windfall-boar-sour-gore"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Lives drunk on the fruit that has gone to a thin wine in the hollows at the wall feet, and opens off balance. The charge veers on the run and the animal lands doubled and slow to rise, so the first charge is the fight."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "windfall-boar-sour-gore"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "windfall-boar-hide",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "sour-boar-tusk",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21500,
+      "col_max": 22100,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A boar that keeps to the sour hollows at the foot of the terrace walls, where the fallen figs and olives have gone to wine, and eats there until it cannot stand straight. It rises out of a hollow on its feet, swaying, and the smell of vinegar comes with it.",
+      "tell": "It cannot hold a line, so step off the straight path of the charge and it goes by; it lands doubled and slow to rise, which is when to hit it.",
+      "verbs": [
+        "gored",
+        "ran down",
+        "tossed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-boar",
+      "name": "Wall Boar",
+      "plural": "Wall Boars",
+      "floor": 13,
+      "zones": [
+        "mardens-olives"
+      ],
+      "level": 14,
+      "role": "elite",
+      "body": "tusker",
+      "bulk": 1400,
+      "attributes": {
+        "might": 16,
+        "agility": 8,
+        "endurance": 15,
+        "perception": 9,
+        "will": 8,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-boar-tusks",
+          "name": "tusks",
+          "type": "tusk",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "wall-boar-wall-fall",
+        "wall-boar-tusk-rip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Roots out the earth from behind a terrace wall until it stands on nothing, then rams the wall down on whatever stands below. It does not need the boot to be uncovered, since the wall is what it throws."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "wall-boar-tusk-rip"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "wall-boar-bristle",
+          "chance": 300,
+          "quantity": 1
+        },
+        {
+          "item": "mender-s-bar-end",
+          "chance": 160,
+          "quantity": 1
+        }
+      ],
+      "col_min": 30000,
+      "col_max": 32800,
+      "world": {
+        "hp": 1008,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "An old boar that works the red earth behind the dry-stone walls for chafer grubs and worms and eats any adder it turns up. Where it has been, a coping stone has fresh earth spilled over it, and the wall above has nothing under it.",
+      "tell": "The sign is fresh red earth spilled over a coping; do not stand under a wall that something is behind, and draw it out of the strip below the wall before it rams.",
+      "verbs": [
+        "rammed",
+        "gored",
+        "ripped"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-adder",
+      "name": "Wall Adder",
+      "plural": "Wall Adders",
+      "floor": 13,
+      "zones": [
+        "harcourts-cistern",
+        "mardens-olives",
+        "orsley-press-house",
+        "tarrants-flights"
+      ],
+      "level": 13,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 250,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 11,
+        "will": 7,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 6,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "wall-adder-chink-strike",
+        "wall-adder-coping-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 600,
+        "focus": "nearest",
+        "notes": "Lies in a chink of the wall at the height of a hand and is not seen until it has bitten. It makes one venomous strike and goes back into the stone, and is out again only for a hand."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "wall-adder-chink-strike"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "brown-adder-skin",
+          "chance": 500,
+          "quantity": 1
+        },
+        {
+          "item": "wall-adder-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20400,
+      "col_max": 21300,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A short brown viper that lies in the chinks of the terrace walls at head height, out of a boar's reach, and eats the lizards, geckos and dormice that come out on the warm stone. It is the colour of the wall and the length of a forearm.",
+      "tell": "Tap every coping with a cane before a hand goes to it, as the menders do; it bites once and goes back in, so the bite is the whole fight, and a poisoned fighter wants his antidote at once.",
+      "verbs": [
+        "bit",
+        "struck",
+        "speared"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "channel-snake",
+      "name": "Channel Snake",
+      "plural": "Channel Snakes",
+      "floor": 13,
+      "zones": [
+        "tarrants-flights",
+        "the-first-terrace"
+      ],
+      "level": 14,
+      "role": "bruiser",
+      "body": "serpent",
+      "bulk": 700,
+      "attributes": {
+        "might": 13,
+        "agility": 11,
+        "endurance": 14,
+        "perception": 8,
+        "will": 8,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "channel-snake-coils",
+          "name": "coils",
+          "type": "tail",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "channel-snake-wading-coil",
+        "channel-snake-tail-slap"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Strong in the water and poor on the stone. It coils a fighter who wades the channel and does little to one standing on the bridge-stones; it never bites."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": [
+            "channel-snake-tail-slap"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "channel-snake-scale",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21400,
+      "col_max": 22100,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The only coiler on the floor, thick as a thigh and brown as the peat water it lives in, which eats the eels and sticklebacks of the channels and the odd young pike. It lies along the bed of a channel with only the line of its back showing as a swell.",
+      "tell": "Cross a channel on the bridge-stones and never by wading; once it has coiled a fighter in the water the only answer is to cut it off him and carry him out onto the stone.",
+      "verbs": [
+        "coiled",
+        "crushed",
+        "lashed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "fig-snake",
+      "name": "Fig Snake",
+      "plural": "Fig Snakes",
+      "floor": 13,
+      "zones": [
+        "ashbys-figs",
+        "the-first-terrace"
+      ],
+      "level": 14,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 200,
+      "attributes": {
+        "might": 7,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 12,
+        "will": 8,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "fig-snake-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "fig-snake-leaf-drop",
+        "fig-snake-quiet-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 350,
+        "retreat_below": 700,
+        "focus": "nearest",
+        "notes": "Hangs in the leaves the green of the leaf and bites without a sound. The venom is slow, so nothing shows until the snake has gone and a fighter begins to falter."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": [
+            "fig-snake-quiet-bite"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "leaf-green-snakeskin",
+          "chance": 300,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21300,
+      "col_max": 22100,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A slim green snake that hangs along a fig limb among the fruit for the fledglings of the blackcap and the thrush and for the dormouse. A party under a crown does not see it until it has gone, and then the first sign is a fighter who begins to slow.",
+      "tell": "The bite is quiet and its venom works late; under a crown, count who was bitten after every pass, and give the antidote to the fighter who falters before the one who bleeds.",
+      "verbs": [
+        "bit",
+        "nipped",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stair-frog",
+      "name": "Stair Frog",
+      "plural": "Stair Frogs",
+      "floor": 13,
+      "zones": [
+        "orsley-press-house"
+      ],
+      "level": 14,
+      "role": "skirmisher",
+      "body": "amphibian",
+      "bulk": 50,
+      "attributes": {
+        "might": 5,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 10,
+        "will": 5,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "stair-frog-hindlegs",
+          "name": "hind legs",
+          "type": "slam",
+          "power": 4,
+          "channel": "blunt",
+          "accuracy": 5,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stair-frog-leap-back",
+        "stair-frog-wet-slap"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Leaps clear of every blow and strikes only on the leap back, so a fighter who waits for it to land is the one who is hit. It is a frog of the pools above living badly in the wet of the stair."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "hindlegs",
+          "drop": null,
+          "disables": [
+            "stair-frog-leap-back"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "stair-frog-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 21000,
+      "col_max": 21800,
+      "world": {
+        "hp": 672,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A frog the size of a fist, wet and the dark green of a pool above, that has come down the stair and lives in the damp of the press-house and on the flies it breeds. It sits on a landing with its throat going and leaps as the first blade comes.",
+      "tell": "Strike where it will land and not where it sits: it leaps clear of anything aimed at it and hits on the way back, so cripple the hind legs and it cannot leap at all.",
+      "verbs": [
+        "slapped",
+        "leapt into",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "seep-newt",
+      "name": "Seep Newt",
+      "plural": "Seep Newts",
+      "floor": 13,
+      "zones": [
+        "orsley-press-house"
+      ],
+      "level": 13,
+      "role": "guardian",
+      "body": "amphibian",
+      "bulk": 80,
+      "attributes": {
+        "might": 4,
+        "agility": 6,
+        "endurance": 12,
+        "perception": 6,
+        "will": 10,
+        "experience": 13
+      },
+      "natural_weapons": [
+        {
+          "id": "seep-newt-tail",
+          "name": "tail",
+          "type": "tail",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "seep-newt-skin-weep",
+        "seep-newt-hunch"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 100,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Does nothing to begin with, and anyone who comes within reach of its skin is poisoned by it. It punishes quick hands and spares slow ones."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": [
+            "seep-newt-skin-weep"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "black-newt-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 20100,
+      "col_max": 20900,
+      "world": {
+        "hp": 624,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black newt an arm long that sits in the seep on the stair and makes no move at anyone who walks by. The skin beads grey on it a moment before it weeps, and a party that has been warned goes round it at a pace.",
+      "tell": "Do not strike it and do not stand close to it: the weep poisons everyone in reach, and a fighter who goes at it quickly is the one who takes it first.",
+      "verbs": [
+        "weeped on",
+        "sweated on",
+        "slid over"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-paper-queen",
+      "title": "The Paper Queen",
+      "floor": 13,
+      "room": "the-first-terrace",
+      "creature": {
+        "id": "the-paper-queen",
+        "name": "The Paper Queen",
+        "plural": "The Paper Queens",
+        "floor": 13,
+        "zones": [
+          "the-first-terrace"
+        ],
+        "level": 13,
+        "role": "field-boss",
+        "body": "insect",
+        "bulk": 2600,
+        "attributes": {
+          "might": 13,
+          "agility": 13,
+          "endurance": 15,
+          "perception": 12,
+          "will": 11,
+          "experience": 13
+        },
+        "natural_weapons": [
+          {
+            "id": "the-paper-queen-sting",
+            "name": "sting",
+            "type": "sting",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 4,
+            "penetration": 220
+          },
+          {
+            "id": "the-paper-queen-mandibles",
+            "name": "mandibles",
+            "type": "mandible",
+            "power": 5,
+            "channel": "slash",
+            "accuracy": 2,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-paper-queen-file-sting",
+          "the-paper-queen-guard-buffet",
+          "the-paper-queen-turn-sting",
+          "the-paper-queen-guard-file",
+          "the-paper-queen-smoke-hush"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 600,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Does not leave the nest until the end of the fight. The workers come out first in a wave and the guards after the queen, and she comes down to the mouth only to sting."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "abdomen",
+            "drop": "paper-queen-s-sting",
+            "disables": [
+              "the-paper-queen-turn-sting"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 2200,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The queen of a grey paper nest as big as a cask, hung under the lintel of the Press-House door from a limb of the oldest fig on the floor. Her workers have never been smoked, and the whole door of the old press smells of wet paper and fruit.",
+        "tell": "The hum of the nest drops before each file and rises to a whine as it comes; stay clear of the mouth, and when she comes down to sting break the sting itself, since it comes away whole.",
+        "verbs": [
+          "stung",
+          "speared",
+          "swarmed"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The First Wave",
+          "moves": [
+            "the-paper-queen-file-sting",
+            "the-paper-queen-guard-buffet"
+          ],
+          "adds": {
+            "monster": "fig-hornet",
+            "count": 1,
+            "per_raiders": 2
+          },
+          "status": null,
+          "behavior": "The workers pour from the mouth in files and break round the front rank, and the note of the nest falls to a hum before each file and climbs to a whine as it comes."
+        },
+        {
+          "below": 450,
+          "pattern": "The Queen's Turn",
+          "moves": [
+            "the-paper-queen-turn-sting",
+            "the-paper-queen-guard-file"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The nest is half spent: she comes down to its mouth and stings whoever is nearest and goes back in, and the guards follow her out, larger and slower than the first wave."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Smoke Cure",
+        "moves": [
+          "the-paper-queen-smoke-hush"
+        ]
+      },
+      "reward": "paper-queen-cowl",
+      "recommended_party": 8,
+      "recommended_level": 14
+    },
+    {
+      "card": "boss",
+      "id": "the-roost-mother",
+      "title": "The Roost Mother",
+      "floor": 13,
+      "room": "the-roost",
+      "creature": {
+        "id": "the-roost-mother",
+        "name": "The Roost Mother",
+        "plural": "The Roost Mothers",
+        "floor": 13,
+        "zones": [
+          "the-roost"
+        ],
+        "level": 14,
+        "role": "field-boss",
+        "body": "bat",
+        "bulk": 11000,
+        "attributes": {
+          "might": 17,
+          "agility": 14,
+          "endurance": 16,
+          "perception": 14,
+          "will": 12,
+          "experience": 14
+        },
+        "natural_weapons": [
+          {
+            "id": "the-roost-mother-wings",
+            "name": "wings",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 2,
+            "penetration": 0
+          },
+          {
+            "id": "the-roost-mother-thumb-claw",
+            "name": "thumb-claw",
+            "type": "claw",
+            "power": 7,
+            "channel": "slash",
+            "accuracy": 4,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-roost-mother-screw-drop",
+          "the-roost-mother-beam-claw",
+          "the-roost-mother-round-buffet",
+          "the-roost-mother-round-drop",
+          "the-roost-mother-round-pass",
+          "the-roost-mother-lintel-wrap",
+          "the-roost-mother-lintel-claw",
+          "the-roost-mother-lintel-shriek",
+          "the-roost-mother-light-shrink"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 850,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Fights from the press-beam and then from the lintel of the stair, and wraps one fighter in her wings each time she comes down. The drop is the whole of her danger, and the claw she holds a fighter by is the part that takes it out."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "roost-mother-s-thumb-claw",
+            "disables": [
+              "the-roost-mother-screw-drop",
+              "the-roost-mother-round-drop",
+              "the-roost-mother-lintel-wrap"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 6000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A flying fox with a span as wide as the loft, the oldest of her kind on the floor, who hangs by her feet from the press-beam above the screw and eats what the fruit bats eat, and a great deal of it. She has hung there since the last of the pressmen went and the beam, thirty billets of olive pinned with almond pegs, has shaped itself to her.",
+        "tell": "The beam creaks as her weight leaves it and the wings rustle like a sail let out; step from under the screw-head at the creak, and break the thumb-claw of her left wing, since it is the hook she holds a fighter by.",
+        "verbs": [
+          "dropped on",
+          "wrapped",
+          "buffeted"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Hang",
+          "moves": [
+            "the-roost-mother-screw-drop",
+            "the-roost-mother-beam-claw"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Hangs from the press-beam over the screw and comes down only on whoever stands under the screw-head; the raid learns the rustle of the wings opening and the creak of the beam, and stands off the screw."
+        },
+        {
+          "below": 650,
+          "pattern": "The Round",
+          "moves": [
+            "the-roost-mother-round-buffet",
+            "the-roost-mother-round-drop",
+            "the-roost-mother-round-pass"
+          ],
+          "adds": {
+            "monster": "fruit-bat",
+            "count": 1,
+            "per_raiders": 6
+          },
+          "status": null,
+          "behavior": "Leaves the beam and flies the loft in a ring that passes each rank of the raid in turn, with the drop kept back for the end of the round; the colony of the loft comes down with her, one fruit bat for every six in the raid."
+        },
+        {
+          "below": 300,
+          "pattern": "The Low Roost",
+          "moves": [
+            "the-roost-mother-lintel-wrap",
+            "the-roost-mother-lintel-claw",
+            "the-roost-mother-lintel-shriek"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "The beam is out of her reach now, and she hangs head-down from the lintel over the stair, the one place a blade can get at her; she no longer drops, and the fighter she holds is the one who stands nearest the stair."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Shuttered Light",
+        "moves": [
+          "the-roost-mother-light-shrink"
+        ]
+      },
+      "reward": "press-beam-halberd",
+      "recommended_party": 20,
+      "recommended_level": 14
+    },
+    {
+      "card": "armor",
+      "id": "paper-queen-cowl",
+      "name": "Paper Queen Cowl",
+      "floor": 13,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 16000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-paper-queen"
+        }
+      ],
+      "flavor": "Layers of the nest's own grey paper, glued with the queen's spit and pressed in the Press-House with olive oil until the sheet is stiff as horn, and cut and laced into a hood that covers the head to the jaw. It turns a sting as the nest turns the rain."
+    }
+  ]
+}

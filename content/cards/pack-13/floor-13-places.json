@@ -1,0 +1,743 @@
+{
+  "part": "floor-13-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "orsley-press-house",
+      "name": "Orsley Press-House",
+      "floor": 13,
+      "labyrinth": "orsley-press-house",
+      "order": 1,
+      "level_min": 13,
+      "level_max": 14,
+      "stair_difficulty": 500,
+      "barred_by": "the-paper-queen",
+      "describe": "The Mill Floor, under a door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "fig-hornet",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "wall-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "fig-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "At one place the oil-black on the wall is rubbed to a shine at the height of a shoulder, where the pressmen leaned to swing a slab, and the slab is the way on."
+    },
+    {
+      "card": "level",
+      "id": "the-press-floor",
+      "name": "The Press Floor",
+      "floor": 13,
+      "labyrinth": "orsley-press-house",
+      "order": 2,
+      "level_min": 13,
+      "level_max": 14,
+      "stair_difficulty": 540,
+      "barred_by": null,
+      "describe": "The great screw goes up through the middle of the floor and the pressing bays stand round it, each with a stack of cane mats black and stiff with oil, and what stands in the damp here has come down the stair from above.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "seep-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "fruit-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One stack of mats is built as a stair, each mat a hand shorter than the one below, up to a hatch in the ceiling, and nobody stacks mats for a press that way."
+    },
+    {
+      "card": "level",
+      "id": "the-vat-loft",
+      "name": "The Vat Loft",
+      "floor": 13,
+      "labyrinth": "orsley-press-house",
+      "order": 3,
+      "level_min": 13,
+      "level_max": 14,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "The settling vats stand in a row under the roof, each fed by a gutter that drops its water in with a cluck, and cushions of pale green sphagnum grow on the wet landings between them where nothing else on the floor will take.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "stair-frog",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "seep-newt",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "fig-moth",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One gutter is dry, and one vat is empty and has no back; the stair on is through it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "cobbolds-almonds",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The ranks are straight and open with nothing to put a back against, and in the weeks after the drop every path is a skin of crushed fruit that a boot slides on and that wasps come to."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "mardens-olives",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Hollow trunks stand between the walls and fallen fruit lies in the hollows at their feet; a coping is held by its own weight and a fighter learns which to stand on, and a charge can be made to run at a trunk."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "ashbys-figs",
+      "ground": [
+        "wooded",
+        "overlooked"
+      ],
+      "note": "The crowns have met overhead, so whatever is above a fighter is the fig's and nothing above him is open sky; the limbs root where they touch and a party goes through on all fours under them."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "tarrants-flights",
+      "ground": [
+        "heights",
+        "narrow",
+        "loose-footing"
+      ],
+      "note": "Each wall is a step down in the hill and every step is black and dished with wet; the brown water runs along the strips and through the spouts, and a fighter pushed off a wall falls a man's height to the strip below."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-first-terrace",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "note": "The strip is the narrowest on the floor and the wood over it the oldest and dimmest, near dark at noon, with no steps through its wall and the first channel running the length of it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "harcourts-cistern",
+      "ground": [
+        "dark",
+        "deep-water"
+      ],
+      "note": "The vault has no light but what comes down the stair, and the well in its floor is deep enough that a fighter who goes into it does not touch the bottom."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 13,
+      "of": [
+        {
+          "creature": "fig-hornet",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "mason-wasp",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "false-fig",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "fruit-bat",
+          "kinds": [
+            "beast",
+            "bat"
+          ]
+        },
+        {
+          "creature": "fig-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "hawk-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "windfall-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "wall-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "wall-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "channel-snake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "fig-snake",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "stair-frog",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "seep-newt",
+          "kinds": [
+            "amphibian"
+          ]
+        },
+        {
+          "creature": "the-paper-queen",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-roost-mother",
+          "kinds": [
+            "beast",
+            "bat"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "oil-cane-dressing",
+      "name": "Oil and Cane-Leaf Dressing",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Olive oil worked into a pad of cane leaf and scraps of sacking, the Yard's dressing for a boar's rip. It stops bleeding, and does nothing for poison or for a sting.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4210,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 6
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "fig-oil-posset",
+      "name": "Fig and Oil Posset",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Dried figs stewed down in oil to a paste that is eaten off the spoon. It comes back into a body slowly and treats neither venom nor a wound still open.",
+      "heals": 1090,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4960,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 400,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 2
+          },
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "houseleek-sting-juice",
+      "name": "Houseleek Sting Juice",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The juice of the houseleek off the coping, pressed and cut with vinegar, drunk and laid over the bite. It ends the poison of a hornet or an adder and will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 7420,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 392,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": "vinegar",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "maidenhair-cough-syrup",
+      "name": "Maidenhair Cough Syrup",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Spout fern boiled to a thin syrup with dried fig, the cough medicine of the walls. It clears the breath of a fighter who has been run out of it and steadies him on his feet, and it mends nothing.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 8880,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "cane-basket-net",
+      "name": "Cane Basket Net",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net of split cane and hemp thread woven in the shape of the pickers' baskets and weighted at the rim with fig-wood pegs. Thrown, it opens over whatever it lands on and holds it for a short while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 5200,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 410,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "olive-oil-flask",
+      "name": "Olive Oil Flask",
+      "floor": 13,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay flask of the pressmen's lamp oil with a wick of twisted sacking, lit and thrown. It breaks on a shield or a skull and the oil burns where it lands, and the oil-black stone of the press-house takes the flame as readily as the fighter does.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 4480,
+      "sold_by": [
+        "venns-yard-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-tray-stack-loft",
+      "name": "Tray Stack Loft",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 14300,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over the tray store, where the cane trays stand in stacks to the rafters and a rack under the ridge holds dried fig and almond in leaf-wrapped bars beside the beds.",
+      "drawback": "In the week of the drop every tray comes down the ladder at first light, and the stacks are rebuilt there from noon."
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-kiln-back-room",
+      "name": "Kiln Back Room",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 17700,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room against the back wall of the second kiln, warm through the stone in every season, with a bench under the window where a tenant can sit and split fruit by the hearth-light.",
+      "drawback": "The flue of the kiln runs up the party wall and the room smells of burning turf and a little of the bog."
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-oil-store-room",
+      "name": "Oil Store Room",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 21600,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A dry room over the oil store with a cool shelf cut into the north wall, where jars of pressed oil stand in rows and what is kept on the shelf keeps.",
+      "drawback": "Oil is weighed out through a trapdoor in the floor from first light and the whole room is slippery and smells of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-besom-room",
+      "name": "Besom Room",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "let-room",
+      "rent_weekly": 12900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A low room at the end of the dryers' row where the cane-top besoms are kept that sweep the Yard each morning of its fine brown dust, and the dust of a hundred mornings has never come out of the walls.",
+      "drawback": "The sweepers start at first light and the besoms scrape the yard stones under the single window."
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-pressers-house",
+      "name": "Pressers' House",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "lease",
+      "rent_weekly": 94800,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house on the broad flat strip behind the kilns, with a cellar cut down into the hill where oil keeps cool, a kitchen with an oven in its wall and room on the floor for a company of six.",
+      "drawback": "The cellar floor is wet from the weep in the spring and the ladder down to it is always slick."
+    },
+    {
+      "card": "dwelling",
+      "id": "venn-dryers-row-house",
+      "name": "Dryers' Row House",
+      "floor": 13,
+      "zone": "venn-s-yard",
+      "rung": "lease",
+      "rent_weekly": 118500,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "curing-rack",
+        "shopfront",
+        "loom"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house on the row where the trays are laid, with a shopfront on the yard where bars of fruit and almond are weighed out, a rack in the eaves and a loom in the back room for sacking.",
+      "drawback": "The shopfront faces the open rim, and the wind that dries the fruit blows all day through the room."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-coping-chamber",
+      "name": "Coping Chamber",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "let-room",
+      "rent_weekly": 15800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A chamber in the thickness of the wall at the height of the coping, with a slit window along the whole outside of the room from which every wall below is visible, rule on rule down the hill.",
+      "drawback": "The hearth flue of the next chamber runs through the party wall, and in the evening the whole room is hot and full of smoke."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-flue-room",
+      "name": "Flue Room",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "let-room",
+      "rent_weekly": 19400,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A chamber beside the chimney core of the wall, warm all night from the flue behind the bed, with a bench set into the stone under a lamp niche.",
+      "drawback": "A mender's mallet starts at the next wall face at first light, and every blow comes through the stone."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-mid-passage-room",
+      "name": "Passage Room",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "let-room",
+      "rent_weekly": 24100,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A chamber off the stone passage of the Throughstone, with a niche for a lamp on each side and a window on the way up to the Top Wall.",
+      "drawback": "The tavern is on the other side of the passage wall, and its benches scrape and its songs go on until the lamp is trimmed."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-menders-bay",
+      "name": "Mender's Bay",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "let-room",
+      "rent_weekly": 13100,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A bay in the wall's inner face where the rods and the cane measures of the menders hang, taken by whoever mends and let by the bed to anyone who will tolerate the tools.",
+      "drawback": "A mender wakes before the others to be at the rod, and takes his measures down off the pegs by the sleepers' heads."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-double-face-house",
+      "name": "Double-Face House",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "lease",
+      "rent_weekly": 88900,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "forge"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house built across the thickness of the wall with a door in each face, a kitchen on the sunny side and a small forge on the other where the menders' bars are drawn out and straightened.",
+      "drawback": "A fire is lit in the forge at the foot of the wall at dawn and the smoke of both hearths goes up through the same flue."
+    },
+    {
+      "card": "dwelling",
+      "id": "lisle-rod-house",
+      "name": "Rod-Measurers' House",
+      "floor": 13,
+      "zone": "lisle-s-wall",
+      "rung": "lease",
+      "rent_weekly": 126000,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house where a mender copies his rod of the first terrace's wall before he is trusted with a coping: a long room with a kitchen at one end, a cellar under it and a window over the whole hill.",
+      "drawback": "Menders in their trial come at all hours to measure the long rod set along the wall of the house, and do not much trouble to be quiet."
+    }
+  ]
+}
