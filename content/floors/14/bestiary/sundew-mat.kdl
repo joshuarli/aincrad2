@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Sundew Mat. A red mat of round leaves across a baulk or a bare cutting floor, each leaf furred with beads of glue that look like dew at noon. It does nothing at all until something stands on it, and a party that goes round takes no harm.
+
+world {
+    monster "Sundew Mat" {
+        level 14
+        col-min 21100
+        col-max 22300
+        drop "Sundew Hair" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "sundew-mat-beads-glistening"
+    cue "sundew-mat-hairs-bending-in"
+
+    // A boot comes down on the mat and the hairs close on it and lace up the leg, and the glue holds the foot to the baulk as firmly as a net would.
+    ability "sundew-mat-glue-grip" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "netted" ticks=126
+            }
+        }
+        telegraph at=0 cue="sundew-mat-beads-glistening" specificity=1
+        telegraph at=12 cue="sundew-mat-hairs-bending-in" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Where the glue has held, the leaves fold round the limb and the juice that follows is slow work: the leg does not hurt so much as grow heavy, and the fighter drags it through the rest of the fight.
+    ability "sundew-mat-slow-juice" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=128
+            }
+        }
+        telegraph at=0 cue="sundew-mat-beads-glistening" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "sundew-mat-leaves" slot="vines" natural=#true {
+        weapon family="lash" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "sundew-mat-glue-grip"
+        grants "sundew-mat-slow-juice"
+    }
+
+    equipment "sundew-mat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Go round it, because a red mat wet with beads glues and slows whoever stands on it, and on a baulk with no round it burns easily; only a mat gone black and curled is dead.
+    species "sundew-mat" body="plant" doctrine="lurk" bulk=600 tags="plant ambusher" mirrors-monster="Sundew Mat" {
+        attribute "might" 6
+        attribute "agility" 3
+        attribute "endurance" 12
+        attribute "perception" 6
+        attribute "experience" 14
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sundew-mat-leaves"
+        natural "sundew-mat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sundew-mat-beads-glistening" "the beads on the leaf-hairs glistening wet"
+    term "cue" "sundew-mat-hairs-bending-in" "the red hairs bending in toward a boot"
+    term "ability" "sundew-mat-glue-grip" "glue grip"
+    term "ability" "sundew-mat-slow-juice" "slow juice"
+    term "equipment" "sundew-mat-leaves" "leaves"
+    term "species" "sundew-mat" "sundew mat" plural="sundew mats"
+}

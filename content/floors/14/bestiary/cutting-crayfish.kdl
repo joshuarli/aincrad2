@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Cutting Crayfish. A crayfish a forearm long that can make its shell only where the water is hard, in Culcheth's Hole and the cuttings that run into it and nowhere else on the moss. It lies in the shell beds with one claw bigger than the other and that one held open.
+
+world {
+    monster "Cutting Crayfish" {
+        level 14
+        col-min 21400
+        col-max 22500
+        drop "Crayfish Claw" chance=540 quantity=1
+    }
+}
+
+battle {
+    cue "cutting-crayfish-claw-rising"
+    cue "cutting-crayfish-tail-tucking"
+
+    // The big claw comes up open at the fighter's sword hand and shuts on the hilt or the wrist, and a fighter who pulls back without letting go finds the weapon is the one thing the crayfish wants.
+    ability "cutting-crayfish-weapon-claw" tags="melee aimed edged natural" {
+        intent "damage" "control" "single"
+        phases startup=9 resolve=1 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=31
+            }
+        }
+        telegraph at=0 cue="cutting-crayfish-claw-rising" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    // The tail snaps under it and the crayfish shoots forward claws first, a short drive into the joint of an arm or a knee where the armor is thinnest.
+    ability "cutting-crayfish-pincer-drive" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1350 channel="pierce" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=35
+            }
+        }
+        telegraph at=0 cue="cutting-crayfish-tail-tucking" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "cutting-crayfish-claws" slot="claws" natural=#true {
+        weapon family="claw" power=5 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "cutting-crayfish-weapon-claw"
+        grants "cutting-crayfish-pincer-drive"
+    }
+
+    equipment "cutting-crayfish-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 4
+            protection "blunt" 2
+            protection "fire" 1
+        }
+    }
+
+    // The big claw goes for the weapon hand and the shell turns a slash, so hold a second weapon in the other hand and break the claw's foreleg to end the grip.
+    species "cutting-crayfish" body="turtle" doctrine="bold" bulk=200 tags="turtle skirmisher" mirrors-monster="Cutting Crayfish" {
+        attribute "might" 8
+        attribute "agility" 9
+        attribute "endurance" 9
+        attribute "perception" 8
+        attribute "experience" 14
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cutting-crayfish-claws"
+        natural "cutting-crayfish-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cutting-crayfish-claw-rising" "the larger claw rising open toward the weapon"
+    term "cue" "cutting-crayfish-tail-tucking" "the tail tucking under for a lunge"
+    term "ability" "cutting-crayfish-weapon-claw" "weapon claw"
+    term "ability" "cutting-crayfish-pincer-drive" "pincer drive"
+    term "equipment" "cutting-crayfish-claws" "claws"
+    term "species" "cutting-crayfish" "cutting crayfish" plural="cutting crayfish"
+}

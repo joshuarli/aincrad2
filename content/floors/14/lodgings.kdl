@@ -1,0 +1,160 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 14 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Chit Clerk's Loft" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 13400
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the Long Shelf where the clerks who wrote the chits slept, under a window that looks along the whole row of the shelf and everything laid on it, each with its slip of bog deal and its count of spits."
+    drawback "The chits are still cut at the long bench below at first light, and the knife on the bog deal is as loud through the floor as a saw."
+}
+
+dwelling "Turf Rack Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 18400
+    beds 2
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A shelf-room at the far end of the old turf loft, between two racks, warm all night from the sods drying below and hung with eel for the smoke, the same warmth the inn beside it sells by the bed."
+    drawback "The turf is turned at dawn, and the whole loft smells of drying peat to the thatch."
+}
+
+dwelling "Sluice Board Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 24000
+    beds 3
+    comfort 3
+    feature "dock"
+    furnish-slots 5
+    describe "A room at the quay end of the Landing, over the shed where the sluice boards are kept stacked, with a door on the quay and a view of the drain going by brown and slow toward the rim."
+    drawback "The drain's one place to burst is the quay, and when the boards are put in the room is under the shouting and the dropping of them."
+}
+
+dwelling "Weigher's Back Room" {
+    location "Wyke's Landing"
+    rung "let-room"
+    rent-weekly 31500
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "larder"
+    furnish-slots 5
+    describe "The back room of the weighing hall, panelled in bog deal and furnished with a bench along the beam wall, and a larder cut into the gravel with a shelf for the kegs."
+    drawback "The hall's shelf is on the other side of the panel, and the Landing brings whatever the moss has given up to be laid on it at all hours."
+}
+
+dwelling "Quay Row House" {
+    location "Wyke's Landing"
+    rung "lease"
+    rent-weekly 118000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house in the row along the quay with a cellar dug into the ridge's gravel for the kegs, a kitchen with a turf hearth that is never let out, and a bench in the front room along the window on the drain."
+    drawback "The row stands on the drain's bank and the cellar takes water in the first week of a wet spring, to the third shelf."
+}
+
+dwelling "Ore Dock House" {
+    location "Wyke's Landing"
+    rung "lease"
+    rent-weekly 156000
+    beds 5
+    comfort 4
+    feature "dock"
+    feature "shopfront"
+    feature "bench"
+    furnish-slots 6
+    describe "A house with its own landing stage on the drain, built when bog ore went from here by barge, with a shopfront on the lane and a long bench where ore was graded from the red crust."
+    drawback "The ore left a red stain in every board of the stage and it comes off on everything that is set down there."
+}
+
+dwelling "Thatch Gable Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 12900
+    beds 2
+    comfort 2
+    feature "larder"
+    furnish-slots 3
+    describe "A room under the gable of a turf-block house in Carew's lee, with the reed thatch coming down low over the bed and a larder shelf in the wall, dry in the wettest spring because the stack takes the weather."
+    drawback "The hearth below burns green turf at dusk against the midges, and the smoke comes up through the boards into the bed."
+}
+
+dwelling "Ridge Gravel Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 17700
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A low room dug into the side of the gravel ridge below the village and faced with turf block, cool in summer and dry all winter, with a bench cut into the gravel along the back wall."
+    drawback "The gravel of the ridge is dug for the Landing's paths on the first dry morning of the year, and the digging is on the slope above the roof."
+}
+
+dwelling "Scraw Wall Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 23600
+    beds 3
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A big room built into a gap between two stacks with a roof of scraw laid on poles, black walls to either side and a rack of reed across the ceiling for hanging eel to dry."
+    drawback "The two stacks lean closer each wet year, and the roof poles have been shifted twice to keep it off the turf."
+}
+
+dwelling "Lee Stable Room" {
+    location "Carew's Stack"
+    rung "let-room"
+    rent-weekly 29800
+    beds 3
+    comfort 3
+    feature "stable"
+    feature "view"
+    furnish-slots 5
+    describe "The room over the old pony stable at the head of the lane, where the stackers kept the ponies that dragged the creels, with a window looking down the whole line of stacks."
+    drawback "The stable below is empty and the floor rings, and the boards over it have not forgotten the ponies."
+}
+
+dwelling "Yoke Lane House" {
+    location "Carew's Stack"
+    rung "lease"
+    rent-weekly 108000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A house at the top of the one lane in the village, where the yokes of water from Wyke's Well are carried in, with a turf-block cellar, a kitchen with a deep hearth and a bench in the porch."
+    drawback "Every carrier on the floor goes by the door, and the lane is never quiet from before light."
+}
+
+dwelling "Sunward House" {
+    location "Carew's Stack"
+    rung "lease"
+    rent-weekly 142000
+    beds 5
+    comfort 4
+    feature "curing-rack"
+    feature "shopfront"
+    feature "bench"
+    furnish-slots 6
+    describe "The house on the sun side of the outermost stack, with a shopfront on the lane where stacked turf was sold and a rack across the front room for smoking eel, warm and dry all year."
+    drawback "The warm wall is the adders' wall too, and the house is the first on the floor to be beaten out each evening."
+}
+

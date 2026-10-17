@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 14 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "wykes-landing-apothecary" {
+    stock "Moss Dressing" price=4650
+    stock "Smoked Eel Broth" price=4400
+    stock "Moss Berry Antidote" price=8300
+    stock "Bogbean Steep" price=9400
+    stock "Green Turf Smoke Pot" price=4400
+    stock "Weir Net" price=5200
+}
+
+shelf "wykes-landing-armorer" {
+    stock "Eel-Oil Sleeves" price=43200
+    stock "Mossboard Gaiters" price=46800
+}
+
+shelf "wykes-landing-smith" {
+    stock "Wading Pole" price=12600
+    stock "Bog-Oak Beater" price=12900
+    stock "Reed Knife" price=13200
+    stock "Eel Gleave" price=13500
+    stock "Alder Hatchet" price=13800
+    stock "Peat Spade" price=14100
+    stock "Alderroot Club" price=14400
+    stock "Slane" price=14700
+}
+

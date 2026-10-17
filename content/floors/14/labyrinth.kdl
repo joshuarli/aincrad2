@@ -1,0 +1,75 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 14 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Haldane Kiln" {
+    entrance "floor-14-labyrinth-door"
+    level "Haldane Kiln" stair="floor-14-level-1-stair" difficulty=500 barred-by="The Great Snapper" {
+        describe "The Holm's one door opens on the Stoke Floor, a ring of arched flue-mouths under a brick roof, each with a draught-rag hung inside it by the stokers, soot to the height of a man on every wall and cinders drifted in the corners."
+        holds "Every rag hangs limp but one, which streams inward; the way on is behind that arch, and the others are bricked."
+    }
+    level "The Roasting Rooms" stair="floor-14-level-2-stair" difficulty=540 {
+        describe "Tiers of slatted racks climb the inside of the kiln house, loaded with ore the colour of dug earth, and the stair threads up between them through a haze of fine red dust that has not settled since the fire."
+        holds "The ore on every rack is yellow-brown as dug but on one, where it has gone the red of a hearth tile through its whole depth because the draught still reaches it; the way on is behind that rack."
+    }
+    level "The Quench Stair" stair="floor-14-level-3-stair" difficulty=580 {
+        describe "A stair climbs the inside wall of the stack, black with soot and slick under the ash, and a single grey streak runs down it from the roof where the seep has run for years; above it is the sound of water falling on water."
+        holds "The stair that follows the wet streak is the true one; the other turnings are flues that end in brick."
+    }
+}
+
+ground "Irlam's Carr" {
+    is "wooded"
+    is "loose-footing"
+    note "Alder roots stand out of the wet like knuckles and the ground between them gives a hand's depth over iron pan; a fighter who is pushed finds a root to catch against, and a fighter who is hauled finds the same root against his back."
+}
+
+ground "Carew's Rows" {
+    is "narrow"
+    is "overlooked"
+    note "The stacks stand shoulder to shoulder and taller than a house, so that the baulks between them are lanes with a wall of turf on each side and a drop of black water at the end; a sun-warmed wall of turf is where an adder lies, and a cold one is where it can be fought."
+}
+
+ground "Holcroft's Cuttings" {
+    is "narrow"
+    is "deep-water"
+    is "loose-footing"
+    note "A baulk is a boot wide with brown water to the ankle on one side and the knee on the other, and turf that holds a person gives under a crowd; there is no room to go round anything, and a fighter knocked off is in a pit."
+}
+
+ground "The Planks" {
+    is "narrow"
+    is "deep-water"
+    note "One plank wide in places and two where a barrow can pass, black and slick with the moss a hand under it on either side; a fighter pushed off the planks is in the moss, and the moss keeps whatever it takes."
+}
+
+ground "Haldane's Eye" {
+    is "open"
+    is "deep-water"
+    note "The Planks run along the lip of the pool a hand above the water for the last forty paces, with the pool on one side and moss on the other, so that whoever stands on them stands at the edge of both."
+}
+
+ground "Barton's Hags" {
+    is "dark"
+    is "loose-footing"
+    is "narrow"
+    note "The gullies are cut down through the peat deeper than a man is tall, with a drowned wood standing in them that shuts out what light the roof gives; the footing is black peat that gives under weight and the way out is the way in."
+}
+
+ground "Haldane Kiln" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Roasting Rooms" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Quench Stair" {
+    is "narrow"
+    is "loose-footing"
+}
+

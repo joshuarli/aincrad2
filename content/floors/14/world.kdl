@@ -1,0 +1,309 @@
+pack "world"
+
+// Imported from content cards.
+
+// A strip of alder and willow standing wet to the ankle at the foot of the Last Cutting, the one wood on the moss, with iron in its springs that runs orange over the gravel. The turf road ends here at a plank gate hung on the last two posts, and above it the cut face of the bank goes up two men high, ruled with spade-marks in rows like the lines of a page.
+location "Irlam's Carr" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Irlam's Carr"
+}
+
+// Rows of old turf stacks stand along the ridge beyond the village like a street of black tents, each taller than a house and thatched with scraw, the oldest sagged against their neighbours. Between them the baulks run out into the moss, and something is always walking along one of them.
+location "Carew's Rows" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Carew's Rows"
+}
+
+// Long pits stand side by side with a baulk of turf between each, ruled across the moss like a ploughed field under a flood, every one full of brown water to a hand below the baulk. The one pit dug to the bottom is Culcheth's Hole, where hard water stands clear over a white marl floor and the pits that run into it have shell beds.
+location "Holcroft's Cuttings" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Holcroft's Cuttings"
+}
+
+// A causeway of bog-oak planks on cross-sleepers, black and slick, one plank wide in places and two where a barrow can pass, laid over a mile and a half of moss with no two planks of an age. The pools pop in a line behind anyone who walks it, and a sunk plank is one that something is holding.
+location "The Planks" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Planks"
+}
+
+// The largest of the Black Pools, wide as a field and black as the drain, with the last forty paces of the Planks running along its lip a hand above the water and the Holm rising beyond, where the kiln stands. The core is dim and still and the air in it is close, and the pools go on popping, each in a pitch of its own.
+location "Haldane's Eye" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Haldane's Eye"
+}
+
+// Black gullies where the weather has eaten the moss down to the oldest peat, with a drowned wood standing in them: oak, yew and bog deal as black as the ground, rooted, their tops sheared off at one height. All the dug wood on the floor comes out of here, and nothing grows in its place.
+location "Barton's Hags" {
+    kind "field"
+    safe #false
+    level-min 14
+    level-max 15
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Barton's Hags"
+}
+
+// The open roof of the kiln house, where roasted ore was tipped to quench, standing in water since the roof's seep found it, with the brick stack rising from the middle and a red rosette at the foot of the stack; the floor is leaves from wall to wall. The stair out goes up the stack's flue through the roof in a tangle of old ash.
+location "The Cooling Floor" {
+    kind "boss"
+    safe #false
+    level-min 15
+    level-max 15
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The Holm's one door opens on the Stoke Floor, a ring of arched flue-mouths under a brick roof, each with a draught-rag hung inside it by the stokers, soot to the height of a man on every wall and cinders drifted in the corners.
+location "Haldane Kiln" {
+    kind "labyrinth"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Haldane Kiln"
+}
+
+// Tiers of slatted racks climb the inside of the kiln house, loaded with ore the colour of dug earth, and the stair threads up between them through a haze of fine red dust that has not settled since the fire.
+location "The Roasting Rooms" {
+    kind "labyrinth"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Roasting Rooms"
+}
+
+// A stair climbs the inside wall of the stack, black with soot and slick under the ash, and a single grey streak runs down it from the roof where the seep has run for years; above it is the sound of water falling on water.
+location "The Quench Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Quench Stair"
+}
+
+edge "floor-14-route-0" {
+    from "Carew's Stack"
+    to "Irlam's Carr"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-1" {
+    from "Carew's Stack"
+    to "Carew's Rows"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-2" {
+    from "Carew's Rows"
+    to "Holcroft's Cuttings"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-3" {
+    from "Holcroft's Cuttings"
+    to "Wyke's Landing"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-4" {
+    from "Holcroft's Cuttings"
+    to "The Planks"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-5" {
+    from "The Planks"
+    to "Wyke's Landing"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-6" {
+    from "Haldane's Eye"
+    to "The Planks"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-route-7" {
+    from "Barton's Hags"
+    to "The Planks"
+    minutes 35
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-14-labyrinth-door" {
+    from "Haldane Kiln"
+    to "Haldane's Eye"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-14-level-1-stair" {
+    from "Haldane Kiln"
+    to "The Roasting Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-14-level-2-stair" {
+    from "The Quench Stair"
+    to "The Roasting Rooms"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-14-level-3-stair" {
+    from "The Cooling Floor"
+    to "The Quench Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Irlam's Carr" {
+    group "Peat Adder" count=1 weight=26
+    group "Peat Adder" count=2 weight=13
+    group "Bog Frog" count=1 weight=23
+    group "Bog Frog" count=2 weight=11
+    group "Sundew Mat" count=1 weight=16
+    group "Sundew Mat" count=2 weight=8
+}
+
+encounter-table "Carew's Rows" {
+    group "Creel Bearer" count=1 weight=36
+    group "Creel Bearer" count=2 weight=18
+    group "Peat Adder" count=1 weight=30
+    group "Peat Adder" count=2 weight=15
+}
+
+encounter-table "Holcroft's Cuttings" {
+    group "Bog Cutter" count=3 weight=30
+    group "Cutting Crayfish" count=2 weight=20
+    group "Cutting Crayfish" count=3 weight=10
+    group "Sundew Mat" count=1 weight=13
+    group "Sundew Mat" count=2 weight=6
+    group "Bladder Weed" count=1 weight=13
+    group "Bladder Weed" count=2 weight=6
+}
+
+encounter-table "The Planks" {
+    group "Causeway Drowned" count=1 weight=40
+    group "Bog Light" count=1 weight=30
+    group "Bog Cutter" count=3 weight=30
+}
+
+encounter-table "Haldane's Eye" {
+    group "Black Snapper" count=1 weight=25
+    group "Black Pool Newt" count=2 weight=20
+    group "Black Pool Newt" count=3 weight=10
+    group "Bog Frog" count=1 weight=16
+    group "Bog Frog" count=2 weight=8
+    group "Bladder Weed" count=1 weight=13
+    group "Bladder Weed" count=2 weight=6
+}
+
+encounter-table "Barton's Hags" {
+    group "Black Pool Newt" count=2 weight=20
+    group "Black Pool Newt" count=3 weight=10
+    group "Peat Adder" count=1 weight=20
+    group "Peat Adder" count=2 weight=10
+    group "Bog Light" count=1 weight=25
+    group "Sundew Mat" count=1 weight=10
+    group "Sundew Mat" count=2 weight=5
+}
+
+encounter-table "Haldane Kiln" {
+    group "Cinder Adder" count=1 weight=30
+    group "Cinder Adder" count=2 weight=15
+    group "Creel Bearer" count=1 weight=23
+    group "Creel Bearer" count=2 weight=11
+    group "Ash Spider" count=1 weight=20
+}
+
+encounter-table "The Roasting Rooms" {
+    group "Ash Spider" count=1 weight=26
+    group "Ash Spider" count=2 weight=13
+    group "Cinder Adder" count=1 weight=23
+    group "Cinder Adder" count=2 weight=11
+    group "Peat Adder" count=1 weight=16
+    group "Peat Adder" count=2 weight=8
+}
+
+encounter-table "The Quench Stair" {
+    group "Sundew Mat" count=1 weight=23
+    group "Sundew Mat" count=2 weight=11
+    group "Ash Spider" count=1 weight=20
+    group "Ash Spider" count=2 weight=10
+    group "Bog Frog" count=1 weight=13
+    group "Bog Frog" count=2 weight=6
+    group "Cinder Adder" count=1 weight=15
+}
+

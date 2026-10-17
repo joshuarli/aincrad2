@@ -1,0 +1,74 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 14 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "moss-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Moss Dressing" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "greens" 2
+    fuel "fibre" 4
+}
+
+recipe "smoked-eel-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smoked Eel Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "fish" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "moss-berry-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Moss Berry Antidote" qty=2
+    difficulty 395
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "fruit" 1
+    fuel "wood" 1
+}
+
+recipe "bogbean-steep" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bogbean Steep" qty=2
+    difficulty 440
+    minutes 70
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "green-turf-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Green Turf Smoke Pot" qty=2
+    difficulty 385
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+
+recipe "weir-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Weir Net" qty=2
+    difficulty 400
+    minutes 60
+    fuel "fibre" 8
+}
+

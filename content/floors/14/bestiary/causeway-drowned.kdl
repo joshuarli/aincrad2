@@ -1,0 +1,103 @@
+// Imported from content cards.
+// Causeway Drowned. He went in off the Planks with his barrow and stands where he went in, under the plank, to the chest in the moss. The causeway is the only way across and he holds a span of it, so he cannot be gone round.
+
+world {
+    monster "Causeway Drowned" {
+        level 15
+        col-min 32200
+        col-max 34800
+        drop "Bog Oak Splinter" chance=320 quantity=1
+        drop "Sodden Sacking" chance=460 quantity=1
+    }
+}
+
+battle {
+    status "bogged" tags="mire" {
+        duration 160
+        modifier stat="footing" kind="permille" amount=-500 category="mire"
+        modifier stat="evasion" kind="permille" amount=-250 category="mire"
+        modifier stat="fleet" kind="permille" amount=-300 category="mire"
+    }
+
+    cue "causeway-drowned-plank-creaking"
+    cue "causeway-drowned-hands-going-down"
+    cue "causeway-drowned-water-stirring"
+
+    // He takes a fighter by both legs through the gap in the planks and draws him down into the moss to the knee, and the moss closes round the boots and holds.
+    ability "causeway-drowned-draw-under" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "bogged" ticks=180
+                effect "apply-status" "hamstrung" ticks=48
+            }
+        }
+        telegraph at=0 cue="causeway-drowned-plank-creaking" specificity=1
+        telegraph at=14 cue="causeway-drowned-hands-going-down" specificity=2
+        telegraph at=22 cue="causeway-drowned-water-stirring" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // He puts a shoulder to the underside of the plank and heaves, and the span jumps under the fighter's feet like a trodden board; the next step lands on a plank that is no longer where it was.
+    ability "causeway-drowned-plank-shove" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="causeway-drowned-plank-creaking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "causeway-drowned-hands" slot="natural" natural=#true {
+        weapon family="claw" power=6 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "causeway-drowned-draw-under"
+        grants "causeway-drowned-plank-shove"
+    }
+
+    equipment "causeway-drowned-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // He cannot be gone round, so make the fight where he is and step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged.
+    species "causeway-drowned" body="humanoid" doctrine="lurk" bulk=1000 tags="humanoid elite" mirrors-monster="Causeway Drowned" {
+        attribute "might" 15
+        attribute "agility" 6
+        attribute "endurance" 14
+        attribute "perception" 8
+        attribute "experience" 15
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "causeway-drowned-hands"
+        natural "causeway-drowned-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "status" "bogged" "sunk to the knee"
+    term "cue" "causeway-drowned-plank-creaking" "the plank creaking under a weight that is not on it"
+    term "cue" "causeway-drowned-hands-going-down" "the hands going down through the gap between the planks"
+    term "cue" "causeway-drowned-water-stirring" "the black water stirring under the plank at a fighter's feet"
+    term "ability" "causeway-drowned-draw-under" "draw under"
+    term "ability" "causeway-drowned-plank-shove" "plank shove"
+    term "equipment" "causeway-drowned-hands" "hands"
+    term "species" "causeway-drowned" "causeway drowned" plural="causeway drowned"
+}

@@ -59,7 +59,7 @@ world {
         worth 94
     }
 
-    material "Adder Fang" {
+    material "Peat Adder Fang" {
         stock "bone"
         worth 106
     }
