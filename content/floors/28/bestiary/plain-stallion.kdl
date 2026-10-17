@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // He kicks low at the front rank, breaks off, and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.
+    // He kicks low at the front rank, slips aside and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.
     species "plain-stallion" body="quadruped" doctrine="harry" bulk=1000 tags="beast quadruped skirmisher" mirrors-monster="Plain Stallion" {
         attribute "might" 16
         attribute "agility" 15

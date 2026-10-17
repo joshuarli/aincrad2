@@ -38,17 +38,17 @@ creature "Den Wolf" {
     eats "Hares, Susliks and Carrion"
 }
 creature "Old Camp Mastiff" {
-    says "The tent dog of a household that struck its camp in a night and left it on the hearth ring, gaunt, grey and heavy in the shoulder, with the iron pin of its tether still in the ground beside the three stones. One lunge of its whole weight takes a shield-bearer off his feet, and while that cools the jaws close on the nearest arm and hold. It never gives ground, however badly hurt, and nobody has ever moved it off the stones."
+    says "The tent dog of a household that struck its camp in a night and left it on the hearth ring, gaunt, grey and heavy in the shoulder, with the iron pin of its tether still in the ground beside the three stones. One lunge of its whole weight takes a shield-bearer off his feet, and while that cools the jaws close on the nearest arm and hold. It comes straight on and never gives ground, however badly hurt, and nobody has ever moved it off the stones."
     sign "Bare grey ground in a ring on a swell, three stones laid on it, and a hollow worn where something lies down."
     eats "Susliks at the Ring"
 }
 creature "Plain Stallion" {
-    says "A wild stud, dun and heavy in the neck, with a band of mares the herders cannot catch; he is hated because their own mares go to his band. He kicks hard and low at the legs of the front rank, breaks off across the plain and comes again when the kick is ready, with a wheel of the shoulder between, so that a party that braces for the kick finds the gap and then the next. Hurt, he runs. The Plain Horse Cut off him is the dried horse of every herder's pot."
+    says "A wild stud, dun and heavy in the neck, with a band of mares the herders cannot catch; he is hated because their own mares go to his band. He kicks hard and low at the legs of the front rank, slips aside in a dodging stance and comes again when the kick is ready, with a wheel of the shoulder between, so that a party that braces for the kick finds the gap and then the next. Hurt, he runs. The cut of horse he leaves is lean and sweet."
     sign "A trodden ring of grass where a band has stood, stallion droppings kicked into a heap at the edge of it, and hoofprints as wide as a hand."
     eats "Feather-Grass Tops"
 }
 creature "Kulan" {
-    says "The wild ass of the plain, sand-coloured with a dark line down its back, that stands at a long distance with its ears forward and does nothing. If a party closes on it, it kicks, and bolts. It is the first animal the plain shows a stranger and the easiest to beat; the double-footed kick comes out only when it is badly hurt and cornered."
+    says "The wild ass of the plain, sand-coloured with a dark line down its back, that stands at a long distance with its ears forward and does nothing. It is the first animal the plain shows a stranger and the easiest to beat: it closes with one hard kick, and the double-footed kick comes out only when it is badly hurt."
     sign "A pale shape standing very still on the flat with two ears up, and the print of an unshod hoof that is not cloven."
     eats "Small Reed Shoots and Wheatgrass"
 }
@@ -63,7 +63,7 @@ creature "Steppe Eagle" {
     eats "Hare, Suslik and Lambs"
 }
 creature "Saker Falcon" {
-    says "A pale falcon heard before it is seen: a rising hiss from so high that the first sign of it is a sound, and then one blow of the feet that skids a fighter off his own, and a rake in passing as it goes out of the rank. It does not come round again like the goshawk; it goes up into the height until the blow is ready, and when it is hurt it does not come back. A broken left wing brings the flight feather away whole."
+    says "A pale falcon heard before it is seen: a rising hiss from so high that the first sign of it is a sound, and then one blow of the feet that skids a fighter off his own, and a rake in passing as it goes out of the rank. After the blow it slips out of reach in the dodging stance of a bird already leaving, and when it is hurt it flies and does not come back. A broken left wing brings the flight feather away whole."
     sign "A thin hiss from the empty height, a single larks' song stopped in the middle, and a few pale feathers on the grass."
     eats "Larks and Grouse"
 }

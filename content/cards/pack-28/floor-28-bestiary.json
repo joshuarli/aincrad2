@@ -222,7 +222,7 @@
     "boldness": 1000,
     "retreat_below": 0,
     "focus": "threat",
-    "notes": "Holds the three stones and the iron pin and never breaks off: the lunge whenever it is ready, the clamp while the lunge cools, and the plain bite between."
+    "notes": "Comes straight at the party over its own ground and never breaks off: the lunge whenever it is ready, the clamp while the lunge cools, and the plain bite between."
    },
    "group_min": 1,
    "group_max": 1,
@@ -305,7 +305,7 @@
     "boldness": 500,
     "retreat_below": 300,
     "focus": "weakest",
-    "notes": "Kicks the front rank low and breaks off across the plain, coming in again when the kick is ready, with a wheeling shoulder between; hurt, he runs."
+    "notes": "Kicks the front rank low and slips aside in a dodging stance, coming in again when the kick is ready, with a wheeling shoulder between; hurt, he runs."
    },
    "group_min": 1,
    "group_max": 1,
@@ -332,7 +332,7 @@
     "defense": 0
    },
    "lore": "A wild stud, dun and heavy in the neck, with a band of mares the herders cannot catch; the herders hate him because their own mares go to his band. He kicks hard at the legs of whoever stands first and swings away across the plain.",
-   "tell": "He kicks low at the front rank, breaks off, and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.",
+   "tell": "He kicks low at the front rank, slips aside and comes again when the kick is ready, so the rank takes one heavy kick and then a gap: spread the front so one kick does not take two, and hit him while he is turning.",
    "verbs": [
     "kicked",
     "struck at the legs of",
@@ -387,7 +387,7 @@
     "boldness": 300,
     "retreat_below": 300,
     "focus": "nearest",
-    "notes": "Stands off with its ears forward and does nothing, kicks when closed on, and bolts when it is hurt; the double-footed kick comes only when it is badly hurt."
+    "notes": "Comes in with its single hard kick, spends the double-footed kick only when it is badly hurt, and bolts when it is hurt worse."
    },
    "group_min": 1,
    "group_max": 2,
@@ -409,7 +409,7 @@
     "defense": 0
    },
    "lore": "The wild ass of the plain, sand-coloured with a dark line down its back, that stands at a long distance with its ears forward and does nothing. It is the first animal the plain shows a stranger and the easiest to beat.",
-   "tell": "It does not start the fight. Close on it and it kicks, hard, and then bolts; take the first kick on the shield and the fight is nearly over.",
+   "tell": "It is the first fight the plain offers and the easiest: take the kick on the shield and keep hitting, and it bolts when it is hurt.",
    "verbs": [
     "kicked",
     "struck",
@@ -2290,7 +2290,7 @@
     "drove back",
     "knocked into"
    ],
-   "description": "One kick from the strong yellow leg at whoever has stepped inside the ring, hard enough to stagger a fighter and take the strength from his shield arm."
+   "description": "One kick from the strong yellow leg at whoever has stepped inside the ring, hard enough to stagger a fighter and sap his poise."
   },
   {
    "card": "move",

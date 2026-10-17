@@ -16,7 +16,7 @@ battle {
     cue "plain-bustard-leg-drawn-to-the-breast"
     cue "plain-bustard-wings-dropping-wide"
 
-    // One kick from the strong yellow leg at whoever has stepped inside the ring, hard enough to stagger a fighter and take the strength from his shield arm.
+    // One kick from the strong yellow leg at whoever has stepped inside the ring, hard enough to stagger a fighter and sap his poise.
     ability "plain-bustard-ring-kick" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=24 resolve=2 recovery=36
