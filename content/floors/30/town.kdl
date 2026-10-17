@@ -179,7 +179,7 @@ vista "Smoke at the Stakes" {
 errand "sinew-for-the-lake-house" {
     title "Sinew for the Lake House"
     giver "Sledgemark"
-    summary "The marks on the wall of the Lake House are cut anew every midsummer and the clerk of the Tally Pot binds the new tallies with sinew, of which the town has never enough. He pays for sinew by the bundle and for the underwool of the ring oxen, which he spins into the cord that holds the order of the lot."
+    summary "Every household throws a bone tally into the Tally Pot before the lot, and the clerk threads each on a cord so that it can be drawn by its ear-mark; he has never had cord enough. He pays for sinew by the bundle and for the underwool of the ring oxen, which he spins into the cord the tallies hang on."
     needs "Reindeer Sinew" 8
     needs "Ring Ox Underwool" 3
     reward-key "Lake House Mark"
@@ -199,7 +199,7 @@ errand "chisels-for-the-holes" {
 errand "furs-for-the-fat-boilers" {
     title "Furs for the Fat Boilers"
     giver "Sledgemark"
-    summary "The boilers behind the Racks render bone-fat in iron pots through the weeks of the killing and burn the pelts of foxes and weasels under the pots in place of dung. They pay for the brushes of blue foxes and the skins of snow weasels, and in coin and in a cake of the fat itself."
+    summary "The boilers behind the Racks render bone-fat in iron pots through the weeks of the killing, and a pot of it is not clear until it has been strained through something finer than hide. They pay for the skins of snow weasels to strain it through and for the brushes of blue foxes to bind into swabs for the pots, in coin and in a cake of the fat itself."
     needs "Blue Fox Brush" 4
     needs "Snow Weasel Skin" 6
     reward-ingredient "Rendered Bone-Fat"

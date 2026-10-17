@@ -90,7 +90,7 @@ battle {
         cooldown 260
     }
 
-    // The second rush goes up the wall of the porch and comes down from it, harder than the first, onto the lead fighter, pinning him to the floor under the whole weight.
+    // The second rush goes up the wall of the porch and comes down from it onto the lead fighter, where the first rush only drove back, and pins him to the floor under the whole weight.
     ability "the-fell-wolverine-wall-rush" tags="melee heavy pointed natural the-run" {
         intent "damage" "control" "single"
         phases startup=30 resolve=3 recovery=44
@@ -145,7 +145,7 @@ battle {
         }
     }
 
-    // It rubs itself along the carcass, flank and cheek, before it rushes. Its first rush is not all it has: the second is harder, so do not give ground through the first and take it for spent. Break the jaw and it has nothing left to bite with, and the long tooth comes away whole.
+    // It rubs itself along the carcass, flank and cheek, before it rushes. Its first rush is not all it has: the second holds where the first only drives back, so do not give ground through the first and take it for spent. Break the jaw and it has nothing left to bite with, and the long tooth comes away whole.
     species "the-fell-wolverine" body="tailed-quadruped" doctrine="bold" bulk=3000 tags="beast tailed-quadruped boss fieldboss" {
         attribute "might" 18
         attribute "agility" 14
@@ -173,7 +173,7 @@ battle {
         boldness 1000
     }
 
-    // Leaves the cache and comes at the party on all fours, rubbing itself along the carcass first, then goes up the wall of the porch and comes down from it on the lead fighter; the second rush is harder than the first.
+    // Leaves the cache and comes at the party on all fours, rubbing itself along the carcass first, then goes up the wall of the porch and comes down from it on the lead fighter; the second rush holds where the first only drives back.
     doctrine "the-fell-wolverine-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-fell-wolverine-first-rush" target="highest(threat)"

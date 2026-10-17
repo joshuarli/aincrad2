@@ -455,9 +455,9 @@ recipe "fell-redcap-fry" {
 }
 
 creature-taste "Fell Reindeer" {
-    loves "Salt" does="stops-to-eat"
+    loves "Herd Moss" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A bull that has left the herd will stop for a handful of salt held out, though the whole fell is open to it. Pepper in the air sends it off the hand that holds it."
+    note "A bull that has left the herd will stop for a fistful of herd moss held out, though the whole fell is lichen under its feet. Pepper in the air sends it off the hand that holds it."
 }
 
 creature-taste "Ring Ox" {

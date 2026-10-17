@@ -454,7 +454,7 @@
         "fire": 0
       },
       "moves": [
-        "ice-otter-hole-drag",
+        "ice-otter-hole-wrench",
         "ice-otter-belly-slide"
       ],
       "behavior": {
@@ -493,7 +493,7 @@
       "verbs": [
         "bit",
         "slid into",
-        "dragged at"
+        "wrenched at"
       ]
     },
     {
@@ -1150,7 +1150,7 @@
           "defense": 0
         },
         "lore": "A wolverine as long as a sledge, dark brown with a pale band along the flank, that takes the kills of the wolves and the lynx and caches what it cannot eat. Its cache is a frozen reindeer carcass laid across the mouth of the stair of Cutthrough, and the carcass is what holds the door shut.",
-        "tell": "It rubs itself along the carcass, flank and cheek, before it rushes. Its first rush is not all it has: the second is harder, so do not give ground through the first and take it for spent. Break the jaw and it has nothing left to bite with, and the long tooth comes away whole.",
+        "tell": "It rubs itself along the carcass, flank and cheek, before it rushes. Its first rush is not all it has: the second holds where the first only drives back, so do not give ground through the first and take it for spent. Break the jaw and it has nothing left to bite with, and the long tooth comes away whole.",
         "verbs": [
           "rushed",
           "mauled",
@@ -1182,7 +1182,7 @@
           ],
           "adds": null,
           "status": null,
-          "behavior": "Leaves the cache and comes at the party on all fours, rubbing itself along the carcass first, then goes up the wall of the porch and comes down from it on the lead fighter; the second rush is harder than the first."
+          "behavior": "Leaves the cache and comes at the party on all fours, rubbing itself along the carcass first, then goes up the wall of the porch and comes down from it on the lead fighter; the second rush holds where the first only drives back."
         }
       ],
       "rumor": {
@@ -1869,8 +1869,8 @@
     },
     {
       "card": "move",
-      "id": "ice-otter-hole-drag",
-      "name": "hole drag",
+      "id": "ice-otter-hole-wrench",
+      "name": "hole wrench",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1924,11 +1924,11 @@
       ],
       "lookalike_of": null,
       "verbs": [
-        "dragged at",
+        "wrenched at",
         "bit",
-        "hauled"
+        "shook"
       ],
-      "description": "The otter takes a fighter's leg at the lip of the hole and drags him toward the water, the icewater running off its jaws."
+      "description": "The otter takes a fighter's leg at the lip of the hole and wrenches him off his feet, the icewater running off its jaws."
     },
     {
       "card": "move",
@@ -2907,7 +2907,7 @@
         "pinned",
         "mauled"
       ],
-      "description": "The second rush goes up the wall of the porch and comes down from it, harder than the first, onto the lead fighter, pinning him to the floor under the whole weight."
+      "description": "The second rush goes up the wall of the porch and comes down from it onto the lead fighter, where the first rush only drove back, and pins him to the floor under the whole weight."
     },
     {
       "card": "move",
