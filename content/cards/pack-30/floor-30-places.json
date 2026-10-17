@@ -1,0 +1,740 @@
+{
+  "part": "floor-30-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "cutthrough",
+      "name": "Cutthrough",
+      "floor": 30,
+      "labyrinth": "cutthrough",
+      "order": 1,
+      "level_min": 34,
+      "level_max": 35,
+      "stair_difficulty": 540,
+      "barred_by": "the-fell-wolverine",
+      "describe": "A low arch in the windward face of a tooth of black rock, with the drift filling the porch to the lintel and the stair's mouth shut by a frozen reindeer cached across it; beyond the cut a steep spiral climbs, drifted level on every landing with scraps cached by foxes under a skin of snow: bones, a boot, a mitten, a hank of wool.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        },
+        {
+          "monster": "snow-weasel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "cutthrough-scrap-cache"
+      ],
+      "holds": "The way on is the flight whose treads are bare, because a draught comes down it from above and the foxes will not cache in a draught."
+    },
+    {
+      "card": "level",
+      "id": "crust-hall",
+      "name": "Crust Hall",
+      "floor": 30,
+      "labyrinth": "cutthrough",
+      "order": 2,
+      "level_min": 34,
+      "level_max": 35,
+      "stair_difficulty": 580,
+      "barred_by": null,
+      "describe": "A round hall half filled by a drift that blew in through a shutter broken since before the tor was found, with the stair climbing under the drift; the weasels' runs honeycomb it, and a boot rings on the crust over a step and sinks over a run.",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "snow-weasel",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 45
+        },
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "lemming-buzzard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [
+        "crust-hall-weasel-run-box"
+      ],
+      "holds": "The way on is where the boot rings."
+    },
+    {
+      "card": "level",
+      "id": "gravel-stair",
+      "name": "Gravel Stair",
+      "floor": 30,
+      "labyrinth": "cutthrough",
+      "order": 3,
+      "level_min": 34,
+      "level_max": 35,
+      "stair_difficulty": 620,
+      "barred_by": null,
+      "describe": "A flight strewn with wet gravel and pale willow roots, with a trickle that crosses it from one wall to the other and is in a different place every hour; a landing is split by a root and the steps are loose with gravel.",
+      "ground": [
+        "narrow",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "snow-weasel",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "lemming-year",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "snowbank-lynx",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "blue-fox",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair that goes on is the one the roots have bound, since the trickle cannot shift gravel there."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-fell-edge",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "The top is a dome of shattered stone under a thin crust that rattles, with nothing taller than a cairn to put a back against; at the lip the ground stops, and a fighter knocked back along the ridges of snow goes over it."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "closed-ring",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The wind has bared the tussocks of the flat and left loose snow to the knee in the hollows between them, so that a fighter driven off a tussock goes down into it and the herd stands on the bare ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "third-turn",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The road is a shelf of trodden snow between the cairns, a pace and a half wide, with the slope falling away on one hand and rising on the other, and a raven on the cairn above sees the whole of the shelf."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "back-drift",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "The bank of the drift is loose and deep and takes a man to the hip, hollowed in scoops that a lynx lies in, and a fighter in the open below the bank is under every scoop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "worn-guard",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The plateau has no fold on it and no cover but the stakes, and the sky is the only roof; the crust is thin over plates of stone, and whatever stoops from above has the whole of the party in sight."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "poles-length",
+      "ground": [
+        "deep-water",
+        "loose-footing"
+      ],
+      "note": "The shelf is ice frozen to the stone at the margin and thin over black water at the hole, the plate rings under a heel and the lip of the hole is wet and sloping, so that a fighter driven back across it goes toward the water."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 30,
+      "of": [
+        {
+          "creature": "fell-reindeer",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ring-ox",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "sledge-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "snowbank-lynx",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "snow-weasel",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "ice-otter",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "snow-owl",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "track-raven",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "white-falcon",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "lemming-buzzard",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "lemming-year",
+          "kinds": [
+            "swarm"
+          ]
+        },
+        {
+          "creature": "ice-burbot",
+          "kinds": [
+            "fish"
+          ]
+        },
+        {
+          "creature": "blue-fox",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-fell-wolverine",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "whiterack-the-old-bull",
+          "kinds": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "bone-fat-bandage",
+      "name": "Bone-Fat Bandage",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Strips of smoked reindeer hide soaked in rendered bone-fat and bound over a cut with the fat side in, the way a herder dresses the bite of a dog or a hook. It stops bleeding, and does nothing for venom or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 10070,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "hide",
+            "amount": 4
+          },
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "bone-fat-broth",
+      "name": "Bone-Fat Broth",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Marrow and bone-fat boiled down with a handful of greens to a thin yellow broth that is drunk standing at the fire in a horn cup. It mends a body slowly after a mauling or a fall, and leaves poison and open cuts to other remedies.",
+      "heals": 2280,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 9610,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "red-meat",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "fell-rasp-antidote",
+      "name": "Fell Rasp Antidote",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "The leaf and root of the arctic raspberry steeped with bog moss in the pot over the coals until the water is red, the cure Holefast gives a fisher who has eaten the lily that grows beside the chive. It draws out poison, and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 18290,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 440,
+        "minutes": 65,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "fruit",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "herd-moss-cough-tonic",
+      "name": "Herd Moss Cough Tonic",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Herd moss soaked in changes of snow-water and steeped in the kettle with a spoon of cloudberry, the Sledgemark cure for a cough that comes of the cold. It clears the breath and sets the feet, and holds for a long walk on the crust.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 22480,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 480,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "bone",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "wet-moss-smudge",
+      "name": "Wet-Moss Smudge",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of wet moss laid on a live coal and stoppered with a plug of turf, the smudge the first sledge lights on the far shore to say that the ice bears. Thrown, it fills a space with a thick white smoke that smoulders for hours and blinds whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 9810,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sinew-snare-net",
+      "name": "Sinew Snare Net",
+      "floor": 30,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net plaited of reindeer sinew and weighted with cut antler tines, which a herder flings over a bolting calf until the poles come up. It wraps the legs of whatever it is thrown on and holds them for a good while.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 11240,
+      "sold_by": [
+        "sledgemark-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 10
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-stake-cairn-room",
+      "name": "Stake Cairn Room",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "let-room",
+      "rent_weekly": 32250,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 4,
+      "describe": "A room in a turf house at the head of the track, where the stair's pit is ringed with cairns and flagged with antler stakes, with a hearth of one stone slab and a stake with a rag on it standing in the corner for the lodger to hang his boots on.",
+      "drawback": "The wind goes through the stakes of the pit all night and sings, and the hide at the door never quite shuts out the note."
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-pole-rack-room",
+      "name": "Pole Rack Room",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "let-room",
+      "rent_weekly": 39400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A low room against the end of the Racks with a hatch in the floor that opens on a pen for a single beast, and the long birch poles of the Racks laid across the roof so that the lodger sleeps under the strips.",
+      "drawback": "The cull is brought in and hung at first light in the weeks of the killing, and the poles shake with every strip."
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-shore-shelf-room",
+      "name": "Shore Shelf Room",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "let-room",
+      "rent_weekly": 51300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room on the shore side of a turf house, with a slit of window cut toward the lake and a shelf of ice at the foot of the town that is the first sound ice of the year.",
+      "drawback": "The Stalks groan in the night as the spray freezes on them, and the groan carries through the wall like a stick drawn along a fence."
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-hide-roofed-room",
+      "name": "Hide-Roofed Room",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "let-room",
+      "rent_weekly": 62500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A long room under a roof of smoked hide laid over cast antler rafters, with a bench of split birch along the lee wall where the lodger sits to mend harness by the light of a bone-fat lamp.",
+      "drawback": "The hide is taken down and scraped every spring, and for a week the room has the sky for a roof."
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-racks-house",
+      "name": "Racks House",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "lease",
+      "rent_weekly": 280200,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the family who keep the first of the Racks, built of turf over a frame of bent birch and antler, with a kitchen where the strips are shaved on blood bread, a cellar cut into the frozen gravel and a bench along the lee wall where the cull is cut.",
+      "drawback": "The cull is dried at the door, and for the weeks of the killing the house smells of blood and the wind brings in every fly of the fell."
+    },
+    {
+      "card": "dwelling",
+      "id": "sledgemark-cord-house",
+      "name": "Cord House",
+      "floor": 30,
+      "zone": "sledgemark",
+      "rung": "lease",
+      "rent_weekly": 322500,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The cord-maker's house on the track, with a window cut through the turf at the front that opens on the street for the sale of sinew thread, snare cord and bowstring, a rack across the beams where the strands are hung to cure and a larder dug into the north wall.",
+      "drawback": "The strands are twisted on a walk the length of the house from the first light, and the wheel never stops."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-sledge-shed-room",
+      "name": "Sledge Shed Room",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "let-room",
+      "rent_weekly": 30800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room cut off the end of a sledge shed with a hide, where the runners of the idle sledges are racked along the wall and the lodger has the shed's warmth and the sledges' creak for company.",
+      "drawback": "The sledges are dragged out and in at the turn of every shift, and the floor is gravel."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-last-hole-back-room",
+      "name": "Last Hole Back Room",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "let-room",
+      "rent_weekly": 37000,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bath"
+      ],
+      "furnish_slots": 4,
+      "describe": "The room behind the trap hut, warm from the kettle's fire through the turf and the steam off the hole, with a tub of cut stone beside the wall that the kettle fills.",
+      "drawback": "The line down the trap is never pulled up, and the lodger hears it creak whenever the hut is quiet."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-shelf-edge-room",
+      "name": "Shelf Edge Room",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "let-room",
+      "rent_weekly": 45300,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the stone above the shelf with its door toward the ice, a bench along the wall where a fisher's chisel is ground, and the smoke of the camp standing straight up outside the door.",
+      "drawback": "The chisels ring from before light and the bench shakes with each of them."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-far-shore-room",
+      "name": "Far Shore Room",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "let-room",
+      "rent_weekly": 54700,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the camp's end with a window cut toward the near shore, from which the smoke of Sledgemark can be seen on a clear day across the whole length of the lake.",
+      "drawback": "The window is cut in the turf and there is no way to shut it but by hanging a hide over it, and the wind is the one thing the camp is never short of."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-mender-house",
+      "name": "Mender's House",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "lease",
+      "rent_weekly": 267200,
+      "price": null,
+      "beds": 6,
+      "comfort": 4,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the man who mends the camp's hooks and chisels, framed in antler and fell birch over a stone floor, with a kitchen where the catch is baked on a hot stone, a cellar for the frozen fish and a bench worn bright by the file.",
+      "drawback": "The grinding begins at first light and the house has the smell of hot iron and cold fish together."
+    },
+    {
+      "card": "dwelling",
+      "id": "holefast-vendace-house",
+      "name": "Vendace House",
+      "floor": 30,
+      "zone": "holefast",
+      "rung": "lease",
+      "rent_weekly": 231300,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "larder",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "A smoke-black house on the shore where the vendace of the shelf are jigged by thousands and smoked in the rafters over a fire of dwarf birch root, with a larder cut in the stone and a rack that runs the whole length of the roof.",
+      "drawback": "The smoke never leaves the house, and the vendace in the roof drip on the sleepers in the heat of the day."
+    }
+  ]
+}

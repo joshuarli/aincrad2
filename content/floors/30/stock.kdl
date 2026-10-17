@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 30 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "sledgemark-apothecary" {
+    stock "Bone-Fat Bandage" price=10070
+    stock "Bone-Fat Broth" price=9610
+    stock "Fell Rasp Antidote" price=18290
+    stock "Herd Moss Cough Tonic" price=22480
+    stock "Wet-Moss Smudge" price=9810
+    stock "Sinew Snare Net" price=11240
+}
+
+shelf "sledgemark-armorer" {
+    stock "Sinew-Laced Hide Bracers" price=99402
+    stock "Fur-Wrapped Leggings" price=110904
+}
+
+shelf "sledgemark-smith" {
+    stock "Iron-Headed Fish-Spear" price=27540
+    stock "Chisel-Backed Ice-Pick" price=28170
+    stock "Antler-Hilted Skinning Knife" price=28800
+    stock "Sinew-Backed Birch Bow" price=29430
+    stock "Herder's Hand-Axe" price=30060
+    stock "Herd Crook" price=30690
+    stock "Burbot Gaff" price=31320
+    stock "Herd Loop-Pole" price=31950
+}
+

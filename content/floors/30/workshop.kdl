@@ -1,0 +1,839 @@
+world {
+    material "Reindeer Sinew" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Ring Ox Underwool" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Sledge Wolf Pelt" {
+        stock "hide"
+        worth 80
+    }
+
+    material "Drift Lynx Pelt" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Snow Weasel Skin" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Ice Otter Pelt" {
+        stock "hide"
+        worth 86
+    }
+
+    material "Snow Owl Down" {
+        stock "fibre"
+        worth 88
+    }
+
+    material "Track Raven Quill" {
+        stock "fibre"
+        worth 90
+    }
+
+    material "White Falcon Pinion" {
+        stock "fibre"
+        worth 92
+    }
+
+    material "Lemming Buzzard Feather" {
+        stock "fibre"
+        worth 94
+    }
+
+    material "Lemming Pelt" {
+        stock "hide"
+        worth 96
+    }
+
+    material "Burbot Skin" {
+        stock "hide"
+        worth 98
+    }
+
+    material "Blue Fox Brush" {
+        stock "fibre"
+        worth 100
+    }
+
+    material "Fell Antler Tine" {
+        stock "bone"
+        worth 140
+    }
+
+    material "Ring Ox Horn Boss" {
+        stock "bone"
+        worth 154
+    }
+
+    material "Sledge Wolf Fang" {
+        stock "bone"
+        worth 168
+    }
+
+    material "Ice Otter Claw" {
+        stock "bone"
+        worth 182
+    }
+
+    material "Snow Owl Claw" {
+        stock "bone"
+        worth 196
+    }
+
+    material "Falcon Hind Claw" {
+        stock "bone"
+        worth 210
+    }
+
+    material "Burbot Barbel" {
+        stock "bone"
+        worth 224
+    }
+
+    item "Tine-Pointed Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Bone Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sinew-Strung Bone Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Antler Ice-Pick" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Antler-Wedge Hand-Axe" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Reindeer-Hide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fur-Lined Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Antler-Plate Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Antler-Plate Cap" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Fell Wolverine's Long Tooth" {
+        from how="boss-part" id="The Fell Wolverine"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Whiterack's White Tine" {
+        from how="boss-part" id="Whiterack The Old Bull"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Blue Fox's Winter Pelt" {
+        from how="drop" id="Blue Fox"
+        harvest part="tail" state="broken"
+        chance 300
+    }
+
+    key "Snowbank Lynx's Pad" {
+        from how="drop" id="Snowbank Lynx"
+        harvest part="left-foreleg" state="broken"
+        chance 300
+    }
+
+    key "Snow Owl's Wing Feather" {
+        from how="drop" id="Snow Owl"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Sail Fin Crest" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Sail Fin Crest" {
+        from how="fish" id="The Stalks"
+        chance 1000
+    }
+
+    item "Blind Char Swim-Bladder" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Blind Char Swim-Bladder" {
+        from how="fish" id="Eyeless Tarn"
+        chance 1000
+    }
+
+    item "Far Pine Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Far Pine Stave" {
+        from how="chest" id="crust-hall-weasel-run-box"
+        chance 1000
+    }
+
+    item "Cast Fold Tally" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cast Fold Tally" {
+        from how="chest" id="cutthrough-scrap-cache"
+        chance 1000
+    }
+
+    item "Lake House Mark" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Lake House Mark" {
+        from how="quest" id="sinew-for-the-lake-house"
+        chance 1000
+    }
+
+    recipe "shape-antler-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "bone" 189
+        part "fittings" 1
+        in-book "Cast Antler Work"
+    }
+
+    recipe "fit-chisel-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Hook and Chisel"
+    }
+
+    recipe "make-tine-pointed-spear" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Tine-Pointed Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Cast Antler Work"
+    }
+
+    recipe "make-bone-skinning-knife" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Bone Skinning Knife" qty=1
+        difficulty 460
+        minutes 110
+        fuel "bone" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Cast Antler Work"
+    }
+
+    recipe "make-sinew-strung-bone-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sinew-Strung Bone Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Cast Antler Work"
+    }
+
+    recipe "make-antler-ice-pick" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Antler Ice-Pick" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Chisel"
+    }
+
+    recipe "make-antler-wedge-hand-axe" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Antler-Wedge Hand-Axe" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Hook and Chisel"
+    }
+
+    recipe "make-reindeer-hide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Reindeer-Hide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Smoked Hide and Sinew"
+    }
+
+    recipe "make-fur-lined-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Fur-Lined Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Smoked Hide and Sinew"
+    }
+
+    recipe "make-antler-plate-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Antler-Plate Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Smoked Hide and Sinew"
+    }
+
+    recipe "make-antler-plate-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Antler-Plate Cap" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "bone" 260
+        part "fittings" 1
+        in-book "Smoked Hide and Sinew"
+    }
+
+    item "Antler Slab Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Antler Slab Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-antler-slab-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Antler Slab Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Cast Antler Work"
+    }
+
+    item "Bone-Fat Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Bone-Fat Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-bone-fat-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bone-Fat Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Hook and Chisel"
+    }
+
+    item "Antler Hook Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Antler Hook Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-antler-hook-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Antler Hook Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Cast Antler Work"
+    }
+
+    item "Long-Tooth Fish-Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-long-tooth-fish-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Long-Tooth Fish-Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Fell Wolverine's Long Tooth" 1
+        in-book "Under the Long Tooth"
+    }
+
+    item "Pad-Gripped Ice-Pick" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pad-gripped-ice-pick" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Pad-Gripped Ice-Pick" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Snowbank Lynx's Pad" 1
+        in-book "Under the Long Tooth"
+    }
+
+    item "Winter-Fox Hood" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-winter-fox-hood" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Winter-Fox Hood" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Blue Fox's Winter Pelt" 1
+        in-book "The Fox and the Owl"
+    }
+
+    item "Silent-Wing Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-silent-wing-cloak" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Silent-Wing Cloak" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Snow Owl's Wing Feather" 1
+        in-book "The Fox and the Owl"
+    }
+
+    item "Ice-Fisher's Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+    tool "Ice-Fisher's Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Sail Fin"
+        opens "The Blind Char"
+    }
+
+    recipe "make-ice-fishers-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Ice-Fisher's Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Far Pine Stave" 1
+        in-book "The Last Hole Rod"
+    }
+
+    item "Tally Bone Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Tally Bone Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    recipe "make-tally-bone-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tally Bone Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Cast Fold Tally" 1
+        in-book "The Last Hole Rod"
+    }
+
+    item "Mark Wall Panel" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+    furnishing "Mark Wall Panel" {
+        kind "shelf"
+        comfort 2
+    }
+
+    recipe "make-mark-wall-panel" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Mark Wall Panel" qty=1
+        difficulty 840
+        minutes 270
+        fuel "bone" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Lake House Mark" 1
+        in-book "The Last Hole Rod"
+    }
+
+    item "Sail-Crest Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+    remedy "Sail-Crest Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-sail-crest-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Sail-Crest Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Sail Fin Crest" 1
+        ingredient "Rill Chive" 2
+        ingredient-of "greens" 3
+        in-book "Cordial and Tea"
+    }
+
+    item "White-Tine Bow" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "bow"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-white-tine-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "White-Tine Bow" qty=1
+        difficulty 950
+        minutes 480
+        fuel "bone" 1296
+        fuel "fibre" 215
+        part "haft" 1
+        part "grip" 1
+        key "Whiterack's White Tine" 1
+        key "Blind Char Swim-Bladder" 1
+        in-book "The White Tine"
+    }
+}
+
+battle {
+    equipment "tine-pointed-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Tine-Pointed Spear" {
+        weapon family="spear" power=32 channel="pierce" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "bone-skinning-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Bone Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "sinew-strung-bone-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Sinew-Strung Bone Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "antler-ice-pick" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Antler Ice-Pick" {
+        weapon family="war-pick" power=32 channel="pierce" penetration=230 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "antler-wedge-hand-axe" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Antler-Wedge Hand-Axe" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "reindeer-hide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Reindeer-Hide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "fur-lined-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Fur-Lined Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "antler-plate-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Antler-Plate Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "antler-plate-cap" slot="head" integrity=400 encumbrance=4 mirrors-item="Antler-Plate Cap" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+    equipment "long-tooth-fish-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Long-Tooth Fish-Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "pad-gripped-ice-pick" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Pad-Gripped Ice-Pick" {
+        weapon family="war-pick" power=34 channel="pierce" penetration=260 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "winter-fox-hood" slot="head" integrity=410 encumbrance=4 mirrors-item="Winter-Fox Hood" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 8
+            protection "pierce" 7
+            protection "blunt" 8
+            protection "fire" 2
+        }
+    }
+    equipment "silent-wing-cloak" slot="torso" integrity=440 encumbrance=8 mirrors-item="Silent-Wing Cloak" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+    equipment "white-tine-bow" slot="main-hand" integrity=380 encumbrance=6 tags="able-to-parry" mirrors-item="White-Tine Bow" {
+        weapon family="bow" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+}
+
+text {
+    term "equipment" "tine-pointed-spear" "Tine-Pointed Spear"
+    term "equipment" "bone-skinning-knife" "Bone Skinning Knife"
+    term "equipment" "sinew-strung-bone-bow" "Sinew-Strung Bone Bow"
+    term "equipment" "antler-ice-pick" "Antler Ice-Pick"
+    term "equipment" "antler-wedge-hand-axe" "Antler-Wedge Hand-Axe"
+    term "equipment" "reindeer-hide-jerkin" "Reindeer-Hide Jerkin"
+    term "equipment" "fur-lined-cap" "Fur-Lined Cap"
+    term "equipment" "antler-plate-gloves" "Antler-Plate Gloves"
+    term "equipment" "antler-plate-cap" "Antler-Plate Cap"
+    term "equipment" "long-tooth-fish-spear" "Long-Tooth Fish-Spear"
+    term "equipment" "pad-gripped-ice-pick" "Pad-Gripped Ice-Pick"
+    term "equipment" "winter-fox-hood" "Winter-Fox Hood"
+    term "equipment" "silent-wing-cloak" "Silent-Wing Cloak"
+    term "equipment" "white-tine-bow" "White-Tine Bow"
+}

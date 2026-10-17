@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Lemming Year. In most winters a lemming is a small brown shape in the moss. Every fifth winter or so they come in thousands and run in lines across the fells into the lake, and what is in the way is bitten.
+
+world {
+    monster "Lemming Year" {
+        level 34
+        col-min 46000
+        col-max 47000
+        drop "Lemming Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lemming-year-crust-rustling"
+    cue "lemming-year-line-rising"
+    cue "lemming-year-front-rank-closing"
+
+    // The line runs over a fighter's feet and up his legs in one flowing rush, a dozen teeth to a boot and every bite small.
+    ability "lemming-year-line-run" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="lemming-year-crust-rustling" specificity=1
+        telegraph at=8 cue="lemming-year-line-rising" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The whole body of the run pours over the front fighter of the party, and the bites come at once from every side.
+    ability "lemming-year-river-of-teeth" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=100
+                effect "apply-status" "slowed" ticks=40
+            }
+        }
+        telegraph at=0 cue="lemming-year-crust-rustling" specificity=1
+        telegraph at=12 cue="lemming-year-front-rank-closing" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "lemming-year-teeth" slot="natural" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "lemming-year-line-run"
+        grants "lemming-year-river-of-teeth"
+    }
+
+    equipment "lemming-year-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A dry rustle like rain on paper comes up through the crust before the run, and then the crust itself seems to move. Fight in the line's path and you are a rock in a river, with a dozen on each fighter every round, so cut what is on the front fighter and do not stand where the line is thickest.
+    species "lemming-year" body="swarm" doctrine="mob" bulk=300 tags="swarm swarm" mirrors-monster="Lemming Year" {
+        attribute "might" 7
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lemming-year-teeth"
+        natural "lemming-year-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lemming-year-crust-rustling" "a dry rustle like rain on paper under the crust"
+    term "cue" "lemming-year-line-rising" "the crust ahead moving in a long brown line"
+    term "cue" "lemming-year-front-rank-closing" "the front of the run closing over a fighter's boots"
+    term "ability" "lemming-year-line-run" "line run"
+    term "ability" "lemming-year-river-of-teeth" "river of teeth"
+    term "equipment" "lemming-year-teeth" "teeth"
+    term "species" "lemming-year" "lemming year" plural="lemming years"
+}

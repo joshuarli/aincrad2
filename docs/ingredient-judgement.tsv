@@ -974,3 +974,31 @@ Bowl Cisco	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond t
 The Bucket Grayling	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Run Jackfish	fish	29	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw jackfish flesh carries the broad tapeworm of the pike, which only cooking through kills.
 The Chain Jackfish	fish	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw Chain Jackfish bears the pike's broad tapeworm as every jackfish does, and only cooking through kills it.
+Herd Moss	greens	30	dangerous-unless-prepared	food-poisoned		soak	Reindeer lichen is bitter with acids that sicken raw, and it is soaked in changes of water until the water runs clear.
+Fell Rasp	fruit	30	safe-raw				Safe raw; analogue: arctic raspberry
+Rill Chive	greens	30	safe-raw				Safe raw; analogue: wild chive
+Rill Lily	greens	30	poisonous-raw	poisoning		none	Rill lily is a look-alike of the chive that holds a poison no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Fell Bulbil	greens	30	safe-raw				Safe raw; analogue: bulbil
+Fell Orangecap	mushroom	30	dangerous-unless-prepared	food-poisoned		cook-through	A raw orangecap carries a gut irritant that only a long cooking drives out.
+Fell Redcap	mushroom	30	poisonous-raw	poisoning		none	Fell redcap is the fly agaric, whose poison the herd shrugs off and which poisons a person whether it is eaten raw or cooked.
+Fell Crowberry	fruit	30	safe-raw				Safe raw; analogue: crowberry
+Cottongrass Shoot	greens	30	safe-raw				Safe raw; analogue: cottongrass shoot
+Fell Bilberry	fruit	30	safe-raw				Safe raw; analogue: bilberry
+Reindeer Loin	red-meat	30	dangerous-unless-prepared	violent-sickness	400	cook-through	Reindeer carry worm cysts in the muscle, and the meat must be cooked through.
+Dried Reindeer	red-meat	30	safe-raw				Safe raw; analogue: dried reindeer
+Reindeer Marrow	red-meat	30	safe-raw				Safe raw; analogue: bone marrow
+Reindeer Blood	red-meat	30	dangerous-unless-prepared	food-poisoned		cook-through	Raw blood carries germs from the gut and cannot be eaten unbaked.
+Reindeer Tallow	spice	30	safe-raw				Safe raw; analogue: rendered tallow
+Clay-Jar Cloudberries	sweet	30	safe-raw				Safe raw; analogue: cloudberry preserve
+Rendered Bone-Fat	spice	30	safe-raw				Safe raw; analogue: rendered bone fat
+Cull Grub Bait	bait	30	safe-raw				Safe raw; analogue: grub bait
+Midge Bait	bait	30	dangerous-unless-prepared	food-poisoned		cook-through	Raw midge larvae carry gut germs and are not eaten uncooked.
+Lemming Gut Bait	bait	30	dangerous-unless-prepared	food-poisoned		cook-through	Raw lemming gut carries tularaemia and gut germs and is not eaten uncooked.
+Thread Ruffe	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Stalk Grayling	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hole Vendace	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Far Powan	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.

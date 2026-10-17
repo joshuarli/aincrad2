@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Lemming Buzzard. A broad-winged hawk that hovers over a fight with its feet hanging, as over a lemming line, and drops on whoever falls. A long fight is a long hover.
+
+world {
+    monster "Lemming Buzzard" {
+        level 34
+        col-min 46700
+        col-max 47800
+        drop "Lemming Buzzard Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "lemming-buzzard-feet-hanging"
+    cue "lemming-buzzard-wings-closing"
+    cue "lemming-buzzard-talons-opening"
+
+    // With its feet hanging, the buzzard drops out of the hover onto the fighter lowest in the line, gripping with both feet and tearing at him.
+    ability "lemming-buzzard-fallen-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=42
+            }
+        }
+        telegraph at=0 cue="lemming-buzzard-feet-hanging" specificity=1
+        telegraph at=14 cue="lemming-buzzard-wings-closing" specificity=2
+        telegraph at=22 cue="lemming-buzzard-talons-opening" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A rake of the hind claw out of the hover across the shoulders of a fighter already hurt.
+    ability "lemming-buzzard-hover-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=48
+            }
+        }
+        telegraph at=0 cue="lemming-buzzard-feet-hanging" specificity=1
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "lemming-buzzard-talons" slot="jaws" natural=#true {
+        weapon family="buzzard-talons" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "lemming-buzzard-fallen-drop"
+        grants "lemming-buzzard-hover-rake"
+    }
+
+    equipment "lemming-buzzard-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // It hangs on the wind above the fight and does not come in while the party has the better of it; it drops on the weakest fighter once the party is losing. Finish the fight quickly, and keep the lowest of the line out of reach of the sky.
+    species "lemming-buzzard" body="bird" doctrine="carrion" bulk=100 tags="bird skirmisher" mirrors-monster="Lemming Buzzard" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 9
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lemming-buzzard-talons"
+        natural "lemming-buzzard-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lemming-buzzard-feet-hanging" "the feet hanging below the hovering body"
+    term "cue" "lemming-buzzard-wings-closing" "the broad wings closing"
+    term "cue" "lemming-buzzard-talons-opening" "the talons opening over the lowest fighter"
+    term "ability" "lemming-buzzard-fallen-drop" "fallen drop"
+    term "ability" "lemming-buzzard-hover-rake" "hover rake"
+    term "equipment" "lemming-buzzard-talons" "talons"
+    term "species" "lemming-buzzard" "lemming buzzard" plural="lemming buzzards"
+}

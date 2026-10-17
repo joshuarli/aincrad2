@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 30: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A spear with a shaft of cast antler as long as a man and a head of finished steel socketed on, barbed once on the near edge; the head came up seven stairs from Holdweir and is an inch of iron the fisher counts before he counts the shaft.
+    item "Iron-Headed Fish-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 27540
+        sell-price 9180
+    }
+
+    // A pick on a handle of fell birch with a pointed head to break the crust and a chisel on the back to cut the shelf ice, that the fishers carry from the hole to the track and swing at what comes between them.
+    item "Chisel-Backed Ice-Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 28170
+        sell-price 9390
+    }
+
+    // A narrow knife ground from a Holdweir blade worn to a sliver, with a hilt of cast antler bound in sinew, kept for the cull on the Racks and carried in the same sheath the rest of the year.
+    item "Antler-Hilted Skinning Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 28800
+        sell-price 9600
+    }
+
+    // A bow of fell birch no longer than a man, its back laid with strips of reindeer sinew and its string twisted from the same, that the herders draw at a wolf behind a column and at a bird that will not come down.
+    item "Sinew-Backed Birch Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 29430
+        sell-price 9810
+    }
+
+    // A short axe with a head of finished steel on a haft of dwarf birch root, kept for the few trees the fells allow and for the bone-hard drift that fills the lee of a sledge.
+    item "Herder's Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 30060
+        sell-price 10020
+    }
+
+    // A staff of fell birch as long as a herder, hooked at the head with a knot of antler to take a calf by the hind leg, and shod at the foot with iron to sound the ice; the herd is steered with it and the track is read with it.
+    item "Herd Crook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 30690
+        sell-price 10230
+    }
+
+    // A short harpoon of antler with a barbed iron head on a cord of sinew, for the burbot that lies in the black of a hole and for what comes up the hole after it; the cord is made fast to the fisher's wrist.
+    item "Burbot Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 31320
+        sell-price 10440
+    }
+
+    // A pole of birch as long as two men with a loop of plaited sinew at the head, to take a straying calf by the neck or a bull by a hind leg; it is a herder's tool before it is a weapon, and the old bull is never caught with it.
+    item "Herd Loop-Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 370
+        buy-price 31950
+        sell-price 10650
+    }
+
+    // The brow tine and the beam behind it of a rack cast by the bull that leads the herd, white and heavy as stone, bound with sinew at the grip and left with the point of the tine on the head; it has the weight of the old bull's neck behind it.
+    item "Old Bull's Cast Rack Mace" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "mace"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 61900
+    }
+
+    // The pelt off the back of the wolverine that held the stair, dark with a pale band along the flank, cut whole and cured with marrow until it hangs like a board; frost does not hold on its fur, and it is laid over the shoulders and breathes out the cold of a night's lying on the fell.
+    item "Wolverine Frost-Shed Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 39900
+    }
+
+    // Bracers cut from the hide of a reindeer cow that has stood through a winter, smoked soft and laced up the forearm with sinew, and fitted with plates of cast antler along the outside of the arm that turn a blow and take the rime.
+    item "Sinew-Laced Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 99402
+        sell-price 33134
+    }
+
+    // Leggings of reindeer hide with the fur turned in, wrapped at the shin in strips of hide against the drift and bound at the knee with a thong of sinew, to keep the loose depth in the lee of a drift out of the boot as far as it will.
+    item "Fur-Wrapped Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 110904
+        sell-price 36968
+    }
+
+}
+
+battle {
+    equipment "iron-headed-fish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Iron-Headed Fish-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "chisel-backed-ice-pick" slot="main-hand" integrity=364 encumbrance=6 tags="able-to-parry" mirrors-item="Chisel-Backed Ice-Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=210 reach=0 hands=1 block=7
+    }
+
+    equipment "antler-hilted-skinning-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Antler-Hilted Skinning Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "sinew-backed-birch-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Sinew-Backed Birch Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+    }
+
+    equipment "herders-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Herder's Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "herd-crook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Herd Crook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "burbot-gaff" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Burbot Gaff" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "herd-loop-pole" slot="main-hand" integrity=370 encumbrance=7 mirrors-item="Herd Loop-Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=70 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "old-bulls-cast-rack-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Old Bull's Cast Rack Mace" {
+        weapon family="mace" power=33 channel="blunt" penetration=240 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "wolverine-frost-shed-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Wolverine Frost-Shed Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "sinew-laced-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Sinew-Laced Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "fur-wrapped-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Fur-Wrapped Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-headed-fish-spear" "Iron-Headed Fish-Spear"
+    term "equipment" "chisel-backed-ice-pick" "Chisel-Backed Ice-Pick"
+    term "equipment" "antler-hilted-skinning-knife" "Antler-Hilted Skinning Knife"
+    term "equipment" "sinew-backed-birch-bow" "Sinew-Backed Birch Bow"
+    term "equipment" "herders-hand-axe" "Herder's Hand-Axe"
+    term "equipment" "herd-crook" "Herd Crook"
+    term "equipment" "burbot-gaff" "Burbot Gaff"
+    term "equipment" "herd-loop-pole" "Herd Loop-Pole"
+    term "equipment" "old-bulls-cast-rack-mace" "Old Bull's Cast Rack Mace"
+    term "equipment" "wolverine-frost-shed-mantle" "Wolverine Frost-Shed Mantle"
+    term "equipment" "sinew-laced-hide-bracers" "Sinew-Laced Hide Bracers"
+    term "equipment" "fur-wrapped-leggings" "Fur-Wrapped Leggings"
+}

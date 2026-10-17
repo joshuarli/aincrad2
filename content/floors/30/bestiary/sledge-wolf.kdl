@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Sledge Wolf. A grey wolf with a pale belly that keeps half a day behind a column of sledges and never closes. It waits for the sledge that stops and takes the man who has stopped to tighten a lashing, one bite and gone, and the column must turn back for him.
+
+world {
+    monster "Sledge Wolf" {
+        level 35
+        col-min 48400
+        col-max 49700
+        drop "Sledge Wolf Pelt" chance=600 quantity=1
+        drop "Sledge Wolf Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "sledge-wolf-head-low-at-the-tail"
+    cue "sledge-wolf-haunches-gathering"
+    cue "sledge-wolf-lip-lifting"
+
+    // The wolf closes the half day it kept in a dozen bounds on the fighter who has stopped, takes him once at the neck and shoulder and is gone.
+    ability "sledge-wolf-lashing-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=56
+            }
+        }
+        telegraph at=0 cue="sledge-wolf-head-low-at-the-tail" specificity=1
+        telegraph at=14 cue="sledge-wolf-haunches-gathering" specificity=2
+        telegraph at=20 cue="sledge-wolf-lip-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The wolf goes by at the flank of the column and snaps at the back of a knee, so that the one it bit cannot keep the pace of the sledges.
+    ability "sledge-wolf-trail-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=70
+            }
+        }
+        telegraph at=0 cue="sledge-wolf-head-low-at-the-tail" specificity=1
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    equipment "sledge-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "sledge-wolf-lashing-bite"
+        grants "sledge-wolf-trail-snap"
+    }
+
+    equipment "sledge-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It does not come until someone stops, to tighten a strap or bind a boot, and then it comes for that one alone, so do not stop the column with the wolf behind it, and put a shield over whoever must. The lip lifts and the haunches gather a breath before the bite.
+    species "sledge-wolf" body="quadruped" doctrine="carrion" bulk=800 tags="beast quadruped skirmisher" mirrors-monster="Sledge Wolf" {
+        attribute "might" 13
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "sledge-wolf-jaws"
+        natural "sledge-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "sledge-wolf-head-low-at-the-tail" "the head carried low at the tail of the column"
+    term "cue" "sledge-wolf-haunches-gathering" "the haunches gathering behind the one who has stopped"
+    term "cue" "sledge-wolf-lip-lifting" "the lip lifting off the long teeth"
+    term "ability" "sledge-wolf-lashing-bite" "lashing bite"
+    term "ability" "sledge-wolf-trail-snap" "trail snap"
+    term "equipment" "sledge-wolf-jaws" "jaws"
+    term "species" "sledge-wolf" "sledge wolf" plural="sledge wolves"
+}

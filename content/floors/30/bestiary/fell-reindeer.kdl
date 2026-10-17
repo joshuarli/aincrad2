@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Fell Reindeer. A bull that has left the herd, grey-brown with a white mane and a rack as broad as a door, that holds a fell top and the grey lichen on it against anything that comes up. It spreads its hooves on the crust and turns inside its own length, so that one charge goes by and the next is already on its way.
+
+world {
+    monster "Fell Reindeer" {
+        level 35
+        col-min 49300
+        col-max 50400
+        drop "Reindeer Sinew" chance=600 quantity=1
+        drop "Fell Antler Tine" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "fell-reindeer-foot-click"
+    cue "fell-reindeer-hooves-spreading"
+    cue "fell-reindeer-rack-dropping"
+    cue "fell-reindeer-body-wheeling"
+
+    // The bull sets its hooves wide on the crust, drops the rack to belt height and charges the length of a bowshot in a straight line, hooking whoever is in it.
+    ability "fell-reindeer-crust-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=54
+            }
+        }
+        telegraph at=0 cue="fell-reindeer-foot-click" specificity=1
+        telegraph at=12 cue="fell-reindeer-hooves-spreading" specificity=2
+        telegraph at=20 cue="fell-reindeer-rack-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Turning inside its own length on the spread hooves, the bull comes back through the ground the first charge went by on before the party has faced round, the rack low.
+    ability "fell-reindeer-inside-turn-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=63
+            }
+        }
+        telegraph at=0 cue="fell-reindeer-foot-click" specificity=1
+        telegraph at=10 cue="fell-reindeer-body-wheeling" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "fell-reindeer-antlers" slot="jaws" natural=#true {
+        weapon family="reindeer-antlers" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fell-reindeer-crust-charge"
+        grants "fell-reindeer-inside-turn-charge"
+    }
+
+    equipment "fell-reindeer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // The click of its feet as it sets itself is the whole warning: a tendon going over the bone, once, and then the rack drops. Do not think the first charge the last, for the second comes before the party has turned, so face back round at once or put a comrade square across the line.
+    species "fell-reindeer" body="ox" doctrine="mob" bulk=1700 tags="beast ox bruiser" mirrors-monster="Fell Reindeer" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fell-reindeer-antlers"
+        natural "fell-reindeer-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fell-reindeer-foot-click" "the click of a foot set down on the crust"
+    term "cue" "fell-reindeer-hooves-spreading" "the hooves spreading wide on the snow"
+    term "cue" "fell-reindeer-rack-dropping" "the rack dropping to the height of a belt"
+    term "cue" "fell-reindeer-body-wheeling" "the body wheeling inside its own length with the rack swinging round"
+    term "ability" "fell-reindeer-crust-charge" "crust charge"
+    term "ability" "fell-reindeer-inside-turn-charge" "inside-turn charge"
+    term "equipment" "fell-reindeer-antlers" "antlers"
+    term "species" "fell-reindeer" "fell reindeer" plural="fell reindeer"
+}

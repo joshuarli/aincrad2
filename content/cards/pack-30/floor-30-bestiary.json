@@ -1,0 +1,3442 @@
+{
+  "part": "floor-30-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "fell-reindeer",
+      "name": "Fell Reindeer",
+      "plural": "Fell Reindeer",
+      "floor": 30,
+      "zones": [
+        "the-fell-edge",
+        "third-turn",
+        "worn-guard"
+      ],
+      "level": 35,
+      "role": "bruiser",
+      "body": "ox",
+      "bulk": 1700,
+      "attributes": {
+        "might": 17,
+        "agility": 13,
+        "endurance": 15,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "fell-reindeer-antlers",
+          "name": "antlers",
+          "type": "reindeer-antlers",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "fell-reindeer-crust-charge",
+        "fell-reindeer-inside-turn-charge"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds the fell top it left the herd on and comes on at whoever has hurt it most until it is dead, charging again the moment its feet are set."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "reindeer-sinew",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "fell-antler-tine",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 49300,
+      "col_max": 50400,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A bull that has left the herd, grey-brown with a white mane and a rack as broad as a door, that holds a fell top and the grey lichen on it against anything that comes up. It spreads its hooves on the crust and turns inside its own length, so that one charge goes by and the next is already on its way.",
+      "tell": "The click of its feet as it sets itself is the whole warning: a tendon going over the bone, once, and then the rack drops. Do not think the first charge the last, for the second comes before the party has turned, so face back round at once or put a comrade square across the line.",
+      "verbs": [
+        "charged",
+        "hooked",
+        "tossed",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ring-ox",
+      "name": "Ring Ox",
+      "plural": "Ring Oxen",
+      "floor": 30,
+      "zones": [
+        "closed-ring"
+      ],
+      "level": 34,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 1600,
+      "attributes": {
+        "might": 15,
+        "agility": 8,
+        "endurance": 17,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ring-ox-horns",
+          "name": "horns",
+          "type": "ring-ox-horns",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "ring-ox-rank-turned-in",
+        "ring-ox-calf-guard-thrust"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Holds the ring with the rest of the herd, bunts whoever is nearest and bolts when a mate falls unless it leads; one left alone or with nowhere to go stands and drives its horns home."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ring-ox-underwool",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ring-ox-horn-boss",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 47800,
+      "col_max": 49000,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A squat shaggy ox from further north than any reindeer, with horns that curve down and out, that stands in a herd as a ring with the calves inside and the horns out. A party that stands off is not followed; one that breaks into the ring finds a rank turned inward, and the ring closes behind it.",
+      "tell": "The horns of the near rank lower toward the middle and the whole ring takes one step in on every side, and that step is the ring closing behind whoever is inside it. Stay at the edge of the flat with the way out at your back and fight what comes to the edge; an ox that is alone or cornered is the one that uses its full head.",
+      "verbs": [
+        "gored",
+        "thrust at",
+        "butted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "sledge-wolf",
+      "name": "Sledge Wolf",
+      "plural": "Sledge Wolves",
+      "floor": 30,
+      "zones": [
+        "third-turn",
+        "back-drift"
+      ],
+      "level": 35,
+      "role": "skirmisher",
+      "body": "quadruped",
+      "bulk": 800,
+      "attributes": {
+        "might": 13,
+        "agility": 15,
+        "endurance": 13,
+        "perception": 15,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "sledge-wolf-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 110
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "sledge-wolf-lashing-bite",
+        "sledge-wolf-trail-snap"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Keeps out of the fight until its own side has the better of it, then comes in on the weakest of those in reach, takes that one alone and goes; a wound sends it off, and so does the first blow it takes once more than one turns on it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "sledge-wolf-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "sledge-wolf-fang",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 48400,
+      "col_max": 49700,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey wolf with a pale belly that keeps half a day behind a column of sledges and never closes. It waits for the sledge that stops and takes the man who has stopped to tighten a lashing, one bite and gone, and the column must turn back for him.",
+      "tell": "It does not come until someone stops, to tighten a strap or bind a boot, and then it comes for that one alone, so do not stop the column with the wolf behind it, and put a shield over whoever must. The lip lifts and the haunches gather a breath before the bite.",
+      "verbs": [
+        "bit",
+        "tore at",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snowbank-lynx",
+      "name": "Snowbank Lynx",
+      "plural": "Snowbank Lynxes",
+      "floor": 30,
+      "zones": [
+        "back-drift",
+        "cutthrough"
+      ],
+      "level": 34,
+      "role": "ambusher",
+      "body": "quadruped",
+      "bulk": 500,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snowbank-lynx-claws",
+          "name": "claws",
+          "type": "snowbank-lynx-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 3,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "snowbank-lynx-drift-drop",
+        "snowbank-lynx-claws-working"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "weakest",
+        "notes": "Lies in the hollow it has scooped in the lee of a drift and strikes the weakest fighter within reach of it, its heaviest blow first and its claws after; it does not leave the drift to follow a party."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-foreleg",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "drift-lynx-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 47100,
+      "col_max": 48200,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A lynx the colour of the crust with feet as wide as a hand, tufted ears and a stub of tail, that lies in a hollow it has scooped in the lee of a drift. It drops on a fighter's back out of the snow with its claws in and holds on.",
+      "tell": "A thread of breath rising off a drift in the cold is the lynx, for it lies so still that nothing else gives it away. The first blow is the least of it, because the claws stay in and go on working, so cut it off the back at once and do not wait for it to let go.",
+      "verbs": [
+        "dropped on",
+        "clawed",
+        "dug into"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snow-weasel",
+      "name": "Snow Weasel",
+      "plural": "Snow Weasels",
+      "floor": 30,
+      "zones": [
+        "closed-ring",
+        "back-drift",
+        "cutthrough"
+      ],
+      "level": 34,
+      "role": "ambusher",
+      "body": "tailed-quadruped",
+      "bulk": 60,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 15,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snow-weasel-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "snow-weasel-crust-burst",
+        "snow-weasel-run-rake"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits under the crust of the runs it keeps and strikes whatever stands within reach of its holes, its heaviest bite first; it does not leave its runs to follow a party."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "snow-weasel-skin",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 46400,
+      "col_max": 47400,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A weasel smaller than the ermine of the floors below and never seen at all, that runs the tunnels under the snow crust and comes up through it at an ankle. It bites and goes down the same hole.",
+      "tell": "A boot that rings is on firm ground and a boot that does not is over its runs: the crust gives a little under the heel a breath before the weasel comes up through it. Keep to the places where the crust rings, and when it dips under you, step off the dip.",
+      "verbs": [
+        "bit",
+        "came up under",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ice-otter",
+      "name": "Ice Otter",
+      "plural": "Ice Otters",
+      "floor": 30,
+      "zones": [
+        "poles-length"
+      ],
+      "level": 35,
+      "role": "guardian",
+      "body": "tailed-quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 13,
+        "agility": 14,
+        "endurance": 14,
+        "perception": 13,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ice-otter-teeth",
+          "name": "teeth",
+          "type": "icewater-teeth",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ice-otter-hole-drag",
+        "ice-otter-belly-slide"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds its hole and the ice a pole's length round it, strikes whatever comes inside with its heaviest blow first and slides through two or more at once, and does not follow a party past that ground."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "ice-otter-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "ice-otter-claw",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 48900,
+      "col_max": 50100,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The otter of the lake, as long as a lamb, white-brown and heavy, that keeps one hole open in the shelf ice all winter and will have nothing within a pole's length of it. Past that length it does not come.",
+      "tell": "It lies flat at the lip of the hole and comes across the ice on its belly, in a slide that covers the whole radius and ends in a bite. Stay a pole's length off and it does not come; inside the stakes, fight with your feet planted, because the slide takes a standing fighter's balance from under him.",
+      "verbs": [
+        "bit",
+        "slid into",
+        "dragged at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "snow-owl",
+      "name": "Snow Owl",
+      "plural": "Snow Owls",
+      "floor": 30,
+      "zones": [
+        "the-fell-edge",
+        "worn-guard"
+      ],
+      "level": 35,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 8,
+        "agility": 16,
+        "endurance": 9,
+        "perception": 18,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "snow-owl-talons",
+          "name": "talons",
+          "type": "snow-owl-talons",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "snow-owl-head-strike",
+        "snow-owl-long-glide"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Sits on its hummock and strikes whatever comes within reach of it, its heavy blow at the head first, then glides off; it does not chase a party across the open."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "snow-owl-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "snow-owl-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 48000,
+      "col_max": 49200,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A great white owl that sits in the open on a hummock, white on white, and strikes once at the head of whoever passes. The blow is heavy and the glide away is long.",
+      "tell": "At the low sun every hummock throws a shadow as long as a house, and the owl's has a notch in it. Keep your eyes on the notch and your helmet on, for it strikes once at the head and sails off, and the next to pass is its next mark. A wing feather taken whole from a wing that has been broken is worth the trouble.",
+      "verbs": [
+        "struck",
+        "hit from the white",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "track-raven",
+      "name": "Track Raven",
+      "plural": "Track Ravens",
+      "floor": 30,
+      "zones": [
+        "the-fell-edge",
+        "third-turn"
+      ],
+      "level": 34,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 60,
+      "attributes": {
+        "might": 6,
+        "agility": 15,
+        "endurance": 7,
+        "perception": 16,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "track-raven-bill",
+          "name": "bill",
+          "type": "track-raven-bill",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "track-raven-turn-croak",
+        "track-raven-eye-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 450,
+        "focus": "weakest",
+        "notes": "Closes at the start, stoops at the weakest fighter it can reach and breaks off at once to rise on the cold air, comes again when its stoop is ready and leaves when it is hurt."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "track-raven-quill",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 46100,
+      "col_max": 47200,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A raven that does not fight, black as a burnt stick, that rides above a party and croaks at each turn of the trail. The wolves that follow its voice come an hour behind, and a party that kills the raven loses them.",
+      "tell": "Its croak at a turn of the trail calls the wolves, and the wolf comes about an hour after the raven, so kill the raven and the wolves lose the party. It stoops at the eyes and climbs again; do not chase it up, wait for the stoop and cut it as it comes.",
+      "verbs": [
+        "pecked",
+        "stooped at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "white-falcon",
+      "name": "White Falcon",
+      "plural": "White Falcons",
+      "floor": 30,
+      "zones": [
+        "worn-guard"
+      ],
+      "level": 35,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 110,
+      "attributes": {
+        "might": 8,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 18,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "white-falcon-talons",
+          "name": "talons",
+          "type": "white-falcon-talons",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 6,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "white-falcon-arm-tiring-stoop",
+        "white-falcon-cutting-stoop"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Hunts the open snow by the hour: it goes in at the weakest fighter it can reach with the stoop that tires the arm or the stoop that cuts, climbs out of reach at once, and gives up the hunt when it is wounded."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "white-falcon-pinion",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "falcon-hind-claw",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 49000,
+      "col_max": 50200,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale falcon that hunts by the hour over open snow, stooping, climbing and stooping again without landing. Its early stoops strike the guard and nothing else, each a little heavier, until the arm is tired and the next is the cut.",
+      "tell": "It never lands: a falcon circling high with its shadow crossing the snow is stooping on the party within the minute. The early stoops go for the guard and tire the arm, and the stoop with its feet forward is the one that cuts, so keep the guard up for the first and your feet moving for the last.",
+      "verbs": [
+        "stooped at",
+        "struck",
+        "cut"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lemming-buzzard",
+      "name": "Lemming Buzzard",
+      "plural": "Lemming Buzzards",
+      "floor": 30,
+      "zones": [
+        "back-drift",
+        "worn-guard",
+        "poles-length",
+        "cutthrough"
+      ],
+      "level": 34,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 100,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 16,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lemming-buzzard-talons",
+          "name": "talons",
+          "type": "buzzard-talons",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lemming-buzzard-fallen-drop",
+        "lemming-buzzard-hover-rake"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Hangs over the fight and keeps out of it until its own side has the better of it, then drops on the weakest of those in reach and takes that one alone; a wound sends it off."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lemming-buzzard-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 46700,
+      "col_max": 47800,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A broad-winged hawk that hovers over a fight with its feet hanging, as over a lemming line, and drops on whoever falls. A long fight is a long hover.",
+      "tell": "It hangs on the wind above the fight and does not come in while the party has the better of it; it drops on the weakest fighter once the party is losing. Finish the fight quickly, and keep the lowest of the line out of reach of the sky.",
+      "verbs": [
+        "dropped on",
+        "gripped",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lemming-year",
+      "name": "Lemming Year",
+      "plural": "Lemming Years",
+      "floor": 30,
+      "zones": [
+        "closed-ring",
+        "poles-length",
+        "cutthrough"
+      ],
+      "level": 34,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 7,
+        "agility": 17,
+        "endurance": 8,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lemming-year-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "lemming-year-line-run",
+        "lemming-year-river-of-teeth"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes on without leaving, at whoever has hurt it most, as a line of bodies that closes over a fighter and bites until he is down."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lemming-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 46000,
+      "col_max": 47000,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "In most winters a lemming is a small brown shape in the moss. Every fifth winter or so they come in thousands and run in lines across the fells into the lake, and what is in the way is bitten.",
+      "tell": "A dry rustle like rain on paper comes up through the crust before the run, and then the crust itself seems to move. Fight in the line's path and you are a rock in a river, with a dozen on each fighter every round, so cut what is on the front fighter and do not stand where the line is thickest.",
+      "verbs": [
+        "bit",
+        "ran over",
+        "swarmed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "ice-burbot",
+      "name": "Ice Burbot",
+      "plural": "Ice Burbots",
+      "floor": 30,
+      "zones": [
+        "poles-length"
+      ],
+      "level": 35,
+      "role": "ambusher",
+      "body": "fish",
+      "bulk": 250,
+      "attributes": {
+        "might": 12,
+        "agility": 13,
+        "endurance": 14,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ice-burbot-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ice-burbot-forearm-coil",
+        "ice-burbot-face-down-pull"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 550,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the black of its hole and strikes whatever comes within reach of it, its coil first; it never leaves the water."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "burbot-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "burbot-barbel",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 49700,
+      "col_max": 50700,
+      "world": {
+        "hp": 1680,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long brown fish that lies under the ice at a hole and coils like an eel, with a barbel on its chin and a body of cold muscle. It takes the hand put into the hole, winds round the forearm and pulls the fighter down, face to the ice.",
+      "tell": "The barbel on its chin shows first, wavering in the black of the hole. The hold is of body and not of jaw, so the coil is on the arm before the fish is seen: keep a hand out of the water, stand rather than kneel at the lip, and cut the coil, not the head.",
+      "verbs": [
+        "coiled round",
+        "dragged down",
+        "wound round"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "blue-fox",
+      "name": "Blue Fox",
+      "plural": "Blue Foxes",
+      "floor": 30,
+      "zones": [
+        "the-fell-edge",
+        "closed-ring",
+        "third-turn",
+        "cutthrough"
+      ],
+      "level": 34,
+      "role": "fodder",
+      "body": "tailed-quadruped",
+      "bulk": 100,
+      "attributes": {
+        "might": 7,
+        "agility": 16,
+        "endurance": 7,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "blue-fox-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "blue-fox-dropped-thing-snatch",
+        "blue-fox-trail-nip"
+      ],
+      "behavior": {
+        "doctrine": "bold",
+        "boldness": 500,
+        "retreat_below": 400,
+        "focus": "nearest",
+        "notes": "Follows a party's trail at a throw's distance and comes in on the nearest fighter with plain bites, snatching at what is dropped; it breaks off when it is hurt past a half."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "blue-fox-brush",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 45938,
+      "col_max": 46800,
+      "world": {
+        "hp": 1632,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A fox smaller than any dog, the colour of old ice in the morning shade and brown in the thaw, that follows a party's trail at a half run, never nearer than a throw. It takes the first thing dropped.",
+      "tell": "It trails the party at the edge of a throw and comes in when something is dropped, and a dropped mitten will pull it off the whole trail. It is the first thing met on the road and the easiest beaten, it calls nobody, and its winter pelt comes away whole from a tail that has been broken off.",
+      "verbs": [
+        "nipped",
+        "snatched at",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-fell-wolverine",
+      "title": "The Fell Wolverine",
+      "floor": 30,
+      "room": "worn-guard",
+      "creature": {
+        "id": "the-fell-wolverine",
+        "name": "The Fell Wolverine",
+        "plural": "Fell Wolverines",
+        "floor": 30,
+        "zones": [
+          "worn-guard"
+        ],
+        "level": 34,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 3000,
+        "attributes": {
+          "might": 18,
+          "agility": 14,
+          "endurance": 18,
+          "perception": 13,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-fell-wolverine-jaws",
+            "name": "jaws",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "the-fell-wolverine-carcass-strike",
+          "the-fell-wolverine-cache-snap",
+          "the-fell-wolverine-first-rush",
+          "the-fell-wolverine-wall-rush",
+          "the-fell-wolverine-spent-rush"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Stands on its kill with its back to the frozen carcass that shuts the stair and strikes whatever comes near it; once it has left the cache it comes at the party on all fours and goes up the walls of the porch to come down from them."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "fell-wolverine-s-long-tooth",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 5712,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A wolverine as long as a sledge, dark brown with a pale band along the flank, that takes the kills of the wolves and the lynx and caches what it cannot eat. Its cache is a frozen reindeer carcass laid across the mouth of the stair of Cutthrough, and the carcass is what holds the door shut.",
+        "tell": "It rubs itself along the carcass, flank and cheek, before it rushes. Its first rush is not all it has: the second is harder, so do not give ground through the first and take it for spent. Break the jaw and it has nothing left to bite with, and the long tooth comes away whole.",
+        "verbs": [
+          "rushed",
+          "mauled",
+          "dropped on"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Cache",
+          "moves": [
+            "the-fell-wolverine-carcass-strike",
+            "the-fell-wolverine-cache-snap"
+          ],
+          "adds": {
+            "monster": "blue-fox",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Stands on the frozen carcass with its back to the shut stair and strikes whatever comes near it, while two blue foxes that follow its kills hang about the porch for the scraps."
+        },
+        {
+          "below": 450,
+          "pattern": "The Run",
+          "moves": [
+            "the-fell-wolverine-first-rush",
+            "the-fell-wolverine-wall-rush"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the cache and comes at the party on all fours, rubbing itself along the carcass first, then goes up the wall of the porch and comes down from it on the lead fighter; the second rush is harder than the first."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The First Rush",
+        "moves": [
+          "the-fell-wolverine-spent-rush"
+        ]
+      },
+      "reward": "wolverine-frost-shed-mantle",
+      "recommended_party": 8,
+      "recommended_level": 35
+    },
+    {
+      "card": "boss",
+      "id": "whiterack-the-old-bull",
+      "title": "Whiterack The Old Bull",
+      "floor": 30,
+      "room": "white-court",
+      "creature": {
+        "id": "whiterack-the-old-bull",
+        "name": "Whiterack The Old Bull",
+        "plural": "Whiterack Bulls",
+        "floor": 30,
+        "zones": [
+          "white-court"
+        ],
+        "level": 35,
+        "role": "field-boss",
+        "body": "ox",
+        "bulk": 11000,
+        "attributes": {
+          "might": 19,
+          "agility": 14,
+          "endurance": 19,
+          "perception": 15,
+          "will": 18,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "whiterack-the-old-bull-rack",
+            "name": "rack",
+            "type": "horn",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 220
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 6,
+          "pierce": 6,
+          "blunt": 6,
+          "fire": 1
+        },
+        "moves": [
+          "whiterack-pool-hook",
+          "whiterack-click-stamp",
+          "whiterack-rack-low-charge",
+          "whiterack-brow-tine-jab",
+          "whiterack-rack-sweep",
+          "whiterack-cross-run",
+          "whiterack-lead-gore",
+          "whiterack-herd-through",
+          "whiterack-track-walk"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Walks the round of the court about the frozen pool in the click of his own hooves and fights whoever stands in his round; hurt past a third he leads the herd through the court at a run, and he is not driven from the court."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "horns",
+            "drop": "whiterack-s-white-tine",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15120,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest reindeer on the floor, white with age, who leads the herd across the lake each year and winters in the White Court at the top of Cutthrough, with the herd in the folds under the tor. He walks the round of the court in the click of his own hooves, as he has every winter since before there was a stair.",
+        "tell": "His hooves click in time as he walks the round of the pool, and when they click out of step the rack is coming down the length of the court. Where he has walked is not the safe ground: he walks the sound ice to lead a party onto the thin. Break the rack and he has nothing left to fight with, and the white tine comes away whole.",
+        "verbs": [
+          "charged",
+          "gored",
+          "trampled"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Click",
+          "moves": [
+            "whiterack-pool-hook",
+            "whiterack-click-stamp"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Walks the round of the court about the frozen pool with his hooves clicking in time on the glazed floor, and hooks at whoever stands near the pool as he passes."
+        },
+        {
+          "below": 650,
+          "pattern": "The Rack",
+          "moves": [
+            "whiterack-rack-low-charge",
+            "whiterack-brow-tine-jab",
+            "whiterack-rack-sweep"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stops the round, drops the rack and charges the length of the court with it low and turns at the wall to come back; his hooves click out of step on the glazed floor first."
+        },
+        {
+          "below": 300,
+          "pattern": "The Cross",
+          "moves": [
+            "whiterack-cross-run",
+            "whiterack-lead-gore",
+            "whiterack-herd-through"
+          ],
+          "adds": {
+            "monster": "fell-reindeer",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Leads the cows across the court at a run with the herd going through the raid, he at its head, and the drumming of their hooves drowns his click."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Followed Track",
+        "moves": [
+          "whiterack-track-walk"
+        ]
+      },
+      "reward": "old-bulls-cast-rack-mace",
+      "recommended_party": 20,
+      "recommended_level": 35
+    },
+    {
+      "card": "move",
+      "id": "fell-reindeer-crust-charge",
+      "name": "crust charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fell-reindeer-foot-click",
+          "looks_like": "the click of a foot set down on the crust",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "fell-reindeer-hooves-spreading",
+          "looks_like": "the hooves spreading wide on the snow",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "fell-reindeer-rack-dropping",
+          "looks_like": "the rack dropping to the height of a belt",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "hooked",
+        "bore down on"
+      ],
+      "description": "The bull sets its hooves wide on the crust, drops the rack to belt height and charges the length of a bowshot in a straight line, hooking whoever is in it."
+    },
+    {
+      "card": "move",
+      "id": "fell-reindeer-inside-turn-charge",
+      "name": "inside-turn charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 16,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "fell-reindeer-foot-click",
+          "looks_like": "the click of a foot set down on the crust",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "fell-reindeer-body-wheeling",
+          "looks_like": "the body wheeling inside its own length with the rack swinging round",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "tossed",
+        "wheeled on"
+      ],
+      "description": "Turning inside its own length on the spread hooves, the bull comes back through the ground the first charge went by on before the party has faced round, the rack low."
+    },
+    {
+      "card": "move",
+      "id": "ring-ox-rank-turned-in",
+      "name": "rank turned in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 100
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ring-ox-horns-lowering-inward",
+          "looks_like": "the horns of the near rank lowering toward the middle of the ring",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "ring-ox-ring-drawing-in",
+          "looks_like": "the ring taking a step in on every side",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bunted",
+        "gored",
+        "thrust at"
+      ],
+      "description": "The rank nearest the party turns its horns inward and steps in, bunting a fighter at the ring's edge toward the middle, and the ring takes the step after him."
+    },
+    {
+      "card": "move",
+      "id": "ring-ox-calf-guard-thrust",
+      "name": "calf-guard thrust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ring-ox-horns-lowering-inward",
+          "looks_like": "the horns of the near rank lowering toward the middle of the ring",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "ring-ox-weight-settling",
+          "looks_like": "the whole weight settling onto the forelegs",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "ring-ox-boss-levelling",
+          "looks_like": "the broad boss of the horns levelling at a fighter's chest",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "drove into",
+        "butted"
+      ],
+      "description": "An ox alone with the calves behind it, or with the flat at its back, lowers its whole head and drives the broad boss of its horns through the first fighter to come on."
+    },
+    {
+      "card": "move",
+      "id": "sledge-wolf-lashing-bite",
+      "name": "lashing bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2900,
+      "accuracy": 4,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sledge-wolf-head-low-at-the-tail",
+          "looks_like": "the head carried low at the tail of the column",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "sledge-wolf-haunches-gathering",
+          "looks_like": "the haunches gathering behind the one who has stopped",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "sledge-wolf-lip-lifting",
+          "looks_like": "the lip lifting off the long teeth",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "tore at",
+        "bore down"
+      ],
+      "description": "The wolf closes the half day it kept in a dozen bounds on the fighter who has stopped, takes him once at the neck and shoulder and is gone."
+    },
+    {
+      "card": "move",
+      "id": "sledge-wolf-trail-snap",
+      "name": "trail snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "sledge-wolf-head-low-at-the-tail",
+          "looks_like": "the head carried low at the tail of the column",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "hamstrung",
+        "tore at"
+      ],
+      "description": "The wolf goes by at the flank of the column and snaps at the back of a knee, so that the one it bit cannot keep the pace of the sledges."
+    },
+    {
+      "card": "move",
+      "id": "snowbank-lynx-drift-drop",
+      "name": "drift drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snowbank-lynx-breath-off-the-drift",
+          "looks_like": "a thread of breath rising off a drift in the cold",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "snowbank-lynx-ear-tufts-rising",
+          "looks_like": "two ear tufts rising out of the snow",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "snowbank-lynx-drift-lifting",
+          "looks_like": "the whole bank of the drift lifting and sliding",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "clawed",
+        "bore down"
+      ],
+      "description": "The lynx rises out of its hollow and lands on a fighter's back with every claw sunk in at the shoulder blades, bearing him down into the snow."
+    },
+    {
+      "card": "move",
+      "id": "snowbank-lynx-claws-working",
+      "name": "claws working",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snowbank-lynx-breath-off-the-drift",
+          "looks_like": "a thread of breath rising off a drift in the cold",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "dug into",
+        "wrung"
+      ],
+      "description": "With its claws already in, the lynx works them, raking along the ribs and wringing the fighter round until he can neither run nor swing."
+    },
+    {
+      "card": "move",
+      "id": "snow-weasel-crust-burst",
+      "name": "crust burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 16,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-weasel-crust-dipping",
+          "looks_like": "the crust dipping under a heel with no ring in it",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "snow-weasel-snow-crumbling",
+          "looks_like": "a patch of snow crumbling inward over a hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came up under",
+        "bit",
+        "tore at"
+      ],
+      "description": "It comes up through the crust at the ankle in a single bound, bites to the bone and is down the hole again before the boot has finished moving."
+    },
+    {
+      "card": "move",
+      "id": "snow-weasel-run-rake",
+      "name": "run rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1350,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 40,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-weasel-crust-dipping",
+          "looks_like": "the crust dipping under a heel with no ring in it",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "slashed",
+        "went under"
+      ],
+      "description": "Passing in its run beneath the crust, it rakes the back of a leg through the boot, and the fighter's stride goes with the blood."
+    },
+    {
+      "card": "move",
+      "id": "ice-otter-hole-drag",
+      "name": "hole drag",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2700,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ice-otter-head-low-at-the-lip",
+          "looks_like": "the head laid low at the lip of the hole",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "ice-otter-jaws-opening",
+          "looks_like": "the jaws opening with the water streaming off them",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "ice-otter-forefeet-planting",
+          "looks_like": "the forefeet planting on the ice at the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged at",
+        "bit",
+        "hauled"
+      ],
+      "description": "The otter takes a fighter's leg at the lip of the hole and drags him toward the water, the icewater running off its jaws."
+    },
+    {
+      "card": "move",
+      "id": "ice-otter-belly-slide",
+      "name": "belly slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        },
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ice-otter-head-low-at-the-lip",
+          "looks_like": "the head laid low at the lip of the hole",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "ice-otter-belly-going-flat",
+          "looks_like": "the whole body going flat to the ice with the hind feet gathering",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slid into",
+        "bowled over",
+        "swept"
+      ],
+      "description": "Flat on its belly, the otter shoots across the ice through everyone within a pole's length of the hole, and the slide ends in a bite."
+    },
+    {
+      "card": "move",
+      "id": "snow-owl-head-strike",
+      "name": "head strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-owl-notch-in-the-shadow",
+          "looks_like": "a notch in the long shadow of a hummock",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "snow-owl-wings-lifting-white",
+          "looks_like": "white wings lifting off white snow without a sound",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "hit from the white",
+        "fell on"
+      ],
+      "description": "The owl drops from the hummock on wings that make no sound and strikes the head of the fighter passing, once and heavily, with both feet."
+    },
+    {
+      "card": "move",
+      "id": "snow-owl-long-glide",
+      "name": "long glide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "snow-owl-notch-in-the-shadow",
+          "looks_like": "a notch in the long shadow of a hummock",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "sailed past",
+        "clawed"
+      ],
+      "description": "After the blow the owl rakes with a hind claw and sails away low over the snow in a glide that carries it out of the reach of the next stroke."
+    },
+    {
+      "card": "move",
+      "id": "track-raven-turn-croak",
+      "name": "turn croak",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 1,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 480,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "sledge-wolf",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "track-raven-wings-lifting-over-the-cairn",
+          "looks_like": "the raven lifting from a cairn on the cold air",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "track-raven-bill-opening-at-the-turn",
+          "looks_like": "the bill opening at a turn of the trail",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "croaked",
+        "called",
+        "cried out"
+      ],
+      "description": "At a turn of the trail the raven rises and croaks, a long hoarse call that carries to the folds, and a wolf that has kept half a day behind gets up."
+    },
+    {
+      "card": "move",
+      "id": "track-raven-eye-stoop",
+      "name": "eye stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "track-raven-wings-folding",
+          "looks_like": "the wings folding against the body high over the party",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "track-raven-bill-levelling",
+          "looks_like": "the heavy bill levelling at a fighter's eyes",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped at",
+        "struck",
+        "pecked"
+      ],
+      "description": "It folds its wings and stoops at a fighter's eyes with the heavy bill, dazing the face it strikes, and climbs away on the cold air."
+    },
+    {
+      "card": "move",
+      "id": "white-falcon-arm-tiring-stoop",
+      "name": "arm-tiring stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2400,
+      "accuracy": 6,
+      "startup": 24,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-falcon-shadow-crossing-the-snow",
+          "looks_like": "a shadow crossing the snow and stopping over a fighter",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "white-falcon-wings-folding",
+          "looks_like": "the pale wings folding to the body",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "white-falcon-talons-at-the-guard",
+          "looks_like": "the talons striking at the raised guard",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped at",
+        "struck",
+        "hammered"
+      ],
+      "description": "The falcon folds and stoops on the raised guard of a fighter, striking the arm that holds it and wearing the strength out of it."
+    },
+    {
+      "card": "move",
+      "id": "white-falcon-cutting-stoop",
+      "name": "cutting stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 6,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "white-falcon-shadow-crossing-the-snow",
+          "looks_like": "a shadow crossing the snow and stopping over a fighter",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "white-falcon-feet-thrust-forward",
+          "looks_like": "the feet thrust forward and the talons opened",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "cut",
+        "stooped at",
+        "raked"
+      ],
+      "description": "Feet forward and open, the falcon stoops again at the fighter it has tired and cuts through the guard it has loosened."
+    },
+    {
+      "card": "move",
+      "id": "lemming-buzzard-fallen-drop",
+      "name": "fallen drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 4,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lemming-buzzard-feet-hanging",
+          "looks_like": "the feet hanging below the hovering body",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lemming-buzzard-wings-closing",
+          "looks_like": "the broad wings closing",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "lemming-buzzard-talons-opening",
+          "looks_like": "the talons opening over the lowest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "gripped",
+        "tore at"
+      ],
+      "description": "With its feet hanging, the buzzard drops out of the hover onto the fighter lowest in the line, gripping with both feet and tearing at him."
+    },
+    {
+      "card": "move",
+      "id": "lemming-buzzard-hover-rake",
+      "name": "hover rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lemming-buzzard-feet-hanging",
+          "looks_like": "the feet hanging below the hovering body",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "struck"
+      ],
+      "description": "A rake of the hind claw out of the hover across the shoulders of a fighter already hurt."
+    },
+    {
+      "card": "move",
+      "id": "lemming-year-line-run",
+      "name": "line run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lemming-year-crust-rustling",
+          "looks_like": "a dry rustle like rain on paper under the crust",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "lemming-year-line-rising",
+          "looks_like": "the crust ahead moving in a long brown line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran over",
+        "bit",
+        "swarmed"
+      ],
+      "description": "The line runs over a fighter's feet and up his legs in one flowing rush, a dozen teeth to a boot and every bite small."
+    },
+    {
+      "card": "move",
+      "id": "lemming-year-river-of-teeth",
+      "name": "river of teeth",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        },
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lemming-year-crust-rustling",
+          "looks_like": "a dry rustle like rain on paper under the crust",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lemming-year-front-rank-closing",
+          "looks_like": "the front of the run closing over a fighter's boots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed",
+        "poured over",
+        "bit"
+      ],
+      "description": "The whole body of the run pours over the front fighter of the party, and the bites come at once from every side."
+    },
+    {
+      "card": "move",
+      "id": "ice-burbot-forearm-coil",
+      "name": "forearm coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ice-burbot-barbel-wavering",
+          "looks_like": "a barbel wavering in the black of the hole",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "ice-burbot-body-uncoiling",
+          "looks_like": "the long brown body uncoiling in the water",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "ice-burbot-tail-whipping-up",
+          "looks_like": "the tail whipping up out of the hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "wound round",
+        "hauled"
+      ],
+      "description": "The long body whips out of the hole and winds twice round a forearm, and the weight of the fish hauls the fighter down toward the ice."
+    },
+    {
+      "card": "move",
+      "id": "ice-burbot-face-down-pull",
+      "name": "face-down pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ice-burbot-barbel-wavering",
+          "looks_like": "a barbel wavering in the black of the hole",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged down",
+        "pulled",
+        "hauled"
+      ],
+      "description": "With the coil already on, the fish pulls again, hard and low, and the fighter's face goes toward the ice."
+    },
+    {
+      "card": "move",
+      "id": "blue-fox-dropped-thing-snatch",
+      "name": "dropped-thing snatch",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 100
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blue-fox-nose-down-on-the-trail",
+          "looks_like": "the nose down on the trail and the brush held low",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snatched at",
+        "nipped",
+        "darted at"
+      ],
+      "description": "A dart in at a fighter's hands for whatever has just been let go, and a snap on the wrist when the grip is not quite loosed."
+    },
+    {
+      "card": "move",
+      "id": "blue-fox-trail-nip",
+      "name": "trail nip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1350,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 300
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "blue-fox-nose-down-on-the-trail",
+          "looks_like": "the nose down on the trail and the brush held low",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "bit"
+      ],
+      "description": "A quick nip at the heel of the last fighter in the file, and the fox is a throw's length off again."
+    },
+    {
+      "card": "move",
+      "id": "the-fell-wolverine-carcass-strike",
+      "name": "carcass strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-fell-wolverine-back-arching-over-the-carcass",
+          "looks_like": "the back arching over the frozen carcass",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-fell-wolverine-shoulders-rolling",
+          "looks_like": "the shoulders rolling round to the nearest hand",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-fell-wolverine-head-dropping-to-the-kill",
+          "looks_like": "the head dropping to the kill",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "mauled",
+        "struck",
+        "drove back"
+      ],
+      "description": "Standing on its kill, it strikes whatever comes near the carcass with the whole forward weight of its body and the long teeth."
+    },
+    {
+      "card": "move",
+      "id": "the-fell-wolverine-cache-snap",
+      "name": "cache snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-fell-wolverine-back-arching-over-the-carcass",
+          "looks_like": "the back arching over the frozen carcass",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "slashed",
+        "mauled"
+      ],
+      "description": "A short snap from the carcass at the nearest leg, with a claw behind it, to keep a hand off the kill."
+    },
+    {
+      "card": "move",
+      "id": "the-fell-wolverine-first-rush",
+      "name": "first rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-fell-wolverine-flank-along-the-carcass",
+          "looks_like": "the flank and the cheek rubbed along the frozen carcass",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-fell-wolverine-haunches-bunching",
+          "looks_like": "the haunches bunching under the dark back",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-fell-wolverine-all-four-feet-leaving",
+          "looks_like": "all four feet leaving the floor",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "drove back",
+        "bore down on"
+      ],
+      "description": "It leaves the cache on all fours in a single rush at the lead fighter, with the whole of the dark body behind the teeth, and the party is driven back before it."
+    },
+    {
+      "card": "move",
+      "id": "the-fell-wolverine-wall-rush",
+      "name": "wall rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-fell-wolverine-claws-catching-the-wall",
+          "looks_like": "the claws catching in the wall of the porch",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-fell-wolverine-body-hanging-from-the-wall",
+          "looks_like": "the body hanging from the porch wall over the party",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "the-fell-wolverine-weight-letting-go",
+          "looks_like": "the weight letting go of the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "pinned",
+        "mauled"
+      ],
+      "description": "The second rush goes up the wall of the porch and comes down from it, harder than the first, onto the lead fighter, pinning him to the floor under the whole weight."
+    },
+    {
+      "card": "move",
+      "id": "the-fell-wolverine-spent-rush",
+      "name": "spent rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": 4,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-fell-wolverine-flank-along-the-carcass",
+          "looks_like": "the flank and the cheek rubbed along the frozen carcass",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-fell-wolverine-forefeet-planting-short",
+          "looks_like": "the forefeet planting short of the party",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "the-fell-wolverine-first-rush",
+      "verbs": [
+        "rushed",
+        "drove back",
+        "halted before"
+      ],
+      "description": "The rush the old story tells of, which carries it to the party and no further, so that a party which gives ground through it finds the wolverine halted and spent."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-pool-hook",
+      "name": "pool hook",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-in-step",
+          "looks_like": "the hooves clicking in step on the glazed floor",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "whiterack-head-turning-from-the-pool",
+          "looks_like": "the white head turning from the pool toward the raid",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "whiterack-rack-hooking-up",
+          "looks_like": "the rack hooking up from the knee",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hooked",
+        "tossed",
+        "gored"
+      ],
+      "description": "As he passes the pool on his round he swings the rack low and hooks up under whoever stands at its rim."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-click-stamp",
+      "name": "click stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-in-step",
+          "looks_like": "the hooves clicking in step on the glazed floor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stamped on",
+        "trampled",
+        "stamped at"
+      ],
+      "description": "One forehoof comes down on the glazed floor in the beat of the round, and the stamp goes through the ice into the feet of the nearest fighter."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-rack-low-charge",
+      "name": "low-rack charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 30,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-out-of-step",
+          "looks_like": "the hooves clicking out of step on the glazed floor",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "whiterack-rack-dropping-low",
+          "looks_like": "the white rack dropping to the floor",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "whiterack-haunches-driving",
+          "looks_like": "the haunches driving in a run the length of the court",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "gored",
+        "drove back"
+      ],
+      "description": "He breaks off the round, lowers the whole rack to the glazed floor and runs the length of the court with it, wheeling at the far wall for a second pass."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-brow-tine-jab",
+      "name": "brow-tine jab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-out-of-step",
+          "looks_like": "the hooves clicking out of step on the glazed floor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "gored",
+        "speared"
+      ],
+      "description": "A short upward stab of the brow tine from the middle of the rack, quick and mean, into the nearest fighter's thigh."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-rack-sweep",
+      "name": "rack sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 140
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-out-of-step",
+          "looks_like": "the hooves clicking out of step on the glazed floor",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "whiterack-head-swinging-wide",
+          "looks_like": "the whole head swinging wide with the rack",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "raked",
+        "bowled over"
+      ],
+      "description": "The head swings wide and the whole breadth of the rack goes round the raid, a door-wide sweep that takes the front rank off its feet."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-cross-run",
+      "name": "cross run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-cows-hooves-drumming",
+          "looks_like": "the hooves of the cows drumming through the floor",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "whiterack-white-head-lifting",
+          "looks_like": "the white head lifting at the head of the herd",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "whiterack-herd-breaking-into-a-run",
+          "looks_like": "the herd breaking into a run across the court",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "charged",
+        "ran through"
+      ],
+      "description": "He leads the cows across the court at a run, at the head of them, and the herd goes through the raid in his track."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-lead-gore",
+      "name": "lead gore",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-cows-hooves-drumming",
+          "looks_like": "the hooves of the cows drumming through the floor",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gored",
+        "speared",
+        "tossed"
+      ],
+      "description": "At the head of the cross he gores the first fighter in his way and tosses him aside to the cows."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-herd-through",
+      "name": "herd through",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-cows-hooves-drumming",
+          "looks_like": "the hooves of the cows drumming through the floor",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "whiterack-herd-closing-on-the-raid",
+          "looks_like": "the herd closing on the raid from the far wall",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "bowled over",
+        "ran over"
+      ],
+      "description": "The whole herd goes through the raid behind him, and every fighter in its path is trampled in the passing."
+    },
+    {
+      "card": "move",
+      "id": "whiterack-track-walk",
+      "name": "track walk",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "whiterack-hooves-clicking-in-step",
+          "looks_like": "the hooves clicking in step on the glazed floor",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "whiterack-head-held-level-along-the-track",
+          "looks_like": "the white head held level along the round",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "whiterack-pool-hook",
+      "verbs": [
+        "walked",
+        "led",
+        "hooked"
+      ],
+      "description": "The walk that the old story tells of, in which the bull turns from the pool and leads a party along his own track, which is the safe way across the court."
+    },
+    {
+      "card": "armor",
+      "id": "wolverine-frost-shed-mantle",
+      "name": "Wolverine Frost-Shed Mantle",
+      "floor": 30,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 10,
+        "fire": 1
+      },
+      "coverage": 840,
+      "encumbrance": 7,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 39900,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-fell-wolverine"
+        }
+      ],
+      "flavor": "The pelt off the back of the wolverine that held the stair, dark with a pale band along the flank, cut whole and cured with marrow until it hangs like a board; frost does not hold on its fur, and it is laid over the shoulders and breathes out the cold of a night's lying on the fell."
+    }
+  ]
+}

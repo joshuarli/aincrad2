@@ -1,0 +1,240 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 30 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "bone-fat-bandage" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Bone-Fat Bandage" qty=2
+    difficulty 380
+    minutes 50
+    ingredient-of "red-meat" 1
+    fuel "hide" 4
+    fuel "fibre" 4
+    in-book "Smoked Hide and Sinew"
+}
+
+recipe "bone-fat-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Bone-Fat Broth" qty=2
+    difficulty 420
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 1
+    fuel "bone" 2
+    in-book "Cordial and Tea"
+}
+
+recipe "fell-rasp-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Fell Rasp Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient-of "fruit" 1
+    ingredient-of "greens" 1
+    fuel "bone" 1
+    in-book "Cordial and Tea"
+}
+
+recipe "herd-moss-cough-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Herd Moss Cough Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "greens" 1
+    ingredient-of "sweet" 1
+    fuel "bone" 1
+    in-book "Cordial and Tea"
+}
+
+recipe "wet-moss-smudge" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Wet-Moss Smudge" qty=2
+    difficulty 380
+    minutes 40
+    fuel "fibre" 5
+    part "pot" 1
+    in-book "Cordial and Tea"
+}
+
+recipe "sinew-snare-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Sinew Snare Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+    in-book "Smoked Hide and Sinew"
+}
+
+recipe "make-iron-headed-fish-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Headed Fish-Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-chisel-backed-ice-pick" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Chisel-Backed Ice-Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-antler-hilted-skinning-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Antler-Hilted Skinning Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-sinew-backed-birch-bow" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Sinew-Backed Birch Bow" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-herders-hand-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Herder's Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-herd-crook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Herd Crook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-burbot-gaff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Burbot Gaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-herd-loop-pole" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Herd Loop-Pole" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Cast Antler Work"
+}
+
+recipe "make-sinew-laced-hide-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Sinew-Laced Hide Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoked Hide and Sinew"
+}
+
+recipe "make-fur-wrapped-leggings" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Fur-Wrapped Leggings" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Smoked Hide and Sinew"
+}
+
+pages "Cast Antler Work" {
+    teaches "make-iron-headed-fish-spear"
+    teaches "make-chisel-backed-ice-pick"
+    teaches "make-antler-hilted-skinning-knife"
+    teaches "make-sinew-backed-birch-bow"
+    teaches "make-herders-hand-axe"
+    teaches "make-herd-crook"
+    teaches "make-burbot-gaff"
+    teaches "make-herd-loop-pole"
+}
+
+pages "Cordial and Tea" {
+    teaches "bone-fat-broth"
+    teaches "fell-rasp-antidote"
+    teaches "herd-moss-cough-tonic"
+    teaches "wet-moss-smudge"
+}
+
+pages "Smoked Hide and Sinew" {
+    teaches "bone-fat-bandage"
+    teaches "sinew-snare-net"
+    teaches "make-sinew-laced-hide-bracers"
+    teaches "make-fur-wrapped-leggings"
+}
+
