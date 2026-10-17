@@ -32,7 +32,7 @@ Commands:
       Print the prompt that asks for a content-card pack of floors FIRST to LAST (11 to 100), from its template, what exists
       now and the ladder's levels and money for those floors.
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
-  import-cards <DIR>... --into <INTO> [--dry-run] [--deepen <FLOOR>]...
+  import-cards <DIR>... --into <INTO> [--dry-run] [--verbose] [--deepen <FLOOR>]...
       Write a checked pack of content-card parts into a content tree as its own source files.
       An arsenal pack becomes weapon types, statuses, body plans and floors; a life pack becomes every
       kind the world pack has a table for, and its cast is checked and left to the files kept by hand.
@@ -41,7 +41,8 @@ Commands:
       What is written is tried on a copy first, and the tree is touched only if the copy builds, both
       as the tree builds and with every floor the tree holds built.
       --into is the content tree to read what exists from and to write into; --dry-run says what
-      would be written and changes nothing.
+      would be written and changes nothing; --verbose names every file left as it is, where it
+      otherwise says how many.
       A frontier pack (parts named floor-NN-bestiary, -country, -places) is given beside the arsenal
       pack whose floors it rewrites, and the two are written as one; the parts of a floor above the
       tenth need no arsenal pack and are written over the town, vendors and materials the tree holds
@@ -93,7 +94,7 @@ const COMMANDS: [&str; 6] = ["inventory", "pack-prompt", "import-cards", "check-
 enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
     PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf, floors: frontier_scale::RequestedFloors },
-    ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8> },
+    ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8>, verbose: bool },
     CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
     IconPrompts { world: PathBuf, stratum: u8, template: PathBuf, out: PathBuf },
     OstPrompt(ost::Request),
@@ -141,6 +142,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let (mut world, mut battle) = (None, None);
     let (mut template, mut examples, mut into, mut floors) = (None, None, None, None);
     let mut dry_run = false;
+    let mut verbose = false;
     let mut deepen = Vec::new();
     let (mut stratum, mut out, mut tracks, mut deny, mut split) = (None, None, None, None, None);
     let mut require_all = false;
@@ -161,6 +163,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             ("pack-prompt", Long("floors")) => floors = Some(requested_floors(&parser.value()?.string()?)?),
             ("import-cards", Long("into")) => into = Some(path(&mut parser)?),
             ("import-cards", Long("dry-run")) => dry_run = true,
+            ("import-cards", Long("verbose")) => verbose = true,
             ("import-cards", Long("deepen")) => deepen.push(parser.value()?.parse()?),
             (_, arg) => return Err(arg.unexpected().into()),
         }
@@ -168,7 +171,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let cmd = match name.as_str() {
         "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
         "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")?, floors: required(floors, "--floors")? } }
-        "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen },
+        "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen, verbose },
         "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
         "icon-prompts" => { positionals(values, [])?; Cmd::IconPrompts { world: required(world, "--world")?, stratum: required(stratum, "--stratum")?, template: required(template, "--template")?, out: required(out, "--out")? } }
         "ost-prompt" => { positionals(values, [])?; Cmd::OstPrompt(ost::Request { template: required(template, "--template")?, tracks: required(tracks, "--tracks")?, deny: required(deny, "--deny")?, out: required(out, "--out")?, split, require_all }) }
@@ -183,6 +186,16 @@ fn main() -> ExitCode {
         Ok(Parsed::Command(cmd)) => match run(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
         Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
     }
+}
+
+fn import_report(notes: &[String], kept: &[String], files: usize, dry_run: bool, verbose: bool) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    for note in notes { let _ = writeln!(out, "note: {note}"); }
+    if verbose { for path in kept { let _ = writeln!(out, "kept: {path} is no longer an imported file and was left as it is"); } }
+    else if !kept.is_empty() { let _ = writeln!(out, "kept: {} files are no longer imported files and were left as they are (--verbose names them)", kept.len()); }
+    let _ = writeln!(out, "{files} files{}, {} notes", if dry_run { " would be written" } else { " written" }, notes.len());
+    out
 }
 
 fn run(cmd: Cmd) -> Result<()> {
@@ -212,16 +225,14 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::ImportCards { dirs, into, dry_run, deepen } => {
+        Cmd::ImportCards { dirs, into, dry_run, deepen, verbose } => {
             let (imported, kept) = match pack::read(&dirs)? {
                 pack::Pack::Arsenal(parts, rewrites) => import::into(&into, &parts, &rewrites, &deepen, dry_run)?,
                 pack::Pack::Life(parts) => import_life::into(&into, &parts, dry_run)?,
             };
             #[allow(clippy::print_stdout)]
             {
-                for note in &imported.notes { println!("note: {note}"); }
-                for path in &kept { println!("kept: {path} is no longer an imported file and was left as it is"); }
-                println!("{} files{}, {} notes", imported.files.len(), if dry_run { " would be written" } else { " written" }, imported.notes.len());
+                print!("{}", import_report(&imported.notes, &kept, imported.files.len(), dry_run, verbose));
             }
             Ok(())
         }
@@ -292,6 +303,22 @@ mod tests {
         assert!(!dry_run);
         let Cmd::ImportCards { dry_run, .. } = command(&["import-cards", "d", "--into", "content", "--dry-run"]) else { panic!("not import-cards") };
         assert!(dry_run);
+    }
+
+    #[test]
+    fn an_import_says_how_many_files_it_left_alone_and_names_them_only_when_asked() {
+        let kept: Vec<String> = (0..240).map(|index| format!("floors/{index}/bestiary/old.kdl")).collect();
+        let notes = vec!["creature elk: a note".to_owned()];
+        let quiet = import_report(&notes, &kept, 90, false, false);
+        let lines: Vec<&str> = quiet.lines().collect();
+        assert_eq!(lines, ["note: creature elk: a note", "kept: 240 files are no longer imported files and were left as they are (--verbose names them)", "90 files written, 1 notes"]);
+        let loud = import_report(&notes, &kept, 90, true, true);
+        assert_eq!(loud.lines().filter(|line| line.starts_with("kept: floors/")).count(), 240);
+        assert!(loud.ends_with("90 files would be written, 1 notes\n") && !loud.contains("--verbose"));
+        assert_eq!(import_report(&notes, &[], 90, false, false).lines().count(), 2);
+        let Cmd::ImportCards { verbose, .. } = command(&["import-cards", "d", "--into", "content", "--verbose"]) else { panic!("not import-cards") };
+        assert!(verbose);
+        assert!(error(&["check-cards", "d", "--world", "w", "--battle", "b", "--verbose"]).contains("--verbose"));
     }
 
     #[test]
