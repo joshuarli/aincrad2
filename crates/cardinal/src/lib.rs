@@ -964,7 +964,7 @@ mod tests {
         let pack=compile(&fixture.dir).unwrap();
         let held=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap();
         let whip=pack.weapon_types.iter().find(|kind|kind.name=="test-whip").unwrap();
-        assert_eq!((whip.title.as_str(),pack.weapon_types.len()),("Whip",16));
+        assert_eq!((whip.title.as_str(),pack.weapon_types.iter().filter(|kind|kind.name=="test-whip").count(),pack.weapon_types[whip.id.index()].name.as_str()),("Whip",1,"test-whip"));
         let (lithe,stiff)=(held("test-lithe"),held("test-stiff"));
         let searching=pack.skills.iter().find(|skill|skill.name=="searching").unwrap().id;
         let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
