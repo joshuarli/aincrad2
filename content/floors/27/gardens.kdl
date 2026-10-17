@@ -1,0 +1,142 @@
+pack "world"
+
+plot "The Pin Row House" {
+    dwelling "The Pin Row House"
+    area 3
+    soil "loam"
+}
+
+plot "Ronbaru allotment 1" {
+    location "Ronbaru"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Ronbaru allotment 2" {
+    location "Ronbaru"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Ronbaru allotment 3" {
+    location "Ronbaru"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Shutdoor allotment 1" {
+    location "Shutdoor"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Shutdoor allotment 2" {
+    location "Shutdoor"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Shutdoor allotment 3" {
+    location "Shutdoor"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Lentil Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Cucumber Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Grape Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 1
+}
+
+item "Apricot Grafts" {
+    rarity "common"
+    kind "seed"
+    buy-price 9
+    sell-price 1
+}
+
+item "Cap Spawn" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+
+crop "Pocket Lentil" {
+    seed "Lentil Seed"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=700
+    hardy #true
+    thirst 3
+    blight 5
+}
+
+crop "Pocket Cucumber" {
+    seed "Cucumber Seed"
+    days 50
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    thirst 6
+    blight 8
+    stray "Spit Gourd" chance=120
+}
+
+crop "Pocket Grape" {
+    seed "Grape Cuttings"
+    days 90
+    yield 2
+    season "summer" yield=600
+    season "autumn" yield=1000
+    thirst 4
+    blight 7
+}
+
+crop "Pocket Apricot" {
+    seed "Apricot Grafts"
+    days 100
+    yield 2
+    season "spring" yield=500
+    season "summer" yield=1000
+    thirst 4
+    blight 6
+}
+
+crop "Loft Cap" {
+    seed "Cap Spawn"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=800
+    season "autumn" yield=1000
+    season "winter" yield=1000
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Loft Shroud" chance=150
+}

@@ -1,0 +1,3492 @@
+{
+ "part": "floor-27-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "lantern-moth",
+   "name": "Lantern Moth",
+   "plural": "Lantern Moths",
+   "floor": 27,
+   "zones": [
+    "the-face",
+    "the-draught-room",
+    "the-dung-stair"
+   ],
+   "level": 30,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 250,
+   "attributes": {
+    "might": 7,
+    "agility": 15,
+    "endurance": 8,
+    "perception": 12,
+    "will": 7,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lantern-moth-wings",
+     "name": "wings",
+     "type": "moth-wing-dust",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": 2,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "lantern-moth-lamp-ring",
+    "lantern-moth-powder-fall"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Comes to the lit lamp and nothing else, in dozens, and sheds dust on the glass with every beat; the lamp the party carries is what they go to, and the fighter who carries it is the one the dust settles on."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "powder-wing",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 39800,
+   "col_max": 40900,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A pale powdery moth the size of a palm that every loft in the rock breeds and loses, and that has made the nearest flame its home; dozens come to a party's lamp at once and the dust of their wings hangs in the air round it, so that a fighter at the lamp sees less each time they beat.",
+   "tell": "A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down; a cold cloth lifts it off. Put the lamp behind a shoulder and take them at the glass.",
+   "verbs": [
+    "dusted",
+    "beat",
+    "clouded"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "gallery-bat",
+   "name": "Gallery Bat",
+   "plural": "Gallery Bats",
+   "floor": 27,
+   "zones": [
+    "the-face",
+    "the-fallen-loft",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "skirmisher",
+   "body": "bat",
+   "bulk": 90,
+   "attributes": {
+    "might": 8,
+    "agility": 18,
+    "endurance": 9,
+    "perception": 15,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "gallery-bat-fangs-natural",
+     "name": "needle teeth",
+     "type": "gallery-bat-fangs",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "gallery-bat-lit-window-dive",
+    "gallery-bat-pale-belly-pass"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Sleeps in the arches of the Face by day and hunts the lit windows at dusk; it dives, is gone, and comes again on the other side, and while it swerves it is hard to strike."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "gallery-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "bat-fang",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40200,
+   "col_max": 41700,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bat the size of a hawk, black above and pale below, that sleeps in the arches of the Face and hunts the open galleries where a lamp or a window gives it something to dive at. Meeting one is a black shape coming off the cream wall at a fighter who stands near an opening, and then the opening empty.",
+   "tell": "It cannot be struck while it swerves, and it swerves after every pass: it shows black against the wall in the swerve and a pale belly at the bank, and the fighter who watches for the pale is the one who hits it. Keep out of the openings and it has nothing to dive at.",
+   "verbs": [
+    "bit",
+    "swerved at",
+    "dived at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cistern-spider",
+   "name": "Cistern Spider",
+   "plural": "Cistern Spiders",
+   "floor": 27,
+   "zones": [
+    "the-crown"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "spider",
+   "bulk": 180,
+   "attributes": {
+    "might": 12,
+    "agility": 13,
+    "endurance": 11,
+    "perception": 13,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cistern-spider-fangs",
+     "name": "fangs",
+     "type": "bite",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "cistern-spider-skin-web-drop",
+    "cistern-spider-silk-climb-bite"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Webs the mouth of a cistern shaft as thin as skin and dusts it with the floor's own pale dust, so that it reads as floor and not as web; it waits under the rim and does nothing until a foot is on it."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "spinnerets",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "shaft-silk",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40300,
+   "col_max": 42200,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey spider the width of a shield that spins a web over the mouth of a cistern shaft as thin as a skin and dusts it pale, so that it is neither tidy nor torn but exactly like the floor beside it. The first fighter across is in the web and the cold water below it, and the spider comes up the silk.",
+   "tell": "Look for the cold breath at the ankle and listen for a drip below the floor: a pale patch with either is a shaft, and a floor that gives a finger under a heel is a web over it. Test an unmarked stretch with a pole before the party's weight.",
+   "verbs": [
+    "bit",
+    "bound",
+    "dropped on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "loft-weaver",
+   "name": "Loft Weaver",
+   "plural": "Loft Weavers",
+   "floor": 27,
+   "zones": [
+    "the-face",
+    "the-crown",
+    "the-fallen-loft"
+   ],
+   "level": 31,
+   "role": "ambusher",
+   "body": "spider",
+   "bulk": 60,
+   "attributes": {
+    "might": 8,
+    "agility": 15,
+    "endurance": 7,
+    "perception": 14,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "loft-weaver-fangs",
+     "name": "fangs",
+     "type": "bite",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "loft-weaver-bead-throw",
+    "loft-weaver-moth-bead"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Keeps to the dark of the loft tiers among the nests and fights from there, throwing and not closing; it stays on its thread and does not come down to a party that stays off its tier."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "spinnerets",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "bead-line",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40500,
+   "col_max": 41600,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already round his arm.",
+   "tell": "The doves go quiet before it throws, and a thread glints across the loft door in the light: keep a pace out of the door and the bead falls short. Cut the line where it wraps and the moths it called are the second fight.",
+   "verbs": [
+    "wrapped",
+    "snared",
+    "struck"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "tuff-scorpion",
+   "name": "Tuff Scorpion",
+   "plural": "Tuff Scorpions",
+   "floor": 27,
+   "zones": [
+    "the-crown"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "scorpion",
+   "bulk": 200,
+   "attributes": {
+    "might": 10,
+    "agility": 14,
+    "endurance": 11,
+    "perception": 14,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "tuff-scorpion-tail-sting",
+     "name": "sting",
+     "type": "scorpion-sting",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 140
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "tuff-scorpion-buried-sting",
+    "tuff-scorpion-dust-kick"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Lies buried in loose dust with the tip of its sting clear, strikes once and goes under again; the sting is the smaller part of the harm, since the venom works after it."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "tuff-chitin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "tuff-sting",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40000,
+   "col_max": 41500,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A scorpion as pale as the rock that buries itself in the warm loose dust of the Crown and waits with the tip of its sting clear. Its venom works slowly, so a fighter it has stung has only so long to fight in and the fight is the clock.",
+   "tell": "Look for a fresh-turned hollow in the dust the width of a palm: that is where it lay, and the sting stands clear a breath before it strikes. Carry the resin salve, and end the fight while the venom is still working.",
+   "verbs": [
+    "stung",
+    "pricked",
+    "speared"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "honeycomb-centipede",
+   "name": "Honeycomb Centipede",
+   "plural": "Honeycomb Centipedes",
+   "floor": 27,
+   "zones": [
+    "the-face",
+    "the-long-stair",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "skirmisher",
+   "body": "insect",
+   "bulk": 300,
+   "attributes": {
+    "might": 11,
+    "agility": 16,
+    "endurance": 10,
+    "perception": 13,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "honeycomb-centipede-jaws-natural",
+     "name": "jaws",
+     "type": "centipede-jaws",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 130
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "honeycomb-centipede-third-hole-lunge",
+    "honeycomb-centipede-wall-run-bite"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 650,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Uses the round holes between the rooms for its roads, and where three of them meet it comes out of one and goes into another; the hole it used first is the last it will use."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "segment-plate",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "hole-fang",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40600,
+   "col_max": 42100,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A long russet centipede that has the round holes between the rooms of the rock for its roads and the mice, young scorpions and fallen squabs of the lofts for its larder. Meeting one is a sound in the wall like dry rice poured down a pipe, and a head at a hole where no one was looking.",
+   "tell": "It never comes out of the same hole twice running, so the hole it has just left is the one it will not use next: watch the dust at the lip of the other two. Stand with a wall at your back and the holes in front.",
+   "verbs": [
+    "bit",
+    "lunged at",
+    "raked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "guano-beetle",
+   "name": "Guano Beetle",
+   "plural": "Guano Beetles",
+   "floor": 27,
+   "zones": [
+    "the-crown",
+    "the-fallen-loft",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "bruiser",
+   "body": "insect",
+   "bulk": 400,
+   "attributes": {
+    "might": 15,
+    "agility": 8,
+    "endurance": 16,
+    "perception": 9,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "guano-beetle-horned-shell",
+     "name": "horned shell",
+     "type": "beetle-shell",
+     "power": 7,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 80
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "guano-beetle-wall-ram",
+    "guano-beetle-greased-shove"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 800,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lives in the oily dung under the lofts and its wing-cases are glazed by it; a blade skates off the shell and a blunt weapon marks it, and the hinge at the neck shows when it lowers its head to ram."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "glazed-case",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "beetle-horn",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 41000,
+   "col_max": 43700,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A beetle as long as a forearm whose wing-cases are glazed by the oily dung it lives in, so that an edge skates off them and they shine wet in a lamp. It rams a fighter back against the tuff in a passage too narrow to step out of, and only a blunt weapon marks it, or the hinge at the neck.",
+   "tell": "The hinge at the neck shows when it lowers its head to ram, and that is the moment to strike it; on the shell, use a blunt weapon and expect an edge to slide. Fight it in a hall and not a passage, where there is a side to step to.",
+   "verbs": [
+    "rammed",
+    "shouldered",
+    "drove into"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "tuff-worm",
+   "name": "Tuff Worm",
+   "plural": "Tuff Worms",
+   "floor": 27,
+   "zones": [
+    "the-long-stair",
+    "the-dung-stair"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "burrower",
+   "bulk": 700,
+   "attributes": {
+    "might": 14,
+    "agility": 9,
+    "endurance": 15,
+    "perception": 8,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "tuff-worm-maw-natural",
+     "name": "maw",
+     "type": "worm-maw",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "tuff-worm-leg-take",
+    "tuff-worm-run-drag"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 550,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lives where dung has soaked the stone to a paste and eats the paste and the grubs in it; its run is warm and it keeps its dust turned under, and it takes one fighter and not the party."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "snout",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "worm-ring",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40400,
+   "col_max": 42000,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A ringed pale worm as thick as a thigh that lives in the stone where the dung of the lofts has soaked it to paste, and keeps its runs warm. It comes up through the floor under one fighter, takes him by the leg and pulls him down into the run.",
+   "tell": "A floor warm to the bare palm in a country of cold tuff is a run under it, and so is a bare floor in a room whose neighbours are dusty, since the worm keeps its dust turned under. Go round a warm patch, and keep a rope on the man who must cross it.",
+   "verbs": [
+    "seized",
+    "took",
+    "dragged"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "lamp-kobold",
+   "name": "Lamp Kobold",
+   "plural": "Lamp Kobolds",
+   "floor": 27,
+   "zones": [
+    "the-lower-city",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "ambusher",
+   "body": "humanoid",
+   "bulk": 450,
+   "attributes": {
+    "might": 9,
+    "agility": 13,
+    "endurance": 10,
+    "perception": 12,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "lamp-kobold-lamps",
+     "name": "lamps",
+     "type": "thrown-lamp",
+     "power": 5,
+     "channel": "fire",
+     "accuracy": 4,
+     "penetration": 0
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 1
+   },
+   "moves": [
+    "lamp-kobold-lit-lamp-lob",
+    "lamp-kobold-oil-pot-smash"
+   ],
+   "behavior": {
+    "doctrine": "thrower",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Keeps his band and throws; he closes only to finish whoever he has lit. His lamps are clay pots of rendered grub oil on a lanyard and he carries them lit."
+   },
+   "group_min": 2,
+   "group_max": 3,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-hand",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "wick-cloth",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "lamp-shard",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40600,
+   "col_max": 41900,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A small grey kobold, long in the jaw and singed at the brows, with the soot of the Lower City's lamps in the creases of his hands. He throws lit lamps, clay pots of rendered grub oil on a lanyard, and the oil goes on burning on whoever is hit.",
+   "tell": "He keeps his band and throws, and closes only on a fighter who is already burning: take the first lamp on a shield or let it break on the floor, and do not stand lit in his reach. A lamp from a hand that is broken falls whole and unlit.",
+   "verbs": [
+    "lit",
+    "splashed",
+    "set alight"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cell-kobold",
+   "name": "Cell Kobold",
+   "plural": "Cell Kobolds",
+   "floor": 27,
+   "zones": [
+    "the-long-stair",
+    "the-draught-room",
+    "the-dung-stair"
+   ],
+   "level": 30,
+   "role": "skirmisher",
+   "body": "humanoid",
+   "bulk": 400,
+   "attributes": {
+    "might": 10,
+    "agility": 15,
+    "endurance": 10,
+    "perception": 13,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cell-kobold-pick-natural",
+     "name": "pick",
+     "type": "kobold-pick",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "cell-kobold-hole-pick-strike",
+    "cell-kobold-shin-pick"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "A digger of the Middle Rooms who works in holes too small for a person, and comes out of one to strike and goes back into it; a party that has met him once keeps its back to a wall."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-hand",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "digger-hide",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40000,
+   "col_max": 41300,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A small grey digger, long in the jaw, who cuts the round holes between the rooms and works the Middle Rooms through the night in holes too small for a person. He comes out of a hole with a pick shaped like a bird's beak, strikes and goes back in.",
+   "tell": "A hole in the wall gone darker than its neighbours is a kobold in it. Keep your back to the wall and he has fewer holes to come out of, and a fighter who has met him once never stands with a hole at his shin.",
+   "verbs": [
+    "picked",
+    "struck",
+    "hooked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "door-kobold",
+   "name": "Door Kobold",
+   "plural": "Door Kobolds",
+   "floor": 27,
+   "zones": [
+    "the-long-stair",
+    "the-lower-city",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "guardian",
+   "body": "humanoid",
+   "bulk": 450,
+   "attributes": {
+    "might": 13,
+    "agility": 10,
+    "endurance": 14,
+    "perception": 11,
+    "will": 12,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "door-kobold-bar-natural",
+     "name": "door bar",
+     "type": "door-bar",
+     "power": 6,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "door-kobold-stone-roll",
+    "door-kobold-stone-face-shove"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 650,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Keeps the passage-stones of the Lower City and fights at his own stone; he rolls one across the passage once the party is in, and his stone has a lever slot on both faces, since lamp-lighters had to get through in the dark. If he is killed the stone stays where it is."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "right-hand",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "bar-splinter",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "door-pin",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40800,
+   "col_max": 42400,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and his stone has a lever slot on both faces.",
+   "tell": "Dust jumping out of the groove is the stone coming, so stand out of the groove. Kill him and the stone stays where it is; do not wait for it to open.",
+   "verbs": [
+    "rolled over",
+    "shoved",
+    "swept"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "niche-lure",
+   "name": "Niche Lure",
+   "plural": "Niche Lures",
+   "floor": 27,
+   "zones": [
+    "the-lower-city",
+    "the-dung-stair"
+   ],
+   "level": 30,
+   "role": "ambusher",
+   "body": "serpent",
+   "bulk": 300,
+   "attributes": {
+    "might": 13,
+    "agility": 9,
+    "endurance": 12,
+    "perception": 12,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "niche-lure-maw-natural",
+     "name": "maw",
+     "type": "lure-maw",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 120
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 0,
+    "pierce": 1,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "niche-lure-hand-to-wrist",
+    "niche-lure-stalk-glare"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 600,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Lives in a hole bored behind the back wall of a lamp niche and hangs a lump of cold yellow light out into the niche on a stalk; it does nothing until a hand comes to the light."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "lure-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "lure-gland",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40700,
+   "col_max": 42300,
+   "world": {
+    "hp": 1440,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A soft animal as pale as a grub and as thick as a man's arm, that lives in a hole bored behind the back wall of a wall niche, with a lump of cold yellow light hung on a stalk into the niche and its jaws a hand's depth behind and below. Whoever reaches for the lamp loses the hand to the wrist.",
+   "tell": "The light does not flicker: in a rock with a draught every real flame leans, and the one in the niche stands straight. Pass a straight flame by, or throw a stone at it first.",
+   "verbs": [
+    "bit through",
+    "took",
+    "closed on"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "dovecall",
+   "name": "Dovecall",
+   "plural": "Dovecalls",
+   "floor": 27,
+   "zones": [
+    "the-lower-city",
+    "the-draught-room",
+    "the-dung-stair"
+   ],
+   "level": 31,
+   "role": "ambusher",
+   "body": "bird",
+   "bulk": 150,
+   "attributes": {
+    "might": 8,
+    "agility": 11,
+    "endurance": 9,
+    "perception": 12,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "dovecall-bill",
+     "name": "bill",
+     "type": "bite",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 2,
+     "penetration": 90
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "dovecall-nest-call",
+    "dovecall-hen-call"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "A blind bird that stands in the unlit side passages of the Middle Rooms and the Lower City where there is no loft and calls; it fights from its own ground and does not follow."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "plaster-quill",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 40300,
+   "col_max": 41700,
+   "world": {
+    "hp": 1488,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A blind, long-necked, long-legged bird the colour of old plaster, a hen's size, that has learned the coo of the lofts and none of its meaning. It stands in an unlit side passage and swells a sac at the throat to call, and the doves come off the nests to their own voice, and so does whatever has lost its light.",
+   "tell": "A single voice cooing alone from a passage that has no loft is not a dove. Whoever goes toward the sound has left the party's lamp, so stay in the light, count the party before the call and again after, and do not answer it.",
+   "verbs": [
+    "called to",
+    "pecked",
+    "unnerved"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-doorstone",
+   "title": "The Doorstone",
+   "floor": 27,
+   "room": "the-lower-city",
+   "creature": {
+    "id": "the-doorstone",
+    "name": "The Doorstone",
+    "plural": "Doorstones",
+    "floor": 27,
+    "zones": [
+     "the-lower-city"
+    ],
+    "level": 30,
+    "role": "field-boss",
+    "body": "insect",
+    "bulk": 4800,
+    "attributes": {
+     "might": 17,
+     "agility": 6,
+     "endurance": 20,
+     "perception": 10,
+     "will": 14,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-doorstone-back",
+      "name": "back plates",
+      "type": "slam",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 100
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 6,
+     "blunt": 5,
+     "fire": 1
+    },
+    "moves": [
+     "the-doorstone-frame-squeeze",
+     "the-doorstone-lintel-fall",
+     "the-doorstone-passage-roll",
+     "the-doorstone-rim-grind",
+     "the-doorstone-closed-roll"
+    ],
+    "behavior": {
+     "doctrine": "warden",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Rests in the frame of the Foot Door as its stone and keeps the stair to the Needle's first level; it lets a party squeeze past it into the foot of the tower and then rolls shut behind, and when it rolls again it runs the whole passage on its back."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "left-wing",
+      "drop": "doorstone-s-stone-grey-plate",
+      "disables": []
+     },
+     {
+      "part": "right-wing",
+      "drop": null,
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 5040,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A pill millipede the size of a millstone, grey as the rock, that rests in the frame of the Foot Door as the door-stone and keeps the stair to the first level of the Needle. A party can take it, in its two ways of being a door: squeezing past it in the frame, and keeping out of its way in the passage when it rolls.",
+    "tell": "Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so find a niche in the wall to stand in. A plate of its back breaks off whole and is stone-grey.",
+    "verbs": [
+     "rolled over",
+     "pressed",
+     "ground"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "The Door",
+     "moves": [
+      "the-doorstone-frame-squeeze",
+      "the-doorstone-lintel-fall"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Lies in the frame of the Foot Door like a door-stone nobody has rolled, grey and still, and lets the party squeeze past it into the foot of the Needle; the frame closes on whoever is slow, and the lintel lets go its dust."
+    },
+    {
+     "below": 450,
+     "pattern": "The Roll",
+     "moves": [
+      "the-doorstone-passage-roll",
+      "the-doorstone-rim-grind"
+     ],
+     "adds": {
+      "monster": "lantern-moth",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": null,
+     "behavior": "Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the one place the roll does not reach is a niche in the wall; the moths of the Lower City come to the lamps of the raid that stands in the niches."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Closed Door",
+    "moves": [
+     "the-doorstone-closed-roll"
+    ]
+   },
+   "reward": "pill-plate-targe",
+   "recommended_party": 8,
+   "recommended_level": 31
+  },
+  {
+   "card": "boss",
+   "id": "sootwick-the-lamp-lord",
+   "title": "Sootwick The Lamp Lord",
+   "floor": 27,
+   "room": "the-lamp-gallery",
+   "creature": {
+    "id": "sootwick-the-lamp-lord",
+    "name": "Sootwick The Lamp Lord",
+    "plural": "Lamp Lords",
+    "floor": 27,
+    "zones": [
+     "the-lamp-gallery"
+    ],
+    "level": 31,
+    "role": "field-boss",
+    "body": "humanoid",
+    "bulk": 10000,
+    "attributes": {
+     "might": 16,
+     "agility": 13,
+     "endurance": 17,
+     "perception": 15,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "sootwick-the-lamp-lord-pole",
+      "name": "snuffing pole",
+      "type": "slam",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 140
+     },
+     {
+      "id": "sootwick-the-lamp-lord-hands",
+      "name": "black hands",
+      "type": "claw",
+      "power": 6,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 120
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 4,
+     "pierce": 4,
+     "blunt": 3,
+     "fire": 2
+    },
+    "moves": [
+     "sootwick-back-room-lob",
+     "sootwick-wick-trim",
+     "sootwick-guard-word",
+     "sootwick-pole-snuff",
+     "sootwick-niche-sweep",
+     "sootwick-soot-grip",
+     "sootwick-touch-grip",
+     "sootwick-stair-shove",
+     "sootwick-counted-snuff"
+    ],
+    "behavior": {
+     "doctrine": "warden",
+     "boldness": 850,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "A kobold lord, black to the elbow with soot, who keeps the Lamp Gallery at the top of the Needle and snuffs its lamps one at a time with a long pole; he stays at the back while his guard fights and comes forward only as the lamps go out."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "right-hand",
+      "drop": "sootwick-s-snuffing-pole",
+      "disables": []
+     },
+     {
+      "part": "left-hand",
+      "drop": null,
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 13392,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "A kobold lord, black to the elbow with soot, who keeps the Lamp Gallery at the top of the Needle and puts out its lamps one at a time with a long pole. In the full light he stays at the back and lets his guard fight; as the lamps go the dark takes the room and he comes forward, and in the last dark he fights by touch and knows the stair.",
+    "tell": "The smell of a snuffed wick is the tell, and it comes before the pole does. He does not snuff the lamps in the order they were lit, so standing by the last lit is no shelter: he puts out the one nearest the raid. The hand that holds the pole breaks, and the pole comes away whole.",
+    "verbs": [
+     "snuffed",
+     "seized",
+     "swept"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Full Lamps",
+     "moves": [
+      "sootwick-back-room-lob",
+      "sootwick-wick-trim",
+      "sootwick-guard-word"
+     ],
+     "adds": {
+      "monster": "door-kobold",
+      "count": 1,
+      "per_raiders": 6
+     },
+     "status": null,
+     "behavior": "Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and the guard moves as one."
+    },
+    {
+     "below": 650,
+     "pattern": "Snuffing",
+     "moves": [
+      "sootwick-pole-snuff",
+      "sootwick-niche-sweep",
+      "sootwick-soot-grip"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Comes forward along the ring of niches and puts out a lamp a minute with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left."
+    },
+    {
+     "below": 300,
+     "pattern": "Dark Gallery",
+     "moves": [
+      "sootwick-touch-grip",
+      "sootwick-stair-shove"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Every lamp is out and he fights by touch, sure of every stone of the gallery and of the stair behind the clean niche, taking hold of the first fighter he reaches and driving the raid back along the wall."
+    }
+   ],
+   "rumor": {
+    "phase": 2,
+    "believed": "The Counted Lamps",
+    "moves": [
+     "sootwick-counted-snuff"
+    ]
+   },
+   "reward": "snuffers-pole",
+   "recommended_party": 20,
+   "recommended_level": 31
+  },
+  {
+   "card": "armor",
+   "id": "pill-plate-targe",
+   "name": "Pill Plate Targe",
+   "floor": 27,
+   "rarity": "rare",
+   "slot": "shield",
+   "class": "scale",
+   "protection": {
+    "slash": 9,
+    "pierce": 9,
+    "blunt": 8,
+    "fire": 2
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 34500,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-doorstone"
+    }
+   ],
+   "flavor": "Five of the curled plates of a back, grey as the Foot Door and riveted through their rims to a hoop of apricot wood, so that each overlaps the next as the segments of a pill millipede do when it shuts; it takes a blow on the curve and gives nothing back to the stone behind it."
+  },
+  {
+   "card": "move",
+   "id": "lantern-moth-lamp-ring",
+   "name": "lamp ring",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "smoke-blind",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lantern-moth-flame-yellowing",
+     "looks_like": "the lamp's flame turning low and yellow in a passage with no draught to bend it",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "lantern-moth-wings-closing-on-glass",
+     "looks_like": "a ring of pale wings closing round the lamp glass",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "lantern-moth-ring-drifting-to-bearer",
+     "looks_like": "the ring of wings drifting off the glass toward the fighter who carries it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "clouded",
+    "dusted",
+    "smothered"
+   ],
+   "description": "The moths come in off the walls to the party's lamp and close round the glass, every beat of their wings throwing off a scale of dust; the light sinks, and the fighter who carries it sees less of the passage than the moths do."
+  },
+  {
+   "card": "move",
+   "id": "lantern-moth-powder-fall",
+   "name": "powder fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 20,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lantern-moth-roof-gone-pale",
+     "looks_like": "the roof of the passage gone pale and moving above the lamp",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "lantern-moth-powder-sifting",
+     "looks_like": "a fine powder sifting down through the lamplight like flour through a cloth",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dusted",
+    "choked",
+    "fell on"
+   ],
+   "description": "The moths on the roof let go together and the powder of the whole flock comes down in one sheet on whoever stands under it, to be breathed and blinked at for a count after the last moth is gone."
+  },
+  {
+   "card": "move",
+   "id": "gallery-bat-lit-window-dive",
+   "name": "lit window dive",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 6,
+   "startup": 22,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 80,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gallery-bat-arch-shadow-loosening",
+     "looks_like": "a patch of the arch's shadow coming away from the stone against the cream wall",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "gallery-bat-black-wings-opening",
+     "looks_like": "black wings opening against the cream of the Face",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "gallery-bat-dive-lining-on-window",
+     "looks_like": "a black shape lining itself up on the fighter nearest the opening",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "stooped on",
+    "dived at"
+   ],
+   "description": "From the arch the bat drops across the lit window on the fighter who stands nearest it, one pass with the needle teeth set, and is out over the cloud before the sound of the wings has come."
+  },
+  {
+   "card": "move",
+   "id": "gallery-bat-pale-belly-pass",
+   "name": "pale belly pass",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gallery-bat-bank-turning",
+     "looks_like": "the bat banking, the black of its back turning to a pale belly against the wall",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "nipped",
+    "clipped",
+    "tore at"
+   ],
+   "description": "At the bank of a swerve the belly shows pale for the length of a breath, and the bat takes a strip from the fighter it passes before it turns black again."
+  },
+  {
+   "card": "move",
+   "id": "cistern-spider-skin-web-drop",
+   "name": "skin web drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2800,
+   "accuracy": 4,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cistern-spider-cold-breath-ankle",
+     "looks_like": "a cold breath at the ankle off a floor that looks like the rest",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "cistern-spider-drip-below",
+     "looks_like": "a drip heard falling somewhere below the floor",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "cistern-spider-floor-giving",
+     "looks_like": "the pale floor giving a finger's depth under a fighter's weight",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "bound",
+    "caught"
+   ],
+   "description": "The skin over the shaft takes the first foot and lets it through, and the fighter is in the web with the cold water under him while the spider comes up the silk to meet him."
+  },
+  {
+   "card": "move",
+   "id": "cistern-spider-silk-climb-bite",
+   "name": "silk climb bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 150,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cistern-spider-silk-drawing-taut",
+     "looks_like": "the skin of web drawing taut in a line toward one fighter",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "stung",
+    "fanged"
+   ],
+   "description": "Up the line it has laid the spider comes to the fighter hanging in it and bites once, close, and is back on the silk."
+  },
+  {
+   "card": "move",
+   "id": "loft-weaver-bead-throw",
+   "name": "bead throw",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 6,
+   "startup": 24,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "netted",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "loft-weaver-doves-gone-quiet",
+     "looks_like": "the doves in the nearest lofts falling quiet one pair after another",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "loft-weaver-thread-glint",
+     "looks_like": "a thread glinting across the loft door in the light",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "loft-weaver-bead-swinging",
+     "looks_like": "a bead swinging on its line as a herdsman swings a bolas",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "wrapped",
+    "bound",
+    "snared"
+   ],
+   "description": "A sticky bead whirls out of the dark of the loft on its line and wraps the arm of the fighter at the door, and the line goes taut behind it."
+  },
+  {
+   "card": "move",
+   "id": "loft-weaver-moth-bead",
+   "name": "moth bead",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 420,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "summon",
+     "monster": "lantern-moth",
+     "count": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "loft-weaver-bead-smelling-of-moth",
+     "looks_like": "a bead on its line giving off the powdery smell of a moth",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dabbed",
+    "struck",
+    "touched"
+   ],
+   "description": "The bead it lets down on the line smells of a moth, and where it touches a fighter the moths of the loft come looking for what it has marked."
+  },
+  {
+   "card": "move",
+   "id": "tuff-scorpion-buried-sting",
+   "name": "buried sting",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1300,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 8,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 60,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tuff-scorpion-dust-hollow",
+     "looks_like": "a fresh-turned hollow in the dust the width of a palm",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "tuff-scorpion-sting-tip-clear",
+     "looks_like": "the tip of a curved sting standing clear of the loose dust",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stung",
+    "pricked",
+    "speared"
+   ],
+   "description": "The sting comes up out of the loose dust under a fighter's stride and goes back into it, and what it leaves is small: a prick, and a venom that works slowly after it."
+  },
+  {
+   "card": "move",
+   "id": "tuff-scorpion-dust-kick",
+   "name": "dust kick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 10,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "stamina",
+     "amount": 160
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tuff-scorpion-claws-sweeping-dust",
+     "looks_like": "both claws sweeping the loose dust forward in a low fan",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "flung dust at",
+    "swept",
+    "whipped"
+   ],
+   "description": "Both claws throw the loose dust of its hollow into the face and chest of the fighter nearest it, a blow that does little and costs a fighter his wind."
+  },
+  {
+   "card": "move",
+   "id": "honeycomb-centipede-third-hole-lunge",
+   "name": "third hole lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": 6,
+   "startup": 20,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 80,
+     "on_self": true,
+     "chance": 1000
+    },
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "honeycomb-centipede-dry-rice-in-wall",
+     "looks_like": "a sound in the wall like dry rice poured down a pipe",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "honeycomb-centipede-hole-dust-trembling",
+     "looks_like": "the dust trembling at the lip of one of three round holes",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "honeycomb-centipede-fangs-at-new-hole",
+     "looks_like": "a pair of curved fangs at the lip of a hole it has not used before",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lunged at",
+    "bit",
+    "ran through"
+   ],
+   "description": "Out of one of the three holes where they meet comes the head and a body's length of the centipede, a bite, and the whole of it back into another hole; the one it came out of is not the one it goes into."
+  },
+  {
+   "card": "move",
+   "id": "honeycomb-centipede-wall-run-bite",
+   "name": "wall run bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "honeycomb-centipede-length-along-wall",
+     "looks_like": "a long jointed body running along the wall past a fighter's shoulder",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "raked",
+    "tore"
+   ],
+   "description": "It runs the wall past a fighter's shoulder as it would a road and bites on the way by."
+  },
+  {
+   "card": "move",
+   "id": "guano-beetle-wall-ram",
+   "name": "wall ram",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 2,
+   "startup": 26,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "guano-beetle-head-lowering",
+     "looks_like": "the horned head lowering until the hinge of the neck shows",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "guano-beetle-shell-shining",
+     "looks_like": "a wet shell shining in the lamp as it squares to the passage",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "guano-beetle-feet-set-in-guano",
+     "looks_like": "six feet set in the guano and the whole body gathered behind the horn",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rammed",
+    "drove into",
+    "crushed against the wall"
+   ],
+   "description": "The head goes down and the whole length of the beetle comes behind the horn, and in a passage a shoulder wide the fighter has nowhere to step out of it but back against the tuff."
+  },
+  {
+   "card": "move",
+   "id": "guano-beetle-greased-shove",
+   "name": "greased shove",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 2,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "guano-beetle-shell-turning-broadside",
+     "looks_like": "the glazed shell turning broadside to the passage and shining",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "guano-beetle-legs-bunching",
+     "looks_like": "the six legs bunching under the shell",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shouldered",
+    "shoved",
+    "slid into"
+   ],
+   "description": "It turns broadside and leans its glazed shell into a fighter, which is slick enough that the fighter's own feet go from under him as much as it pushes."
+  },
+  {
+   "card": "move",
+   "id": "tuff-worm-leg-take",
+   "name": "leg take",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2700,
+   "accuracy": 2,
+   "startup": 28,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tuff-worm-floor-warm-to-palm",
+     "looks_like": "a floor warm to the bare palm in a country where tuff is cold",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "tuff-worm-bare-floor",
+     "looks_like": "a bare floor in a room whose neighbours are dusty",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "tuff-worm-floor-rising-at-heel",
+     "looks_like": "the floor lifting in a ring round one fighter's heel",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "took",
+    "seized",
+    "dragged down"
+   ],
+   "description": "The floor under one fighter opens round his leg, the ringed mouth shuts on it, and he is pulled down into the warm run while the rest of the party stands on tuff that is whole."
+  },
+  {
+   "card": "move",
+   "id": "tuff-worm-run-drag",
+   "name": "run drag",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "constricted",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tuff-worm-rings-gathering",
+     "looks_like": "the rings of a pale body gathering in the opening of the floor",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dragged",
+    "squeezed",
+    "hauled"
+   ],
+   "description": "What it holds it keeps pulling, ring over ring, down the run, and the leg in the mouth is the whole fighter's weight against the floor."
+  },
+  {
+   "card": "move",
+   "id": "lamp-kobold-lit-lamp-lob",
+   "name": "lit lamp lob",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 24,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lamp-kobold-lamp-swinging-on-lanyard",
+     "looks_like": "a clay lamp swinging on its lanyard with the flame leaning out behind it",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "lamp-kobold-lanyard-whirling",
+     "looks_like": "the lanyard whirling the lamp in a ring at the kobold's shoulder",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "lamp-kobold-lamp-leaving-the-hand",
+     "looks_like": "the lamp leaving the hand at the top of the ring, the flame streaming",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lit",
+    "splashed",
+    "set alight"
+   ],
+   "description": "A pot of rendered grub oil on a lanyard comes round once and is let go, and where it breaks the oil goes on burning on whoever it hit."
+  },
+  {
+   "card": "move",
+   "id": "lamp-kobold-oil-pot-smash",
+   "name": "oil pot smash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "fire",
+   "damage": 1300,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "lamp-kobold-small-pot-lifted",
+     "looks_like": "a small oil pot lifted out of a belt-sack with a wick in its neck",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "smashed",
+    "splashed",
+    "lit"
+   ],
+   "description": "A small pot with a lit wick is broken on the fighter he has already burned, and the fire finds the oil that is on him."
+  },
+  {
+   "card": "move",
+   "id": "cell-kobold-hole-pick-strike",
+   "name": "hole pick strike",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 500
+    },
+    {
+     "effect": "apply-status",
+     "status": "dodging",
+     "ticks": 60,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cell-kobold-hole-mouth-darker",
+     "looks_like": "the mouth of a round hole in the wall gone darker than its neighbours",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "cell-kobold-pick-point-showing",
+     "looks_like": "the point of a pick showing at the lip of the hole",
+     "specificity": 2
+    },
+    {
+     "at": 16,
+     "cue": "cell-kobold-grey-shoulder-at-hole",
+     "looks_like": "a small grey shoulder turning in the hole to bring the pick across",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "picked",
+    "punched through",
+    "struck"
+   ],
+   "description": "The pick comes out of a hole too small for a person, drives once at the joint of the armour, and is back in the hole with the kobold behind it."
+  },
+  {
+   "card": "move",
+   "id": "cell-kobold-shin-pick",
+   "name": "shin pick",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1350,
+   "accuracy": 2,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cell-kobold-pick-low-at-the-hole",
+     "looks_like": "the pick held low at the lip of the hole, at the height of a shin",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "picked",
+    "hooked",
+    "cut"
+   ],
+   "description": "A digger's pick is as good against a shin as against tuff, and he swings it at the shins he can reach from his hole."
+  },
+  {
+   "card": "move",
+   "id": "door-kobold-stone-roll",
+   "name": "stone roll",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "door-kobold-dust-leaving-the-groove",
+     "looks_like": "dust jumping out of the groove that runs across the passage",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "door-kobold-stone-edge-coming-out",
+     "looks_like": "the grey edge of a round stone coming out of the wall",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "door-kobold-hand-on-lever-at-hip",
+     "looks_like": "a small grey hand on a lever through a hole at the height of a hip",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rolled over",
+    "shut off",
+    "pinned against"
+   ],
+   "description": "A round stone of cut tuff comes out of the wall along its groove and across the passage with the party in it, driving the fighters at its edge back two bands and shutting one against it."
+  },
+  {
+   "card": "move",
+   "id": "door-kobold-stone-face-shove",
+   "name": "stone face shove",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1100,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "door-kobold-bar-swinging-wide",
+     "looks_like": "a door bar swinging wide across the width of the passage",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shoved",
+    "swept",
+    "drove back"
+   ],
+   "description": "He swings the door bar flat across the front of the party and drives everyone in reach back against the face of his stone."
+  },
+  {
+   "card": "move",
+   "id": "niche-lure-hand-to-wrist",
+   "name": "hand to wrist",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 6,
+   "startup": 18,
+   "active": 2,
+   "recovery": 34,
+   "stamina": 16,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "niche-lure-flame-standing-straight",
+     "looks_like": "a lamp flame in a wall niche standing straight in a draught that leans every other flame",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "niche-lure-light-cold-and-yellow",
+     "looks_like": "a lump of cold yellow light hung out into the niche on a stalk",
+     "specificity": 2
+    },
+    {
+     "at": 14,
+     "cue": "niche-lure-jaws-opening-below-light",
+     "looks_like": "a wide soft mouth opening a hand's depth behind and below the light",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit through",
+    "took",
+    "closed on"
+   ],
+   "description": "The hand that reaches into the niche for the lamp goes into the mouth behind it, and the jaws shut on the wrist."
+  },
+  {
+   "card": "move",
+   "id": "niche-lure-stalk-glare",
+   "name": "stalk glare",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "niche-lure-light-swelling",
+     "looks_like": "the lump of cold light swelling on its stalk until the niche is full of it",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dazzled",
+    "glared at",
+    "blinded"
+   ],
+   "description": "The light on the stalk swells in a flash across the niche and the fighter who is looking at it is dazzled."
+  },
+  {
+   "card": "move",
+   "id": "dovecall-nest-call",
+   "name": "nest call",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 2,
+   "startup": 30,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "shaken",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dovecall-low-patient-coo",
+     "looks_like": "a low patient coo from a side passage that has no loft in it",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "dovecall-throat-sac-swelling",
+     "looks_like": "a pale sac swelling at the base of a long neck in the dark",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "called to",
+    "unnerved",
+    "undid"
+   ],
+   "description": "The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are drawn to it, unsure of the way back to the lamp."
+  },
+  {
+   "card": "move",
+   "id": "dovecall-hen-call",
+   "name": "hen call",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 6,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hasted",
+     "ticks": 100,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dovecall-answering-coo",
+     "looks_like": "the coo answered from the same dark in a higher note",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "called",
+    "answered",
+    "cooed at"
+   ],
+   "description": "It answers its own call in a higher note, as a hen answers a cock, and comes on quicker for it."
+  },
+  {
+   "card": "move",
+   "id": "the-doorstone-frame-squeeze",
+   "name": "frame squeeze",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-doorstone-lintel-dust-falling",
+     "looks_like": "dust falling from the lintel of the Foot Door in a thin grey line",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-doorstone-frame-narrowing",
+     "looks_like": "the grey curve of the stone filling a little more of the frame",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-doorstone-edge-meeting-frame",
+     "looks_like": "the rim of the stone meeting the stone of the frame on either side of a fighter",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pressed",
+    "squeezed",
+    "pinned in the frame"
+   ],
+   "description": "The stone in the frame of the Foot Door swells to fill it as the party goes through, and a fighter in the gap is held between the rim and the jamb."
+  },
+  {
+   "card": "move",
+   "id": "the-doorstone-lintel-fall",
+   "name": "lintel fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1350,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 0,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-doorstone-lintel-dust-falling",
+     "looks_like": "dust falling from the lintel of the Foot Door in a thin grey line",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "the-doorstone-flakes-dropping",
+     "looks_like": "flakes of tuff dropping with the dust",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "showered",
+    "dusted",
+    "struck"
+   ],
+   "description": "The stone shifts in its frame and the lintel lets go of what it was holding, a fall of flakes and dust on the fighters under it."
+  },
+  {
+   "card": "move",
+   "id": "the-doorstone-passage-roll",
+   "name": "passage roll",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 36,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 300,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-doorstone-lintel-dust-falling",
+     "looks_like": "dust falling from the lintel of the Foot Door in a thin grey line",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "the-doorstone-back-lifting",
+     "looks_like": "the grey back lifting off the frame and the stone rocking on its plates",
+     "specificity": 2
+    },
+    {
+     "at": 28,
+     "cue": "the-doorstone-passage-end-drawn-down",
+     "looks_like": "the whole stone tipping away from the frame down the length of the passage",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "rolled over",
+    "ran down",
+    "flattened"
+   ],
+   "description": "It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried; a niche in the wall is the one place it does not reach."
+  },
+  {
+   "card": "move",
+   "id": "the-doorstone-rim-grind",
+   "name": "rim grind",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-doorstone-rim-scraping",
+     "looks_like": "the rim of the stone scraping a groove in the floor",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ground",
+    "scraped",
+    "raked"
+   ],
+   "description": "At the end of a roll it turns on its rim and grinds across the whole width of the passage, and every fighter in it is thrown out of his stance."
+  },
+  {
+   "card": "move",
+   "id": "the-doorstone-closed-roll",
+   "name": "closed roll",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-doorstone-lintel-dust-falling",
+     "looks_like": "dust falling from the lintel of the Foot Door in a thin grey line",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-doorstone-frame-narrowing",
+     "looks_like": "the grey curve of the stone filling a little more of the frame",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-doorstone-far-end-resting",
+     "looks_like": "the stone settling against the far end of the passage with its rim to the party",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-doorstone-frame-squeeze",
+   "verbs": [
+    "rolled over",
+    "ran down",
+    "flattened"
+   ],
+   "description": "The stone settles shut like a door at the far end of the passage and looks done, and then comes back down the length of it from that end."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-back-room-lob",
+   "name": "back room lob",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "fire",
+   "damage": 3000,
+   "accuracy": 4,
+   "startup": 28,
+   "active": 2,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "burning",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-lamp-lit-at-the-back",
+     "looks_like": "a lamp being lit from a niche at the back of the gallery",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "sootwick-lanyard-whirling-in-lamplight",
+     "looks_like": "a lanyard whirling a lamp in the light of the full niches",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "sootwick-lamp-leaving-the-back",
+     "looks_like": "a lit lamp leaving the back of the gallery in a long arc over the guard",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "lit",
+    "splashed",
+    "burned"
+   ],
+   "description": "From the back of the lit gallery, over the heads of his guard, a pot of oil from his own niches is thrown into the front of the raid, and the oil goes on burning."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-wick-trim",
+   "name": "wick trim",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 4,
+   "startup": 11,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-trimming-blade-lifting",
+     "looks_like": "a trimming blade lifted off a belt thick with soot",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "trimmed",
+    "cut",
+    "nicked"
+   ],
+   "description": "He trims a fighter as he trims a wick, a short cut with the blade he keeps for the lamps."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-guard-word",
+   "name": "guard word",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 6,
+   "cooldown": 420,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hasted",
+     "ticks": 100,
+     "on_self": true,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-black-hand-raised",
+     "looks_like": "a hand black to the elbow raised once over the guard",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "called",
+    "ordered",
+    "signalled"
+   ],
+   "description": "A raised hand and one word, and the guard in front of him moves as one; he himself does not leave the back."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-pole-snuff",
+   "name": "pole snuff",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 2,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "smoke-blind",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-wick-smell",
+     "looks_like": "the smell of a snuffed wick rising from the gallery's nearest niche",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sootwick-pole-lifting",
+     "looks_like": "a long pole lifting toward the niche nearest the raid",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sootwick-pole-cup-closing",
+     "looks_like": "the cup at the head of the pole closing over a flame",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snuffed",
+    "put out",
+    "struck down"
+   ],
+   "description": "The long pole comes down on the flame of the niche nearest the raid and the light goes with a smell of burnt wick; the dark that falls on the fighters beside it is thick with soot, and the pole's reverse end drives the nearest of them back."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-niche-sweep",
+   "name": "niche sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1250,
+   "accuracy": 2,
+   "startup": 22,
+   "active": 3,
+   "recovery": 34,
+   "stamina": 12,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 130
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-pole-swinging-wide",
+     "looks_like": "the long pole swinging wide along the ring of niches",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "raked",
+    "drove back"
+   ],
+   "description": "He swings the pole along the wall at the height of a lamp niche, and everyone standing at the wall is swept from it."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-soot-grip",
+   "name": "soot grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1500,
+   "accuracy": 4,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 9,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-black-hand-opening",
+     "looks_like": "a hand black to the elbow opening, its fingers spread",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gripped",
+    "smeared",
+    "clawed"
+   ],
+   "description": "A black hand closes on a fighter's face and drags down it, leaving soot in the eyes and mouth."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-touch-grip",
+   "name": "touch grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 6,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-breath-in-the-dark",
+     "looks_like": "a breath drawn close in a gallery with every lamp out",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "sootwick-hand-reaching-by-feel",
+     "looks_like": "a black hand reaching the way a hand reaches along a wall in the dark",
+     "specificity": 2
+    },
+    {
+     "at": 20,
+     "cue": "sootwick-hand-closing-on-fighter",
+     "looks_like": "the hand closing on a fighter's collar without searching for it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "took hold of",
+    "seized",
+    "pinned"
+   ],
+   "description": "In the dark he does not search: the hand finds a fighter's collar the first time and holds him against the wall."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-stair-shove",
+   "name": "stair shove",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-feet-moving-sure-on-stone",
+     "looks_like": "feet moving in the dark without a stumble, as feet do on a stair they have climbed ten thousand times",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "shoved",
+    "swept down",
+    "pushed off"
+   ],
+   "description": "He knows the stair that climbs behind the clean niche, and he drives the whole front of the raid back along the gallery as if sweeping it."
+  },
+  {
+   "card": "move",
+   "id": "sootwick-counted-snuff",
+   "name": "counted snuff",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3200,
+   "accuracy": 2,
+   "startup": 32,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 400,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "smoke-blind",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "sootwick-wick-smell",
+     "looks_like": "the smell of a snuffed wick rising from the gallery's nearest niche",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "sootwick-pole-lifting",
+     "looks_like": "a long pole lifting toward the niche nearest the raid",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "sootwick-pole-cup-rising-to-last-lit",
+     "looks_like": "the cup at the head of the pole rising toward the niche that was lit last",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "sootwick-pole-snuff",
+   "verbs": [
+    "snuffed",
+    "put out",
+    "struck down"
+   ],
+   "description": "The pole goes to the lamp that was lit last, as the story has it, and then, since the raid has stood by it, to the next beside it."
+  }
+ ]
+}

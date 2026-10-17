@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Tuff Scorpion. A scorpion as pale as the rock that buries itself in the warm loose dust of the Crown and waits with the tip of its sting clear. Its venom works slowly, so a fighter it has stung has only so long to fight in and the fight is the clock.
+
+world {
+    monster "Tuff Scorpion" {
+        level 30
+        col-min 40000
+        col-max 41500
+        drop "Tuff Chitin" chance=600 quantity=1
+        drop "Tuff Sting" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "tuff-scorpion-dust-hollow"
+    cue "tuff-scorpion-sting-tip-clear"
+    cue "tuff-scorpion-claws-sweeping-dust"
+
+    // The sting comes up out of the loose dust under a fighter's stride and goes back into it, and what it leaves is small: a prick, and a venom that works slowly after it.
+    ability "tuff-scorpion-buried-sting" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=240
+            }
+        }
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="tuff-scorpion-dust-hollow" specificity=1
+        telegraph at=6 cue="tuff-scorpion-sting-tip-clear" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // Both claws throw the loose dust of its hollow into the face and chest of the fighter nearest it, a blow that does little and costs a fighter his wind.
+    ability "tuff-scorpion-dust-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=160
+            }
+        }
+        telegraph at=0 cue="tuff-scorpion-claws-sweeping-dust" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    equipment "tuff-scorpion-tail-sting" slot="jaws" natural=#true {
+        weapon family="scorpion-sting" power=4 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "tuff-scorpion-buried-sting"
+        grants "tuff-scorpion-dust-kick"
+    }
+
+    equipment "tuff-scorpion-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Look for a fresh-turned hollow in the dust the width of a palm: that is where it lay, and the sting stands clear a breath before it strikes. Carry the resin salve, and end the fight while the venom is still working.
+    species "tuff-scorpion" body="scorpion" doctrine="skilled" bulk=200 tags="insect scorpion ambusher" mirrors-monster="Tuff Scorpion" {
+        attribute "might" 10
+        attribute "agility" 14
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tuff-scorpion-tail-sting"
+        natural "tuff-scorpion-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tuff-scorpion-dust-hollow" "a fresh-turned hollow in the dust the width of a palm"
+    term "cue" "tuff-scorpion-sting-tip-clear" "the tip of a curved sting standing clear of the loose dust"
+    term "cue" "tuff-scorpion-claws-sweeping-dust" "both claws sweeping the loose dust forward in a low fan"
+    term "ability" "tuff-scorpion-buried-sting" "buried sting"
+    term "ability" "tuff-scorpion-dust-kick" "dust kick"
+    term "equipment" "tuff-scorpion-tail-sting" "sting"
+    term "species" "tuff-scorpion" "tuff scorpion" plural="tuff scorpions"
+}

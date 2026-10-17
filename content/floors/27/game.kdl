@@ -1,0 +1,29 @@
+pack "world"
+
+game "Cliff Dove" {
+    location "The Face"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+}
+
+game "Pocket Hare" {
+    location "The Face"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+    from-hour 17
+    to-hour 7
+}
+
+game "Rock Partridge" {
+    location "The Crown"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "autumn"
+}

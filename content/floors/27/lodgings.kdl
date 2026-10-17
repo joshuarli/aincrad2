@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 27 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Lever Hole Room" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 27900
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A cell on the lowest gallery with a stone of its own and the lever hole at the height of the hip, a bed-niche for two cut a body long and the pin on its hook, next to the row of the Three Knocks."
+    drawback "The keeper of the Three Knocks goes along the gallery at the evening bell and again at first light, knocking three times on any stone shut with the pin out, and the knocks come through the wall."
+}
+
+dwelling "Sill Room" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 34000
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room on the fourth ledge with its sill cut open to the Face and the cloud lying white below, where the doves go in and out along the sill as along a street and the sun comes in flat across the floor."
+    drawback "The sills of the Face are swept out over the edge on the evening of the airing, and the sweepings of every loft above go past the window."
+}
+
+dwelling "Wick Twister's Loft" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 44300
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft under the flue with a bench where the plumes of door-silk are combed and twisted into wicks, the hooked rods that rake the grooves hung in a row on the wall, and a bed-niche for three across the back."
+    drawback "The seeds of the silk work into the bedding and the cloth for a month after the fall, and a bed of that loft is picked of them each night."
+}
+
+dwelling "Jar Cellar Room" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 54000
+    beds 3
+    comfort 4
+    feature "cellar"
+    furnish-slots 5
+    describe "A room cut off the old oil cellar, cool and dry, with a rack of the cellar's empty jars still along one wall and the finger-mark pots of the grocer's measure on a shelf above the bed."
+    drawback "The rack gives off the smell of lamp oil in the damp of every thaw, and the smell is in every blanket."
+}
+
+dwelling "Potter's House" {
+    location "Ronbaru"
+    rung "lease"
+    rent-weekly 242000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The house of a potter of clay ware, a hall and a kitchen and a loft cut back from one stone, with a cellar where the clay lies wet under cloths and a bench where the jars for Panareze's lamp oil are thrown and trued."
+    drawback "The Kiln Cones are fired on the downwind edge of the Crown, and on an east wind their smoke comes down the flue into the kitchen."
+}
+
+dwelling "Dove Carter's House" {
+    location "Ronbaru"
+    rung "lease"
+    rent-weekly 278600
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house with a shopfront on its ledge, where squab are dried on a rack across the roof-tree and pairs of live doves are sold in baskets for the stair down, with a larder of dried birds cut back behind the kitchen."
+    drawback "The baskets of live pairs stand in the hall until the carter goes down the stair, and a hall of a hundred doves is not quiet."
+}
+
+dwelling "Silt Pocket Room" {
+    location "Shutdoor"
+    rung "let-room"
+    rent-weekly 26600
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the cleft side of the quarter with a window onto a silt pocket held by a terrace of cut stone, the apricot on its wall and the pole-grape above it, and the goat-path along the verge."
+    drawback "The goats of the Clefts are driven along the verge past the window at first light, and the dust of the path comes in at it."
+}
+
+dwelling "Neighbour's Loft Room" {
+    location "Shutdoor"
+    rung "let-room"
+    rent-weekly 32000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room under a loft that opens through its back wall into the neighbouring household's loft, so that the pairs of the two houses use one nest-row between them, and the coo goes through the opening as through a door."
+    drawback "A household can hear from the loft whether the neighbour's pin is out, and the neighbours can hear whether its own is."
+}
+
+dwelling "Cleft Mouth Room" {
+    location "Shutdoor"
+    rung "let-room"
+    rent-weekly 39100
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room in the last house of the quarter, with a slit cut in the outer wall that looks down the length of the First Cleft to its mouth and the bright Face beyond, with the terraces going down in steps of silt."
+    drawback "The draught comes up the cleft from the Face and in at the slit all night, and a bed there is cold at the head."
+}
+
+dwelling "Terrace Wall Room" {
+    location "Shutdoor"
+    rung "let-room"
+    rent-weekly 47300
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room cut behind a terrace wall in the silt, with the roots of the apricot above in the ceiling, a bench for sowing trays under the slit, and a stone that has never been jammed."
+    drawback "The terrace runs with water in the thaw, and the back wall of the room sweats until the Drip dries."
+}
+
+dwelling "Cap Cellar House" {
+    location "Shutdoor"
+    rung "lease"
+    rent-weekly 199800
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "larder"
+    furnish-slots 7
+    describe "A house over a long cellar where beds of old dung and straw are laid out for loft cap, white round caps coming up the rows in the lamplight, and a larder of cap dried on strings in the kitchen's flue."
+    drawback "The same beds grow the loft shroud wherever there is a bed at all, and the keeper of the house goes down the rows before every meal."
+}
+
+dwelling "Must Boiler's House" {
+    location "Shutdoor"
+    rung "lease"
+    rent-weekly 230700
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "The house of the quarter's must-boiler, with a copper over a clay hearth in the kitchen where the pole-grape is boiled down to syrup, a rack across the beams for the apricots laid out to dry, and a bench for the jars."
+    drawback "The pan boils the whole kitchen sticky in the weeks of the grape, and the sweetness brings every wasp that has not yet been smoked out of the loft."
+}
+

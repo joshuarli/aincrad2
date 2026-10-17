@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Lamp Kobold. A small grey kobold, long in the jaw and singed at the brows, with the soot of the Lower City's lamps in the creases of his hands. He throws lit lamps, clay pots of rendered grub oil on a lanyard, and the oil goes on burning on whoever is hit.
+
+world {
+    monster "Lamp Kobold" {
+        level 31
+        col-min 40600
+        col-max 41900
+        drop "Wick Cloth" chance=600 quantity=1
+        drop "Lamp Shard" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "lamp-kobold-lamp-swinging-on-lanyard"
+    cue "lamp-kobold-lanyard-whirling"
+    cue "lamp-kobold-lamp-leaving-the-hand"
+    cue "lamp-kobold-small-pot-lifted"
+
+    // A pot of rendered grub oil on a lanyard comes round once and is let go, and where it breaks the oil goes on burning on whoever it hit.
+    ability "lamp-kobold-lit-lamp-lob" tags="melee heavy fire natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=80
+            }
+        }
+        telegraph at=0 cue="lamp-kobold-lamp-swinging-on-lanyard" specificity=1
+        telegraph at=12 cue="lamp-kobold-lanyard-whirling" specificity=2
+        telegraph at=20 cue="lamp-kobold-lamp-leaving-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A small pot with a lit wick is broken on the fighter he has already burned, and the fire finds the oil that is on him.
+    ability "lamp-kobold-oil-pot-smash" tags="melee skill fire natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="fire" {
+            on-hit {
+                effect "apply-status" "burning" ticks=30
+            }
+        }
+        telegraph at=0 cue="lamp-kobold-small-pot-lifted" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "lamp-kobold-lamps" slot="jaws" natural=#true {
+        weapon family="thrown-lamp" power=4 channel="fire" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "lamp-kobold-lit-lamp-lob"
+        grants "lamp-kobold-oil-pot-smash"
+    }
+
+    equipment "lamp-kobold-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "fire" 1
+        }
+    }
+
+    // He keeps his band and throws, and closes only on a fighter who is already burning: take the first lamp on a shield or let it break on the floor, and do not stand lit in his reach. A lamp from a hand that is broken falls whole and unlit.
+    species "lamp-kobold" body="humanoid" doctrine="thrower" bulk=450 tags="humanoid ambusher" mirrors-monster="Lamp Kobold" {
+        attribute "might" 9
+        attribute "agility" 13
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lamp-kobold-lamps"
+        natural "lamp-kobold-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "lamp-kobold-lamp-swinging-on-lanyard" "a clay lamp swinging on its lanyard with the flame leaning out behind it"
+    term "cue" "lamp-kobold-lanyard-whirling" "the lanyard whirling the lamp in a ring at the kobold's shoulder"
+    term "cue" "lamp-kobold-lamp-leaving-the-hand" "the lamp leaving the hand at the top of the ring, the flame streaming"
+    term "cue" "lamp-kobold-small-pot-lifted" "a small oil pot lifted out of a belt-sack with a wick in its neck"
+    term "ability" "lamp-kobold-lit-lamp-lob" "lit lamp lob"
+    term "ability" "lamp-kobold-oil-pot-smash" "oil pot smash"
+    term "equipment" "lamp-kobold-lamps" "lamps"
+    term "species" "lamp-kobold" "lamp kobold" plural="lamp kobolds"
+}

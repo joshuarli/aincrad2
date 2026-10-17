@@ -1,0 +1,745 @@
+{
+ "part": "floor-27-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "the-dung-stair",
+   "name": "The Dung Stair",
+   "floor": 27,
+   "labyrinth": "the-dung-stair",
+   "order": 1,
+   "level_min": 30,
+   "level_max": 31,
+   "stair_difficulty": 520,
+   "barred_by": "the-doorstone",
+   "describe": "A round hall at the foot of the Needle with three stairs going up out of it, its floor deep in guano that the airings have swept down the shafts from the lofts and that lies in drifts against every wall; two of the stairs end a few flights up in holes that have been blocked, and the third has treads as bare as a swept step.",
+   "ground": [
+    "dark",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "guano-beetle",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "tuff-worm",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "lantern-moth",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "honeycomb-centipede",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "dung-stair-guano-cache"
+   ],
+   "holds": "The way on is the stair whose treads are nearly bare, since the up-draught that blew the guano into the corners runs up it, and a flame held at its foot leans the way you are going."
+  },
+  {
+   "card": "level",
+   "id": "the-cell-rooms",
+   "name": "The Cell Rooms",
+   "floor": 27,
+   "labyrinth": "the-dung-stair",
+   "order": 2,
+   "level_min": 30,
+   "level_max": 31,
+   "stair_difficulty": 560,
+   "barred_by": null,
+   "describe": "A ring of kobold cells round a well, each with its round hole and its stone, the walls pocked with the holes of a Tuff Worm that has been through them; the grooves of the stones are full of dust, and the cells smell of lamp oil that has been burned and cooled.",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "cell-kobold",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "door-kobold",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "tuff-worm",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "dovecall",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "cell-rooms-lever-box"
+   ],
+   "holds": "The way on is the one groove that is bright from rolling, in a ring where every other is full of dust: the stair is behind that stone."
+  },
+  {
+   "card": "level",
+   "id": "the-soot-stair",
+   "name": "The Soot Stair",
+   "floor": 27,
+   "labyrinth": "the-dung-stair",
+   "order": 3,
+   "level_min": 30,
+   "level_max": 31,
+   "stair_difficulty": 600,
+   "barred_by": null,
+   "describe": "A stair that climbs the last of the Needle between walls pocked with lamp niches, each with a black stain of soot above it that grows heavier at every landing; on the top flight tufts of silver grass stand in the dust of the treads, and in the dust are the marks of a single hoof that is not cloven.",
+   "ground": [
+    "heights",
+    "dark"
+   ],
+   "encounters": [
+    {
+     "monster": "lamp-kobold",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "niche-lure",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "lantern-moth",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "gallery-bat",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "The way on is up the flights where the soot thickens, to the landing where one niche is clean and the draught from the stair behind it will not let a wick burn."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-face",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "note": "Galleries a cart wide run along the cliff on ledges cut in it, with a drop of the whole cliff at the outer edge and a door behind every few paces; a fighter knocked back along a gallery goes on over the ledge."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-crown",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "The crust rings underfoot and is cracked in seams a pace wide, with warm loose dust in the hollows that a foot sinks into; the cones are the only cover, and a seam is the only way a thing can come up from under."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-long-stair",
+   "ground": [
+    "narrow",
+    "dark"
+   ],
+   "note": "The stair-streets are a shoulder wide and the floors dip in the middle, so two fighters cannot stand abreast; every wall has a round hole in it a body wide, and a heel on a thin floor sounds hollow."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-lower-city",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "note": "No light here but what the party carries, in galleries where the passage-stones lie in their grooves ready to roll; the cold and the stillness make a lamp the one reach a fighter has."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-draught-room",
+   "ground": [
+    "dark",
+    "overlooked"
+   ],
+   "note": "A plain cell swept clean to the stone by a draught that leans every lamp, with a round hole in each of two walls and nowhere in the room that is not seen from both."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "the-fallen-loft",
+   "ground": [
+    "heights",
+    "loose-footing"
+   ],
+   "note": "The dung on the floor is warm and five paces deep and gives under a boot to the knee, with the tiers of the loft climbing the walls above it and the open roof overhead."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 27,
+   "of": [
+    {
+     "creature": "lantern-moth",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "gallery-bat",
+     "kinds": [
+      "bat"
+     ]
+    },
+    {
+     "creature": "cistern-spider",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "loft-weaver",
+     "kinds": [
+      "spider"
+     ]
+    },
+    {
+     "creature": "tuff-scorpion",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "honeycomb-centipede",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "guano-beetle",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "tuff-worm",
+     "kinds": [
+      "burrower"
+     ]
+    },
+    {
+     "creature": "lamp-kobold",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "cell-kobold",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "door-kobold",
+     "kinds": [
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "niche-lure",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "dovecall",
+     "kinds": [
+      "bird"
+     ]
+    },
+    {
+     "creature": "the-doorstone",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "sootwick-the-lamp-lord",
+     "kinds": [
+      "humanoid"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "terebinth-bandage",
+   "name": "Terebinth Bandage",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "A strip of wick cloth dressed with terebinth resin warmed until it runs and bound over a cut while it is still tacky, the way Ronbaru dresses a nick from a cutter's pick. It stops bleeding, and does nothing for venom or for a break.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 8700,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 380,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 4
+     },
+     {
+      "stock": "bone",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "squab-broth",
+   "name": "Squab Broth",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "slow-draught",
+   "describe": "A squab simmered down in a sealed clay pot in the ashes with a few leaves of greens, broken at the table and drunk hot with the household's feet to the hearth. It mends a body slowly after a fall through a thin floor, and leaves venom and open cuts to other remedies.",
+   "heals": 2070,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 8300,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 420,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": null,
+      "group": "fowl",
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "greens",
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "resin-sting-salve",
+   "name": "Resin Sting Salve",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "Terebinth resin rubbed to a paste in vinegar and laid on a scorpion's sting in a plug and bound, as the Crown's carters do on the day of the stinging. It ends the poisoning; it will not close a wound.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 15800,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 450,
+    "minutes": 65,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "vinegar",
+      "group": null,
+      "qty": 1
+     },
+     {
+      "id": null,
+      "group": "spice",
+      "qty": 2
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "cistern-cold-cloth",
+   "name": "Cistern Cold Cloth",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "tonic",
+   "describe": "A cloth soaked in the cold of the High Cistern and wrung over the eyes and bound across the brow, the Middle Rooms' remedy for a face full of lamp dust. It clears the powder of moth wings from the eyes and sets a fighter's feet, and it will not heal him.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "smoke-blind",
+   "gives": "braced",
+   "lasts_ticks": 600,
+   "price": 19400,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 470,
+    "minutes": 30,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 6
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "grub-oil-flask",
+   "name": "Grub Oil Flask",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "fire-flask",
+   "describe": "A small clay flask of rendered grub oil with a wick of twisted door-silk in its neck, lit at the neck and thrown the way a Lamp Kobold throws his; where it breaks the oil goes on burning on whatever it hit, and on the stone for a while after.",
+   "puts": "burning",
+   "lasts_ticks": 120,
+   "price": 8500,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "kitchen",
+    "difficulty": 390,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "bone",
+      "amount": 5
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "weighted-hair-net",
+   "name": "Weighted Hair Net",
+   "floor": 27,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A net of goat-hair rope from Turnback knotted into a square and weighted at its corners with the pins of old doors, thrown over a worm's mouth or a runner in a passage; it ties up both legs and the hair grips, so it does not let go quickly.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 9700,
+   "sold_by": [
+    "ronbaru-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 410,
+    "minutes": 60,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 10
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-lever-hole-room",
+   "name": "Lever Hole Room",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "let-room",
+   "rent_weekly": 27900,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A cell on the lowest gallery with a stone of its own and the lever hole at the height of the hip, a bed-niche for two cut a body long and the pin on its hook, next to the row of the Three Knocks.",
+   "drawback": "The keeper of the Three Knocks goes along the gallery at the evening bell and again at first light, knocking three times on any stone shut with the pin out, and the knocks come through the wall."
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-sill-room",
+   "name": "Sill Room",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "let-room",
+   "rent_weekly": 34000,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A room on the fourth ledge with its sill cut open to the Face and the cloud lying white below, where the doves go in and out along the sill as along a street and the sun comes in flat across the floor.",
+   "drawback": "The sills of the Face are swept out over the edge on the evening of the airing, and the sweepings of every loft above go past the window."
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-wick-twisters-loft",
+   "name": "Wick Twister's Loft",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "let-room",
+   "rent_weekly": 44300,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 4,
+   "describe": "A loft under the flue with a bench where the plumes of door-silk are combed and twisted into wicks, the hooked rods that rake the grooves hung in a row on the wall, and a bed-niche for three across the back.",
+   "drawback": "The seeds of the silk work into the bedding and the cloth for a month after the fall, and a bed of that loft is picked of them each night."
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-jar-cellar-room",
+   "name": "Jar Cellar Room",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "let-room",
+   "rent_weekly": 54000,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "cellar"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room cut off the old oil cellar, cool and dry, with a rack of the cellar's empty jars still along one wall and the finger-mark pots of the grocer's measure on a shelf above the bed.",
+   "drawback": "The rack gives off the smell of lamp oil in the damp of every thaw, and the smell is in every blanket."
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-potters-house",
+   "name": "Potter's House",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "lease",
+   "rent_weekly": 242000,
+   "price": null,
+   "beds": 6,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "cellar",
+    "bench"
+   ],
+   "furnish_slots": 7,
+   "describe": "The house of a potter of clay ware, a hall and a kitchen and a loft cut back from one stone, with a cellar where the clay lies wet under cloths and a bench where the jars for Panareze's lamp oil are thrown and trued.",
+   "drawback": "The Kiln Cones are fired on the downwind edge of the Crown, and on an east wind their smoke comes down the flue into the kitchen."
+  },
+  {
+   "card": "dwelling",
+   "id": "ronbaru-dove-carters-house",
+   "name": "Dove Carter's House",
+   "floor": 27,
+   "zone": "ronbaru",
+   "rung": "lease",
+   "rent_weekly": 278600,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "larder",
+    "curing-rack",
+    "shopfront"
+   ],
+   "furnish_slots": 7,
+   "describe": "A house with a shopfront on its ledge, where squab are dried on a rack across the roof-tree and pairs of live doves are sold in baskets for the stair down, with a larder of dried birds cut back behind the kitchen.",
+   "drawback": "The baskets of live pairs stand in the hall until the carter goes down the stair, and a hall of a hundred doves is not quiet."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-silt-pocket-room",
+   "name": "Silt Pocket Room",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "let-room",
+   "rent_weekly": 26600,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [],
+   "furnish_slots": 3,
+   "describe": "A room at the cleft side of the quarter with a window onto a silt pocket held by a terrace of cut stone, the apricot on its wall and the pole-grape above it, and the goat-path along the verge.",
+   "drawback": "The goats of the Clefts are driven along the verge past the window at first light, and the dust of the path comes in at it."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-neighbours-loft-room",
+   "name": "Neighbour's Loft Room",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "let-room",
+   "rent_weekly": 32000,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [],
+   "furnish_slots": 4,
+   "describe": "A room under a loft that opens through its back wall into the neighbouring household's loft, so that the pairs of the two houses use one nest-row between them, and the coo goes through the opening as through a door.",
+   "drawback": "A household can hear from the loft whether the neighbour's pin is out, and the neighbours can hear whether its own is."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-cleft-mouth-room",
+   "name": "Cleft Mouth Room",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "let-room",
+   "rent_weekly": 39100,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room in the last house of the quarter, with a slit cut in the outer wall that looks down the length of the First Cleft to its mouth and the bright Face beyond, with the terraces going down in steps of silt.",
+   "drawback": "The draught comes up the cleft from the Face and in at the slit all night, and a bed there is cold at the head."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-terrace-wall-room",
+   "name": "Terrace Wall Room",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "let-room",
+   "rent_weekly": 47300,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "bench"
+   ],
+   "furnish_slots": 5,
+   "describe": "A room cut behind a terrace wall in the silt, with the roots of the apricot above in the ceiling, a bench for sowing trays under the slit, and a stone that has never been jammed.",
+   "drawback": "The terrace runs with water in the thaw, and the back wall of the room sweats until the Drip dries."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-cap-cellar-house",
+   "name": "Cap Cellar House",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "lease",
+   "rent_weekly": 199800,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "cellar",
+    "larder"
+   ],
+   "furnish_slots": 7,
+   "describe": "A house over a long cellar where beds of old dung and straw are laid out for loft cap, white round caps coming up the rows in the lamplight, and a larder of cap dried on strings in the kitchen's flue.",
+   "drawback": "The same beds grow the loft shroud wherever there is a bed at all, and the keeper of the house goes down the rows before every meal."
+  },
+  {
+   "card": "dwelling",
+   "id": "shutdoor-must-boilers-house",
+   "name": "Must Boiler's House",
+   "floor": 27,
+   "zone": "shutdoor",
+   "rung": "lease",
+   "rent_weekly": 230700,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "curing-rack",
+    "bench"
+   ],
+   "furnish_slots": 6,
+   "describe": "The house of the quarter's must-boiler, with a copper over a clay hearth in the kitchen where the pole-grape is boiled down to syrup, a rack across the beams for the apricots laid out to dry, and a bench for the jars.",
+   "drawback": "The pan boils the whole kitchen sticky in the weeks of the grape, and the sweetness brings every wasp that has not yet been smoked out of the loft."
+  }
+ ]
+}

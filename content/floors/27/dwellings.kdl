@@ -1,0 +1,81 @@
+pack "world"
+
+dwelling "The Third Tier Room" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 30700
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A round room on the third ledge of the Face, a hall's width back from its stone, with a bench cut into the wall under the flue and a hole at the height of the hip that takes the lever."
+    drawback "The wall is cut thin on the Landing side, and every cart that goes up the lower flights is a hum in the bed."
+}
+
+dwelling "The Flue Room" {
+    location "Ronbaru"
+    rung "let-room"
+    rent-weekly 41400
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "A room at the head of a house's flue, where the smoke of the kitchen below passes warm through the wall and a slit cut in the Face looks out over the cloud."
+    drawback "The slit has no shutter, since a shutter would stop the draught, and the cold of the rim comes in with the morning."
+}
+
+dwelling "The Dovecote House" {
+    location "Ronbaru"
+    rung "lease"
+    rent-weekly 208300
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A hall, a kitchen and a loft cut back from one stone, the loft still hung with the nesting shelves of a hundred pairs and a rack across the kitchen roof for squab, with a flue that runs to the Crown."
+    drawback "The doves of the next loft along coo through the party wall all night, and a household that sleeps there stops hearing them only when they stop."
+}
+
+dwelling "The Crown Flue House" {
+    location "Ronbaru"
+    rung "deed"
+    price 18580000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The topmost house of the Face, five tiers up the cliff, with a kitchen and a cellar cut into the same bed of tuff, a bench under the south slit and a flue so straight that a coal dropped at the hearth is seen on the Crown."
+    drawback "It stands over every tier below it, and a house that high has every stone in the Face rolling shut beneath it at the evening bell."
+}
+
+dwelling "The Light-Well Room" {
+    location "Shutdoor"
+    rung "let-room"
+    rent-weekly 26300
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A room at the foot of a light-well, with a rack across the shaft for laundry and herbs and a coin of daylight that crosses the floor at noon."
+    drawback "The well takes the rain of the Drip as well as the sun, and the floor is wet whenever the roof is."
+}
+
+dwelling "The Pin Row House" {
+    location "Shutdoor"
+    rung "lease"
+    rent-weekly 177600
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    feature "cellar"
+    feature "garden"
+    furnish-slots 6
+    describe "The last house in a row of stones that all lie open at noon, with a kitchen on the light-well side and a cellar cut under the neighbour's loft; the pin hangs from its hook on the lintel."
+    drawback "The neighbour whose loft opens into the cellar knocks on the stone if the pin is out, and the pin is out whenever a tenant forgets."
+}
