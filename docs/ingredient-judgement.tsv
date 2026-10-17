@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,12,13,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,12,13,19,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -444,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,12,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,12,19,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
@@ -543,3 +543,28 @@ Spill Perch	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond 
 Spill Bream	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Spill Pike	fish	13	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Wall Walker	fish	13	dangerous-unless-prepared	violent-sickness	400	cook-through	Like every eel it carries a toxin in its blood that only cooking breaks down.
+Mast Kernel	grain	19	dangerous-unless-prepared	food-poisoned	300	cook-through	A raw beechnut kernel holds a bitter fagin that sickens when much is eaten, and roasting takes it out.
+Mast Oil	spice	19	safe-raw				Safe raw; analogue: beechnut oil
+Litter Sorrel	greens	19	safe-raw				Safe raw; analogue: wood sorrel
+Gate Rowan Berry	fruit	19	dangerous-unless-prepared	food-poisoned	350	boil	Raw rowan berries hold parasorbic acid, which is bitter and sickening, and boiling turns it into the harmless sorbic acid.
+Cross Kale	greens	19	safe-raw				Safe raw; analogue: kale
+Stool Cap	mushroom	19	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw stool cap holds a gut irritant that sickens, which cooking breaks down.
+Funeral Bell	mushroom	19	poisonous-raw	poisoning		none	The funeral bell holds amatoxins, which destroy the liver, and no cooking takes them out.
+Ride Bilberry	fruit	19	safe-raw				Safe raw; analogue: bilberry
+Lover's Knot	fruit	19	poisonous-raw	violent-sickness		none	Lover's knot, herb Paris, holds saponins that bring on violent sickness, and neither boiling nor baking takes them out.
+Ride Parasol	mushroom	19	dangerous-unless-prepared	food-poisoned	300	cook-through	A raw parasol carries a gut irritant that cooking breaks down, so the cap is eaten cooked through.
+Dapperling	mushroom	19	poisonous-raw	poisoning		none	The dapperling carries the liver-killing poison of the deadly lepiotas, and no heat takes it out.
+Beech Truffle	mushroom	19	safe-raw				Safe raw; analogue: truffle
+Deer Truffle	mushroom	19	poisonous-raw	food-poisoned		none	The deer truffle is a false truffle that sickens whoever eats it, and no cooking mends it.
+Mast Meal Bait	bait	19	safe-raw				Safe raw; analogue: nut meal
+Grub Cake Bait	bait	19	safe-raw				Safe raw; analogue: grub paste
+Head Bullhead	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Head Crayfish	fish	19	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw crayfish carry gut germs and a fluke, so they are cooked through.
+Head Lamprey	fish	19	dangerous-unless-prepared	violent-sickness	400	cook-through	Lamprey slime and blood hold a toxin that sickens violently, which cooking breaks down.
+Brook Minnow	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brook Loach	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Brook Trout	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lip Trout	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hall Chub	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Hall Dace	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Bier Pike	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

@@ -45,8 +45,9 @@ dwelling "The Garside House" {
     feature "forge"
     feature "larder"
     feature "bench"
+    feature "garden"
     furnish-slots 6
-    describe "A long block house on the lower side of the street with a charcoal forge in the yard behind it, fed from the cellar sacks by a chute, a cellar room cut deep for roots and a bench under the eaves where Kemble iron is ground down to a working edge."
+    describe "A long block house on the lower side of the street with a charcoal forge in the yard behind it, fed from the cellar sacks by a chute, a cellar room cut deep for roots, a bench under the eaves where Kemble iron is ground down to a working edge and a bed of kale on the cut terrace behind, where the sun reaches."
     drawback "The chute from the cellar runs through the middle of the house, and the forge must be fed from it by hand before the hearth is lit, so the house is never both warm and clean."
 }
 
@@ -60,6 +61,7 @@ dwelling "The Lych-Gate House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The last house of the street, built against the wall of the hill's lip beside the lych-gate, with a kitchen on charcoal, a cellar of niches cut deep in the stone, a bench along the porch, a window on the whole of the slope and the seven crosses of the company, and a terrace of cut stone behind it on the inland side where the sun reaches and kale, turnips and onions are grown."
     drawback "The household whose turn it is to watch for the noon keeps its watch from the coffin-rest under the gate, and for the weeks of the watching the owner of the house is the neighbour of every eye in the town."

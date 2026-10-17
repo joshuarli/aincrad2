@@ -1,0 +1,29 @@
+pack "world"
+
+game "Fell Grouse" {
+    location "Marlow's Fell"
+    meat "Game Bird"
+    stock 11
+    regrow 2
+    wariness 230
+}
+
+game "Ride Stag" {
+    location "The Long Ride"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 400
+    hide 3
+    bone 2
+}
+
+game "Mast Squirrel" {
+    location "The Long Ride"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 160
+    hide 1
+    season "autumn"
+}

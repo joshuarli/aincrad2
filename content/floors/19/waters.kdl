@@ -1,0 +1,327 @@
+pack "world"
+
+item "Head Bullhead" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 108
+    sell-price 108
+}
+
+fish "Head Bullhead" {
+}
+
+item "Head Crayfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 864
+    sell-price 864
+}
+
+fish "Head Crayfish" {
+    raw-risk "food-poisoned" chance=300
+}
+
+item "Head Lamprey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3660
+    sell-price 3660
+}
+
+fish "Head Lamprey" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Brook Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 108
+    sell-price 108
+}
+
+fish "Brook Minnow" {
+}
+
+item "Brook Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 956
+    sell-price 956
+}
+
+fish "Brook Loach" {
+}
+
+item "Brook Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 4310
+    sell-price 4310
+}
+
+fish "Brook Trout" {
+}
+
+item "The Lip Trout" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 102740
+    sell-price 102740
+}
+
+fish "The Lip Trout" {
+    named #true
+    strength 950
+    lore "Ralberg says that in the first cool weeks it lets itself go over the lip and has not been seen since."
+}
+
+item "Hall Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1018
+    sell-price 1018
+}
+
+fish "Hall Chub" {
+}
+
+item "Hall Dace" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3980
+    sell-price 3980
+}
+
+fish "Hall Dace" {
+}
+
+item "The Bier Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 102740
+    sell-price 102740
+}
+
+fish "The Bier Pike" {
+    named #true
+    strength 950
+    lore "Said to be as long as a bier, and to have grown in the dark on its own kind."
+}
+
+water "Sillitoe's Springs" {
+    location "The Hills"
+    describe "A dozen round pools in sand at the feet of the burial hills, clear in the pool and brown as strong tea in the sand from the leaf they lie under, and as cold in every week of the year. Nothing in them stirs the bottom: the bullhead lies under a stone, the lamprey in the silt and the crayfish in the roots of the bank."
+    stock-per-day 120
+    catch "Head Bullhead" weight=400 min-proficiency=0
+    catch "Head Crayfish" weight=360 min-proficiency=330 from-hour=20 to-hour=3
+    catch "Head Lamprey" weight=240 min-proficiency=640
+}
+
+water "The Brook" {
+    location "Marlow's Fell"
+    describe "The brook crosses the floor to the east under the beeches, brown over gravel, quick in the open reaches and slow under the fallen boughs where the trout lie, and gathers in a deep pool above the Notch, the cleft in the east rim where it leaves."
+    stock-per-day 110
+    named-fish "The Lip Trout"
+    catch "Brook Minnow" weight=380 min-proficiency=0
+    catch "Brook Loach" weight=360 min-proficiency=350
+    catch "Brook Trout" weight=259 min-proficiency=620 from-hour=5 to-hour=10
+    catch "The Lip Trout" weight=1 min-proficiency=950 from-hour=17 to-hour=19 weather="wind" bait="Mast Meal Bait"
+}
+
+water "Lumley's Hall" {
+    location "Lumley's Hall"
+    describe "The springs' overflow lies in the bottom of the fallen hall, black, quiet and deep, with beeches on the rim and no ride to it, and its fish have grown on what the springs bring in."
+    stock-per-day 90
+    named-fish "The Bier Pike"
+    catch "Hall Chub" weight=480 min-proficiency=0
+    catch "Hall Dace" weight=519 min-proficiency=520 from-hour=10 to-hour=15
+    catch "The Bier Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="fog" bait="Grub Cake Bait"
+}
+
+battle {
+    cue "lip-trout-lies-grey-in-the-pool"
+
+    status "work-lip-trout-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-lip-trout-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-trout-lies-grey-in-the-pool" specificity=1
+        telegraph at=12 cue="lip-trout-lies-grey-in-the-pool" specificity=2
+        telegraph at=24 cue="lip-trout-lies-grey-in-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lip-trout-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lip-trout-runs-for-the-lip"
+
+    status "work-lip-trout-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-lip-trout-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-trout-runs-for-the-lip" specificity=1
+        telegraph at=12 cue="lip-trout-runs-for-the-lip" specificity=2
+        telegraph at=24 cue="lip-trout-runs-for-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lip-trout-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "lip-trout-turns-in-the-spray"
+
+    status "work-lip-trout-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-lip-trout-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lip-trout-turns-in-the-spray" specificity=1
+        telegraph at=12 cue="lip-trout-turns-in-the-spray" specificity=2
+        telegraph at=24 cue="lip-trout-turns-in-the-spray" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-lip-trout-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-lip-trout" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-lip-trout-phase-1"
+        ability "work-lip-trout-phase-2"
+        ability "work-lip-trout-phase-3"
+    }
+
+    work-bout "work-lip-trout" kind="line" title="The Lip Trout" worker="work-worker" challenge="work-lip-trout" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lip Trout" {
+        grades 30 50 70 90
+
+        phase "the trout lying grey in the pool above the Notch" ability="work-lip-trout-phase-1" response="work-give-line" cue="lip-trout-lies-grey-in-the-pool" mishap="work-lip-trout-line-fouled"
+
+        phase "the trout running down the brook for the lip" ability="work-lip-trout-phase-2" response="work-turn-the-fish" cue="lip-trout-runs-for-the-lip" mishap="work-lip-trout-line-snagged"
+
+        phase "the trout turning in the spray at the edge" ability="work-lip-trout-phase-3" response="work-strike" cue="lip-trout-turns-in-the-spray" mishap="work-lip-trout-hook-slipped"
+    }
+
+    cue "bier-pike-lifts-out-of-the-dark"
+
+    status "work-bier-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bier-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bier-pike-lifts-out-of-the-dark" specificity=1
+        telegraph at=12 cue="bier-pike-lifts-out-of-the-dark" specificity=2
+        telegraph at=24 cue="bier-pike-lifts-out-of-the-dark" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bier-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bier-pike-rushes-the-black-water"
+
+    status "work-bier-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bier-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bier-pike-rushes-the-black-water" specificity=1
+        telegraph at=12 cue="bier-pike-rushes-the-black-water" specificity=2
+        telegraph at=24 cue="bier-pike-rushes-the-black-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bier-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bier-pike-rolls-at-the-bank"
+
+    status "work-bier-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-bier-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bier-pike-rolls-at-the-bank" specificity=1
+        telegraph at=12 cue="bier-pike-rolls-at-the-bank" specificity=2
+        telegraph at=24 cue="bier-pike-rolls-at-the-bank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bier-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-bier-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-bier-pike-phase-1"
+        ability "work-bier-pike-phase-2"
+        ability "work-bier-pike-phase-3"
+    }
+
+    work-bout "work-bier-pike" kind="line" title="The Bier Pike" worker="work-worker" challenge="work-bier-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bier Pike" {
+        grades 30 50 70 90
+
+        phase "the pike lifting out of the dark water" ability="work-bier-pike-phase-1" response="work-give-line" cue="bier-pike-lifts-out-of-the-dark" mishap="work-bier-pike-line-fouled"
+
+        phase "the pike rushing the length of the hall" ability="work-bier-pike-phase-2" response="work-turn-the-fish" cue="bier-pike-rushes-the-black-water" mishap="work-bier-pike-line-snagged"
+
+        phase "the pike rolling under the roots of the bank" ability="work-bier-pike-phase-3" response="work-strike" cue="bier-pike-rolls-at-the-bank" mishap="work-bier-pike-hook-slipped"
+    }
+}
