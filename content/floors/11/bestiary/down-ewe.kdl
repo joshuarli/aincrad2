@@ -50,8 +50,8 @@ battle {
         cooldown 300
     }
 
-    equipment "down-ewe-head" slot="torso" natural=#true {
-        weapon family="slam" power=3 channel="blunt" hands=0
+    equipment "down-ewe-head" slot="jaws" natural=#true {
+        weapon family="ewe-bunt" power=3 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "down-ewe-file-bunt"
         grants "down-ewe-lamb-charge"

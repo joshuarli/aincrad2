@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The hornet's sting, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A hornet's sting driven from above: one plain jab, quick and small.
+    family "hornet-sting" {
+        ability "hornet-jab"
+    }
+
+    // The abdomen curls under and the sting goes in and out before the buzz has moved.
+    ability "hornet-jab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=13
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=4 channel="pierce"
+    }
+}
+
+text {
+    term "family" "hornet-sting" "hornet's sting"
+    term "ability" "hornet-jab" "jab of the sting"
+    verbs "hornet-sting" family="hornet-sting" {
+        tier 0 "pricked" "grazed"
+        tier 1 "jabbed" "pricked" "stung"
+        tier 2 "jabbed" "pricked" "stung"
+        tier 3 "jabbed" "pricked" "stung"
+        finisher "ran through" "felled"
+    }
+}

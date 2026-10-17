@@ -45,8 +45,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "channel-snake-coils" slot="tail" natural=#true {
-        weapon family="tail" power=5 channel="blunt" hands=0
+    equipment "channel-snake-coils" slot="jaws" natural=#true {
+        weapon family="snake-coil" power=5 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "channel-snake-wading-coil"
         grants "channel-snake-tail-slap"

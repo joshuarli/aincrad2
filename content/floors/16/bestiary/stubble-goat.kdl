@@ -51,8 +51,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "stubble-goat-horns" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="blunt" penetration=100 hands=0
+    equipment "stubble-goat-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=4 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "stubble-goat-horn-lock"
         grants "stubble-goat-rick-butt"

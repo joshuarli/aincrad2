@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The hob's knock, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A bone-handled knocker in a hob's fist: a plain rap on whatever is nearest.
+    family "skep-rapper" {
+        ability "skep-knock"
+    }
+
+    // The knocker is brought down on the nearest head or knuckle with a dry crack.
+    ability "skep-knock" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "skep-rapper" "hob's knock"
+    term "ability" "skep-knock" "rap of the knocker"
+    verbs "skep-rapper" family="skep-rapper" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rapped" "knocked" "thumped"
+        tier 2 "rapped" "knocked" "thumped"
+        tier 3 "rapped" "knocked" "thumped"
+        finisher "struck down" "felled"
+    }
+}

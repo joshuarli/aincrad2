@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The shepherd's crook, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A long crook in a dead hand: a plain rap of the staff and none of its hooking.
+    family "shepherd-crook" {
+        ability "crook-rap"
+    }
+
+    // The crook is swung from the shoulder at the nearest arm or head.
+    ability "crook-rap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "shepherd-crook" "shepherd's crook"
+    term "ability" "crook-rap" "rap of the crook"
+    verbs "shepherd-crook" family="shepherd-crook" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rapped" "struck" "thumped"
+        tier 2 "rapped" "struck" "thumped"
+        tier 3 "rapped" "struck" "thumped"
+        finisher "struck down" "felled"
+    }
+}

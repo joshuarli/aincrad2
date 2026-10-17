@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The wing beats, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Wings beaten into a fighter's face and arms: a plain buffet that stings more than it hurts.
+    family "wing-beat" {
+        ability "wing-flap"
+    }
+
+    // The wings are thrown against the fighter's face and arms in a short flurry.
+    ability "wing-flap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=14
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=850 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "wing-beat" "wing beats"
+    term "ability" "wing-flap" "flap of the wings"
+    verbs "wing-beat" family="wing-beat" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "buffeted" "flapped at" "beat at"
+        tier 2 "buffeted" "flapped at" "beat at"
+        tier 3 "buffeted" "flapped at" "beat at"
+        finisher "struck down" "felled"
+    }
+}

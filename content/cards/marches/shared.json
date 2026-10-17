@@ -424,6 +424,431 @@
         { "id": "legs", "parent": "carapace", "weight": 14, "integrity": 55, "tags": ["leg", "limb"], "vital_share": 350, "severable": false },
         { "id": "tail", "parent": "carapace", "weight": 18, "integrity": 60, "tags": ["tail", "limb"], "vital_share": 600, "severable": true }
       ]
+    },
+    {
+      "card": "weapon-type", "id": "boar-tusk", "name": "boar's tusks", "plural": "boars' tusks", "hands": 1, "reach": "short",
+      "channels": ["pierce"],
+      "identity": "Tusks swung up from low on the head: a plain gore and nothing else, so what a boar does beyond it is its own.",
+      "basic_move": "boar-gore",
+      "moves": ["boar-gore"],
+      "first_floor": 12
+    },
+    {
+      "card": "move", "id": "boar-gore", "name": "gore with the tusks", "known_as": null, "user": "boar-tusk", "kind": "basic",
+      "channel": "pierce", "damage": 1050, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["gored", "ripped at", "hooked"],
+      "description": "The head dips and comes up, and the tusks open whatever stood in the line of it."
+    },
+    {
+      "card": "weapon-type", "id": "badger-claw", "name": "badger's claws", "plural": "badgers' claws", "hands": 1, "reach": "short",
+      "channels": ["slash"],
+      "identity": "Long digging claws that rake and do not much else: the plain rake is all the family grants.",
+      "basic_move": "badger-rake",
+      "moves": ["badger-rake"],
+      "first_floor": 12
+    },
+    {
+      "card": "move", "id": "badger-rake", "name": "raking scratch", "known_as": null, "user": "badger-claw", "kind": "basic",
+      "channel": "slash", "damage": 950, "accuracy": 0, "startup": 8, "active": 2, "recovery": 15, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["raked", "scratched", "tore at"],
+      "description": "The forefeet that dig the sett are put through a fighter's shin in one low rake."
+    },
+    {
+      "card": "weapon-type", "id": "hornet-sting", "name": "hornet's sting", "plural": "hornets' stings", "hands": 1, "reach": "short",
+      "channels": ["pierce"],
+      "identity": "A hornet's sting driven from above: one plain jab, quick and small.",
+      "basic_move": "hornet-jab",
+      "moves": ["hornet-jab"],
+      "first_floor": 12
+    },
+    {
+      "card": "move", "id": "hornet-jab", "name": "jab of the sting", "known_as": null, "user": "hornet-sting", "kind": "basic",
+      "channel": "pierce", "damage": 900, "accuracy": 4, "startup": 7, "active": 2, "recovery": 13, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["jabbed", "pricked", "stung"],
+      "description": "The abdomen curls under and the sting goes in and out before the buzz has moved."
+    },
+    {
+      "card": "weapon-type", "id": "hedger-billhook", "name": "hob's billhook", "plural": "hobs' billhooks", "hands": 1, "reach": "short",
+      "channels": ["slash"],
+      "identity": "A small hooked blade in a hob's hand: a plain chop and nothing of the hedger's craft.",
+      "basic_move": "hedger-chop",
+      "moves": ["hedger-chop"],
+      "first_floor": 12
+    },
+    {
+      "card": "move", "id": "hedger-chop", "name": "short chop with the hook", "known_as": null, "user": "hedger-billhook", "kind": "basic",
+      "channel": "slash", "damage": 1000, "accuracy": 2, "startup": 9, "active": 2, "recovery": 16, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["chopped", "cut", "hacked"],
+      "description": "The hook is brought down from the wrist at the nearest shin, short and quick."
+    },
+    {
+      "card": "weapon-type", "id": "carter-shove", "name": "carter hob's shoulder", "plural": "carter hobs' shoulders", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A heavy shoulder put into a fighter: one plain shove, slow to gather and hard to stay under.",
+      "basic_move": "carter-push",
+      "moves": ["carter-push"],
+      "first_floor": 12
+    },
+    {
+      "card": "move", "id": "carter-push", "name": "shove with the shoulder", "known_as": null, "user": "carter-shove", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": -2, "startup": 10, "active": 2, "recovery": 18, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["shoved", "bumped", "thrust aside"],
+      "description": "The hob puts his weight behind the shoulder and leans, and whoever is in front leans back."
+    },
+    {
+      "card": "weapon-type", "id": "wing-beat", "name": "wing beats", "plural": "wing beats", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "Wings beaten into a fighter's face and arms: a plain buffet that stings more than it hurts.",
+      "basic_move": "wing-flap",
+      "moves": ["wing-flap"],
+      "first_floor": 13
+    },
+    {
+      "card": "move", "id": "wing-flap", "name": "flap of the wings", "known_as": null, "user": "wing-beat", "kind": "basic",
+      "channel": "blunt", "damage": 850, "accuracy": 3, "startup": 7, "active": 2, "recovery": 14, "stamina": 4, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["buffeted", "flapped at", "beat at"],
+      "description": "The wings are thrown against the fighter's face and arms in a short flurry."
+    },
+    {
+      "card": "weapon-type", "id": "proboscis", "name": "moth's proboscis", "plural": "moths' proboscises", "hands": 1, "reach": "medium",
+      "channels": ["blunt"],
+      "identity": "A long coiled tongue let out like a whip: a plain lash and none of a hunter's snares.",
+      "basic_move": "proboscis-flick",
+      "moves": ["proboscis-flick"],
+      "first_floor": 13
+    },
+    {
+      "card": "move", "id": "proboscis-flick", "name": "flick of the proboscis", "known_as": null, "user": "proboscis", "kind": "basic",
+      "channel": "blunt", "damage": 900, "accuracy": 4, "startup": 8, "active": 2, "recovery": 14, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["flicked", "lashed", "tapped"],
+      "description": "The proboscis unrolls and is back in its coil before the sting of it is felt."
+    },
+    {
+      "card": "weapon-type", "id": "snake-coil", "name": "snake's coils", "plural": "snakes' coils", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "The weight of a long body thrown across a fighter: a plain slap with the tail and nothing that holds.",
+      "basic_move": "coil-slap",
+      "moves": ["coil-slap"],
+      "first_floor": 13
+    },
+    {
+      "card": "move", "id": "coil-slap", "name": "slap of the coil", "known_as": null, "user": "snake-coil", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["slapped", "whipped", "lashed"],
+      "description": "The tail is brought round in a short arc and slapped across the legs."
+    },
+    {
+      "card": "weapon-type", "id": "newt-tail", "name": "newt's tail", "plural": "newts' tails", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A flat swimming tail swung at a fighter's legs: a plain flick, weak and quick.",
+      "basic_move": "newt-tail-flick",
+      "moves": ["newt-tail-flick"],
+      "first_floor": 13
+    },
+    {
+      "card": "move", "id": "newt-tail-flick", "name": "flick of the tail", "known_as": null, "user": "newt-tail", "kind": "basic",
+      "channel": "blunt", "damage": 850, "accuracy": 0, "startup": 8, "active": 2, "recovery": 14, "stamina": 4, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["flicked", "slapped", "swished at"],
+      "description": "The flat tail is swung out from the hunch of the body and back again."
+    },
+    {
+      "card": "weapon-type", "id": "pecking-beak", "name": "pecking beak", "plural": "pecking beaks", "hands": 1, "reach": "short",
+      "channels": ["pierce", "slash"],
+      "identity": "A hard beak that stabs at a hand or a face: a plain peck and nothing that takes an eye.",
+      "basic_move": "carrion-peck",
+      "moves": ["carrion-peck"],
+      "first_floor": 15
+    },
+    {
+      "card": "move", "id": "carrion-peck", "name": "peck of the beak", "known_as": null, "user": "pecking-beak", "kind": "basic",
+      "channel": "pierce", "damage": 950, "accuracy": 2, "startup": 8, "active": 2, "recovery": 14, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["pecked", "stabbed", "struck at"],
+      "description": "The beak is driven at a hand or a face in one short stab and drawn back."
+    },
+    {
+      "card": "weapon-type", "id": "skep-rapper", "name": "hob's knock", "plural": "hobs' knocks", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A bone-handled knocker in a hob's fist: a plain rap on whatever is nearest.",
+      "basic_move": "skep-knock",
+      "moves": ["skep-knock"],
+      "first_floor": 15
+    },
+    {
+      "card": "move", "id": "skep-knock", "name": "rap of the knocker", "known_as": null, "user": "skep-rapper", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["rapped", "knocked", "thumped"],
+      "description": "The knocker is brought down on the nearest head or knuckle with a dry crack."
+    },
+    {
+      "card": "weapon-type", "id": "mandible-grind", "name": "beetle's mandibles", "plural": "beetles' mandibles", "hands": 1, "reach": "short",
+      "channels": ["slash", "pierce"],
+      "identity": "Jaws that nip and grind: a plain nip and none of a clamp that holds.",
+      "basic_move": "mandible-nip",
+      "moves": ["mandible-nip"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "mandible-nip", "name": "nip of the mandibles", "known_as": null, "user": "mandible-grind", "kind": "basic",
+      "channel": "slash", "damage": 900, "accuracy": -2, "startup": 8, "active": 2, "recovery": 15, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["nipped", "gnawed", "clipped"],
+      "description": "The mandibles open and shut on whatever is nearest and open again."
+    },
+    {
+      "card": "weapon-type", "id": "raptor-talon", "name": "raptor's talons", "plural": "raptors' talons", "hands": 1, "reach": "short",
+      "channels": ["pierce"],
+      "identity": "Hooked talons let down on a fighter from above: a plain grab that closes and lets go, and no hold.",
+      "basic_move": "talon-grab",
+      "moves": ["talon-grab"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "talon-grab", "name": "grab of the talons", "known_as": null, "user": "raptor-talon", "kind": "basic",
+      "channel": "pierce", "damage": 1000, "accuracy": 4, "startup": 8, "active": 2, "recovery": 15, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["clutched", "raked", "struck"],
+      "description": "The talons are let down and shut on a shoulder or a scalp, and the owl is gone up again."
+    },
+    {
+      "card": "weapon-type", "id": "ox-tread", "name": "ox's shoulder and tread", "plural": "oxen's shoulders and treads", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "The shoulder and the great hoof of a draught beast: a plain barge and none of a trampling.",
+      "basic_move": "ox-barge",
+      "moves": ["ox-barge"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "ox-barge", "name": "barge of the shoulder", "known_as": null, "user": "ox-tread", "kind": "basic",
+      "channel": "blunt", "damage": 1100, "accuracy": -4, "startup": 11, "active": 2, "recovery": 20, "stamina": 7, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["barged", "shouldered", "trod on"],
+      "description": "The ox swings its shoulder into the fighter and leans on it as it would on a yoke."
+    },
+    {
+      "card": "weapon-type", "id": "butting-horn", "name": "butting horns", "plural": "butting horns", "hands": 1, "reach": "short",
+      "channels": ["blunt", "pierce"],
+      "identity": "Short horns carried on a lowered head: a plain butt and no charge.",
+      "basic_move": "horn-butt",
+      "moves": ["horn-butt"],
+      "first_floor": 11
+    },
+    {
+      "card": "move", "id": "horn-butt", "name": "butt of the horns", "known_as": null, "user": "butting-horn", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["butted", "knocked", "nudged"],
+      "description": "The head is lowered and brought up under the fighter's ribs."
+    },
+    {
+      "card": "weapon-type", "id": "thresher-flail", "name": "hob's flail", "plural": "hobs' flails", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A short flail swung one-handed: a plain flick of the swingle and none of a thresher's rounds.",
+      "basic_move": "flail-flick",
+      "moves": ["flail-flick"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "flail-flick", "name": "flick of the swingle", "known_as": null, "user": "thresher-flail", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": -2, "startup": 9, "active": 2, "recovery": 17, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["flicked", "rapped", "cracked"],
+      "description": "The swingle is whipped round on its strap and cracked against the arm or the head."
+    },
+    {
+      "card": "weapon-type", "id": "miller-pick", "name": "miller hob's pick", "plural": "miller hobs' picks", "hands": 1, "reach": "short",
+      "channels": ["pierce"],
+      "identity": "A small iron pick that dresses stone: a plain prod and no more.",
+      "basic_move": "pick-prod",
+      "moves": ["pick-prod"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "pick-prod", "name": "prod with the pick", "known_as": null, "user": "miller-pick", "kind": "basic",
+      "channel": "pierce", "damage": 950, "accuracy": 4, "startup": 9, "active": 2, "recovery": 15, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["prodded", "picked", "pricked"],
+      "description": "The pick is jabbed short at an open place in the guard."
+    },
+    {
+      "card": "weapon-type", "id": "scarecrow-pole", "name": "scarecrow's pole", "plural": "scarecrows' poles", "hands": 1, "reach": "medium",
+      "channels": ["blunt"],
+      "identity": "The pole a scarecrow is hung on, swung in the stiff arms of its wearer: a plain thrust and nothing more.",
+      "basic_move": "pole-thrust",
+      "moves": ["pole-thrust"],
+      "first_floor": 16
+    },
+    {
+      "card": "move", "id": "pole-thrust", "name": "thrust of the pole", "known_as": null, "user": "scarecrow-pole", "kind": "basic",
+      "channel": "blunt", "damage": 950, "accuracy": -2, "startup": 10, "active": 2, "recovery": 18, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["thrust", "struck", "jabbed at"],
+      "description": "The crosspole is swung stiffly forward on its post and meets a fighter in the chest."
+    },
+    {
+      "card": "weapon-type", "id": "bearer-cross", "name": "bearer's cross", "plural": "bearers' crosses", "hands": 1, "reach": "medium",
+      "channels": ["blunt"],
+      "identity": "The long crossed staff a bearer carried: a plain swing of the staff and no hooking.",
+      "basic_move": "cross-swing",
+      "moves": ["cross-swing"],
+      "first_floor": 19
+    },
+    {
+      "card": "move", "id": "cross-swing", "name": "swing of the cross", "known_as": null, "user": "bearer-cross", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 10, "active": 2, "recovery": 18, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["swung at", "struck", "rapped"],
+      "description": "The staff is swung round in one flat arc, the crosspiece leading."
+    },
+    {
+      "card": "weapon-type", "id": "shepherd-crook", "name": "shepherd's crook", "plural": "shepherds' crooks", "hands": 1, "reach": "medium",
+      "channels": ["blunt"],
+      "identity": "A long crook in a dead hand: a plain rap of the staff and none of its hooking.",
+      "basic_move": "crook-rap",
+      "moves": ["crook-rap"],
+      "first_floor": 11
+    },
+    {
+      "card": "move", "id": "crook-rap", "name": "rap of the crook", "known_as": null, "user": "shepherd-crook", "kind": "basic",
+      "channel": "blunt", "damage": 1000, "accuracy": 0, "startup": 10, "active": 2, "recovery": 18, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["rapped", "struck", "thumped"],
+      "description": "The crook is swung from the shoulder at the nearest arm or head."
+    },
+    {
+      "card": "weapon-type", "id": "shearer-knife", "name": "shearer's knife", "plural": "shearers' knives", "hands": 1, "reach": "short",
+      "channels": ["slash"],
+      "identity": "A short knife in a dead hand: a plain cut and none of a shearer's skill.",
+      "basic_move": "shear-cut",
+      "moves": ["shear-cut"],
+      "first_floor": 11
+    },
+    {
+      "card": "move", "id": "shear-cut", "name": "short cut with the knife", "known_as": null, "user": "shearer-knife", "kind": "basic",
+      "channel": "slash", "damage": 950, "accuracy": 0, "startup": 8, "active": 2, "recovery": 15, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["cut", "slit", "sliced"],
+      "description": "The knife is drawn across the nearest wrist or throat in one short cut."
+    },
+    {
+      "card": "weapon-type", "id": "tallyman-mace", "name": "tallyman's mace", "plural": "tallymen's maces", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A short iron-bound tally club: a plain blow and none of a count.",
+      "basic_move": "tally-blow",
+      "moves": ["tally-blow"],
+      "first_floor": 11
+    },
+    {
+      "card": "move", "id": "tally-blow", "name": "blow with the tally club", "known_as": null, "user": "tallyman-mace", "kind": "basic",
+      "channel": "blunt", "damage": 1050, "accuracy": 0, "startup": 10, "active": 2, "recovery": 18, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["struck", "knocked", "clubbed"],
+      "description": "The club comes down in one flat blow on the nearest shoulder."
+    },
+    {
+      "card": "weapon-type", "id": "digger-axe", "name": "digger's axe", "plural": "diggers' axes", "hands": 1, "reach": "short",
+      "channels": ["pierce"],
+      "identity": "A grave-digger's hooked axe: a plain chop and none of the pit's opening.",
+      "basic_move": "digger-chop",
+      "moves": ["digger-chop"],
+      "first_floor": 19
+    },
+    {
+      "card": "move", "id": "digger-chop", "name": "chop with the axe", "known_as": null, "user": "digger-axe", "kind": "basic",
+      "channel": "pierce", "damage": 1000, "accuracy": 0, "startup": 9, "active": 2, "recovery": 17, "stamina": 6, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["chopped", "hooked", "struck"],
+      "description": "The axe is dropped on a fighter's arm or shoulder and pulled back."
+    },
+    {
+      "card": "weapon-type", "id": "dead-clutch", "name": "dead hands", "plural": "dead hands", "hands": 1, "reach": "short",
+      "channels": ["blunt", "pierce"],
+      "identity": "Hands and arms of the dead that close on a fighter: a plain clutch and nothing that rises from below.",
+      "basic_move": "dead-clutch-grab",
+      "moves": ["dead-clutch-grab"],
+      "first_floor": 19
+    },
+    {
+      "card": "move", "id": "dead-clutch-grab", "name": "clutch of the hands", "known_as": null, "user": "dead-clutch", "kind": "basic",
+      "channel": "blunt", "damage": 900, "accuracy": 2, "startup": 9, "active": 2, "recovery": 17, "stamina": 5, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["clutched", "seized", "grasped"],
+      "description": "The arms reach out stiffly and close on a sleeve or a wrist."
+    },
+    {
+      "card": "weapon-type", "id": "ewe-bunt", "name": "ewe's head", "plural": "ewes' heads", "hands": 1, "reach": "short",
+      "channels": ["blunt"],
+      "identity": "A hard head with no horn on it: a plain bunt and no charge.",
+      "basic_move": "ewe-nudge",
+      "moves": ["ewe-nudge"],
+      "first_floor": 11
+    },
+    {
+      "card": "move", "id": "ewe-nudge", "name": "bunt of the head", "known_as": null, "user": "ewe-bunt", "kind": "basic",
+      "channel": "blunt", "damage": 850, "accuracy": 0, "startup": 9, "active": 2, "recovery": 16, "stamina": 4, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null, "verbs": ["bunted", "butted", "nudged"],
+      "description": "The ewe puts her poll to the fighter's knee and shoves."
     }
   ]
 }

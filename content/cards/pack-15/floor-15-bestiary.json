@@ -2117,7 +2117,7 @@
         {
           "id": "heath-coiler-coil",
           "name": "coil",
-          "type": "tail",
+          "type": "snake-coil",
           "power": 7,
           "channel": "blunt",
           "accuracy": -2,
@@ -2372,7 +2372,7 @@
         {
           "id": "cinder-crow-beak",
           "name": "beak",
-          "type": "beak",
+          "type": "pecking-beak",
           "power": 5,
           "channel": "pierce",
           "accuracy": 2,
@@ -2696,7 +2696,7 @@
         {
           "id": "skep-hob-pot",
           "name": "smoke pot",
-          "type": "mace",
+          "type": "skep-rapper",
           "power": 6,
           "channel": "blunt",
           "accuracy": 0,

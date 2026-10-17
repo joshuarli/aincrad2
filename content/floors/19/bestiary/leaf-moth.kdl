@@ -49,8 +49,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "leaf-moth-wings" slot="torso" natural=#true {
-        weapon family="slam" power=2 channel="blunt" hands=0
+    equipment "leaf-moth-wings" slot="jaws" natural=#true {
+        weapon family="wing-beat" power=2 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-46
         grants "leaf-moth-face-drop"
         grants "leaf-moth-scale-shake"

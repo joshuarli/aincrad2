@@ -333,7 +333,7 @@
         {
           "id": "cross-bearer-cross",
           "name": "cross",
-          "type": "staff",
+          "type": "bearer-cross",
           "power": 8,
           "channel": "blunt",
           "accuracy": 0,
@@ -423,7 +423,7 @@
         {
           "id": "grave-digger-spade",
           "name": "spade",
-          "type": "hand-axe",
+          "type": "digger-axe",
           "power": 7,
           "channel": "pierce",
           "accuracy": 0,
@@ -515,7 +515,7 @@
         {
           "id": "litter-dead-hands",
           "name": "scorched hands",
-          "type": "slam",
+          "type": "dead-clutch",
           "power": 6,
           "channel": "blunt",
           "accuracy": 2,
@@ -605,7 +605,7 @@
         {
           "id": "grave-keener-hands",
           "name": "nails",
-          "type": "slam",
+          "type": "dead-clutch",
           "power": 3,
           "channel": "pierce",
           "accuracy": 0,
@@ -855,7 +855,7 @@
         {
           "id": "grave-boar-tusks",
           "name": "tusks",
-          "type": "tusk",
+          "type": "boar-tusk",
           "power": 8,
           "channel": "pierce",
           "accuracy": 0,
@@ -1034,7 +1034,7 @@
         {
           "id": "leaf-moth-wings",
           "name": "wings",
-          "type": "slam",
+          "type": "wing-beat",
           "power": 2,
           "channel": "blunt",
           "accuracy": 4,

@@ -52,8 +52,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "grave-digger-spade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hand-axe" power=6 channel="pierce" penetration=150 hands=1 block=6
+    equipment "grave-digger-spade" slot="jaws" natural=#true {
+        weapon family="digger-axe" power=6 channel="pierce" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "grave-digger-open-the-pit"
         grants "grave-digger-lip-strike"
@@ -78,8 +78,8 @@ battle {
         attribute "experience" 20
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
+        natural "grave-digger-spade"
         natural "grave-digger-hide"
-        carries "grave-digger-spade"
         ability "advance"
     }
 }

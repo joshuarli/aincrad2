@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The digger's axe, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A grave-digger's hooked axe: a plain chop and none of the pit's opening.
+    family "digger-axe" {
+        ability "digger-chop"
+    }
+
+    // The axe is dropped on a fighter's arm or shoulder and pulled back.
+    ability "digger-chop" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=17
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="pierce"
+    }
+}
+
+text {
+    term "family" "digger-axe" "digger's axe"
+    term "ability" "digger-chop" "chop with the axe"
+    verbs "digger-axe" family="digger-axe" {
+        tier 0 "pricked" "grazed"
+        tier 1 "chopped" "hooked" "struck"
+        tier 2 "chopped" "hooked" "struck"
+        tier 3 "chopped" "hooked" "struck"
+        finisher "ran through" "felled"
+    }
+}

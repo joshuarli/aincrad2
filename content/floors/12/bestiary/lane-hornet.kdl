@@ -46,8 +46,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "lane-hornet-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=150 hands=0
+    equipment "lane-hornet-sting" slot="jaws" natural=#true {
+        weapon family="hornet-sting" power=4 channel="pierce" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
         grants "lane-hornet-plunging-sting"
         grants "lane-hornet-chasing-stings"

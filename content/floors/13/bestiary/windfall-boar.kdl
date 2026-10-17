@@ -53,8 +53,8 @@ battle {
         cooldown 200
     }
 
-    equipment "windfall-boar-tusks" slot="tusks" natural=#true {
-        weapon family="tusk" power=6 channel="pierce" penetration=150 hands=0
+    equipment "windfall-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-53
         grants "windfall-boar-veering-charge"
         grants "windfall-boar-sour-gore"

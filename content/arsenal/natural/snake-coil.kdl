@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The snake's coils, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The weight of a long body thrown across a fighter: a plain slap with the tail and nothing that holds.
+    family "snake-coil" {
+        ability "coil-slap"
+    }
+
+    // The tail is brought round in a short arc and slapped across the legs.
+    ability "coil-slap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "snake-coil" "snake's coils"
+    term "ability" "coil-slap" "slap of the coil"
+    verbs "snake-coil" family="snake-coil" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "slapped" "whipped" "lashed"
+        tier 2 "slapped" "whipped" "lashed"
+        tier 3 "slapped" "whipped" "lashed"
+        finisher "struck down" "felled"
+    }
+}
