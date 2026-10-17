@@ -310,7 +310,8 @@ names which branch it holds and what the country did to it.
 | Weasels and otters | 12, 21 to 23, 29 to 31, 48, 57, 61, 92, 93 | long, low and quick; the den at the water's edge or the hedge foot | what the water or hedge holds, and how much fur is worth |
 | Frogs and newts | 14, 17, 22, 24, 29, 32, 33, 37, 38, 45, 60, 76, 87, 92 | wet skin, the leap and the tongue | the pool, and what the skin carries |
 | Gnawers and swarms | 16, 21, 26, 28, 41, 48, 50, 57, 59, 63, 70, 88, 92 | numbers: a few are nothing and a year of them is a country | what they strip: grain, bark, rope, timber |
-| Mantises | 20, 47, 92, 95 | stillness, then the strike with both forelimbs | what they pass for: leaf, bark or flower |
+| Mantises | 8, 20, 47, 92, 95 | stillness, then the strike with both forelimbs | what they pass for: leaf, bark or flower |
+| Hobs | 12, 15, 16, 17 | small house-folk, one office each, no rank | what the country asked them to keep: a hedge, a skep, a mill, a still |
 | Herd grazers | 21, 22, 28 to 31, 39, 41, 43, 53, 60, 82, 88, 93 | the herd, and the old one that stands apart | size, what they browse, whether anything follows them |
 | Bears | 23, 29, 31, 44, 55, 60, 74, 93, 96 | weight, the stand on hind legs, the long memory of a place to feed | what they eat: fish, honey, carrion, grass |
 | Giants | 25, 93 | a people of great size, the thrown stone, rank by height | what they herd or keep, and whether they hold a wall |
