@@ -194,6 +194,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 
 (one line per judgment call: the call and why)
 
+- 2026-10-16: sketches asked one piece under two ids (doctrine `lurk` and `lurker`; natural weapon `tongue` and `lash`, where `lash` already exists as a whip; body plan `amphibian` and `frog`). Canonical ids: `lurk`, `tongue`, `amphibian`; the shared-pieces step uses them and the sketches are edited to match when their stratum's shared lane runs.
 - 2026-10-16: FND-2 found the card pipeline cannot yet take a new floor (closed lists of weapon types, natural weapons, doctrines and creature kinds; hand-kept statuses and body plans; a floor needs an arsenal `floor` card). Added item PIPE-1 (crates/cards) and held the Marches shared-pieces cards and FLA-11's cards until it merges; BOOK-11 and the sketches are prose and go ahead. Floors 2 to 10 keep six labyrinth levels in the checker (their cards have six); floors 11 to 100 ask for three.
 - 2026-10-16: OST-1 followed the spine's company count (voices drop at the eight stopper floors), not 'one fewer per stratum'; kept `g-battle-victory` as a sting although the battle pack has no victory encounter kind; the album is 848 tracks (48 global).
 - 2026-10-16: a commit `begin` landed on `ascent-content` before G0 and holds the planning docs; kept, history is not rewritten.
