@@ -14,7 +14,7 @@ written from here, and this page keeps the design reasons they will not state.
 The ninety-eighth floor is a disc of grey limestone under a thin brown loam, and the household laid it out as a wheel. At the middle is
 the Key Yard, a cobbled court with the Feed Tower on its west side and on its east a slender brick pier that goes straight up to the roof.
 Round it lie six courts like slices of a cake, each walled in brick and ringed by its own moat, and between every two runs a walled lane,
-a Spoke, from the Key Yard out to the Round. The Round is the road that goes right round the floor outside the moats, set with granite
+a Spoke, from the Key Yard out to the Outer Way. The Outer Way is the road that goes right round the floor outside the moats, set with granite
 setts and laid with a skin of straw trodden to a mat. Outside it, at the rim, runs the Keeper's Gallery, a raised walk on the backs of the
 court walls, roofed in rye thatch whose eaves hang out over the drop. Nothing was planned to be seen from outside. The plan was made to be
 walked by a keeper with a bucket, and the keeper's steps are still the shape of the floor.
@@ -28,13 +28,13 @@ to **the Pipe Basin**, a lead-lined stone cistern in a kerbed bay at the Pier's 
 rain, and the Basin is never still. From it lead mains run out under the Spokes, one to each court, and fill the moats, which are
 brick-lined, a boat's length wide and deeper than a man. Each moat has a notched post at its bridge-head, and the posts tell whether it has
 rained on the palace: a day or two after rain has fallen somewhere above, every moat rises a hand, and the Feeding House knows it before
-anyone has seen a cloud. The moats overflow into **the Ring Drain**, a brick conduit under the Round, which runs in along the Basking Court's
+anyone has seen a cloud. The moats overflow into **the Ring Drain**, a brick conduit under the Outer Way, which runs in along the Basking Court's
 Spoke, under the court's floors, which are heated by flues from the Lamp Store and are warm to the hand, to **the Drop Vault**: a vault with
 three grated drops in its floor through which the water falls through the roof to 97. It leaves brown and warm and tasting of straw and of
 animal, and the Drop Vault is the only place on the floor where a person can hear the fountains of the court below.
 
 **Rim, middle, core.** The rim is the Keeper's Gallery, bright and windy, open to the cloud on one side and to the dens and the backs of the
-courts on the other. The middle is the six courts and their moats, the Spokes and the Round: the Long Cages, the Basking Court, the Snake
+courts on the other. The middle is the six courts and their moats, the Spokes and the Outer Way: the Long Cages, the Basking Court, the Snake
 House, the Goat Lawn with its Warren and Hen Run, the Feeder Ponds and the Dung Yard; with them the Feeding House and the Receiving Yard,
 which the stair from 97 comes up into. The core is the Key Yard, dim and still, with the roof close over it and the Pier going up into the dark.
 
@@ -49,7 +49,7 @@ long moan begins, and when it dies the Long Cages cough again. The Snake House m
 out the other side. There is always one voice calling, and the Feeding House tells the time by it, so that a cough heard out of its turn is
 the news of the day. A stranger takes a week to stop turning his head.
 
-**Underfoot** is five grounds. The setts of the Round, slick with trodden straw when it is wet. The round cobbles of the Key Yard, with a
+**Underfoot** is five grounds. The setts of the Outer Way, slick with trodden straw when it is wet. The round cobbles of the Key Yard, with a
 gutter to the Basin's overflow. The lawns, a close turf of rye and clover cropped by goats. The Gallery's oak boards, silvered, soft where
 the thatch drips. And the heaps of the Dung Yard, crusted over and hollow beneath, steaming in the cold half of the year.
 
@@ -63,13 +63,13 @@ far end of the walk beyond, small and dark against the cloud, something is pacin
 
 **What falls from above.** Feathers. They come down singly out of the aviary on 99, a few every hour through the day and no two alike: a long
 barred primary, a flat brown covert, a blue-green one with an eye in it, a scrap of white down, a tail feather as long as a sword. They land
-on the thatch and on the Round and float on the moats. The first one up in the morning goes out with a bucket, and there are never fewer than
+on the thatch and on the Outer Way and float on the moats. The first one up in the morning goes out with a bucket, and there are never fewer than
 a score. The Feeding House pins the day's best to a board in the Cutting Room and puts the rest in the quill bin. Nothing on 98 grows such a
 feather, and a child of the House learns from them the first true thing about the floor above, which is that its birds are of every kind.
 
 **What goes over the rim.** Shed hair and straw. The cats and the ape cast their coats in tufts, tawny, striped, spotted, black, grey, coarse and
 fine, and the wind off the Gallery lifts them, and takes the loose straw out of the thatch's eaves with them, and they go over the lip onto 97.
-What the wind does not take, the carriers sweep from the Round into sacks and take down the stair.
+What the wind does not take, the carriers sweep from the Outer Way into sacks and take down the stair.
 
 **The night.** By day the floor belongs to the goats on the Goat Lawn, the lizard-men in the Basking Court, the ape in the Key Yard and the cats in
 their cages. At dusk the Feeding House draws its door and keeps its hatch open, since tea is sold all night. The goats go up the feed ramp
@@ -96,17 +96,17 @@ of a lamp, the lid of a basket, the sound of a voice, the ring of keys, the walk
 ## The places
 
 Places here are named for the household duty they served. The Feeding House fed the beasts; the Cutting Room is where meat was cut up; the
-Receiving Yard is where a new beast was landed from its crate; the Key Yard is where the keys were hung; the Round is the road a keeper
+Receiving Yard is where a new beast was landed from its crate; the Key Yard is where the keys were hung; the Outer Way is the road a keeper
 walked at one pace. The people are some thirty, of five households, who came up the Mausoleum stair from the Sculptors' Lodge of 97 for the
 dung trade, and they keep the Feeding House. They say they are its household. There are four tasks in the House, the cutter's, the stoker's,
 the carrier's and the dungman's, and they go round the households by the week; nobody ranks anybody, and whoever has the cleaver speaks for
 the House to a stranger and hangs it back on its hook. Nearly everything they eat and wear is carried up.
 
-**The Feeding House** stands between the Receiving Yard and the Round, on the south side of the floor, for three reasons. The stair from 97
-comes up in the Receiving Yard, a walled paved court with a door to the Round, so that everything carried up the castle arrives at the
+**The Feeding House** stands between the Receiving Yard and the Outer Way, on the south side of the floor, for three reasons. The stair from 97
+comes up in the Receiving Yard, a walled paved court with a door to the Outer Way, so that everything carried up the castle arrives at the
 House's step. The Pipe Basin's main for the south moat runs under the south Spoke and past the House's wall, so that the House has a tap of
-its own on the first reach of it. And the Dung Yard, downwind to the east, sends its trade out by the Round and stops at the House's door,
-so that all that goes in and out of the floor passes it. It is a long low house of brick under slate, its gable to the Round. **The Cutting
+its own on the first reach of it. And the Dung Yard, downwind to the east, sends its trade out by the Outer Way and stops at the House's door,
+so that all that goes in and out of the floor passes it. It is a long low house of brick under slate, its gable to the Outer Way. **The Cutting
 Room** is the front room, floored and tabled in white marble from 97, with a pegboard for the day's feathers and a cold cellar below,
 where the year's ice lies in straw. The cutter cuts the day's joint there with a cleaver, a saw and a hook, at the hour the Pier's shadow lies
 across the doorway of the Receiving Cage; the bell on the Feed Tower is rung once by its long rope, and the hatch opens. **The Copper
@@ -144,7 +144,7 @@ baskets stand in rows on the floor and a reed pipe hangs on a nail by the door. 
 the goats the household kept to give the cats their meat live, with **the Warren**, a bank of burrows in the moat's brick backing, and **the
 Hen Run**, a run of low sheds for fowl. **The Feeder Ponds** are three stone ponds behind the Hen Run where fish were kept live for the lizard-men's
 table. **The Dung Yard** is the household's trade and the House's: a walled yard of seven heaps, the manure of every beast the court ever
-held and the bedding with it, forked over by the dungman each week and carried out by the Round in baskets.
+held and the bedding with it, forked over by the dungman each week and carried out by the Outer Way in baskets.
 
 **The Keeper's Gallery** is the raised walk that runs round most of the rim on the backs of the court walls. It is roofed in rye thatch with
 eaves that overhang the drop, because the keepers walked it in all weathers, and a cage's back trap gave on it, so a keeper could feed from
@@ -351,7 +351,7 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   water comes in by lead from a roof.
 - **Canon.** Nothing: floor 98 has no place in the source, and Beastmaster's Court is the stratum's name.
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the trade are as it gives them. The book
-  adds the wheel of six courts, the Spokes, the Round, the Pipe Pier and Pipe Basin; the Ring Drain and the Drop Vault; the Key Room, the Winch Walk, the
+  adds the wheel of six courts, the Spokes, the Outer Way, the Pipe Pier and Pipe Basin; the Ring Drain and the Drop Vault; the Key Room, the Winch Walk, the
   Tiger Gate and the Long Hundred; the near forepaw as the tiger's part; the Short Cages' leopard and the Rattle's Lamp Handlers; the Feed Goat, Court
   Rabbit and Feed Fowl as feed animals and the Bran Rat and Bin Sparrow; the dung, the flower and the fish; and the goods and their directions. It
   puts the Ape Walk inside the Key Yard where the sketch makes the ape's court of the whole floor, puts the Gallery Tiger on the last hundred paces of the

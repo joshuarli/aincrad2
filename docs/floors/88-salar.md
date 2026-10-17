@@ -182,7 +182,7 @@ The **Wool Camp** stands at the Isle's foot on its north face, where the Fringe 
 shearers and spinners, in low houses of rubble and salt block under the rock, with the pens beside them, walls of the Isle's
 rubble waist-high round a yard of trampled peat, and the **Beds** behind, walled plots of Fringe peat dressed with llama dung
 and cave guano, where the quinoa and the frost potato grow. The Camp keeps the llamas. It does not keep the vicuñas; it waits
-for them. Every second year, in the cold weeks, the Camp drives the herd in the **Round**: the Camp and the town's walkers in a
+for them. Every second year, in the cold weeks, the Camp drives the herd in the **Closing**: the Camp and the town's walkers in a
 line across the Fringe, hung with rag on cord, closing slowly on the pens, with the stud trotting a ring round the line and the
 herd bolting before him into the mouth. A vicuña is shorn, marked on the ear and let out by the far gate the same day. The
 Camp's spinners spin the fleece and its weavers weave it on backstrap looms of bone, a cloth finer than anything else in the
@@ -411,7 +411,7 @@ where the road was. That is all Lipside holds of it.
 - The oldest cushion on the Isle, and what the Crystal Room's crystals grew from.
 - Where the Camp's first llamas were bought; the herders say they came up in baskets and do not say from where.
 - Why the Lake Flamingo comes, and where it goes.
-- The old stud of the herd, who has stood apart on the Fringe longer than any herder remembers, and whom the Round has
+- The old stud of the herd, who has stood apart on the Fringe longer than any herder remembers, and whom the Closing has
   never closed on.
 - What lies under the pan: the brine mud is deeper than a pole.
 
@@ -429,7 +429,7 @@ where the road was. That is all Lipside holds of it.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the Heave,
   the Main Lane, the Staff's place on it, the Eyes and the Soft, the Isle Seeps, the Fringe and its pools, the Cap, the Frame, the
   Gauge and the sixths, the Ice Pans and the two freezes, the walkers, the three levels of the tower, the Isle Viscacha and Lake
-  Flamingo as game, the dead cushion as the one fuel, bristlecone as the one timber, the Round, and the goods and their
+  Flamingo as game, the dead cushion as the one fuel, bristlecone as the one timber, the Closing, and the goods and their
   directions. The sketch roosts the Lip Condor on the face of the Lip; the book has it roost on the ledge above the Open Stair,
   the tower's last flight, because a floor boss keeps the way up, and calls it the Lip Condor for the Lip where it feeds on the
   cold's dead. The sketch's trade row lists block salt, vicuña wool, felt and rock-islet fuel; the book keeps all of it and
