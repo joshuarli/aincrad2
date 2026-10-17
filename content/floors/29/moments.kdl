@@ -14,7 +14,7 @@ moment "Snow that melts on the spruce" {
 
 moment "Lichen over the rim" {
     title "Lichen over the rim"
-    describe "In the spring gales the north wind tears tangles of beard lichen from the spruce and carries them over the south rim, grey-green, turning slowly as they go. The edge is hung with the ones the wind has not yet taken."
+    describe "Tangles of beard lichen come sailing over the south rim on the spring wind, grey-green and turning slowly, snatched off spruce far up the floor. More hang from the last spruce at the edge, waiting their turn."
     location "Boardwalk's End"
     occasion "vista"
     flavour "wonder"
@@ -85,14 +85,14 @@ moment "The beards do not move" {
     notice 350
 }
 
-moment "A skin on the last pool" {
-    title "A skin on the last pool"
-    describe "On the morning after a hard frost the last pool wears a skin of ice thin as a paring and the board over it is white; the flies are gone and the whine has stopped. A plate of ice at the notch bends, breaks and slides over."
+moment "The river in the cloud" {
+    title "The river in the cloud"
+    describe "Below the last board the cloud thins for the length of a breath and shows the first mile of a brown river wandering across a plain, small and slow as a dropped cord. Then the cloud closes over it again and the board hangs over nothing."
     location "Boardwalk's End"
     occasion "vista"
     flavour "stillness"
     condition "inspired-stillness"
-    hours 5 8
+    hours 8 16
     days 28 65535
     notice 350
 }
@@ -133,14 +133,14 @@ moment "Moose at the Salt Hole" {
     notice 350
 }
 
-moment "Veils on the cart's tongue" {
-    title "Veils on the cart's tongue"
-    describe "At first tea every horsehair veil in the town is hung on the tongue of the first cart where it stands up out of the street, and by the time the cups are empty the tongue wears a hundred and sways with them."
+moment "Against the hub" {
+    title "Against the hub"
+    describe "A carrier come in off the night crossing sits with his back to the hub of the cart's far wheel, which stands in the common room of the Sunk Wheel as a pillar, and lifts his horsehair veil off his face and folds it on his knee. The smudge beside his bunk smoulders on, and the iron of the hub is worn bright at the height of a shoulder."
     location "Cartfast"
     occasion "walk"
     flavour "delight"
     condition "inspired-delight"
-    hours 6 10
+    hours 5 9
     days 49 65535
     notice 350
 }
@@ -320,7 +320,7 @@ moment "The last board" {
 
 moment "Six poles on the roof" {
     title "Six poles on the roof"
-    describe "The first six who are ready after the quiet walk up the way to Flyyear with spruce poles on their backs and lay them across the roof of the lean-to one by one, and the trapping year begins behind them."
+    describe "Six who are ready walk up the way to Flyyear with spruce poles on their backs and lay them across the roof of the lean-to one by one. Under the poles are six bunks, black with old smoke at the open end."
     location "Flyyear"
     occasion "evening"
     flavour "resolve"
