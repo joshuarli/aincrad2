@@ -1,0 +1,593 @@
+{
+ "part": "floor-20-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "escotts-stand",
+   "name": "Escott's Stand",
+   "floor": 20,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "The oldest cork oaks on the floor stand in open order on wide turf cropped to a lawn, the trunks of the last three summers orange and red nearest the Yard and the older ones copper, bronze and brown behind them, each with one white figure; the wind never drops, and beyond the rail of oak poles at the lip the cloud lies bright as a sheet.",
+   "connects": [
+    {
+     "to": "lorimer-s-corkyard",
+     "minutes": 15
+    },
+    {
+     "to": "pelhams-mast",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "bark-mantis",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 30
+    },
+    {
+     "monster": "oak-hornet",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "oak-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "acorn-jay",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 15
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "pelhams-mast",
+   "name": "Pelham's Mast",
+   "floor": 20,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "Holm oaks lopped into round heads stand a long stride apart over drifts of acorn, cup and husk as loose as shingle, and the grass between is torn into rooted patches where the droves have been; the sun comes in below the crowns in long bars, and somewhere on the floor, at every hour, mast is cracking under hooves.",
+   "connects": [
+    {
+     "to": "dunstan-s-glade",
+     "minutes": 20
+    },
+    {
+     "to": "escotts-stand",
+     "minutes": 30
+    },
+    {
+     "to": "yardleys-fall",
+     "minutes": 25
+    },
+    {
+     "to": "tunstalls-grove",
+     "minutes": 35
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "acorn-pig",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "oak-boar",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 15
+    },
+    {
+     "monster": "leaf-mantis",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "cork-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "yardleys-fall",
+   "name": "Yardley's Fall",
+   "floor": 20,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "A small glade where the roof's thread is thickest: the water comes down from a crack in the roof under a fringe of white roots, breaks into rain at the height of a tall oak and drops into a cleft in the limestone, and in the afternoon the glade is a mile of low mist with a rainbow standing in it.",
+   "connects": [
+    {
+     "to": "dunstan-s-glade",
+     "minutes": 30
+    },
+    {
+     "to": "pelhams-mast",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "drove-mastiff",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "oak-goshawk",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "twig-mantis",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    },
+    {
+     "monster": "acorn-pig",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "tunstalls-grove",
+   "name": "Tunstall's Grove",
+   "floor": 20,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "A stand of cork oaks at the foot of the scrub below the great hollow oak, the trunks bare and red to the height of a boar's shoulder and grey above, with the ground between them trodden to mud; behind the stand the kermes oak and the strawberry tree begin, as high as a man and dim, and the grass gives out.",
+   "connects": [
+    {
+     "to": "pelhams-mast",
+     "minutes": 35
+    },
+    {
+     "to": "ormes-throat",
+     "minutes": 20
+    },
+    {
+     "to": "quilters-pound",
+     "minutes": 25
+    },
+    {
+     "to": "dunstan-oak",
+     "minutes": 15
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "oak-boar",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    },
+    {
+     "monster": "cork-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "leaf-mantis",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "gall-wasp",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "ormes-throat",
+   "name": "Orme's Throat",
+   "floor": 20,
+   "kind": "cave",
+   "safe": false,
+   "hidden": true,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "The swallow-hole of the black pond at the foot of the scrub: the water turns once in a morning over a funnel of wet limestone with a slow circuit of drowned leaves, and an acorn dropped in is counted to nine before it is heard to land; the rock round the lip is polished and the air that comes up is cold.",
+   "connects": [
+    {
+     "to": "tunstalls-grove",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "cork-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "acorn-pig",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 35
+    },
+    {
+     "monster": "oak-hornet",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "quilters-pound",
+   "name": "Quilter's Pound",
+   "floor": 20,
+   "kind": "ruin",
+   "safe": false,
+   "hidden": true,
+   "level_min": 22,
+   "level_max": 23,
+   "description": "A walled pound in the scrub, chest-high in fitted stone, its gate still shut and a thicket grown up inside it; the gateposts are cut with ear-notches as the board of the Roll is, and half of them match no name on the board.",
+   "connects": [
+    {
+     "to": "tunstalls-grove",
+     "minutes": 25
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "drove-mastiff",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "acorn-pig",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 25
+    },
+    {
+     "monster": "leaf-mantis",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "twig-mantis",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "dunstans-crown",
+   "name": "Dunstan's Crown",
+   "floor": 20,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 23,
+   "level_max": 23,
+   "description": "The top of the hollow oak, where the stair comes out under a wide limb: a floor of cork dust and wing-cases below, white roots as thick as a wrist hanging through the crack in the roof, and the wings of jays and bats banked among the roots.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "swineherds-pole",
+   "name": "Swineherd's Pole",
+   "type": "staff",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 40,
+   "durability": 360,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 16890,
+   "sell_price": 5630,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A pole of lopped holm oak as long as the man who carries it, with a knob left on the thick end where the root was; the swineherd beats the acorns down with it, steers the drove with it and, at the pound gate, calls the notch of every pig by tapping it."
+  },
+  {
+   "card": "weapon",
+   "id": "corkers-wedge-butt-hatchet",
+   "name": "Corker's Wedge-Butt Hatchet",
+   "type": "hand-axe",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 364,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 17250,
+   "sell_price": 5750,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A hatchet with an oak helve and a wedge for a butt, the edge to cut the living layer of a cork oak and the butt to lever the plank off the trunk; iron is dear, and the head has been ground to a sliver before it was ever sold."
+  },
+  {
+   "card": "weapon",
+   "id": "mast-maul",
+   "name": "Mast Maul",
+   "type": "hammer",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": -2,
+   "penetration": 90,
+   "durability": 372,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 17610,
+   "sell_price": 5870,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A maul turned from the butt of a pollarded holm oak, the head as heavy as a ham, made to drive the stakes of a pig pen into limestone and to knock the lamed beast of a drove on the head in the cold week of the killing."
+  },
+  {
+   "card": "weapon",
+   "id": "kemble-headed-boar-spear",
+   "name": "Kemble-Headed Boar Spear",
+   "type": "spear",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 346,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 17970,
+   "sell_price": 5990,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "An oak pole with a leaf-shaped head of Kemble iron socketed on, and a crossbar below the head to stop a boar running up the shaft; the head came up four stairs in a cart and the smith here has not yet ground it small."
+  },
+  {
+   "card": "weapon",
+   "id": "loppers-billhook",
+   "name": "Lopper's Billhook",
+   "type": "billhook",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 100,
+   "durability": 358,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 18330,
+   "sell_price": 6110,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "The hooked blade that lops a holm oak into a round head every ninth year, hung on a short oak handle worn dark and hollow where the lopper's thumb goes; it draws a leg or a shield arm off line as it draws a limb off a trunk."
+  },
+  {
+   "card": "weapon",
+   "id": "swineherds-killing-knife",
+   "name": "Swineherd's Killing Knife",
+   "type": "knife",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 350,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 18690,
+   "sell_price": 6230,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A narrow knife ground from the iron of a worn hatchet, with a hilt of boar tusk bound in pigskin, kept for the coldest week of the wet months and carried the rest of the year in the same sheath at the same belt."
+  },
+  {
+   "card": "weapon",
+   "id": "knotted-oak-cudgel",
+   "name": "Knotted Oak Cudgel",
+   "type": "mace",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 110,
+   "durability": 366,
+   "encumbrance": 7,
+   "upgrade_cap": 5,
+   "buy_price": 19050,
+   "sell_price": 6350,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A club of seasoned oak with the root knot left on the head for weight, the grain driven in so tight that it rings; the drove's dogs are kept off the boar with it, and the boar is kept off the dogs."
+  },
+  {
+   "card": "weapon",
+   "id": "kemble-sword",
+   "name": "Kemble Sword",
+   "type": "sword",
+   "floor": 20,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 90,
+   "durability": 352,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 19410,
+   "sell_price": 6470,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-smith"
+    }
+   ],
+   "flavor": "A plain straight sword forged at Kemble and carried up four stairs to a floor with no iron of its own; there are few of them, they cost what they cost, and the one who buys it is told to keep it out of the cork."
+  },
+  {
+   "card": "weapon",
+   "id": "mantis-spur-sabre",
+   "name": "Mantis Spur Sabre",
+   "type": "curved-sword",
+   "floor": 20,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "slash",
+   "accuracy": 4,
+   "penetration": 220,
+   "durability": 372,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 38000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-cork-mantis"
+    }
+   ],
+   "flavor": "A forelimb spur as long as a forearm, curved like a sabre and the colour of a cork plank, mounted whole in a grip of braided oak withies; it is lighter than any blade of iron and it keeps its edge on cork, which no iron does."
+  },
+  {
+   "card": "armor",
+   "id": "pigskin-bracers",
+   "name": "Pigskin Bracers",
+   "floor": 20,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 4,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 760,
+   "encumbrance": 3,
+   "durability": 400,
+   "buy_price": 61200,
+   "sell_price": 20400,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-armorer"
+    }
+   ],
+   "flavor": "Bracers cut from the skin of a mast-fed pig and tanned in oak bark behind the cork stacks until they are brown and stiff, laced at the forearm with a thong of the same hide."
+  },
+  {
+   "card": "armor",
+   "id": "bark-tanned-gaiters",
+   "name": "Bark-Tanned Gaiters",
+   "floor": 20,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 396,
+   "buy_price": 68400,
+   "sell_price": 22800,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "dunstans-glade-armorer"
+    }
+   ],
+   "flavor": "Gaiters of stag hide that have steeped through the wet months in the tanyard's oak-bark pits, laced to the knee and dark as strong tea, and made to keep the red grit and the acorn husks out of a boot."
+  }
+ ]
+}
