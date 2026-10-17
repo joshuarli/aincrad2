@@ -316,9 +316,10 @@ Design reasons the content does not state:
 
 - The floor's trade is fruit. The Wall Plum is sold by the number on the wall, fresh and in the jar; the Windfall Plum is boiled
   into preserve or pressed for cordial; the Wall Morello is pickled and bottled; and the seed of every vegetable the Quarters grow
-  is sold in labelled jars. What goes down goes in carriers' packs: one to Byre End on 91, which buys the pickles, cordials and seed and keeps no sweet of its own, and three to Streamfoot on 89, which buys everything. What goes up goes up the same way: pickles, preserved plums and
+  is sold in labelled jars. What goes down goes in carriers' packs: one to Byre End on 91, which buys the pickles, cordials and seed and keeps no sweet of its own, and three to Streamfoot on 89, which grows nothing sweet. What goes up goes up the same way: pickles, preserved plums and
   cordial one to Park Lodge on 93, which buys everything it eats and pays for it in antler and hide; two to the Potting Shed on
-  94; and three to the Stove-House on 95, which cannot feed itself.
+  94; three to the Stove-House on 95, which cannot feed itself; four to the Burnishing Shed on 96, which buys cordial, preserved plums and
+  seed; and seven to the Mew Loft on 99, which buys the cordial.
 - What the Still-Room buys it buys from somewhere named. Flour comes up forty-four from the mills of Lindarth on 48. Sugar, which
   sets the jams and is the dearest thing on the list, comes up eighty-five from Volupta on 7. White salt for the brines, the pickles
   and the hams comes up four from Lipside on 88. Iron for the knives, the hoops, the hooks and the vine-eyes comes up twenty from
@@ -327,7 +328,9 @@ Design reasons the content does not state:
   eighty-one from the downs of Taft on 11. From above, when the stairs are open, shed antler for the toggles that hold the bast to
   the wire and the handles of the knives, and hide for gloves, come down one from Park Lodge on 93; wax to seal the jars and honey for
   the cordials come down three from the Stove-House on 95; and leaf mould and a few planks of specimen timber come down two from
-  the Potting Shed on 94. Flour and sugar are the dear things; a household that kept a larder never thought of the price of either.
+  the Potting Shed on 94. Ice comes down four from the Burnishing Shed on 96, stamped with its year, to ice the cordial and keep the
+  fruit; slabs of marble come down five from the Sculptors' Lodge on 97, for the stones that press the pickles; and dung comes down six
+  from the Feeding House on 98, for the four beds of the Quarters, which the leaf mould of 94 only tops. Flour and sugar are the dear things; a household that kept a larder never thought of the price of either.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
   Between 91 and 92 that is the Head Drover in the granary yard of the farm: until a raid has taken him, no goose down or crock comes
   up to the Court and no preserve goes down, and the Setting Loft lives on its own beans and the Servery's last cordial. Between 92
@@ -404,8 +407,8 @@ only the oak and the wear.
   the three tells of the tower and the Store Hall; the Pruner Hob's line, which tests reach as the sketch says and adds that short
   blades are not struck; the Bay Hound's bay answered by nothing; the Larder Hob's brazier and key; the first fruit as the day,
   with the hobs' poles upright; the ghost of the chalk and the Wall Cupboard; the Quarter Hare and the Wall Pigeon as game; and the
-  goods and their directions: preserves and seed down to 91 and 89 and up to 93, 94 and 95; flour from 48, sugar from 7, salt from
-  88, iron from 72, cloth from 79, crocks from 90, down from 91, chalk from 11; antler and hide from 93, wax and honey from 95.
+  goods and their directions: preserves and seed down to 91 and 89 and up to 93, 94, 95, 96 and 99; flour from 48, sugar from 7, salt from
+  88, iron from 72, cloth from 79, crocks from 90, down from 91, chalk from 11; antler and hide from 93, wax and honey from 95, ice from 96, slabs from 97, dung from 98.
 - **Against the spine.** None. The brook of 93 comes over that floor's rim and in at the Water-Gate in the garden wall, as the
   book of 93 has it and the spine's row reads; the snow melts on the walls; the garden drains and the orchard ditches go down the
   Drain Well toward the moat of 91; the plum stones go over the rim cleaned by birds; the tower shows snow, a deer's print and cold,

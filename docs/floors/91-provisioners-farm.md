@@ -331,15 +331,17 @@ Design reasons the content does not state:
 - The floor's trade is apples, cheese and down. Red apples go over the lip to 90 whatever anyone does. Apple cheese, a stiff
   paste of windfalls boiled down for a day with no sugar and pressed in moulds, keeps; it goes down one to Claypit on 90 and
   down three to Lipside on 88, for the very sick and the very rich, and it goes up two to Park Lodge on 93, which buys
-  everything it eats; the Still-Room between has fruit enough of its own. The down of the moult, bagged off the bank, goes down
-  with it. Cider is made and drunk at Byre End and does not travel.
+  everything it eats, three to the Potting Shed on 94, five to the Burnishing Shed on 96 and six to the Sculptors' Lodge on 97; the
+  Still-Room between has fruit enough of its own. The down of the moult, bagged off the bank, goes with it, down to 90 and 88 and up
+  to 92, 94, 96 and 97. Cider is made and drunk at Byre End and travels only in kegs, six up to the Sculptors' Lodge on 97.
 - What Byre End buys it buys from somewhere named. Flour comes up forty-three from the mills of Lindarth on 48 and is carried
   the last three flights from Lipside on 88, where the caravans stop. Salt, for the cheese and the table, comes up three from
   Lipside, white from the Fields' crust. Iron for shoes, tines and nails comes up nineteen from Dukhmalt on 72. Flax cloth comes
   up twelve from Ruhtara on 79, and felt for coats three from Lipside. Lamp oil comes up ten from Ropehead on 81, fulmar oil by
   the spoon. Pans and crocks, plaster and brick come up one from Claypit on 90: the farm needs pans for the cheese and plaster
   and brick for walls it cannot make, and the pink-grey courses among the old red in the Dovecote are Claypit's. From above,
-  when the stair is open, come the Still-Room's pickles, cordials and seed, down one. Flour and iron are the dear things.
+  when the stair is open, come the Still-Room's pickles, cordials and seed, down one; ice from the Burnishing Shed on 96, stamped with its year, down five
+  for the dairy; and slabs of marble from the Sculptors' Lodge on 97, down six for its cold shelves. Flour and iron are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
   Between 90 and 91 that is the Clay Wright on the Rolling Stair of the Last Ridge: until a raid has taken him no pan or brick
   comes up the stair and no cheese or down goes down it, and Byre End lives on its apples, its oats, the hare and the pigeon and
