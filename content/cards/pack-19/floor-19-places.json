@@ -1,0 +1,746 @@
+{
+  "part": "floor-19-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-sextons-vaults",
+      "name": "The Sexton's Vaults",
+      "floor": 19,
+      "labyrinth": "the-sextons-vaults",
+      "order": 1,
+      "level_min": 20,
+      "level_max": 21,
+      "stair_difficulty": 520,
+      "barred_by": "the-dusk-wolf",
+      "describe": "Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates.",
+      "ground": [
+        "dark",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "litter-dead",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "grave-digger",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "grave-keener",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "grave-spider",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One niche has been scraped down to the bare stone, and its slab slides."
+    },
+    {
+      "card": "level",
+      "id": "the-bearers-stair",
+      "name": "The Bearers' Stair",
+      "floor": 19,
+      "labyrinth": "the-sextons-vaults",
+      "order": 2,
+      "level_min": 20,
+      "level_max": 21,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "cross-bearer",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "grave-digger",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "grave-keener",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "leaf-moth",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "At one landing the rope of the handrail runs into the wall where no wall should take it, and the wall is a door."
+    },
+    {
+      "card": "level",
+      "id": "the-keeners-gallery",
+      "name": "The Keeners' Gallery",
+      "floor": 19,
+      "labyrinth": "the-sextons-vaults",
+      "order": 3,
+      "level_min": 20,
+      "level_max": 21,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day.",
+      "ground": [
+        "heights",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "grave-keener",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "sill-mantis",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bark-wasp",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "leaf-moth",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The stair to the nave is under the open window, and a door beside it opens from the gallery into the nave itself."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-foot-graves",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The Fence stands where the bare turf ends and the litter begins, and a shallow grave in the litter gives under a foot like a mattress; a fighter who backs off the turf into the leaves is on the dead's ground, where the Bearer's cross can reach him."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-long-ride",
+      "ground": [
+        "open",
+        "overlooked"
+      ],
+      "note": "The turf is the one firm ground under the beeches and only a cart wide, with the trunks standing close on both sides; a fighter driven off it into the litter is on ground that may not bear him twice."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "marlows-fell",
+      "ground": [
+        "wooded",
+        "dark"
+      ],
+      "note": "The young beeches of the old fells stand as dense as a hedge with their dead leaves on, which hides a wolf lying up a pace away, and the glow of a burning clamp lights a ring of ground round it and nothing beyond."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-hills",
+      "ground": [
+        "loose-footing",
+        "overlooked"
+      ],
+      "note": "Every hill has fallen rooms, and a fallen room is a pit under a skin of leaves; the litter lies a hand deeper in an oval over a grave and in a round dish over a room, and a rod sounds the first as something soft and the second as nothing."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lumleys-hall",
+      "ground": [
+        "dark",
+        "deep-water"
+      ],
+      "note": "The floor is a round pit sixty paces across with black water in the bottom and a shelf of fallen roof round it, and a fighter pushed off the shelf goes into water he cannot find the bottom of."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "pettifers-room",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "note": "The niches run in rows to either side of a narrow floor drifted with leaves, and the leaves lie deepest over the beds, so there is nowhere in the room to put a foot that is not on someone."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 19,
+      "of": [
+        {
+          "creature": "cross-bearer",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "grave-digger",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "litter-dead",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "grave-keener",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "beech-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "clamp-cur",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "grave-boar",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "beech-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "leaf-moth",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "grave-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "sexton-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "sill-mantis",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "bark-wasp",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-dusk-wolf",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-collier",
+          "kinds": [
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "pitch-salve",
+      "name": "Pitch Salve",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Pitch softened in mast oil over a coal and worked into a pad of hemp, laid on a cut the way the burners lay it on a split palm. It shuts a bleeding wound and does nothing for a poison or a deep hurt.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 6400,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "charcoal-water",
+      "name": "Charcoal Water",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "A spoon of charcoal ground fine and stirred into a cup of spring water, drunk down black, the burners' cure for a sick belly. It takes the poison of a sting, a bite or a bad mushroom out of the blood and does nothing for a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 7300,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 395,
+        "minutes": 40,
+        "makes_qty": 3,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "cold-leaf-poultice",
+      "name": "Cold Leaf Poultice",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "The grey leaves of the flower that grows over hollow ground, laid on a scald and bound with hemp, which draw the heat out of a burn and the soreness out of a bruise over the better part of an hour. It will not close a bleeding wound or answer a poison.",
+      "heals": 1510,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 9800,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "pitch-pellets",
+      "name": "Pitch Pellets",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "nerve-draught",
+      "describe": "Pitch rolled into pellets the size of a pea, two in a twist of beech leaf, that every child in Ralberg is taught to roll. Pressed into the ears they deafen a fighter to a keening and so lift the shaking of it, and they shut out the step of everything else.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "shaken",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 8200,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 430,
+        "minutes": 45,
+        "makes_qty": 4,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "pitch-flask",
+      "name": "Pitch Flask",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay flask of boiled pitch with a wick of twisted hemp, lit and thrown. It breaks and sticks to whatever it strikes and burns black and long on hide, hair and dry bone, and it does not go out on leather.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 6300,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 400,
+        "minutes": 55,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 2
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "clamp-smoke-pot",
+      "name": "Clamp Smoke Pot",
+      "floor": 19,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot of green beech and wet turf with a coal in the bottom, the burners' trick for choking a clamp that is burning too hot. Thrown, it fills a space with the thick white smoke of a clamp not done, which stings the eyes of whatever stands in it.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 450,
+      "price": 5900,
+      "sold_by": [
+        "ralberg-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 385,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-pony-loft",
+      "name": "Pony Loft",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "let-room",
+      "rent_weekly": 17000,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "stable"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft over the pony stalls under the silver shingle of the top street, warm from the beasts below and smelling of hay carried up three stairs from Kemble, with a ladder at one end down to the stalls.",
+      "drawback": "The ponies are brought in before sunset and the hay is forked down at first light, and the stamping starts when the town shuts its shutters."
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-quarry-face-room",
+      "name": "Quarry Face Room",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "let-room",
+      "rent_weekly": 22600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room cut square into the face of Gresley's Cut, where the quarrymen left rooms across the rock and went on, with its walls still ruled by the chisels and a bench along one of them that the last mason left.",
+      "drawback": "The face shows its rooms to the wind, the room keeps the cold of the stone in every week of the year, and the yellow dust of the sandstone lies on the bench within an hour of its being swept."
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-shuttered-loom-room",
+      "name": "Shuttered Loom Room",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "let-room",
+      "rent_weekly": 28200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "loom"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the shadowed side of the street with beech shutters as thick as a door that close over the whole of the window, and a loom in the corner at which the hemp sacking of Kemble is picked and woven again into the town's clothes.",
+      "drawback": "The street closes its shutters at sunset all at once and the thump of them goes through every wall, and a tenant who is late with his own is the street's business."
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-stairhouse-back-room",
+      "name": "Stairhouse Back Room",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "let-room",
+      "rent_weekly": 33500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room behind the Stairhouse where the stair from the floor below comes up, kept dry and warm by the traffic of the carters' feet, with a shelf cut into the wall for the salt and the roots that the carters leave for the keeper.",
+      "drawback": "The carters come up at all hours and the stair door booms behind them, and the Stairhouse does not shut."
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-cut-stone-long-house",
+      "name": "Cut Stone Long House",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "lease",
+      "rent_weekly": 128000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A long house of cut yellow block on the lower side of the street, with a kitchen on charcoal, a cellar dug deep behind the sacks and floor enough for a company of six to lie in a row; the shingle over it is silver, and the hearth has never smoked.",
+      "drawback": "The company of six sleeps over six graves, since the cellar's household is laid in its niches behind the sacks, and whoever is sent for roots fetches them past the dead."
+    },
+    {
+      "card": "dwelling",
+      "id": "ralberg-counting-loft-house",
+      "name": "Counting Loft House",
+      "floor": 19,
+      "zone": "ralberg",
+      "rung": "lease",
+      "rent_weekly": 176000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "shopfront",
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A tall house by the Stairhouse at the street's inner end with a counter at the door where the carters' charcoal and pitch are weighed and sold, a larder cut into the hill behind it and a bench in the loft where the weights are checked.",
+      "drawback": "It stands by the stair, so every carter who comes up knocks on it, and the scales are proved against the Stairhouse's on the first of every month."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-flue-side-room",
+      "name": "Flue Side Room",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "let-room",
+      "rent_weekly": 17600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A turf-and-pole room built against the flue of a clamp so that its wall is warm to the hand, with a bunk laid along it that is never cold.",
+      "drawback": "The clamp burns for days together and its fume, blue by the end of the burn, can put a sleeper to sleep for good unless the watcher at the door wakes him."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-ash-tub-room",
+      "name": "Ash Tub Room",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "let-room",
+      "rent_weekly": 19200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 3,
+      "describe": "A lean-to beside the rows of tubs in which ash from the clamps is leached for potash, with a bench along the tub wall and the lye running below it in a gutter to a pit.",
+      "drawback": "The lye gets into every crack and eats the skin of the hands and the thread of the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-billet-stack-room",
+      "name": "Billet Stack Room",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "let-room",
+      "rent_weekly": 24800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the lee of a stack of seasoning beech billets, with a pole rack across the roof in the smoke of the nearest clamp on which hides are hung to cure brown.",
+      "drawback": "A rack of curing hide hangs over the bunks, and the smoke and the tar of it are in the bedding."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-sieve-hut-room",
+      "name": "Sieve Hut Room",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "let-room",
+      "rent_weekly": 31500,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room beside the sieving floor, where the black dust is shaken from the charcoal before it is sacked, with a larder shelf and the best-built bed in the hamlet, since the sievers keep it dry.",
+      "drawback": "The sieves are shaken from first light and the dust rises through the boards."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-long-stead-hut",
+      "name": "Long Stead Hut",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "lease",
+      "rent_weekly": 112000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "curing-rack"
+      ],
+      "furnish_slots": 6,
+      "describe": "The longest hut of the ring, banked with turf to the eaves, with a kitchen fire on its own flue, a bank cellar dug into the fell for roots and a rack in the roof where hide is smoked; it is built again on the same ground every season for as long as the hamlet has moved.",
+      "drawback": "It is taken down and built again at the end of the season, and a tenant's things go with the walls."
+    },
+    {
+      "card": "dwelling",
+      "id": "thorne-s-clamp-potash-pan-hut",
+      "name": "Potash Pan Hut",
+      "floor": 19,
+      "zone": "thorne-s-clamp",
+      "rung": "lease",
+      "rent_weekly": 150000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "still",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A hut raised beside the leaching tubs, with an iron pan under a hood in which the lye is boiled down to potash and a bench along the wall where the barrels are headed up for the stair.",
+      "drawback": "The pan wants a hand on it night and day, and the hut is wet with the steam of the boiling to the roof."
+    }
+  ]
+}

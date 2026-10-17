@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Beech Bat. A dark bat as broad across the wings as a man's forearm is long, that hangs in no cave because there is no day to hang through and circles the rides from the first grey to the last. Floor 12's elm bat strikes the head and floor 17's cave bat the one who spoke last; this one goes for the flank.
+
+world {
+    monster "Beech Bat" {
+        level 20
+        col-min 27000
+        col-max 28100
+        drop "Bat Down" chance=550 quantity=1
+    }
+}
+
+battle {
+    cue "beech-bat-wheel-tightening"
+    cue "beech-bat-wing-edge-dropping"
+    cue "beech-bat-flock-reversing"
+
+    // The flock circles the party at a head's height, tightening, and each bat in turn drops a wing's breadth and cuts at the nearest flank on its way past, never slowing and never staying.
+    ability "beech-bat-flank-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="beech-bat-wheel-tightening" specificity=1
+        telegraph at=6 cue="beech-bat-wing-edge-dropping" specificity=3
+        interrupt by="stagger"
+    }
+
+    // When the flock reverses its wheel every fighter turns to keep a face to it, and the next pass comes from the side that was turned away, so that a party facing outward is a party being turned.
+    ability "beech-bat-outer-turn" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="focus" amount=120
+            }
+        }
+        telegraph at=0 cue="beech-bat-flock-reversing" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "beech-bat-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "beech-bat-flank-cut"
+        grants "beech-bat-outer-turn"
+    }
+
+    equipment "beech-bat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Do not chase a pass: the flock never stays, and a party that turns outward to follow it is turned further by the next, so keep a fixed line and strike the bat that has just cut, and break a wing to ground it.
+    species "beech-bat" body="bat" doctrine="opportunist" bulk=130 tags="bat skirmisher" mirrors-monster="Beech Bat" {
+        attribute "might" 7
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "beech-bat-fangs"
+        natural "beech-bat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "beech-bat-wheel-tightening" "the flock's wheel tightening toward the party's flank"
+    term "cue" "beech-bat-wing-edge-dropping" "a wing edge dropping to the height of a shoulder"
+    term "cue" "beech-bat-flock-reversing" "the whole flock reversing its wheel"
+    term "ability" "beech-bat-flank-cut" "flank cut"
+    term "ability" "beech-bat-outer-turn" "outer turn"
+    term "equipment" "beech-bat-fangs" "fangs"
+    term "species" "beech-bat" "beech bat" plural="beech bats"
+}

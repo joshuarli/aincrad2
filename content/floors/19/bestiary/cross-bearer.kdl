@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Cross Bearer. The dead man the Foot Graves keep upright, grey to the elbows, holding in both hands a beech cross twice his height that was planted at his head and has not leaned since. Every other cross in the wood tilts; the one that stands plumb has someone holding it.
+
+world {
+    monster "Cross Bearer" {
+        level 21
+        col-min 27600
+        col-max 28800
+        drop "Cross Beech" chance=600 quantity=1
+        drop "Crossing Peg" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "cross-bearer-cross-head-lifting"
+    cue "cross-bearer-cross-leaning-out"
+    cue "cross-bearer-crosspiece-falling-long"
+    cue "cross-bearer-crosspiece-turning-low"
+
+    // He tips the cross forward on its foot without taking a step, and its whole height comes down over the front rank onto whoever stands behind it, in the one place a fighter at arm's length from him believes himself safe.
+    ability "cross-bearer-over-the-rank" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=160
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="cross-bearer-cross-head-lifting" specificity=1
+        telegraph at=12 cue="cross-bearer-cross-leaning-out" specificity=2
+        telegraph at=24 cue="cross-bearer-crosspiece-falling-long" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // The head of the cross lifts as for the long fall, and then the crosspiece swings low instead and hooks the ankle of the nearest fighter, drawing the leg from under him.
+    ability "cross-bearer-crosspiece-hook" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=65
+            }
+        }
+        telegraph at=0 cue="cross-bearer-cross-head-lifting" specificity=1
+        telegraph at=10 cue="cross-bearer-crosspiece-turning-low" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "cross-bearer-cross" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=6 channel="blunt" penetration=80 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "cross-bearer-over-the-rank"
+        grants "cross-bearer-crosspiece-hook"
+    }
+
+    equipment "cross-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 5
+            protection "blunt" 1
+        }
+    }
+
+    // He will not leave his mound, so walk past at the cross's length and a pace and he lets you go; fight him and the fall of the cross is meant for the rank behind the first, so keep the second rank wide, and break the arm that holds the cross to bring its crosspiece away.
+    species "cross-bearer" body="skeletal-humanoid" doctrine="lurk" bulk=950 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Cross Bearer" {
+        attribute "might" 16
+        attribute "agility" 7
+        attribute "endurance" 16
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "cross-bearer-hide"
+        carries "cross-bearer-cross"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "cross-bearer-cross-head-lifting" "the head of the cross lifting off the mound"
+    term "cue" "cross-bearer-cross-leaning-out" "the whole height of the cross leaning out over the front rank"
+    term "cue" "cross-bearer-crosspiece-falling-long" "the crosspiece falling long, over the head of the front fighter"
+    term "cue" "cross-bearer-crosspiece-turning-low" "the crosspiece turning down to the height of an ankle"
+    term "ability" "cross-bearer-over-the-rank" "over the rank"
+    term "ability" "cross-bearer-crosspiece-hook" "crosspiece hook"
+    term "equipment" "cross-bearer-cross" "cross"
+    term "species" "cross-bearer" "cross bearer" plural="cross bearers"
+}

@@ -1,0 +1,307 @@
+pack "world"
+
+// Imported from content cards.
+
+// The old yard at the foot of the hill's inland slope, where the turf stops and the litter starts: thirty crosses in a row the town calls the Fence, most of them leaning, and at the plumb ones a dead man standing, with the first beeches behind them glowing like coals in the last of the sun.
+location "The Foot Graves" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Foot Graves"
+}
+
+// A ribbon of turf a cart wide cut straight through the beeches from the Cross to the Hills, the one place under the canopy where grass comes up and a foot lands where it was put, with the trunks standing back on either side like the pillars of a hall and the dusk lying along it without a shadow.
+location "The Long Ride" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Ride"
+}
+
+// The great wood's felled ground, where the colliers work: dome after smoking dome of beech billets under turf and black dust on beaten steads, the fells of earlier seasons grown back round them in young beech as dense as a hedge with their dead leaves on, and the white and blue of the clamps' smoke standing straight up into the canopy.
+location "Marlow's Fell" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Marlow's Fell"
+}
+
+// The ring of round burial hills at the core, each a family's and each cut through with rooms that have gone in one by one, so that every slope has its fallen pits under a skin of leaves; a ring of cold brown springs rises round their feet, and in the midst Wardle Hill carries its roofless chapel, with Hobday's Ring of planted beeches at its foot and the Corpse Way entering it between two stones.
+location "The Hills" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Hills"
+}
+
+// The largest room the owners ever cut, a burial hall for the Lumleys with its roof fallen in, so that it is a round pit sixty paces across with black water in the bottom and beeches standing on its rim, and no ride runs to it.
+location "Lumley's Hall" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Lumley's Hall"
+}
+
+// A burial room whose roof went in whole, so that it lies open to the dusk with its niches in rows and the owners' dead on their charcoal beds in them, leaves drifted over every one; nothing has touched them, boar or beetle, and nothing in the room moves.
+location "Pettifer's Room" {
+    kind "field"
+    safe #false
+    level-min 20
+    level-max 21
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Pettifer's Room"
+}
+
+// The roofless nave of Wardle Chapel, open to the roof of the floor above over its stripped walls, with a dome of beech billets under black dust at the centre of it and the glow of the dome the one warm light on the floor, and in the far corner a stone well of stair climbing out through the open top.
+location "Wardle Nave" {
+    kind "boss"
+    safe #false
+    level-min 21
+    level-max 21
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// Low rooms of niches cut into the hill under the chapel, each niche bedded with charcoal a hand deep, black as a hearth, with the dust of the beds rising grey at every step and the slabs of the niches stacked against the wall like plates.
+location "The Sexton's Vaults" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Sexton's Vaults"
+}
+
+// A stair of worn stone with a rest at every landing where the bearers set the coffin down, and a rope handrail on posts rubbed smooth by the hands that carried it up, so that the wall at each turn has a pale mark at the height of a shoulder.
+location "The Bearers' Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bearers' Stair"
+}
+
+// The long loft under the high windows where the hired women sat to keen, boarded over but for one window, whose sill is clean and whose light is white and moving, as if it looked on another day.
+location "The Keeners' Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 20
+    level-max 21
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Keeners' Gallery"
+}
+
+edge "floor-19-route-0" {
+    from "Ralberg"
+    to "The Foot Graves"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-route-1" {
+    from "The Foot Graves"
+    to "The Long Ride"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-route-2" {
+    from "Marlow's Fell"
+    to "The Long Ride"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-route-3" {
+    from "The Hills"
+    to "The Long Ride"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-route-4" {
+    from "Marlow's Fell"
+    to "Thorne's Clamp"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-route-5" {
+    from "Lumley's Hall"
+    to "The Hills"
+    minutes 25
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-route-6" {
+    from "Pettifer's Room"
+    to "The Hills"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-labyrinth-door" {
+    from "The Hills"
+    to "The Sexton's Vaults"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-19-level-1-stair" {
+    from "The Bearers' Stair"
+    to "The Sexton's Vaults"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-2-stair" {
+    from "The Bearers' Stair"
+    to "The Keeners' Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-19-level-3-stair" {
+    from "The Keeners' Gallery"
+    to "Wardle Nave"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Foot Graves" {
+    group "Litter Dead" count=1 weight=23
+    group "Litter Dead" count=2 weight=11
+    group "Cross Bearer" count=1 weight=30
+    group "Grave Boar" count=1 weight=20
+    group "Beech Bat" count=2 weight=10
+    group "Beech Bat" count=3 weight=5
+}
+
+encounter-table "The Long Ride" {
+    group "Beech Bat" count=3 weight=20
+    group "Beech Bat" count=4 weight=10
+    group "Leaf Moth" count=1 weight=16
+    group "Leaf Moth" count=2 weight=8
+    group "Beech Wolf" count=2 weight=20
+    group "Beech Wolf" count=3 weight=10
+    group "Sexton Beetle" count=1 weight=15
+}
+
+encounter-table "Marlow's Fell" {
+    group "Clamp Cur" count=1 weight=23
+    group "Clamp Cur" count=2 weight=11
+    group "Beech Wolf" count=3 weight=20
+    group "Beech Wolf" count=4 weight=10
+    group "Sexton Beetle" count=1 weight=13
+    group "Sexton Beetle" count=2 weight=6
+    group "Litter Dead" count=1 weight=10
+    group "Litter Dead" count=2 weight=5
+}
+
+encounter-table "The Hills" {
+    group "Grave Digger" count=1 weight=23
+    group "Grave Digger" count=2 weight=11
+    group "Grave Keener" count=1 weight=25
+    group "Grave Boar" count=1 weight=20
+    group "Grave Spider" count=1 weight=20
+}
+
+encounter-table "Lumley's Hall" {
+    group "Grave Spider" count=1 weight=26
+    group "Grave Spider" count=2 weight=13
+    group "Grave Digger" count=1 weight=25
+    group "Litter Dead" count=1 weight=13
+    group "Litter Dead" count=2 weight=6
+    group "Beech Wolf" count=2 weight=10
+    group "Beech Wolf" count=3 weight=5
+}
+
+encounter-table "Pettifer's Room" {
+    group "Grave Keener" count=1 weight=26
+    group "Grave Keener" count=2 weight=13
+    group "Litter Dead" count=2 weight=26
+    group "Litter Dead" count=3 weight=13
+    group "Leaf Moth" count=1 weight=20
+}
+
+encounter-table "The Sexton's Vaults" {
+    group "Litter Dead" count=1 weight=20
+    group "Litter Dead" count=2 weight=10
+    group "Grave Digger" count=1 weight=25
+    group "Grave Keener" count=1 weight=25
+    group "Grave Spider" count=1 weight=20
+}
+
+encounter-table "The Bearers' Stair" {
+    group "Cross Bearer" count=1 weight=23
+    group "Cross Bearer" count=2 weight=11
+    group "Grave Digger" count=1 weight=16
+    group "Grave Digger" count=2 weight=8
+    group "Grave Keener" count=1 weight=13
+    group "Grave Keener" count=2 weight=6
+    group "Leaf Moth" count=1 weight=20
+}
+
+encounter-table "The Keeners' Gallery" {
+    group "Grave Keener" count=2 weight=20
+    group "Grave Keener" count=3 weight=10
+    group "Sill Mantis" count=1 weight=25
+    group "Bark Wasp" count=1 weight=16
+    group "Bark Wasp" count=2 weight=8
+    group "Leaf Moth" count=1 weight=13
+    group "Leaf Moth" count=2 weight=6
+}
+

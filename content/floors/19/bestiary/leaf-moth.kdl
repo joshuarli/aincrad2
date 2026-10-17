@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Leaf Moth. A copper moth with the veining and the curl of a dead beech leaf, which drifts down among the real ones. In a wood this still a veteran hears every leaf land within fifty paces, and the one that does not is not a leaf.
+
+world {
+    monster "Leaf Moth" {
+        level 20
+        col-min 26900
+        col-max 27900
+        drop "Moth Scale" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "leaf-moth-leaf-falling-without-a-tick"
+    cue "leaf-moth-leaf-at-head-height"
+    cue "leaf-moth-wings-opening-grey"
+    cue "leaf-moth-wings-trembling-on-a-face"
+
+    // The leaf that falls from the height of a head does not land: it settles on a fighter's face and opens, and the grey scales of its wings go into his eyes and mouth.
+    ability "leaf-moth-face-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=3 recovery=30
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=6 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=140
+            }
+        }
+        telegraph at=0 cue="leaf-moth-leaf-falling-without-a-tick" specificity=1
+        telegraph at=8 cue="leaf-moth-leaf-at-head-height" specificity=2
+        telegraph at=13 cue="leaf-moth-wings-opening-grey" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // Once down, it beats its wings on the face it has found, and each beat shakes out another breath of scales.
+    ability "leaf-moth-scale-shake" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=48
+            }
+        }
+        telegraph at=0 cue="leaf-moth-wings-trembling-on-a-face" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "leaf-moth-wings" slot="torso" natural=#true {
+        weapon family="slam" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "leaf-moth-face-drop"
+        grants "leaf-moth-scale-shake"
+    }
+
+    // Count the ticks and not the leaves: one that falls silent or hangs at head height is the moth, and it is worth a blow in the air before it settles, since once it is on the face the scales blind the fighter and the fight is the others' to carry.
+    species "leaf-moth" body="insect" doctrine="lurk" bulk=60 tags="insect ambusher" mirrors-monster="Leaf Moth" {
+        attribute "might" 3
+        attribute "agility" 15
+        attribute "endurance" 5
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "leaf-moth-wings"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "leaf-moth-leaf-falling-without-a-tick" "a leaf falling without a tick on the litter"
+    term "cue" "leaf-moth-leaf-at-head-height" "a leaf hanging at the height of a head"
+    term "cue" "leaf-moth-wings-opening-grey" "a leaf opening grey wings"
+    term "cue" "leaf-moth-wings-trembling-on-a-face" "wings trembling on a fighter's face"
+    term "ability" "leaf-moth-face-drop" "face drop"
+    term "ability" "leaf-moth-scale-shake" "scale shake"
+    term "equipment" "leaf-moth-wings" "wings"
+    term "species" "leaf-moth" "leaf moth" plural="leaf moths"
+}

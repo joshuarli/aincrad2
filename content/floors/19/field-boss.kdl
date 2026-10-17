@@ -1,0 +1,203 @@
+// Imported from content cards.
+// The Dusk Wolf, the field boss of floor 19, whose fall opens the way into its labyrinth. A wolf the colour of old ash, as tall as a man at the shoulder, that leads the Beech Wolves in Hobday's Ring at the foot of the Corpse Way, the only way up Wardle Hill. He has never howled in this wood, where a keener would answer, and the pack runs to the silence.
+
+world {
+    pattern "The Tail of the File" {
+    }
+
+    pattern "The Turned Back" {
+    }
+
+    pattern "The Long Howl" {
+    }
+
+    boss "The Dusk Wolf" {
+        location "The Hills"
+        sentinel "Beech Wolf"
+        reward "Dusk Wolf Mantle"
+        recommended-power 3360
+        xp 4750
+        col 71480
+        raid-min-level 20
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Tail of the File" hp=577
+        phase 2 below-hp=450 pattern="The Turned Back" hp=472
+    }
+}
+
+battle {
+    cue "the-dusk-wolf-head-low-along-the-file"
+    cue "the-dusk-wolf-leaf-ticks-stopping"
+    cue "the-dusk-wolf-forequarters-dropping"
+    cue "the-dusk-wolf-flank-shadow-leaning"
+    cue "the-dusk-wolf-ash-shape-between-trunks"
+    cue "the-dusk-wolf-shape-narrowing-on-a-back"
+    cue "the-dusk-wolf-circling-the-ring"
+    cue "the-dusk-wolf-throat-lifting-to-howl"
+
+    // The ash-grey wolf closes on the rearmost fighter of the line and takes him by the leg out of it and into the trunks, and the pack closes the gap behind him without a sound.
+    ability "the-dusk-wolf-last-leg-take" tags="melee heavy pointed natural the-tail-of-the-file" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "hamstrung" ticks=108
+            }
+        }
+        telegraph at=0 cue="the-dusk-wolf-head-low-along-the-file" specificity=1
+        telegraph at=10 cue="the-dusk-wolf-leaf-ticks-stopping" specificity=2
+        telegraph at=20 cue="the-dusk-wolf-forequarters-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // While the pack closes the gap he has made, the wolf runs the length of the line behind it and snaps at whoever is now last.
+    ability "the-dusk-wolf-gap-close" tags="melee skill pointed natural the-tail-of-the-file" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-dusk-wolf-flank-shadow-leaning" specificity=2
+        interrupt by="stagger"
+    }
+
+    // He comes at the ring from the dark between the trunks and takes whoever has turned his back to bind a wound or drink, bearing him down by the shoulder before the nearest fighter has heard a step.
+    ability "the-dusk-wolf-turned-back-bite" tags="melee heavy pointed natural the-turned-back" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "downed" ticks=49
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="the-dusk-wolf-ash-shape-between-trunks" specificity=1
+        telegraph at=12 cue="the-dusk-wolf-shape-narrowing-on-a-back" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // He runs the circuit of the raid at the full stretch of his legs, a snap at every fighter that turns, and leaves the ring staggering and facing in every direction.
+    ability "the-dusk-wolf-ring-sweep" tags="melee area edged natural the-turned-back" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=30
+            }
+        }
+        telegraph at=0 cue="the-dusk-wolf-ash-shape-between-trunks" specificity=1
+        telegraph at=10 cue="the-dusk-wolf-circling-the-ring" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A howl from the leader that would call the pack in; in the Lowlands every pack gave one before it ran, and in this wood a keener would answer it, so he has never given it.
+    ability "the-dusk-wolf-long-howl" tags="melee skill pointed natural the-long-howl" {
+        intent "control" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=6
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=100
+        telegraph at=0 cue="the-dusk-wolf-head-low-along-the-file" specificity=1
+        telegraph at=14 cue="the-dusk-wolf-throat-lifting-to-howl" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "the-dusk-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=7 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-dusk-wolf-last-leg-take"
+        grants "the-dusk-wolf-gap-close"
+        grants "the-dusk-wolf-turned-back-bite"
+        grants "the-dusk-wolf-ring-sweep"
+        grants "the-dusk-wolf-long-howl"
+    }
+
+    equipment "the-dusk-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the drag goes out of his bite, and the long right canine comes away whole.
+    species "the-dusk-wolf" body="quadruped" doctrine="wolf-pack" bulk=2400 tags="beast quadruped boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 18
+        attribute "endurance" 15
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1093
+        scale "blood" 819
+        scale "shock" 546
+        scale "poise" 546
+        natural "the-dusk-wolf-jaws"
+        natural "the-dusk-wolf-hide"
+        ability "advance"
+    }
+
+    // The pack closes on the rearmost fighter and the Dusk Wolf takes him out of the line by the leg and into the trunks, then the wolves close the gap behind him; the ticks of the leaves stop where the pack stops.
+    doctrine "the-dusk-wolf-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dusk-wolf-last-leg-take" target="highest(threat)"
+        rule do="the-dusk-wolf-gap-close" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // He comes at the ring from nowhere and takes whoever has turned his back on the dark to bind a wound or drink; a raid in a ring has nobody last, but its fighters turn.
+    doctrine "the-dusk-wolf-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-dusk-wolf-turned-back-bite" target="highest(threat)"
+        rule do="the-dusk-wolf-ring-sweep"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Dusk Wolf" species="the-dusk-wolf" sentinel="beech-wolf" {
+        phase below=1000 doctrine="the-dusk-wolf-phase-1" adds=2
+        phase below=450 doctrine="the-dusk-wolf-phase-2"
+        pattern "The Tail of the File" tag="the-tail-of-the-file"
+        pattern "The Turned Back" tag="the-turned-back"
+        pattern "The Long Howl" tag="the-long-howl"
+        drop part="head" item="Dusk Wolf's Right Canine"
+    }
+}
+
+text {
+    term "cue" "the-dusk-wolf-head-low-along-the-file" "an ash-grey head carried low along the flank of the file"
+    term "cue" "the-dusk-wolf-leaf-ticks-stopping" "the ticks of the leaves stopping where the pack stops"
+    term "cue" "the-dusk-wolf-forequarters-dropping" "the forequarters dropping behind the last fighter"
+    term "cue" "the-dusk-wolf-flank-shadow-leaning" "a grey shadow leaning along the flank of the line"
+    term "cue" "the-dusk-wolf-ash-shape-between-trunks" "an ash-grey shape moving between two trunks"
+    term "cue" "the-dusk-wolf-shape-narrowing-on-a-back" "the shape narrowing on a fighter who has his back to the dark"
+    term "cue" "the-dusk-wolf-circling-the-ring" "the shape circling the whole ring at a run"
+    term "cue" "the-dusk-wolf-throat-lifting-to-howl" "the throat lifting as if to howl"
+    term "ability" "the-dusk-wolf-last-leg-take" "last leg take"
+    term "ability" "the-dusk-wolf-gap-close" "gap close"
+    term "ability" "the-dusk-wolf-turned-back-bite" "turned back bite"
+    term "ability" "the-dusk-wolf-ring-sweep" "ring sweep"
+    term "ability" "the-dusk-wolf-long-howl" "long howl"
+    term "equipment" "the-dusk-wolf-jaws" "jaws"
+    term "species" "the-dusk-wolf" "the dusk wolf" plural="dusk wolves"
+}
