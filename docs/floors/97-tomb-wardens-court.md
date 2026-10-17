@@ -127,7 +127,7 @@ told to buy is the slit-mask, for the glare of the Yard.
 side in rows by vein: roughly squared blocks under hair rope and dust, each with the quarry's mark. The **Sawing Shed**
 holds the frame-saws, toothless blades drawn through a block with wet grit, and a block takes a season to part. The **Cast
 Gallery** is a long hall of plaster casts, the models the household worked from, figures and limbs and heads on shelves, white
-and chalky, and half of them lying down. Three **Yard Gates** let the Yard out to the Fountain Court, and a roughed keeper
+and chalky, and half of them lying down. Three **Fountain Gates** let the Yard out to the Fountain Court, and a roughed keeper
 stands in each. At the middle of the Yard the **Mausoleum Way** leaves for the core, and over it the **Pointing House**
 stands: a long open shed roofed in lead, with a black slate floor, where the Pointing Frame is. The Lodge takes the Way
 at a run, and does not use it after the dimming.
@@ -230,7 +230,7 @@ because nothing has ever asked it for anything else. None follows a party off it
 together by a pin at the nape run in lead, which is the part and the way to end it, and passes through iron on 66 and stone
 on 65. Here it is a block, and the pin is the last stroke the sculptors would have cut. The **Roughed Keeper** is a figure
 roughed out in the Yard's white marble and left, carved to the waist with the point marks still across it and its head a
-blocked lump, and set in a Yard Gate to keep it. It does not move off its plinth of block. Every blow that lands finishes what
+blocked lump, and set in a Fountain Gate to keep it. It does not move off its plinth of block. Every blow that lands finishes what
 it hit: a limb struck while still in the stone comes out of it with a hand and a cut edge, and a face comes up under the
 chisel marks and turns on whoever struck it. It is weakest at the start and sharpest at the end, and the end comes by blows:
 the pin at the nape is the last thing cut, and until the figure is finished there is nothing at the nape to strike. A veteran of
