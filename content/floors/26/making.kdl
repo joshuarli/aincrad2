@@ -1,0 +1,197 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 26 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "larch-resin-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Larch Resin Dressing" qty=2
+    difficulty 390
+    minutes 50
+    ingredient-of "spice" 1
+    fuel "fibre" 5
+    fuel "wood" 3
+}
+
+recipe "marmot-fat-rub" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Marmot Fat Rub" qty=2
+    difficulty 430
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+}
+
+recipe "gentian-gut-draught" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Gentian Gut Draught" qty=2
+    difficulty 450
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "cowberry-thin-air-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Thin-Air Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 2
+    fuel "wood" 1
+}
+
+recipe "dwarf-pine-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dwarf Pine Pot" qty=2
+    difficulty 390
+    minutes 40
+    fuel "wood" 5
+    part "pot" 1
+}
+
+recipe "hair-rope-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hair-Rope Net" qty=1
+    difficulty 410
+    minutes 60
+    fuel "fibre" 10
+}
+
+recipe "make-herdsmans-sling" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Herdsman's Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 649
+    fuel "hide" 107
+}
+
+recipe "make-shepherds-crook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Shepherd's Crook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-iron-pointed-larch-stave" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Iron-Pointed Larch Stave" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-horn-hilted-knife" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Horn-Hilted Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 649
+    fuel "hide" 107
+}
+
+recipe "make-hay-knife" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Hay-Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 649
+    fuel "hide" 107
+}
+
+recipe "make-cairn-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cairn Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-larch-felling-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Larch Felling Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-herd-guard-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Herd-Guard Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-goat-hair-quilted-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Goat-Hair Quilted Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+}
+
+recipe "make-horn-laced-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Horn-Laced Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+}
+

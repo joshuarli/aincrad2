@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Scree Cat. A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the last, one strike, and is gone back up the rock.
+
+world {
+    monster "Scree Cat" {
+        level 30
+        col-min 39000
+        col-max 41000
+        drop "Scree Cat Pelt" chance=600 quantity=1
+        drop "Ledge Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "scree-cat-ears-flat-on-the-ledge"
+    cue "scree-cat-haunches-gathering-over-the-file"
+    cue "scree-cat-weight-leaving-the-ledge"
+    cue "scree-cat-forepaws-reaching-up-the-rock"
+
+    // From the ledge over the track it comes down on the last in the file with the whole weight of the cat and the claws out, one strike and no second.
+    ability "scree-cat-ledge-drop" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="scree-cat-ears-flat-on-the-ledge" specificity=1
+        telegraph at=12 cue="scree-cat-haunches-gathering-over-the-file" specificity=2
+        telegraph at=20 cue="scree-cat-weight-leaving-the-ledge" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A rake of the hind claws as it hauls itself back up the rock, quick, and it is hard to hit while it climbs.
+    ability "scree-cat-climb-rake" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=1 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="slash"
+        effect "apply-status" "dodging" ticks=90 who="actor"
+        telegraph at=0 cue="scree-cat-forepaws-reaching-up-the-rock" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "scree-cat-claws" slot="jaws" natural=#true {
+        weapon family="cat-claws" power=5 channel="slash" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "scree-cat-ledge-drop"
+        grants "scree-cat-climb-rake"
+    }
+
+    equipment "scree-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Look up from any plate scraped pale on a ledge above the track: the scrape is where it lay, and it drops on the weakest fighter after a wind-up of the haunches that can be read in time. Once it has struck it rakes its way back up the rock and is hard to hit while it climbs.
+    species "scree-cat" body="quadruped" doctrine="lurk" bulk=700 tags="beast quadruped ambusher" mirrors-monster="Scree Cat" {
+        attribute "might" 15
+        attribute "agility" 17
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "scree-cat-claws"
+        natural "scree-cat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "scree-cat-ears-flat-on-the-ledge" "the tufted ears laid flat along the edge of a ledge"
+    term "cue" "scree-cat-haunches-gathering-over-the-file" "the haunches gathering over the file below"
+    term "cue" "scree-cat-weight-leaving-the-ledge" "the weight leaving the ledge in one piece"
+    term "cue" "scree-cat-forepaws-reaching-up-the-rock" "the forepaws reaching up the rock behind it"
+    term "ability" "scree-cat-ledge-drop" "ledge drop"
+    term "ability" "scree-cat-climb-rake" "climbing rake"
+    term "equipment" "scree-cat-claws" "claws"
+    term "species" "scree-cat" "scree cat" plural="scree cats"
+}

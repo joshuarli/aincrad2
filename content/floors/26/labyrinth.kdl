@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 26 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Rope Ledges" {
+    entrance "floor-26-labyrinth-door"
+    level "The Rope Ledges" stair="floor-26-level-1-stair" difficulty=520 barred-by="Bonedropper" {
+        describe "A shelf a body wide that climbs the open face of the cliff with the drop on one hand and iron rings let into the rock beside it every few paces, forking again and again into ledges the goats have made that end in air; a goat-hair rope still hangs from the first ring, black and hard as wood."
+        holds "The way on is the ledge whose rings are worn bright on the inner edge, where a rope has run."
+    }
+    level "The Slit Gallery" stair="floor-26-level-2-stair" difficulty=560 {
+        describe "A passage cut into the rock and lit by windows no longer than a hand, where the choughs roost, with every sill white with their droppings but one, which is clean because it is a doorway cut to the floor."
+        holds "The way on is out through the one sill that is clean, which is a doorway cut to the floor."
+    }
+    level "The Shut Holes" stair="floor-26-level-3-stair" difficulty=600 {
+        describe "A hall whose walls are pocked with round holes a body wide and a few paces deep, each with a groove across its mouth for a round stone that rolls to close it; some stones lie shut and most lie to one side, and the air is full of the cooing of grey doves that live badly here, with a moth at the lip of one hole that comes to a lamp."
+        holds "The way on is behind the one stone whose groove is polished by rolling."
+    }
+}
+
+ground "The Last Larch" {
+    is "open"
+    is "heights"
+    note "The ridge is bare rock with a few flattened larches, and nothing on it stands between a fighter and the wind or the edge; the wind that comes up the flank pushes a body toward the drop as much as a blow does."
+}
+
+ground "The Larch Belt" {
+    is "wooded"
+    is "overlooked"
+    note "The larches stand wide enough to walk between and open enough that anything on a branch or a hut roof has the track under it, and the needles lie deep and slip on the rock under them."
+}
+
+ground "The Combe" {
+    is "open"
+    is "loose-footing"
+    note "Short turf lies over loose stone, the Lawns are holed like a sieve under the boot, and every boulder is a perch with the whole bowl in its view."
+}
+
+ground "The Old Slide" {
+    is "loose-footing"
+    is "heights"
+    note "The plates lie on plates and turn under a boot set in a run, and the pale ones that have lain dry bear a person where the dark ones that were turned this year do not; a ledge above the track overlooks all of it."
+}
+
+ground "The Left Shelf" {
+    is "open"
+    is "heights"
+    note "The terrace is turf under the cliff with the whole slope dropping away on its outer edge, and at its far end the splinters of the Boneshower lie loose under a ledge that overhangs the way up."
+}
+
+ground "Missed Ground" {
+    is "open"
+    is "narrow"
+    note "The island is turf and a wall of piled plates on every side of a slide that moves, and the only way off it is the way a fighter came on."
+}
+
+ground "The Rope Ledges" {
+    is "heights"
+    is "narrow"
+}
+
+ground "The Slit Gallery" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Shut Holes" {
+    is "dark"
+    is "overlooked"
+}
+

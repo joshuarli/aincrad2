@@ -1,0 +1,319 @@
+// Imported from content cards.
+// Palemark The Scree Cat, lord of floor 26. A cat the size of a pony whose coat takes the colour of the stone it lies on, pale on the roof's chips and dark in the wet of a seep. The pale scrape a cat leaves on a ledge is a mark to the herdsmen, and the one on the Broken Roof, which a person could lie down in, is the biggest on the mountain.
+
+world {
+    pattern "Ledge Watch" {
+    }
+
+    pattern "Scree Run" {
+    }
+
+    pattern "Marked" {
+    }
+
+    pattern "The Last of the File" {
+    }
+
+    boss "Palemark The Scree Cat" {
+        location "The Broken Roof"
+        sentinel "Rock Ptarmigan"
+        reward "Pale Claw Pick"
+        recommended-power 12000
+        xp 16650
+        col 251450
+        raid-min-level 30
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Ledge Watch" hp=2268
+        phase 2 below-hp=650 pattern="Scree Run" hp=2268
+        phase 3 below-hp=300 pattern="Marked" hp=1944
+    }
+}
+
+battle {
+    cue "palemark-pebbles-ticking-down-from-the-roof"
+    cue "palemark-pale-shape-over-the-rear"
+    cue "palemark-weight-leaving-the-rock-above-the-rear"
+    cue "palemark-claw-hooking-over-the-lip"
+    cue "palemark-chips-beginning-to-slide-in-the-hall"
+    cue "palemark-cat-low-and-running-with-the-slide"
+    cue "palemark-cat-skidding-at-the-front-rank"
+    cue "palemark-cat-running-alongside-the-file"
+    cue "palemark-hind-feet-driving-the-chips"
+    cue "palemark-chips-flying-across-the-front-rank"
+    cue "palemark-blood-showing-dark-on-the-stone"
+    cue "palemark-cat-gathering-over-its-marks"
+    cue "palemark-cat-springing-from-the-marks"
+    cue "palemark-jaws-opening-low-at-the-near-fighter"
+    cue "palemark-tail-lashing-the-pale-stone"
+    cue "palemark-weight-settling-on-the-last-fighter"
+
+    // From a ledge nobody has looked at it comes down on the fighter at the back of the file with the whole weight of a pony.
+    ability "palemark-rear-drop" tags="melee heavy edged natural ledge-watch" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="palemark-pebbles-ticking-down-from-the-roof" specificity=1
+        telegraph at=14 cue="palemark-pale-shape-over-the-rear" specificity=2
+        telegraph at=22 cue="palemark-weight-leaving-the-rock-above-the-rear" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A forepaw reached down off the ledge in a quick rake, and drawn up again.
+    ability "palemark-ledge-claw" tags="melee skill edged natural ledge-watch" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=35
+            }
+        }
+        telegraph at=0 cue="palemark-claw-hooking-over-the-lip" specificity=2
+        interrupt by="stagger"
+    }
+
+    // It runs the length of the hall on the sliding floor, which slides under everyone but the cat, and comes into the front rank at the end of a skid it never has to stop.
+    ability "palemark-chip-skid" tags="melee heavy edged natural scree-run" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="slash" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="palemark-chips-beginning-to-slide-in-the-hall" specificity=1
+        telegraph at=14 cue="palemark-cat-low-and-running-with-the-slide" specificity=2
+        telegraph at=24 cue="palemark-cat-skidding-at-the-front-rank" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A rake in passing from the run, the claws going down a fighter's flank as the cat goes by.
+    ability "palemark-running-rake" tags="melee skill edged natural scree-run" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=48
+            }
+        }
+        telegraph at=0 cue="palemark-cat-running-alongside-the-file" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // At the end of the skid the hind feet throw the roof-chips up across the whole front rank, small and hard, and the footing goes with them.
+    ability "palemark-roof-chip-kick" tags="melee area blunt natural scree-run" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=28
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="palemark-hind-feet-driving-the-chips" specificity=1
+        telegraph at=10 cue="palemark-chips-flying-across-the-front-rank" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // It has stopped hiding. Its own blood shows on the stone where it lies, and from the mark it springs at the lead fighter with the whole of its weight and holds.
+    ability "palemark-blood-pounce" tags="melee heavy edged natural marked" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=90
+                effect "apply-status" "pinned" ticks=42
+            }
+        }
+        telegraph at=0 cue="palemark-blood-showing-dark-on-the-stone" specificity=1
+        telegraph at=14 cue="palemark-cat-gathering-over-its-marks" specificity=2
+        telegraph at=24 cue="palemark-cat-springing-from-the-marks" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Quick jaws on whoever is nearest, again and again, as fierce as a cat can fight.
+    ability "palemark-fierce-bite" tags="melee skill pointed natural marked" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=63
+            }
+        }
+        telegraph at=0 cue="palemark-jaws-opening-low-at-the-near-fighter" specificity=2
+        interrupt by="stagger"
+        cooldown 80
+    }
+
+    // The tail goes round in a lash across the whole front, wide and heavy, and what it meets is shoved off its feet.
+    ability "palemark-tail-lash" tags="melee area edged natural marked" {
+        intent "damage" "area"
+        phases startup=14 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="slash" {
+            on-hit {
+                effect "drain" gauge="poise" amount=140
+            }
+        }
+        telegraph at=0 cue="palemark-tail-lashing-the-pale-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // The drop the herdsmen describe, on the last of the file and no other: the cat's weight settles on the rear fighter and stays there while the file passes under it.
+    ability "palemark-last-of-the-file-drop" tags="melee heavy edged natural the-last-of-the-file" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+                effect "apply-status" "pinned" ticks=36
+            }
+        }
+        telegraph at=0 cue="palemark-pebbles-ticking-down-from-the-roof" specificity=1
+        telegraph at=14 cue="palemark-pale-shape-over-the-rear" specificity=2
+        telegraph at=22 cue="palemark-weight-settling-on-the-last-fighter" specificity=3
+        cooldown 200
+    }
+
+    equipment "palemark-the-scree-cat-claws" slot="claws" natural=#true {
+        weapon family="claw" power=6 channel="slash" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "palemark-rear-drop"
+        grants "palemark-ledge-claw"
+        grants "palemark-chip-skid"
+        grants "palemark-running-rake"
+        grants "palemark-roof-chip-kick"
+        grants "palemark-blood-pounce"
+        grants "palemark-fierce-bite"
+        grants "palemark-tail-lash"
+        grants "palemark-last-of-the-file-drop"
+    }
+
+    equipment "palemark-the-scree-cat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Pebbles ticking down from the roof are the first drop coming, and it lands on the rear of the file. Once the floor slides it runs the hall and throws the roof-chips, and once it bleeds its blood shows on the stone. Break the tail and the pale tuft comes away whole.
+    species "palemark-the-scree-cat" body="tailed-quadruped" doctrine="lurk" bulk=9000 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 17
+        attribute "endurance" 16
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 4500
+        scale "blood" 3375
+        scale "shock" 2250
+        scale "poise" 2250
+        natural "palemark-the-scree-cat-claws"
+        natural "palemark-the-scree-cat-hide"
+        ability "advance"
+    }
+
+    // Is not seen at all until someone has passed below its ledge, and then drops on the rear of the file with the whole of its weight; between drops a forepaw hooks down off the lip.
+    doctrine "palemark-the-scree-cat-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="palemark-rear-drop" target="highest(threat)"
+        rule do="palemark-ledge-claw" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Runs the hall's floor, a skin of fallen roof-chips that slides under everyone but the cat, skidding into the front rank and throwing the chips over it.
+    doctrine "palemark-the-scree-cat-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="palemark-chip-skid" target="highest(threat)"
+        rule do="palemark-running-rake" target="highest(threat)"
+        rule do="palemark-roof-chip-kick"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Its own blood on the stone shows where it is, and it stops hiding and fights as fiercely as a cat can, springing from its marks, biting and lashing the whole front.
+    doctrine "palemark-the-scree-cat-phase-3" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="palemark-blood-pounce" target="highest(threat)"
+        rule do="palemark-fierce-bite" target="highest(threat)"
+        rule do="palemark-tail-lash"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Palemark The Scree Cat" species="palemark-the-scree-cat" sentinel="rock-ptarmigan" {
+        phase below=1000 doctrine="palemark-the-scree-cat-phase-1"
+        phase below=650 doctrine="palemark-the-scree-cat-phase-2" adds=1 per=4 status="braced"
+        phase below=300 doctrine="palemark-the-scree-cat-phase-3" status="hasted"
+        pattern "Ledge Watch" tag="ledge-watch"
+        pattern "Scree Run" tag="scree-run"
+        pattern "Marked" tag="marked"
+        pattern "The Last of the File" tag="the-last-of-the-file"
+        drop part="tail" item="Palemark's Pale Tuft"
+    }
+}
+
+text {
+    term "cue" "palemark-pebbles-ticking-down-from-the-roof" "pebbles ticking down from the roof"
+    term "cue" "palemark-pale-shape-over-the-rear" "a pale shape taking form over the rear of the file"
+    term "cue" "palemark-weight-leaving-the-rock-above-the-rear" "the weight leaving the rock above the last fighter"
+    term "cue" "palemark-claw-hooking-over-the-lip" "a claw hooking over the lip of the ledge"
+    term "cue" "palemark-chips-beginning-to-slide-in-the-hall" "the skin of roof-chips beginning to slide across the hall"
+    term "cue" "palemark-cat-low-and-running-with-the-slide" "the cat low and running with the slide"
+    term "cue" "palemark-cat-skidding-at-the-front-rank" "the cat skidding down the floor at the front rank"
+    term "cue" "palemark-cat-running-alongside-the-file" "the cat running alongside the file"
+    term "cue" "palemark-hind-feet-driving-the-chips" "the hind feet driving the chips up"
+    term "cue" "palemark-chips-flying-across-the-front-rank" "chips flying across the front rank"
+    term "cue" "palemark-blood-showing-dark-on-the-stone" "its own blood showing dark on the stone"
+    term "cue" "palemark-cat-gathering-over-its-marks" "the cat gathering over its own marks"
+    term "cue" "palemark-cat-springing-from-the-marks" "the cat springing from the marks"
+    term "cue" "palemark-jaws-opening-low-at-the-near-fighter" "the jaws opening low at the near fighter"
+    term "cue" "palemark-tail-lashing-the-pale-stone" "the tail lashing against the pale stone"
+    term "cue" "palemark-weight-settling-on-the-last-fighter" "the weight settling on the last fighter of the file"
+    term "ability" "palemark-rear-drop" "rear drop"
+    term "ability" "palemark-ledge-claw" "ledge claw"
+    term "ability" "palemark-chip-skid" "chip skid"
+    term "ability" "palemark-running-rake" "running rake"
+    term "ability" "palemark-roof-chip-kick" "roof-chip kick"
+    term "ability" "palemark-blood-pounce" "blood pounce"
+    term "ability" "palemark-fierce-bite" "fierce bite"
+    term "ability" "palemark-tail-lash" "tail lash"
+    term "ability" "palemark-last-of-the-file-drop" "last-of-the-file drop"
+    term "equipment" "palemark-the-scree-cat-claws" "claws"
+    term "species" "palemark-the-scree-cat" "palemark the scree cat" plural="palemarks"
+}
