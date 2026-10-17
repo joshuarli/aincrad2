@@ -186,11 +186,11 @@ cones on 73, mangrove pods on 72 and ash on 71. The teak leaves that fall on 70 
 | 71 | teak seasoned two rains, rattan, black pepper | rice, iron, salt, cloth, lamp oil |
 | 72 | black-sand steel, volcanic glass, taro, pumice | teak charcoal, rice, cloth, salt |
 | 73 | honey and wax, dried fish, shrimp paste, mangrove bark and tanned reptile hide | rice, iron, salt, cloth |
-| 74 | boar ham, fir pitch, beech charcoal | iron, fish, cloth, rice |
+| 74 | boar ham, fir pitch, beech charcoal, the water of the Cold Mouths | iron, fish, cloth, rice |
 | 75 | lime and cut white stone, a place to stand a raid | water jars, oil, grain, cloth, meat for the pits |
 | 76 | pitcher medicine, black-pool tannin, guides | everything |
-| 77 | baobab rope and sacking, thorn-wood | grain, cloth, iron |
-| 78 | red resin, incense, aloe | grain, meat, cloth, iron, water jars |
+| 77 | baobab rope and sacking, thorn-wood, the carry (a tenth of every load, in kind) | grain, cloth, iron |
+| 78 | red resin, incense, aloe | grain, meat, cloth, iron, water jars and the water to fill them |
 | 79 | flax cloth, feather cloaks, bird fat | iron, salt, grain, cloth |
 | 80 | guano, feathers | everything |
 
