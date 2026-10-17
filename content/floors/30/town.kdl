@@ -9,6 +9,9 @@ floor-life "30" {
     weather "rain" 30
     weather-note "Snow lies over the floor for most of the year and the day is made by the crust: in hard cold the wind packs it to a skin that bears a boot and a sledge and rings under a heel, in the thaw it bears at dawn and not at noon, and in the lee of every drift lies a loose depth that takes a man to the hip, so that a party crosses firm ground, plate and drift in a hundred paces and the low sun throws every hummock's shadow as long as a house."
     scarce "wood"
+    tempering-key "Fell Wolverine's Long Tooth"
+    tempering-key "Whiterack's White Tine"
+    tempering-key "Snowbank Lynx's Pad"
 }
 
 location "Sledgemark" {
@@ -91,6 +94,13 @@ vendor "sledgemark-grocer" {
     smith #false
     stock "Flour" price=26
     stock "Salt" price=34
+    stock "Reindeer Tallow" price=140
+    stock "Dried Reindeer" price=1210
+    stock "Reindeer Marrow" price=420
+    stock "Reindeer Blood" price=160
+    stock "Clay-Jar Cloudberries" price=520
+    stock "Rill Chive Sets" price=5
+    stock "Fell Bulbil Sets" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -115,6 +125,13 @@ vendor "sledgemark-general" {
     stock "Marrow Draught" price=13673
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Cull Grub Bait" price=420
+    stock "Cast Antler Work" price=12770
+    stock "Hook and Chisel" price=18230
+    stock "Smoked Hide and Sinew" price=12770
+    stock "The Tally Pot Board" price=10940
+    stock "Cordial and Tea" price=12760
+    stock "The Lake and the Holes" price=7300
 }
 
 vendor "sledgemark-apothecary" {
@@ -135,10 +152,56 @@ vendor "holefast-grocer" {
     smith #false
     stock "Flour" price=28
     stock "Salt" price=36
+    stock "Reindeer Tallow" price=140
+    stock "Dried Reindeer" price=1210
+    stock "Rill Chive Sets" price=5
+    stock "Fell Bulbil Sets" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Edge at Low Noon" {
+    location "The Fell Edge"
+    describe "At the low noon the sun stands level with the cairn and every ridge of snow on the lake has a shadow, so that the whole sheet below is drawn in lines like the palm of a hand and the Stalks glow from inside. The wind lifts the snow off the lip in a long plume, and behind the walker, where the ground ends, is cloud."
+    best-at "noon"
+}
+
+vista "Smoke at the Stakes" {
+    location "Pole's Length"
+    describe "In the still of the dusk the smoke of every hut in Holefast stands straight up from the stone above the shelf and the pale plate of the lake goes blue to the far shore, with the ring of antler stakes round the otter's hole black on it and a line of small holes going away into the dark."
+    best-at "dusk"
+}
+
+errand "sinew-for-the-lake-house" {
+    title "Sinew for the Lake House"
+    giver "Sledgemark"
+    summary "The marks on the wall of the Lake House are cut anew every midsummer and the clerk of the Tally Pot binds the new tallies with sinew, of which the town has never enough. He pays for sinew by the bundle and for the underwool of the ring oxen, which he spins into the cord that holds the order of the lot."
+    needs "Reindeer Sinew" 8
+    needs "Ring Ox Underwool" 3
+    reward-key "Lake House Mark"
+    reward-col 7300
+}
+
+errand "chisels-for-the-holes" {
+    title "Chisels for the Holes"
+    giver "Holefast"
+    summary "A fisher of Holefast cannot cut a hole without a chisel and the chisels are ground to nothing in two winters, so that the camp has iron enough for a tenth of its holes. The mender pays for the claws of the otters of the shelf, which he grinds into the bit, and for the barbels of the burbot, which are the cord of the hook-line."
+    needs "Ice Otter Claw" 3
+    needs "Burbot Barbel" 2
+    reward-book "The Last Hole Rod"
+    reward-col 8700
+}
+
+errand "furs-for-the-fat-boilers" {
+    title "Furs for the Fat Boilers"
+    giver "Sledgemark"
+    summary "The boilers behind the Racks render bone-fat in iron pots through the weeks of the killing and burn the pelts of foxes and weasels under the pots in place of dung. They pay for the brushes of blue foxes and the skins of snow weasels, and in coin and in a cake of the fat itself."
+    needs "Blue Fox Brush" 4
+    needs "Snow Weasel Skin" 6
+    reward-ingredient "Rendered Bone-Fat"
+    reward-col 7900
 }

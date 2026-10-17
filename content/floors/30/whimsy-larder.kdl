@@ -1,0 +1,511 @@
+pack "world"
+
+item "Herd Moss" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Herd Moss" {
+    group "greens"
+    from how="forage" id="The Fell Edge"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+find "Herd Moss" {
+    location "The Fell Edge"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Fell Rasp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fell Rasp" {
+    group "fruit"
+    from how="forage" id="Closed Ring"
+    season "summer"
+}
+
+find "Fell Rasp" {
+    location "Closed Ring"
+    hours 8 20
+    weather "clear"
+    rule "eases-homesick"
+}
+
+item "Rill Chive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rill Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rill Chive" {
+    group "greens"
+    from how="forage" id="Closed Ring"
+    season "summer"
+}
+
+ingredient "Rill Lily" {
+    group "greens"
+    from how="forage" id="Closed Ring"
+    season "summer"
+}
+
+find "Rill Chive" {
+    location "Closed Ring"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Rill Lily" cooked-as="Rill Lily Broth" difficulty=560 chance=350 harm="poisoning" trained="Rill Chive has round hollow leaves that smell of onion when one is bruised, and a purple tuft of flower; Rill Lily has round solid leaves that smell of nothing, and a white bell late in the thaw."
+}
+
+item "Fell Bulbil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fell Bulbil" {
+    group "greens"
+    from how="forage" id="Back Drift"
+}
+
+find "Fell Bulbil" {
+    location "Back Drift"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Fell Orangecap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Fell Redcap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fell Orangecap" {
+    group "mushroom"
+    from how="forage" id="Third Turn"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Fell Redcap" {
+    group "mushroom"
+    from how="forage" id="Third Turn"
+    season "autumn"
+}
+
+find "Fell Orangecap" {
+    location "Third Turn"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Fell Redcap" cooked-as="Fell Redcap Fry" difficulty=580 chance=350 harm="poisoning" trained="Fell Orangecap has a dry plain orange cap, white flesh and a stem scabbed with dark scales; Fell Redcap has a red cap warted white all over, and a ring on the stem."
+}
+
+item "Fell Crowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fell Crowberry" {
+    group "fruit"
+    from how="forage" id="Third Turn"
+    season "autumn"
+}
+
+find "Fell Crowberry" {
+    location "Third Turn"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Cottongrass Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cottongrass Shoot" {
+    group "greens"
+    from how="forage" id="Closed Ring"
+}
+
+find "Cottongrass Shoot" {
+    location "Closed Ring"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Fell Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fell Bilberry" {
+    group "fruit"
+    from how="forage" id="Third Turn"
+    season "summer"
+}
+
+find "Fell Bilberry" {
+    location "Third Turn"
+    hours 6 20
+    rule "settles-stomach"
+}
+
+item "Soaked Herd Moss" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Herd Moss" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Soaked Herd Moss" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "soaked-herd-moss" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Herd Moss" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Herd Moss" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Rasp and Cloudberry Crock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rasp and Cloudberry Crock" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Rasp and Cloudberry Crock" {
+    rule "eases-homesick"
+}
+
+recipe "rasp-and-cloudberry-crock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rasp and Cloudberry Crock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Rasp" 2
+    ingredient "Clay-Jar Cloudberries" 1
+    servings 2
+}
+
+item "Rill Chive Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rill Chive Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Rill Chive Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "rill-chive-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rill Chive Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rill Chive" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Roast Fell Bulbil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Fell Bulbil" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Fell Bulbil" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-fell-bulbil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Fell Bulbil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Bulbil" 1
+    ingredient "Reindeer Tallow" 1
+    servings 2
+}
+
+item "Orangecap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Orangecap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Orangecap Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "orangecap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Orangecap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Orangecap" 1
+    ingredient "Reindeer Tallow" 1
+    servings 2
+}
+
+item "Crowberry Hardcakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Crowberry Hardcakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Crowberry Hardcakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "crowberry-hardcakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crowberry Hardcakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Crowberry" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bilberry Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Bilberry Steep" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Bilberry Steep" {
+    rule "settles-stomach"
+}
+
+recipe "bilberry-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bilberry Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Bilberry" 1
+    servings 2
+}
+
+item "Salted Cottongrass" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Salted Cottongrass" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Salted Cottongrass" {
+    rule "no-kitchen"
+}
+
+recipe "salted-cottongrass" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Salted Cottongrass" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cottongrass Shoot" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rill Lily Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rill Lily Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "rill-lily-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rill Lily Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rill Lily" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Fell Redcap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fell Redcap Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "fell-redcap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fell Redcap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fell Redcap" 1
+    ingredient "Reindeer Tallow" 1
+    servings 2
+}
+
+creature-taste "Fell Reindeer" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bull that has left the herd will stop for a handful of salt held out, though the whole fell is open to it. Pepper in the air sends it off the hand that holds it."
+}
+
+creature-taste "Ring Ox" {
+    loves "Cottongrass Shoot" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An ox of the ring crops a shoot held out as it crops one in the bog and stops to eat it. The sour of vinegar on the wind makes it turn its rank away."
+}
+
+creature-taste "Sledge Wolf" {
+    loves "Reindeer Loin" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf that keeps behind a column will stop for a loin thrown behind it and eat where it lies. Pepper on the cloth sends it back into the folds."
+}
+
+creature-taste "Snowbank Lynx" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A lynx in its hollow will leave a fight for a hare laid on the drift. Vinegar on the air makes it rise out of the scoop and go."
+}
+
+creature-taste "Snow Owl" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An owl on its hummock comes down to a bird laid out on the snow, whatever walks by. Pepper in the draught makes it blink and go up out of reach."
+}
+
+creature-taste "Track Raven" {
+    loves "Reindeer Blood" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A raven that follows a camp comes down to blood spilled on the snow and eats it. Vinegar poured on the track sends it up and away."
+}
+
+creature-taste "Blue Fox" {
+    loves "Dried Reindeer" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A fox on the trail will leave a fight for a strip of dried reindeer thrown wide of it. Pepper in its nose makes it wild and it bites at anything."
+}
+
+creature-taste "Ice Otter" {
+    loves "Hole Vendace" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An otter at its hole will leave a fight to go after vendace thrown on the ice. Pepper on the wind sends it back under the shelf."
+}
+
+gift-rule "Fell Rasp" {
+    welcome "sociability" 0
+}
+
+gift-rule "Fell Redcap" {
+    slight "sociability" 0
+}

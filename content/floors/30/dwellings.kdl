@@ -33,6 +33,7 @@ dwelling "The Antler House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A low turf house on the track with a frame of bent birch and cast antler, a hide for a door and a stone slab for a hearth, with a rack of antler tines across the roof-tree for strips and a bench along the lee wall, and a yard behind it walled in turf against the wind."
     drawback "The turf wall of the yard is rebuilt every autumn and the drift builds on the lee side of it all winter, so that the door is dug out each morning."
@@ -48,6 +49,7 @@ dwelling "The Cull Yard House" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The longest house on the shore, built against the wall of the Cull Yard with its back to the wind, framed in antler and fell birch and roofed in double turf, with a cellar cut into the frozen gravel below the hearth, a kitchen with a stone slab, a bench in the window that looks over the yard to the Stalks, and a turf-walled yard at the gable."
     drawback "The yard on the other side of the wall is used on the day of the counting and the marking, and nobody in the house sleeps through it."

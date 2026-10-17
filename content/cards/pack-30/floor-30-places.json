@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "cutthrough-scrap-cache"
+      ],
       "holds": "The way on is the flight whose treads are bare, because a draught comes down it from above and the foxes will not cache in a draught."
     },
     {
@@ -72,7 +74,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "crust-hall-weasel-run-box"
+      ],
       "holds": "The way on is where the boot rings."
     },
     {

@@ -1,0 +1,178 @@
+pack "world"
+
+item "Cast Antler Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12770
+    sell-price 3192
+}
+book "Cast Antler Work" {
+    craft "carpentry"
+    teaches "shape-antler-haft"
+    teaches "make-tine-pointed-spear"
+    teaches "make-bone-skinning-knife"
+    teaches "make-sinew-strung-bone-bow"
+    teaches "make-antler-slab-table"
+    teaches "make-antler-hook-rod"
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 12770
+}
+
+item "Hook and Chisel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 18230
+    sell-price 4557
+}
+book "Hook and Chisel" {
+    craft "smithing"
+    teaches "fit-chisel-iron-fittings"
+    teaches "make-antler-ice-pick"
+    teaches "make-antler-wedge-hand-axe"
+    teaches "make-bone-fat-lamp"
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 18230
+}
+
+item "Smoked Hide and Sinew" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12770
+    sell-price 3192
+}
+book "Smoked Hide and Sinew" {
+    craft "tailoring"
+    teaches "make-reindeer-hide-jerkin"
+    teaches "make-fur-lined-cap"
+    teaches "make-antler-plate-gloves"
+    teaches "make-antler-plate-cap"
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 12770
+}
+
+item "The Tally Pot Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 10940
+    sell-price 2735
+}
+book "The Tally Pot Board" {
+    craft "cooking"
+    teaches "reindeer-marrow-broth"
+    teaches "burbot-on-a-hot-stone"
+    teaches "dried-reindeer-strips"
+    teaches "blood-bread"
+    teaches "smoked-vendace-on-blood-bread"
+    teaches "fried-grayling-in-tallow"
+    teaches "char-in-marrow"
+    teaches "hare-in-tallow"
+    teaches "ptarmigan-with-crowberry"
+    teaches "far-hind-haunch"
+    teaches "powan-chowder"
+    teaches "the-first-mark-table"
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 10940
+}
+
+item "Cordial and Tea" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12760
+    sell-price 3190
+}
+book "Cordial and Tea" {
+    craft "mixing"
+    teaches "raspberry-cordial"
+    teaches "fell-tea"
+    teaches "make-sail-crest-salve"
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 12760
+}
+
+item "The Lake and the Holes" {
+    rarity "common"
+    kind "book"
+    buy-price 7300
+    sell-price 1825
+}
+book "The Lake and the Holes" {
+    fact "The Stalks is in Sledgemark and begins a fresh day with one hundred catches."
+    fact "Stalk grayling rise at the foot of the columns, and thread ruffe lies on the gravel below them."
+    fact "The Sail Fin takes midge bait in a wind between hours 10 and 14."
+    fact "The Holes is in Holefast and begins a fresh day with eighty catches."
+    fact "Hole vendace takes any bait at any hour, and winter burbot takes lemming gut bait between hours 19 and 4."
+    fact "Eyeless Tarn is in Worn Guard and begins a fresh day with ninety catches."
+    fact "Fell char takes any bait at any hour, and far powan is taken only by an angler who knows the tarn."
+    fact "The Blind Char takes cull grub bait under an overcast sky between hours 8 and 16."
+    fact "Neither The Sail Fin nor The Blind Char can be held on any rod but the Ice-Fisher's Rod."
+    fact "Drift hare lies out on The Fell Edge all year, and willow ptarmigan keeps to Worn Guard in autumn and winter."
+    fact "Far hind grazes Worn Guard at first light, all year, and only a hunting bow takes it."
+    min-proficiency 0
+    from how="shop" id="sledgemark-general"
+    price 7300
+}
+
+item "Under the Long Tooth" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Under the Long Tooth" {
+    craft "smithing"
+    teaches "make-long-tooth-fish-spear"
+    teaches "make-pad-gripped-ice-pick"
+    min-proficiency 760
+    from how="chest" id="back-drift-lashing-cache"
+    copies 2
+}
+
+item "The Fox and the Owl" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Fox and the Owl" {
+    craft "tailoring"
+    teaches "make-winter-fox-hood"
+    teaches "make-silent-wing-cloak"
+    min-proficiency 760
+    from how="chest" id="fell-edge-cairn-box"
+    copies 1
+}
+
+item "The Last Hole Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Last Hole Rod" {
+    craft "carpentry"
+    teaches "make-ice-fishers-rod"
+    teaches "make-tally-bone-board"
+    teaches "make-mark-wall-panel"
+    min-proficiency 760
+    from how="quest" id="chisels-for-the-holes"
+}
+
+item "The White Tine" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The White Tine" {
+    craft "carpentry"
+    teaches "make-white-tine-bow"
+    min-proficiency 890
+    from how="find" id="White Court"
+    copies 1
+}
+

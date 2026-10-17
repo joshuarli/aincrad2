@@ -1,0 +1,456 @@
+world {
+
+    item "Reindeer Loin" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 930
+        sell-price 232
+    }
+
+    ingredient "Reindeer Loin" {
+        group "red-meat"
+        from how="drop" id="Fell Reindeer"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Dried Reindeer" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1210
+        sell-price 302
+    }
+
+    ingredient "Dried Reindeer" {
+        group "red-meat"
+        from how="shop" id="sledgemark-grocer"
+    }
+
+    item "Reindeer Marrow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Reindeer Marrow" {
+        group "red-meat"
+        from how="shop" id="sledgemark-grocer"
+    }
+
+    item "Reindeer Blood" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 160
+        sell-price 40
+    }
+
+    ingredient "Reindeer Blood" {
+        group "red-meat"
+        from how="shop" id="sledgemark-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Reindeer Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 140
+        sell-price 35
+    }
+
+    ingredient "Reindeer Tallow" {
+        group "spice"
+        from how="shop" id="sledgemark-grocer"
+    }
+
+    item "Clay-Jar Cloudberries" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Clay-Jar Cloudberries" {
+        group "sweet"
+        from how="shop" id="sledgemark-grocer"
+    }
+
+    item "Rendered Bone-Fat" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 380
+        sell-price 95
+    }
+
+    ingredient "Rendered Bone-Fat" {
+        group "spice"
+        from how="quest" id="furs-for-the-fat-boilers"
+    }
+
+    item "Cull Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Cull Grub Bait" {
+        group "bait"
+        from how="shop" id="sledgemark-general"
+    }
+
+    item "Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Midge Bait" {
+        group "bait"
+        from how="forage" id="Closed Ring"
+        raw-risk "food-poisoned"
+    }
+
+    item "Lemming Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Lemming Gut Bait" {
+        group "bait"
+        from how="drop" id="Lemming Year"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "reindeer-marrow-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Reindeer Marrow Broth" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Reindeer Marrow" 2
+        ingredient "Rill Chive" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Tally Pot Board"
+    }
+
+    recipe "burbot-on-a-hot-stone" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Burbot on a Hot Stone" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Winter Burbot" 2
+        ingredient "Reindeer Tallow" 1
+        ingredient "Rill Chive" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Dried Reindeer Strips" {
+        rarity "common"
+        kind "food"
+        buy-price 5950
+        sell-price 1487
+    }
+
+    dish "Dried Reindeer Strips" {
+        savour "red-meat"
+        price 5950
+        keeps #true
+    }
+
+    recipe "dried-reindeer-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dried Reindeer Strips" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Dried Reindeer" 2
+        ingredient "Reindeer Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Blood Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 5870
+        sell-price 1467
+    }
+
+    dish "Blood Bread" {
+        savour "grain"
+        price 5870
+        keeps #true
+    }
+
+    recipe "blood-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Blood Bread" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Reindeer Blood" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Tally Pot Board"
+    }
+
+    item "Smoked Vendace on Blood Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 6050
+        sell-price 1512
+    }
+
+    dish "Smoked Vendace on Blood Bread" {
+        savour "fish"
+        price 6050
+        keeps #true
+    }
+
+    recipe "smoked-vendace-on-blood-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Vendace on Blood Bread" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Hole Vendace" 2
+        ingredient "Reindeer Blood" 1
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Fried Grayling in Tallow" {
+        rarity "common"
+        kind "food"
+        buy-price 5800
+        sell-price 1450
+    }
+
+    dish "Fried Grayling in Tallow" {
+        savour "fish"
+        price 5800
+    }
+
+    recipe "fried-grayling-in-tallow" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Grayling in Tallow" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Stalk Grayling" 2
+        ingredient "Reindeer Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Char in Marrow" {
+        rarity "common"
+        kind "food"
+        buy-price 6100
+        sell-price 1525
+    }
+
+    dish "Char in Marrow" {
+        savour "fish"
+        price 6100
+    }
+
+    recipe "char-in-marrow" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char in Marrow" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Fell Char" 2
+        ingredient "Reindeer Marrow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Hare in Tallow" {
+        rarity "common"
+        kind "food"
+        buy-price 6020
+        sell-price 1505
+    }
+
+    dish "Hare in Tallow" {
+        savour "red-meat"
+        price 6020
+    }
+
+    recipe "hare-in-tallow" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Tallow" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Reindeer Tallow" 1
+        ingredient "Fell Bulbil" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Ptarmigan with Crowberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 19140
+        sell-price 4785
+    }
+
+    dish "Ptarmigan with Crowberry" {
+        savour "red-meat"
+        price 19140
+    }
+
+    recipe "ptarmigan-with-crowberry" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Ptarmigan with Crowberry" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Fell Crowberry" 1
+        ingredient "Reindeer Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Tally Pot Board"
+    }
+
+    item "Far Hind Haunch" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 17980
+        sell-price 4495
+    }
+
+    dish "Far Hind Haunch" {
+        savour "red-meat"
+        price 17980
+    }
+
+    recipe "far-hind-haunch" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Far Hind Haunch" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Clay-Jar Cloudberries" 1
+        ingredient "Reindeer Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Tally Pot Board"
+    }
+
+    item "Powan Chowder" {
+        rarity "rare"
+        kind "food"
+        buy-price 30450
+        sell-price 7612
+    }
+
+    dish "Powan Chowder" {
+        savour "fish"
+        price 30450
+    }
+
+    recipe "powan-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Powan Chowder" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Far Powan" 2
+        ingredient "Thread Ruffe" 1
+        ingredient "Reindeer Marrow" 1
+        ingredient "Rill Chive" 1
+        servings 4
+        in-book "The Tally Pot Board"
+    }
+
+    item "The First Mark Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 30450
+        sell-price 7612
+    }
+
+    dish "The First Mark Table" {
+        savour "fish"
+        price 30450
+    }
+
+    recipe "the-first-mark-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The First Mark Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Sail Fin" 1
+        ingredient "The Blind Char" 1
+        ingredient "Reindeer Loin" 3
+        ingredient "Rill Chive" 2
+        ingredient "Fell Bulbil" 2
+        ingredient "Dried Reindeer" 2
+        servings 12
+        in-book "The Tally Pot Board"
+    }
+
+    recipe "raspberry-cordial" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Raspberry Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Fell Rasp" 6
+        ingredient "Clay-Jar Cloudberries" 1
+        ingredient "Reindeer Tallow" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Cordial and Tea"
+    }
+
+    recipe "fell-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Fell Tea" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Herd Moss" 3
+        ingredient "Fell Bilberry" 1
+        step "soak"
+        in-book "Cordial and Tea"
+    }
+
+}
