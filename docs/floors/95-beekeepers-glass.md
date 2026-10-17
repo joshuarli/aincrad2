@@ -347,18 +347,20 @@ Design reasons the content does not state:
 - The floor's trade is honey, wax, hothouse fruit and cut flowers, and what it sells was made once and goes on being
   given. Honey is sold by the pane, with its number chalked on the lid, comb and strained; the Lemon Pane's, the Peach
   Pane's, the Mimosa Pane's and the Heliotrope Pane's are the four a stranger is sold. Honey and wax go up one to the
-  Burnishing Shed on 96, and down one to the Potting Shed on 94 and three to the Still-Room on 92, which uses them for
+  Burnishing Shed on 96, honey alone up two to the Sculptors' Lodge on 97 and three to the Feeding House on 98, wax and honey up
+  four to the Mew Loft on 99, and down one to the Potting Shed on 94 and three to the Still-Room on 92, which uses them for
   its cordials and to seal its jars. Hothouse fruit goes down with the honey in the Straw Walk's straw, to the Potting
   Shed, which buys what it eats. Cut flowers go down in damp moss the day they are cut, and are given as much as sold.
 - What the Stove-House buys it buys from somewhere named. Cedar for sash bars and benches comes up one from the windfall
   of 94, stamped with its stake, and is dear because it is the only sound wood the house can get. Cress comes up two
   from Park Lodge on 93 in wet sacking, and pickles, preserved plums and cordial three from the Still-Room on 92; the
-  Stove-House cannot feed itself, and the cress is the one green that arrives fresh. Ice comes down one from the ice
-  house on 96 by the block, stamped with its year, for the sick and for taking honey: a chilled bole is quiet, and honey
+  Stove-House cannot feed itself, and the cress is the one green that arrives fresh. Ice and straw come down one from the ice
+  house on 96, the ice by the block, stamped with its year, for the sick and for taking honey: a chilled bole is quiet, and honey
   is taken with ice and not with smoke, since smoke sends the swarm to the vent. Glass comes up thirty-two from the
   Reach on 63, window glass cut to the sash in straw, a light at a time. Coal for the Glazier's Store's lead pot comes
   up forty from Granzam on 55, and iron for the damper rods, cord-hooks and the lights' ironwork twenty-three from
-  Dukhmalt on 72. Cord for the louvres comes up fourteen from Ropehead on 81, by the fathom and never whole. Flour comes
+  Dukhmalt on 72. Cord for the louvres comes up fourteen from Ropehead on 81, by the fathom and never whole. Whiting comes down two from the Sculptors' Lodge on 97, to be washed on the glass in summer for shade, and guano for the beds comes
+  down four from the Mew Loft on 99. Flour comes
   up forty-seven from the mills of Lindarth on 48, salt seven from Lipside on 88, flax canvas for smocks sixteen from
   Ruhtara on 79, and silk gauze for veils fifty from Palebank on 45. Glass, flour and gauze are the dear things: a light
   is mended three times before another is sent for.

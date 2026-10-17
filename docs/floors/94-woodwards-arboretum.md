@@ -337,7 +337,7 @@ Design reasons the content does not state:
   wire of the seed-sieves comes up twenty-two from Dukhmalt on 72, glass for the frames and the bell glasses thirty-one from the
   Reach on 63, lamp oil thirteen from Ropehead on 81, flax canvas fifteen from Ruhtara on 79, and resin for grafting wax eight from
   Drywood on 86. Cress comes up one from Park Lodge on 93 in wet sacking, plums, pickles and cordial and the seed of every vegetable two from the Still-Room on 92,
-  and apple cheese and goose down three from Byre End on 91. Honey and wax come down one from the Stove-House on 95, with hothouse fruit in the Straw Walk's straw.
+  and apple cheese and goose down three from Byre End on 91. Honey and wax come down one from the Stove-House on 95, with hothouse fruit in the Straw Walk's straw. Guano for the seed beds comes down five from the Mew Loft on 99.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
   93 and 94 that is the Unhunted Stag in the Winter Hall: until a raid has taken him no cress comes up and no timber goes down, and
   the Shed eats what the Walk gives it and plants the rest. Between 94 and 95 it is the Scion Tree in the yard: until a raid has
