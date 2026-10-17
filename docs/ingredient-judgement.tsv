@@ -732,8 +732,8 @@ Runner Kernel Bait	bait	18	safe-raw				Safe raw; analogue: crushed beech kernel 
 Muskeg Cloudberry	fruit	29	safe-raw				Safe raw; analogue: cloudberry
 Muskeg Cranberry	fruit	29	safe-raw				Safe raw; analogue: cranberry
 Ridge Fireweed	greens	29	safe-raw				Safe raw; analogue: fireweed shoot
-Spruce Chanterelle	mushroom	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw spruce chanterelle holds a gut irritant that only a thorough cooking removes.
-Stump Lantern	mushroom	29	poisonous-raw	violent-sickness		none	Stump lantern is a look-alike of the spruce chanterelle whose poison sickens violently, and no heat takes it out.
+Spruce Chanterelle	mushroom	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw spruce chanterelle holds a bitter acid in the gills that only a long cooking drives off.
+Stump Lantern	mushroom	29	poisonous-raw	violent-sickness		none	Stump lantern is a look-alike of the spruce chanterelle whose poison sickens violently, whatever fire is put to it.
 Cotton-Grass Root	sweet	29	safe-raw				Safe raw; analogue: cottongrass rhizome
 Sedge Seed	grain	29	safe-raw				Safe raw; analogue: sedge seed
 Spruce Gum	spice	29	safe-raw				Safe raw; analogue: spruce gum
@@ -745,7 +745,7 @@ Cloudberry Jar	fruit	29	safe-raw				Safe raw; analogue: preserved cloudberries
 Dried Curd Bait	bait	29	safe-raw				Safe raw; analogue: dried curd
 Fly Larva Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw larvae from the strings carry gut germs, and they are not eaten uncooked.
 Minnow Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw minnows from the brown water carry fluke cysts, and nobody eats them raw.
-Snail Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	The raw snails of the wide pool carry a fluke, so they are cooked before anyone eats them.
+Snail Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw wide-pool snails carry a liver fluke, and nobody eats them without cooking.
 Wide Perch	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Bowl Grayling	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Run Pickerel	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
