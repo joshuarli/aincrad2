@@ -295,17 +295,17 @@ names which branch it holds and what the country did to it.
 | Spiders | 3, 8, 9, 10 | the web as ground | what the web is strung on |
 | Treants | 3 | slow, armoured, rooted | the tree |
 | Bats and moths | 3, 5, 6 | dusk and the core | what they come to |
-| Fish-men | 4 | nets, spears, water | fresh or salt, still or running |
+| Fish-men | 4, 58, 61, 63 | nets, spears, water | fresh or salt, still or running |
 | Crabs and turtles | 4, 7, 8 | the shell | what breaks it |
 | Serpents | 4, 8, 10 | the coil or the bite, never both | size, venom, water or tree |
-| The walking dead | 5 | arms kept from life | whose dead they are |
+| The walking dead | 5, 65, 66 | arms kept from life | whose dead they are, and whether they keep arms or an office |
 | Scorpions, centipedes, beetles | 5, 6, 8 | armour and a sting or jaws | what they live under |
 | Golems | 6 | made of the floor's own rock | the rock |
 | Lizards and lizard-men | 6, 7 | cold-blooded: slow at dawn, fast at noon | sun |
 | Birds of prey and carrion | 6, 9 | the stoop | what they wait for |
-| Waterbirds | 4, 22 to 24, 29 | the long wait at the water's edge, then the stab | what they stand in and what they take |
+| Waterbirds | 4, 22 to 24, 29, 61 | the long wait at the water's edge, then the stab | what they stand in and what they take |
 | Biting fish | 4, 23, 24 | the school, the bite and the run | fresh water, cold water, how deep |
-| Ground birds | 21, 28, 30, 79 | the burst from cover, the drum and the run | what cover they keep to |
+| Ground birds | 21, 28, 30, 64, 79 | the burst from cover, the drum and the run | what cover they keep to |
 | Apes | 7, 8 | hands, noise, numbers | what they throw |
 | Crocodiles | 7 | the wait at the edge | the water |
 | Wyverns | 9 | the only large flier | the dragons of floors 55 and above |
