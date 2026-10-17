@@ -152,8 +152,9 @@ hangs his pack from it, out of the choughs' reach. The tavern, the Hook, is the 
 round a swing-crane of larch, with a kettle on its hook that is never let go cold and a ladle
 beside it on a chain. The Cheese Hall is the windowless building along the north face, shelved
 in larch from floor to roof, where every wheel is turned and rubbed with brine each morning
-and branded in the rind with its household's mark. Turnback's forge works hard steel from
-below into bells, kettles and hay-knives, and its bellsmith tunes each household's bells to a
+and branded in the rind with its household's mark. Turnback's forge works hard steel from below
+into bells, kettles and hay-knives, goat-hair is twisted into rope on the rope walk behind it, and
+its bellsmith tunes each household's bells to a
 chord, so that a herdsman in cloud knows his own herd by three notes. Its grocer sells salt by
 the weight of a cheese-brand, since brine is a hall's second rent.
 
@@ -204,7 +205,8 @@ hard as stones, and the oldest den of the Hut Cats.
 
 **Waters.** Three are fished. **Kettle Tarn** is cold, deep and clear, and its char come into
 the shallows in the week of the first frost; Cairnfoot nets them then and dries them on poles in
-the wind. Burbot lie under the tarn's north ledge and are taken only at night on a line. **The Pass Stream**
+the wind. Burbot lie under the tarn's north ledge and are taken only at night on a line. **The
+Pass Stream**
 runs from the tarn: trout in the pools below the notch, bullheads under every flat stone, and in
 the pool the six stepping stones divide, a trout the herdsmen say lies under the bridge. **The
 Leat** runs along the meadow slope, shallow and slow, and holds minnows and gudgeon that came
@@ -238,8 +240,9 @@ and something has shut the doors.
 
 ## Who eats whom
 
-Turf is the floor below the treeline and above it to the scree's toe: fescue, clover, plantain
-and lady's mantle, with gentian on every lawn a cow has dunged, and beside it, before either
+Turf is the floor below the treeline and above it to the scree's toe: fescue, clover, plantain and
+lady's mantle, with scree sorrel between the plates at the edge of the Shelf and gentian on every
+lawn a cow has dunged, and beside it, before either
 is in flower, the false hellebore, whose leaf is the gentian's pleated and whose root is
 poison. In the litter of the larch come up the larch slipper, a bolete with a slimy cap, and
 beside it the gall foot, which is taken for it. At the treeline the rowan carries its berries
@@ -437,7 +440,9 @@ Design reasons the content does not state:
   hard wheel that goes down every stair in a pack, curd cooked in whey, and butter. Meat and
   fish are dried in the wind. The drink is sour whey and a spirit run from fermented gentian
   root in the one still at Turnback. The medicine is marmot fat for a strain, larch resin for a
-  wound and gentian for the gut.
+  wound and gentian for the gut, and cowberries pressed with a pinch of spice from below for the
+  cold on the chest above the treeline. A clay pot of dwarf pine on a coal smokes the cats out of
+  a rafter, and a net of goat-hair rope takes a stray beast by the legs.
 - The keys that finish good gear come from fights read rightly: the Bonedropper's flight
   feather, Palemark's pale tuft, a Bell Cow's bell, an ibex horn taken on the wall side, a
   Boulder Marmot's tooth, and the two fish of legend.
@@ -509,8 +514,9 @@ them.
   three here. Six open zones and the boss room are the rule, so the Buried Hut is a hidden room
   of the Old Slide, the oldest den of two Hut Cats, and only Missed Ground is a hidden zone. A
   water has one place: Kettle Tarn is fished in the Combe, the Pass Stream at Whistle Pass and
-  the Leat at Turnback. A game has one range of hours or none, so the Pass Hare is stalked
-  on the Last Larch and not in the meadow edges, the Rowan Grouse is an autumn animal for all
+  the Leat at Turnback. A game has one range of hours or none, so the Pass Hare is stalked at the
+  meadow edge of the Larch Belt and not round Turnback, the Rowan Grouse is an autumn animal for
+  all
   its hours and the Belt Hind has none; the Tarn Burbot has the hours of the night and nothing
   says the week of the char.
 - **In the fights, where the engine does less than the book.** A creature's weapon carries no
@@ -520,8 +526,11 @@ them.
   side of a ledge, so the Ibex Buck's sweep pushes a band for everyone, and breaking the Bell
   Cow's horn gives the bell and does not scatter the Left. The Larch Eagle comes when a
   Whistle Marmot's note is let out, as a summoned fighter. Palemark's first drop is aimed at the
-  fighter who has threatened it most, which is the first of a file that has closed up, so the false
-  story of the last of the file is false in what the numbers do. The checker asks every boss for
+  fighter who has threatened it most, which is the first of a file that has closed up, so the
+  false story of the last of the file is false in what the numbers do. The Scree Cat's drop goes
+  to the weakest fighter it can reach, who is the last of a file only when the weakest lags. No
+  heavy of either boss is timed to a count of lighter moves: each returns on the cooldown the
+  ladder allows, 200 to 400 ticks. The checker asks every boss for
   one phase with reinforcements: a chough to every four raiders when Bonedropper rises, a
   ptarmigan to every four when the cat runs the hall. The Lantern Moth at the lip of a hole is in
   the words of the Shut Holes and not a creature of the floor.

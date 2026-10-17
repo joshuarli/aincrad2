@@ -99,12 +99,12 @@ item "Pass Cowberry" {
 
 ingredient "Pass Cowberry" {
     group "fruit"
-    from how="forage" id="The Last Larch"
+    from how="forage" id="The Larch Belt"
     season "autumn"
 }
 
 find "Pass Cowberry" {
-    location "The Last Larch"
+    location "The Larch Belt"
     hours 6 18
     rule "eases-homesick"
 }
@@ -176,11 +176,11 @@ item "Wild Plantain" {
 
 ingredient "Wild Plantain" {
     group "greens"
-    from how="forage" id="The Last Larch"
+    from how="forage" id="The Combe"
 }
 
 find "Wild Plantain" {
-    location "The Last Larch"
+    location "The Combe"
     hours 0 23
     rule "no-kitchen"
 }
@@ -463,13 +463,13 @@ recipe "scree-sorrel-soup" {
 creature-taste "Scree Cat" {
     loves "Field Hare" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A scree cat on its ledge will turn from a file to a hare held out, for the hare is what it eats when the marmots are in. Pepper on the air sends it back up the rock."
+    note "A scree cat on its ledge will turn from a file to a hare held out, for a hare is meat to it as a marmot is. Pepper on the air sends it back up the rock."
 }
 
 creature-taste "Hut Cat" {
     loves "Hard Cheese" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A hut cat that lives on the mice of the cheese rinds comes down off its beam to a rind. The sour of vinegar in a shuttered hut keeps it in the rafters."
+    note "A hut cat comes down off its beam to a rind, for the mice that sit on it. The sour of vinegar in a shuttered hut keeps it in the rafters."
 }
 
 creature-taste "Whistle Marmot" {

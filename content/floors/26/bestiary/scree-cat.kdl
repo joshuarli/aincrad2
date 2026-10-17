@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Scree Cat. A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the last, one strike, and is gone back up the rock.
+// Scree Cat. A grey cat as long as a man is tall, tuft-eared and long in the leg, that lies along a ledge above the track in the colour of the plates under it. It lets a file go by beneath it and comes down on the weakest of them, who is often the one lagging last, one heavy strike, and climbs back out of reach.
 
 world {
     monster "Scree Cat" {
@@ -17,7 +17,7 @@ battle {
     cue "scree-cat-weight-leaving-the-ledge"
     cue "scree-cat-forepaws-reaching-up-the-rock"
 
-    // From the ledge over the track it comes down on the last in the file with the whole weight of the cat and the claws out, one strike and no second.
+    // From the ledge over the track it comes down on the weakest fighter below with the whole weight of the cat and the claws out, one heavy strike, and then it climbs.
     ability "scree-cat-ledge-drop" tags="melee heavy edged natural" {
         intent "damage" "single"
         phases startup=24 resolve=3 recovery=38

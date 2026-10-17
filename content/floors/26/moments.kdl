@@ -2,7 +2,7 @@ pack "world"
 
 moment "Hay-frost on the meadows" {
     title "Hay-frost on the meadows"
-    describe "In the weeks about midsummer thin white flakes begin to come over the rim, curled and dry, a few at a time on the wind and then in drifts, thickest on the morning after the stillest night. They lie on the hay meadows like a frost that does not melt, and Turnback does not sweep them."
+    describe "Thin white flakes come over the rim, curled and dry, a few at a time on the wind and then in drifts, thickest on the morning after the stillest night. They lie on the hay meadows like a frost that does not melt, and Turnback does not sweep them."
     location "Turnback"
     occasion "walk"
     flavour "wonder"
@@ -78,7 +78,7 @@ moment "The Lawns go quiet" {
 
 moment "Meadows with no cattle" {
     title "Meadows with no cattle"
-    describe "After the going-up Turnback walks home between meadows that have no cattle on them, the gates shut and the leat turned onto the grass, and the bells that were in every lane that morning are all up the pass. The street has a long ring in it and nobody in it speaks above his breath."
+    describe "Every gate of the hay meadows is shut and the leat turned onto the grass, and Turnback walks home between fields with no cattle in them. The bells that were in every lane are all up the pass, and the street keeps a long ring in it that nobody speaks above."
     location "Turnback"
     occasion "walk"
     flavour "stillness"
@@ -127,9 +127,9 @@ moment "Gold over the rim" {
     keepsake "Gold larch needle"
 }
 
-moment "The new bell on the Bell Cow" {
-    title "The new bell on the Bell Cow"
-    describe "The youngest child of the household whose herd went through the Narrows first walks up the Shelf alone with a new bell, and stands in front of the Bell Cow, who lets the old one be unbuckled from its collar of braided goat-hair. When the new bell is tied on the Left turn as one and climb to the highest turf under the Face."
+moment "The Left turn as one" {
+    title "The Left turn as one"
+    describe "The brown cows of the Left stand in a line on the Shelf above the cairn with the Bell Cow at their head. She swings her head and the bell rings on its collar of braided goat-hair, and every cow turns to it and climbs together toward the highest turf under the Face."
     location "The Left Shelf"
     occasion "walk"
     flavour "delight"
@@ -264,7 +264,7 @@ moment "Six stones in the pool" {
 
 moment "The count at the Narrows" {
     title "The count at the Narrows"
-    describe "At first light on the going-up each household's herd goes through the gap between the walls a cow wide, and at the wall the household calls its count aloud; a boy runs ahead up the pass with the totals. When the herds come down in autumn the same counts are called, and the difference is read out in the Hook."
+    describe "At first light a household's herd goes through the gap between the walls a cow wide, one beast at a time, and at the wall the household calls its count aloud; a boy runs ahead up the pass with the totals. The same counts are called when the herds come down, and the difference is read out in the Hook."
     location "Turnback"
     occasion "walk"
     flavour "resolve"

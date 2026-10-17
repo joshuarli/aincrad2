@@ -886,11 +886,11 @@ The Kettle Fish	fish	26	safe-raw				Safe raw; no species-specific raw hazard bey
 The Stone Trout	fish	26	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Left Beef	red-meat	26	dangerous-unless-prepared	food-poisoned		cook-through	Wild cattle carry beef tapeworm cysts and the gut germs of the open range, and the meat must be cooked through.
 Dung Grub Bait	bait	26	dangerous-unless-prepared	food-poisoned		cook-through	Grubs dug from cow dung carry gut germs and are not eaten uncooked.
-Larch Slipper	mushroom	26	dangerous-unless-prepared	food-poisoned		dress	The slimy cap of the larch slipper holds an irritant in its slime, and the bolete is eaten only with the slime dressed off and the flesh cooked.
-Gall Foot	mushroom	26	poisonous-raw	food-poisoned		none	Gall foot is a bitter look-alike of the larch slipper whose poison sickens raw or cooked.
-Pass Hellebore	spice	26	poisonous-raw	violent-sickness		none	Pass hellebore is the false hellebore that is taken for gentian before it flowers, and it sickens violently whether it is eaten raw or cooked.
-Pass Rowan	fruit	26	dangerous-unless-prepared	food-poisoned		boil	Raw rowan berries are bitter with an acid that upsets the stomach and are boiled, with the first water thrown out.
-Tarn Burbot	fish	26	dangerous-unless-prepared	violent-sickness	400	cook-through	The liver of a burbot holds a toxin that sickens, and the fish is cleaned with the liver out and cooked through before it is eaten.
+Larch Slipper	mushroom	26	dangerous-unless-prepared	food-poisoned		dress	The slime on the cap of a larch slipper irritates the gut, so the cap is skinned and the flesh cooked before it is eaten.
+Gall Foot	mushroom	26	poisonous-raw	food-poisoned		none	The bitter flesh of gall foot holds a poison that frying does not break down, and it sickens raw or cooked.
+Pass Hellebore	spice	26	poisonous-raw	violent-sickness		none	Pass hellebore holds an alkaloid that cooking does not break down, and a mouthful raw or boiled brings violent sickness.
+Pass Rowan	fruit	26	dangerous-unless-prepared	food-poisoned		boil	A raw rowan berry holds an acid that upsets the stomach, so the berries are boiled and the first water thrown out.
+Tarn Burbot	fish	26	dangerous-unless-prepared	violent-sickness	400	cook-through	A burbot's liver holds a toxin that sickens, so the fish is cleaned with the liver out and cooked through.
 Pocket Apricot	fruit	27	safe-raw				Safe raw; the flesh is eaten and the kernel is not
 Pocket Grape	fruit	27	safe-raw				Safe raw; analogue: grape
 Pocket Lentil	grain	27	safe-raw				Safe raw; analogue: lentil
