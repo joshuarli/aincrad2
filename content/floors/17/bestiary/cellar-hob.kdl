@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Cellar Hob. A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it, and sets a cup on the lid for it.
+// Cellar Hob. A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it and sets a cup on the lid, and a cellar that does has its casks kept.
 
 world {
     monster "Cellar Hob" {

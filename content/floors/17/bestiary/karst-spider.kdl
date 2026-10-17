@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // The lamp shows its legs before its body, and it strikes from beyond sword reach: hold the light low and the blade short, and cut at a leg when it comes down.
+    // It strikes from beyond sword reach, and the lamp shows its legs before its body: cut at a leg when it comes down.
     species "karst-spider" body="spider" doctrine="lurk" bulk=300 tags="spider skirmisher" mirrors-monster="Karst Spider" {
         attribute "might" 9
         attribute "agility" 15

@@ -17,7 +17,7 @@ fodder "Dusk Moths" "The pale moths that rise from the vines at dusk and come to
 fodder "Leak Midges" "The clouds of midges that rise in the evening from the Leak Pools, over the green slime the light from the mouth reaches."
 fodder "Sink Snails and Water-Lice" "The small pale snails of the sink pools and the water-lice that live in the skins at their bottom, which feed on what the presses throw down."
 fodder "Fallen Bats and Young Olms" "What drops into the dark at the mouth of a sink: a stunned bat from the roof of a cave, a young olm stranded on the edge of a pool, a lizard off the wall."
-fodder "Cellar Flies" "The flies that breed in the dregs of every cask, thick in cellars that rack staves and nowhere else."
+fodder "Cask Dreg Flies" "Small flies bred in the lees at the bottom of the casks, thick wherever staves are racked and nowhere else."
 fodder "Young Karst Spiders" "The spiderlings of the cave heads, which drift down on a thread to the cellars in the draught and are eaten there."
 fodder "Young Centipedes" "The small pale centipedes that breed in the gaps of the cask stacks, and are eaten by the scorpion that waits under the cask."
 fodder "Vine Grubs and Root-Ends" "The white grubs that eat the roots of the vines and the root-ends themselves, in the red earth between the rows."
@@ -26,7 +26,7 @@ fodder "Cask Seepage" "The hand of wine a year that a cask gives up through its 
 fodder "Draught-Blown Moths" "The dead moths that the draught from the open top carries down the stair of the tower, and leaves in the landings' corners."
 
 creature "Cave Bat" {
-    says "A bat the size of a hawk, brown-grey with a pale belly, that roosts by the hundred in the domes of the cave heads and finds its way and its dinner by sound. A flock leaves the roof at the last noise the party made, and whoever spoke or struck last takes it and is dazed by the wings. A party with a lamp and no noise is let alone; a bell, a drum or a frightened voice gets the whole colony. The last bat of a flock, alone in the air, stoops hard."
+    says "A bat the size of a hawk, brown-grey with a pale belly, that roosts by the hundred in the domes of the cave heads and finds its way and its dinner by sound. The flock comes down on the fighter it is angriest with, and a held cricket will draw a bat out of a fight. The last bat of a flock, alone in the air, stoops hard."
     sign "A black cone of guano taller than a house under a dome, and the warm stale smell of it at the mouth of the cave."
     eats "Dusk Moths" "Leak Midges" "Cave Crickets"
 }
@@ -36,19 +36,19 @@ creature "Pale Olm" {
     eats "Sink Snails and Water-Lice"
 }
 creature "Sink Toad" {
-    says "A toad the size of a calf, grey-brown and wet, that sits in the mouth of a sink in the cold draught with crickets and beetles coming up to it on the air. It waits in the dark for a lamp. Out of the dark onto whoever carries the light comes one leap and a heavy blow that knocks him down, and then it is a plain toad; a lamp on a pole, held away from the body, takes the leap alone."
+    says "A toad the size of a calf, grey-brown and wet, that sits in the mouth of a sink in the cold draught with crickets and beetles coming up to it on the air. It waits in the dark for the light. Out of the dark onto the fighter it is angriest with comes one leap and a heavy blow that knocks him down, and then it is a plain toad."
     sign "A pale throat swelling and falling in the dark at the mouth of a sink, and after dark a note like a cork drawn from a bottle at the bottom of a well."
     eats "Cave Crickets" "Fallen Bats and Young Olms"
 }
 creature "Karst Spider" {
-    says "A spider very long in the leg, with a body no bigger than a fist, that hangs from the roof of a cave head by four legs at the height of a raised lamp. It strings no web. It reaches down with the other four from beyond sword reach, strikes and withdraws, and the lamp shows its legs before its body, so a party that holds its light low and its blades short is struck without striking back."
+    says "A spider very long in the leg, with a body no bigger than a fist, that hangs from the roof of a cave head by four legs at the height of a raised lamp. It strings no web. It reaches down with the other four from beyond sword reach, strikes and withdraws, and the lamp shows its legs before its body, so a party that waits for the body is struck first."
     sign "Cricket husks hung in a line along a cave roof, high above a shelf of guano."
     eats "Cave Crickets" "Dusk Moths"
 }
 creature "Cellar Spider" {
     says "A small body on legs like thread, hung in a web in a cellar corner that it shakes into a blur when anything comes near, so that it cannot be seen to be hit. Its bite is slight and it cannot hold the blur long, and only the patient blow, aimed at the moment the blur drops, lands at all."
     sign "A corner of a cellar roof hung with fly husks and a web across it too fine to see until it moves."
-    eats "Cellar Flies" "Young Karst Spiders"
+    eats "Cask Dreg Flies" "Young Karst Spiders"
 }
 creature "Vine Beetle" {
     says "A chafer with wing-cases like plate, hung under the vine leaves by day and flying at dusk. It comes in on the wing to a lamp, lands on a shoulder with its cases shut and lifts them to bite. Closed, it is armour and turns every edge; the lifting is the window, brief and whole, and a party that spends its blows on the plate has spent them on nothing."
@@ -58,7 +58,7 @@ creature "Vine Beetle" {
 creature "Cellar Centipede" {
     says "A centipede as long as a stave and the same pale colour, lying along the stacks in cellars that rack staves. It fights in a flurry of small bites from the gaps of the stack and goes back into a gap when it is hurt, and the stack is the fight: a stack pulled apart gives a party the whole creature in the open."
     sign "A stave in a stack of casks with its end worn dark and smooth, and pale cast skins in the gap behind it."
-    eats "Cellar Flies" "Cellar Spider" "Cave Crickets"
+    eats "Cask Dreg Flies" "Cellar Spider" "Cave Crickets"
 }
 creature "Cave Scorpion" {
     says "A pale scorpion that lies under a cask or a stone and waits for the first foot. It opens with one sting from under, which slows, and goes under again, and does not come out a second time until the party has moved on. It keeps nothing and wants only not to be stepped on."
@@ -86,7 +86,7 @@ creature "Salt Beetle" {
     eats "Draught-Blown Moths"
 }
 creature "Crust Lizard" {
-    says "A grey lizard of the salt floor, sluggish in the cold of the tower, that lies in the crust of the top stair and does not move for a lamp until the lamp has warmed the stone beneath it. A party that comes with a light wakes it and fights it fast; one that comes in the dark finds it where it lies, and slow. A lizard's teeth do not go through the crust of the beetle it hunts."
+    says "A grey lizard of the salt floor, sluggish in the cold of the tower, that lies in the crust of the top stair and is slow to start. Once it has snapped it is quick, and its tail comes round heavy across the knees. A lizard's teeth do not go through the crust of the beetle it hunts."
     sign "A patch of salt crust on a landing in the shape of a lizard and a shade greyer than the rest."
     eats "Salt Beetle"
 }
@@ -122,26 +122,26 @@ item "Bat Wing-Bone" "The long, hollow finger-bone of a Cave Bat's wing, thin as
 item "Olm Gill Plume" "One of the red feathered gills of a Pale Olm, soft as a fern and bright when it comes off the animal, fading in a day to rust."
 item "Toad Sinew" "The long grey sinew from a Sink Toad's hind leg, which stretches under the pull and shortens again when it is let go."
 item "Chafer Plate" "A whole, unbroken wing-case of a Vine Beetle, taken from a beetle that had not yet closed, as thick as a thumbnail and gleaming. Smiths prize it above the common case."
-item "Centipede Fang" "A curved pale fang of a Cellar Centipede, an inch long and hollow, with a groove down the inner edge."
-item "Scorpion Sting" "The black, hollow tail-sting of a Cave Scorpion, curved like a thorn, with the poison sac still hanging from it. It is harder than the iron it is set in."
-item "Burrower Claw" "A heavy, blunt claw of a Row Burrower, broad as a thumb and worn at the point from digging red earth."
+item "Centipede Fang" "A pale hollow fang of a Cellar Centipede, an inch long and the colour of old stave, its groove packed with the dark of the stack it came out of."
+item "Scorpion Sting" "The black tail-sting of a Cave Scorpion, curved like a thorn and hollow to the point, snapped off under the cask where it waited. It is harder than the iron it is set in."
+item "Burrower Claw" "A blunt claw from the digging forefoot of a Row Burrower, worn flat at the point by the red earth and packed brick-red in the seam where it joined the toe. It has never once cut limestone."
 item "Hob Hoop Iron" "A flat strip of the iron hoop that bound a cask, taken from a Cellar Hob, blued by the wine and bent to the curve of the stave. It is already shaped for a fitting."
 item "Cask Stave Oak" "A stave of oak from a cask of one of the old cellars, dark with wine and a forearm long. The floor grows no oak, and a stave that comes off a hob is one of the few the floor has."
 item "Olm's Cut Frill" "The red frill of the Great Olm, cut from its head while the olm is ashore, where a frill dries and does not mend. It is had whole only by breaking the head in the fight, and a broken head bites no more."
 item "Flowstone Thin Plate" "One thin plate of the Flowstone Beetle's shell, taken from between two seams, laid in rings of stone by the drip. The plate is had whole only from a wing-case broken in the fight."
-item "Hushed Wing-Bone" "The wing-bone of a Cave Bat from a colony that was never startled, dry, light and unmarked. Only a bat whose wing is broken in the fight gives it whole, and not one that was shouted at."
+item "Hushed Wing-Bone" "The wing-bone of a Cave Bat, dry, light and unmarked, got whole only from a wing broken in the fight, and from about one bat in four. A knife handled with it gives no ring against iron."
 item "Hob's Oak Cup" "The turned oak cup of a Cellar Hob, small enough to close a hand on, stained dark and sweet-smelling with a lifetime of the cask. Only the broken hand gives it up whole."
-item "Lamp-Low Spider Leg" "A long jointed leg of a Karst Spider, taken from a spider that came down to a low lamp and did not get back up. The joints are still springy."
+item "Lamp-Low Spider Leg" "A long jointed leg of a Karst Spider, taken whole from a leg broken in the fight. The joints are still springy."
 item "Lees Carp Scale" "One scale of the Lees Carp, the size of a thumbnail and a deep red-brown, with a bloom on it like the bloom on a plum."
-item "Downrunner Eel-Slime" "A thick dark slime scraped from the flank of the Downrunner into a horn flask, where it does not thin or sour for a season."
+item "Downrunner Eel-Slime" "Dark slime scraped from the Downrunner's flank with a horn spoon, thick as tar and cold to the finger; it stays so in the flask for a season."
 item "Seasoned Cornel Wand" "A rod of cornel as long as an arm, peeled and polished, laid in a sleeve of oiled sacking in the wet tier of the cellars. It has stood so long that it has lost the set of the bush."
-item "Bled Man's Cup" "The iron-sharp dark wine of the Rows, drawn off the cask in a cup, which is what Stannard's gives a man who has bled. It closes a cut that is not deep and is the common draught of the floor."
-item "Vinegar Pad" "A pad of sacking soaked in the sharp second-pressing vinegar and bound over a wound. It stops bleeding, but treats neither poison nor a break."
-item "Dark Wine Caudle" "The dark wine warmed with salt and a handful of crushed red fruit, sipped over an evening. It comes back slowly into a body that has been knocked about, and does nothing for venom or for a wound still open."
-item "Sink Garlic Draught" "Sink garlic bruised in vinegar and strained, drunk cold. It ends the poison of a sting or a bite, and will not close a wound."
-item "Hush Draught" "Cornel fruit boiled down with a pinch of pepper to a thick red syrup, taken by the spoonful. It steadies a fighter who has been shaken and will not heal him."
-item "Pine Resin Flask" "A clay flask of the black pine's resin stopped with a twist of rag, lit and thrown. It breaks on stone and burns where it lands, with a smoky yellow flame that clings to a wet wall."
-item "Prunings Smoke Pot" "A clay pot of damp vine prunings with a lit coal in the bottom and a lid pierced twice. Thrown, it fills a space with a thick white smoke that blinds whatever stands in it."
+item "Bled Man's Cup" "A cup of the dark wine of the Rows, drawn off the cask and handed to anyone who comes in white and bleeding. Its iron closes a shallow cut."
+item "Vinegar Pad" "Sacking folded thick and wet through with the sharp second pressing of the vinegar, bound down over a cut. The bleeding stops and the sting wakes the sleepiest; poison and broken bone are beyond it."
+item "Dark Wine Caudle" "Dark wine heated with a pinch of salt and a handful of crushed cornel, sipped over an evening at a prunings fire. A body knocked about comes back by degrees; venom and open wounds are not for it."
+item "Sink Garlic Draught" "Sink garlic bruised in vinegar and strained, drunk cold. It clears the venom of a scorpion or a centipede, leaves a wound as it found it, and the breath of it stays for a day."
+item "Hush Draught" "Cornel fruit boiled down to a thick red syrup and taken by the spoonful. It steadies a fighter who has been shaken and will not heal him."
+item "Pine Resin Flask" "Black-pine resin in a clay flask with a rag for a stopper. Lit and flung, it bursts on stone and goes on burning where it fell, smoky and yellow, and holds on a wet wall."
+item "Prunings Smoke Pot" "A pot of damp vine prunings with one lit coal under a lid pierced twice. Flung down, it breaks in a rolling white smoke that shuts the eyes of everything in it."
 item "Racked Ham and Sour Turnip" "Cave ham cut thin and laid over turnips soured in the barrel, dressed with a little vinegar. It is the Minute Glass's dish, served on a plank."
 item "Green Branch Garlic Cheese" "Cave cheese melted over hard bread with a leaf of sink garlic chopped through it. It is the Green Branch's dish, and it smells before it arrives."
 item "Stannard Red-Earth Wine" "A dark red wine pressed from the late grapes of the Rows and laid down in a cask in a cellar of the town. It is iron-sharp when young and the Minute Glass pours it by the glass."
@@ -188,15 +188,15 @@ item "Olm-Frill Hood" "A hood of olm skin with the Great Olm's cut frill sewn st
 item "Smokebush Hide Coat" "A coat of boar hide tanned for a season in smoke-bush leaf until it is stubble-coloured and stiff as bark. It is the heaviest leather coat on the floor and is worn open at the neck."
 item "Lid-Cup Shelf" "A shelf for the head of a cellar stair with a hollow turned to hold a cup, made round the Cellar Hob's own oak cup and cut to fit it. Stannard's holds that a cellar which sets a cup out has its casks kept."
 item "Drip-Count Board" "A board of black-painted oak ruled in columns, with a name down the left and a count of the drip chalked across, the way Stannard's chalks its cellars. The chalk wipes with a thumb and the board is never clean."
-item "Lees Rod" "A rod made on a cornel wand that has stood seasoning for years, bound in cave silk with a Voss's knot, with a tip that will take the long run of an eel or a carp the length of an arm. Nobody has landed either of the fish it is made for."
-item "Downrunner Eel Salve" "Slime from the Downrunner worked into a base of sink garlic and green leaf. Spread on a wound and bound, it seals it as a scab would in a week."
+item "Lees Rod" "A long rod cut down from the seasoned cornel wand and bound in cave silk, with a tip that gives the length of an arm before it bends. It was made for the Lees Carp and the Downrunner, and nobody has landed either."
+item "Downrunner Eel Salve" "Downrunner slime beaten into sink garlic and a green leaf until it spreads like lard. Laid on a wound and bound, it knits in a night what a scab would take a week over."
 item "Cellar-Door Shield" "A shield made of the oak door of a cellar, faced with a plate of the Flowstone Beetle's shell laid in rings and edged with a single scale of the Shelf Pool's legendary carp. Knocked with a knuckle it answers with the note of a vault, and it takes a hammer's blow as the door took the damp."
 item "Gravel Loach" "A small mottled fish with barbels that lies on the clean gravel of the Beck, quick to bolt and mostly bone. A basketful goes into one pan."
 item "Leak Shrimp" "A grey-green shrimp that came through the lake bed from the floor above and has not gone on, living in the slime of the Leak Pools. Raw freshwater shrimp carry fluke cysts and are cooked before they are eaten."
 item "Beck Chub" "A thick-lipped, dark-backed fish that lies under the banks of the Beck by day and rises at dusk to the vine beetles that fall in. The flesh is soft and tastes of the stream."
-item "Leak Roach" "A pale roach that has learned the salt of the Leak Pools, silver going to green, with a faintly bitter flesh. It lives nowhere else."
+item "Leak Roach" "A roach the length of a hand that has learned the salt of the Leak Pools, silver on the flank and going green along the back. The flesh is bitter at the bone, as the water is, and the fish is found nowhere but the cave head behind the town."
 item "Pomace Carp" "A fat bronze carp kept behind the stone lip of the Shelf Pool, fed on the skins that float down from the presses. The flesh tastes of must."
 item "Beck Crayfish" "A grey crayfish of the flat stones of the Beck that eats whatever dies there. Raw crayfish carry lung-fluke cysts and must be cooked through."
 item "Sink Eel" "A black eel an arm's length from nose to tail that came down the fall of the Beck alive and waits in the Shelf Pool on autumn nights for the way down. Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw."
-item "The Downrunner" "An eel as thick as a thigh in the last pool of the Beck above the lip of the sink, black and still. Voss's says the flood-back is the Downrunner turning round in the mouth of the sink to look behind him. The Downrunner is an eel as thick as a thigh, and the toxin in that much blood must be cooked out, so it is never eaten raw."
+item "The Downrunner" "Black and still in the last pool of the Beck above the lip of the sink. Voss's says the flood-back is the Downrunner turning round in the mouth of the sink to look behind him. The Downrunner is an eel as thick as a thigh, and the toxin in that much blood must be cooked out, so it is never eaten raw."
 item "The Lees Carp" "A carp the colour of dark wine, as long as a man's arm, said by Voss's to drink what is poured into the Shelf Pool and to have taken its colour. It has been seen turning in the water below the stair."

@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Cave Bat. A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. It leaves the roof at the last noise a party made, and a colony in the air is a roof coming down.
+// Cave Bat. A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. A colony in the air is a roof coming down.
 
 world {
     monster "Cave Bat" {
@@ -13,10 +13,10 @@ world {
 
 battle {
     cue "cave-bat-roof-letting-go"
-    cue "cave-bat-wings-turned-to-the-last-sound"
+    cue "cave-bat-wings-turned-on-one-fighter"
     cue "cave-bat-wings-folded-to-a-point"
 
-    // A flock lets go of the roof at the last noise the party made and comes down in a ragged press of wings on whoever made it, buffeting at the head until he cannot tell which way is up.
+    // A flock lets go of the roof and comes down in a ragged press of wings on the fighter it is angriest with, buffeting at the head until he cannot tell which way is up.
     ability "cave-bat-noise-stoop" tags="melee skill blunt natural" {
         intent "damage" "single"
         phases startup=10 resolve=1 recovery=20
@@ -28,7 +28,7 @@ battle {
             }
         }
         telegraph at=0 cue="cave-bat-roof-letting-go" specificity=1
-        telegraph at=6 cue="cave-bat-wings-turned-to-the-last-sound" specificity=2
+        telegraph at=6 cue="cave-bat-wings-turned-on-one-fighter" specificity=2
         interrupt by="stagger"
         cooldown 120
     }
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // It hunts by sound, so keep the staves quiet, the hoops unclinking and every voice low: the flock comes at whoever spoke or struck last, and a party with a lamp and no noise is let alone.
+    // It is thin in the wing, so cut at the wings; the flock bolts when one falls, and the last bat left in the air stoops hard, so do not turn your back on it.
     species "cave-bat" body="bat" doctrine="herd" bulk=90 tags="bat skirmisher" mirrors-monster="Cave Bat" {
         attribute "might" 6
         attribute "agility" 17
@@ -82,7 +82,7 @@ battle {
 
 text {
     term "cue" "cave-bat-roof-letting-go" "the dark of the roof loosening and shifting overhead"
-    term "cue" "cave-bat-wings-turned-to-the-last-sound" "a dozen wings turning toward whoever spoke last"
+    term "cue" "cave-bat-wings-turned-on-one-fighter" "a dozen wings turning toward one fighter"
     term "cue" "cave-bat-wings-folded-to-a-point" "the wings folded back to a point as one bat falls"
     term "ability" "cave-bat-noise-stoop" "noise stoop"
     term "ability" "cave-bat-hawk-stoop" "hawk stoop"
