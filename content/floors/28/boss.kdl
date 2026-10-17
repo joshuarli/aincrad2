@@ -248,7 +248,7 @@ battle {
         ability "advance"
     }
 
-    // Circles in the stems of the court on the downwind side while the Cull Wolves of his following come in at the flank; five passes at the party's heels, and then the flank take.
+    // Circles in the stems of the court on the downwind side while the Cull Wolves of his following come in at the flank; between one flank take and the next he makes several passes at the party's heels.
     doctrine "greymantle-the-wind-wolf-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="greymantle-flank-take" target="highest(threat)"

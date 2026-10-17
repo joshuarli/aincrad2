@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Steppe Eagle. A dark heavy eagle feathered to the foot that sits on the ground on a swell or on a tether post and watches a party for as long as it is in sight, taking hare, suslik, lambs and carrion. It does nothing to a party that keeps its ranks.
+// Steppe Eagle. A dark heavy eagle feathered to the foot that sits on the ground on a swell or on a tether post and watches a party for as long as it is in sight, taking hare, suslik, lambs and carrion. It does nothing to a party that is holding its own.
 
 world {
     monster "Steppe Eagle" {
@@ -15,9 +15,9 @@ battle {
     cue "steppe-eagle-wings-half-open-on-the-post"
     cue "steppe-eagle-feathered-feet-lifting"
     cue "steppe-eagle-body-tipping-onto-the-straggler"
-    cue "steppe-eagle-head-turning-after-the-hindmost"
+    cue "steppe-eagle-head-turning-after-the-weakest"
 
-    // The great feathered feet close on the fighter at the back of the party and hold on to him.
+    // The great feathered feet close on the fighter lowest in health and hold on to him.
     ability "steppe-eagle-turned-back-grip" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=26 resolve=2 recovery=38
@@ -48,7 +48,7 @@ battle {
             }
         }
         telegraph at=0 cue="steppe-eagle-wings-half-open-on-the-post" specificity=1
-        telegraph at=8 cue="steppe-eagle-head-turning-after-the-hindmost" specificity=2
+        telegraph at=8 cue="steppe-eagle-head-turning-after-the-weakest" specificity=2
         interrupt by="stagger"
     }
 
@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // It comes only when its own side has the better of the fight, and then for the fighter lowest in health. Keep the weak in the middle of the rank and it waits; hit it twice in a short time with two on it and it is gone.
+    // It comes only when its own side has the better of the fight, and then for the fighter lowest in health. Keep the fight even and it waits; hit it twice in a short time with two on it and it is gone.
     species "steppe-eagle" body="bird" doctrine="carrion" bulk=200 tags="bird ambusher" mirrors-monster="Steppe Eagle" {
         attribute "might" 14
         attribute "agility" 15
@@ -87,8 +87,8 @@ battle {
 text {
     term "cue" "steppe-eagle-wings-half-open-on-the-post" "the wings half open on the tether post"
     term "cue" "steppe-eagle-feathered-feet-lifting" "the feathered feet lifting from the post"
-    term "cue" "steppe-eagle-body-tipping-onto-the-straggler" "the body tipping forward onto the fighter at the back"
-    term "cue" "steppe-eagle-head-turning-after-the-hindmost" "the head turning after the hindmost fighter"
+    term "cue" "steppe-eagle-body-tipping-onto-the-straggler" "the body tipping forward onto the weakest fighter"
+    term "cue" "steppe-eagle-head-turning-after-the-weakest" "the head turning after the weakest fighter"
     term "ability" "steppe-eagle-turned-back-grip" "turned-back grip"
     term "ability" "steppe-eagle-dark-wing-beat" "dark wing-beat"
     term "equipment" "steppe-eagle-talons" "talons"

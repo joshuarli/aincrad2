@@ -56,7 +56,7 @@ moment "Breath at first light" {
 
 moment "A silver rosette in the ash" {
     title "A silver rosette in the ash"
-    describe "In a ring of ash-grey ground where a hearth has stood, a low rosette of silver leaves has come up with one pale flower on it no larger than a thumbnail, and nothing else grows within the ring. It is the only one."
+    describe "In a ring of ash-grey ground where a hearth has stood, a low rosette of silver leaves has come up with one pale flower on it the size of a thumbnail, and nothing else grows within the ring."
     location "Night Camp"
     occasion "forage"
     flavour "wonder"
@@ -126,7 +126,7 @@ moment "The water goes under" {
 
 moment "Jerboas between the pegs" {
     title "Jerboas between the pegs"
-    describe "At dusk the jerboas come out of the gravel of the camp and hop between the tent pegs on their long hind legs, tails trailing like cords, and a child with a stick follows one round the whole ring of tents without touching it."
+    describe "At dusk the jerboas come out of the gravel of the camp and hop between the tent pegs on their long hind legs, tails trailing like cords, and a child with a switch follows one round the whole ring of tents without touching it."
     location "Bitter Well"
     occasion "walk"
     flavour "delight"
@@ -138,7 +138,7 @@ moment "Jerboas between the pegs" {
 
 moment "A lark going up" {
     title "A lark going up"
-    describe "A lark climbs from the tussock at a walker's feet in a spiral of song and keeps climbing until it is a speck against the dark ceiling, and the song goes on after the speck is gone. Another starts behind it."
+    describe "A lark climbs from the tussock at a walker's feet in a spiral of song and keeps climbing until it is a mote under the brown ceiling, and the song goes on after the mote is gone. Another starts behind it."
     location "The East Grass"
     occasion "walk"
     flavour "delight"
@@ -299,7 +299,7 @@ moment "The thumb at the door" {
 
 moment "A stone on the skirt" {
     title "A stone on the skirt"
-    describe "A herder riding past the cone at the lip of the hole gets down, lays a stone on the foot of it among the others, and goes round it once to the right before he remounts. The skirt of stones is as high as his horse."
+    describe "A herder riding past the cone at the hole's edge gets down, lays a stone on the foot of it among the others, and goes round it once to the right before he remounts. The skirt of stones is as high as his horse."
     location "The Shoulder"
     occasion "walk"
     flavour "resolve"
@@ -331,7 +331,7 @@ moment "A ring of eyes" {
 
 moment "The cut line" {
     title "The cut line"
-    describe "A woman who keeps the Wash Stone walks out on the gravel at first light to look at the water and the line cut across the slab, and looks for as long as it takes to be sure, and walks back without a word."
+    describe "A woman who keeps the Wash Stone walks out on the gravel at first light to look at the water and the line cut across the slab, and looks until she is sure, and walks back without a word."
     location "Quarrel Ford"
     occasion "walk"
     flavour "resolve"

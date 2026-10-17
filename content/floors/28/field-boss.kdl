@@ -163,7 +163,7 @@ battle {
         ability "advance"
     }
 
-    // Travels as a ridge of turf under the tussocks and runs at the nearest fighter, and the ridge sets the susliks of the holes it crosses biting at the ankles; three ridges run and the fourth is the one that stops.
+    // Travels as a ridge of turf under the tussocks and runs at the nearest fighter, and the ridge sets the susliks of the holes it crosses biting at the ankles; between strikes it runs the ridge several times, and the ridge that stops is the one before the strike.
     doctrine "the-sod-worm-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-sod-worm-up-strike" target="highest(threat)"

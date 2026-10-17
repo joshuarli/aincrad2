@@ -585,25 +585,25 @@ recipe "puffball-slices" {
 creature-taste "Cull Wolf" {
     loves "Dried Mutton Strips" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A wolf that follows the flocks takes mutton held out ahead of it and stops to eat. Pepper on the air turns it from the hand that holds it."
+    note "A following wolf takes a strip of mutton held out ahead of it and stops to eat while the herd goes on. A pinch of pepper thrown at its nose turns it from the hand."
 }
 
 creature-taste "Den Wolf" {
     loves "Field Hare" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A she-wolf feeding whelps takes a hare from the hand and turns to carry it down the hole. The sour smell of vinegar makes her back off from the cloth."
+    note "A she-wolf with whelps in the earth takes a hare from the hand and turns to carry it down the hole. Vinegar on a cloth held to the mouth of the earth makes her back off."
 }
 
 creature-taste "Old Camp Mastiff" {
-    loves "Plain Horse Cut" does="stops-to-eat"
+    loves "Field Hare" does="stops-to-eat"
     hates "Black Pepper" does="enraged"
-    note "A dog that nobody has fed since the camp struck stops for horse as for any meal. Pepper in its nose drives it wild on its stones."
+    note "A dog nobody has fed since the camp struck stops for a hare thrown on the stones as for any meal. Pepper in its nose sets it wild on its stones."
 }
 
 creature-taste "Plain Stallion" {
     loves "Salt" does="stops-to-eat"
     hates "Black Pepper" does="enraged"
-    note "A stud stops for a handful of salt as every horse of the plain does, whatever else is going on. Pepper in the air enrages him."
+    note "Every horse of the plain will stop for a handful of salt, and the stud is no different, whatever else is going on. Pepper makes him wild."
 }
 
 creature-taste "Kulan" {
@@ -615,25 +615,25 @@ creature-taste "Kulan" {
 creature-taste "Saiga Herd" {
     loves "Wheatgrass Seed" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A herd runs through the lane and slows for a scatter of wheatgrass seed laid in it. Pepper on the wind turns its leaders."
+    note "A herd running its lane slows for a scatter of wheatgrass seed laid in it, and the leaders turn from pepper blown across it."
 }
 
 creature-taste "Steppe Eagle" {
     loves "Field Hare" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A steppe eagle will leave a fight for a hare laid out on open ground. Vinegar on the air turns it from the line."
+    note "A steppe eagle drops out of a fight for a hare laid on open ground, and the smell of vinegar turns it from the party's line."
 }
 
 creature-taste "Saker Falcon" {
     loves "Game Bird" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A saker stoops to a bird held out on the glove whatever the party is doing. Pepper on the air drives it up into the height."
+    note "Whatever the party is doing, a saker comes down to a grouse held out on the glove; pepper on the wind sends it back up into the height."
 }
 
 creature-taste "Plain Bustard" {
     loves "Grasshopper Bait" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A bustard in its ring steps toward a strung grasshopper and eats it. Pepper in the air sends it back to the ring's far side."
+    note "Inside his ring a bustard cock walks to a strung grasshopper and eats it; the sting of pepper sends him to the far side of the ring."
 }
 
 creature-taste "Burrow Suslik" {

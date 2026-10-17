@@ -113,8 +113,8 @@ together. The people eat boiled mutton, fried dough and the first soured mare's 
 at dusk the beating stops from camp to camp in the order it began.
 
 **Which it is.** Plain. A country with no wall and no gate, crossed with the herds or alone, and its
-danger is being the one at the back: the fighter lowest in health is the one the wolves have already
-chosen.
+danger is being the one the wolves are not yet on: a wolf goes to the fighter its pack-mates have not
+reached.
 
 ## The places
 
@@ -258,7 +258,7 @@ will look for a keeper at every flock and find a boy.
 Greyback Wolf and the Mist Wolf, so a veteran expects a pack at the flank. Here the wolf follows a
 herd and does not hunt it. The **Cull Wolf** follows whatever herd is nearest: saiga, wild mares, the
 herders' sheep, or a party with someone hurt in it. It does not look at a face. It looks at legs, and
-the fighter whose legs it is watching, the lowest in health, is the one it takes. One bite at the
+the fighter whose legs it is watching is the one the rest of the pack has not yet reached. One bite at the
 hamstring and it goes back out of reach, and the wound does the work; it follows the blood at a trot
 and comes again only when the bleeding has done what it came for. Floor 21's Kiln Wolf comes in a line
 that a flask catches, and this one is never in a line: one wolf watches from a bowshot and the rest
@@ -347,7 +347,7 @@ where the worm was, and it is already under the one who stepped.
 the top of the Stone Tent, where the grass of the plain grows to the edge of the floor. The herders
 named him for the grey felt mantle of an old man, which is the colour of his coat. He is fought in three
 phases. In **Downwind** he circles out of sight in the grass of the court while the Cull Wolves of
-his following come in. In **Cull** he takes the lowest fighter and withdraws, and the wound does the
+his following come in. In **Cull** he takes a fighter's leg, and the wound does the
 rest. In **Greymantle** he fights alone and straight, and does not stop. Grass flattening in a line
 against the wind is the tell. Breaking the right forepaw ends the circling and brings away the grey
 mantle-tuft whole.
@@ -476,14 +476,17 @@ Where the data departs from this book, and why.
   compiler cannot say a game's two hours of day, so the grouse is about all day; the Plain Gazelle keeps to spring,
   the nearest the compiler comes to the weeks after the felting.
 - **The Cull Wolf** fights under the `skilled` doctrine, whose default target is the enemy fewest others are
-  pressing, so the wolf is not drawn to the lowest in health; the Steppe Eagle, under `carrion`, is. The wolf's own
-  moves are the hamstring bite and the snap at the open cut, both statuses on the bitten fighter.
+  pressing, so the wolf goes to the fighter its pack-mates have not reached and is not drawn to the lowest in health.
+  It does not go back out of reach after the bite. The Steppe Eagle, under `carrion`, comes when its side has the
+  better of the fight and takes the lowest in health wherever he stands; it does not read a turned back. The wolf's
+  own moves are the hamstring bite and the snap at the open cut, both statuses on the bitten fighter.
 - **A step back** is not in the engine. The Plain Stallion, the Saker Falcon and the Dusk Jerboa break off as a
   dodging stance, and Greymantle does not withdraw in Cull: he takes the leg and follows the blood with a second
   move. Breaking his right forepaw brings the mantle-tuft away whole and does nothing else, since his bite rides the
   head. The Sod Worm's plated head carries every strike it has, so breaking the snout takes them all away.
 - **The Kulan** fights under `bold`, which closes, so it comes in with its single kick and does not stand off.
-- **Cadence.** The Sod Worm in Under the Grass throws three ridge runs between strikes, and Greymantle in Downwind
-  five passes between flank takes, as the cooldowns and move lengths work out; neither is swept.
+- **Cadence.** The Sod Worm in Under the Grass runs the ridge several times between strikes, and Greymantle in
+  Downwind makes several passes between flank takes; the count is whatever the cooldowns and move lengths give, and
+  neither has been swept.
 - **Names.** The sedge root, eagle pinion and talon, reed shoot, tallow and silverside that floors 23 to 26 also took
   carry a longer name here.
