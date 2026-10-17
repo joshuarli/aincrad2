@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Cinder Adder. An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. The warmth of the heap is in its heart as it is in the ash.
+// Cinder Adder. An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. Peat ash keeps its fire in its heart for years, and the adder lies against that.
 
 world {
     monster "Cinder Adder" {

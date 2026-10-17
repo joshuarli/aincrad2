@@ -439,7 +439,7 @@
         "defense": 0
       },
       "lore": "A black adder with a zigzag down its back, lying in plain sight on a peat bank because it is too cold to be anywhere else. It is sluggish everywhere on the moss except against a hearth or on the sun side of a stack, where it is as quick as any viper.",
-      "tell": "In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first, where it is as quick as any viper.",
+      "tell": "In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first.",
       "verbs": [
         "struck",
         "bit deep into",
@@ -876,7 +876,7 @@
         "defense": 0
       },
       "lore": "He went in off the Planks with his barrow and stands where he went in, under the plank, to the chest in the moss. The causeway is the only way across and he holds a span of it, so he cannot be gone round.",
-      "tell": "He cannot be gone round, so make the fight where he is and step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged.",
+      "tell": "Step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged; he cannot be gone round, but a broken hand cannot draw.",
       "verbs": [
         "drew down",
         "took by the legs",
@@ -1051,7 +1051,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. The warmth of the heap is in its heart as it is in the ash.",
+      "lore": "An adder black with ash that lives in the peat heaps still smouldering under the flue-mouths of the kiln, the peat adder's reverse: it is quickest where it is hottest. Peat ash keeps its fire in its heart for years, and the adder lies against that.",
       "tell": "You fight a heap and not an adder: it bites and is back in the ash before a cut can follow, so strike the heap as it bites and never stand on the warm ash longer than the fight needs.",
       "verbs": [
         "bit",

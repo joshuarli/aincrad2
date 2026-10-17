@@ -550,7 +550,7 @@
       ],
       "furnish_slots": 4,
       "describe": "A shelf-room at the far end of the old turf loft, between two racks, warm all night from the sods drying below and hung with eel for the smoke, the same warmth the inn beside it sells by the bed.",
-      "drawback": "The turf is turned at dawn, and the whole loft smells of drying peat to the thatch."
+      "drawback": "The turf is turned at dawn a barrow-load at a time, and the dust of it comes through the slats into the bed."
     },
     {
       "card": "dwelling",
@@ -641,10 +641,10 @@
       "beds": 2,
       "comfort": 2,
       "features": [
-        "larder"
+        "bench"
       ],
       "furnish_slots": 3,
-      "describe": "A room under the gable of a turf-block house in Carew's lee, with the reed thatch coming down low over the bed and a larder shelf in the wall, dry in the wettest spring because the stack takes the weather.",
+      "describe": "A room under the gable of a turf-block house in Carew's lee, with the reed thatch coming down low over the bed and a bench under the eaves, dry in the wettest spring because the stack takes the weather.",
       "drawback": "The hearth below burns green turf at dusk against the midges, and the smoke comes up through the boards into the bed."
     },
     {
@@ -659,10 +659,10 @@
       "beds": 2,
       "comfort": 3,
       "features": [
-        "bench"
+        "larder"
       ],
       "furnish_slots": 4,
-      "describe": "A low room dug into the side of the gravel ridge below the village and faced with turf block, cool in summer and dry all winter, with a bench cut into the gravel along the back wall.",
+      "describe": "A low room dug into the side of the gravel ridge below the village and faced with turf block, cool in summer and dry all winter, with a shelf cut into the gravel along the back wall for food and kegs.",
       "drawback": "The gravel of the ridge is dug for the Landing's paths on the first dry morning of the year, and the digging is on the slope above the roof."
     },
     {
@@ -677,16 +677,16 @@
       "beds": 3,
       "comfort": 3,
       "features": [
-        "curing-rack"
+        "bench"
       ],
       "furnish_slots": 4,
-      "describe": "A big room built into a gap between two stacks with a roof of scraw laid on poles, black walls to either side and a rack of reed across the ceiling for hanging eel to dry.",
-      "drawback": "The two stacks lean closer each wet year, and the roof poles have been shifted twice to keep it off the turf."
+      "describe": "A big room against the foot of a stack with a lean-to roof of scraw laid on poles, one wall the black face of the stack itself and the other three of turf block, and a bench the whole length of the stack wall.",
+      "drawback": "The stack face sheds a skin of dust in every wind, and the bench is never free of it."
     },
     {
       "card": "dwelling",
-      "id": "stack-lee-stable-room",
-      "name": "Lee Stable Room",
+      "id": "stack-lee-loft",
+      "name": "Lee Loft",
       "floor": 14,
       "zone": "carew-s-stack",
       "rung": "let-room",
@@ -695,17 +695,16 @@
       "beds": 3,
       "comfort": 3,
       "features": [
-        "stable",
-        "view"
+        "bench"
       ],
       "furnish_slots": 5,
-      "describe": "The room over the old pony stable at the head of the lane, where the stackers kept the ponies that dragged the creels, with a window looking down the whole line of stacks.",
-      "drawback": "The stable below is empty and the floor rings, and the boards over it have not forgotten the ponies."
+      "describe": "The loft over the taproom of the Lee, reached by a ladder from behind the counter, where the scraw roof laid across the gap between two stacks comes down to the bed on both sides and the whole room is the colour of the stacks outside.",
+      "drawback": "The stackers beat the benches below for adders before they sit, and the beating comes up through the floor every evening."
     },
     {
       "card": "dwelling",
-      "id": "stack-yoke-lane-house",
-      "name": "Yoke Lane House",
+      "id": "stack-carriers-lane-house",
+      "name": "Carriers' Lane House",
       "floor": 14,
       "zone": "carew-s-stack",
       "rung": "lease",
@@ -719,7 +718,7 @@
         "bench"
       ],
       "furnish_slots": 6,
-      "describe": "A house at the top of the one lane in the village, where the yokes of water from Wyke's Well are carried in, with a turf-block cellar, a kitchen with a deep hearth and a bench in the porch.",
+      "describe": "A house at the top of the one lane in the village, where the water carriers come in from Wyke's Well, with a turf-block cellar, a kitchen with a deep hearth and a bench in the porch.",
       "drawback": "Every carrier on the floor goes by the door, and the lane is never quiet from before light."
     },
     {

@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first, where it is as quick as any viper.
+    // In the cold it gives a party two blows to its one, so fight it on a cold bank and draw it off the sun side of a stack or the lee of a hearth first.
     species "peat-adder" body="serpent" doctrine="lurk" bulk=250 tags="serpent ambusher" mirrors-monster="Peat Adder" {
         attribute "might" 8
         attribute "agility" 10

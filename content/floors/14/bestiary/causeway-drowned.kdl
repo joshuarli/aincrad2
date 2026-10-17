@@ -74,7 +74,7 @@ battle {
         }
     }
 
-    // He cannot be gone round, so make the fight where he is and step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged.
+    // Step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged; he cannot be gone round, but a broken hand cannot draw.
     species "causeway-drowned" body="humanoid" doctrine="lurk" bulk=1000 tags="humanoid elite" mirrors-monster="Causeway Drowned" {
         attribute "might" 15
         attribute "agility" 6
