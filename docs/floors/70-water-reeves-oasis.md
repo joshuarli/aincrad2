@@ -359,8 +359,8 @@ Design reasons the content does not state:
   iron and nails come up nineteen from Hammerpond on 51. Glass, window glass and lamp chimneys for the Cool Rooms, comes up seven from
   the Reach on 63. Flour comes up twenty-two stairs from the mills of Lindarth on 48, goat cheese and dried laurel leaf two from the
   Hollow on 68, and rock salt one from the Sands on 69. Timber is the dear thing. The nearest is the teak of Thaluk, seasoned two
-  rains, which comes down one stair past the room at the top of the Wind Tower; the planking of the Steward's Halls on 67 comes up
-  three; and the oasis builds with Windbreak Tamarisk and the trunk of a fallen palm. Flour, iron and timber are the dear things: a
+  rains, which comes down one stair past the room at the top of the Wind Tower; the beams of the Steward's Halls on 67 come up
+  three, scarce and dear at every stair; and the oasis builds with Windbreak Tamarisk and the trunk of a fallen palm. Flour, iron and timber are the dear things: a
   hoe is ground to a sliver before it is thrown away. What Thaluk buys of iron, salt and cloth from below climbs through the court of
   the Date Store on its way, and the pepper that goes down to 69 comes through it the other way.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.

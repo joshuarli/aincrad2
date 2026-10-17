@@ -129,7 +129,7 @@ Trough Hall. Some three hundred live in the **Lower Fronts**, the carved fronts 
 them; a door and a window in a cut front are a house, and the rooms go back as far as a family has wanted and are cool at
 noon. The weigh-house is the largest front, and its **Weighing Court** is a paved yard cut back into the rock with the
 **Great Beam** hung across it from a stone gallows, the one long straight timber on the floor: teak, carried up from the
-Halls of the floor below when the court was cut, black with oil and dished at its pivot. Loads are weighed there against the
+Steward's Halls two floors down when the court was cut, black with oil and dished at its pivot. Loads are weighed there against the
 standards still, because it costs the Gate nothing but a morning and nobody has thought of stopping.
 
 The inn is the **Beast-Keeper's Court**, a square yard in the Lower Fronts with the beasts' stalls on the ground floor
@@ -370,10 +370,10 @@ Design reasons the content does not state:
   salt, and nobody drinks it who can drink the Crags'. Goatskins, goat cheese and laurel leaf come up one from the goat
   terraces, and the cheese goes on up two to the oasis; bells for the caravan's beasts come up one from the Stoa's yard.
   Grain comes up fifty-three stairs from the granaries of the grain plain on 16 and is ground at the Gate between querns of
-  the Fronts' own stone; the finer flour comes up twenty-one from the mills of Lindarth on 48. Teak plank comes up two from
-  the Steward's Halls on 67 by the beam, for frames and doors. Cloth comes up three from the upper wards of 66, their
+  the Fronts' own stone; the finer flour comes up twenty-one from the mills of Lindarth on 48. Teak comes up two from the
+  Steward's Halls on 67 by the beam, for frames and doors, and is scarce and dear at every stair. Cloth comes up three from the upper wards of 66, their
   rewoven banner cloth, heavy and wind-proof, for tents and awnings, and eight from Selmburg, the Row's plain cloth, with
-  worked iron. Sabre steel comes up fourteen from Granzam on 55. Water and grain are the dear things.
+  worked iron. Sabre steel comes up fourteen from Granzam on 55. Water, grain and teak are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 68 and 69 that is the Choragus at the top of the Tripod Tower: the skins, the cheese and the bells come after
   a raid has taken the tower, and until then the Gate drinks the cistern water as it is, boiled with mint, the Dry
