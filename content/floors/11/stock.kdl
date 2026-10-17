@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 11 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "taft-apothecary" {
+    stock "Wool-Grease Dressing" price=3990
+    stock "Comfrey Mutton Broth" price=3780
+    stock "Sage Vinegar Antidote" price=7240
+    stock "Mullein Breath Tea" price=8960
+    stock "Dung Smoke Pot" price=3880
+    stock "Fat Fire Flask" price=4040
+}
+
+shelf "taft-armorer" {
+    stock "Whited Sleeves" price=36000
+    stock "Hurdle-Cutter's Gaiters" price=39600
+}
+
+shelf "taft-smith" {
+    stock "Hazel Crook" price=10818
+    stock "Hurdle Maul" price=11088
+    stock "Shear-Ground Knife" price=11358
+    stock "Flint-Tipped Spear" price=11628
+    stock "Holt Hatchet" price=11898
+    stock "Flint Miner's Pick" price=12168
+    stock "Blackthorn Club" price=12438
+    stock "Stair Sword" price=13518
+}
+

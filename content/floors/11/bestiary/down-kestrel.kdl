@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Down Kestrel. A small russet falcon of the open down that hangs on the updraught of the scarp for as long as there is anything small below it. It takes voles, lark chicks and wheatears, and a party is a large thing to hang over; it hangs over it anyway.
+
+world {
+    monster "Down Kestrel" {
+        level 11
+        col-min 18200
+        col-max 19200
+        drop "Kestrel Feather" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "down-kestrel-wings-quivering"
+    cue "down-kestrel-tail-fanning"
+    cue "down-kestrel-wings-shutting"
+    cue "down-kestrel-feet-dropping"
+
+    // It hangs a little above the raised swords and a little beyond them, folds its wings, and comes down on the fighter lowest in the line with its feet forward.
+    ability "down-kestrel-hover-stoop" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=30
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="down-kestrel-wings-quivering" specificity=1
+        telegraph at=12 cue="down-kestrel-tail-fanning" specificity=2
+        telegraph at=20 cue="down-kestrel-wings-shutting" specificity=3
+        cooldown 220
+    }
+
+    // Climbing out of its stoop, or passing low over the line, it rakes the nearest head or hand with its feet, and is out of reach again on the next beat of its wings.
+    ability "down-kestrel-talon-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=6 channel="pierce"
+        effect "apply-status" "dodging" ticks=100 who="actor"
+        telegraph at=0 cue="down-kestrel-feet-dropping" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "down-kestrel-talons" slot="claws" natural=#true {
+        weapon family="claw" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "down-kestrel-hover-stoop"
+        grants "down-kestrel-talon-rake"
+    }
+
+    equipment "down-kestrel-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=2 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+    }
+
+    equipment "down-kestrel-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It will not come into reach until someone is hurt worse than the rest: keep that fighter behind the line, and strike a wing, since a kestrel on the turf is only a bird.
+    species "down-kestrel" body="bird" doctrine="opportunist" bulk=90 tags="bird skirmisher" mirrors-monster="Down Kestrel" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 6
+        attribute "perception" 17
+        attribute "experience" 11
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "down-kestrel-talons"
+        natural "down-kestrel-beak"
+        natural "down-kestrel-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "down-kestrel-wings-quivering" "the kestrel's wings quivering as it holds one spot over the line"
+    term "cue" "down-kestrel-tail-fanning" "the tail fanning and the head dipping toward one fighter"
+    term "cue" "down-kestrel-wings-shutting" "the wings folding shut against the body"
+    term "cue" "down-kestrel-feet-dropping" "the feet dropping below the body"
+    term "ability" "down-kestrel-hover-stoop" "hover stoop"
+    term "ability" "down-kestrel-talon-rake" "talon rake"
+    term "equipment" "down-kestrel-talons" "talons"
+    term "equipment" "down-kestrel-beak" "hooked bill"
+    term "species" "down-kestrel" "down kestrel" plural="down kestrels"
+}

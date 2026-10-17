@@ -1,0 +1,86 @@
+// Imported from content cards.
+// Barrow Tallyman. The tallyman of the Gorley estate, buried in a niche of his chamber with the tally sticks he kept, split down their length, the estate's half and the tenant's. He keeps the count of a flock that is not there, and a party is counted in on the same stick.
+
+world {
+    monster "Barrow Tallyman" {
+        level 12
+        col-min 19000
+        col-max 20000
+        drop "Split Tally" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "barrow-tallyman-stick-lifting"
+    cue "barrow-tallyman-lips-at-three"
+    cue "barrow-tallyman-stick-ticking"
+
+    // After two light strokes the stick goes up higher than before and comes down with the whole of the count behind it.
+    ability "barrow-tallyman-third-stroke" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=16
+            }
+        }
+        telegraph at=0 cue="barrow-tallyman-stick-lifting" specificity=1
+        telegraph at=12 cue="barrow-tallyman-lips-at-three" specificity=3
+        interrupt by="stagger"
+        cooldown 115
+    }
+
+    // A short rap of the tally stick against a shoulder or a shield, even and unhurried, as a man counts off beasts through a gate.
+    ability "barrow-tallyman-notch-stroke" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=17
+        cost stamina=5
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt"
+        telegraph at=0 cue="barrow-tallyman-stick-ticking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "barrow-tallyman-tally" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="mace" power=5 channel="blunt" penetration=80 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "barrow-tallyman-third-stroke"
+        grants "barrow-tallyman-notch-stroke"
+    }
+
+    equipment "barrow-tallyman-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Two light strokes, then the heavy third, round and round: stay close for the first two, step off before the third, and stagger him in its wind-up to break it; he is dry bone and dry hazel, and fire takes him.
+    species "barrow-tallyman" body="skeletal-humanoid" doctrine="skilled" bulk=850 tags="humanoid skeletal-humanoid bruiser" mirrors-monster="Barrow Tallyman" {
+        attribute "might" 13
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 11
+        attribute "experience" 12
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-tallyman-hide"
+        carries "barrow-tallyman-tally"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barrow-tallyman-stick-lifting" "the tally stick lifting above the shoulder"
+    term "cue" "barrow-tallyman-lips-at-three" "the dry lips shaping a three"
+    term "cue" "barrow-tallyman-stick-ticking" "the tally stick ticking against the palm"
+    term "ability" "barrow-tallyman-third-stroke" "third stroke"
+    term "ability" "barrow-tallyman-notch-stroke" "notch stroke"
+    term "equipment" "barrow-tallyman-tally" "tally stick"
+    term "species" "barrow-tallyman" "barrow tallyman" plural="barrow tallymen"
+}

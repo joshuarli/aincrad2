@@ -1,0 +1,203 @@
+// Imported from content cards.
+// The Old Tup, the field boss of floor 11, whose fall opens the way into its labyrinth. The oldest ram of the downs, grown to the size of an ox, standing in the mouth of the Gorley Barrow between the portal stones, where no ewe grazes. The bell about his neck is the one every bell on the floor was cast to, and its clapper is held fast in the strap that has grown over, so it speaks only when he throws his head.
+
+world {
+    pattern "The Long Run" {
+    }
+
+    pattern "The Portal Stand" {
+    }
+
+    pattern "The Ringing Charge" {
+    }
+
+    boss "The Old Tup" {
+        location "Gorley's Rounds"
+        sentinel "Down Ewe"
+        reward "Tup Fleece Mantle"
+        recommended-power 1920
+        xp 2000
+        col 7680
+        raid-min-level 11
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Long Run" hp=1045
+        phase 2 below-hp=450 pattern="The Portal Stand" hp=855
+    }
+}
+
+battle {
+    cue "the-old-tup-forefoot-scraping"
+    cue "the-old-tup-head-dropping"
+    cue "the-old-tup-forefeet-driving"
+    cue "the-old-tup-head-turning-in"
+    cue "the-old-tup-head-up"
+    cue "the-old-tup-bell-sounding"
+    cue "the-old-tup-horns-to-the-stone"
+    cue "the-old-tup-bell-ringing"
+
+    // He scrapes one forefoot dry and runs the length of the forecourt at whoever stands in the middle of the raid, in perfect silence; the bell on his neck does not speak because his head is down.
+    ability "the-old-tup-long-run" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-old-tup-forefoot-scraping" specificity=1
+        telegraph at=16 cue="the-old-tup-head-dropping" specificity=2
+        telegraph at=28 cue="the-old-tup-forefeet-driving" specificity=3
+        cooldown 300
+    }
+
+    // Having missed, he swings his head into the fighter who stepped aside and drags the horn down his flank.
+    ability "the-old-tup-horn-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="the-old-tup-head-turning-in" specificity=2
+        interrupt by="stagger"
+    }
+
+    // He throws his head up and swings it low across the front of the portal, the bell sounding on every toss, and the horns go down through whoever is in front of him.
+    ability "the-old-tup-bell-toss" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="the-old-tup-head-up" specificity=1
+        telegraph at=10 cue="the-old-tup-bell-sounding" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He drags his horns the length of a portal stone and the chalk comes off it in a white cloud, into the faces of the front rank.
+    ability "the-old-tup-stone-rasp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "smoke-blind" ticks=42
+            }
+        }
+        telegraph at=0 cue="the-old-tup-horns-to-the-stone" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The charge the raid has been told of: the bell rings, and then he runs. He has never done it in that order; the bell is silent while his head is down.
+    ability "the-old-tup-ringing-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="the-old-tup-forefoot-scraping" specificity=1
+        telegraph at=18 cue="the-old-tup-bell-ringing" specificity=3
+        cooldown 300
+    }
+
+    equipment "the-old-tup-horns" slot="horns" natural=#true {
+        weapon family="horn" power=6 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-54
+        grants "the-old-tup-long-run"
+        grants "the-old-tup-horn-rake"
+        grants "the-old-tup-bell-toss"
+        grants "the-old-tup-stone-rasp"
+        grants "the-old-tup-ringing-charge"
+    }
+
+    equipment "the-old-tup-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 4
+        }
+    }
+
+    // The charge is silent and the bell is no warning: a dry scrape of the forefoot is the charge, and the bell rings only when his head is up. Break the right horn at the root and the rake that follows a dodge is gone.
+    species "the-old-tup" body="ox" doctrine="bold" bulk=4200 tags="beast ox boss fieldboss" {
+        attribute "might" 17
+        attribute "agility" 9
+        attribute "endurance" 15
+        attribute "perception" 11
+        attribute "experience" 11
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3598
+        scale "blood" 2698
+        scale "shock" 1799
+        scale "poise" 1799
+        natural "the-old-tup-horns"
+        natural "the-old-tup-hide"
+        ability "advance"
+    }
+
+    // Stands in the forecourt and runs at whoever is in the middle of the raid, silently, the length of the ground; after a dodge he turns his head into the fighter who stepped aside.
+    doctrine "the-old-tup-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-tup-long-run" target="highest(threat)"
+        rule do="the-old-tup-horn-rake" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Backs between the portal stones where there is no run and fights standing, head low and horns on the stone; the bell sounds on every toss and ewes come in off the downs to it.
+    doctrine "the-old-tup-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-old-tup-bell-toss"
+        rule do="the-old-tup-stone-rasp" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Old Tup" species="the-old-tup" sentinel="down-ewe" {
+        phase below=1000 doctrine="the-old-tup-phase-1"
+        phase below=450 doctrine="the-old-tup-phase-2" adds=2 status="braced"
+        pattern "The Long Run" tag="the-long-run"
+        pattern "The Portal Stand" tag="the-portal-stand"
+        pattern "The Ringing Charge" tag="the-ringing-charge"
+        drop part="horns" item="Old Tup's Right Horn"
+    }
+}
+
+text {
+    term "cue" "the-old-tup-forefoot-scraping" "the forefoot scraping the turf"
+    term "cue" "the-old-tup-head-dropping" "the head dropping level with the forelegs"
+    term "cue" "the-old-tup-forefeet-driving" "both forefeet driving at the turf"
+    term "cue" "the-old-tup-head-turning-in" "the head turning in toward the fighter who stepped clear"
+    term "cue" "the-old-tup-head-up" "the head thrown up with the forefeet open"
+    term "cue" "the-old-tup-bell-sounding" "the bell on his neck sounding"
+    term "cue" "the-old-tup-horns-to-the-stone" "the horns laid against a portal stone"
+    term "cue" "the-old-tup-bell-ringing" "the bell on his neck ringing out before he runs"
+    term "ability" "the-old-tup-long-run" "long run"
+    term "ability" "the-old-tup-horn-rake" "horn rake"
+    term "ability" "the-old-tup-bell-toss" "bell toss"
+    term "ability" "the-old-tup-stone-rasp" "stone rasp"
+    term "ability" "the-old-tup-ringing-charge" "ringing charge"
+    term "equipment" "the-old-tup-horns" "horns"
+    term "species" "the-old-tup" "the old tup" plural="old tups"
+}

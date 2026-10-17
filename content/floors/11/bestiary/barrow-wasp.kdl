@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Barrow Wasp. A ground wasp, thick in the body and the grey of old paper, that nests in the chalk chambers of the barrows and under the long turf of their tops, where no flock treads. The first sign of a nest is a hum under the boot.
+
+world {
+    monster "Barrow Wasp" {
+        level 11
+        col-min 18200
+        col-max 19000
+        drop "Wasp Paper" chance=650 quantity=1
+        drop "Barrow Sting" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "barrow-wasp-turf-humming"
+    cue "barrow-wasp-grass-lifting"
+    cue "barrow-wasp-abdomen-curling"
+
+    // The turf over the nest gives under a boot and the whole nest comes out of the ground at once, a grey cloud that finds every gap in a party before anyone has drawn.
+    ability "barrow-wasp-turf-burst" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=10 resolve=3 recovery=26
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="pierce" {
+            on-hit {
+                effect "apply-status" "surprised" ticks=20
+            }
+        }
+        telegraph at=0 cue="barrow-wasp-turf-humming" specificity=1
+        telegraph at=5 cue="barrow-wasp-grass-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // One wasp parts from the cloud and goes straight at an unguarded face, sting first, and is back in the cloud before it can be struck.
+    ability "barrow-wasp-sting-run" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1350 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=49
+            }
+        }
+        telegraph at=0 cue="barrow-wasp-abdomen-curling" specificity=2
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "barrow-wasp-sting" slot="stinger" natural=#true {
+        weapon family="sting" power=3 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "barrow-wasp-turf-burst"
+        grants "barrow-wasp-sting-run"
+    }
+
+    equipment "barrow-wasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // To fight on the mound is to fight inside the nest: the burst is all the opening they have, and fire frightens them worse than steel.
+    species "barrow-wasp" body="insect" doctrine="lurk" bulk=120 tags="insect swarm" mirrors-monster="Barrow Wasp" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 6
+        attribute "perception" 10
+        attribute "experience" 11
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-wasp-sting"
+        natural "barrow-wasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barrow-wasp-turf-humming" "the turf over the barrow humming under the boot"
+    term "cue" "barrow-wasp-grass-lifting" "a grey cloud lifting out of the long grass"
+    term "cue" "barrow-wasp-abdomen-curling" "the abdomen curling under the body"
+    term "ability" "barrow-wasp-turf-burst" "turf burst"
+    term "ability" "barrow-wasp-sting-run" "sting run"
+    term "equipment" "barrow-wasp-sting" "sting"
+    term "species" "barrow-wasp" "barrow wasp" plural="barrow wasps"
+}

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Down Ewe. The feral ewe of the downs: hornless, lean, cropped to the bone like the turf, with a lamb at her heel for the weeks the thorn blossom comes down. She is not met alone; four come over the slope in file, lambs behind, and put their heads down together.
+
+world {
+    monster "Down Ewe" {
+        level 11
+        col-min 18400
+        col-max 19400
+        drop "Down Fleece" chance=600 quantity=1
+        drop "Whited Hide" chance=450 quantity=1
+    }
+}
+
+battle {
+    cue "down-ewe-head-dipping"
+    cue "down-ewe-file-closing"
+    cue "down-ewe-ears-flat"
+    cue "down-ewe-forefeet-planting"
+
+    // The front ewe drops her head to the level of a knee and runs it into the nearest fighter, and the ewe behind her is already through the gap she made.
+    ability "down-ewe-file-bunt" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=20
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="down-ewe-head-dipping" specificity=1
+        telegraph at=7 cue="down-ewe-file-closing" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Cut off from the file with her lamb at her heel, a ewe stops running, turns on whatever is nearest and charges it with her head down, and is not to be turned.
+    ability "down-ewe-lamb-charge" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="down-ewe-ears-flat" specificity=1
+        telegraph at=12 cue="down-ewe-forefeet-planting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "down-ewe-head" slot="torso" natural=#true {
+        weapon family="slam" power=3 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "down-ewe-file-bunt"
+        grants "down-ewe-lamb-charge"
+    }
+
+    equipment "down-ewe-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Drop the leading ewe and the file bolts as one, but leave a single ewe with her lamb and nowhere to run, and she turns and charges.
+    species "down-ewe" body="quadruped" doctrine="herd" bulk=700 tags="beast quadruped fodder" mirrors-monster="Down Ewe" {
+        attribute "might" 9
+        attribute "agility" 9
+        attribute "endurance" 10
+        attribute "perception" 8
+        attribute "experience" 11
+        attribute "will" 7
+        gauges "blood" "stamina" "shock" "poise"
+        natural "down-ewe-head"
+        natural "down-ewe-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "down-ewe-head-dipping" "the ewe's head dipping to the height of a knee"
+    term "cue" "down-ewe-file-closing" "the ewes behind her closing up shoulder to tail"
+    term "cue" "down-ewe-ears-flat" "the ears laid flat and the lamb pushed in behind her legs"
+    term "cue" "down-ewe-forefeet-planting" "the forefeet planting for the run"
+    term "ability" "down-ewe-file-bunt" "file bunt"
+    term "ability" "down-ewe-lamb-charge" "lamb charge"
+    term "equipment" "down-ewe-head" "head"
+    term "species" "down-ewe" "down ewe" plural="down ewes"
+}

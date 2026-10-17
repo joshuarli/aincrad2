@@ -1,0 +1,77 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 11 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "wool-grease-dressing" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Wool-Grease Dressing" qty=2
+    difficulty 372
+    minutes 50
+    ingredient-of "spice" 1
+    fuel "fibre" 6
+}
+
+recipe "comfrey-mutton-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Comfrey Mutton Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "red-meat" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "sage-vinegar-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Sage Vinegar Antidote" qty=2
+    difficulty 392
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "spice" 1
+    fuel "wood" 1
+}
+
+recipe "mullein-breath-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Mullein Breath Tea" qty=2
+    difficulty 430
+    minutes 70
+    ingredient-of "greens" 2
+    ingredient-of "spice" 1
+    fuel "wood" 1
+}
+
+recipe "dung-smoke-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Dung Smoke Pot" qty=2
+    difficulty 380
+    minutes 40
+    ingredient-of "greens" 1
+    fuel "fibre" 4
+    part "pot" 1
+}
+
+recipe "fat-fire-flask" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Fat Fire Flask" qty=2
+    difficulty 395
+    minutes 55
+    ingredient "Cooking Oil" 1
+    fuel "fibre" 3
+    part "pot" 1
+}
+

@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 11: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Wool-Grease Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3990
+        sell-price 997
+    }
+
+    remedy "Wool-Grease Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Comfrey Mutton Broth" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3780
+        sell-price 945
+    }
+
+    remedy "Comfrey Mutton Broth" {
+        kind "slow-draught"
+        heals 950
+    }
+
+    item "Sage Vinegar Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 7240
+        sell-price 1810
+    }
+
+    remedy "Sage Vinegar Antidote" {
+        kind "antidote"
+    }
+
+    item "Mullein Breath Tea" {
+        rarity "common"
+        kind "consumable"
+        buy-price 8960
+        sell-price 2240
+    }
+
+    remedy "Mullein Breath Tea" {
+        kind "tonic"
+    }
+
+    item "Dung Smoke Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 3880
+        sell-price 970
+    }
+
+    remedy "Dung Smoke Pot" {
+        kind "smoke-pot"
+    }
+
+    item "Fat Fire Flask" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4040
+        sell-price 1010
+    }
+
+    remedy "Fat Fire Flask" {
+        kind "fire-flask"
+    }
+
+}
+
+battle {
+    item "wool-grease-dressing" ability="bind-wound" mirrors-item="Wool-Grease Dressing"
+    item "comfrey-mutton-broth" ability="drink-slow-draught" mirrors-item="Comfrey Mutton Broth"
+    item "sage-vinegar-antidote" ability="drink-antidote" mirrors-item="Sage Vinegar Antidote"
+    item "mullein-breath-tea" ability="drink-tonic" mirrors-item="Mullein Breath Tea"
+    item "dung-smoke-pot" ability="throw-smoke" mirrors-item="Dung Smoke Pot"
+    item "fat-fire-flask" ability="throw-flask" mirrors-item="Fat Fire Flask"
+}

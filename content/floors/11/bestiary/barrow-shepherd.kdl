@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Barrow Shepherd. One of the Gorleys' own shepherds, buried on his barrow with his crook and walking its top in the round he walked living. He counts a flock that is not there, and whoever stands on his barrow is counted into it.
+
+world {
+    monster "Barrow Shepherd" {
+        level 12
+        col-min 18700
+        col-max 19800
+        drop "Crook Iron" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "barrow-shepherd-lips-moving"
+    cue "barrow-shepherd-crook-lowering"
+    cue "barrow-shepherd-hook-turning-in"
+
+    // He walks the length of the party counting heads under his breath, a finger lifting for each, and the count never comes out; whoever he stops on feels it go through him.
+    ability "barrow-shepherd-count-off" tags="melee skill blunt natural" {
+        intent "control" "single"
+        phases startup=16 resolve=1 recovery=20
+        cost stamina=4
+        selector "enemy"
+        effect "apply-status" "shaken" ticks=66
+        telegraph at=0 cue="barrow-shepherd-lips-moving" specificity=2
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The crook that counts also hooks: he reaches it round a fighter's ankle and draws him out of the line toward the round he walks.
+    ability "barrow-shepherd-ankle-hook" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=80
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="barrow-shepherd-crook-lowering" specificity=1
+        telegraph at=8 cue="barrow-shepherd-hook-turning-in" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    equipment "barrow-shepherd-crook" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="staff" power=5 channel="blunt" penetration=60 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "barrow-shepherd-count-off"
+        grants "barrow-shepherd-ankle-hook"
+    }
+
+    equipment "barrow-shepherd-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // He keeps his round: stay off the barrow top and he does not come for you; on it, break the hand on the crook and he cannot hook, and watch his lips, since the count lands on someone.
+    species "barrow-shepherd" body="skeletal-humanoid" doctrine="lurk" bulk=850 tags="humanoid skeletal-humanoid guardian" mirrors-monster="Barrow Shepherd" {
+        attribute "might" 12
+        attribute "agility" 9
+        attribute "endurance" 12
+        attribute "perception" 9
+        attribute "experience" 12
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-shepherd-hide"
+        carries "barrow-shepherd-crook"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barrow-shepherd-lips-moving" "the dry lips moving, a finger lifting for each head"
+    term "cue" "barrow-shepherd-crook-lowering" "the crook's hook lowering to the turf"
+    term "cue" "barrow-shepherd-hook-turning-in" "the hook turning inward at the height of an ankle"
+    term "ability" "barrow-shepherd-count-off" "count off"
+    term "ability" "barrow-shepherd-ankle-hook" "ankle hook"
+    term "equipment" "barrow-shepherd-crook" "crook"
+    term "species" "barrow-shepherd" "barrow shepherd" plural="barrow shepherds"
+}

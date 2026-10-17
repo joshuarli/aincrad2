@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Thorn Shrike. The hedge bird of the floor above, small, grey-backed, with a black mask across the eyes, come down with the roots into the dark of the stair. It hangs its beetles and mice on the bramble thorns where a hedge would carry them, and waits above them for something larger.
+
+world {
+    monster "Thorn Shrike" {
+        level 12
+        col-min 18800
+        col-max 19700
+        drop "Larder Thorn" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "thorn-shrike-mask-turning"
+    cue "thorn-shrike-wings-shutting"
+    cue "thorn-shrike-bill-lifting"
+
+    // It lets go of its thorn and comes down on a fighter's shoulders, feet first, and drives him against the wall of the stair with its whole small weight.
+    ability "thorn-shrike-drop-pin" tags="melee skill pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=6 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=67
+            }
+        }
+        telegraph at=0 cue="thorn-shrike-mask-turning" specificity=2
+        telegraph at=8 cue="thorn-shrike-wings-shutting" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Holding on by the collar, it rakes the hooked bill down into the join of an armour as it would spit a beetle on a thorn.
+    ability "thorn-shrike-larder-spike" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=90
+            }
+        }
+        telegraph at=0 cue="thorn-shrike-bill-lifting" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "thorn-shrike-beak" slot="jaws" natural=#true {
+        weapon family="beak" power=4 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "thorn-shrike-drop-pin"
+        grants "thorn-shrike-larder-spike"
+    }
+
+    equipment "thorn-shrike-feet" slot="claws" natural=#true {
+        weapon family="claw" power=2 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    equipment "thorn-shrike-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Look up at each turn of the stair for a mouse or a beetle hung on a thorn: it waits above its larder, and a broken wing stops the drop.
+    species "thorn-shrike" body="bird" doctrine="lurk" bulk=80 tags="bird ambusher" mirrors-monster="Thorn Shrike" {
+        attribute "might" 8
+        attribute "agility" 13
+        attribute "endurance" 7
+        attribute "perception" 15
+        attribute "experience" 12
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "thorn-shrike-beak"
+        natural "thorn-shrike-feet"
+        natural "thorn-shrike-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "thorn-shrike-mask-turning" "the black-masked head turning down toward one fighter"
+    term "cue" "thorn-shrike-wings-shutting" "the wings shutting as the bird lets go of its thorn"
+    term "cue" "thorn-shrike-bill-lifting" "the hooked bill lifting clear of the collar"
+    term "ability" "thorn-shrike-drop-pin" "drop pin"
+    term "ability" "thorn-shrike-larder-spike" "larder spike"
+    term "equipment" "thorn-shrike-beak" "hooked bill"
+    term "equipment" "thorn-shrike-feet" "feet"
+    term "species" "thorn-shrike" "thorn shrike" plural="thorn shrikes"
+}

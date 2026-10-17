@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Barrow Shearer. A dead shearer on his barrow, buried with the two blades he clipped with, which with the shepherds' crook-irons are the only iron the floor has of its own. He shears at nothing for a long while before he finds a fleece.
+
+world {
+    monster "Barrow Shearer" {
+        level 12
+        col-min 19000
+        col-max 20000
+        drop "Shear Blade" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "barrow-shearer-blades-opening"
+    cue "barrow-shearer-point-at-lacing"
+    cue "barrow-shearer-blades-crossing"
+    cue "barrow-shearer-shoulder-dropping"
+
+    // Both blades open round a fighter's side and close on the lacing, so that the plate does not fall but hangs loose.
+    ability "barrow-shearer-lacing-cut" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=28
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=160
+            }
+        }
+        telegraph at=0 cue="barrow-shearer-blades-opening" specificity=1
+        telegraph at=10 cue="barrow-shearer-point-at-lacing" specificity=3
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The same opening as the lacing cut, and then the arms keep coming: both blades close the whole way through whatever the first loosened.
+    ability "barrow-shearer-second-pass" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=1800 channel="slash"
+        telegraph at=0 cue="barrow-shearer-blades-opening" specificity=1
+        telegraph at=14 cue="barrow-shearer-blades-crossing" specificity=2
+        telegraph at=20 cue="barrow-shearer-shoulder-dropping" specificity=3
+        interrupt by="stagger"
+    }
+
+    equipment "barrow-shearer-blades" slot="main-hand" integrity=100 tags="able-to-parry" {
+        weapon family="knife" power=5 channel="slash" penetration=200 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "barrow-shearer-lacing-cut"
+        grants "barrow-shearer-second-pass"
+    }
+
+    equipment "barrow-shearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // Both cuts open the same way: the first loosens your lacing and the second comes slow and hard behind it, so take the first on a bare arm or not at all and be off before the second.
+    species "barrow-shearer" body="skeletal-humanoid" doctrine="skilled" bulk=900 tags="humanoid skeletal-humanoid bruiser" mirrors-monster="Barrow Shearer" {
+        attribute "might" 14
+        attribute "agility" 7
+        attribute "endurance" 13
+        attribute "perception" 8
+        attribute "experience" 12
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-shearer-hide"
+        carries "barrow-shearer-blades"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "barrow-shearer-blades-opening" "the two blades opening like a pair of shears"
+    term "cue" "barrow-shearer-point-at-lacing" "the point settling at the lacing of an armour"
+    term "cue" "barrow-shearer-blades-crossing" "the blades crossing at the breastbone"
+    term "cue" "barrow-shearer-shoulder-dropping" "the shoulders dropping into the stroke"
+    term "ability" "barrow-shearer-lacing-cut" "lacing cut"
+    term "ability" "barrow-shearer-second-pass" "second pass"
+    term "equipment" "barrow-shearer-blades" "shear blades"
+    term "species" "barrow-shearer" "barrow shearer" plural="barrow shearers"
+}
