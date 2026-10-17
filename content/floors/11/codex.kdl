@@ -63,7 +63,7 @@ creature "Down Mole" {
     eats "Chafer Grubs and Worms"
 }
 creature "Barrow Shepherd" {
-    says "The first shepherds of the Gorleys, buried with their crooks, who walk the round of their own tops after dark and have not been seen to leave it. Each stops at every standing stone its round passes, touches it and goes on. He counts a flock as he walks, and the crook that counts also hooks: it takes an ankle and drags one fighter out of the line."
+    says "One of the first shepherds of the Gorleys: dry bone in the rags of a wool coat, with the crook he was buried with, its iron gone black. After dark he walks the round of his own barrow top and has not been seen to leave it, and at every standing stone his round passes he stops, touches it and goes on. He counts a flock as he walks, a finger lifting for each head, and the crook that counts also hooks: it takes an ankle and drags one fighter out of the line."
     sign "A ring of beaten turf round a barrow top, with a polished place at hand height on each stone it passes."
     eats-nothing
 }
