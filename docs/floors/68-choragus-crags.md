@@ -96,7 +96,7 @@ pair of eagles, a viper) and two are strays in the tower.
 ## The places
 
 Places on this floor are named for an office nobody holds and the thing it kept: the Purifier's Basin, the Treasurer's Stoa,
-Dresser's Row. The people came up from Bailiff's Hall on 67 for the bronze, which Selmburg's forge buys, and stayed for the
+Dresser's Row. The people came up from Bailiff's Hall on 67 for the bronze, which Selmburg's forge will buy when the stairs are open, and stayed for the
 goats: goatherds and cheese-makers, bell-founders and salvagers, the dressers who make and mend the masks, the seat-keepers
 who sweep the rows and keep the numbers, and the laurel-cutters, who cut by stint. The eldest of the seat-keepers is the
 Numberer, who settles whose a place is when a house dies out.
@@ -345,6 +345,12 @@ Design reasons the content does not state:
   billhooks and bell clappers. Teak comes up one from Bailiff's Hall on 67 for beams and doors, with fig paste, and rock salt
   comes down one from 69 for the brine. Iron and timber are the dear things: a teak door is a house's wealth, and the Hollow's
   Great Bay has a pair.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 67 and 68 that is the Fig Steward in the Hall of Offices at the head of the Muniment Tower: the teak and
+  the fig paste come up, and the cheese and laurel go down, after a raid has taken him, and until then the Hollow builds
+  in laurel poles and crag stone and takes its tea plain. Between 68 and 69 it is the Choragus on the Platform at the
+  top of the Tripod Tower: the skins, the cheese and the bells go up, and the rock salt comes down, after he is taken,
+  and until then the cheese and the bells stay on the Crags.
 - Wood is scarce, and the content marks it so. Crag Laurel is the only wood: a pole cut from the coppice on the wet banks by a stint
   the seat-keepers hold is the shaft of every crook and javelin and the peg of every sluice, and the great trees of the Garth are
   never cut. Fuel is kermes charcoal, burned in clamps on the flats between steps. The shop's weapons are the country's: the crook

@@ -374,6 +374,11 @@ Design reasons the content does not state:
   three from the Reach on 63, grey wool thread for the warp ten from Pani on 56, nails and tools five from Selmburg,
   and leather nine from Marten on 57. Goat cheese comes down two from the Choragus Crags on 68. Grain, oil, charcoal
   and timber are the dear things: a beam is dearer than a bed.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 65 and 66 that is the Seneschal on the landing at the head of the Charnel Stair: the yew and the candles
+  come up after a raid has taken him, and until then the Hall's pegs are Merlon Fig. Between 66 and 67 it is the
+  Castellan at the head of the Standard Tower's last stair: the teak and the rope come down after he is taken, and until
+  then the harness is rigged with banner thread.
 - Wood is scarce, and the content marks it so. The only timber the floor grows is Merlon Fig, the whip of the
   walk-fig, pulled from the joints of the wall and cut by stint, light and soft and weak, and used for pegs, spindles,
   shuttles and the shafts of children's tools. The shop's weapons are the country's: the pickers' chisel-hammer, the

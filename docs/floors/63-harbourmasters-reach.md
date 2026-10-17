@@ -377,6 +377,11 @@ Design reasons the content does not state:
   fifteen from Lindarth on 48. Teak planking and fig-bast rope come down four from the Steward's Halls on 67, and box
   billets one from the Walks on 64, for the glassmen's shaping blocks and the rope-makers' fids. Flour, iron and cloth
   are the dear things: a blowpipe, a boat's timbers and a rope-chest are handed down.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 62 and 63 that is the Curator at the head of the Castellum's top stair: the lime and the lead sheet come
+  up after a raid has taken him, and until then the glass batch runs on a year's lime kept in store. Between 63 and 64
+  it is the Chain-Master in the Tide Room at the top of the Custom House: the glass phials go up and the box billets
+  come down after he is taken, and until then the Yard has no phials and the glassmen shape on the blocks they have.
 - Wood is scarce, and the content marks it so. Gutter Box, a bush a thumb thick, is cut by stint and is the floor's
   handles and pegs; Pile Alder is taken only from a house nobody holds. The furnaces burn reed and the lamps eel oil.
   The shop's weapons are the country: the Reach boathook, the eel leister, the caulking mallet, the gutting knife and the

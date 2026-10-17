@@ -366,6 +366,11 @@ Design reasons the content does not state:
   Selmburg for the arch-menders' voussoirs, and iron and charcoal for the hearths eleven from Hammerpond on 51. Salt
   comes down one from the Reach on 63. Oil and timber are the dear things: a beam is dearer than a bed, and a lamp is
   lit for a reason.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 61 and 62 that is the Chancellor in the Sealing Room at the top of the Chancery: the cloth and the
+  marble come after a raid has taken the room, and until then the arch-menders set their voussoirs in sinter. Between 62
+  and 63 it is the Curator at the head of the Castellum's top stair: the lime and the lead sheet go up, and the salt and
+  the box billets come down, after he is taken, and until then the kiln is fired for the arcades alone.
 - Wood is scarce, and the content marks it so. Lentisk is the only timber that grows on the floor, a hard crooked shrub
   cut by stint, an armful to a house in a week, and every haft, handle, peg and wedge is lentisk. The shop's weapons are
   the country's: the sounding hammer, the mason's pick, the plumb on a cord and the shod levelling staff, with swords

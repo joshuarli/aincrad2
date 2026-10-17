@@ -376,9 +376,10 @@ Design reasons the content does not state:
   rose attar, which Selmburg pays the most for, since its own limes are not touched. Flour, charcoal and silk are the
   dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 60 and 61 that is the Throat Serpent in the Throat Court at the top of the Boiler Stair: what the
-  Steps send up comes after a raid has taken the court, and until then the Row weaves from a year of yellow kept in
-  store. What Selmburg sends up goes by the Chancery's stair in the same way, past the Chancellor's room.
+  open. Between 60 and 61 that is the Throat Serpent in the Throat Court at the top of the Boiler Stair: what the Steps
+  send up in bulk comes after a raid has taken the court, and until then the few carriers who cross it in the quiet
+  bring a bale at a time and the Row weaves mostly from a year of yellow kept in store. What Selmburg sends up goes by
+  the Chancery's stair in the same way, past the Chancellor's room.
 - Wood is scarce, and the content marks it so; the lamps burn walnut oil, pressed in the mills on the east shore. The
   only timber that grows on the floor is Lake Alder, cut a tree at a time from the shore belt, and the roof beams, oar
   looms, tool hafts and weapon shafts of the city are alder. The Walk Lime is not cut. Leather is kid and calf from

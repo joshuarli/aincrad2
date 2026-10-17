@@ -374,6 +374,11 @@ Design reasons the content does not state:
   17, register paper twenty from Palebank on 45, and seed one from the Under-Gardener's Lodge on 64. Flour, cloth and
   wine are the dear things: a household buys its shroud when a child is born and keeps it folded in the chest, and
   wine is poured at the vigil and at a death.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 64 and 65 that is the Green Peacock in the roof garden at the top of the Fountainier's Tower: the seed
+  comes up after a raid has taken it, and until then the Row sows what it saved. Between 65 and 66 it is the Seneschal
+  on the landing at the head of the Charnel Stair: the yew and the candles go up after he is taken, and until then they
+  stay in the Row's chests.
 - Wood is not marked scarce, and the floor's own wood is yew alone, slow, red at the heart and a sickness in the dust.
   The shop's weapons are the country: the yew bow, the hunting bow of the roe, the yew staff shod with Selmburg iron,
   the porter's bar, the lead-weighted mace of a Row shepherd, and swords that come up from below and are scarce.
