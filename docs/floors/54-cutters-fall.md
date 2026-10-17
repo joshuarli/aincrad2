@@ -412,13 +412,12 @@ Design reasons the content does not state:
 - What Cutters' Fall buys it buys from somewhere named. Tallow, cheese, butter and hides come down three
   stairs from Marten on 57, grey wool and vent bread two from Pani on 56, stockfish, salt and the seal oil
   that burns in the caves, where tallow smoke would blacken the ice, four from Stockfish Sound on 58, and
-  fleeces and wool-fat five from Danac on 59. Ore steel for axes, stakes and the plates of crampons, and
-  glass for the goggle lenses, come down one from Granzam, the steel wrapped in Danac's wool-fat against
-  rust. Ice-axes come up one from Iceharvest on 53, red ochre for the wand flags two from Ochre Row on 52,
-  hazel rods for the wands and bar iron and nails three from the rounds of Hammerpond on 51, flour six from
-  the mills of Lindarth on 48 and rope, dressed with tallow, fourteen from Jaileum on 40. Rope and tallow
-  are the dear things: nothing grows here that makes either, and a rope is replaced on a date and not when
-  it frays.
+  fleeces and wool-fat five from Danac on 59. Ore steel for axes, stakes and the plates of crampons comes down
+  one from Granzam, wrapped in Danac's wool-fat against rust. Ice-axes come up one from Iceharvest on 53, red
+  ochre for the wand flags two from Ochre Row on 52, hazel rods for the wands and bar iron and nails three
+  from the rounds of Hammerpond on 51, flour six from the mills of Lindarth on 48 and rope, dressed with
+  tallow, fourteen from Jaileum on 40. Rope and tallow are the dear things: nothing grows here that makes
+  either, and a rope is replaced on a date and not when it frays.
 - Wood is scarce, and the content marks it so. Fall Timber is all there is: the ridge-pole of every hut, the
   shaft of every pole-spear, the benches of the Saw House, the leaf of the Rock Door. A cutter is buried
   with the handle of his saw. The shop's weapons are the country: the ice-axe, the pole-spear with a Granzam
@@ -494,10 +493,10 @@ came to the stakes after the rope had gone, having learned that a rope hung ther
 - **Canon.** The source says nothing of floor 54. Everything here is ours.
 - **Against the stratum sketch.** The roster and both bosses are unchanged. The book adds the places the
   sketch did not name (the Level, the Blue Wall, the Gleanings, the Buttress, the Terrace Way, the Near and
-  Great Slots, Haul Tarn, the Rinse, the Under Pool, the Glint Field and the Nose), puts the Rope House at
-  the head of the Terrace Way and the Buttress lines, reads the Fixed Rope as one of several at old stakes,
-  and puts the Long Lid over the Great Slot between the Rope House and the stair. It adds ice-axes, ochre,
-  hazel, seal oil, glass and flour to what the camp buys, and horn and glints to what it sells.
+  Great Slots, Haul Tarn, the Rinse, the Under Pool, the Glint Field and the Nose), puts the Rope House at the
+  head of the Terrace Way and the Buttress lines, reads the Fixed Rope as one of several at old stakes, and
+  puts the Long Lid over the Great Slot between the Rope House and the stair. It adds ice-axes, ochre, hazel,
+  seal oil and flour to what the camp buys, and horn and glints to what it sells.
 - **Against the spine.** None. The spine's rows send the melt through the blue caves to the Drain, down
   through the stone and out of the roof of 53 in a curtain, because this floor's rim lies inside that
   one's and cannot spill onto it (53's book says the same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
