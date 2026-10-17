@@ -9,6 +9,10 @@ floor-life "15" {
     weather "fog" 80
     weather-note "The light off the sooted roof is the colour of weak tea; the sand drinks every shower and lets it down to the pan, so the swells are dry by noon and every hollow between them stays wet."
     scarce "wood"
+    tempering-key "Weaver's Thorn-Silk"
+    tempering-key "Old Adder's Left Fang"
+    tempering-key "Burn Hawk's Flight Feather"
+    tempering-key "Skep Hob's Smoke Pot"
 }
 
 location "Jessop's Green" {
@@ -80,6 +84,45 @@ town "Fenwick's Stone" {
     grocer-lacks "Milk"
     grocer-lacks "Butter"
     grocer-lacks "Eggs"
+}
+
+vista "The Firebreak Gate" {
+    location "The Stone Row"
+    describe "Where the Row meets the lip, two juniper posts stand on the bare gravel with a gate of juniper poles bound in heather rope between them and an iron latch, and nothing on either side that needs shutting, since fire stops at the gravel; at sunset the whole width of the heath gives its light along the ridge, and the shadows of the stones go out over the lip and lie on the cloud, a row of black stones as long as streets with the gate's shadow among them like a ladder laid down."
+    best-at "sunset"
+}
+
+vista "The Burnt Lengths" {
+    location "Fenwick's Rides"
+    describe "From the end of a ride the six lengths lie out in strips of black, green and purple, the newest the blackest, each running to a ride of bare white sand, and the roof above is sooted in the same stripes, the newest the darkest, so that the whole floor looks to have been laid in six years of weather."
+    best-at "late afternoon"
+}
+
+errand "the-keepers-pots" {
+    title "The Keepers' Pots"
+    giver "Jessop's Green"
+    summary "The keepers' smoke pots are packed with turf cut from the rides, and the turf the hobs burn in their pots is better than any the keepers can cut. They pay for six bundles of it, and for two barbs from the skeps to show the potters how long to make the lids."
+    needs "Smoke Turf" 6
+    needs "Skep Sting" 2
+    reward-col 3300
+}
+
+errand "sinew-for-the-stalkers" {
+    title "Sinew for the Stalkers"
+    giver "Jessop's Green"
+    summary "The stalkers of the Green restring their bows before the hind come onto a new length, and a lurcher's sinew is the one gut that does not stretch in the heat of a burnt length. They pay for three lengths of it and four quills to fletch with."
+    needs "Lurcher Sinew" 3
+    needs "Hawk Quill" 4
+    reward-col 4400
+}
+
+errand "quills-for-the-lengths" {
+    title "Quills for the Lengths"
+    giver "Fenwick's Stone"
+    summary "The keeper of the Brand Shed marks the year each length was last fired in charcoal on the lee face of the Stone, and writes with the quill of a crow that has walked the black. He pays for six quills and four hanks of funnel silk to bind them."
+    needs "Cinder Quill" 6
+    needs "Funnel Silk" 4
+    reward-col 4750
 }
 
 vendor "jessops-green-tavern" {

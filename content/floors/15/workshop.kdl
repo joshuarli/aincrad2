@@ -98,4 +98,28 @@ world {
         stock "fibre"
         worth 132
     }
+
+    key "Weaver's Thorn-Silk" {
+        from how="boss-part" id="The Gorse Weaver"
+        harvest part="spinnerets" state="broken"
+        chance 1000
+    }
+
+    key "Old Adder's Left Fang" {
+        from how="boss-part" id="The Old Adder"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Burn Hawk's Flight Feather" {
+        from how="drop" id="Burn Hawk"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Skep Hob's Smoke Pot" {
+        from how="drop" id="Skep Hob"
+        harvest part="left-hand" state="intact"
+        chance 400
+    }
 }
