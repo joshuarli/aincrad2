@@ -188,7 +188,7 @@ the Turn Room, where the floor boss stands.
 **What the tower gives away.** Teak leaves big as doors, rain-damp, and the sound of rain in a dry stair. On the upper flights the
 leaves lie in drifts on the landings, green and whole, not grey like the tank-leaves of the gardens, and a leaf can lie across a
 tread; the walls are dark with a seep that comes through the stone from above, and the hush overhead never stops. A **Teak Cub**
-and a **Lintel Leech** are the tower's strays. The true thing a scout learns is that the floor above is wet and leaf. The half-true
+and a **Rain Leech** are the tower's strays. The true thing a scout learns is that the floor above is wet and leaf. The half-true
 thing is the rain: here it is a leak, and above it falls for half the year and the forest is under it.
 
 ## Who eats whom
@@ -211,7 +211,7 @@ the pressings and drinks syrup where it is spilled. The **Channel Skimmer** take
 **Palm Squirrel** eats dates green and ripe and drops the stones in a heap beneath the crown. The **Cover Snake** eats the gerbils and
 the partridge chicks that cross a shaft mound. The **Old Porcupine** gnaws the dead palms of the Reeve's Garden for the sweet gum under
 the bark and rolls in what weeps. The **Teak Cub** fell down the stair from the floor above, alone, and eats the gerbils that come
-into the stair's seep to drink, and is thin; the **Lintel Leech** drinks what comes under its lintel. The Bowl Keeper, the Channel
+into the stair's seep to drink, and is thin; the **Rain Leech** drinks what comes under its lintel. The Bowl Keeper, the Channel
 Keeper, the Louver Keeper and the Water-Reeve eat nothing.
 
 In the water the **Channel Toothcarp** eats the midge larvae and the green slime, and is the gardeners' defence against the
@@ -301,7 +301,7 @@ leaf lifted with a spear butt shows a cub with nowhere to go. The tell is the le
 the one over the cub is held up by its back.
 
 Floor 29's Mire Leech waits at a plank's edge and is salted off, and floor 33's Drop Leech hangs by its tail from a frond and
-drops on one neck. The **Lintel Leech** is a land leech as long as a finger, from the flooded flats of the floor above, where leeches
+drops on one neck. The **Rain Leech** is a land leech as long as a finger, from the flooded flats of the floor above, where leeches
 feel the water move, and what it has found on a dry stair is the one drip that falls from a lintel. It hangs in the drip and
 drops on the first thing that breaks it: the neck of a fighter passing under (bleeding), or a glove thrown through. It drinks
 without pain and is not struck off but burnt or salted off, as on 33; what the veteran does not know is to look at the lintel,
@@ -434,8 +434,8 @@ which and call them the bearer and the cutter, and say twins only to children.
   below; that the turns are kept by a clay figure at the well and a boy with a knife and not a water-master; and that the posts are
   kept by clay and by habit, and one stair is a leak.
 - **Canon.** Nothing: floor 70 has no place in the source, and the oasis is ours.
-- **Against the stratum sketch.** The roster, the two bosses and the strays are as it gives them, with one change: the tower's second
-  stray is the **Lintel Leech** and not the Rain Leech, a name floor 71's own roster holds. Its hook is the sketch's, a drop from a
+- **Against the stratum sketch.** The roster, the two bosses and the strays are as it gives them. The tower's second
+  stray is the **Rain Leech**, kept under the name of the 71 native it strays from. Its hook is the sketch's, a drop from a
   lintel to the neck, and the book adds that it drops on the first thing that breaks the drip. The vessel's lip, the Spill, the fifth
   gutter, the Dry Gallery, the Reeve's Garden, the Silt Pits and the Turn Room are the book's own; the Wind Tower is read as the tower
   that carries the five falls in its wall, and the warm draught up the bores is what the Catch of 71 takes for a flue. The tally boards
