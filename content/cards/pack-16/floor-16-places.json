@@ -1,0 +1,745 @@
+{
+  "part": "floor-16-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "the-bin-lofts",
+      "name": "The Bin Lofts",
+      "floor": 16,
+      "labyrinth": "the-bin-lofts",
+      "order": 1,
+      "level_min": 17,
+      "level_max": 18,
+      "stair_difficulty": 500,
+      "barred_by": "the-rat-year",
+      "describe": "Long halls of slatted bins stand in rows on the first lofts of the Great Granary, empty and crusted with chaff, with a hatch in the boards between every two rows and every hatch looking the same as the next.",
+      "ground": [
+        "narrow",
+        "overlooked"
+      ],
+      "encounters": [
+        {
+          "monster": "granary-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 50
+        },
+        {
+          "monster": "thresher-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "Only one hatch in the floor has a lip worn to a groove by a hoist rope; the rest are chutes that drop a party back to the foot of the stair."
+    },
+    {
+      "card": "level",
+      "id": "the-sack-lofts",
+      "name": "The Sack Lofts",
+      "floor": 16,
+      "labyrinth": "the-bin-lofts",
+      "order": 2,
+      "level_min": 17,
+      "level_max": 18,
+      "stair_difficulty": 535,
+      "barred_by": null,
+      "describe": "Sacks stand in stacks to the rafters on bare boards, their hemp gone grey and split along the seams, with the dust that lies between the stacks as soft as flour and a draught that moves it.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "locust",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "barn-owl",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "granary-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "A track one barrow wide runs across the boards through the dust, dark and polished by wheels, and leads to the stair."
+    },
+    {
+      "card": "level",
+      "id": "the-drip-lofts",
+      "name": "The Drip Lofts",
+      "floor": 16,
+      "labyrinth": "the-bin-lofts",
+      "order": 3,
+      "level_min": 17,
+      "level_max": 18,
+      "stair_difficulty": 575,
+      "barred_by": null,
+      "describe": "The roof boards are crusted white and hung with lime rods the length of a finger, water falls from them a drop at a time into crusted pans, and the air is cold and does not move; bats hang in the rafters over the stair.",
+      "ground": [
+        "dark",
+        "loose-footing"
+      ],
+      "encounters": [
+        {
+          "monster": "rafter-bat",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 40
+        },
+        {
+          "monster": "crust-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "barn-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The chaff on the boards drifts one way, toward the stair-well, because the stair breathes up."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "taskers-mills",
+      "ground": [
+        "open",
+        "heights"
+      ],
+      "note": "Wind from the core comes over the rim all afternoon and the lip is never more than a field's width off, so a fighter knocked back on the mounds goes back toward the drop."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "pargeters-floor",
+      "ground": [
+        "open"
+      ],
+      "note": "The beaten clay of the discs is hard as a road and a fighter pushed across it keeps his feet; the straw stacks at the edges give way and the chaff in the hollows between them hides the ground."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "bushells-reach",
+      "ground": [
+        "narrow",
+        "deep-water"
+      ],
+      "note": "The tail-races run between stone walls a stride apart with the Cut at the bottom of them, and the planks across the races are wet with flour paste."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "rudge-mill",
+      "ground": [
+        "loose-footing",
+        "deep-water"
+      ],
+      "note": "Behind the mill the clay is ploughed and cracked into plates that tilt underfoot, and at the front the Cut runs to the lip of the Swallow with no rail along the stone."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "garbetts-pits",
+      "ground": [
+        "loose-footing",
+        "dark"
+      ],
+      "note": "The bungs are sunk a hand below the stubble over holes the width of a man at the neck and wider below, and what stands between them is a crust over soft earth."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-ground-floor",
+      "ground": [
+        "dark",
+        "overlooked"
+      ],
+      "note": "Beams and bins close in the hall from above on every side and the light that comes through the loading doors dies at the first stack; the sills of the bins and the tops of the sack stacks are the only high ground."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 16,
+      "of": [
+        {
+          "creature": "granary-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "locust",
+          "kinds": [
+            "insect",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "barn-owl",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "corn-buzzard",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "thresher-ox",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "strayed-cow",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "stubble-goat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "cutworm",
+          "kinds": [
+            "burrower"
+          ]
+        },
+        {
+          "creature": "thresher-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "miller-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "wheat-scarecrow",
+          "kinds": [
+            "effigy"
+          ]
+        },
+        {
+          "creature": "rafter-bat",
+          "kinds": [
+            "bat"
+          ]
+        },
+        {
+          "creature": "crust-beetle",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "the-rat-year",
+          "kinds": [
+            "beast",
+            "swarm"
+          ]
+        },
+        {
+          "creature": "pargeters-scarecrow",
+          "kinds": [
+            "effigy"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "garlic-flour-poultice",
+      "name": "Garlic Flour Poultice",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Crushed garlic worked into flour paste and bound on in a pad of sacking, the way Kemble's bakers dress a burn from the oven door. It stops bleeding and does nothing for poison or for a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 5400,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 385,
+        "minutes": 50,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "flour",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 5
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "lavender-barley-water",
+      "name": "Lavender Barley Water",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Barley boiled in a pot with lavender flower until the water is thick and pale, drunk warm over an afternoon. It comes back slowly into a body that has been beaten about, and does nothing for venom or for an open wound.",
+      "heals": 1300,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 6100,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "barley",
+            "group": null,
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "garlic-oil-antidote",
+      "name": "Garlic Oil Antidote",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Garlic left to stand in cooking oil, drunk by the spoonful and rubbed round a bite. It ends poison from a sting or a rotted barn, and does not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 9200,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "miller-lavender-tea",
+      "name": "Miller's Lavender Tea",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Lavender flower steeped with green stalks in the pot that sits on every mill kitchen's hob, drunk hot by anyone who has spent a day in the flour haze. It loosens the dust from a fighter's chest and leaves him braced, and it mends no wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "winded",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 10100,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 440,
+        "minutes": 70,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          },
+          {
+            "id": null,
+            "group": "spice",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "lamp-oil-pot",
+      "name": "Lamp-Oil Pot",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "fire-flask",
+      "describe": "A clay pot of lamp oil stopped with a twist of hemp, lit and thrown. It breaks on a floor and the oil burns where it lands, a line the rats will not cross, and it is safer than a torch in a granary where the dust of old grain hangs in the air.",
+      "puts": "burning",
+      "lasts_ticks": 120,
+      "price": 5200,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 395,
+        "minutes": 45,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": "cooking-oil",
+            "group": null,
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 3
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "sack-hemp-net",
+      "name": "Sack-Hemp Net",
+      "floor": 16,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A casting net of the same hemp Sieve Street sews its sacks from, weighted at the edge with stones from the scarp. Thrown, it falls over what it hits and tangles it, and on a plain with no cover it is the quickest way to hold a thing in one place.",
+      "puts": "netted",
+      "lasts_ticks": 220,
+      "price": 6300,
+      "sold_by": [
+        "kemble-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 410,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          }
+        ],
+        "parts": [
+          {
+            "id": "fittings",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-winnowing-barn-loft",
+      "name": "Winnowing Barn Loft",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "let-room",
+      "rent_weekly": 14700,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft over a winnowing barn on Floor Row, with a window onto the south gate where the carts come in at first light, and the smell of the afternoon's winnowing in the boards.",
+      "drawback": "The barn is worked in the afternoon wind and the chaff comes up through the gaps in the floor for the whole of it."
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-sieve-wrights-room",
+      "name": "Sieve-Wright's Room",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "let-room",
+      "rent_weekly": 18800,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 4,
+      "describe": "A back room behind a sieve-wright's shop on Sieve Street, with a cool shelf cut into the wall for flour and a stack of unstrung sieve frames in the corner that the tenant may use for a table.",
+      "drawback": "The shop keeps its hours by the wheel, and the knock of hoops on frames begins before it is light."
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-cut-side-room",
+      "name": "Cut Side Room",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "let-room",
+      "rent_weekly": 24200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room on the water side of Mill Street with a bench under the window above the tail-race, where the whole length of the Cut can be seen going down to the second wheel.",
+      "drawback": "Every wheel in the street shakes the wall, and in a hard frost the race ices and the wheel rumbles the louder."
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-rim-stair-room",
+      "name": "Rim Stair Room",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "let-room",
+      "rent_weekly": 31200,
+      "price": null,
+      "beds": 3,
+      "comfort": 4,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 5,
+      "describe": "A room at the head of the stair-yard with a window on the Loading Rim and the cloud beyond it, where a lamp burns all night on the weigh-house wall opposite and the carts can be counted from the bed.",
+      "drawback": "The stair-yard is where the loaf of the Head Mill is broken in the first week of the cutting and the whole of the plain's gangs come through it."
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-flailers-row-house",
+      "name": "Flailers' Row House",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "lease",
+      "rent_weekly": 98500,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A tall house on the corner of Floor Row with a kitchen on the ground floor, a cellar dug into the clay, and a long bench in the back room where the household of flailers sat in winter to mend their swingles.",
+      "drawback": "It is clay under thatch, and the damp of the cellar comes up the walls in the wet months."
+    },
+    {
+      "card": "dwelling",
+      "id": "kemble-seal-cutters-house",
+      "name": "Seal-Cutter's House",
+      "floor": 16,
+      "zone": "kemble",
+      "rung": "lease",
+      "rent_weekly": 169800,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "shopfront",
+        "loom",
+        "curing-rack",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house of the man who cut the clay seals for the weigh-house, with a shopfront on the Loading Rim, a loom in the loft for the hemp cords the seals are tied with and a rack under the eaves where the cords are hung to dry.",
+      "drawback": "The shop faces the rim and the wind comes straight through the shopfront from the cloud beyond."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-owl-hole-loft",
+      "name": "Owl-Hole Loft",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "let-room",
+      "rent_weekly": 13900,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A loft in a granary at Nesbit's with a square owl-hole in the gable and a landing board under it, which looks across the stubble to the foot of the Great Granary and the long line of the road.",
+      "drawback": "The owls come in at the hole after dark and perch on the ridge of the room, and there is no keeping them out."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-granary-ladder-room",
+      "name": "Granary Ladder Room",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "let-room",
+      "rent_weekly": 17400,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room under an emptied granary on its staddles, reached by a ladder that the tenant draws up behind him, with the flat caps of the staddle stones on every side of it at the height of the sill.",
+      "drawback": "The wind comes up between the staddles all night and the room is never still."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-weighing-room-loft",
+      "name": "Weighing Room Loft",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "let-room",
+      "rent_weekly": 22900,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A long loft over the room where the keepers once weighed out the grain, with the iron rings of the old weighing-frames set into the boards and a bench under the window with a view up the stair of the Great Granary.",
+      "drawback": "The long beam of the Steelyard below creaks in every wind and the creak runs up the wall to the bed."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-rat-guard-room",
+      "name": "Rat-Guard Room",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "let-room",
+      "rent_weekly": 29800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 5,
+      "describe": "A stone room with a larder, built under a granary's floor so that sacks of meal can be stood in it out of the reach of a rat, with garlic hung from the beam above the door and a ring of staddle stones round the walls.",
+      "drawback": "In a rat year every rat on the plain tries the walls once, and the tenant listens to them do it."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-staddle-row-house",
+      "name": "Staddle Row House",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "lease",
+      "rent_weekly": 92300,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A house at the end of the staddle row with a kitchen at the back, a cellar kept at the cool of the granaries and a bench along the south wall, from which the Great Granary is the only thing on the skyline.",
+      "drawback": "The row stands in the open and the afternoon's wind blows the dust of every threshing floor in the plain across its door."
+    },
+    {
+      "card": "dwelling",
+      "id": "nesbit-pindars-gate-house",
+      "name": "Pindar's Gate House",
+      "floor": 16,
+      "zone": "nesbit-s-granary",
+      "rung": "lease",
+      "rent_weekly": 154000,
+      "price": null,
+      "beds": 5,
+      "comfort": 4,
+      "features": [
+        "stable",
+        "shopfront",
+        "view"
+      ],
+      "furnish_slots": 7,
+      "describe": "The house at the gate of Pindar's Pound, with a stable for three, a shopfront on the road for the counting of strays and a window over the ring of the Pound where the cows stand with their calves.",
+      "drawback": "The gate has been off its post for as long as anyone knows, and the cows are not always in the Pound."
+    }
+  ]
+}

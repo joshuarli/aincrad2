@@ -1,0 +1,567 @@
+{
+  "part": "floor-16-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "taskers-mills",
+      "floor": 16,
+      "name": "Tasker's Mills",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "Post windmills stand on mounds along the east and west rims, each tied down with its sails furled and its tail-pole chained to a post, and between them the best wheat on the floor runs out in strips to the lip, bright and wind-bitten, with a corner post at every strip and the name of a household cut in each.",
+      "connects": [
+        {
+          "to": "kemble",
+          "minutes": 25
+        },
+        {
+          "to": "pargeters-floor",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "locust",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "wheat-scarecrow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "corn-buzzard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "barn-owl",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pargeters-floor",
+      "floor": 16,
+      "name": "Pargeter's Floor",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "Forty discs of beaten clay twenty paces across stand in a ring on the one long swell of the plain, each worn a hand deep by the oxen that walked it, with a stack of old straw at the edge of every one and the chaff of a hundred harvests lying in the hollows between.",
+      "connects": [
+        {
+          "to": "kemble",
+          "minutes": 45
+        },
+        {
+          "to": "taskers-mills",
+          "minutes": 35
+        },
+        {
+          "to": "bushells-reach",
+          "minutes": 40
+        },
+        {
+          "to": "nesbit-s-granary",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "thresher-ox",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "thresher-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "stubble-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "corn-buzzard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "bushells-reach",
+      "floor": 16,
+      "name": "Bushell's Reach",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "Thirty mills stand within a half-day's walk of one another along the long middle of the Cut, with no road near them, and every wheel turns in the haze of its own flour, so that the stones can be heard before the mills can be seen and the idle ones ring a little higher than the rest.",
+      "connects": [
+        {
+          "to": "pargeters-floor",
+          "minutes": 40
+        },
+        {
+          "to": "rudge-mill",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "miller-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "granary-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 35
+        },
+        {
+          "monster": "barn-owl",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "rudge-mill",
+      "floor": 16,
+      "name": "Rudge Mill",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "The last mill of all stands where the Cut drops into a round hole as wide as a barn door edged in worn stone, and the water goes down it with one hollow note lower than any stone on the plain; behind the mill the stubble runs out ploughed and cracked to the south rim.",
+      "connects": [
+        {
+          "to": "bushells-reach",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "cutworm",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "strayed-cow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "miller-hob",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "wheat-scarecrow",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "garbetts-pits",
+      "floor": 16,
+      "name": "Garbett's Pits",
+      "kind": "cave",
+      "safe": false,
+      "hidden": true,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "Clay bungs lie level with the stubble over a field of bottle-shaped pits, the old grain store of the plain, most of them opened and fouled by rats and a few never opened at all, each bung sealed with the dried clay of a hand that is not there.",
+      "connects": [
+        {
+          "to": "nesbit-s-granary",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "granary-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 45
+        },
+        {
+          "monster": "cutworm",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "barn-owl",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-ground-floor",
+      "floor": 16,
+      "name": "The Ground Floor",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 17,
+      "level_max": 18,
+      "description": "The ground floor of the Great Granary is a hall nobody has crossed since the bins were last filled, wall to wall under a loft of black beams, with bins along both sides, sack stacks in the aisles and a mat of spilt grain gone to black cake in the middle of it as high as a man.",
+      "connects": [
+        {
+          "to": "nesbit-s-granary",
+          "minutes": 15
+        },
+        {
+          "to": "the-bin-lofts",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "granary-rat",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 55
+        },
+        {
+          "monster": "stubble-goat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "pargeters-bay",
+      "floor": 16,
+      "name": "Pargeter's Bay",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 18,
+      "level_max": 18,
+      "description": "The open loft under the ridge of the Great Granary, floored in oak and open to the owl-holes in both gables, with a stair-well in one corner and in the middle of the boards a scarecrow twice a man's height standing on a post in a coat of grain sacks, each patch marked with a different household's sign.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pearwood-flail",
+      "name": "Pearwood Flail",
+      "type": "flail",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -2,
+      "penetration": 160,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 13812,
+      "sell_price": 4604,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A flail with a swingle of pearwood from the terraces of the floor below, ironed at the ends, hung by a hide thong from a hazel helve that came up from the lanes; Kemble's smiths make them for the threshing floors and sell them to anyone who will carry one."
+    },
+    {
+      "card": "weapon",
+      "id": "sheaf-fork",
+      "name": "Sheaf Fork",
+      "type": "spear",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 14157,
+      "sell_price": 4719,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A two-tined fork of wrought iron on an ash shaft, made for pitching sheaves onto a cart; the tines are long enough and the iron good enough to go through quilting, which no one at Kemble has forgotten."
+    },
+    {
+      "card": "weapon",
+      "id": "mill-bill",
+      "name": "Mill Bill",
+      "type": "billhook",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 120,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 14502,
+      "sell_price": 4834,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A bill of the kind the Head Mill's hands used to cut the grooves of the stones, a short hooked blade of hard grey scarp-stone steel on a pegged haft, which draws and chops with the same stroke."
+    },
+    {
+      "card": "weapon",
+      "id": "scythe-blade-halberd",
+      "name": "Scythe-Blade Halberd",
+      "type": "halberd",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 100,
+      "durability": 362,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 14847,
+      "sell_price": 4949,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A scythe blade turned on the pole and riveted to it with a spike at the back, the way a plain reaper's tool was made into something that would keep a gate; the edge is honed on the same stone as the blade that cuts the wheat."
+    },
+    {
+      "card": "weapon",
+      "id": "stone-dressers-pick",
+      "name": "Stone-Dresser's Pick",
+      "type": "war-pick",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 310,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 15192,
+      "sell_price": 5064,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A short pick with a narrow head of hard iron, drawn at the Kemble bloomery for the dressers of the millstones, who never use it twice on a stone of the same grain; it goes through plate and through a stone with the same patience."
+    },
+    {
+      "card": "weapon",
+      "id": "bloom-maul",
+      "name": "Bloom Maul",
+      "type": "hammer",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -3,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 15537,
+      "sell_price": 5179,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A maul with an iron head cast on the end of the bloomery's own tongs, the small cousin of the tilt-hammer that is driven by the first fall of the river; it carries the bloom's heat in the haft long after it is put down."
+    },
+    {
+      "card": "weapon",
+      "id": "ground-reaping-hook",
+      "name": "Ground Reaping Hook",
+      "type": "knife",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 348,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 15882,
+      "sell_price": 5294,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A reaping hook whose curve has been ground flat on the Kemble wheel and the point drawn out to a knife's, so that a hand that cut wheat can cut something else; the grain of the old blade is still in the steel."
+    },
+    {
+      "card": "weapon",
+      "id": "kemble-iron-sword",
+      "name": "Kemble Iron Sword",
+      "type": "sword",
+      "floor": 16,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 115,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 16920,
+      "sell_price": 5640,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-smith"
+        }
+      ],
+      "flavor": "A sword of the plain's own wrought iron, which is the best in the Marches, made on the anvil beside the tilt-hammer and quenched in the Rise: plain in its hilt, heavy in its blade and as long as the hand that holds it will trust."
+    },
+    {
+      "card": "weapon",
+      "id": "pargeters-post-maul",
+      "name": "Pargeter's Post-Maul",
+      "type": "hammer",
+      "floor": 16,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": -4,
+      "penetration": 130,
+      "durability": 352,
+      "encumbrance": 11,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 25800,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "pargeters-scarecrow"
+        }
+      ],
+      "flavor": "A squared oak post, the best seasoned timber on the plain, cut from the foot of the scarecrow that stood in Pargeter's Bay and shod at one end with the iron of the tilt-hammer; it is far too heavy for a man who has not been shown how to swing it."
+    },
+    {
+      "card": "armor",
+      "id": "chaff-quilt-sleeves",
+      "name": "Chaff-Quilt Sleeves",
+      "floor": 16,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 4,
+        "pierce": 4,
+        "blunt": 6,
+        "fire": 0
+      },
+      "coverage": 760,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 48600,
+      "sell_price": 16200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-armorer"
+        }
+      ],
+      "flavor": "Sleeves of Sieve Street hemp quilted over chaff in rows no wider than a thumb, packed hard enough to stop a swung blow and light enough to wear through a day on the strips; the chaff is the cheapest thing in Kemble."
+    },
+    {
+      "card": "armor",
+      "id": "oak-tanned-gaiters",
+      "name": "Oak-Tanned Gaiters",
+      "floor": 16,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 52800,
+      "sell_price": 17600,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "kemble-armorer"
+        }
+      ],
+      "flavor": "Gaiters of dun cowhide from the strays counted at Pindar's Pound, tanned with oak bark that came down from the floor above; the leather is stiff and brown and smells of the bark for as long as it is worn."
+    }
+  ]
+}
