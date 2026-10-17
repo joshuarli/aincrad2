@@ -27,7 +27,7 @@ fodder "Stack Mice" "The mice that come in out of the stacks for the warmth of t
 fodder "Kiln Moths and Flies" "The moths and the flies that the warm brick of the kiln breeds in its crannies, and that gather at any light on the Holm."
 
 creature "Bog Frog" {
-    says "A frog the size of a dog and the red of a sphagnum hummock, which is what it sits like, at the lip of a pool with only its eyes clear of the water. It never leaves the water's edge and never leaps. Its tongue is its whole weapon: it reaches past a sword's length, lands on a fighter's chest or leg and hauls him a pace toward the pool at every throw, and it lets go only when it is badly hurt. The fight is the distance from the lip."
+    says "A frog the size of a dog and the red of a sphagnum hummock, which is what it sits like, at the lip of a pool with only its eyes clear of the water. It never leaves the water's edge and never leaps. Its tongue is its whole weapon: it reaches past a sword's length, lands on a fighter's chest or leg and hauls him a pace toward the pool at every throw, and it lets go only when its head is broken or it is badly hurt. The fight is the distance from the lip."
     sign "A red hummock at a pool's edge with a wet shine on it, and a ring spreading in the water in front of it where something has just drawn back."
     eats "Dragonflies" "Peat Voles and Pipit Chicks"
 }
