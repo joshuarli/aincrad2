@@ -747,14 +747,14 @@ there. The other six of floors 91 to 99, and the palace, are plain.
 | Floor | Keeps | As | What it keeps, the finest branch of each |
 |---|---|---|---|
 | 91 | the Lowlands | a moated home farm | kobolds, wolves and hounds, boars, cattle and goats, crocodiles (the moat), and the bull-men and snake-folk, who change here |
-| 92 | the Marches | a walled kitchen garden and orchard | wasps and hornets (the orchard), weasels and otters, gnawers and swarms (the larder), mantises, frogs and newts, plants that hunt (the bait of the garden) |
-| 93 | the Lakes and the North | a deer park under snow | herd grazers (the deer), wolves and hounds, bears, cats, weasels and otters, giants (the park-keepers) |
-| 94 | the Deep Woods | an arboretum of every forest below | fungus, apes, treants, spiders, bats and moths, things that pass for something else |
-| 95 | the Bloom | a glasshouse and its apiary | bees, ants and termites, mantises, plants that hunt, bats and moths, wasps and hornets |
-| 96 | Iron and Ice | the armoury court and ice house | stone-eaters, wyverns (the finest dragon of the line), bears, wolves and hounds |
-| 97 | the Old Works | the sculpture court and the royal tombs | statues and keepers, the walking dead, bats and moths, spiders, things that pass for something else |
-| 98 | the Last Charted | the menagerie | cats, crocodiles, lizards and lizard-men, apes, great birds, serpents |
-| 99 | the Islands | the aviary on the roof | seabirds, great birds, birds of prey and carrion, crabs and turtles (the tortoises), seals and sea-lions |
+| 92 | the Marches | a walled kitchen garden and orchard | hobs (the garden's pruners and its larderer), wasps and hornets (the orchard), gnawers and swarms (the larder), plants that hunt (the bait of the garden) |
+| 93 | the Lakes and the North | a deer park under snow | herd grazers (the deer), wolves and hounds, weasels and otters, giants (the park-keepers) |
+| 94 | the Deep Woods | an arboretum of every forest below | fungus, apes, treants, spiders, things that pass for something else |
+| 95 | the Bloom | a glasshouse and its apiary | bees, ants and termites, mantises, plants that hunt |
+| 96 | Iron and Ice | the armoury court and ice house | kobolds, wyverns (the finest dragon of the line), bears, wolves and hounds |
+| 97 | the Old Works | the sculpture court and the royal tombs | statues and keepers, the walking dead, bats and moths |
+| 98 | the Last Charted | the menagerie | cats, lizards and lizard-men, apes, serpents |
+| 99 | the Islands | the aviary on the roof | seabirds, great birds, birds of prey and carrion, crabs and turtles (the tortoises) |
 | 100 | none | the **Ruby Palace**: the palace guard and its boss, nothing else | austere: nothing is kept but the palace and who guards it |
 
 Floor 100 holds the palace guard and its one boss and nothing else. The boss, and the
