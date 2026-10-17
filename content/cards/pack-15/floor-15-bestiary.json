@@ -609,7 +609,7 @@
         "picked at",
         "jabbed"
       ],
-      "description": "It comes in sideways on the fighter who is burning, burned or limping and pecks once at the place the hurt is, then hops back out of reach of the rest."
+      "description": "It comes in sideways on the fighter with the least life left and pecks once at the place the hurt is, then hops back out of reach of the rest."
     },
     {
       "card": "move",
@@ -2395,7 +2395,7 @@
         "boldness": 400,
         "retreat_below": 350,
         "focus": "weakest",
-        "notes": "Does not attack a party. It waits at the edge of a fight until a fighter is burning, burned or low and then takes that one alone, and it leaves as soon as the rest turn on it."
+        "notes": "Never starts a fight. It waits at the edge of a fight until the party is losing and then takes the lowest fighter alone, and it leaves as soon as the rest turn on it."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2417,7 +2417,7 @@
         "defense": 0
       },
       "lore": "A crow black to the root of every feather and grey with ash to the knee, which walks the black behind the beaters on the day of the burn and picks over what the fire has cooked and left. It roosts in the pines of the Stone and keeps its distance from anything that is whole.",
-      "tell": "Nothing draws a cinder crow while the party is whole and unburnt, and it goes as soon as the rest turn on it; keep the burning and the low out of its sight and it never comes in.",
+      "tell": "A cinder crow keeps to the edge while the fight goes the party's way and goes as soon as the rest turn on it; keep the lowest fighter covered and it takes nothing.",
       "verbs": [
         "pecked",
         "picked at",

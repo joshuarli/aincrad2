@@ -32,7 +32,7 @@ dwelling "The Copper Back Room" {
     comfort 4
     feature "larder"
     furnish-slots 5
-    describe "The room behind the Heather Copper, with the copper's brick flue running up its inner wall so that it is warm on the coldest night, and a shelf cut into the same wall where bread and cheese keep from drying."
+    describe "The room behind the Heather Copper, with the copper's brick flue running up its inner wall so that it is warm on the coldest night, and a shelf cut into the same wall where bread and honey keep from drying."
     drawback "The copper is fired twice a week and the whole wall is too hot to lean on, and the steam of the ale comes through the plaster and sours the blankets."
 }
 

@@ -187,7 +187,7 @@ moment "Comb at first light" {
 
 moment "Ceps in the needles" {
     title "Ceps in the needles"
-    describe "After rain the ceps stand up through the needles at the foot of the Stone. The pickers turn each one over to look at the pores before it goes in the basket, and set the red-pored ones to one side."
+    describe "After rain the ceps stand up through the needles at the foot of the Stone. The pickers cut each cap and watch the flesh for a moment before it goes in the basket, and the ones that turn blue under the knife are set on a stump by themselves."
     location "Fenwick's Rides"
     occasion "forage"
     flavour "appetite"
@@ -200,7 +200,7 @@ moment "Ceps in the needles" {
 
 moment "Coconut in the gorse" {
     title "Coconut in the gorse"
-    describe "Gorse flowers in every month, and a handful picked in the dead of winter smells of coconut, which nothing else on the floor does. A person holding the flowers under the nose stops where they stand."
+    describe "Gorse flowers in every month, and a handful picked in the dead of winter smells of coconut, and nothing else in the cold smells of anything. A person holding the flowers under the nose stops where they stand."
     location "Whinney's Brake"
     occasion "forage"
     flavour "appetite"

@@ -411,7 +411,7 @@ recipe "tormentil-tea" {
 creature-taste "Skep Wasp" {
     loves "Gorse Blossom" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A skep wasp drinks nectar, ling in the flowering weeks and gorse the rest of the year, and stops at a flower held out to it. Pepper in the air drives the hive back into its straw."
+    note "A skep wasp drinks ling in the flowering weeks and gorse the rest of the year, and the hive hangs on a gorse flower held out to it. Pepper in the air sends it back into its straw."
 }
 
 creature-taste "Heath Hornet" {
@@ -429,7 +429,7 @@ creature-taste "Heather Spider" {
 creature-taste "Heath Lurcher" {
     loves "Field Hare" does="leaves-fight"
     hates "Black Pepper" does="enraged"
-    note "A lurcher courses hare, and leaves a fight for one held out to it. Pepper in its nose sends it at the nearest thing that moves."
+    note "A lurcher courses hare, and leaves a fight for one held out to it. Pepper in its nose turns it on whatever runs nearest, hare or hunter."
 }
 
 creature-taste "Cinder Crow" {

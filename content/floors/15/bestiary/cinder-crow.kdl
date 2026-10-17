@@ -15,7 +15,7 @@ battle {
     cue "cinder-crow-sidling-in"
     cue "cinder-crow-beak-lined-on-the-face"
 
-    // It comes in sideways on the fighter who is burning, burned or limping and pecks once at the place the hurt is, then hops back out of reach of the rest.
+    // It comes in sideways on the fighter with the least life left and pecks once at the place the hurt is, then hops back out of reach of the rest.
     ability "cinder-crow-ember-peck" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=10 resolve=1 recovery=22
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // Nothing draws a cinder crow while the party is whole and unburnt, and it goes as soon as the rest turn on it; keep the burning and the low out of its sight and it never comes in.
+    // A cinder crow keeps to the edge while the fight goes the party's way and goes as soon as the rest turn on it; keep the lowest fighter covered and it takes nothing.
     species "cinder-crow" body="bird" doctrine="carrion" bulk=160 tags="bird skirmisher" mirrors-monster="Cinder Crow" {
         attribute "might" 7
         attribute "agility" 12
