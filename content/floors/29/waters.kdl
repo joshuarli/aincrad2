@@ -1,0 +1,307 @@
+pack "world"
+
+item "Wide Perch" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 174
+    sell-price 174
+}
+
+fish "Wide Perch" {
+}
+
+item "Bowl Grayling" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1480
+    sell-price 1480
+}
+
+fish "Bowl Grayling" {
+}
+
+item "Run Pickerel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1390
+    sell-price 1390
+}
+
+fish "Run Pickerel" {
+}
+
+item "Wide Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 1650
+    sell-price 1650
+}
+
+fish "Wide Dace" {
+}
+
+item "Bowl Cisco" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6100
+    sell-price 6100
+}
+
+fish "Bowl Cisco" {
+}
+
+item "Run Jackfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 6700
+    sell-price 6700
+}
+
+fish "Run Jackfish" {
+    raw-risk "food-poisoned" chance=350
+}
+
+item "The Chain Jackfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 165400
+    sell-price 165400
+}
+
+fish "The Chain Jackfish" {
+    named #true
+    strength 950
+    raw-risk "food-poisoned" chance=350
+    lore "Cartfast says it carries a trap chain through its jaw from a set lost in the Brown Run, and that it lies in the slack water under the last board, a jackfish as long as a carrier's pole."
+}
+
+item "The Bucket Grayling" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 165400
+    sell-price 165400
+}
+
+fish "The Bucket Grayling" {
+    named #true
+    strength 950
+    lore "The line-keepers say it took the bucket hung at Iced Bucket and came up in it, a grayling with a sail of a fin grown to the size of a bucket in the cold, and that it eats nothing but light."
+}
+
+water "The Cold Bowl" {
+    location "Flyyear"
+    describe "The stone bowl under the fall at the north rim, the one clear water on the floor, deep and stony, where the outflow of the frozen lake pours in a single rope and runs out through the gravel to go under the peat. Grayling lie in the run below the fall and the cisco in the deep of it, and the camp draws its water from the gravel beside it."
+    stock-per-day 90
+    named-fish "The Bucket Grayling"
+    catch "Bowl Grayling" weight=560 min-proficiency=0
+    catch "Bowl Cisco" weight=439 min-proficiency=500 from-hour=5 to-hour=10
+    catch "The Bucket Grayling" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Fly Larva Bait"
+}
+
+water "The Brown Run" {
+    location "Boardwalk's End"
+    describe "The one brown channel that carries the whole floor over the south rim, slow and tea-coloured, with slack water on either side of the notch where the pickerel and the jackfish lie. The blackfly breed where it runs over the stone, and the carriers fish it from the last boards."
+    stock-per-day 100
+    named-fish "The Chain Jackfish"
+    catch "Run Pickerel" weight=600 min-proficiency=0
+    catch "Run Jackfish" weight=399 min-proficiency=550 bait="Minnow Bait"
+    catch "The Chain Jackfish" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="rain" bait="Minnow Bait"
+}
+
+water "Wide Water" {
+    location "Wide Water"
+    describe "The one open pool in the middle of the floor, a long jump across, brown at its edge and black over its middle, where the way bends round it on a causeway of stacked planks. Perch lie in the sedge at its edge and dace over its floor, and the raft spiders work the skin above them."
+    stock-per-day 90
+    catch "Wide Perch" weight=600 min-proficiency=0
+    catch "Wide Dace" weight=400 min-proficiency=500 bait="Snail Bait"
+}
+
+battle {
+    cue "chain-jackfish-leaves-the-slack-water"
+
+    status "work-the-chain-jackfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-chain-jackfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="chain-jackfish-leaves-the-slack-water" specificity=1
+        telegraph at=12 cue="chain-jackfish-leaves-the-slack-water" specificity=2
+        telegraph at=24 cue="chain-jackfish-leaves-the-slack-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-chain-jackfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "chain-jackfish-drops-under-the-plank"
+
+    status "work-the-chain-jackfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-chain-jackfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="chain-jackfish-drops-under-the-plank" specificity=1
+        telegraph at=12 cue="chain-jackfish-drops-under-the-plank" specificity=2
+        telegraph at=24 cue="chain-jackfish-drops-under-the-plank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-chain-jackfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "chain-jackfish-shows-its-flank"
+
+    status "work-the-chain-jackfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-chain-jackfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="chain-jackfish-shows-its-flank" specificity=1
+        telegraph at=12 cue="chain-jackfish-shows-its-flank" specificity=2
+        telegraph at=24 cue="chain-jackfish-shows-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-chain-jackfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-chain-jackfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-chain-jackfish-phase-1"
+        ability "work-the-chain-jackfish-phase-2"
+        ability "work-the-chain-jackfish-phase-3"
+    }
+
+    work-bout "work-the-chain-jackfish" kind="line" title="The Chain Jackfish" worker="work-worker" challenge="work-the-chain-jackfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Chain Jackfish" {
+        grades 30 50 70 90
+
+        phase "the jackfish leaving the slack water" ability="work-the-chain-jackfish-phase-1" response="work-give-line" cue="chain-jackfish-leaves-the-slack-water" mishap="work-the-chain-jackfish-line-fouled"
+
+        phase "the jackfish under the plank" ability="work-the-chain-jackfish-phase-2" response="work-turn-the-fish" cue="chain-jackfish-drops-under-the-plank" mishap="work-the-chain-jackfish-line-snagged"
+
+        phase "the jackfish on the board" ability="work-the-chain-jackfish-phase-3" response="work-strike" cue="chain-jackfish-shows-its-flank" mishap="work-the-chain-jackfish-hook-slipped"
+
+    }
+
+    cue "bucket-grayling-rises-in-the-run"
+
+    status "work-the-bucket-grayling-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-bucket-grayling-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-grayling-rises-in-the-run" specificity=1
+        telegraph at=12 cue="bucket-grayling-rises-in-the-run" specificity=2
+        telegraph at=24 cue="bucket-grayling-rises-in-the-run" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-grayling-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bucket-grayling-sails-into-the-bowl"
+
+    status "work-the-bucket-grayling-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-bucket-grayling-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-grayling-sails-into-the-bowl" specificity=1
+        telegraph at=12 cue="bucket-grayling-sails-into-the-bowl" specificity=2
+        telegraph at=24 cue="bucket-grayling-sails-into-the-bowl" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-grayling-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bucket-grayling-shows-its-sail"
+
+    status "work-the-bucket-grayling-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-the-bucket-grayling-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bucket-grayling-shows-its-sail" specificity=1
+        telegraph at=12 cue="bucket-grayling-shows-its-sail" specificity=2
+        telegraph at=24 cue="bucket-grayling-shows-its-sail" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bucket-grayling-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-bucket-grayling" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-bucket-grayling-phase-1"
+        ability "work-the-bucket-grayling-phase-2"
+        ability "work-the-bucket-grayling-phase-3"
+    }
+
+    work-bout "work-the-bucket-grayling" kind="line" title="The Bucket Grayling" worker="work-worker" challenge="work-the-bucket-grayling" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bucket Grayling" {
+        grades 30 50 70 90
+
+        phase "the grayling rising in the run" ability="work-the-bucket-grayling-phase-1" response="work-give-line" cue="bucket-grayling-rises-in-the-run" mishap="work-the-bucket-grayling-line-fouled"
+
+        phase "the grayling under its sail" ability="work-the-bucket-grayling-phase-2" response="work-turn-the-fish" cue="bucket-grayling-sails-into-the-bowl" mishap="work-the-bucket-grayling-line-snagged"
+
+        phase "the grayling at the stone" ability="work-the-bucket-grayling-phase-3" response="work-strike" cue="bucket-grayling-shows-its-sail" mishap="work-the-bucket-grayling-hook-slipped"
+
+    }
+}

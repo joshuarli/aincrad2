@@ -1,0 +1,820 @@
+world {
+    material "Leech Skin" {
+        stock "hide"
+        worth 62
+    }
+
+    material "Blackfly Wing" {
+        stock "fibre"
+        worth 63
+    }
+
+    material "Bull Fly Wing" {
+        stock "fibre"
+        worth 65
+    }
+
+    material "Tick Husk" {
+        stock "bone"
+        worth 66
+    }
+
+    material "Thin Bear Hide" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Berry Bear Pelt" {
+        stock "hide"
+        worth 69
+    }
+
+    material "Limb-Worn Pelt" {
+        stock "hide"
+        worth 71
+    }
+
+    material "Cut Pack Strap" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Marten Fur" {
+        stock "hide"
+        worth 74
+    }
+
+    material "Splintered Plank" {
+        stock "wood"
+        worth 75
+    }
+
+    material "Peeper Skin" {
+        stock "hide"
+        worth 77
+    }
+
+    material "Pitcher Leaf" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Raft Silk" {
+        stock "fibre"
+        worth 80
+    }
+
+    material "Leech Jaw Plate" {
+        stock "bone"
+        worth 130
+    }
+
+    material "Bull Fly Proboscis" {
+        stock "bone"
+        worth 139
+    }
+
+    material "Muskeg Bear Claw" {
+        stock "bone"
+        worth 148
+    }
+
+    material "Lynx Hind Claw" {
+        stock "bone"
+        worth 157
+    }
+
+    material "Sprung Trap Spring" {
+        stock "metal"
+        worth 166
+    }
+
+    material "Moose Hoof" {
+        stock "bone"
+        worth 175
+    }
+
+    material "Pitcher Throat Hair" {
+        stock "fibre"
+        worth 184
+    }
+
+    material "Raft Spider Fang" {
+        stock "bone"
+        worth 193
+    }
+
+    item "Long Leech Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Set-Pole Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Babiche Hatchet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sleeper Maul" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sinew-Backed Bow" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "bow"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Ring Pike" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Antler-Backed Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Chain-Link Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Moosehide Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Horsehair Veil Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lichen-Lined Gloves" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Marten Fur Hood" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "head"
+        defense 20
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lynx-Tuft Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Thatch Mantle" {
+        rarity "epic"
+        kind "armor"
+        armor-slot "torso"
+        defense 40
+        durability 470
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Smudge Stand" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Smudge Stand" {
+        kind "lamp"
+        comfort 1
+    }
+
+    item "Veil Frame" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Veil Frame" {
+        kind "curtains"
+        comfort 2
+    }
+
+    item "Line Brand Board" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Line Brand Board" {
+        kind "mantel-piece"
+        comfort 2
+    }
+
+    item "Sleeper Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Sleeper Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    item "Iced Bucket Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Iced Bucket Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Chain Jackfish"
+        opens "The Bucket Grayling"
+    }
+
+    key "Black Pool Leech's Ringed Sucker" {
+        from how="boss-part" id="Black Pool Leech"
+        harvest part="head" state="broken"
+        chance 1000
+    }
+
+    key "Thatchback's Moss Mat" {
+        from how="boss-part" id="Thatchback The Mire Bear"
+        harvest part="body" state="broken"
+        chance 1000
+    }
+
+    key "Plank Moose's Palm Antler" {
+        from how="drop" id="Plank Moose"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    key "Bog Lynx's Ear-Tuft" {
+        from how="drop" id="Bog Lynx"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Trap Chain Link" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Trap Chain Link" {
+        from how="fish" id="The Brown Run"
+        chance 1000
+    }
+
+    item "Grayling Sail Fin" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Grayling Sail Fin" {
+        from how="fish" id="The Cold Bowl"
+        chance 1000
+    }
+
+    item "Tamarack Rod-Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Tamarack Rod-Stave" {
+        from how="chest" id="tick-stair-bare-lintel-box"
+        chance 1000
+    }
+
+    item "Line-Keeper's Brand" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Line-Keeper's Brand" {
+        from how="quest" id="marks-for-the-door"
+        chance 1000
+    }
+
+    item "Cold Bowl Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Cold Bowl Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    recipe "make-long-leech-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Long Leech Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-set-pole-spear" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Set-Pole Spear" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-babiche-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Babiche Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "wood" 214
+        part "grip" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-sleeper-maul" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sleeper Maul" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "bone" 107
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-sinew-backed-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sinew-Backed Bow" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 214
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-moosehide-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Moosehide Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-horsehair-veil-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Horsehair Veil Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-lichen-lined-gloves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Lichen-Lined Gloves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "hide" 823
+        fuel "fibre" 353
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-marten-fur-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Marten Fur Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-smudge-stand" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Smudge Stand" qty=1
+        difficulty 640
+        minutes 160
+        fuel "bone" 823
+        fuel "metal" 118
+        part "fittings" 1
+        in-book "Iron by the Pinch"
+    }
+
+    recipe "make-veil-frame" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Veil Frame" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 823
+        fuel "wood" 118
+        part "fittings" 1
+        in-book "Moosehide and Babiche"
+    }
+
+    recipe "make-sleeper-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Sleeper Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-ring-pike" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Ring Pike" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Black Pool Leech's Ringed Sucker" 1
+        in-book "The Ringed Pole"
+    }
+
+    recipe "make-chain-link-spear" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Chain-Link Spear" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Trap Chain Link" 1
+        in-book "The Ringed Pole"
+    }
+
+    recipe "make-antler-backed-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Antler-Backed Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Plank Moose's Palm Antler" 1
+        in-book "The Antler Bow"
+    }
+
+    recipe "make-lynx-tuft-cap" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Lynx-Tuft Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Bog Lynx's Ear-Tuft" 1
+        in-book "Tuft and Thatch"
+    }
+
+    recipe "make-thatch-mantle" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "epic"
+        makes "Thatch Mantle" qty=1
+        difficulty 950
+        minutes 480
+        fuel "hide" 1600
+        fuel "fibre" 400
+        part "fittings" 1
+        key "Thatchback's Moss Mat" 1
+        in-book "The Moss and the Hummock"
+    }
+
+    recipe "make-iced-bucket-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Iced Bucket Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Tamarack Rod-Stave" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-line-brand-board" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Line Brand Board" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Line-Keeper's Brand" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "make-cold-bowl-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Cold Bowl Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Grayling Sail Fin" 1
+        ingredient "Ridge Fireweed" 2
+        ingredient-of "fruit" 3
+        in-book "Gum and Fireweed"
+    }
+
+    recipe "shape-spruce-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Under the Sleeper"
+    }
+
+    recipe "fit-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Iron by the Pinch"
+    }
+}
+
+battle {
+    equipment "long-leech-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Long Leech Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "set-pole-spear" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Set-Pole Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "babiche-hatchet" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Babiche Hatchet" {
+        weapon family="hand-axe" power=32 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+
+    equipment "sleeper-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Sleeper Maul" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "sinew-backed-bow" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Sinew-Backed Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=120 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ring-pike" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Ring Pike" {
+        weapon family="halberd" power=34 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "antler-backed-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Antler-Backed Bow" {
+        weapon family="bow" power=36 channel="pierce" penetration=200 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "chain-link-spear" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Chain-Link Spear" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "moosehide-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Moosehide Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "horsehair-veil-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Horsehair Veil Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+
+    equipment "lichen-lined-gloves" slot="arms" integrity=410 encumbrance=4 mirrors-item="Lichen-Lined Gloves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+
+    equipment "marten-fur-hood" slot="head" integrity=400 encumbrance=4 mirrors-item="Marten Fur Hood" {
+        armor layer=2 {
+            covers "head" 820
+            protection "slash" 8
+            protection "pierce" 6
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    equipment "lynx-tuft-cap" slot="head" integrity=440 encumbrance=5 mirrors-item="Lynx-Tuft Cap" {
+        armor layer=1 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "thatch-mantle" slot="torso" integrity=470 encumbrance=9 mirrors-item="Thatch Mantle" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 360
+            protection "slash" 11
+            protection "pierce" 9
+            protection "blunt" 12
+            protection "fire" 2
+        }
+    }
+}
+
+text {
+    term "equipment" "long-leech-hook" "Long Leech Hook"
+    term "equipment" "set-pole-spear" "Set-Pole Spear"
+    term "equipment" "babiche-hatchet" "Babiche Hatchet"
+    term "equipment" "sleeper-maul" "Sleeper Maul"
+    term "equipment" "sinew-backed-bow" "Sinew-Backed Bow"
+    term "equipment" "ring-pike" "Ring Pike"
+    term "equipment" "antler-backed-bow" "Antler-Backed Bow"
+    term "equipment" "chain-link-spear" "Chain-Link Spear"
+    term "equipment" "moosehide-jerkin" "Moosehide Jerkin"
+    term "equipment" "horsehair-veil-cap" "Horsehair Veil Cap"
+    term "equipment" "lichen-lined-gloves" "Lichen-Lined Gloves"
+    term "equipment" "marten-fur-hood" "Marten Fur Hood"
+    term "equipment" "lynx-tuft-cap" "Lynx-Tuft Cap"
+    term "equipment" "thatch-mantle" "Thatch Mantle"
+}

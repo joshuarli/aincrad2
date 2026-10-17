@@ -1,0 +1,331 @@
+pack "world"
+
+moment "Snow that melts on the spruce" {
+    title "Snow that melts on the spruce"
+    describe "A single flake of snow the size of a bee comes down the street on the wind off the north rim, and a child holds out a black felt sleeve to count the points of it before it goes; Cartfast calls them the white flies. It melts on the first spruce it touches, and then another, and none of them reaches the water."
+    location "Cartfast"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 0 65535
+    notice 450
+}
+
+moment "Lichen over the rim" {
+    title "Lichen over the rim"
+    describe "In the spring gales the north wind tears tangles of beard lichen from the spruce and carries them over the south rim, grey-green, turning slowly as they go. The edge is hung with the ones the wind has not yet taken."
+    location "Boardwalk's End"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 14
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Tangle of beard lichen"
+}
+
+item "Tangle of beard lichen" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Stumps with a green light" {
+    title "Stumps with a green light"
+    describe "On the drowned tamarack stumps at the edge of the black pool a fungus has taken hold, and each stump glows a faint green in a patch no bigger than a thumbnail, with the dark water giving every one back a second time."
+    location "The Black Pool"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 21 3
+    days 28 65535
+    notice 450
+    keepsake "Green-glow splinter"
+}
+
+item "Green-glow splinter" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Under the sunk plank" {
+    title "Under the sunk plank"
+    describe "Under a sunk plank of the old way, where the tamarack has gone to red mush, a leafless stalk the length of a finger and the colour of a candle stands with a few small cream flowers that opened in the cold after the flies were gone. It lives on the rot and not on the light."
+    location "Dropped Pack"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 14
+    days 42 65535
+    notice 450
+    keepsake "Pale stalk"
+}
+
+item "Pale stalk" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The beards do not move" {
+    title "The beards do not move"
+    describe "In the drowned forest the beards of lichen hang from every limb without moving, and the water gives back the masts and the beards upside down. A cough carries to the far shore and comes back."
+    location "The Black Pool"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 7 65535
+    notice 350
+}
+
+moment "A skin on the last pool" {
+    title "A skin on the last pool"
+    describe "On the morning after a hard frost the last pool wears a skin of ice thin as a paring and the board over it is white; the flies are gone and the whine has stopped. A plate of ice at the notch bends, breaks and slides over."
+    location "Boardwalk's End"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 8
+    days 28 65535
+    notice 350
+}
+
+moment "Rings that do not reach the shore" {
+    title "Rings that do not reach the shore"
+    describe "A perch rises at the edge of Wide Water, and its ring goes out over the black skin of the pool, wider and fainter, and is gone before it reaches the sedge. The pool lies flat again, with the roof in it."
+    location "Wide Water"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 11
+    days 21 65535
+    notice 350
+}
+
+moment "The peepers stop together" {
+    title "The peepers stop together"
+    describe "All at once, on one breath, every peeper along the string falls silent, and for three heartbeats there is only the thin whine of the mosquitoes. Then one takes up a note, and the roar comes back."
+    location "Loud Planks"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 35 65535
+    notice 350
+}
+
+moment "Moose at the Salt Hole" {
+    title "Moose at the Salt Hole"
+    describe "At dusk the moose come in to the Salt Hole at the edge of the street, one after another, and stand licking the white ground, and the children of the street sit on the planks to count them. The town sets its supper by the first."
+    location "Cartfast"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 0 65535
+    notice 350
+}
+
+moment "Veils on the cart's tongue" {
+    title "Veils on the cart's tongue"
+    describe "At first tea every horsehair veil in the town is hung on the tongue of the first cart where it stands up out of the street, and by the time the cups are empty the tongue wears a hundred and sways with them."
+    location "Cartfast"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 49 65535
+    notice 350
+}
+
+moment "A grey jay at a pack" {
+    title "A grey jay at a pack"
+    describe "A grey jay lands on a carrier's pack, works the flap open with its beak and comes out with a crust, and sits on the planks eating it while the carrier waits for it to finish."
+    location "Dropped Pack"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 350
+    keepsake "Grey jay feather"
+}
+
+item "Grey jay feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A marten across the causeway" {
+    title "A marten across the causeway"
+    describe "At the open pool the crowns break, and a marten has to come down to cross: it runs the planks at a gallop with its back arched and its tail up and is up the first trunk on the far side before the ripples have settled."
+    location "Wide Water"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 28 65535
+    notice 350
+}
+
+moment "The first amber berry" {
+    title "The first amber berry"
+    describe "On the dry crowns of the flat the first cloudberry of the year is amber at the tip of the cane, and the picker who finds it eats it where it stands, warm from the sun, tart and sweet in one mouthful."
+    location "Picker's Hand"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 12
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Cordial from the jar" {
+    title "Cordial from the jar"
+    describe "At the Patched Pane the cordial is poured from a clay jar tilted to the lamp, a thread of amber into a small cup, and the jar is set back on its shelf with a cloth round its neck. The cup smells of the flat in August."
+    location "Cartfast"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 21 65535
+    notice 350
+}
+
+moment "Two lights on one stump" {
+    title "Two lights on one stump"
+    describe "A picker kneels between a single apricot stalk under a spruce and a cluster of orange caps on a dead tamarack stump, and turns a cap of the cluster over with a finger to look at the gills before she cuts anything."
+    location "Dropped Pack"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 17
+    days 35 65535
+    notice 350
+}
+
+moment "Trail cake pounded" {
+    title "Trail cake pounded"
+    describe "In the stove-house a woman pounds dried reindeer on a flat stone with a wooden maul, folding in rendered fat and cloudberries, and presses the cake into a tin. The room smells of fat and smoke and berries."
+    location "Flyyear"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 350
+}
+
+moment "A plank lifted, a plank laid" {
+    title "A plank lifted, a plank laid"
+    describe "A household has lifted a sunk plank from its length of the way and laid a new one cut that morning from tamarack, with the brand burned into the sleeper beside the older brands. The way is a patchwork of ages, and this is the youngest piece."
+    location "Dropped Pack"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 0 65535
+    notice 350
+    keepsake "Branded sleeper chip"
+}
+
+item "Branded sleeper chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Babiche dried hard" {
+    title "Babiche dried hard"
+    describe "Raw strips of moose-hide hang on a line across the yard of the stove-house to dry into babiche, hard as wire, and a line-keeper cuts a length and lashes a pole with it wet, so that it shrinks as it dries and holds."
+    location "Flyyear"
+    occasion "evening"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 16 20
+    days 21 65535
+    notice 350
+}
+
+moment "The grading shed" {
+    title "The grading shed"
+    describe "In the grading shed a grader stretches a marten pelt on a board, weighs it in the hand, blows into the fur to see the underfur and chalks a grade on the board without speaking."
+    location "Flyyear"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 14
+    days 35 65535
+    notice 350
+}
+
+moment "The notched stick" {
+    title "The notched stick"
+    describe "A man at a street door lifts a swollen tick from the nape of a boy's neck with the notched stick that hangs by the frame, turning it once so that it comes out whole with its head, and drops it into the smudge pot."
+    location "Cartfast"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 12
+    days 49 65535
+    notice 350
+}
+
+moment "The file sets out" {
+    title "The file sets out"
+    describe "At dusk the carriers set out in a file, each with a pole in the left hand and a tin of smudge in the right, and a pole lantern turned low at the head. They cross the floor at night in summer because the way is quiet then, and a flat-footed shuffle does not shake the planks."
+    location "Cartfast"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 19 22
+    days 7 65535
+    notice 350
+}
+
+moment "Bread for the bear" {
+    title "Bread for the bear"
+    describe "A carrier throws a loaf wide of the planks, and the thin bear on the planks in front of the file turns its head, looks at the loaf and at the file, and goes after the loaf. The file does not stop."
+    location "Dropped Pack"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 14 65535
+    notice 350
+}
+
+moment "The last board" {
+    title "The last board"
+    describe "A carrier walks out along the last board with the cloud in front of him, puts his weight on the last hand's breadth of it and stands there for as long as a breath, and walks back."
+    location "Boardwalk's End"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 28 65535
+    notice 350
+}
+
+moment "Six poles on the roof" {
+    title "Six poles on the roof"
+    describe "The first six who are ready after the quiet walk up the way to Flyyear with spruce poles on their backs and lay them across the roof of the lean-to one by one, and the trapping year begins behind them."
+    location "Flyyear"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 12 16
+    days 42 65535
+    notice 350
+}

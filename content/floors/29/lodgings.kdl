@@ -1,0 +1,156 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 29 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Axle Shed Room" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 26400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A lean-to room against the old axle shed behind the Sunk Wheel, with a floor of split tamarack over the gravel and a door that opens on the street where the cart's tongue stands."
+    drawback "The street wakes at first light for the loads, and every cart that goes by shakes the shed."
+}
+
+dwelling "Smudge Loft" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 33200
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over a smudge-maker's, where punk is split, dried and packed into tins, with a bench under the roof and the smell of smouldering spruce in every board."
+    drawback "The pots are kept lit through the night in the fly months and the smoke comes up between the boards."
+}
+
+dwelling "Salt Hole Window" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 41700
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room on the yard side of the Patched Pane with a window onto the Salt Hole, where the moose stand at dusk licking the white ground."
+    drawback "The moose come at dusk all year, and a tenant who frightens one is not thanked in the street."
+}
+
+dwelling "Veil Room" {
+    location "Cartfast"
+    rung "let-room"
+    rent-weekly 52800
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room hung from rafter to floor with horsehair veils against the flies, with a bench along the wall and a smudge pot at the door."
+    drawback "The veils hold the smoke and the damp, and the room smells of horsehair and wet punk in every season."
+}
+
+dwelling "Wheelwright's House" {
+    location "Cartfast"
+    rung "lease"
+    rent-weekly 232000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The long log house of the cartfolk's wheelwright at the foot of the knoll, with a cellar dug two men deep into the gravel where the cold water comes in, a kitchen on the common hearth and a bench for trueing spokes."
+    drawback "The cellar fills with cold water within the hour, and the tenant keeps a bucket by the stair."
+}
+
+dwelling "Pelt Buyer's House" {
+    location "Cartfast"
+    rung "lease"
+    rent-weekly 198000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house with a shopfront on the street, where pelts are weighed and bought from the trappers who come down in the cold half, a rack under the roof to dry them and a hearth for the buyer's pot."
+    drawback "The pelts come in green, and the whole house smells of them until they are baled."
+}
+
+dwelling "Stove-House Shelf" {
+    location "Flyyear"
+    rung "let-room"
+    rent-weekly 26300
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A pair of shelves along the wall of the stove-house, one over the other, with a curtain of moose-hide and the warmth of the great stove through the log wall at the head."
+    drawback "The stove is fed through the night, and whoever wakes first rakes the ash."
+}
+
+dwelling "Grading Shed Loft" {
+    location "Flyyear"
+    rung "let-room"
+    rent-weekly 32600
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A loft over the grading shed where pelts are stretched, weighed and graded, with a bench under the ridge and the smell of dressed fur."
+    drawback "The graders begin at first light in the cold half, and the boards ring under their boots."
+}
+
+dwelling "Cabin Row Room" {
+    location "Flyyear"
+    rung "let-room"
+    rent-weekly 40500
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "The end cabin of the row of low cabins on the knoll, with a window to the south down the string of pools and the tower beyond them."
+    drawback "The cabins stand empty from the thaw to the quiet, and the room is a cold room for the first week it is let."
+}
+
+dwelling "Line-Keepers' Room" {
+    location "Flyyear"
+    rung "let-room"
+    rent-weekly 51400
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room kept by the line-keepers where the marks burned into the stove-house door are copied out each year, with a bench for the sets' iron and a long window on the spruce ridge."
+    drawback "The line-keepers argue marks aloud in the evening, and a tenant of no line hears every one."
+}
+
+dwelling "Winter Camp House" {
+    location "Flyyear"
+    rung "lease"
+    rent-weekly 226000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The largest house of the camp, opened each autumn by the first six who come up the way, with a kitchen on a stove, a cellar cut into the gravel over the well and a bench for the sets' wire."
+    drawback "It is shut with a stone on its latch from the thaw to the quiet, and for the first days the tenant sweeps out a summer's dust."
+}
+
+dwelling "Sinew House" {
+    location "Flyyear"
+    rung "lease"
+    rent-weekly 190000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "The house where the sinew that comes down from Sledgemark is split and twisted into snare cord, with long tables, a larder behind and a rack under the rafters for the cord to dry."
+    drawback "Sinew smells until it is dry, and it is never all dry."
+}
+

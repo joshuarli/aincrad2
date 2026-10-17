@@ -1,0 +1,27 @@
+pack "world"
+
+game "Ridge Hare" {
+    location "Dropped Pack"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Fool Hen" {
+    location "Wide Water"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 90
+}
+
+game "Pool Duck" {
+    location "Loud Planks"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 220
+    season "autumn"
+}

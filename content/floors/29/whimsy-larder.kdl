@@ -1,0 +1,424 @@
+pack "world"
+
+item "Muskeg Cloudberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Muskeg Cloudberry" {
+    group "fruit"
+    from how="forage" id="Picker's Hand"
+    season "summer"
+}
+
+find "Muskeg Cloudberry" {
+    location "Picker's Hand"
+    hours 6 18
+    rule "eases-homesick"
+}
+
+item "Muskeg Cranberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Muskeg Cranberry" {
+    group "fruit"
+    from how="forage" id="Loud Planks"
+}
+
+find "Muskeg Cranberry" {
+    location "Loud Planks"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Ridge Fireweed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ridge Fireweed" {
+    group "greens"
+    from how="forage" id="Dropped Pack"
+}
+
+find "Ridge Fireweed" {
+    location "Dropped Pack"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Spruce Chanterelle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spruce Chanterelle" {
+    group "mushroom"
+    from how="forage" id="Dropped Pack"
+    raw-risk "food-poisoned" chance=350
+}
+
+item "Stump Lantern" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stump Lantern" {
+    group "mushroom"
+    from how="forage" id="Dropped Pack"
+}
+
+find "Spruce Chanterelle" {
+    location "Dropped Pack"
+    hours 0 23
+    after "rain"
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Stump Lantern" cooked-as="Stump Lantern Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Spruce Chanterelle comes up singly under the spruce, apricot-yellow with blunt forked ridges running down the stalk and a smell of apricots; Stump Lantern comes up in clusters on dead tamarack stumps, orange and thin-fleshed with true gills, and glows faintly after dark."
+}
+
+item "Cotton-Grass Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cotton-Grass Root" {
+    group "sweet"
+    from how="forage" id="Wide Water"
+}
+
+find "Cotton-Grass Root" {
+    location "Wide Water"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Sedge Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sedge Seed" {
+    group "grain"
+    from how="forage" id="Picker's Hand"
+}
+
+find "Sedge Seed" {
+    location "Picker's Hand"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Spruce Gum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spruce Gum" {
+    group "spice"
+    from how="forage" id="Dropped Pack"
+}
+
+find "Spruce Gum" {
+    location "Dropped Pack"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Cloudberry Bannock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cloudberry Bannock" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cloudberry Bannock" {
+    rule "eases-homesick"
+}
+
+recipe "cloudberry-bannock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cloudberry Bannock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Muskeg Cloudberry" 1
+    ingredient "Flour" 1
+    ingredient "Leaven" 1
+    servings 2
+}
+
+item "Cranberry Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cranberry Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cranberry Tea" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "cranberry-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cranberry Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Muskeg Cranberry" 2
+    servings 2
+}
+
+item "Fireweed Shoots in Fat" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fireweed Shoots in Fat" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fireweed Shoots in Fat" {
+    rule "settles-stomach"
+}
+
+recipe "fireweed-shoots-in-fat" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fireweed Shoots in Fat" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ridge Fireweed" 1
+    ingredient "Rendered Fat" 1
+    servings 2
+}
+
+item "Fried Chanterelles" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Chanterelles" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fried Chanterelles" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "fried-chanterelles" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Chanterelles" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spruce Chanterelle" 1
+    ingredient "Rendered Fat" 1
+    servings 2
+}
+
+item "Cotton-Grass Root Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cotton-Grass Root Mash" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cotton-Grass Root Mash" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "cotton-grass-root-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cotton-Grass Root Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cotton-Grass Root" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sedge Seed Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sedge Seed Cake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Sedge Seed Cake" {
+    rule "fills-more" amount=2
+}
+
+recipe "sedge-seed-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sedge Seed Cake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sedge Seed" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Spruce Gum Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Spruce Gum Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Spruce Gum Tea" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "spruce-gum-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spruce Gum Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spruce Gum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Hungry Bear" {
+    loves "Ash Bannock" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bear that has walked out of the den onto the planks stops for a loaf of bannock thrown wide of them, which is why the carriers carry it. The sting of pepper in the air turns it off the way."
+}
+
+creature-taste "Berry Bear" {
+    loves "Muskeg Cloudberry" does="leaves-fight"
+    hates "Vinegar" does="enraged"
+    note "A bear in the cane lets a picker go who holds out a fistful of the berries it is lying in. The sour smell of vinegar on the air makes it wild."
+}
+
+creature-taste "Bog Lynx" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A lynx on its limb comes down for a hare thrown ahead of the file, and eats it where it falls. Pepper on the air sends it back up the limb."
+}
+
+creature-taste "Trap Lynx" {
+    loves "Sedge Rat" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A lynx that has found a set empty takes a sedge rat held out to it and stops to eat. The smell of vinegar on a cloth drives it off the line."
+}
+
+creature-taste "Spruce Marten" {
+    loves "Muskeg Cranberry" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A marten in the crowns drops for a cranberry rolled across the planks and stops on it. Pepper in the air keeps it up in the boughs."
+}
+
+creature-taste "Plank Moose" {
+    loves "Salt" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A moose that has come out onto the planks follows a pinch of salt laid wide of them to the edge of the water, and leaves the fight to lick it. Pepper in the nose makes it wild."
+}
+
+creature-taste "Mire Leech" {
+    loves "Moose Haunch" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A leech at the plank's edge swings toward a haunch of moose dropped on the water and lets go of the ankle it has. Salt on the air makes it let go of any ankle and draw back into the black water."
+}
+
+creature-taste "Raft Spider" {
+    loves "Wide Dace" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A spider on the water runs to a dace laid on the skin of the pool and stops to feed. Vinegar on the air drives it out across the water."
+}
+
+creature-taste "Hummock Peeper" {
+    loves "Fly Larva Bait" does="stops-to-eat"
+    hates "Salt" does="driven-off"
+    note "A peeper on its hummock leans toward a pinch of larvae held out and takes them. A scatter of salt on the hummock sends it into the pool."
+}
+
+gift-rule "Muskeg Cloudberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Stump Lantern" {
+    slight "sociability" 0
+}
+
+item "Stump Lantern Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Stump Lantern Fry" {
+    savour "greens"
+}
+
+recipe "stump-lantern-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stump Lantern Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Stump Lantern" 1
+    ingredient "Rendered Fat" 1
+    servings 2
+}

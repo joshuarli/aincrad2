@@ -1,0 +1,386 @@
+world {
+    item "Hard-Dried Reindeer" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1560
+        sell-price 390
+    }
+
+    ingredient "Hard-Dried Reindeer" {
+        group "red-meat"
+        from how="shop" id="cartfast-grocer"
+    }
+
+    item "Rendered Fat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 186
+        sell-price 46
+    }
+
+    ingredient "Rendered Fat" {
+        group "spice"
+        from how="shop" id="cartfast-grocer"
+    }
+
+    item "Sedge Rat" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1210
+        sell-price 302
+    }
+
+    ingredient "Sedge Rat" {
+        group "red-meat"
+        from how="shop" id="flyyear-grocer"
+        raw-risk "food-poisoned" chance=350
+    }
+
+    item "Moose Haunch" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Moose Haunch" {
+        group "red-meat"
+        from how="drop" id="Plank Moose"
+        raw-risk "food-poisoned" chance=350
+    }
+
+    item "Cloudberry Jar" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 990
+        sell-price 247
+    }
+
+    ingredient "Cloudberry Jar" {
+        group "fruit"
+        from how="quest" id="fur-for-the-grader"
+    }
+
+    item "Dried Curd Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Dried Curd Bait" {
+        group "bait"
+        from how="shop" id="cartfast-general"
+    }
+
+    item "Fly Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Fly Larva Bait" {
+        group "bait"
+        from how="forage" id="Wide Water"
+        raw-risk "food-poisoned" chance=300
+    }
+
+    item "Minnow Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Minnow Bait" {
+        group "bait"
+        from how="forage" id="Boardwalk's End"
+        raw-risk "food-poisoned" chance=300
+    }
+
+    item "Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 520
+        sell-price 130
+    }
+
+    ingredient "Snail Bait" {
+        group "bait"
+        from how="forage" id="Wide Water"
+        raw-risk "food-poisoned" chance=300
+    }
+
+    recipe "hare-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 1
+        ingredient "Game Bird" 1
+        ingredient "Muskeg Cranberry" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cartfast Pot"
+    }
+
+    recipe "sedge-rat-with-cranberries" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sedge Rat with Cranberries" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Sedge Rat" 2
+        ingredient "Muskeg Cranberry" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cartfast Pot"
+    }
+
+    item "Trail Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 6350
+        sell-price 1587
+    }
+
+    dish "Trail Cake" {
+        savour "red-meat"
+        price 6350
+        keeps #true
+    }
+
+    recipe "trail-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Trail Cake" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Hard-Dried Reindeer" 2
+        ingredient "Rendered Fat" 1
+        ingredient "Muskeg Cloudberry" 2
+        servings 3
+        in-book "The Cartfast Pot"
+    }
+
+    item "Ash Bannock" {
+        rarity "common"
+        kind "food"
+        buy-price 5890
+        sell-price 1472
+    }
+
+    dish "Ash Bannock" {
+        savour "grain"
+        price 5890
+        keeps #true
+    }
+
+    recipe "ash-bannock" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Ash Bannock" qty=1
+        difficulty 459
+        minutes 40
+        ingredient "Flour" 3
+        ingredient "Leaven" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cartfast Pot"
+    }
+
+    item "Fried Pickerel" {
+        rarity "common"
+        kind "food"
+        buy-price 6280
+        sell-price 1570
+    }
+
+    dish "Fried Pickerel" {
+        savour "fish"
+        price 6280
+    }
+
+    recipe "fried-pickerel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Pickerel" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Run Pickerel" 2
+        ingredient "Run Jackfish" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cartfast Pot"
+    }
+
+    item "Pool Duck Roast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 19200
+        sell-price 4800
+    }
+
+    dish "Pool Duck Roast" {
+        savour "red-meat"
+        price 19200
+    }
+
+    recipe "pool-duck-roast" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Pool Duck Roast" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Muskeg Cranberry" 1
+        ingredient "Rendered Fat" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cartfast Pot"
+    }
+
+    item "Grayling in Ash" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 18600
+        sell-price 4650
+    }
+
+    dish "Grayling in Ash" {
+        savour "fish"
+        price 18600
+    }
+
+    recipe "grayling-in-ash" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Grayling in Ash" qty=1
+        difficulty 655
+        minutes 60
+        ingredient "Bowl Grayling" 2
+        ingredient "Ridge Fireweed" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cartfast Pot"
+    }
+
+    item "Wide Water Chowder" {
+        rarity "common"
+        kind "food"
+        buy-price 6150
+        sell-price 1537
+    }
+
+    dish "Wide Water Chowder" {
+        savour "fish"
+        price 6150
+    }
+
+    recipe "wide-water-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Wide Water Chowder" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Wide Perch" 1
+        ingredient "Wide Dace" 1
+        ingredient "Flour" 1
+        ingredient "Rendered Fat" 1
+        servings 4
+        in-book "The Cartfast Pot"
+    }
+
+    item "Moose Haunch and Cranberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 20400
+        sell-price 5100
+    }
+
+    dish "Moose Haunch and Cranberry" {
+        savour "red-meat"
+        price 20400
+    }
+
+    recipe "moose-haunch-and-cranberry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Moose Haunch and Cranberry" qty=1
+        difficulty 652
+        minutes 100
+        ingredient "Moose Haunch" 2
+        ingredient "Muskeg Cranberry" 2
+        ingredient "Rendered Fat" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cartfast Pot"
+    }
+
+    item "The Quiet Supper" {
+        rarity "epic"
+        kind "food"
+        buy-price 32500
+        sell-price 8125
+    }
+
+    dish "The Quiet Supper" {
+        savour "fish"
+        price 32500
+    }
+
+    recipe "the-quiet-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Quiet Supper" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Chain Jackfish" 1
+        ingredient "The Bucket Grayling" 1
+        ingredient "Hard-Dried Reindeer" 2
+        ingredient "Muskeg Cloudberry" 2
+        ingredient "Ridge Fireweed" 2
+        ingredient "Cloudberry Jar" 1
+        servings 12
+        in-book "The Cartfast Pot"
+    }
+
+    recipe "fireweed-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Fireweed Tea" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Ridge Fireweed" 3
+        in-book "Gum and Fireweed"
+    }
+
+    recipe "cloudberry-cordial" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Cloudberry Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Muskeg Cloudberry" 6
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Gum and Fireweed"
+    }
+
+}

@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 29 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "Tick Stair" {
+    entrance "floor-29-labyrinth-door"
+    level "Tick Stair" stair="floor-29-level-1-stair" difficulty=520 barred-by="Black Pool Leech" {
+        describe "The flooded first stair of the tower, black water to the ankle with spruce needles afloat on it and, over every doorway, a lintel hung with ticks swollen to the size of a pea; one lintel is bare, with a draught coming down it colder than the rest."
+        holds "The way on is the bare lintel with the cold draught, and the doorway under it goes up."
+    }
+    level "Plank Gallery" stair="floor-29-level-2-stair" difficulty=560 {
+        describe "A long gallery floored with planks over standing water, red-brown tamarack and grey rotted spruce laid together, with a pitcher clump in a wet corner; the red planks hold and the grey ones do not."
+        holds "The way on is the line of red planks, which leads to the stair at the far end of the gallery."
+    }
+    level "Ice Stair" stair="floor-29-level-3-stair" difficulty=600 {
+        describe "A dry cold stair with ice on the landings in the middle of summer, hoof prints in the rime and a skin of snow in every corner, and in one corner drift a small white animal that has come down a stair it does not know."
+        holds "The way on is the flight that carries the hoof prints end to end, and the way up is the way they came down."
+    }
+}
+
+ground "Boardwalk's End" {
+    is "open"
+    is "heights"
+    note "The last board hangs out over the water and the rim is a hand beyond it, so that a fighter knocked back along the way goes off the end of the planks and into the last pool."
+}
+
+ground "Dropped Pack" {
+    is "wooded"
+    is "overlooked"
+    note "The spruce close over the planks until their crowns touch, so that anything on a limb has the whole bend under it, and the planks are one board wide and a hand off the water."
+}
+
+ground "Picker's Hand" {
+    is "open"
+    is "loose-footing"
+    note "The cane is waist-high and hides whatever lies in it, and the sphagnum between the crowns gives to the knee, so that off the dry ground a fighter cannot plant his feet."
+}
+
+ground "Loud Planks" {
+    is "narrow"
+    is "deep-water"
+    note "The planks are one board wide with a pool on either hand, and the din of the frogs drowns every footfall and every call."
+}
+
+ground "Wide Water" {
+    is "open"
+    is "deep-water"
+    note "The causeway of stacked planks is a plank's width over deep water with nothing at its edge to hold, and the open skin of the pool lies in front of it."
+}
+
+ground "The Black Pool" {
+    is "dark"
+    is "deep-water"
+    note "The spur is a single plank's width over black water with no floor under it, in a stand of drowned trees so dim and still that the beards hang without moving."
+}
+
+ground "Tick Stair" {
+    is "dark"
+    is "deep-water"
+}
+
+ground "Plank Gallery" {
+    is "narrow"
+    is "loose-footing"
+}
+
+ground "Ice Stair" {
+    is "narrow"
+    is "heights"
+}
+

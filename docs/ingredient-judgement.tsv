@@ -949,3 +949,28 @@ Saltwort	greens	28	safe-raw				Safe raw; analogue: saltwort
 Suslik Seed Hoard	grain	28	safe-raw				Safe raw; analogue: wild seed mix
 Plain Thyme	spice	28	safe-raw				Safe raw; analogue: wild thyme
 Dung Puffball	mushroom	28	safe-raw				Safe raw; analogue: young puffball
+Muskeg Cloudberry	fruit	29	safe-raw				Safe raw; analogue: cloudberry
+Muskeg Cranberry	fruit	29	safe-raw				Safe raw; analogue: cranberry
+Ridge Fireweed	greens	29	safe-raw				Safe raw; analogue: fireweed shoot
+Spruce Chanterelle	mushroom	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw spruce chanterelle holds a bitter acid in the gills that only a long cooking drives off.
+Stump Lantern	mushroom	29	poisonous-raw	violent-sickness		none	Stump lantern is a look-alike of the spruce chanterelle whose poison sickens violently, whatever fire is put to it.
+Cotton-Grass Root	sweet	29	safe-raw				Safe raw; analogue: cottongrass rhizome
+Sedge Seed	grain	29	safe-raw				Safe raw; analogue: sedge seed
+Spruce Gum	spice	29	safe-raw				Safe raw; analogue: spruce gum
+Hard-Dried Reindeer	red-meat	29	safe-raw				Safe raw; analogue: dried venison
+Rendered Fat	spice	29	safe-raw				Safe raw; analogue: rendered fat
+Sedge Rat	red-meat	29	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw sedge rat carries the water-borne germ of tularaemia, so the meat is cooked through.
+Moose Haunch	red-meat	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw haunch carries cysts in the muscle and germs in the gut, and the haunch is cooked through before anyone eats it.
+Cloudberry Jar	fruit	29	safe-raw				Safe raw; analogue: preserved cloudberries
+Dried Curd Bait	bait	29	safe-raw				Safe raw; analogue: dried curd
+Fly Larva Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw larvae from the strings carry gut germs, and they are not eaten uncooked.
+Minnow Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw minnows from the brown water carry fluke cysts, and nobody eats them raw.
+Snail Bait	bait	29	dangerous-unless-prepared	food-poisoned	300	cook-through	Raw wide-pool snails carry a liver fluke, and nobody eats them without cooking.
+Wide Perch	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bowl Grayling	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Pickerel	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Wide Dace	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bowl Cisco	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Bucket Grayling	fish	29	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Run Jackfish	fish	29	dangerous-unless-prepared	food-poisoned	350	cook-through	Raw jackfish flesh carries the broad tapeworm of the pike, which only cooking through kills.
+The Chain Jackfish	fish	29	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw Chain Jackfish bears the pike's broad tapeworm as every jackfish does, and only cooking through kills it.

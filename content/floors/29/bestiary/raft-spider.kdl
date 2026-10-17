@@ -1,0 +1,88 @@
+// Imported from content cards.
+// Raft Spider. A spider as wide as a hand across the legs, brown with a pale stripe down each side, that runs on the skin of the open water between the way and a party. It finds a boot by the ripples it sends, bites at the plank's edge and is a yard out on the water before the answer.
+
+world {
+    monster "Raft Spider" {
+        level 33
+        col-min 44700
+        col-max 46400
+        drop "Raft Silk" chance=620 quantity=1
+        drop "Raft Spider Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "raft-spider-ripples-running-in-to-the-plank"
+    cue "raft-spider-fangs-lifted-over-an-ankle"
+    cue "raft-spider-legs-tapping-the-water"
+
+    // It runs in over the black skin of the water and bites the ankle at the plank's edge, and the bite burns.
+    ability "raft-spider-edge-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=96
+            }
+        }
+        telegraph at=0 cue="raft-spider-ripples-running-in-to-the-plank" specificity=1
+        telegraph at=12 cue="raft-spider-fangs-lifted-over-an-ankle" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // It taps the skin of the pool in a ring, finds the one boot that moved, and is on it.
+    ability "raft-spider-ripple-find" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=22
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce"
+        telegraph at=0 cue="raft-spider-legs-tapping-the-water" specificity=2
+        interrupt by="stagger"
+        cooldown 70
+    }
+
+    equipment "raft-spider-fangs" slot="jaws" natural=#true {
+        weapon family="raft-spider-fangs" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "raft-spider-edge-bite"
+        grants "raft-spider-ripple-find"
+    }
+
+    equipment "raft-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It bites at the plank's edge and skates out again, and while it is out on the water it is dodging, so a blow thrown after the bite lands on the water. It runs the skin of the pool and cannot be followed there; strike it as it runs in.
+    species "raft-spider" body="spider" doctrine="harry" bulk=30 tags="spider skirmisher" mirrors-monster="Raft Spider" {
+        attribute "might" 7
+        attribute "agility" 18
+        attribute "endurance" 7
+        attribute "perception" 17
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "raft-spider-fangs"
+        natural "raft-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "raft-spider-ripples-running-in-to-the-plank" "ripples running in to the plank edge"
+    term "cue" "raft-spider-fangs-lifted-over-an-ankle" "the fangs lifted over an ankle"
+    term "cue" "raft-spider-legs-tapping-the-water" "the legs tapping the water in a ring"
+    term "ability" "raft-spider-edge-bite" "edge bite"
+    term "ability" "raft-spider-ripple-find" "ripple find"
+    term "equipment" "raft-spider-fangs" "fangs"
+    term "species" "raft-spider" "raft spider" plural="raft spiders"
+}

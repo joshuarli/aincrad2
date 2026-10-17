@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Bull Fly. A horsefly the size of a thumb that comes off the gravel knolls in the heat of the day with a bite that bleeds. It bites once and has swerved off before the blow is begun.
+
+world {
+    monster "Bull Fly" {
+        level 33
+        col-min 44500
+        col-max 46300
+        drop "Bull Fly Wing" chance=600 quantity=1
+        drop "Bull Fly Proboscis" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "bull-fly-note-dropping-out-of-the-sun"
+    cue "bull-fly-body-tilting-toward-a-neck"
+    cue "bull-fly-legs-gripping-a-sleeve"
+
+    // It drops out of the sun onto a neck or a wrist and the scissor jaws open a bite that goes on bleeding.
+    ability "bull-fly-sun-side-bite" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=120
+            }
+        }
+        telegraph at=0 cue="bull-fly-note-dropping-out-of-the-sun" specificity=1
+        telegraph at=12 cue="bull-fly-body-tilting-toward-a-neck" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // It hangs on the cut a breath longer than it needs to and draws what it can.
+    ability "bull-fly-blood-pull" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=7
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="slash" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=15
+                effect "apply-status" "bleeding" ticks=36
+            }
+        }
+        telegraph at=0 cue="bull-fly-legs-gripping-a-sleeve" specificity=2
+        interrupt by="stagger"
+        cooldown 60
+    }
+
+    equipment "bull-fly-mouth" slot="jaws" natural=#true {
+        weapon family="bull-fly-mouth" power=4 channel="slash" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "bull-fly-sun-side-bite"
+        grants "bull-fly-blood-pull"
+    }
+
+    equipment "bull-fly-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It bites and breaks off, and while it is off it is dodging, so a blow thrown at it then lands on air. A fighter answers it by striking as it comes in.
+    species "bull-fly" body="insect" doctrine="harry" bulk=60 tags="insect skirmisher" mirrors-monster="Bull Fly" {
+        attribute "might" 8
+        attribute "agility" 18
+        attribute "endurance" 6
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "bull-fly-mouth"
+        natural "bull-fly-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "bull-fly-note-dropping-out-of-the-sun" "the note of the wings dropping out of the sun"
+    term "cue" "bull-fly-body-tilting-toward-a-neck" "the body tilting toward a neck"
+    term "cue" "bull-fly-legs-gripping-a-sleeve" "the legs gripping a sleeve"
+    term "ability" "bull-fly-sun-side-bite" "sun-side bite"
+    term "ability" "bull-fly-blood-pull" "blood pull"
+    term "equipment" "bull-fly-mouth" "mouth"
+    term "species" "bull-fly" "bull fly" plural="bull flies"
+}
