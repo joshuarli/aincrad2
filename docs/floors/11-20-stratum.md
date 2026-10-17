@@ -606,7 +606,7 @@ laid under it.
 | Kind | Id | First | What it does | Why the stratum needs it |
 |---|---|---|---|---|
 | Weapon type | billhook | 12 | One hand; a short hooked blade. A chopping cut, a hook that draws a leg or shield arm off line (off-balance), a low laying cut through brush into the legs | Met in the Hedger Hob's hands and sold at Sedley's Cross. The codex of floor 1 describes the Recruit's Practice Halberd as a billhook lashed and riveted to a pole, and this is the tool before the pole. The hand-axe's bearded hook takes the weapon; this takes the footing |
-| Weapon type | flail | 16 | A chain-hung head that goes over a raised guard, heavy on poise, slow and hungry for stamina, poor at close quarters | Met in the Thresher Hob's hands and sold at Kemble. The type is also the example in `docs/battle/AUTHORING.md`, which compiles it into a copy of the tree, so that example must be renamed first |
+| Weapon type | flail | 16 | A chain-hung head that goes over a raised guard, heavy on poise, slow and hungry for stamina, poor at close quarters | Met in the Thresher Hob's hands and sold at Kemble |
 | Natural weapon | tongue | 13 | A long thin organ that reaches and holds (pinned) and a quick snap | The Bog Frog and the Hawk Moth; every frog and newt of fourteen floors after |
 | Natural weapon | raptorial | 19 | Folded forelimbs: a fast accurate strike, and a closing of both that holds (held) | The Sill Mantis, the three mantises and the Cork Mantis; the mantises of floors 47, 92 and 95 |
 | Status | bogged | 14 | Sunk to the knee: footing, evasion and pace fall until it wears off | The Causeway Drowned, the Bog Light and the Great Sundew; again in the swamp of floor 38 |
@@ -624,10 +624,6 @@ Two consequences ride with the weapon types: an aptitude trait each, in the patt
 gall that the Gall Wasp lays is its own status and lives in its file, because only it causes
 it. No ranged weapon type is proposed: the engine has thrown items and no bow, and a sling
 would be a new action, not content.
-
-**Names that collide with `docs/battle/AUTHORING.md`**, whose examples are compiled into the
-tree by a test: `flail`, `wardens-flail`, `marsh-toad`, `mired`, `toad-lurk` and `tongue-lash`.
-Anything the shared step adds under those ids must come with the example renamed.
 
 ## 8. What the towers show
 

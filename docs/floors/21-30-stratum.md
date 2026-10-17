@@ -577,7 +577,7 @@ Met by an existing type: the shepherd's crook is a `staff`, the felling axe a `h
 | thrown stone | 25 | a heavy blow at `close` or `far`; the giants' ranged weapon, and floor 93's |
 
 Antlers are `horn` (the rack is the `horns` slot of the `ox` plan); the beaver's slap and the otter's
-slide are `tail`; the heron-like stab of crane and loon is `beak`; a tongue and a web line are `lash`.
+slide are `tail`; the heron-like stab of crane and loon is `beak`; a web line is `lash`, and a tongue is the Marches' `tongue` (floor 13).
 
 ### Statuses (4 new)
 
@@ -593,31 +593,30 @@ Met by existing statuses: `pinned` (harpoon, sundew), `constricted` (the reed co
 spray), `bleeding`, `poisoned`, `burning`, `hasted` (what a caller does for its allies),
 `smoke-blind` (the lantern moths' dust and Sootwick's snuffing), `staggered`, `armor-cracked`.
 
-### Doctrines (5 new)
+### Doctrines (3 new)
 
 | Doctrine | First appears | Why no existing doctrine fits |
 |---|---|---|
-| herd | 21 | holds formation with the weakest behind, breaks and flees together, charges when cornered; `wolf-pack` flanks and `mob` comes on |
 | warden | 21 | fights only inside its ground, never pursues past it, strikes whatever comes in; `bold` never stays and `guard-when-low` still follows |
-| lurker | 21 | waits unseen until something is in range, strikes first, then repositions or hides; `idle` never wakes and `bold` advances |
 | harry | 21 | opens, hits once, withdraws and returns by a different line; `wolf-pack` breaks off only when hurt and `opportunist` waits for an opening |
 | thrower | 22 | keeps its band and attacks from it, closing only to finish; nothing in the file keeps range |
 
 Reused: `wolf-pack` (Kiln Wolf, Gaunt Hound), `mob` (every swarm), `opportunist` (finishers),
 `bold` (bruisers and openers), `captain` (Hound-Keeper, Shoal Captain), `support` (Lake Elder),
-`kobold-guard` (Door Kobold).
+`kobold-guard` (Door Kobold); and the Marches' `herd` (floor 11; the herd of this stratum holds,
+bolts together and charges when cornered) and `lurk` (floor 13; the lurkers of the role list).
 
-### Body plans (2 new)
+### Body plans (1 new)
 
 | Plan | First appears | What it does and why |
 |---|---|---|
-| frog | 22 | long hind legs for the leap (mobility), body, head, a tongue slot, and folds of skin on the boss; the lizard plan has a tail and no leap |
 | tailed-quadruped | 21 | `quadruped` with a severable tail, for beaver, otter, mink, ermine, marten, fisher, fox and wolverine; the beaver's slap and the otter's slide are broken at the tail |
 
 Reused: `ox` (every rack-bearer, rack as horns), `quadruped` (wolves, cats, bears, badger), `giant`, `bird`,
 `serpent` (lamprey, leech, constrictor), `fish` (pike, burbot, shoal, salmon), `turtle` (crayfish,
 mussel and terrapin, as on floors 4 and 8), `insect` (beetle, moth, wasp, fly, centipede and the
-Doorstone), `spider`, `bat`, `burrower` (worms and the mole), `plant` (sundew), `humanoid` (fish-men and kobolds).
+Doorstone), `spider`, `bat`, `burrower` (worms and the mole), `plant` (sundew), `humanoid` (fish-men and kobolds),
+and the Marches' `amphibian` (floor 13) for the frogs and newts, with the Lake Frog's folds of skin left to its own card.
 
 ### Lineages for CASTLE.md §5 to add
 
