@@ -355,9 +355,9 @@ Design reasons the content does not state:
   guest's dish there. Pitch goes up one to seal the mouths of the jars of Collinia, whose water is everything it has, and down
   three to the boat slips of Kamthal on 71, where every house keeps a boat and caulks it each dry half-year. Charcoal goes up one
   to the lime kilns of Barkam, down one to the Forge on 73, which has no wood to spare, and down two to the stacks of
-  Dukhmalt when the teak charcoal of 71 runs short. The water of the Cold Mouths goes up four to Rahtala on 78, which holds water for two hundred and
-  feeds nine hundred, drawn into the clay jars that come up from Redwash on 42 and counted through the Jar Court of Collinia on the
-  way. What goes over the rim is not sold: the cones, and the husks and fish the Funnel gives back.
+  Dukhmalt when the teak charcoal of 71 runs short. Ham and beech charcoal go up four to Rahtala on 78, and so does the water of the Cold Mouths,
+  for a town of nine hundred on a floor that holds water for two hundred, drawn into the clay jars that come up from Redwash on 42
+  and counted through the Jar Court of Collinia on the way. What goes over the rim is not sold: the cones, and the husks and fish the Funnel gives back.
 - What Kamdet buys it buys from somewhere named. Black-sand steel comes up two from Dukhmalt, in bars, for halberd heads, pit
   tongs and the smith's nails. Dried fish, shrimp paste, honey, wax and tanned reptile hide come up one from the creeks of 73, the
   fish because the lords must buy it and the wax to seal the cut face of a ham. Rock salt comes up five from the Sands on 69, for

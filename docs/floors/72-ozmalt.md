@@ -350,14 +350,15 @@ Design reasons the content does not state:
 - The floor's trade is black-sand steel, volcanic glass, taro and pumice. Steel is the dear one: a bar of it is two floors'
   work, the sand of 72 on the teak charcoal of 71. It goes down one stair to the Edge Shop of Kamthal on 71, for the fellers'
   axe and adze edges; up one to Senumdi on 73, for hooks, collars and spear heads; up two to Kamdet on 74, for the smith's
-  halberd heads and the pit tongs; and up four to Kamarai on 76, for the guides' staff shoes and nails, with volcanic glass
-  for their knives. Chisels, picks and wedges of it go up three to Barkam on 75, where the quarry cuts white stone with
+  halberd heads and the pit tongs; up four to Kamarai on 76, for the guides' staff shoes and nails, with volcanic glass
+  for their knives, five to Umivo on 77, for spear heads and billhooks, with dried taro, and six to Rahtala on 78, for the tappers'
+  billhooks and the Beam's weights. Chisels, picks and wedges of it go up three to Barkam on 75, where the quarry cuts white stone with
   nothing else. Taro goes down one to Kamthal, which eats it in place of rice, and pumice with it, to rub teak smooth.
 - What the floor buys it buys from somewhere named. Teak charcoal comes up one stair from the Carriers' Yard at Kamthal on
   71, in baskets on the porters' backs, and beech charcoal comes down two from Kamdet on 74 when the teak runs short; it
   burns hotter and is dearer by two stairs. Lime comes down three from Barkam on 75, to flux the sand. Rice comes up
   sixty-two from the wet plots of Sazanka on 10, and is cooked for the sick-bed and for the seventh cake of the offering and
-  for nothing else. Rock salt comes up three from the Sands on 69, and lamp oil, the sesame of the oasis on 70, two, by
+  for nothing else. Aloe comes down six from Rahtala on 78, for the smelters' burns. Rock salt comes up three from the Sands on 69, and lamp oil, the sesame of the oasis on 70, two, by
   Kamthal. Plain cloth comes up eleven from the Row at Selmburg on 61 and heavy banner cloth six from the upper wards on 66.
   From Senumdi on 73 come down one tanned reptile hide, for the bellows and the smelters' aprons, with dried fish and shrimp
   paste for a floor that has nothing but taro, and beeswax, which the Bowl House buys to stop the hole worn through its bowl.
