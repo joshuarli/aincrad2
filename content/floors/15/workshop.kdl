@@ -1,0 +1,101 @@
+world {
+    material "Grey Comb" {
+        stock "fibre"
+        worth 52
+    }
+
+    material "Hornet Wing" {
+        stock "fibre"
+        worth 54
+    }
+
+    material "Adder Slough" {
+        stock "hide"
+        worth 56
+    }
+
+    material "Hawk Quill" {
+        stock "fibre"
+        worth 58
+    }
+
+    material "Harrier Feather" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Cinder Quill" {
+        stock "fibre"
+        worth 62
+    }
+
+    material "Funnel Silk" {
+        stock "fibre"
+        worth 64
+    }
+
+    material "Bell Silk" {
+        stock "fibre"
+        worth 66
+    }
+
+    material "Lurcher Pelt" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Smoke Turf" {
+        stock "wood"
+        worth 70
+    }
+
+    material "Beacon Pelt" {
+        stock "hide"
+        worth 72
+    }
+
+    material "Nest Chaff" {
+        stock "fibre"
+        worth 74
+    }
+
+    material "Skep Sting" {
+        stock "bone"
+        worth 104
+    }
+
+    material "Hornet Barb" {
+        stock "bone"
+        worth 112
+    }
+
+    material "Adder Fang" {
+        stock "bone"
+        worth 120
+    }
+
+    material "Coiler Skin" {
+        stock "hide"
+        worth 108
+    }
+
+    material "Coiler Gut" {
+        stock "fibre"
+        worth 116
+    }
+
+    material "Hawk Talon" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Funnel Fang" {
+        stock "bone"
+        worth 124
+    }
+
+    material "Lurcher Sinew" {
+        stock "fibre"
+        worth 132
+    }
+}

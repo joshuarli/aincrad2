@@ -1,0 +1,170 @@
+pack "world"
+
+floor-life "15" {
+    weather "clear" 330
+    weather "wind" 210
+    weather "overcast" 170
+    weather "heat" 110
+    weather "rain" 100
+    weather "fog" 80
+    weather-note "The light off the sooted roof is the colour of weak tea; the sand drinks every shower and lets it down to the pan, so the swells are dry by noon and every hollow between them stays wet."
+    scarce "wood"
+}
+
+location "Jessop's Green" {
+    kind "town"
+    safe #true
+    level-min 15
+    level-max 15
+    inn-price 2192
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Fenwick's Stone" {
+    kind "village"
+    safe #true
+    level-min 15
+    level-max 15
+    inn-price 2192
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+edge "floor-15-stair" {
+    from "The Cooling Floor"
+    to "Jessop's Green"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-15-stone-road" {
+    from "Jessop's Green"
+    to "Fenwick's Stone"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Jessop's Green" {
+    tavern "The Heather Copper"
+    describe "The copper the heath's ale is boiled in is built into the middle of the long room with its flue going up through the thatch, so that the room is warm from it all the year, and the ale is hung with ling bells in the copper where other floors use hops."
+    house-dish "Green Juniper Hare"
+    house-drink "Heather Copper Ale"
+    brewhouse #true
+    kitchen-fee 6
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Fenwick's Stone" {
+    tavern "The Brand Shed"
+    describe "The torches and the dry juniper for the cup of the Stone are racked under the roof the year round, and on the ridge above them a vane points down whichever length is next to burn."
+    house-dish "Fenwick Smoked Eel"
+    house-drink "Fenwick Birch Wine"
+    kitchen-fee 6
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "jessops-green-tavern" {
+    location "Jessop's Green"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Table Wine" price=40
+    stock "Heather Copper Ale" price=520
+}
+
+vendor "jessops-green-grocer" {
+    location "Jessop's Green"
+    smith #false
+    stock "Flour" price=10
+    stock "Salt" price=13
+    stock "Sugar" price=12
+    stock "Cooking Oil" price=12
+    stock "Vinegar" price=6
+    stock "Barley" price=7
+    stock "Leaven" price=5
+    stock "Black Pepper" price=14
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "jessops-green-smith" {
+    location "Jessop's Green"
+    smith #true
+}
+
+vendor "jessops-green-armorer" {
+    location "Jessop's Green"
+    smith #false
+}
+
+vendor "jessops-green-general" {
+    location "Jessop's Green"
+    smith #false
+    stock "Ling Draught" price=6576
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "jessops-green-apothecary" {
+    location "Jessop's Green"
+    smith #false
+}
+
+vendor "fenwicks-stone-tavern" {
+    location "Fenwick's Stone"
+    smith #false
+    stock "Small Beer" price=4
+    stock "Barley Ale" price=12
+    stock "Rough Cider" price=12
+    stock "Fenwick Birch Wine" price=760
+}
+
+vendor "fenwicks-stone-grocer" {
+    location "Fenwick's Stone"
+    smith #false
+    stock "Flour" price=11
+    stock "Salt" price=14
+    stock "Sugar" price=13
+    stock "Cooking Oil" price=13
+    stock "Vinegar" price=6
+    stock "Leaven" price=5
+    stock "Black Pepper" price=15
+    stock "Cabbage Seed" price=4
+    stock "Turnip Seed" price=3
+    stock "Seed Beans" price=5
+    stock "Sage Seed" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

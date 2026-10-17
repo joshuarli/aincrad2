@@ -1,0 +1,114 @@
+pack "world"
+
+dwelling "The Stack Lee Room" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 15200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room built into the end of the longest of the Green's straw stacks, where the skep-makers sit coiling straw in the lee all day, with a bench along the sod wall and the year's straw under the floor-boards for a bed."
+    drawback "No flame is allowed in or near a stack, so the room has no hearth, and the keeper of the Straw Barn takes a tenant's flint at the door and hands it back at light."
+}
+
+dwelling "The Besom Loft" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 18700
+    beds 2
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A loft over the besom-binders' shed, where birch cut from the hollow margins is hung on racks across the rafters to season, and every bundle is bound with a bramble strip before it goes down the stair."
+    drawback "In the weeks before the burn the binders start at first light and bind until dark, and the birch twigs shed into the bedding."
+}
+
+dwelling "The Copper Back Room" {
+    location "Jessop's Green"
+    rung "let-room"
+    rent-weekly 23400
+    beds 3
+    comfort 4
+    feature "larder"
+    furnish-slots 5
+    describe "The room behind the Heather Copper, with the copper's brick flue running up its inner wall so that it is warm on the coldest night, and a shelf cut into the same wall where bread and cheese keep from drying."
+    drawback "The copper is fired twice a week and the whole wall is too hot to lean on, and the steam of the ale comes through the plaster and sours the blankets."
+}
+
+dwelling "The Brand Rack Room" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 13300
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A narrow room over the torch rack of the Brand Shed, where the bundles of juniper for the cup stand in rows to dry, and the whole room smells of the pitch that weeps from them."
+    drawback "On the morning of the burn the keeper takes the torches down at first light, and the rack goes with a noise like a house falling."
+}
+
+dwelling "The Pine-Wright's Bunk" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 16800
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A plank room under the wrights' shed among the pines, where the floor's only timber is sawn and the bunks are cut from the offcuts, with a work bench along the wall that every tenant before had planed smooth."
+    drawback "Pine is felled only when a house needs it, and when it is, the saw starts at first light and goes on until the pine is down."
+}
+
+dwelling "The Ride-End Room" {
+    location "Fenwick's Stone"
+    rung "let-room"
+    rent-weekly 26100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "The last room on the last house at the head of the rides, with a window that looks down the length next to burn: the bare ride, the ling beside it in its three colours, and beyond the lengths the roof's brown stripes."
+    drawback "The landlady watches the vane and the sky before she goes to bed, and wakes the whole house on any night the wind sets down the length."
+}
+
+dwelling "The Honey House" {
+    location "Jessop's Green"
+    rung "lease"
+    rent-weekly 118000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A long house on the Green with a honey press in the back room and a rack along one wall where combs are hung to drain, a counter by the door for selling dark honey in the comb, and a kitchen at the back that smells of ling and wax."
+    drawback "The press weeps into every crack of the floor, the whole house is sticky from the sill up, and the wasps come in at the shutters on every warm afternoon."
+}
+
+dwelling "The Burn-Keeper's House" {
+    location "Fenwick's Stone"
+    rung "lease"
+    rent-weekly 104000
+    beds 4
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A pine-timbered house under the pines of the Stone, standing in its own ring of bare sand that is raked each spring, with a bench along the porch where besoms are bound and a curing rack under the eaves for hind and hare, and a walled plot behind where carlin peas and cabbage are grown."
+    drawback "Resin drips from the pines onto the roof and the rack, and the house must be raked clear of needles to the sand every week of the dry months or the keeper will not let anyone sleep in it."
+}
+
+dwelling "The Thatcher's Long House" {
+    location "Jessop's Green"
+    rung "deed"
+    price 10345000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "A long house sod-walled and thatched four feet deep with ling at the edge of the Green, with a yard where the loads of thatch are tied for the stair, a cellar dug into the cold sand under the kitchen, a walled plot behind where turnips, broad beans and cabbage are grown, and a window over the whole of the Green and the straw stacks."
+    drawback "The thatch is the heath's one stock and the house is its showpiece, so on the burn day the whole Green stands in the yard with besoms to see that no spark takes it, and no one asks them to leave."
+}
