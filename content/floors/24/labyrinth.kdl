@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 24 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Leaning Stack" {
+    entrance "floor-24-labyrinth-door"
+    level "The Leaning Stack" stair="floor-24-level-1-stair" difficulty=520 barred-by="The Reedback Turtle" {
+        describe "A pillar of pale reed-stone, light and drilled through with the round holes of stems, that dropped a hand's breadth into the soft bed one night and has leaned over the water since; the first hall is the Wet Stair, flooded to the knee, with three flights climbing out of it, two of them ending at landings bricked with reed-stone."
+        holds "The way on is the third flight, the only one whose treads are green with thread weed, because the seep from the Stack's heart comes down it."
+    }
+    level "The Landings" stair="floor-24-level-2-stair" difficulty=560 {
+        describe "Rings of landing stacked round an open well, every step whitewashed with grebe droppings and the whole stair tilted toward the lake, with the water standing in the lowest ring and the wet shining on the walls above it."
+        holds "The way on is behind the one landing that is clean, since the draught from the stair above keeps the grebes off it."
+    }
+    level "The Column Stair" stair="floor-24-level-3-stair" difficulty=600 {
+        describe "The top landings under the Reed Hall, where the floor is strewn with black six-sided stone, the broken ends of columns, and a hum comes out of the walls that is wind in stone with no wind in the tower; a lamb the size of a calf stands on the stair eating the moss on the column ends, with its left ear notched in a pattern that is not the island's."
+        holds "The way on is the stair the lamb stands on, which climbs between the hanging columns to the mat of the Reed Hall."
+    }
+}
+
+ground "The Outer Bay" {
+    is "open"
+    is "deep-water"
+    note "The planks of the quay give a hand's depth and are wet at the bottom of the step, the hulls ride bundle against bundle, and at the edge of the planks the water is a pace away and black beyond the depth of a man."
+}
+
+ground "The Cut Beds" {
+    is "narrow"
+    is "overlooked"
+    note "The stems stand taller than two men and the stubs left by the cutting are sharp at the ankle, so that nothing can be seen further than the next stook and anything in the standing reed sees the party before the party sees it."
+}
+
+ground "The Shaken Mat" {
+    is "loose-footing"
+    is "deep-water"
+    note "The mat bears a person who walks steadily and gives way under one who stops, and the water under it is deep and black, with the roots hanging into it like hair."
+}
+
+ground "Burn Foot" {
+    is "open"
+    is "loose-footing"
+    note "The grit is coarse as lentils and rolls under a boot with a hiss, and there is no cover on the shore but the willow thickets at the burns' mouths and the leaning pillar a bowshot east."
+}
+
+ground "Sunk Float" {
+    is "deep-water"
+    is "loose-footing"
+    note "The bank is the old floor of the float, rotted reed laid in crosswise courses under a hand of clear water, and a boot goes through it where the courses have parted."
+}
+
+ground "Flood Boat" {
+    is "heights"
+    is "loose-footing"
+    note "The scree above the shore is loose black stone and slides with every step, and the grey bundles of the boat are the only thing on the slope with any hold in it."
+}
+
+ground "The Leaning Stack" {
+    is "dark"
+    is "deep-water"
+}
+
+ground "The Landings" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Column Stair" {
+    is "heights"
+    is "loose-footing"
+}
+

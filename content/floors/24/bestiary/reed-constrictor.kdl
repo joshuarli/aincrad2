@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Reed Constrictor. A thick water snake of the beds that found a roof is warm and holds rats. It does not bite: it falls and coils.
+
+world {
+    monster "Reed Constrictor" {
+        level 27
+        col-min 34500
+        col-max 35600
+        drop "Constrictor Slough" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "reed-constrictor-thatch-sagging-over-the-fighter"
+    cue "reed-constrictor-coils-sliding-from-the-bundles"
+    cue "reed-constrictor-body-dropping-through-the-roof"
+    cue "reed-constrictor-coil-tightening-on-the-rack"
+
+    // It lets go of the bundles and falls on the fighter below, and the coils are round him before he has moved.
+    ability "reed-constrictor-roof-drop" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=108
+            }
+        }
+        telegraph at=0 cue="reed-constrictor-thatch-sagging-over-the-fighter" specificity=1
+        telegraph at=14 cue="reed-constrictor-coils-sliding-from-the-bundles" specificity=2
+        telegraph at=24 cue="reed-constrictor-body-dropping-through-the-roof" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The coils close on a fighter and draw tighter with every breath he takes, until there is no wind in him.
+    ability "reed-constrictor-rack-squeeze" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=60
+            }
+        }
+        telegraph at=0 cue="reed-constrictor-coil-tightening-on-the-rack" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "reed-constrictor-coils" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "reed-constrictor-roof-drop"
+        grants "reed-constrictor-rack-squeeze"
+    }
+
+    equipment "reed-constrictor-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // The thatch sags a hand's breadth where the body lies, so look up before you stand under a quay roof. The answer to the coil is to be out from under the drop.
+    species "reed-constrictor" body="serpent" doctrine="lurk" bulk=600 tags="serpent ambusher" mirrors-monster="Reed Constrictor" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 13
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "reed-constrictor-coils"
+        natural "reed-constrictor-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "reed-constrictor-thatch-sagging-over-the-fighter" "the thatch sagging a hand's breadth overhead"
+    term "cue" "reed-constrictor-coils-sliding-from-the-bundles" "coils sliding out of the reed bundles"
+    term "cue" "reed-constrictor-body-dropping-through-the-roof" "a thick body dropping through the thatch"
+    term "cue" "reed-constrictor-coil-tightening-on-the-rack" "a coil tightening on the rack"
+    term "ability" "reed-constrictor-roof-drop" "roof drop"
+    term "ability" "reed-constrictor-rack-squeeze" "rack squeeze"
+    term "equipment" "reed-constrictor-coils" "coils"
+    term "species" "reed-constrictor" "reed constrictor" plural="reed constrictors"
+}

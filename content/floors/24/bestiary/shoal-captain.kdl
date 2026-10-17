@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Shoal Captain. The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The rest of his shoal strike on the beat.
+
+world {
+    monster "Shoal Captain" {
+        level 27
+        col-min 37000
+        col-max 41000
+        drop "Drumhead Skin" chance=600 quantity=1
+        drop "Willow Drum Frame" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "shoal-captain-drumstick-lifting-clear-of-the-skin"
+    cue "shoal-captain-drum-held-silent"
+    cue "shoal-captain-stick-coming-down-on-the-head"
+    cue "shoal-captain-first-beat-on-the-drum"
+
+    // He holds the beat a moment longer than the count and brings the drumstick down on a head.
+    ability "shoal-captain-skull-crack" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=15
+            }
+        }
+        telegraph at=0 cue="shoal-captain-drumstick-lifting-clear-of-the-skin" specificity=1
+        telegraph at=14 cue="shoal-captain-drum-held-silent" specificity=2
+        telegraph at=24 cue="shoal-captain-stick-coming-down-on-the-head" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He beats the count on the drum-skin and the blows of his shoal come quicker for it.
+    ability "shoal-captain-count-beat" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=10 resolve=1 recovery=22
+        cost stamina=6
+        effect "apply-status" "hasted" ticks=100 who="actor"
+        telegraph at=0 cue="shoal-captain-first-beat-on-the-drum" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "shoal-captain-drumstick" slot="jaws" natural=#true {
+        weapon family="drumstick" power=5 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "shoal-captain-skull-crack"
+        grants "shoal-captain-count-beat"
+    }
+
+    equipment "shoal-captain-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // His drum gives the count of the raid, so watch the stick and not the spears. When he falls the shoal scatters, each for the nearest water.
+    species "shoal-captain" body="humanoid" doctrine="captain" bulk=1000 tags="humanoid elite" mirrors-monster="Shoal Captain" {
+        attribute "might" 15
+        attribute "agility" 12
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        natural "shoal-captain-drumstick"
+        natural "shoal-captain-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "shoal-captain-drumstick-lifting-clear-of-the-skin" "the drumstick lifting clear of the drum-skin"
+    term "cue" "shoal-captain-drum-held-silent" "the drum held silent between two beats"
+    term "cue" "shoal-captain-stick-coming-down-on-the-head" "the stick coming down on a fighter's head"
+    term "cue" "shoal-captain-first-beat-on-the-drum" "the first beat on the drum-skin"
+    term "ability" "shoal-captain-skull-crack" "skull crack"
+    term "ability" "shoal-captain-count-beat" "count beat"
+    term "equipment" "shoal-captain-drumstick" "drumstick"
+    term "species" "shoal-captain" "shoal captain" plural="shoal captains"
+}

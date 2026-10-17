@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 24: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A two-barbed iron head forged at Holdweir, where the weirs make steel, and carried up the stair finished; it is socketed on a shaft of burn willow and lashed with a double turn of reed cord, because Panareze has no forge, and a head that breaks goes back down the stair to be forged again.
+    item "Holdweir Fish Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 20700
+        sell-price 6900
+    }
+
+    // A pole of burn willow with an iron hook and a spike at the end, kept on every hull to fend the quay off and to fish a coil of rope out of the water; at the Last Lamp it is also what keeps a swimmer's hand off the planks.
+    item "Quay Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 21100
+        sell-price 7033
+    }
+
+    // A bow of burn willow strung with twisted reed fibre and drawn light, for the coots in the margins and the geese on the flats, with a quiver of reed arrows fletched with coot feathers and pointed with splinters of bone.
+    item "Willow Fowling Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 342
+        buy-price 21500
+        sell-price 7167
+    }
+
+    // A plain straight sword forged below and brought up the stair in a porter's pack, with a pinch of salt in the sheath against the wet; nobody on the island has a use for one, there are few of them, and the buyer is told to keep it out of the spray.
+    item "Stair-Carried Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 21900
+        sell-price 7300
+    }
+
+    // A narrow knife with a handle of sturgeon bone, kept at the Gutting Steps to open the catch and send the offal into the water; the blade is worn thin from a lifetime on quay-sand and is whetted again every dawn.
+    item "Steps Gutting Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 22300
+        sell-price 7433
+    }
+
+    // The hooked blade the reed is cut with in the last weeks of winter, hung on a short willow handle worn dark where the thumb goes; it draws a stem to the stook, and it draws a shield arm off its line the same way.
+    item "Stook Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 22700
+        sell-price 7567
+    }
+
+    // A maul made from the butt of a window pole, the head as heavy as a ham and hooped with reed cord, that drives the posts of the Racks into the bed and stuns a sturgeon on the Gutting Steps with the same swing.
+    item "Rack-Post Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 23100
+        sell-price 7700
+    }
+
+    // A short club of burn willow with a lump of reed-stone bound into the head in a net of sturgeon-skin, used to quiet a sturgeon before it is gutted; the grain is driven in so hard that it rings on a skull as it rings on a scute.
+    item "Sturgeon Club" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 23500
+        sell-price 7833
+    }
+
+    // A cord cut from the dried tongue of a frog the size of a boat, a pace and a half long and stiff as a rope of horn, with a lump of the Stack's reed-stone knotted into the end of it; it swings wide and heavy, and it hits where it lands.
+    item "Tongue-Cord Flail" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "flail"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 46200
+    }
+
+    // A scute from the rim of the shell, cut round with the reed still growing from it and bound on an oak hoop that came up the stair, so that the green stems stand up over the edge like a fringe; it takes a beak on the reed and the bone together, and the reed is the part that does not break.
+    item "Reedback Scute Targe" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "shield"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 29800
+    }
+
+    // Bracers of sturgeon skin tanned in lamp oil, yellow-brown, tough and shedding water, with a row of the fish's bone scutes left standing on the outer face; they lace to the forearm with a thong of the same hide and smell of smelt whenever it rains.
+    item "Scute-Studded Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 71400
+        sell-price 23800
+    }
+
+    // Gaiters of oiled sturgeon hide laced over a wrap of beaten reed from the knee to the ankle, which keeps the black grit out of a boot and turns the edge of a wet reed stub; the reed is renewed with the island's floor each spring.
+    item "Lashed-Reed Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 78600
+        sell-price 26200
+    }
+
+}
+
+battle {
+    equipment "holdweir-fish-spear" slot="main-hand" integrity=350 encumbrance=9 mirrors-item="Holdweir Fish Spear" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=160 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "quay-boat-hook" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Quay Boat-Hook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "willow-fowling-bow" slot="main-hand" integrity=342 encumbrance=6 mirrors-item="Willow Fowling Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "stair-carried-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Stair-Carried Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "steps-gutting-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Steps Gutting Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "stook-billhook" slot="main-hand" integrity=358 encumbrance=4 tags="able-to-parry" mirrors-item="Stook Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=100 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "rack-post-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Rack-Post Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "sturgeon-club" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Sturgeon Club" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "tongue-cord-flail" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Tongue-Cord Flail" {
+        weapon family="flail" power=35 channel="blunt" penetration=220 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "reedback-scute-targe" slot="off-hand" integrity=440 encumbrance=7 mirrors-item="Reedback Scute Targe" {
+        armor layer=1 {
+            covers "arm" 420
+            covers "torso" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "scute-studded-bracers" slot="arms" integrity=400 encumbrance=3 mirrors-item="Scute-Studded Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "lashed-reed-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Lashed-Reed Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "holdweir-fish-spear" "Holdweir Fish Spear"
+    term "equipment" "quay-boat-hook" "Quay Boat-Hook"
+    term "equipment" "willow-fowling-bow" "Willow Fowling Bow"
+    term "equipment" "stair-carried-sword" "Stair-Carried Sword"
+    term "equipment" "steps-gutting-knife" "Steps Gutting Knife"
+    term "equipment" "stook-billhook" "Stook Billhook"
+    term "equipment" "rack-post-maul" "Rack-Post Maul"
+    term "equipment" "sturgeon-club" "Sturgeon Club"
+    term "equipment" "tongue-cord-flail" "Tongue-Cord Flail"
+    term "equipment" "reedback-scute-targe" "Reedback Scute Targe"
+    term "equipment" "scute-studded-bracers" "Scute-Studded Bracers"
+    term "equipment" "lashed-reed-gaiters" "Lashed-Reed Gaiters"
+}

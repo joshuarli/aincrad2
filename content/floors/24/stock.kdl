@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 24 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "panareze-apothecary" {
+    stock "Smelt-Oil Dressing" price=7400
+    stock "Silverside Broth" price=9800
+    stock "Dried Bitter Antidote" price=12100
+    stock "Quay Cordial" price=13400
+    stock "Drift Cast Net" price=7900
+    stock "Scum-Bead Phial" price=9100
+}
+
+shelf "panareze-armorer" {
+    stock "Scute-Studded Bracers" price=71400
+    stock "Lashed-Reed Gaiters" price=78600
+}
+
+shelf "panareze-smith" {
+    stock "Holdweir Fish Spear" price=20700
+    stock "Quay Boat-Hook" price=21100
+    stock "Willow Fowling Bow" price=21500
+    stock "Stair-Carried Sword" price=21900
+    stock "Steps Gutting Knife" price=22300
+    stock "Stook Billhook" price=22700
+    stock "Rack-Post Maul" price=23100
+    stock "Sturgeon Club" price=23500
+}
+

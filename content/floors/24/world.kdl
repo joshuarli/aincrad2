@@ -1,0 +1,318 @@
+pack "world"
+
+// Imported from content cards.
+
+// The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Brim in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Brim shows as a bright line at the far end of the bay.
+location "The Outer Bay" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Outer Bay"
+}
+
+// The east bank of the bay, where the island cuts its reed in the last weeks of winter: the stooks stand yellow on the quay side, the stubs show sharp through the shallows between the cut ends, and the stems that stand are bent and stripped on the island's side and as tall as two men on the other.
+location "The Cut Beds" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cut Beds"
+}
+
+// The quaking mat south of the west beds, roots and reed laid on the water by the lake itself, which bears a person who walks steadily and gives way under one who stops; every step sends a ring of shivering across the surface, and on the west side the beds stand in a wall.
+location "The Shaken Mat" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Shaken Mat"
+}
+
+// The fan of black grit on the north shore where the burns come over the cliff in thin falls, white for the first hundred paces and a haze for the last, and run a hundred paces into the lake: the grit rolls under a boot with a hiss, the rotted piles of First Landing stand in the shallows, the reed-stone quay of Second Landing is a bowshot east along the shore and the Leaning Stack leans over the water beyond it.
+location "Burn Foot" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Burn Foot"
+}
+
+// A shallow bank in the open lake, half a day by boat from the island, where a float broke from the town in its first week, ran aground and sank under its own weight: the water over it is clear to the old reed floor, and the boats that fish it do not say where it is.
+location "Sunk Float" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Sunk Float"
+}
+
+// A reed boat lying bottom up on the scree east of the burn foot, forty paces above the shore, where the flood that swamped First Landing left it: the bundles are grey and rotted at the stern, the porters use it as a mark, and nobody sleeps under it.
+location "Flood Boat" {
+    kind "field"
+    safe #false
+    level-min 26
+    level-max 27
+    hidden #true
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Flood Boat"
+}
+
+// The top of the Leaning Stack: a round hall floored with a mat of reed over the deep water of the Stack's throat and roofed with the underside of the floor above, where pale stone ends in black column-ends that hang like teeth; the mat is laid crosswise except along one strip, and in the middle it is cut open in a round hole where the throat comes up.
+location "The Reed Hall" {
+    kind "boss"
+    safe #false
+    level-min 27
+    level-max 27
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A pillar of pale reed-stone, light and drilled through with the round holes of stems, that dropped a hand's breadth into the soft bed one night and has leaned over the water since; the first hall is the Wet Stair, flooded to the knee, with three flights climbing out of it, two of them ending at landings bricked with reed-stone.
+location "The Leaning Stack" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Leaning Stack"
+}
+
+// Rings of landing stacked round an open well, every step whitewashed with grebe droppings and the whole stair tilted toward the lake, with the water standing in the lowest ring and the wet shining on the walls above it.
+location "The Landings" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Landings"
+}
+
+// The top landings under the Reed Hall, where the floor is strewn with black six-sided stone, the broken ends of columns, and a hum comes out of the walls that is wind in stone with no wind in the tower; a lamb the size of a calf stands on the stair eating the moss on the column ends, with its left ear notched in a pattern that is not the island's.
+location "The Column Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 26
+    level-max 27
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Column Stair"
+}
+
+edge "floor-24-route-0" {
+    from "Panareze"
+    to "The Outer Bay"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-1" {
+    from "Parted Float"
+    to "The Outer Bay"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-2" {
+    from "The Cut Beds"
+    to "The Outer Bay"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-3" {
+    from "The Outer Bay"
+    to "The Shaken Mat"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-4" {
+    from "Sunk Float"
+    to "The Outer Bay"
+    minutes 180
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-24-route-5" {
+    from "Panareze"
+    to "The Cut Beds"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-6" {
+    from "Burn Foot"
+    to "The Shaken Mat"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-7" {
+    from "Burn Foot"
+    to "Panareze"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-route-8" {
+    from "Burn Foot"
+    to "Flood Boat"
+    minutes 20
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-24-labyrinth-door" {
+    from "Burn Foot"
+    to "The Leaning Stack"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-level-1-stair" {
+    from "The Landings"
+    to "The Leaning Stack"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-24-level-2-stair" {
+    from "The Column Stair"
+    to "The Landings"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-24-level-3-stair" {
+    from "The Column Stair"
+    to "The Reed Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Outer Bay" {
+    group "Lake Diver" count=1 weight=20
+    group "Lake Diver" count=2 weight=10
+    group "Net Cormorant" count=1 weight=16
+    group "Net Cormorant" count=2 weight=8
+    group "Lake Grebe" count=1 weight=25
+    group "Reed Constrictor" count=1 weight=20
+}
+
+encounter-table "The Cut Beds" {
+    group "Quay Raider" count=2 weight=23
+    group "Quay Raider" count=3 weight=11
+    group "Lake Elder" count=1 weight=15
+    group "Shoal Captain" count=1 weight=15
+    group "Float Hunter" count=1 weight=23
+    group "Float Hunter" count=2 weight=11
+}
+
+encounter-table "The Shaken Mat" {
+    group "Float Hunter" count=1 weight=16
+    group "Float Hunter" count=2 weight=8
+    group "Rootcutter Crab" count=1 weight=20
+    group "Rootcutter Crab" count=2 weight=10
+    group "Tongue Frog" count=1 weight=16
+    group "Tongue Frog" count=2 weight=8
+    group "Spiny Shoal" count=1 weight=20
+}
+
+encounter-table "Burn Foot" {
+    group "Basin Turtle" count=1 weight=23
+    group "Basin Turtle" count=2 weight=11
+    group "Shore Caracara" count=2 weight=30
+    group "Quay Raider" count=2 weight=13
+    group "Quay Raider" count=3 weight=6
+    group "Lake Elder" count=1 weight=15
+}
+
+encounter-table "Sunk Float" {
+    group "Lake Diver" count=1 weight=20
+    group "Lake Diver" count=2 weight=10
+    group "Spiny Shoal" count=1 weight=25
+    group "Shoal Captain" count=1 weight=15
+    group "Net Cormorant" count=1 weight=20
+    group "Net Cormorant" count=2 weight=10
+}
+
+encounter-table "Flood Boat" {
+    group "Shore Caracara" count=2 weight=35
+    group "Basin Turtle" count=1 weight=30
+    group "Reed Constrictor" count=1 weight=20
+    group "Tongue Frog" count=1 weight=10
+    group "Tongue Frog" count=2 weight=5
+}
+
+encounter-table "The Leaning Stack" {
+    group "Spiny Shoal" count=1 weight=26
+    group "Spiny Shoal" count=2 weight=13
+    group "Rootcutter Crab" count=1 weight=30
+    group "Tongue Frog" count=1 weight=20
+    group "Tongue Frog" count=2 weight=10
+}
+
+encounter-table "The Landings" {
+    group "Lake Grebe" count=1 weight=26
+    group "Lake Grebe" count=2 weight=13
+    group "Reed Constrictor" count=1 weight=25
+    group "Net Cormorant" count=1 weight=20
+    group "Shore Caracara" count=2 weight=15
+}
+
+encounter-table "The Column Stair" {
+    group "Tongue Frog" count=1 weight=20
+    group "Tongue Frog" count=2 weight=10
+    group "Rootcutter Crab" count=1 weight=20
+    group "Rootcutter Crab" count=2 weight=10
+    group "Lake Grebe" count=1 weight=20
+    group "Reed Constrictor" count=1 weight=20
+}
+
