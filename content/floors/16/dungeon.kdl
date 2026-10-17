@@ -125,7 +125,7 @@ chance-at "Tasker's Mills" {
 }
 
 chance-at "Pargeter's Floor" {
-    happens "spring" odds=30
+    happens "wounded-stranger" odds=30
     happens "cache" odds=25
 }
 
