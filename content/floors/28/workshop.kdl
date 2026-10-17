@@ -104,6 +104,36 @@ world {
         worth 220
     }
 
+    key "Sod Worm's Head Plate" {
+        from how="boss-part" id="The Sod Worm"
+        harvest part="snout" state="broken"
+        chance 1000
+    }
+
+    key "Greymantle's Mantle-Tuft" {
+        from how="boss-part" id="Greymantle The Wind Wolf"
+        harvest part="right-foreleg" state="broken"
+        chance 1000
+    }
+
+    key "Cull Wolf's First Fang" {
+        from how="drop" id="Cull Wolf"
+        harvest part="head" state="broken"
+        chance 350
+    }
+
+    key "Saker's Flight Feather" {
+        from how="drop" id="Saker Falcon"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    key "Bustard's Wing Quill" {
+        from how="drop" id="Plain Bustard"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
     item "Rope-Eye Loop-Pole" {
         rarity "common"
         kind "weapon"

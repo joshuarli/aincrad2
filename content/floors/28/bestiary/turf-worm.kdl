@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Turf Worm. A grey worm as long as a man and as thick as a horse's neck that lies under the sod and feels the weight of a step. It erupts under boots and hooves and goes back down.
+
+world {
+    monster "Turf Worm" {
+        level 32
+        col-min 43500
+        col-max 45500
+        drop "Worm Hide Ring" chance=500 quantity=1
+        drop "Worm Grit Plate" chance=180 quantity=1
+    }
+}
+
+battle {
+    cue "turf-worm-tussocks-shivering-without-wind"
+    cue "turf-worm-turf-swelling-under-a-boot"
+    cue "turf-worm-sod-splitting"
+    cue "turf-worm-ground-rippling-outward"
+
+    // The worm comes up through the sod under one fighter's boots in a single heave, and goes back down before the rank can close on it.
+    ability "turf-worm-boot-felt-eruption" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=135
+            }
+        }
+        telegraph at=0 cue="turf-worm-tussocks-shivering-without-wind" specificity=1
+        telegraph at=18 cue="turf-worm-turf-swelling-under-a-boot" specificity=2
+        telegraph at=26 cue="turf-worm-sod-splitting" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The worm's body rolls under the turf in a ring and lifts everything on it a hand's breadth.
+    ability "turf-worm-sod-heave" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=30
+            }
+        }
+        telegraph at=0 cue="turf-worm-tussocks-shivering-without-wind" specificity=1
+        telegraph at=14 cue="turf-worm-ground-rippling-outward" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "turf-worm-maw" slot="jaws" natural=#true {
+        weapon family="turf-worm-maw" power=5 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "turf-worm-boot-felt-eruption"
+        grants "turf-worm-sod-heave"
+    }
+
+    equipment "turf-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // A patch of tussocks shivering without wind, a shield's width across, is where it is. After the eruption comes a ripple outward in a ring: that is the sweep, so do not stand shoulder to shoulder on it.
+    species "turf-worm" body="burrower" doctrine="lurk" bulk=1800 tags="burrower ambusher" mirrors-monster="Turf Worm" {
+        attribute "might" 16
+        attribute "agility" 10
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "turf-worm-maw"
+        natural "turf-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "turf-worm-tussocks-shivering-without-wind" "a patch of tussocks a shield wide shivering in no wind"
+    term "cue" "turf-worm-turf-swelling-under-a-boot" "the turf swelling under one fighter's boots"
+    term "cue" "turf-worm-sod-splitting" "the sod splitting along a seam"
+    term "cue" "turf-worm-ground-rippling-outward" "the ground rippling outward in a ring"
+    term "ability" "turf-worm-boot-felt-eruption" "boot-felt eruption"
+    term "ability" "turf-worm-sod-heave" "sod heave"
+    term "equipment" "turf-worm-maw" "maw"
+    term "species" "turf-worm" "turf worm" plural="turf worms"
+}

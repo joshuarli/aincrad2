@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Turf Wasp. A wasp that has no tree to hang its nest from and nests in a hole in the sod, a ring of bare ground a hand wide with a chimney of chewed grass that a hoof breaks. A horse that is stung bolts.
+
+world {
+    monster "Turf Wasp" {
+        level 31
+        col-min 41700
+        col-max 43500
+        drop "Wasp Nest Paper" chance=600 quantity=1
+        drop "Wasp Chimney Husk" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "turf-wasp-chimney-of-chewed-grass-breaking"
+    cue "turf-wasp-dark-cloud-lifting-from-the-hole"
+    cue "turf-wasp-cloud-streaming-at-the-nearest"
+
+    // Forty wasps rise from the hole at once and go for the nearest of the party, each sting a small dose of venom.
+    ability "turf-wasp-forty-rise" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=140
+            }
+        }
+        telegraph at=0 cue="turf-wasp-chimney-of-chewed-grass-breaking" specificity=1
+        telegraph at=12 cue="turf-wasp-dark-cloud-lifting-from-the-hole" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // The whole cloud goes for the nearest fighter in one rush and drives him back off his feet before the stings begin.
+    ability "turf-wasp-nearest-animal-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "off-balance" ticks=80
+            }
+        }
+        telegraph at=0 cue="turf-wasp-chimney-of-chewed-grass-breaking" specificity=1
+        telegraph at=14 cue="turf-wasp-cloud-streaming-at-the-nearest" specificity=2
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "turf-wasp-stings" slot="natural" natural=#true {
+        weapon family="turf-stings" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "turf-wasp-forty-rise"
+        grants "turf-wasp-nearest-animal-rush"
+    }
+
+    equipment "turf-wasp-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // Keep ten paces from a bare ring with a grass chimney and they do not rise. If they do, clear them with a sweeping blow rather than one at a time, and have the antidote ready for the venom.
+    species "turf-wasp" body="swarm" doctrine="mob" bulk=300 tags="insect swarm swarm" mirrors-monster="Turf Wasp" {
+        attribute "might" 7
+        attribute "agility" 17
+        attribute "endurance" 8
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "turf-wasp-stings"
+        natural "turf-wasp-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "turf-wasp-chimney-of-chewed-grass-breaking" "a chimney of chewed grass breaking at the top of a ring of bare ground"
+    term "cue" "turf-wasp-dark-cloud-lifting-from-the-hole" "a dark cloud lifting from the hole"
+    term "cue" "turf-wasp-cloud-streaming-at-the-nearest" "the cloud streaming at the nearest of the party"
+    term "ability" "turf-wasp-forty-rise" "forty rise"
+    term "ability" "turf-wasp-nearest-animal-rush" "nearest-animal rush"
+    term "equipment" "turf-wasp-stings" "stings"
+    term "species" "turf-wasp" "turf wasp" plural="turf wasps"
+}

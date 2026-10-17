@@ -9,6 +9,9 @@ floor-life "28" {
     weather "heat" 40
     weather-note "The wind off the rim crosses ten kilometres of feather-grass without a pause and the grass answers it with one long dry hush, so the weather of the plain is the wind's strength and the light it brings in sideways, every tussock casting its shadow toward the core; rain falls only under the brown stain of the ceiling near the Fall, in the spring gales strands of grey beard lichen drive south over the tussocks and hang on every blade, and in the one lapse of the wind, the length of a breath, the herds lift their heads."
     scarce "wood"
+    tempering-key "Sod Worm's Head Plate"
+    tempering-key "Greymantle's Mantle-Tuft"
+    tempering-key "Cull Wolf's First Fang"
 }
 
 location "Quarrel Ford" {
@@ -78,6 +81,18 @@ town "Bitter Well" {
     grocer-lacks "Milk"
     grocer-lacks "Butter"
     grocer-lacks "Eggs"
+}
+
+vista "The Last Yurt" {
+    location "The East Grass"
+    describe "Behind the outermost felt tent of the plain the sod ends in a lip of pale rock, and past the hobbled horses and the door a person can sit with the feet over the air while the castle's flank goes down in front, grey and ribbed, to the cloud. At first light the herd bedded on the last hundred paces of grass breathes out, and a thousand plumes stand still in the level sun until the whole edge of the plain is smoking gold."
+    best-at "dawn"
+}
+
+vista "The Long Shadows" {
+    location "The Bends"
+    describe "In the first and last hours the sun comes in sideways across ten kilometres of grass, every tussock throws a thin shadow toward the core, and the hollow of an old river loop, white with its crust of salt, lies striped like a pelt with the sun standing in the grass between the stripes."
+    best-at "sunset"
 }
 
 errand "horsehair-for-the-rope-walk" {

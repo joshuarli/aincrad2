@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Burrow Suslik. A ground squirrel the colour of the plain whose holes pit the grass, each as wide as a fist; it stands up by a hole as stiff as a stake, and a foot that goes into the next hole goes to the knee while the suslik in it bites the ankle.
+
+world {
+    monster "Burrow Suslik" {
+        level 31
+        col-min 41700
+        col-max 43500
+        drop "Suslik Pelt" chance=640 quantity=1
+    }
+}
+
+battle {
+    cue "burrow-suslik-stake-still-by-the-hole"
+    cue "burrow-suslik-head-dipping-to-the-boot"
+    cue "burrow-suslik-whistle-from-the-next-hole"
+
+    // The teeth set in the ankle of a fighter whose foot has gone into the hole, and the suslik does not let go of it.
+    ability "burrow-suslik-held-ankle-bite" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=64
+                effect "apply-status" "bleeding" ticks=70
+            }
+        }
+        telegraph at=0 cue="burrow-suslik-stake-still-by-the-hole" specificity=1
+        telegraph at=11 cue="burrow-suslik-head-dipping-to-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // A second bite from the hole beside the first, at whichever ankle has come into the party's line.
+    ability "burrow-suslik-next-hole-snap" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=1 recovery=18
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="burrow-suslik-stake-still-by-the-hole" specificity=1
+        telegraph at=6 cue="burrow-suslik-whistle-from-the-next-hole" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "burrow-suslik-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "burrow-suslik-held-ankle-bite"
+        grants "burrow-suslik-next-hole-snap"
+    }
+
+    equipment "burrow-suslik-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A stake that was not there a moment ago is a suslik. Watch where you put your feet: a held ankle is a bitten one, and a second hole gives a second bite.
+    species "burrow-suslik" body="quadruped" doctrine="lurk" bulk=120 tags="beast quadruped ambusher" mirrors-monster="Burrow Suslik" {
+        attribute "might" 9
+        attribute "agility" 14
+        attribute "endurance" 9
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "burrow-suslik-teeth"
+        natural "burrow-suslik-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "burrow-suslik-stake-still-by-the-hole" "a small grey shape standing stiff as a stake beside a hole"
+    term "cue" "burrow-suslik-head-dipping-to-the-boot" "the head dipping toward the boot that is in the hole"
+    term "cue" "burrow-suslik-whistle-from-the-next-hole" "a thin whistle from the next hole along"
+    term "ability" "burrow-suslik-held-ankle-bite" "held-ankle bite"
+    term "ability" "burrow-suslik-next-hole-snap" "next-hole snap"
+    term "equipment" "burrow-suslik-teeth" "teeth"
+    term "species" "burrow-suslik" "burrow suslik" plural="burrow susliks"
+}

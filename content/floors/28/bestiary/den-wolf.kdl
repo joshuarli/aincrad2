@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Den Wolf. A she-wolf at an earth dug into a bank of dry rock in the weeks of the whelping, thin from nursing and fiercer than anything else on the plain. The crust of whelp-hair at the mouth of the hole is the only warning, and a party that has seen it has been seen.
+
+world {
+    monster "Den Wolf" {
+        level 32
+        col-min 43500
+        col-max 45500
+        drop "Whelp Hair" chance=600 quantity=1
+        drop "Den Wolf Dewclaw" chance=260 quantity=1
+    }
+}
+
+battle {
+    cue "den-wolf-head-low-at-the-hole-mouth"
+    cue "den-wolf-haunches-driving-from-the-hole"
+    cue "den-wolf-lips-drawn-off-the-whole-jaw"
+    cue "den-wolf-hackles-up-the-whole-back"
+    cue "den-wolf-body-turning-across-the-hole"
+
+    // She comes out of the mouth of the earth in one lunge at whoever has stood nearest the whelps, and is back across the hole before the others reach it.
+    ability "den-wolf-earth-mouth-lunge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=38
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=108
+            }
+        }
+        telegraph at=0 cue="den-wolf-head-low-at-the-hole-mouth" specificity=1
+        telegraph at=14 cue="den-wolf-haunches-driving-from-the-hole" specificity=2
+        telegraph at=20 cue="den-wolf-lips-drawn-off-the-whole-jaw" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // She swings across the mouth of the earth with the whole length of her body and rakes everyone who stands in reach of it.
+    ability "den-wolf-whelp-guard-sweep" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="slash" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="den-wolf-hackles-up-the-whole-back" specificity=1
+        telegraph at=12 cue="den-wolf-body-turning-across-the-hole" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "den-wolf-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "den-wolf-earth-mouth-lunge"
+        grants "den-wolf-whelp-guard-sweep"
+    }
+
+    equipment "den-wolf-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Stay out of reach of the hole and she stays in it: she fights at its mouth and nowhere else, so a party that backs off has ended the fight. Inside her reach she lunges at the worst of the party and sweeps the whole rank if two stand close.
+    species "den-wolf" body="quadruped" doctrine="warden" bulk=700 tags="beast quadruped guardian" mirrors-monster="Den Wolf" {
+        attribute "might" 14
+        attribute "agility" 14
+        attribute "endurance" 15
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 17
+        gauges "blood" "stamina" "shock" "poise"
+        natural "den-wolf-jaws"
+        natural "den-wolf-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "den-wolf-head-low-at-the-hole-mouth" "the head carried low across the mouth of the hole"
+    term "cue" "den-wolf-haunches-driving-from-the-hole" "the haunches driving back against the lip of the earth"
+    term "cue" "den-wolf-lips-drawn-off-the-whole-jaw" "the lips drawn back over the whole jaw"
+    term "cue" "den-wolf-hackles-up-the-whole-back" "the hackles rising along the whole of the back"
+    term "cue" "den-wolf-body-turning-across-the-hole" "the body turning broadside across the hole"
+    term "ability" "den-wolf-earth-mouth-lunge" "earth-mouth lunge"
+    term "ability" "den-wolf-whelp-guard-sweep" "whelp-guard sweep"
+    term "equipment" "den-wolf-jaws" "jaws"
+    term "species" "den-wolf" "den wolf" plural="den wolves"
+}
