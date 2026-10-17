@@ -224,9 +224,9 @@ The brine has a pink bloom of its own, a film that feeds the Pan Mullet, and the
 small shells of the clay. The Pan Bass eats the mullet and the flounder, and the **Tallyscale** eats as the bass does,
 larger. The Door Eel eats the roach and the dead, and the Pile Perch the roach and the young eels. The Step Roach is
 eaten by everything. **Step crabs**, green and hand-wide, live on the water-stairs, eat the wrack, the mussels and the
-dead, and are eaten by the Door Eel, the Bridge Turtle and the fish-men. In the Fall Pool the Gilt Carp eat what the
-Fall brings, seed and petal and leaf, for the gardens above kept carp in their ponds and some came over; the **Gilt
-Dowager** is one of them grown old, and the Fall Dace eat the drift and the carp's young. The **Roof Pigeon** roosts
+dead, and are eaten by the Door Eel, the Bridge Turtle and the fish-men. In the Fall Pool the Gilt Carp, the Mirror Carp of
+the Mirror on 64 come over the lip with the Cascade and gone gilt in the Pool, eat what the Fall brings, seed and petal and
+leaf; the **Gilt Dowager** is one of them grown old, and the Fall Dace eat the drift and the carp's young. The **Roof Pigeon** roosts
 in the lofts and sheds and eats the seed of the wort and the beet and the crumbs of the Stair. The **Pan Teal** come
 over the rim in the cold months and feed on the ribbon weed seed of the Flats.
 
@@ -379,7 +379,7 @@ Design reasons the content does not state:
   are the dear things: a blowpipe, a boat's timbers and a rope-chest are handed down.
 - Wood is scarce, and the content marks it so. Gutter Box, a bush a thumb thick, is cut by stint and is the floor's
   handles and pegs; Pile Alder is taken only from a house nobody holds. The furnaces burn reed and the lamps eel oil.
-  The shop's weapons are the country: the boathook, the eel leister, the caulking mallet, the gutting knife and the
+  The shop's weapons are the country: the Reach boathook, the eel leister, the caulking mallet, the gutting knife and the
   flail. Armour is the oiled sailcloth jerkin, the bead jack (a canvas coat sewn with rows of beads), eel-skin
   gauntlets and boots, and a buckler of turtle scute.
 - The cooks have smoked eel, soft crab fried in eel fat, steamed mussels, mullet baked in salt, teal and pigeon on a
