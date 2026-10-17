@@ -127,7 +127,7 @@ The Shed keeps its week on **Whiting Day**, the day the benches are set with the
 for the last polish. A blade hung on the Out-Rack before the first light on Whiting Day is polished by dusk and costs
 nothing; a blade hung the day after waits for the next Whiting Day and pays the bench-week.
 
-**The Straw Loft** is the inn, the loft over the Shed, whose floor is the Shed's warm air: beds in frames of lathes with ticks
+**The Shed Loft** is the inn, the loft over the Shed, whose floor is the Shed's warm air: beds in frames of lathes with ticks
 stuffed with ice-house straw, cut and dried, and under-sheets of vicuña felt from below. It has no hearth, because the loft
 sleeps over the Shed's stove, and goose down from the farm of 91 is the dear thing in every blanket. The tavern is **the
 Whetting Room**, the east end of the Shed, where the grindstone stands in a trough of pond water and a charcoal brazier keeps
