@@ -370,7 +370,7 @@ Design reasons the content does not state:
   dye works bind their colour with it and the perfumers fix scent with it, and up seven to Algade for ink
   and glue. Stick-lac goes up seven stairs to Lac Row at Algade, to be sealing wax, red dye and bangles.
   Hurdles go up one stair to Brightwax on 44, to fence the lip. Thorn charcoal goes down one stair to the
-  kilns of Redwash, up one to Brightwax, four to Floria, five to the smithies of Lindarth and six to the
+  kilns of Redwash, up one to Brightwax, four to Floria, five to the casting sheds of Lindarth and six to the
   firing houses of Myujen.
 - What Yellowbark buys it buys from somewhere named. Flour, hemp cloth and iron for spearheads and knives
   come up twenty-seven stairs from Kemble on floor 16, salt twenty-five from Garrard's Wich on 18, and hard

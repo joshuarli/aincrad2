@@ -378,12 +378,13 @@ the town says it raises its sail clear of the water when the pipe plays. Neither
 Design reasons the content does not state:
 
 - The floor's trade is flour, brass and copper ware, hammered tools, trout and cress. Flour goes
-  down to every floor of the Bloom that has none, and up to Myujen and Algade; grain keeps in the
-  damp and flour does not, which is why the grain is carried up and milled to order. Copper stills
-  go down one stair to Floria and copper pans, pruning hooks and picking knives up one to Myujen;
-  brass wire and brass tools that strike no spark go down seven stairs to Ashgreen on 41; brass and
-  hammered ware go up two to Algade. Smoked trout go up to Myujen and Algade, and cress in wet
-  sacking to Floria, Myujen and Algade and no farther, to be cooked there.
+  down to every floor of the Bloom that has none, floors 41 and 42 included, where it sells beside
+  Kemble's, and up to Myujen and Algade; grain keeps in the damp and flour does not, which is why
+  the grain is carried up and milled to order. Copper stills go down one stair to Floria and copper
+  pans, pruning hooks and picking knives up one to Myujen; brass wire and brass tools that strike no
+  spark go down seven stairs to Ashgreen on 41; brass and hammered ware go up two to Algade. Smoked
+  trout go up to Myujen and Algade, and cress in wet sacking to Floria, Myujen and Algade and no
+  farther, to be cooked there.
 - What Lindarth buys it buys from somewhere named. Grain comes up thirty-two stairs from Kemble on
   floor 16 and salt thirty from Garrard's Wich on 18, each stair paid for again. Copper cake comes
   up one stair from Copperbed on 47, clay for crucibles and moulds six from Redwash on 42, and thorn
