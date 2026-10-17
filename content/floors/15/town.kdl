@@ -125,6 +125,16 @@ errand "quills-for-the-lengths" {
     reward-col 4750
 }
 
+errand "pot-feet-for-the-smith" {
+    title "Pot Feet for the Smith"
+    giver "Jessop's Green"
+    summary "The smith of the Green binds the iron foot of every smoke pot with coiler skin wet and shrunk to fit, and pricks the holes for the binding with an adder's fang, which is harder than anything he has to hand. He is out of both, and pays for three skins and two fangs by lending the pattern for turning a pot's foot into the head of a mace."
+    needs "Coiler Skin" 3
+    needs "Adder Fang" 2
+    reward-book "The Hob's Pot"
+    reward-col 4750
+}
+
 vendor "jessops-green-tavern" {
     location "Jessop's Green"
     smith #false
@@ -150,6 +160,7 @@ vendor "jessops-green-grocer" {
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Sage Seed" price=5
+    stock "Carlin Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -204,10 +215,20 @@ vendor "fenwicks-stone-grocer" {
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
     stock "Sage Seed" price=5
+    stock "Carlin Seed" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "jessops-green-general" {
+    stock "Bran Paste Bait" price=263
+    stock "Thin Steel and Pan-Stone" price=8766
+    stock "A Hide the Colour of the Pan" price=6138
+    stock "The Straw Barn Table" price=5259
+    stock "Bells, Bran and Honey" price=6137
+    stock "The Heath and Its Waters" price=3507
 }

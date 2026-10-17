@@ -1,0 +1,539 @@
+pack "world"
+
+item "Ling Bells" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Ling Bells" {
+    group "spice"
+    from how="forage" id="Skepper's Rows"
+}
+
+find "Ling Bells" {
+    location "Skepper's Rows"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Skep Honey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Skep Honey" {
+    group "sweet"
+    from how="forage" id="Skepper's Rows"
+    season "summer"
+    season "autumn"
+}
+
+item "Hollow Birch Sap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Hollow Birch Sap" {
+    group "sweet"
+    from how="forage" id="Lingard's Beck"
+    season "spring"
+}
+
+item "Carlin Pea" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Carlin Pea" {
+    group "grain"
+    from how="forage" id="Lingard's Beck"
+    raw-risk "food-poisoned" chance=500
+    prepare "soak"
+}
+
+find "Carlin Pea" {
+    location "Lingard's Beck"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Gorse Blossom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Gorse Blossom" {
+    group "sweet"
+    from how="forage" id="Whinney's Brake"
+}
+
+item "Broom Bloom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Broom Bloom" {
+    group "sweet"
+    from how="forage" id="Whinney's Brake"
+}
+
+find "Gorse Blossom" {
+    location "Whinney's Brake"
+    hours 0 23
+    rule "eases-homesick"
+    look-alike "Broom Bloom" cooked-as="Broom Bloom Fritters" difficulty=560 chance=350 harm="food-poisoned" trained="Gorse Blossom is a small yellow pea-flower set among green spines, and smells of coconut; Broom Bloom is a larger yellow flower on smooth green stems with no spine on them, and smells of nothing."
+}
+
+item "Heath Juniper Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Heath Juniper Berry" {
+    group "spice"
+    from how="forage" id="Beesley's Garth"
+}
+
+item "Savin Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Savin Berry" {
+    group "spice"
+    from how="forage" id="Beesley's Garth"
+}
+
+find "Heath Juniper Berry" {
+    location "Beesley's Garth"
+    hours 0 23
+    rule "warms" amount=300 condition="warmed-through"
+    look-alike "Savin Berry" cooked-as="Savin Bannock" difficulty=600 chance=350 harm="violent-sickness" trained="Heath Juniper Berry hangs blue-black with a grey bloom among sharp needles and smells of resin when crushed; Savin Berry is the same blue-black on flat scaled sprigs that smell rank when they are bruised."
+}
+
+item "Tormentil Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Tormentil Root" {
+    group "greens"
+    from how="forage" id="The Stone Row"
+}
+
+find "Tormentil Root" {
+    location "The Stone Row"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Pine Cep" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Pine Cep" {
+    group "mushroom"
+    from how="forage" id="Fenwick's Rides"
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Red Pore" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Red Pore" {
+    group "mushroom"
+    from how="forage" id="Fenwick's Rides"
+}
+
+find "Pine Cep" {
+    location "Fenwick's Rides"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=3
+    look-alike "Red Pore" cooked-as="Red Pore Fry" difficulty=580 chance=350 harm="food-poisoned" trained="Pine Cep has a brown cap and a pale spongy underside that does not change when it is cut; Red Pore has pores red as a coal under the cap, and its flesh turns blue where the knife goes in."
+}
+
+item "Heath Chanterelle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Heath Chanterelle" {
+    group "mushroom"
+    from how="forage" id="Fenwick's Rides"
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Stump Orange" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 4
+}
+
+ingredient "Stump Orange" {
+    group "mushroom"
+    from how="forage" id="Fenwick's Rides"
+}
+
+find "Heath Chanterelle" {
+    location "Fenwick's Rides"
+    hours 0 23
+    after "rain"
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Stump Orange" cooked-as="Stump Orange Broth" difficulty=570 chance=350 harm="violent-sickness" trained="Heath Chanterelle has blunt ridges running down its stem like folds in cloth and grows singly out of the ground; Stump Orange has thin true gills and grows in a tuft from a charred pine stump."
+}
+
+item "Pine Cep Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22
+    sell-price 4
+}
+
+dish "Pine Cep Fry" {
+    savour "greens"
+    price 22
+}
+
+fare-rule "Pine Cep Fry" {
+    rule "fills-more" amount=3
+}
+
+recipe "pine-cep-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pine Cep Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pine Cep" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Chanterelle Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22
+    sell-price 4
+}
+
+dish "Chanterelle Broth" {
+    savour "greens"
+    price 22
+}
+
+fare-rule "Chanterelle Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "chanterelle-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chanterelle Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heath Chanterelle" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Gorse Blossom Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22
+    sell-price 4
+}
+
+dish "Gorse Blossom Fritters" {
+    savour "sweet"
+    price 22
+}
+
+fare-rule "Gorse Blossom Fritters" {
+    rule "eases-homesick"
+}
+
+recipe "gorse-blossom-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gorse Blossom Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Gorse Blossom" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Juniper Bannock" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22
+    sell-price 4
+}
+
+dish "Juniper Bannock" {
+    savour "grain"
+    price 22
+}
+
+fare-rule "Juniper Bannock" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "juniper-bannock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Juniper Bannock" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heath Juniper Berry" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Parched Carlin Peas" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 22
+    sell-price 4
+}
+
+dish "Parched Carlin Peas" {
+    savour "grain"
+    price 22
+}
+
+fare-rule "Parched Carlin Peas" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "parched-carlin-peas" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Carlin Peas" qty=1
+    difficulty 200
+    minutes 40
+    ingredient "Carlin Pea" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Ling Bell Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 22
+    sell-price 4
+}
+
+drink "Ling Bell Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Ling Bell Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "ling-bell-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ling Bell Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ling Bells" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Tormentil Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 22
+    sell-price 4
+}
+
+drink "Tormentil Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Tormentil Tea" {
+    rule "settles-stomach"
+}
+
+recipe "tormentil-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tormentil Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tormentil Root" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Skep Wasp" {
+    loves "Gorse Blossom" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A skep wasp drinks nectar, ling in the flowering weeks and gorse the rest of the year, and stops at a flower held out to it. Pepper in the air drives the hive back into its straw."
+}
+
+creature-taste "Heath Hornet" {
+    loves "Skep Honey" does="stops-to-eat"
+    hates "Heath Thyme" does="driven-off"
+    note "A hornet robs the comb of the skeps when it is fullest and stops for honey set out in the open. Thyme crushed in the hand sends it up into the gorse."
+}
+
+creature-taste "Heather Spider" {
+    loves "Ling Bells" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A heather spider sits in the bells where the hoverflies and moths come, and takes a held handful of bells for a flower. The sour of vinegar drives it down the stem."
+}
+
+creature-taste "Heath Lurcher" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A lurcher courses hare, and leaves a fight for one held out to it. Pepper in its nose sends it at the nearest thing that moves."
+}
+
+creature-taste "Cinder Crow" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Garden Sage" does="driven-off"
+    note "A cinder crow picks over what the fire has cooked, a hare caught by the line among it, and stops for a hare laid out on the ground. Sage on the wind drives it back up into the pines."
+}
+
+gift-rule "Gorse Blossom" {
+    welcome "longing" 0
+}
+
+gift-rule "Broom Bloom" {
+    slight "longing" 0
+}
+
+item "Broom Bloom Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 1
+}
+
+dish "Broom Bloom Fritters" {
+    savour "sweet"
+}
+
+recipe "broom-bloom-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Broom Bloom Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Broom Bloom" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Savin Bannock" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 1
+}
+
+dish "Savin Bannock" {
+    savour "grain"
+}
+
+recipe "savin-bannock" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Savin Bannock" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Savin Berry" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Red Pore Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 1
+}
+
+dish "Red Pore Fry" {
+    savour "greens"
+}
+
+recipe "red-pore-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Pore Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Red Pore" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Stump Orange Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 12
+    sell-price 1
+}
+
+dish "Stump Orange Broth" {
+    savour "greens"
+}
+
+recipe "stump-orange-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stump Orange Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Stump Orange" 1
+    ingredient "Salt" 1
+    servings 2
+}
