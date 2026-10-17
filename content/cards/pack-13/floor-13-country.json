@@ -213,7 +213,7 @@
       "hidden": false,
       "level_min": 13,
       "level_max": 14,
-      "description": "The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door.",
+      "description": "The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door, and from a limb of that fig hangs a grey paper nest as big as a cask.",
       "connects": [
         {
           "to": "ashbys-figs",
@@ -257,7 +257,7 @@
       "hidden": true,
       "level_min": 13,
       "level_max": 14,
-      "description": "A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault is hung with whatever has found it.",
+      "description": "A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault roof is hung with sleeping bats while the chinks of its dressed walls hold adders.",
       "connects": [
         {
           "to": "cobbolds-almonds",

@@ -12,7 +12,7 @@
       "level_max": 14,
       "stair_difficulty": 500,
       "barred_by": "the-paper-queen",
-      "describe": "The Mill Floor, under a door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.",
+      "describe": "The Mill Floor, entered under the door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.",
       "ground": [
         "dark",
         "narrow"
@@ -486,7 +486,7 @@
       "floor": 13,
       "rarity": "common",
       "kind": "fire-flask",
-      "describe": "A clay flask of the pressmen's lamp oil with a wick of twisted sacking, lit and thrown. It breaks on a shield or a skull and the oil burns where it lands, and the oil-black stone of the press-house takes the flame as readily as the fighter does.",
+      "describe": "A clay flask of the pressmen's lamp oil with a wick of twisted sacking, lit and thrown. It breaks on a shield or a skull and the oil burns where it lands; carried into the Press-House, where every wall is black with oil, it is as likely to light the room as the enemy.",
       "puts": "burning",
       "lasts_ticks": 120,
       "price": 4480,

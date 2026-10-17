@@ -54,7 +54,7 @@ location "Tarrant's Flights" {
     encounter-table "Tarrant's Flights"
 }
 
-// The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door.
+// The oldest and narrowest strip on the floor, walled in unsquared stones each fitted by eye, with old trunks of fig, olive and almond standing hollow along its foot and held up by their own shoots. The first channel runs past them in one long cut, and the Orsley Press-House stands on the strip below with the oldest fig on the floor leaning over its door, and from a limb of that fig hangs a grey paper nest as big as a cask.
 location "The First Terrace" {
     kind "field"
     safe #false
@@ -67,7 +67,7 @@ location "The First Terrace" {
     encounter-table "The First Terrace"
 }
 
-// A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault is hung with whatever has found it.
+// A vaulted chamber cut under the almonds where the weep of the Foot was led to a well, reached by a stair behind a wall face built to look like any other. The water in the well is the clearest on the floor, black, cold and still, and the vault roof is hung with sleeping bats while the chinks of its dressed walls hold adders.
 location "Harcourt's Cistern" {
     kind "field"
     safe #false
@@ -93,7 +93,7 @@ location "The Roost" {
     respawn-per-hour 0
 }
 
-// The Mill Floor, under a door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.
+// The Mill Floor, entered under the door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone.
 location "Orsley Press-House" {
     kind "labyrinth"
     safe #false

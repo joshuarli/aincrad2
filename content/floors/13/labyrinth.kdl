@@ -7,7 +7,7 @@ pack "world"
 labyrinth "Orsley Press-House" {
     entrance "floor-13-labyrinth-door"
     level "Orsley Press-House" stair="floor-13-level-1-stair" difficulty=500 barred-by="The Paper Queen" {
-        describe "The Mill Floor, under a door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone."
+        describe "The Mill Floor, entered under the door where a grey nest hangs: the stone wheels stand in their trough and every wall is black with oil to the height of a hand, and the air smells of old fruit and of wet stone."
         holds "At one place the oil-black on the wall is rubbed to a shine at the height of a shoulder, where the pressmen leaned to swing a slab, and the slab is the way on."
     }
     level "The Press Floor" stair="floor-13-level-2-stair" difficulty=540 {
