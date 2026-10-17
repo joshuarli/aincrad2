@@ -575,12 +575,6 @@ recipe "webcap-fry" {
     servings 2
 }
 
-creature-taste "Shore Moose" {
-    loves "Black Spruce Tip" does="stops-to-eat"
-    hates "Black Pepper" does="driven-off"
-    note "A cow moose lets a handful of spring spruce tips draw her head up out of the water, whatever else is about. The sting of pepper in the air sends her deeper into the bay and away from the hand that holds it."
-}
-
 creature-taste "Holt Otter" {
     loves "Rise Whitefish" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"

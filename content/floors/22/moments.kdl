@@ -141,7 +141,7 @@ moment "The first fish on the rail" {
 moment "Lamps on their heads" {
     title "Lamps on their heads"
     describe "The town wades the gravel spits that no creature holds with hand-nets on poles and lamps strapped to their heads, and the children are let in to the knee. From the road the line of lamps goes out across the water and the spits are bright for a hundred paces."
-    location "Smokefall"
+    location "Coral"
     occasion "walk"
     flavour "delight"
     condition "inspired-delight"
@@ -176,7 +176,7 @@ moment "Strained through juniper" {
 
 moment "The new tips" {
     title "The new tips"
-    describe "In spring the tips of the black spruce come out soft and pale green at the end of every dark branch, and the brewers of Better Fish go out to break them for the beer. They taste of resin and lemon and stain the tongue yellow."
+    describe "In spring the tips of the black spruce come out soft and pale green at the end of every dark branch, and the brewers of Better Fish go out to break them for the beer. They taste of resin and of the cold of the cask and stain the tongue yellow."
     location "Long Look"
     occasion "forage"
     flavour "appetite"
