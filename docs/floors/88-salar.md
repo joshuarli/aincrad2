@@ -346,11 +346,12 @@ Design reasons the content does not state:
   one from Streamfoot on 89, grit for the cord that saws white blocks and stones for the picks and axes, and the jars and
   bricks of Claypit on 90 that Streamfoot does not buy, down two with the grit. Flour, iron and a stake are the dear things: a
   sack of Lindarth flour costs a whole plate.
-- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 87 and 88 that is the Roof Centipede over the foot of the Chimney: until a raid has taken it nothing comes up the Cap
-  and nothing goes down it, Lipside lives on its Wall and the Beds and the Camp's llamas, and the sixths that Drywood, Limeburn
-  and Haulout buy pile unsold on the bank. Between 88 and 89 it is the Lip Condor on the Open Stair: until it is down no grit or
-  whetstone comes down the Isle and no salt, felt, fleece or fuel goes up it, and Streamfoot lives on its stores.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 87 and 88 that is the Roof Centipede in the Chimney Head, at the top of the Chimney: until a raid has
+  taken it nothing comes up the Cap and nothing goes down it, Lipside lives on its Wall and the Beds and the Camp's
+  llamas, and the sixths that Drywood, Limeburn and Haulout buy pile unsold on the bank. Between 88 and 89 it is the
+  Lip Condor on the Open Stair: until it is down no grit or whetstone comes down the Isle and no salt, felt, fleece or
+  fuel goes up it, and Streamfoot lives on its stores.
 - Wood is scarce, and the content marks it so. The only timber is bristlecone from Drywood on 86, stakes and poles with their
   years branded, and the Frame is the one arch of it in the town; the fuel is the Isle's dead cushion, cut dead and never
   alive. Hafts are llama shin-bone. Armour is felt: a coat of pressed felt quilted over llama hide and stiffened in brine,

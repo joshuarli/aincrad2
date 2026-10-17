@@ -22,11 +22,11 @@ The rest of the hill is bare grey dome, steep and wet in the mornings, with no w
 
 **Water.** It comes through the roof, in weeks. Once or twice in a year the rain-lake on the salt flat of 88 stands for three
 weeks and drains through a sinkhole in the flat's corner, and the sinkhole comes out of the roof stone over the Skylight as
-**the Fall**, a column of water that lands in the Doline. It goes in as brine and the rock takes the salt on the way, so that it
-lands cold and sweet, with a taste of stone. In those weeks it fills **the Fall Basin** at the foot of the Chimney to the lip,
+**the Plunge**, a column of water that lands in the Doline. It goes in as brine and the rock takes the salt on the way, so that it
+lands cold and sweet, with a taste of stone. In those weeks it fills **the Plunge Basin** at the foot of the Chimney to the lip,
 and the cave river runs the length of the Hall, covers the gravel runs, fills the three long reaches the hamlet calls the
-Basins, and comes out of the Mouth over a gravel bed at Lampmouth's door. In the other months the Fall is a drip off the roof
-stone, and the cave lives on its own weather: the cloud of the Doline drizzles into the pools, the pools drain to the Fall
+Basins, and comes out of the Mouth over a gravel bed at Lampmouth's door. In the other months the Plunge is a drip off the roof
+stone, and the cave lives on its own weather: the cloud of the Doline drizzles into the pools, the pools drain to the Plunge
 Basin, and the river is a chain of black Basins joined by wet gravel and a thread of water that never quite stops. Beyond the
 houses it crosses the Doorstep and goes over the rim in a fall of its own, a rope in the weeks of the lake and a string in the
 rest, which the air breaks to rain before it reaches the white stone of 86. It carries down what the cave sheds: nests loosed
@@ -34,7 +34,7 @@ from the lowest ledges, a leaf now and then, and the small pale fish that cannot
 on the floor.
 
 **Weather.** Cold comes into the Doline two ways: down the Chimney, as a thin dry draught from the floor above that runs along
-the Doline's floor, and in the weeks of the Fall, in the water. The air that comes in at the Skylight from the open side is
+the Doline's floor, and in the weeks of the Plunge, in the water. The air that comes in at the Skylight from the open side is
 warm beside either. Where they meet the air clouds, and the cloud hangs in the Doline: it drizzles on the forest most mornings,
 thins at noon and builds again through the afternoon. At evening it slides out of the Doline down the Hall on the cold, and the
 cloud outside the rim comes in at the Mouth to meet it. Nothing makes this but the shaft, the roof and the water. The cave is
@@ -152,7 +152,7 @@ keeps the dues-box of the Chimney's ladders, which the tower explains.
 **The Doorstep** is the belt of broken rock between the Mouth and the lip, a bowshot deep, split into slabs and heaped with the
 shards of the tiles, which the river crosses in a shallow bed. The nests are laid to dry on felt on the flattest slabs, in the
 last of the day. **Spray Fig** grows from the cracks beside the water where the spray of the lip reaches. **The Fern Curtain**
-hangs from the lip of the Mouth's roof over the Shelf's back wall: the Fall Fern, long pale fronds on a wet stone, never dry,
+hangs from the lip of the Mouth's roof over the Shelf's back wall: the Plunge Fern, long pale fronds on a wet stone, never dry,
 and the daylight that comes through it into the stair door behind is green. The Doorstep Pigeons nest in the cracks of the Mouth
 and live on the flour that spills from the carriers' sacks at the unloading, and the Mouth Bats hang from the first ribs of
 the Mouth's roof, out of the lamps' reach.
@@ -172,7 +172,7 @@ and deepens to a man's depth, black and cold, with a pale frog in it and a path 
 **Doline Stilt**, pale thin trees forty paces tall that have spent everything on reaching the Sun Bar, with trunks no thicker
 than a thigh and soft as a turnip, and a pith in the heart that dries to a wick, so that they rot in a few years and fall on one
 another; under them, **Doline Taro** in the wet, and the ground drinks and stands in pools. The west wall below the Skylight is
-hung with Spray Fig where the mist reaches it. **The Fall Basin** lies against the east wall, deep and cold, a ledge a pace
+hung with Spray Fig where the mist reaches it. **The Plunge Basin** lies against the east wall, deep and cold, a ledge a pace
 wide between the water and the stone leading to the foot of the Chimney, and the Bell Frog lies in the water beside the ledge
 with its eyes out. The forest is entered for taro, figs and wick pith from the fallen stilts by a few, one at a time, in the
 hours when the cloud has thinned.
@@ -188,12 +188,12 @@ looking up. Nobody takes a stone nest.
 the day, for the **Shelf Chub** and the **Shelf Loach**, small pale fish that shoal in the gravel; they are the fish the drop
 stuns, and the Grove below finds them in its pool. **The Basins** are fished from the landing at each path's foot with a line
 and a cricket for bait, for the **Basin Catfish** and the **Basin Eel**, white and slow, that lie under the ledges for what
-falls from them. **The Fall Basin** is fished from the west bank, across the water from the frog, by the few who go in for
-figs, for the **Doline Trout** and the **Doline Sculpin** that live in the cold under the Fall.
+falls from them. **The Plunge Basin** is fished from the west bank, across the water from the frog, by the few who go in for
+figs, for the **Doline Trout** and the **Doline Sculpin** that live in the cold under the Plunge.
 
 **The tower.** The Chimney is the tower: a shaft in the Doline's east wall, the width of a cart at the foot and narrowing as
 it climbs to the roof stone, climbed in three levels by pegs, ladders and at last a cut stair. Each level keeps its way on
-behind a small tell. **The Pegged Wall** is the lowest, the open wall of the Doline from the ledge at the Fall Basin to the
+behind a small tell. **The Pegged Wall** is the lowest, the open wall of the Doline from the ledge at the Plunge Basin to the
 shaft's mouth, where three lines of pegs go up. Two are bristlecone, pale, driven by the gatherers to the ledges where nests
 are, and the rock beside them is white with droppings; they end at the ledges. The third is iron, the colour of dried blood,
 a peg to a long stride, each worn hollow at the top, and the rock beside it is clean; it goes on into the shaft. **The Seven
@@ -232,7 +232,7 @@ cave's soil. The **Hall Midge** breeds in the river and the Basins in clouds and
 In the Doline the food is light. The **Doline Stilt** is a tree that is all height, its leaves in the Sun Bar and its trunk a
 soft pith; the **Doline Taro** is a broad-leaved plant of the wet shade with a starchy corm; the **Spray Fig** clings to wet
 rock where the spray reaches it, on the Doline's west wall and the cracks of the Doorstep, and bears a soft purple fig; the
-**Fall Fern** hangs in the Fern Curtain and stands on the Fall Basin's bank, with young fronds that curl. On the Slope the guano
+**Plunge Fern** hangs in the Fern Curtain and stands on the Plunge Basin's bank, with young fronds that curl. On the Slope the guano
 bears two mushrooms: the **Guano Cap**, a grey-gilled cap in rings, and beside it the **Slope Cap**, its double, which is not
 the same: the crickets graze the Guano Caps to the stalk and leave the double standing. The floor's one flower grows in the
 Sun Bar.
@@ -245,7 +245,7 @@ falls. The **Hall Frog** eats crickets, beetles and the chicks that drop into th
 and fish, and a young Hall Frog. The **Doorstep Pigeon** eats the fig, the cricket and the flour that spills from the carriers'
 sacks, and the **Mouth Bat** eats the fig and sleeps in the roof of the Mouth. In the water the **Shelf Chub** eats the midge
 larvae and the **Shelf Loach** the grubs of the gravel; the **Basin Catfish** eats the crickets that fall from the ledges and the
-**Basin Eel** eats the catfish; the **Doline Trout** eats the drowned insects the Fall brings and the **Doline Sculpin** the
+**Basin Eel** eats the catfish; the **Doline Trout** eats the drowned insects the Plunge brings and the **Doline Sculpin** the
 grubs of the bottom, and the Bell Frog eats both. **The Dumb Pike** and **The Salt Eel** eat as their kinds do, or are not known
 to.
 
@@ -299,12 +299,12 @@ crickets keep clear of its bank.
 
 ### The field boss
 
-**The Bell Frog.** A frog as big as a cart, in the Fall Basin at the foot of the Chimney, which has grown on the fish of the
+**The Bell Frog.** A frog as big as a cart, in the Plunge Basin at the foot of the Chimney, which has grown on the fish of the
 cold water and on every young Hall Frog that wandered up the river. The ledge to the Chimney's foot is a pace wide and runs under
 its eye. A party can take it. In **Leaping** it comes up out of the water onto the ledge and lands among the party, with the
 weight of a cart behind the jaw. In **Calling** it sits in the pool and calls, its throat swollen to a bell as wide as its
 body, and the wall of the Doline returns the call a count late from every side. The bell is the part: struck, it will not swell,
-and the call is a croak the wall does not return. The tell is the water of the Fall Basin standing still before the leap, and the bell
+and the call is a croak the wall does not return. The tell is the water of the Plunge Basin standing still before the leap, and the bell
 rising a breath before the call. *The false story.* **The Second Frog**: that the call that comes back from the far wall is a
 second frog, so the raid divides to hold it. The hamlet has the first half right: the Hall Frogs answer one another from basin to
 basin, and a gatherer who hears two calls is hearing two frogs. Here the second call is the first frog's own, a count late off
@@ -334,7 +334,7 @@ learn it. It has no name.
 
 **The Dumb Pike** is the fish of legend of the Basins: a pike as long as a boat, said to lie in the Long Basin under the
 ledge and to take no bait and make no wake, and the gatherers do not trust a basin that has been quiet too long. **The Salt
-Eel** is the fish of legend of the Fall Basin: an eel said to have come down the Fall alive out of the lake of 88 and to taste of
+Eel** is the fish of legend of the Plunge Basin: an eel said to have come down the Plunge alive out of the lake of 88 and to taste of
 salt, and nobody believes there is an eel in a salt flat. Nobody has landed either.
 
 ## What people make of it
@@ -377,14 +377,14 @@ Pigeon** (Game Bird), about all day and all year on the Doorstep and the Shelf; 
 the fig weeks only, in the roof of the Mouth. Wood: scarce; dead bristlecone from the dues only. Fish of the three waters,
 eight: Shelf Chub and Shelf Loach; Basin Catfish and Basin Eel; Doline Trout and Doline Sculpin; and the legends The Dumb
 Pike and The Salt Eel. Look-alike: one, the Slope Cap, growing on the Slope beside the Guano Cap it is taken for. Gardens:
-Fall Fern and Doline Taro in felt-lined boxes of guano on the Shelf, and Spray Fig trained up the wall beside each window. Rows for `docs/ingredient-judgement.tsv`, floor
+Plunge Fern and Doline Taro in felt-lined boxes of guano on the Shelf, and Spray Fig trained up the wall beside each window. Rows for `docs/ingredient-judgement.tsv`, floor
 87 (Game Bird takes 87 already; Swiftlet Nest, the row floor 86's book records, gains 87 in its floors column):
 
 | Name | Group | Verdict | Why |
 |---|---|---|---|
 | Spray Fig | fruit | safe-raw | the soft purple fig of the wet rock |
 | Doline Taro | grain | dangerous-unless-prepared, food-poisoned, boil | the starchy corm of the wet shade, which burns the mouth raw |
-| Fall Fern | greens | dangerous-unless-prepared, food-poisoned, boil | the curled young fronds of the Fern Curtain, which gripe unless boiled |
+| Plunge Fern | greens | dangerous-unless-prepared, food-poisoned, boil | the curled young fronds of the Fern Curtain, which gripe unless boiled |
 | Guano Cap | mushroom | dangerous-unless-prepared, food-poisoned, cook-through | the grey-gilled cap of the guano, gut-irritating raw |
 | Slope Cap | mushroom | poisonous-raw, poisoning, no preparation | the cap beside the Guano Cap that the crickets leave, whose poison survives any cooking |
 | Tile Salt | spice | safe-raw | the grey-white salt of the fallen crust |
@@ -394,7 +394,7 @@ Fall Fern and Doline Taro in felt-lined boxes of guano on the Shelf, and Spray F
 
 ## The First Company
 
-A line of iron pegs goes up the east wall of the Doline from the ledge at the Fall Basin toward the Skylight. Each is the length
+A line of iron pegs goes up the east wall of the Doline from the ledge at the Plunge Basin toward the Skylight. Each is the length
 of a forearm and square in section, red-brown, driven into the stone a long stride above the last, and the top of every one is
 worn hollow as a spoon's bowl. They go up the Pegged Wall and into the shaft, where the hamlet's ladders are lashed to them,
 and on beside the Crust Flight, and the last is driven at the edge of the Head's glare, where the light begins. Lampmouth climbs
@@ -408,12 +408,12 @@ company, and says no more than this, as the spine requires of the floors above 8
 
 ## Left without a name
 
-- The floor's one flower, the pike of the Basins and the eel of the Fall Basin.
+- The floor's one flower, the pike of the Basins and the eel of the Plunge Basin.
 - The pools where round white stones grow, and what the children call the stones.
 - Why the swiftlets left the Stone Nests, and how long ago the nests turned to stone.
 - The nail and the hank of wool at the head of the Crust Flight, and whose they are.
-- What is above the Skylight's sinkhole, and where the rock takes the salt out of the Fall.
-- The depth of the Fall Basin, and what lies on its floor.
+- What is above the Skylight's sinkhole, and where the rock takes the salt out of the Plunge.
+- The depth of the Plunge Basin, and what lies on its floor.
 
 ## Where this departs
 

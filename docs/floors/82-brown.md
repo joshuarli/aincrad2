@@ -20,7 +20,7 @@ surface for as long as there has been grass. Fan palms stand in clumps on the pl
 round leaves the width of a cartwheel; two stands are of any size, the **Near Stand** by the hamlet and the **Long
 Stand** along the Thread, and the rest are single trees where a seed fell. In the middle rises the **Tor**: a horseshoe
 of red rock some sixty paces high, boulders the size of carts heaped on boulders, whose closed back faces north and
-whose arms enclose to the south a dell of deep red soil, the **Nests**. One gorge, the **Split**, is cut through the
+whose arms enclose to the south a dell of deep red soil, the **Nests**. One gorge, the **Chine**, is cut through the
 back from the bare apron on the north face to the dell, and its floor is the only level ground on the Tor.
 
 **Water.** It falls from the floor above. The bay of 83 leaves over a low sill in that floor's rim, tea-brown with kelp
@@ -136,7 +136,7 @@ smells of dung, and the stand is the one ground on the plain where a person can 
 
 **The Post** stands on the sill-bank between the Cup and the Mud (the First Company section says what it is). Beyond it
 the bank passes under the **Post Rock**, a shelf of red rock that overhangs the water's edge, and in the Rock's shade
-lies the Waterhole Monitor, head out of the water and tail in it. The path to the Split goes under his chin, a pace wide
+lies the Waterhole Monitor, head out of the water and tail in it. The path to the Chine goes under his chin, a pace wide
 between the Rock and the Tor's foot. Drinkwater lives with him by the rule of the Fetch.
 
 **The Fetch** is the dawn. Before first light the fetchers, four of the seven households' strongest, stand at the west
@@ -153,7 +153,7 @@ jar, and a carrier going up pays in a handful of whatever his load is made of.
 
 **The inn** is the **Carriers' Loft**, the longest of the Shelf Houses, at the west end of the apron by the Stair Cleft:
 a mat of palm fibre by the night, a hide to lie under, and the ladder drawn up. **The tavern** is the **Cold Cleft**, a
-crack in the Tor's flank beside the Cup, which the cold breath of the Split reaches through the rock, so that the air in
+crack in the Tor's flank beside the Cup, which the cold breath of the Chine reaches through the rock, so that the air in
 it is never hot: it serves stand sap fresh and fermented, kept in gourds on the floor, fried bleak, cold venison and
 seed cake, and its talk is of the herd's bark and of what the Rock held that morning. **The shop** is the **Hide Shed**,
 a lean-to at the east end of the first shelf where hides are salted in the Mud's crust, scraped and dried, and the fibre
@@ -184,13 +184,13 @@ both are dried on the roofs. **The Wet Run's pools** are fished in the weeks aft
 for the Run Mudfish, and when the pools are gone it is dug for with a bone hoe in the cracked cobbles, where it lies in
 a cocoon of its own slime and comes up whole and furious.
 
-**The tower.** The Tor is the tower, and the Split is the way through it. The Split opens at the east end of the apron,
+**The tower.** The Tor is the tower, and the Chine is the way through it. The Chine opens at the east end of the apron,
 and the only dry way to it is the sill-bank under the Post Rock, which is why the Waterhole Monitor holds the first
 stair. It cuts the back of the horseshoe to the dell, and the stair in it goes up and over: three levels, of which the
 last comes down to the foot of the Roof Stair, where the Tor Dam's mound stands, because the Roof Stair to 83 begins in
 a cleft in the back's inner face and nowhere else. The sun-warmed rock draws the cold out of that cleft through the heap
-and out at the Split's mouth, so that the Split always breathes. It is also the carriers' road, the only way over the
-Tor that does not cross the Nests. Each level keeps its way on behind a small tell. **The Split Foot** is the lowest, a
+and out at the Chine's mouth, so that the Chine always breathes. It is also the carriers' road, the only way over the
+Tor that does not cross the Nests. Each level keeps its way on behind a small tell. **The Chine Foot** is the lowest, a
 lane of fallen blocks between red walls with five clefts opening off it into the dark. Four are glossy and black with
 hatchling dung to the height of a cat's back, and rank with it. The way on is the fifth, which is clean red grit and
 smells of wet stone, and a cold air breathes out of it; nothing cold-blooded goes where the air is cold. **The Col** is
@@ -214,7 +214,7 @@ baskets by the hamlet and eaten by everything else. The **Fan Palm** bears a **P
 sweet, eaten only from a tree the wind has thrown; a cut flower stalk bleeds into a gourd and gives **Stand Sap**, sweet
 by morning and fizzing by night; and the fruit, small, black and hard, falls in the wet weeks and is the deer's. The
 stem is the floor's only wood and the leaf base its fibre. The **Shelf Gourd** grows on the Tor's north shelves, where
-the cold breath of the Split beads the rock in the cold hours: a pale-rinded gourd, eaten young and kept as a jar when
+the cold breath of the Chine beads the rock in the cold hours: a pale-rinded gourd, eaten young and kept as a jar when
 old. In the same damp soil comes up the **Plain Gourd**, wild and bitter, with a rind just like it. On the Mud's
 crust-line grows the **Mud Weed**, a green film, and on its shore the **Mud Orache**, a grey fleshy leaf that takes the
 salt. The **Gale Strap** is the kelp that falls from 83. The floor's one flower grows on the dug earth of a nest that
@@ -282,7 +282,7 @@ one old doe that stands apart on a rise and barks, and the herd's drinking and i
 ### The field boss
 
 **The Waterhole Monitor.** The oldest of the island's lizards, six paces long, in the mud under the Post Rock with his
-head out of the water, in the one shade over it, where everything on the floor must come to drink. The path to the Split
+head out of the water, in the one shade over it, where everything on the floor must come to drink. The path to the Chine
 passes under his chin, and he holds the first stair. A party can take him. In **At the Rock** he lies half in the water
 and bites from it at anyone within the reach of his length, and slides back under; in **On the Plain** he comes out of
 the Mud and walks down the bleeding fighter, across the apron if he has to. The tail is the part: it is what he pushes
@@ -331,35 +331,37 @@ Design reasons the content does not state:
   Limeburn for gloves, and down one to Ropehead on 81, where it is cut into pads for the lip of the cliff. Fan-palm
   fibre, combed from the leaf bases in the wet weeks and spun, goes both ways: up for net cord, down for the wrap of a
   rope where it lies on the lip. The fetchers carry the hamlet's hides up the Roof Stair and bring ash and oil down it,
-  and the Split is the carriers' road, where Drinkwater sells the Cup's water by the jar and a night at the Loft. - What
-  Drinkwater buys it buys from somewhere named. Flour comes up thirty-four from the mills of Lindarth on 48. Steel in
-  bars, for the skinning knife, the spear head and the gatherer's hook, comes up ten from Dukhmalt on 72. Flax cloth
+  and the Chine is the carriers' road, where Drinkwater sells the Cup's water by the jar and a night at the Loft.
+- What Drinkwater buys it buys from somewhere named. Flour comes up thirty-four from the mills of Lindarth on 48. Steel
+  in bars, for the skinning knife, the spear head and the gatherer's hook, comes up ten from Dukhmalt on 72. Flax cloth
   comes up three from Ruhtara on 79, through the Tubes of Kamapar and up the Stack, for bindings first and wear after.
-  Stockfish, hard as a board and hung on nails along the shelves for the days the herd is far, comes up twenty-four from
-  Stockfish Sound on 58. Fulmar oil for the lamps comes up one from Ropehead on 81, with the pith wicks. From above come
-  kelp ash for the deer hides and seal oil to dress them, down one from Haulout on 83; burnt lime for the monitor hide,
-  down three from Limeburn on 85 through Netline; and a little dead bristlecone, down four from Drywood on 86, for the
-  lids of the Reserve's jars and the posts of the Shelf Houses' doors. Flour, steel and cloth are the dear things: a
-  knife is handed down, and a binding is washed and used again. - A flight is a road for goods only once its floor boss
-  is down, and this table describes the castle with every flight open. Between 81 and 82 that is the Old Fulmar on the
-  Landing of the Stack: until she is down nothing comes up the Stair Cleft, Drinkwater has no flour, steel, cloth,
-  stockfish or oil, and the hides stack on the shelf roofs. Between 82 and 83 it is the Tor Dam at the foot of the Roof
-  Stair: until a raid has taken her nothing goes up, Haulout buys no hide or fibre and sends no ash or oil, and the Hide
-  Shed limes with the poorer ash of burnt palm leaf. - Wood is scarce, and the content marks it so. The only wood that
-  grows on the floor is fan-palm stem, hard-rinded and soft at the heart, cut by stint from a tree the wind has thrown
-  or one that has died and claimed by the household whose stand it is; a living palm is never felled, for it is the sap,
-  the fibre and the shade. It makes every haft, frame, ladder and rung. Leather is deer and monitor, limed and dressed.
-  Armour is a jerkin of studded monitor hide over a quilt of palm fibre, and a shield is a round of deer hide on a hoop
-  of palm stem. The shop's weapons are the country's: the ring spear, a palm-stem shaft three paces long with a steel
-  head and a crossbar, for the Nest Mothers; the hook pole, a staff with a bone hook, for a gourd and for a hatchling in
-  a crown; the skinning knife; the sling; and the binding, a roll of cloth sold as a weapon. Swords come up from below
-  and are scarce. The lamps burn fulmar oil on pith wicks. - The cooks have venison roasted on a flat red stone, marrow
-  broth with a strap boiled in it, seed cake, gourd stewed with orache, quail in palm leaf in the ashes, bleak fried in
-  venison fat, silverside dried on the roofs, tilapia grilled, mudfish stewed through with sap vinegar. The drink is
-  stand sap, fresh and fermented, kept in the Cold Cleft. Medicine is the Mud's brine to wash a bite, kelp-ash lye on
-  its edges, a binding drawn tight and left three days, and the flower's root chewed on a long walk. - The keys that
-  finish good gear come from fights read rightly: a Brown Monitor's jaw plate, a Nest Mother's throat scale, a Palm
-  Hatchling's forefoot, the Waterhole Monitor's tail bone, the Tor Dam's hind claw and the two fish.
+  Stockfish, hard as a board and hung on nails along the shelves for the days the herd is far, comes up twenty-four
+  from Stockfish Sound on 58. Fulmar oil for the lamps comes up one from Ropehead on 81, with the pith wicks. From
+  above come kelp ash for the deer hides and seal oil to dress them, down one from Haulout on 83; burnt lime for the
+  monitor hide, down three from Limeburn on 85 through Netline; and a little dead bristlecone, down four from Drywood
+  on 86, for the lids of the Reserve's jars and the posts of the Shelf Houses' doors. Flour, steel and cloth are the
+  dear things: a knife is handed down, and a binding is washed and used again.
+- A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
+  open. Between 81 and 82 that is the Old Fulmar on the Landing of the Stack: until she is down nothing comes up the
+  Stair Cleft, Drinkwater has no flour, steel, cloth, stockfish or oil, and the hides stack on the shelf roofs. Between
+  82 and 83 it is the Tor Dam at the foot of the Roof Stair: until a raid has taken her nothing goes up, Haulout buys
+  no hide or fibre and sends no ash or oil, and the Hide Shed limes with the poorer ash of burnt palm leaf.
+- Wood is scarce, and the content marks it so. The only wood that grows on the floor is fan-palm stem, hard-rinded and
+  soft at the heart, cut by stint from a tree the wind has thrown or one that has died and claimed by the household
+  whose stand it is; a living palm is never felled, for it is the sap, the fibre and the shade. It makes every haft,
+  frame, ladder and rung. Leather is deer and monitor, limed and dressed. Armour is a jerkin of studded monitor hide
+  over a quilt of palm fibre, and a shield is a round of deer hide on a hoop of palm stem. The shop's weapons are the
+  country's: the ring spear, a palm-stem shaft three paces long with a steel head and a crossbar, for the Nest Mothers;
+  the hook pole, a staff with a bone hook, for a gourd and for a hatchling in a crown; the skinning knife; the sling;
+  and the binding, a roll of cloth sold as a weapon. Swords come up from below and are scarce. The lamps burn fulmar
+  oil on pith wicks.
+- The cooks have venison roasted on a flat red stone, marrow broth with a strap boiled in it, seed cake, gourd stewed
+  with orache, quail in palm leaf in the ashes, bleak fried in venison fat, silverside dried on the roofs, tilapia
+  grilled, mudfish stewed through with sap vinegar. The drink is stand sap, fresh and fermented, kept in the Cold
+  Cleft. Medicine is the Mud's brine to wash a bite, kelp-ash lye on its edges, a binding drawn tight and left three
+  days, and the flower's root chewed on a long walk.
+- The keys that finish good gear come from fights read rightly: a Brown Monitor's jaw plate, a Nest Mother's throat
+  scale, a Palm Hatchling's forefoot, the Waterhole Monitor's tail bone, the Tor Dam's hind claw and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Brown
 Deer** (Venison), about all day and all year on the open grass between the Near Stand and the Long Stand; and the **Rasp
@@ -397,7 +399,7 @@ and the people on this, that he will not cross the post, and that a person behin
 of a hide shade, and the slot took the cross-pole. Someone came up the stair in the dry before any household, cut a stem
 from a fallen palm and a slot in its head, laid a pole in the slot, threw a coat over it, and sat out one noon in that
 shade at the water, watching the Mud, where a lizard lay as one has lain since; and at dusk, when the lizards were cold,
-went on into the Split. The pole and the coat went with them. The upright stayed, set in the sill-bank's rock, where
+went on into the Chine. The pole and the coat went with them. The upright stayed, set in the sill-bank's rock, where
 nobody after them thought to pull it. The first households found a post at a waterhole with a slot in its head, and a
 lizard that did not cross a sill; and made a boundary of it. The part Drinkwater has right is that the Monitor does not
 come over the sill when he is fed. The part it has wrong is why.
@@ -408,7 +410,7 @@ come over the sill when he is fed. The part it has wrong is why.
 - The basin at the north rim where the cord lands, and what the Thread was before it was a Thread.
 - The highest boulder of the Tor, which the roof nearly touches.
 - The oldest palm of the Long Stand, which no hatchling climbs.
-- Whoever cut the stair in the Tor, and whether the Split was a crack first.
+- Whoever cut the stair in the Tor, and whether the Chine was a crack first.
 - Whoever filled the first jar of the Reserve.
 
 ## Where this departs
@@ -427,7 +429,7 @@ come over the sill when he is fed. The part it has wrong is why.
   48, steel from 72, flax cloth from 79, stockfish from 58, oil from 81, ash and seal oil from 83, lime from 85, a
   little bristlecone from 86. It places the hamlet as seven households from the Tan-Yard of Nolfret on 39, which the
   sketch leaves open; sets the Post on the sill-bank with the Waterhole Monitor under the Post Rock beside the only path
-  to the Split; and keeps the Tor Dam's mound at the foot of the Roof Stair by making the tower go over the back of the
+  to the Chine; and keeps the Tor Dam's mound at the foot of the Roof Stair by making the tower go over the back of the
   Tor and down its inner face. It makes fan-palm stem the wood that grows on the floor: a palm is not timber, and the
   dead bristlecone of 86 that the sketch calls the one timber of the stratum is bought here only for lids and
   door-posts.

@@ -257,7 +257,7 @@ sun; this one is the only skua of the three that wants a fighter away from the r
 and a gape that opens past the ears, in the Leopard Pool behind the Sill, which it holds because the colony's file must
 come to that one shelf of rock to reach the water. It lies submerged with only its eyes up, and takes anyone within ten
 paces of the lip. In **At the Lip** it takes a fighter in its jaws and flings him clear across the wet sand as it flings a
-penguin to skin it (off-balance), and slides back. In **On the Sand** it hauls out and crosses the wet sand at a run on
+penguin to skin it (off-balance), and slides back. In **Across the Sand** it hauls out and crosses the wet sand at a run on
 its foreflippers. The muzzle is the part: a blow across it as the jaws open makes the grip let go early, and the fighter
 lands at his feet and not across the beach. *The false story.* **The Ten Paces**: that it cannot leave the water, so the
 raid stands ten paces from the lip and the leopard cannot reach it. Ten paces is the length of its first slide on wet
@@ -293,13 +293,14 @@ never comes. Nobody has landed either.
 Design reasons the content does not state:
 
 - The floor's trade is seal oil, fur-seal skin and kelp ash, and little else. The oil of the year's dead and of the
-  bachelors goes up one to Netline on 84, which has no fat of its own and whose households came up the Bluff from
-  this beach, and on up three to Drywood on 86, four to Lampmouth on 87, whose windows burn day and night, and five to
+  bachelors goes up one to Netline on 84, which has no fat of its own and whose households came up the Bluff from this
+  beach, and on up three to Drywood on 86, four to Lampmouth on 87, whose windows burn day and night, and five to
   Lipside on 88. Fur-seal skin goes up one to Netline, for the net keepers who stand all night in the fog, and six to
   Streamfoot on 89, which buys everything and has nothing warm. Kelp ash, burnt on the shingle from the wrack, goes up
   one to Netline, where it is pounded into the lichen crust for the dye. Ash and a little oil go down the Tor, one to
-  Drinkwater on 82, which limes its hides with the one and dresses them with the other. Haulout sells no peat: the
-  bank is its own and nobody carries it far, and it buys none.
+  Drinkwater on 82, which limes its hides with the one and dresses them with the other. Peat goes down two to Ropehead
+  on 81, a sack at a time over the Tor and the Stack, and is the one thing Haulout sends past Drinkwater; Haulout buys
+  none, for the bank is its own.
 - What Haulout buys it buys from somewhere named. Flour comes up thirty-five from the mills of Lindarth on 48, and steel
   for the flensing knives and gaff points eleven from Dukhmalt on 72. The three pots of the Render are Hammerpond iron
   from 51, thirty-two up, and are handed down in a family. Flax cloth comes up four from Ruhtara on 79, through the Tubes
@@ -310,11 +311,10 @@ Design reasons the content does not state:
   from Drywood on 86. Burnt lime to take the hair off the skins comes down two from Limeburn on 85, with a few
   roof-shells for the Render and the Tally Shed. Flour, salt and a beam are the dear things; a beam is dearer than a bed.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 82 and 83 that is the Tor Dam, at the foot of the Tor on 82: until a raid has taken her nothing comes up
-  the Tor and nothing goes down it, Haulout lives on the Dry Store, its geese and the Run, and its ash and oil go unsold
-  to Drinkwater.
-  Between 83 and 84 it is the Beachmaster on the Harem Sand: until he is down no oil goes up the Bluff and no salt, felt or
-  beam comes down it.
+  open. Between 82 and 83 that is the Tor Dam, at the foot of the Tor on 82: until a raid has taken her nothing comes
+  up the Tor and nothing goes down it, Haulout lives on the Dry Store, its geese and the Run, and its ash and oil go
+  unsold to Drinkwater and its peat to Ropehead. Between 83 and 84 it is the Beachmaster on the Harem Sand: until he is
+  down no oil goes up the Bluff and no salt, felt or beam comes down it.
 - Wood is scarce, and the content marks it so. The only timber on the floor is the stem of the Bay Kelp, dried two winters
   on the shingle and rubbed with seal oil against the rot, hollow at the heart, light and tough; only the stems the gales
   tear loose are taken, because a cut stem kills its kelp. It makes every haft, door frame, bar and shield hoop. The fuel
@@ -386,13 +386,14 @@ one thread and one needle, and the stitching has never been mended.
   so the bay is the rain of a floor above held behind a ridge and the cold is the Wet Wall's and the roof's and not a
   current's; that there are no trees, no rabbits and no sheep; and that the sealers took the trade up a stair.
 - **Canon.** Nothing: floor 83 has no place in the source, and Haulout is a name of the stratum's kind.
-- **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the
-  Lift, the Peat Run and its route behind the bank, the Sill and the Leopard Pool, the Wet Wall, the three waters, the
-  tower's three tells, the Tussock Goose and Bay Steamer as game, dried kelp stem as the only wood, peat-tanned hide, the
-  Dry Store, the Rail and the cords, and the goods and their directions: oil, skin and ash up; ash and oil down to 82;
-  flour from 48, pots from 51, steel from 72, cloth from 79, hide, venison and palm fibre from 82, down and rope from 81,
-  salt and felt from 88, beams from 86, lime and roof-shells from 85. It has 83 buy no peat, though the sketch's table
-  lists peat among the floor's must-buy goods, because the bank is the peat.
+- **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds
+  the Lift, the Peat Run and its route behind the bank, the Sill and the Leopard Pool, the Wet Wall, the three waters,
+  the tower's three tells, the Tussock Goose and Bay Steamer as game, dried kelp stem as the only wood, peat-tanned
+  hide, the Dry Store, the Rail and the cords, and the goods and their directions: oil, skin and ash up; ash and oil
+  down to 82 and peat on down to 81; flour from 48, pots from 51, steel from 72, cloth from 79, hide, venison and palm
+  fibre from 82, down and rope from 81, salt and felt from 88, beams from 86, lime and roof-shells from 85. It has 83
+  buy no peat, though the sketch's table lists peat among the floor's must-buy goods, because the bank is the peat;
+  Ropehead, which the sketch has buy peat, buys it of Haulout, two down.
 - **Against the books of 82, 84, 85 and 86.** None. The tide pool of 83 that Drinkwater's cord comes from is the Leopard
   Pool and its Sill, the gales that heap the bay are the weeks of Drinkwater's wet season, and the straps are the straps;
   Drinkwater's hide, venison and fibre come up the Tor as its book has them, and Haulout's ash and oil go down. The Drip

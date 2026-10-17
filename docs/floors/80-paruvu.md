@@ -126,8 +126,8 @@ first thing they did was to put a person on the Cone every dusk to look at the S
 
 **Kamapar** stands at the Cone's south foot, on the flow that crossed the Shell Road there and is the oldest cold lava
 on the floor, for four reasons. The stair that climbs out of the Lamp Dome of 79 comes out of the rock here, at the
-Mouth, a ring of piled clinker round a hole in the glass from which a damp green air rises that smells of fern, the one
-wet-leaf smell on the floor. A few steps from the Mouth a collapsed lava tube opens that holds the clear water. The flow
+Glass Hole, a ring of piled clinker round a hole in the glass from which a damp green air rises that smells of fern, the one
+wet-leaf smell on the floor. A few steps from the Glass Hole a collapsed lava tube opens that holds the clear water. The flow
 is thick enough to build on, and a tube runs under it, so a house can be dug into it. And the Cone's shade falls on the
 camp from mid-afternoon, which no other ground on the floor has. The houses are the **Tubes**, mouths of a roofed length
 of old tube walled across with dry clinker and closed with a door of Tree Pad rib, one household to a mouth, so the camp
@@ -135,7 +135,7 @@ is a row of black openings along the cold flow. The air in a Tube is the same at
 
 Every path in Kamapar bends round something that is not there. A Dome Tortoise stood in the way to the Tube Well for
 most of a dry season, and the households walked round it, and when it went the bend stayed. There is no straight way
-from one door to another, and a stranger is told at the Mouth to walk the bends, because a tortoise may be standing
+from one door to another, and a stranger is told at the Glass Hole to walk the bends, because a tortoise may be standing
 where a straight line would go. The bends are kept, and each is called for the household that first walked it.
 
 The inn is the **Even Tube**, the longest roofed length of the old tube, a hundred paces of black vault where the air
@@ -152,7 +152,7 @@ it every dusk, in turn, until full dark, facing the Split for a red thread in it
 on the block, and the camp, which has heard the rib three times in anyone's life, carries its stores to the west side of
 the Cone and waits. A flow is slow, and the Look exists so that nobody is on the Grey Flats when it comes.
 
-The **Tube Well** is a collapsed length of the same tube beside the Mouth, with steps down to the stream, sweet and cold
+The **Tube Well** is a collapsed length of the same tube beside the Glass Hole, with steps down to the stream, sweet and cold
 and a little warm at the bottom; the bucket goes down on a rope of baobab cord. The **Warm Sand** lies beside the camp,
 and the **Dung Beds** along its edge: low walls of clinker round beds of cinder and heaped tortoise dung, where the Cone
 Tomato comes up from the dung and the Tree Pad is planted from the pad. The **Pad Wood** is the grove of Tree Pad east
@@ -283,7 +283,7 @@ a fighter may lay hands on; left a quarter of an hour on the rock it fights with
 Lagoon's salt, taken in with the weed and the licked ledges and given out from the glands over its nose, into the face
 of whoever stands near it (dazed). It will not leave the ledge, and a party that goes round the ledge is not troubled.
 The crust at the nostril tells its state: white and dry, it has fed and rested; wet, it has just come out. Now and then
-one wanders to the Mouth and goes down the stair, and the camp does not see it go.
+one wanders to the Glass Hole and goes down the stair, and the camp does not see it go.
 
 **Birds of prey and carrion: the walker and the drinker.** Floor 59's Hill Hawk takes the walker who is alone, floor
 78's Gap Hawk stoops through a hole in the mist, and floor 73's Upland Hound takes the bleeding fighter with one bite
@@ -361,11 +361,11 @@ Design reasons the content does not state:
   table, down for bedding and ropes of plaited hair, down one from Ropehead on 81; when Ropehead sends no rope, the Tube
   Well's cord is baobab, three up from Umivo on 77. Kamapar is the last market below the Islands, so the grain, iron,
   cloth and timber that Ropehead buys come up through its Tubes and are carried on by the porters of both floors, and
-  what the camp does not buy of Ropehead's oil, down and rope goes on down the Mouth. Flour, jars and leather are the
+  what the camp does not buy of Ropehead's oil, down and rope goes on down the Glass Hole. Flour, jars and leather are the
   dear things: a pair of boots is a week's wear.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 79 and 80 that is the Lamp Mother in the Lamp Dome: until a raid has taken her nothing comes up the
-  Mouth and nothing goes down it, and Kamapar lives on its beds, its Lagoon and a year's flour in the Tubes. Between 80
+  Glass Hole and nothing goes down it, and Kamapar lives on its beds, its Lagoon and a year's flour in the Tubes. Between 80
   and 81 it is the Elder Tortoise in the Nesting Bowl: until she is down no oil or rope comes down the Cone and no flour
   or iron goes up it, and the hawks are fed on doves.
 - Wood is scarce, and the content marks it so. The only timber on the floor is the rib of a dead Tree Pad, a pale,
@@ -444,9 +444,9 @@ had never heard of this, for the ground, and called the first house the first.
   directions: guano and down to Ruhtara, flour from 48, jars from 42, salt from 69, steel from 72, hide from 73, teak
   from 71, cloth and fat from 79, oil, birds and rope from 81. It places the watchers as six households from Ruhtara,
   which the sketch leaves open, has the Stair Fulmar come down the stair and not up it, and puts the arrival of the
-  stair from 79 at the Mouth, in the camp.
+  stair from 79 at the Glass Hole, in the camp.
 - **Against the book of floor 79.** None. Its snare-gold is the glass of the Brink on an east-wind day, its Lamp Dome
-  spring the water the lava gives back, its Stair Iguana the Lava Iguana that wanders down the Mouth; the Lamp Mother
+  spring the water the lava gives back, its Stair Iguana the Lava Iguana that wanders down the Glass Hole; the Lamp Mother
   gates the stair, and the goods that go up and come down it are the goods here.
 - **Against the spine.** None. The ledge streams of 81 come through the roof and the lava gives the water back through
   the roof as springs on 79, the feathers fall at the rim, the glass goes over it, the tower shows feathers, droppings

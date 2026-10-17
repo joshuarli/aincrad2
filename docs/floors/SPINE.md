@@ -674,12 +674,12 @@ book above floor 86 may confirm. CASTLE.md §12 records the arithmetic as open.
 | Floor | Built on, and its trade | Kin on this floor |
 |---|---|---|
 | 81 | St Kilda; fowling | seabirds, birds of prey and carrion (skuas), cattle and goats (the island sheep) |
-| 82 | Komodo | lizards and lizard-men (the great lizards), herd grazers (the small deer), serpents |
+| 82 | Komodo | lizards and lizard-men (the great lizards), herd grazers (the small deer) |
 | 83 | Kerguelen and the Falklands | seals and sea-lions, seabirds (the penguins), birds of prey and carrion (skuas) |
 | 84 | the Namib and the Atacama lomas | scorpions, centipedes and beetles (the fog beetles), lizards and lizard-men, serpents |
-| 85 | Aldabra | crabs and turtles (the tortoises and coconut crabs), seabirds, lizards and lizard-men |
-| 86 | the bristlecone groves | treants (the old trees), birds of prey and carrion (ravens) |
-| 87 | Son Doong | bats and moths (the swiftlets and bats), spiders, frogs and newts, things that pass for something else |
+| 85 | Aldabra | crabs and turtles (the tortoises and coconut crabs), seabirds |
+| 86 | the bristlecone groves | treants (the old trees), birds of prey and carrion (ravens), bats and moths (the swiftlets of the tower) |
+| 87 | Son Doong | bats and moths (the swiftlets and bats), spiders, frogs and newts, scorpions, centipedes and beetles (the roof centipede), things that pass for something else |
 | 88 | the Altiplano; salt, wool | herd grazers (vicuñas), cattle and goats (llamas), gnawers and swarms, cats, birds of prey and carrion |
 | 89 | the Antarctic dry valleys | stone-eaters, seabirds (the skuas) |
 | 90 | the Lut desert | scorpions, centipedes and beetles, lizards and lizard-men, burrowers and worms |
