@@ -126,6 +126,7 @@ battle {
         }
         telegraph at=0 cue="the-cork-mantis-forelimb-low-on-the-floor" specificity=2
         interrupt by="stagger"
+        cooldown 140
     }
 
     // She draws a held fighter in to her mouthparts and eats what she can reach of him before the raid can get him out, and is the stronger for it.
@@ -175,6 +176,7 @@ battle {
         }
         telegraph at=0 cue="the-cork-mantis-head-turning" specificity=2
         interrupt by="stagger"
+        cooldown 120
     }
 
     // The strike the old story gives her, which waits for a fighter to move and then takes only that one; the raid that holds still believes it will never come.
