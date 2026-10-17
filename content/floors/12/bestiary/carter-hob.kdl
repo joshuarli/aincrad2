@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // The cart comes at the front rank at a walk that does not quicken. A gateway in the bank lets it by, so stand in one when the wheels are heard; break the arm that pushes and the ram is gone.
+    // The cart comes at the front rank at a walk that does not quicken. A gateway in the bank lets it by, so stand in one when the wheels are heard.
     species "carter-hob" body="humanoid" doctrine="herd" bulk=500 tags="humanoid bruiser" mirrors-monster="Carter Hob" {
         attribute "might" 14
         attribute "agility" 8

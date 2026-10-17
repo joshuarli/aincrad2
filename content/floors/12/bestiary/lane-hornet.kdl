@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A broken wing leaves it unable to follow at all, and vinegar draws the venom.
+    // It keeps to the paces under its own tree: go through them quickly and it takes only the first fighter and chases no further than its shade. A hornet struck in the abdomen has no sting left to chase with, and vinegar draws the venom of the one that stung.
     species "lane-hornet" body="insect" doctrine="lurk" bulk=80 tags="insect skirmisher" mirrors-monster="Lane Hornet" {
         attribute "might" 7
         attribute "agility" 13

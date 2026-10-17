@@ -19,9 +19,9 @@ world {
         xp 1550
         col 50800
         raid-min-level 12
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Mouth" hp=1100
-        phase 2 below-hp=450 pattern="The Spoil Heap" hp=900
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Mouth" hp=343
+        phase 2 below-hp=450 pattern="The Spoil Heap" hp=281
     }
 }
 
@@ -143,7 +143,7 @@ battle {
         }
     }
 
-    // Loose earth crossing the lip of the mouth, or the forefeet drawn back under her belly, is the throw. Break the right foreclaw at the root and the throw is gone from the second phase, and the claw comes away whole, as long as a billhook's blade and curved like one. Do not believe the sett has one mouth.
+    // Loose earth crossing the lip of the mouth, or the forefeet drawn back under her belly, is the throw. Break the right foreclaw at the root and the claw comes away whole, as long as a billhook's blade and curved like one. Do not believe the sett has one mouth.
     species "the-deepsett-badger" body="burrower" doctrine="lurk" bulk=4200 tags="beast burrower boss fieldboss" {
         attribute "might" 17
         attribute "agility" 9
@@ -152,10 +152,10 @@ battle {
         attribute "experience" 12
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3472
-        scale "blood" 2604
-        scale "shock" 1736
-        scale "poise" 1736
+        scale "vitality" 1085
+        scale "blood" 813
+        scale "shock" 542
+        scale "poise" 542
         natural "the-deepsett-badger-claws"
         natural "the-deepsett-badger-jaws"
         natural "the-deepsett-badger-hide"

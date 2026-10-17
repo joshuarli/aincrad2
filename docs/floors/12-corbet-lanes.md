@@ -358,9 +358,8 @@ the forefeet rake past it, and she is hardest to move exactly where a party woul
 stand. In **The Spoil Heap** she comes out onto the heap of old earth beside the gate and
 fights from the top of it, throwing earth with both forefeet into the faces of the line and
 coming down with the claws after. A trickle of loose earth crossing the lip of the mouth, or
-the forefeet drawn back under her belly, is the throw. Breaking the right foreclaw takes the
-throw out of the second phase and brings the claw away whole, as long as a billhook's blade
-and curved like one.
+the forefeet drawn back under her belly, is the throw. Breaking the right foreclaw brings the claw
+away whole, as long as a billhook's blade and curved like one.
 
 *The false story.* **The One Mouth**: that the sett has a single mouth, so a raid that holds
 it has the badger penned. Every lane child knows a small sett has one mouth and a hunter who

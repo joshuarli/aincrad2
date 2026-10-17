@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper; a broken front cluster, the one that feels the way ahead, leaves the swarm blind.
+    // Do not cross the light of the window, or all five come together and the stings land all along the line. Hurt them and they go back into the paper.
     species "stair-wasp" body="swarm" doctrine="lurk" bulk=220 tags="insect swarm swarm" mirrors-monster="Stair Wasp" {
         attribute "might" 6
         attribute "agility" 12
