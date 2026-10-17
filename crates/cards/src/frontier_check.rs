@@ -117,6 +117,7 @@ impl<'a> Check<'a> {
             before.apothecaries.push(name.clone());
             for stock in &vendor.stock {
                 let item = &self.world.items[stock.item.index()];
+                if self.own.iter().any(|(facet, category, known)| facet == "world" && category == "item" && *known == item.name) { continue; }
                 before.stock.push((name.clone(), hyphenated(&item.name), stock.price));
                 if let (ItemKind::Weapon, Some(kind)) = (item.kind, item.weapon_type) { before.weapons.push((hyphenated(&item.name), self.world.weapon_types[kind.index()].name.clone())); }
             }
@@ -156,6 +157,10 @@ impl<'a> Check<'a> {
 
     fn creature_kind(&self, word: &str) -> bool {
         self.tree.creature_kinds.iter().any(|known| known == word) || self.tree.has(Kind::BodyPlan, word) || self.cards().any(|card| matches!(card, Arsenal::BodyPlan(plan) if plan.id == word))
+    }
+
+    fn cue(&self, cue: &str) -> bool {
+        self.tree.has(Kind::Cue, cue) || self.cards().any(|card| matches!(card, Arsenal::Move(card) if card.tells.iter().any(|tell| tell.cue == cue)))
     }
 
     fn status_harms(&self, id: &str) -> Option<bool> {
@@ -317,7 +322,7 @@ fn technique(check: &Check, part: &str, floor: &Floor, creature: &MonsterCard, c
         last = tell.at;
         if !(1..=3).contains(&tell.specificity) { wrong(format!("cue {} has specificity {}; 1 to 3", tell.cue, tell.specificity)); }
         if hyphenated(&tell.cue) != tell.cue { wrong(format!("cue `{}` is not lower-case words joined by hyphens", tell.cue)); }
-        else if !check.authored.has(Kind::Cue, &tell.cue) && !begins_with_name(&tell.cue, &creature.id) { wrong(format!("its new cue `{}` does not begin with the creature's name", tell.cue)); }
+        else if !check.cue(&tell.cue) && !begins_with_name(&tell.cue, &creature.id) { wrong(format!("its new cue `{}` does not begin with the creature's name", tell.cue)); }
         if tell.looks_like.trim().is_empty() { wrong(format!("cue {} does not say what it looks like", tell.cue)); }
     }
     for effect in &card.effects {
@@ -792,10 +797,15 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
         if !sold(&card.sold_by) { wrong(format!("is sold by the floor's apothecary, {}, and nobody else", before.apothecaries.join(" or "))); }
         making(check, &part, "remedy", &card.id, number, &card.rarity, &card.making, bounds);
     }
-    // The old shelf keeps its designated kinds; new remedies fill two different gaps.
     let rewritten: Vec<&str> = floor.remedies.iter().filter(|card| before.items.contains(&card.id)).map(|card| card.kind.as_str()).collect();
     let fresh: Vec<&str> = floor.remedies.iter().filter(|card| !before.items.contains(&card.id)).map(|card| card.kind.as_str()).collect();
-    if !floor.remedies.is_empty() {
+    if before.alone {
+        let mut kinds: Vec<&str> = floor.remedies.iter().map(|card| card.kind.as_str()).collect();
+        let held = kinds.clone();
+        kinds.sort();
+        kinds.dedup();
+        if kinds.len() != held.len() { check.problems.borrow_mut().push(format!("{part}: the four remedies of a floor are of four different kinds; found {held:?}")); }
+    } else if !floor.remedies.is_empty() {
         let mut kinds = rewritten.clone(); kinds.sort();
         let expected = match number { 5 => ["nerve-draught", "tonic"], 6 => ["tonic", "tonic"], 9 => ["slow-draught", "tonic"], _ => ["antidote", "tonic"] };
         if frontier_scale::RETIRED_FLOORS.contains(&number) && kinds != expected { check.problems.borrow_mut().push(format!("{part}: the floor's two remedies that did nothing must be {expected:?}; found {rewritten:?}")); }
@@ -1315,6 +1325,74 @@ mod tests {
         assert!(!without.creature_kind("elk") && with.creature_kind("elk") && !with.creature_kind("dragon"));
     }
 
+    fn move_with_cue(cue: &str) -> MoveCard {
+        let Some(Card::Move(mut card)) = floor_ten("bestiary").into_iter().find(|card| matches!(card, Card::Move(card) if !card.tells.is_empty())) else { panic!("floor 10 has a move with a tell") };
+        card.tells.truncate(1);
+        card.tells[0].cue = cue.to_owned();
+        card.id = "elk-gore".to_owned();
+        card
+    }
+
+    fn cue_problems(check: &Check, cue: &str) -> Vec<String> {
+        let mut creature = ordinary();
+        creature.id = "elk".to_owned();
+        technique(check, "floor-x-bestiary", &Floor::default(), &creature, &move_with_cue(cue));
+        check.problems.borrow().iter().filter(|problem| problem.contains("new cue")).cloned().collect()
+    }
+
+    #[test]
+    fn a_new_cue_may_reuse_a_cue_the_tree_or_the_shared_part_defines() {
+        let (have, shared) = (shipped(), shared_example());
+        let imported = have.own.iter().find_map(|(facet, category, name)| (facet == "battle" && category == "cue" && !have.authored.has(Kind::Cue, name)).then_some(name.as_str())).expect("the arsenal import wrote a cue");
+        assert!(have.tree.has(Kind::Cue, imported));
+        assert_eq!(cue_problems(&beside(&[], &have.tree), imported), Vec::<String>::new());
+        assert_eq!(cue_problems(&beside(&shared, &Inventory::default()), "estoc-glow"), Vec::<String>::new());
+        assert_eq!(cue_problems(&beside(&shared, &have.tree), "elk-lowers-its-head"), Vec::<String>::new());
+        let refused = cue_problems(&beside(&shared, &have.tree), "hoof-scrape-of-nobody");
+        assert_eq!(refused.len(), 1, "{refused:#?}");
+        assert!(refused[0].contains("does not begin with the creature's name"));
+    }
+
+    fn remedies_of(kinds: [&str; 4], before: &Before) -> Vec<String> {
+        let check = probe();
+        let Some(Card::Remedy(first)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Remedy(_))) else { panic!("floor 10 has a remedy") };
+        let cards: Vec<_> = kinds.iter().enumerate().map(|(index, kind)| { let mut card = first.clone(); card.id = format!("remedy-{index}"); card.kind = (*kind).to_owned(); card }).collect();
+        let held = Floor { remedies: cards.iter().collect(), ..Floor::default() };
+        shelf(&check, 11, &held, before, &bounds(11).unwrap());
+        said(&check, "different kinds").into_iter().chain(said(&check, "other kinds")).collect()
+    }
+
+    #[test]
+    fn a_floor_described_alone_holds_four_remedies_of_four_kinds() {
+        let alone = Before { alone: true, ..Before::default() };
+        assert_eq!(remedies_of(["bandage", "slow-draught", "antidote", "tonic"], &alone), Vec::<String>::new());
+        let found = remedies_of(["bandage", "antidote", "antidote", "tonic"], &alone);
+        assert_eq!(found, ["floor-11-places: the four remedies of a floor are of four different kinds; found [\"bandage\", \"antidote\", \"antidote\", \"tonic\"]"]);
+    }
+
+    #[test]
+    fn a_floor_rewriting_an_old_shelf_adds_two_remedies_of_two_other_kinds() {
+        let old = Before { items: vec!["remedy-0".to_owned(), "remedy-1".to_owned()], ..Before::default() };
+        assert_eq!(remedies_of(["antidote", "tonic", "bandage", "slow-draught"], &old), Vec::<String>::new());
+        assert_eq!(remedies_of(["antidote", "tonic", "tonic", "slow-draught"], &old).len(), 1);
+    }
+
+    #[test]
+    fn what_the_import_wrote_is_no_part_of_what_a_floors_smith_sold_before() {
+        let held = |own: &[(String, String, String)]| {
+            let world = on_floor_eighty_five_world();
+            let check = Check { world, own, ..probe() };
+            let before = check.standing(85, &Floor::default(), &bounds(11).unwrap());
+            (before.stock, before.weapons)
+        };
+        let (stock, weapons) = held(&[]);
+        let sold: Vec<String> = stock.iter().map(|(_, item, _)| item.clone()).collect();
+        assert!(!sold.is_empty() && !weapons.is_empty());
+        let imported: Vec<(String, String, String)> = on_floor_eighty_five_world().items.iter().filter(|item| sold.contains(&hyphenated(&item.name))).map(|item| ("world".to_owned(), "item".to_owned(), item.name.clone())).collect();
+        let (stock, weapons) = held(&imported);
+        assert!(stock.is_empty() && weapons.is_empty(), "{stock:?}");
+    }
+
     struct Alone { arsenal: Vec<PackPart>, tree: Inventory, authored: Inventory, world: Content, own: Vec<(String, String, String)>, kept: Vec<(String, String, String)>, floor: Vec<Part> }
 
     fn alone() -> &'static Alone {
@@ -1437,11 +1515,12 @@ mod tests {
         assert!(climb_of(50, &levels, &[]).iter().any(|problem| problem.contains("is the level the field boss bars, and says nobody bars it")));
     }
 
-    fn on_floor_eighty_five() -> Check<'static> {
+    fn on_floor_eighty_five_world() -> &'static Content {
         static WORLD: std::sync::OnceLock<Content> = std::sync::OnceLock::new();
-        let world = WORLD.get_or_init(|| { let mut world = probe().world.clone(); world.floors.iter_mut().find(|floor| floor.number == 10).unwrap().number = 85; world });
-        Check { world, ..probe() }
+        WORLD.get_or_init(|| { let mut world = probe().world.clone(); world.floors.iter_mut().find(|floor| floor.number == 10).unwrap().number = 85; world })
     }
+
+    fn on_floor_eighty_five() -> Check<'static> { Check { world: on_floor_eighty_five_world(), ..probe() } }
 
     fn beds_of(beds_in: [(&str, u8, u8); 6]) -> Vec<String> {
         let check = on_floor_eighty_five();
