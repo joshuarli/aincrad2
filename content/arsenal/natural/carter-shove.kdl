@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The carter hob's shoulder, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy shoulder put into a fighter: one plain shove, slow to gather and hard to stay under.
+    family "carter-shove" {
+        ability "carter-push"
+    }
+
+    // The hob puts his weight behind the shoulder and leans, and whoever is in front leans back.
+    ability "carter-push" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "carter-shove" "carter hob's shoulder"
+    term "ability" "carter-push" "shove with the shoulder"
+    verbs "carter-shove" family="carter-shove" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "shoved" "bumped" "thrust aside"
+        tier 2 "shoved" "bumped" "thrust aside"
+        tier 3 "shoved" "bumped" "thrust aside"
+        finisher "struck down" "felled"
+    }
+}

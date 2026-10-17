@@ -50,8 +50,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "grave-keener-hands" slot="natural" natural=#true {
-        weapon family="slam" power=2 channel="pierce" penetration=40 hands=0
+    equipment "grave-keener-hands" slot="jaws" natural=#true {
+        weapon family="dead-clutch" power=2 channel="pierce" penetration=40 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "grave-keener-wail"
         grants "grave-keener-grave-rake"

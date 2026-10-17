@@ -48,8 +48,8 @@ battle {
         cooldown 260
     }
 
-    equipment "thresher-hob-flail" slot="main-hand" integrity=100 {
-        weapon family="flail" power=6 channel="blunt" penetration=150 hands=2 block=5
+    equipment "thresher-hob-flail" slot="jaws" natural=#true {
+        weapon family="thresher-flail" power=6 channel="blunt" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "thresher-hob-guard-breaker"
         grants "thresher-hob-ring-round"
@@ -74,8 +74,9 @@ battle {
         attribute "experience" 18
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
+        natural "thresher-hob-flail"
         natural "thresher-hob-hide"
-        carries "thresher-hob-flail"
+        natural "fists"
         ability "advance"
         ability "guard"
     }

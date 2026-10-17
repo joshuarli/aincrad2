@@ -47,15 +47,15 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "barn-owl-talons" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="pierce" penetration=160 hands=0
+    equipment "barn-owl-talons" slot="jaws" natural=#true {
+        weapon family="raptor-talon" power=4 channel="pierce" penetration=160 hands=0
         modifier stat="accuracy" kind="flat" amount=-46
         grants "barn-owl-rafter-drop"
         grants "barn-owl-talon-clamp"
     }
 
-    equipment "barn-owl-beak" slot="jaws" natural=#true {
-        weapon family="beak" power=2 channel="pierce" penetration=80 hands=0
+    equipment "barn-owl-beak" slot="natural" natural=#true {
+        weapon family="pecking-beak" power=2 channel="pierce" penetration=80 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
     }
 

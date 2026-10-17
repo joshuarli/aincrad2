@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The raptor's talons, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Hooked talons let down on a fighter from above: a plain grab that closes and lets go, and no hold.
+    family "raptor-talon" {
+        ability "talon-grab"
+    }
+
+    // The talons are let down and shut on a shoulder or a scalp, and the owl is gone up again.
+    ability "talon-grab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=4 channel="pierce"
+    }
+}
+
+text {
+    term "family" "raptor-talon" "raptor's talons"
+    term "ability" "talon-grab" "grab of the talons"
+    verbs "raptor-talon" family="raptor-talon" {
+        tier 0 "pricked" "grazed"
+        tier 1 "clutched" "raked" "struck"
+        tier 2 "clutched" "raked" "struck"
+        tier 3 "clutched" "raked" "struck"
+        finisher "ran through" "felled"
+    }
+}

@@ -50,8 +50,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "hedge-sow-tusks" slot="tusks" natural=#true {
-        weapon family="tusk" power=5 channel="pierce" penetration=100 hands=0
+    equipment "hedge-sow-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=5 channel="pierce" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "hedge-sow-bank-burst"
         grants "hedge-sow-litter-run"

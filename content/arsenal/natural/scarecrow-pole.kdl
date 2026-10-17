@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The scarecrow's pole, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The pole a scarecrow is hung on, swung in the stiff arms of its wearer: a plain thrust and nothing more.
+    family "scarecrow-pole" {
+        ability "pole-thrust"
+    }
+
+    // The crosspole is swung stiffly forward on its post and meets a fighter in the chest.
+    ability "pole-thrust" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "scarecrow-pole" "scarecrow's pole"
+    term "ability" "pole-thrust" "thrust of the pole"
+    verbs "scarecrow-pole" family="scarecrow-pole" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "thrust" "struck" "jabbed at"
+        tier 2 "thrust" "struck" "jabbed at"
+        tier 3 "thrust" "struck" "jabbed at"
+        finisher "struck down" "felled"
+    }
+}

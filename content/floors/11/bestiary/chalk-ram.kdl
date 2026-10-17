@@ -52,8 +52,8 @@ battle {
         cooldown 200
     }
 
-    equipment "chalk-ram-horns" slot="horns" natural=#true {
-        weapon family="horn" power=6 channel="blunt" penetration=120 hands=0
+    equipment "chalk-ram-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=6 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-54
         grants "chalk-ram-straight-run"
         grants "chalk-ram-poll-crack"

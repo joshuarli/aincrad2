@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ox's shoulder and tread, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The shoulder and the great hoof of a draught beast: a plain barge and none of a trampling.
+    family "ox-tread" {
+        ability "ox-barge"
+    }
+
+    // The ox swings its shoulder into the fighter and leans on it as it would on a yoke.
+    ability "ox-barge" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-4 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ox-tread" "ox's shoulder and tread"
+    term "ability" "ox-barge" "barge of the shoulder"
+    verbs "ox-tread" family="ox-tread" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "barged" "shouldered" "trod on"
+        tier 2 "barged" "shouldered" "trod on"
+        tier 3 "barged" "shouldered" "trod on"
+        finisher "struck down" "felled"
+    }
+}

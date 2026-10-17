@@ -45,8 +45,8 @@ battle {
         cooldown 420
     }
 
-    equipment "skep-hob-pot" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="mace" power=5 channel="blunt" penetration=100 hands=1 block=6
+    equipment "skep-hob-pot" slot="jaws" natural=#true {
+        weapon family="skep-rapper" power=5 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "skep-hob-turn-the-pot"
         grants "skep-hob-rap-the-boards"
@@ -72,8 +72,9 @@ battle {
         attribute "experience" 17
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
+        natural "skep-hob-pot"
         natural "skep-hob-hide"
-        carries "skep-hob-pot"
+        natural "fists"
         ability "advance"
         ability "guard"
     }

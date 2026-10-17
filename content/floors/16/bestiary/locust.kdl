@@ -51,7 +51,7 @@ battle {
     }
 
     equipment "locust-mandibles" slot="natural" natural=#true {
-        weapon family="mandible" power=2 channel="slash" penetration=100 hands=0
+        weapon family="mandible-grind" power=2 channel="slash" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "locust-settling-cloud"
         grants "locust-strip-down"

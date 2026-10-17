@@ -53,7 +53,7 @@ battle {
     }
 
     equipment "wheat-scarecrow-crosspole" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=80 hands=0
+        weapon family="scarecrow-pole" power=5 channel="blunt" penetration=80 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "wheat-scarecrow-post-lunge"
         grants "wheat-scarecrow-crosspole-sweep"
