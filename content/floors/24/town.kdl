@@ -1,0 +1,155 @@
+pack "world"
+
+floor-life "24" {
+    weather "clear" 280
+    weather "overcast" 200
+    weather "wind" 230
+    weather "fog" 160
+    weather "rain" 100
+    weather "heat" 30
+    weather-note "The lake is never still, and the island rides every swell that crosses it: the lashings of the Reed Quay take and give at each lift, so that a long slow creak means calm and a quick one means wind off the rim, and the fog that smokes off the open water at dawn lies on the beds until the light comes level across the bay."
+    scarce "wood"
+}
+
+location "Panareze" {
+    kind "town"
+    safe #true
+    level-min 26
+    level-max 26
+    inn-price 3401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Parted Float" {
+    kind "village"
+    safe #true
+    level-min 26
+    level-max 26
+    inn-price 3401
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1140 1320
+}
+
+edge "floor-24-stair" {
+    from "Dunstan's Crown"
+    to "Parted Float"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-24-ferry-road" {
+    from "Parted Float"
+    to "Panareze"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+town "Panareze" {
+    tavern "The Brine Trough"
+    describe "The room is built round the long trough where the catch is salted before it is dried, and its benches are the trough's old staves, grey and furred with salt; the floor is straw laid fresh on the reed each morning, and the pinch of salt that goes into every pot is weighed out of a horn spoon on a hook by the door."
+    house-dish "Grit-Bed Sturgeon"
+    house-drink "Steeped Bitter"
+    kitchen-fee 7
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+}
+
+town "Parted Float" {
+    tavern "The Mat Yard"
+    describe "The tavern is a yard of matted reed between the well-head and the ferry stage, roofed along one side and open on the other, with a bench of bundled reed along the roofed wall and a rope across the yard on which the day's catch hangs by the gills until the ferry has gone."
+    house-dish "Float Bleak in Oil"
+    house-drink "Lily Mash Ale"
+    kitchen-fee 7
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Milk"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "panareze-tavern" {
+    location "Panareze"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=52
+    stock "Steeped Bitter" price=584
+}
+
+vendor "panareze-grocer" {
+    location "Panareze"
+    smith #false
+    stock "Flour" price=13
+    stock "Salt" price=24
+    stock "Sugar" price=15
+    stock "Cooking Oil" price=9
+    stock "Vinegar" price=9
+    stock "Leaven" price=6
+    stock "Black Pepper" price=17
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "panareze-smith" {
+    location "Panareze"
+    smith #true
+}
+
+vendor "panareze-armorer" {
+    location "Panareze"
+    smith #false
+}
+
+vendor "panareze-general" {
+    location "Panareze"
+    smith #false
+    stock "Bay Draught" price=10203
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "panareze-apothecary" {
+    location "Panareze"
+    smith #false
+}
+
+vendor "parted-float-tavern" {
+    location "Parted Float"
+    smith #false
+    stock "Small Beer" price=5
+    stock "Table Wine" price=54
+    stock "Lily Mash Ale" price=700
+}
+
+vendor "parted-float-grocer" {
+    location "Parted Float"
+    smith #false
+    stock "Flour" price=14
+    stock "Salt" price=25
+    stock "Sugar" price=16
+    stock "Cooking Oil" price=9
+    stock "Vinegar" price=9
+    stock "Leaven" price=6
+    stock "Black Pepper" price=18
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

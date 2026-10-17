@@ -1,0 +1,251 @@
+world {
+    material "Grebe Down" {
+        stock "fibre"
+        worth 60
+    }
+
+    material "Spineback Spine" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Frog Skin Fold" {
+        stock "hide"
+        worth 64
+    }
+
+    material "Constrictor Slough" {
+        stock "hide"
+        worth 66
+    }
+
+    material "Crab Carapace" {
+        stock "bone"
+        worth 68
+    }
+
+    material "Cormorant Pinion" {
+        stock "fibre"
+        worth 70
+    }
+
+    material "Caracara Quill" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Diver Webbing" {
+        stock "fibre"
+        worth 74
+    }
+
+    material "Hunter Cord" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Elder Herb Bag" {
+        stock "fibre"
+        worth 78
+    }
+
+    material "Basin Scute" {
+        stock "bone"
+        worth 80
+    }
+
+    material "Dry Raider Skin" {
+        stock "hide"
+        worth 82
+    }
+
+    material "Drumhead Skin" {
+        stock "hide"
+        worth 84
+    }
+
+    material "Bone Spear Tip" {
+        stock "bone"
+        worth 120
+    }
+
+    material "Cord Weight Stone" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Willow Drum Frame" {
+        stock "wood"
+        worth 136
+    }
+
+    material "Shear Claw" {
+        stock "bone"
+        worth 144
+    }
+
+    material "Cormorant Hook" {
+        stock "bone"
+        worth 152
+    }
+
+    material "Beak Sheath" {
+        stock "bone"
+        worth 160
+    }
+
+    material "Bone Spoon" {
+        stock "bone"
+        worth 168
+    }
+
+    item "Willow Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-willow-boat-hook" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Willow Boat-Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "fibre" 107
+        part "haft" 1
+        part "grip" 1
+    }
+
+    item "Willow Bird Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-willow-bird-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Willow Bird Bow" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 520
+        fuel "fibre" 160
+        part "grip" 1
+    }
+
+    item "Sturgeon-Skin Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-sturgeon-skin-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Sturgeon-Skin Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+    }
+
+    item "Reed-Mat Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-reed-mat-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Reed-Mat Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+    }
+
+    recipe "shape-willow-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+    }
+
+    recipe "fit-holdweir-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+    }
+}
+
+battle {
+    equipment "willow-boat-hook" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Willow Boat-Hook" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "willow-bird-bow" slot="main-hand" integrity=352 encumbrance=6 mirrors-item="Willow Bird Bow" {
+        weapon family="bow" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+    }
+
+    equipment "sturgeon-skin-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Sturgeon-Skin Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "reed-mat-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Reed-Mat Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "willow-boat-hook" "Willow Boat-Hook"
+    term "equipment" "willow-bird-bow" "Willow Bird Bow"
+    term "equipment" "sturgeon-skin-jerkin" "Sturgeon-Skin Jerkin"
+    term "equipment" "reed-mat-cap" "Reed-Mat Cap"
+}
