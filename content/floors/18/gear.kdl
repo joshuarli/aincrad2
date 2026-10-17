@@ -203,7 +203,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "glaze-tail-flail" slot="main-hand" integrity=352 encumbrance=11 mirrors-item="Glaze-Tail Flail" {
+    equipment "glaze-tail-flail" slot="main-hand" integrity=352 encumbrance=11 tags="able-to-parry" mirrors-item="Glaze-Tail Flail" {
         weapon family="flail" power=35 channel="blunt" penetration=130 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-4
     }

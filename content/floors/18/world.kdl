@@ -2,7 +2,7 @@ pack "world"
 
 // Imported from content cards.
 
-// The east rim of the floor is a dyke of clay faced with cut salt, white on the face and tamarisk at the landward foot, with a road two carts wide along the crest and a long white slope of facing blocks falling from it to the pans; at its oldest stretch, a quarter mile south of Ingram's Dyke, the clay core was laid before the facing and has split in the dry, and the cracks run in from the face as wide as a hand and deeper than a rake handle.
+// The east rim of the floor is a dyke of clay faced with cut salt, white on the face and tamarisk at the landward foot, with a road two carts wide along the crest and a long white slope of facing blocks falling from it to the pans, at the foot of which lie Wheelock's Tables, the white squares where the crust is made, with the plank-walks of the pans ending against the bank; at its oldest stretch, a quarter mile south of Ingram's Dyke, the clay core was laid before the facing and has split in the dry, and the cracks run in from the face as wide as a hand and deeper than a rake handle.
 location "The Rakers' Wall" {
     kind "field"
     safe #false

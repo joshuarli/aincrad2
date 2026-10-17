@@ -13,6 +13,7 @@ recipe "brine-pack" {
     minutes 50
     ingredient "Salt" 2
     fuel "fibre" 5
+    in-book "Salt Hide and Reed"
 }
 
 recipe "sweet-water-eye-wash" {
@@ -25,6 +26,7 @@ recipe "sweet-water-eye-wash" {
     ingredient-of "greens" 1
     ingredient "Salt" 1
     fuel "fibre" 3
+    in-book "Cistern and Cup"
 }
 
 recipe "reed-shoot-broth" {
@@ -37,6 +39,7 @@ recipe "reed-shoot-broth" {
     ingredient-of "greens" 2
     ingredient "Barley" 1
     fuel "fibre" 4
+    in-book "Cistern and Cup"
 }
 
 recipe "dyke-vinegar-antidote" {
@@ -49,6 +52,7 @@ recipe "dyke-vinegar-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "spice" 1
     fuel "fibre" 2
+    in-book "Cistern and Cup"
 }
 
 recipe "bitter-dust-pot" {
@@ -60,6 +64,7 @@ recipe "bitter-dust-pot" {
     minutes 45
     fuel "bone" 4
     part "pot" 1
+    in-book "Cistern and Cup"
 }
 
 recipe "withy-net" {
@@ -71,5 +76,166 @@ recipe "withy-net" {
     minutes 60
     fuel "fibre" 8
     part "fittings" 1
+    in-book "Salt Hide and Reed"
+}
+
+recipe "make-pan-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pan Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-reed-bill" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Reed Bill" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-salt-rake" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Salt Rake" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-eel-leister" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Eel Leister" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-crust-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Crust Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-weigh-stone-mace" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Weigh-Stone Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-dyke-pick" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Dyke Pick" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-carters-pitch-blade" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Carter's Pitch-Blade" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "The Rake and the Pick"
+}
+
+recipe "make-salt-hide-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Salt-Hide Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Salt Hide and Reed"
+}
+
+recipe "make-harness-leather-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Harness-Leather Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Salt Hide and Reed"
+}
+
+pages "Cistern and Cup" {
+    teaches "sweet-water-eye-wash"
+    teaches "reed-shoot-broth"
+    teaches "dyke-vinegar-antidote"
+    teaches "bitter-dust-pot"
+}
+
+pages "Salt Hide and Reed" {
+    teaches "brine-pack"
+    teaches "withy-net"
+    teaches "make-salt-hide-sleeves"
+    teaches "make-harness-leather-gaiters"
+}
+
+pages "The Rake and the Pick" {
+    teaches "make-pan-knife"
+    teaches "make-reed-bill"
+    teaches "make-salt-rake"
+    teaches "make-eel-leister"
+    teaches "make-crust-maul"
+    teaches "make-weigh-stone-mace"
+    teaches "make-dyke-pick"
+    teaches "make-carters-pitch-blade"
 }
 
