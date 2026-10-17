@@ -98,18 +98,20 @@ vista "The First Bowl" {
 errand "paper-for-the-trays" {
     title "Paper for the Trays"
     giver "Venn's Yard"
-    summary "The Yard lines the trays of the first pressing with sheet beaten from the grey nests of the orchard, so that the fruit does not take the taste of the cane, and the stock the dryers laid in is gone. They pay for four pieces of nest paper and two stalks to peg the sheets down."
+    summary "The Yard lines the trays of the first pressing with sheet beaten from the grey nests of the orchard, so that the fruit does not take the taste of the cane, and the stock the dryers laid in is gone. They pay for four pieces of nest paper and two stalks to peg the sheets down, and give a cake from the first pressing of the olives with the coin."
     needs "Fig Nest Paper" 4
     needs "Fig Nest Stalk" 2
+    reward-ingredient "Olive Cake Bait"
     reward-col 2980
 }
 
 errand "bars-for-the-menders" {
     title "Bars for the Menders"
     giver "Lisle's Wall"
-    summary "The menders lose a bar into the earth every time a wall comes down, and the wall boars root them out again with the grubs. They pay for three bar ends turned up by the boars and for the bristle to sweep each bedding clean before a coping goes back, which is the only fibre the Wall has of its own."
+    summary "The menders lose a bar into the earth every time a wall comes down, and the wall boars root them out again with the grubs. They pay for three bar ends turned up by the boars and for the bristle to sweep each bedding clean before a coping goes back, which is the only fibre the Wall has of its own. A mender who brings them is lent the book of the rod a coping is measured by."
     needs "Mender's Bar End" 3
     needs "Wall Boar Bristle" 4
+    reward-book "A Rod of the Wall"
     reward-col 4300
 }
 
@@ -137,11 +139,17 @@ vendor "venns-yard-grocer" {
     stock "Flour" price=11
     stock "Salt" price=16
     stock "Cooking Oil" price=6
+    stock "Orsley Oil" price=757
+    stock "Venn Smoked Fig" price=455
     stock "Vinegar" price=5
     stock "Leaven" price=5
     stock "Black Pepper" price=14
     stock "Cabbage Seed" price=4
     stock "Seed Beans" price=5
+    stock "Mallow Seed" price=4
+    stock "Chicory Seed" price=4
+    stock "Bay Cuttings" price=7
+    stock "Houseleek Offsets" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -192,10 +200,23 @@ vendor "lisles-wall-grocer" {
     stock "Black Pepper" price=15
     stock "Cabbage Seed" price=4
     stock "Seed Beans" price=5
+    stock "Mallow Seed" price=4
+    stock "Chicory Seed" price=4
+    stock "Bay Cuttings" price=7
+    stock "Houseleek Offsets" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "venns-yard-general" {
+    stock "Fig Paste Bait" price=238
+    stock "Iron Up the Kiln Stair" price=7950
+    stock "Oil and Sacking" price=5570
+    stock "What the Baskets Held" price=4770
+    stock "Houseleek and Maidenhair" price=5570
+    stock "The Channels, the Tank and the Spill" price=3180
 }

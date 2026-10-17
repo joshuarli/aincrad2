@@ -13,6 +13,7 @@ recipe "oil-cane-dressing" {
     minutes 50
     ingredient "Cooking Oil" 1
     fuel "fibre" 6
+    in-book "Oil and Sacking"
 }
 
 recipe "fig-oil-pap" {
@@ -25,6 +26,7 @@ recipe "fig-oil-pap" {
     ingredient-of "fruit" 2
     ingredient "Cooking Oil" 1
     fuel "wood" 1
+    in-book "Houseleek and Maidenhair"
 }
 
 recipe "houseleek-sting-juice" {
@@ -37,6 +39,7 @@ recipe "houseleek-sting-juice" {
     ingredient-of "greens" 1
     ingredient "Vinegar" 1
     fuel "wood" 1
+    in-book "Houseleek and Maidenhair"
 }
 
 recipe "maidenhair-cough-syrup" {
@@ -49,6 +52,7 @@ recipe "maidenhair-cough-syrup" {
     ingredient-of "greens" 2
     ingredient-of "sweet" 1
     fuel "wood" 1
+    in-book "Houseleek and Maidenhair"
 }
 
 recipe "cane-basket-net" {
@@ -60,6 +64,7 @@ recipe "cane-basket-net" {
     minutes 60
     fuel "fibre" 8
     fuel "wood" 2
+    in-book "Oil and Sacking"
 }
 
 recipe "olive-oil-flask" {
@@ -72,5 +77,166 @@ recipe "olive-oil-flask" {
     ingredient "Cooking Oil" 1
     fuel "fibre" 3
     part "pot" 1
+    in-book "Houseleek and Maidenhair"
+}
+
+recipe "make-olive-press-mallet" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Olive Press Mallet" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-cane-shafted-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Cane-Shafted Spear" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-pruning-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pruning Knife" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-orchard-billhook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Orchard Billhook" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-terrace-mattock" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Terrace Mattock" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-almond-peg-club" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Almond-Peg Club" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-pickers-cane-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Picker's Cane Hook" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "haft" 1
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-kiln-stair-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Kiln-Stair Sword" qty=1
+    difficulty 500
+    minutes 110
+    fuel "metal" 716
+    fuel "bone" 118
+    part "grip" 1
+    in-book "Iron Up the Kiln Stair"
+}
+
+recipe "make-pickers-oil-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Picker's Oil Sleeves" qty=1
+    difficulty 500
+    minutes 110
+    fuel "hide" 816
+    fuel "fibre" 132
+    part "fittings" 1
+    in-book "Oil and Sacking"
+}
+
+recipe "make-menders-wall-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Mender's Wall Gaiters" qty=1
+    difficulty 500
+    minutes 110
+    fuel "hide" 816
+    fuel "fibre" 132
+    part "fittings" 1
+    in-book "Oil and Sacking"
+}
+
+pages "Houseleek and Maidenhair" {
+    teaches "fig-oil-pap"
+    teaches "houseleek-sting-juice"
+    teaches "maidenhair-cough-syrup"
+    teaches "olive-oil-flask"
+}
+
+pages "Iron Up the Kiln Stair" {
+    teaches "make-olive-press-mallet"
+    teaches "make-cane-shafted-spear"
+    teaches "make-pruning-knife"
+    teaches "make-orchard-billhook"
+    teaches "make-terrace-mattock"
+    teaches "make-almond-peg-club"
+    teaches "make-pickers-cane-hook"
+    teaches "make-kiln-stair-sword"
+}
+
+pages "Oil and Sacking" {
+    teaches "oil-cane-dressing"
+    teaches "cane-basket-net"
+    teaches "make-pickers-oil-sleeves"
+    teaches "make-menders-wall-gaiters"
 }
 

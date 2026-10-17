@@ -1,0 +1,29 @@
+pack "world"
+
+game "Terrace Partridge" {
+    location "Cobbold's Almonds"
+    meat "Game Bird"
+    stock 11
+    regrow 2
+    wariness 230
+}
+
+game "Wall Rabbit" {
+    location "Tarrant's Flights"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 160
+    hide 1
+    from-hour 17
+    to-hour 7
+}
+
+game "Olive Thrush" {
+    location "Marden's Olives"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 260
+    season "winter"
+}

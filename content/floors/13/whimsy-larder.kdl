@@ -1,0 +1,670 @@
+pack "world"
+
+item "Orsley Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Orsley Fig" {
+    group "fruit"
+    from how="forage" id="Ashby's Figs"
+}
+
+find "Orsley Fig" {
+    location "Ashby's Figs"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Orsley Olive" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Orsley Olive" {
+    group "fruit"
+    from how="forage" id="Marden's Olives"
+    raw-risk "food-poisoned" chance=300
+    prepare "soak"
+}
+
+find "Orsley Olive" {
+    location "Marden's Olives"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Orsley Almond" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Orsley Almond" {
+    group "grain"
+    from how="forage" id="Cobbold's Almonds"
+}
+
+item "Lone Almond" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lone Almond" {
+    group "grain"
+    from how="forage" id="Cobbold's Almonds"
+}
+
+find "Orsley Almond" {
+    location "Cobbold's Almonds"
+    hours 0 23
+    rule "no-kitchen"
+    look-alike "Lone Almond" cooked-as="Lone Almond Roast" difficulty=540 chance=350 harm="poisoning" trained="Orsley Almond has two kernels in its shell and smells sweet when it is cracked; Lone Almond has one kernel and smells of bitter marzipan."
+}
+
+item "Weep Bay Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Weep Bay Leaf" {
+    group "spice"
+    from how="forage" id="Marden's Olives"
+}
+
+item "Rosebay Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rosebay Leaf" {
+    group "spice"
+    from how="forage" id="Marden's Olives"
+}
+
+find "Weep Bay Leaf" {
+    location "Marden's Olives"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Rosebay Leaf" cooked-as="Rosebay Snails" difficulty=580 chance=350 harm="violent-sickness" trained="Weep Bay Leaf is a single leathery leaf on a small dark tree and smells of spice when it is torn; Rosebay Leaf grows in threes round the stem, is narrower, and bleeds a milk."
+}
+
+item "Apricot Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Apricot Cap" {
+    group "mushroom"
+    from how="forage" id="The First Terrace"
+    raw-risk "food-poisoned"
+}
+
+item "Olive Lantern" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Olive Lantern" {
+    group "mushroom"
+    from how="forage" id="The First Terrace"
+}
+
+find "Apricot Cap" {
+    location "The First Terrace"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Olive Lantern" cooked-as="Olive Lantern Fry" difficulty=600 chance=350 harm="violent-sickness" trained="Apricot Cap is yellow, comes up alone from the mould and smells of ripe fruit; Olive Lantern is orange, grows in clumps from dead olive wood and smells of nothing."
+}
+
+item "Spout Fern" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spout Fern" {
+    group "greens"
+    from how="forage" id="Tarrant's Flights"
+}
+
+find "Spout Fern" {
+    location "Tarrant's Flights"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Wall Penny" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Penny" {
+    group "greens"
+    from how="forage" id="Tarrant's Flights"
+}
+
+find "Wall Penny" {
+    location "Tarrant's Flights"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Coping Houseleek" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Coping Houseleek" {
+    group "greens"
+    from how="forage" id="Cobbold's Almonds"
+}
+
+find "Coping Houseleek" {
+    location "Cobbold's Almonds"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Strip Mallow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Strip Mallow" {
+    group "greens"
+    from how="forage" id="Ashby's Figs"
+}
+
+find "Strip Mallow" {
+    location "Ashby's Figs"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Strip Chicory" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Strip Chicory" {
+    group "greens"
+    from how="forage" id="Ashby's Figs"
+}
+
+find "Strip Chicory" {
+    location "Ashby's Figs"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Wall Snail" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Snail" {
+    group "red-meat"
+    from how="forage" id="Tarrant's Flights"
+    raw-risk "food-poisoned" chance=300
+    prepare "boil"
+}
+
+find "Wall Snail" {
+    location "Tarrant's Flights"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=3
+}
+
+item "Fat Dormouse" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fat Dormouse" {
+    group "red-meat"
+    from how="forage" id="Marden's Olives"
+    raw-risk "food-poisoned" chance=300
+}
+
+find "Fat Dormouse" {
+    location "Marden's Olives"
+    hours 19 4
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Fig Leaf Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fig Leaf Bake" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Fig Leaf Bake" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "fig-leaf-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fig Leaf Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Orsley Fig" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Lye-Cured Olives" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lye-Cured Olives" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Lye-Cured Olives" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "lye-cured-olives" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lye-Cured Olives" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Orsley Olive" 1
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Leaf-Roasted Almonds" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Leaf-Roasted Almonds" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Leaf-Roasted Almonds" {
+    rule "no-kitchen"
+}
+
+recipe "leaf-roasted-almonds" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leaf-Roasted Almonds" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Orsley Almond" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Apricot Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Apricot Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Apricot Cap Fry" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "apricot-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Apricot Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Apricot Cap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Spout Fern Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Spout Fern Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Spout Fern Broth" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "spout-fern-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spout Fern Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spout Fern" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Wall Penny Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wall Penny Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wall Penny Salad" {
+    rule "ends-hangover"
+}
+
+recipe "wall-penny-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Penny Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Penny" 1
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Pickled Houseleek" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pickled Houseleek" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pickled Houseleek" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "pickled-houseleek" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Houseleek" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coping Houseleek" 1
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Bay Tisane" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Bay Tisane" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Bay Tisane" {
+    rule "settles-stomach"
+}
+
+recipe "bay-tisane" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bay Tisane" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Weep Bay Leaf" 1
+    ingredient "Orsley Fig" 1
+    servings 2
+}
+
+item "Mallow Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Mallow Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Mallow Tea" {
+    rule "eases-homesick"
+}
+
+recipe "mallow-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mallow Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Strip Mallow" 1
+    ingredient "Orsley Fig" 1
+    servings 2
+}
+
+item "Chicory Brew" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Chicory Brew" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Chicory Brew" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "chicory-brew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chicory Brew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Strip Chicory" 2
+    servings 2
+}
+
+creature-taste "Fig Hornet" {
+    loves "Orsley Fig" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A fig hornet works a ripe crown for its sugar and stops for a fig held out. Pepper in the air drives it from the edge of a party."
+}
+
+creature-taste "Fruit Bat" {
+    loves "Orsley Fig" does="leaves-fight"
+    hates "Garden Sage" does="driven-off"
+    note "A fruit bat hangs in the crowns for the figs and will leave a fight to get one. Sage on the wind sends the flight back up into the leaves."
+}
+
+creature-taste "Windfall Boar" {
+    loves "Orsley Fig" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A boar gone drunk in a hollow stops for a fig as for one it found there. Pepper in its snout sends it at whatever stands nearest."
+}
+
+creature-taste "Fig Moth" {
+    loves "Venn Smoked Fig" does="stops-to-eat"
+    hates "Weep Bay Leaf" does="driven-off"
+    note "The moths of the sheds lay in dried fruit, and a smoked fig set out holds the cloud where it is. Bay is what is packed between dried figs to keep them, and the cloud does not settle where it is."
+}
+
+creature-taste "Wall Adder" {
+    loves "Fat Dormouse" does="stops-to-eat"
+    hates "Ledge Garlic" does="driven-off"
+    note "An adder in a chink takes dormice off the warm stone and stops for one held out. Garlic crushed at the mouth of the chink drives it back into the wall."
+}
+
+creature-taste "Wall Boar" {
+    loves "Red Worms" does="stops-to-eat"
+    hates "Spring Horseradish" does="enraged"
+    note "A boar that works the earth behind a wall stops for a held worm as for one it would dig. Horseradish in its snout sends it at the nearest thing standing."
+}
+
+creature-taste "Channel Snake" {
+    loves "Weep Eel" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A coiler of the channels lives on eels and will leave a fight for one held out. Pepper in the air drives it down the channel."
+}
+
+creature-taste "Fig Snake" {
+    loves "Fat Dormouse" does="leaves-fight"
+    hates "Ledge Pepper" does="driven-off"
+    note "A snake hung in the leaves for nestlings and dormice leaves its limb for a dormouse held out. Ledge pepper on the air sends it up into the crown."
+}
+
+gift-rule "Orsley Fig" {
+    welcome "sociability" 0
+}
+
+gift-rule "Rosebay Leaf" {
+    slight "sociability" 0
+}
+
+item "Lone Almond Roast" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Lone Almond Roast" {
+    savour "grain"
+}
+
+recipe "lone-almond-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lone Almond Roast" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Lone Almond" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rosebay Snails" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Rosebay Snails" {
+    savour "red-meat"
+}
+
+recipe "rosebay-snails" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rosebay Snails" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wall Snail" 1
+    ingredient "Rosebay Leaf" 1
+    ingredient "Cooking Oil" 1
+    step "boil"
+    servings 2
+}
+
+item "Olive Lantern Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Olive Lantern Fry" {
+    savour "greens"
+}
+
+recipe "olive-lantern-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Olive Lantern Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Olive Lantern" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
