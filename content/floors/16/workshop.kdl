@@ -98,4 +98,28 @@ world {
         stock "wood"
         worth 104
     }
+
+    key "Gnawers' Iron-Orange Teeth" {
+        from how="boss-part" id="The Rat Year"
+        harvest part="rear" state="broken"
+        chance 1000
+    }
+
+    key "Seasoned Oak Post" {
+        from how="boss-part" id="Pargeter's Scarecrow"
+        harvest part="post" state="broken"
+        chance 1000
+    }
+
+    key "Hob's Pearwood Swingle" {
+        from how="drop" id="Thresher Hob"
+        harvest part="right-hand" state="broken"
+        chance 500
+    }
+
+    key "Hob's Mill Bill" {
+        from how="drop" id="Miller Hob"
+        harvest part="right-hand" state="broken"
+        chance 400
+    }
 }
