@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,12,13,15,16,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,12,13,15,16,17,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -445,7 +445,7 @@ Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhiz
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
 Venison	game	1,2,3,4,5,6,9,10,11,12,14,15,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
-Wild Pork	game	3,7,10,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
+Wild Pork	game	3,7,10,17,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
 Cowslip	sweet	11	safe-raw				Safe raw; analogue: cowslip flowers
@@ -624,3 +624,28 @@ Willow Bark	spice	14	safe-raw				Safe raw; analogue: willow bark (bitter; spice 
 Keg Butter	dairy	14	safe-raw				Safe raw; analogue: salted keg butter (strong as cheese)
 Grave Wax	dairy	14	poisonous-raw	violent-sickness		none	It is what the dead turn to in the moss, and it is as poisonous cooked as raw.
 Finger Heather	spice	14	safe-raw				Safe raw; analogue: heather tips (spice amount)
+Red-Earth Grape	fruit	17	safe-raw				Safe raw; analogue: wine grape (small, black, sour, late-ripening)
+Parapet Grape	fruit	17	safe-raw				Safe raw; analogue: small hard wine grape
+Pavement Cornel	fruit	17	safe-raw				Safe raw; analogue: cornelian cherry (tart until the frost)
+Spindle Berry	fruit	17	poisonous-raw	violent-sickness		none	Spindle berry is the fruit of the spindle tree, whose seed and husk purge violently, and cooking does not take the harm out.
+Vine Leaf	greens	17	safe-raw				Safe raw; analogue: young grape leaf
+Thorn Asparagus	greens	17	safe-raw				Safe raw; analogue: wild asparagus shoot
+Black Bryony	greens	17	poisonous-raw	violent-sickness		none	Black bryony shoots are the twin of thorn asparagus and hold an acrid purgative that no cooking takes out.
+Sink Garlic	greens	17	safe-raw				Safe raw; analogue: ramsons (wild garlic leaf)
+Sink Arum	greens	17	poisonous-raw	violent-sickness		none	Sink arum is the double of sink garlic, whose crystals burn the mouth and purge violently, and the harm stays in the pot.
+Cellar Turnip	greens	17	safe-raw				Safe raw; analogue: turnip soured in brine
+Pomace Cap	mushroom	17	safe-raw				Safe raw; analogue: field mushroom
+Stave Crust	mushroom	17	poisonous-raw	food-poisoned		none	Stave crust is a cellar mould-crust that passes for the young pomace cap, and its gut irritant is not cooked out.
+Cave Ham	red-meat	17	safe-raw				Safe raw; analogue: air-dried ham
+Cave Cheese	dairy	17	safe-raw				Safe raw; analogue: hard aged goat's cheese
+Pomace Bait	bait	17	safe-raw				Safe raw; analogue: pressed grape-skin paste bait
+Cave Crickets	bait	17	dangerous-unless-prepared	food-poisoned		cook-through	Raw crickets carry gut germs and are cooked through.
+Gravel Loach	fish	17	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Beck Chub	fish	17	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Leak Roach	fish	17	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Pomace Carp	fish	17	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lees Carp	fish	17	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Beck Crayfish	fish	17	dangerous-unless-prepared	food-poisoned		cook-through	Raw crayfish carry lung-fluke cysts and must be cooked through.
+Leak Shrimp	fish	17	dangerous-unless-prepared	food-poisoned		cook-through	Raw freshwater shrimp carry fluke cysts and are cooked before they are eaten.
+Sink Eel	fish	17	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that sickens, which cooking breaks down, so an eel is never eaten raw.
+The Downrunner	fish	17	dangerous-unless-prepared	violent-sickness	400	cook-through	The Downrunner is an eel as thick as a thigh, and the toxin in that much blood must be cooked out, so it is never eaten raw.

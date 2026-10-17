@@ -1,0 +1,345 @@
+pack "world"
+
+moment "Bats leaving the cave heads" {
+    title "Bats leaving the cave heads"
+    describe "At the last of the light the caves draw in with one long sigh, and the wind at the gate turns round and blows into the hill. Then the bats come out of every cave head on the floor together, in a column that lifts off the vines like smoke and spreads along the rim, and everyone on the wall stops talking."
+    location "Brandt's Parapet"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 20
+    days 0 65535
+    notice 450
+}
+
+moment "The flank takes the colour" {
+    title "The flank takes the colour"
+    describe "The sun goes level, and the crusted flank of the castle below the wall takes its colour and keeps it after the cloud beneath has gone grey. The vines on the Parapet are white to the veins against it."
+    location "Brandt's Parapet"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The underside of the floor above" {
+    title "The underside of the floor above"
+    describe "A hundred metres up, the underside of the floor above is pale and stained with long white marks, all trailing toward the feet of the hills as rain trails down a window."
+    location "Brandt's Parapet"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 11
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A flower the colour of cheese rind" {
+    title "A flower the colour of cheese rind"
+    describe "In a crack at the throat of the cave head, where the cave breathes out, a small flower stands on a finger-tall stem, six petals the colour of cheese rind opened wide to the afternoon draught. By evening, when the cave draws in, it is shut."
+    location "Carrick's Hollow"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 13 17
+    days 42 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Rind-coloured flower"
+}
+
+item "Rind-coloured flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A skin on every leaf" {
+    title "A skin on every leaf"
+    describe "On the days the wind sets from the lake a haze comes over the rim and tastes of salt on the lips, and within the hour every vine leaf on the wall is white to the veins. A thumb drawn across one leaves a track as in frost, and the track does not melt."
+    location "Brandt's Parapet"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 0 65535
+    notice 350
+    weather "wind"
+    keepsake "Hoar-dusted leaf"
+}
+
+item "Hoar-dusted leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pink-grey afternoon" {
+    title "Pink-grey afternoon"
+    describe "On a still afternoon the hills go the pink-grey of a pigeon's breast, and every wall between the rows throws a shadow with no edge to it. Nothing is working, and nothing seems to need to."
+    location "Treadwell's Rows"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 15 18
+    days 21 65535
+    notice 350
+}
+
+moment "The cave draws in" {
+    title "The cave draws in"
+    describe "The cold breath that has come out of the dome all afternoon stops, and for a long moment the cave head holds still before the air begins to go back into the hill. The lamp flames, which leaned out all day, stand straight."
+    location "Carrick's Hollow"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 20
+    days 35 65535
+    notice 350
+}
+
+moment "Toads at the sink mouths" {
+    title "Toads at the sink mouths"
+    describe "After dark the toads call from the sink mouths, a soft deep note like a cork drawn from a bottle at the bottom of a well, one taking up the note as another leaves it. Under it the sink goes on drinking, low and long."
+    location "The Great Sink"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 20 23
+    days 49 65535
+    notice 350
+}
+
+moment "The price board chalked" {
+    title "The price board chalked"
+    describe "Whoever stands the next round takes the chalk to the board behind the bar and moves a cellar's count a stroke up or a stroke down, and the room argues the stroke. The minute glass on its cask by the door is turned for the argument."
+    location "Stannard's Cellars"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "The bough renewed" {
+    title "The bough renewed"
+    describe "The last drinker of the night takes down the old bough from over the door of the Green Branch and hangs a green one in its place, and the house goes to bed with its one cask still open at the end of the long room."
+    location "Voss's Sink"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+    keepsake "Green bough sprig"
+}
+
+item "Green bough sprig" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Carp under the stone lip" {
+    title "Carp under the stone lip"
+    describe "The carp of the Shelf Pool rise to the skins that float down the Beck and break the surface under the stone lip in a ring of mouths, while a child on the lip counts them aloud and loses count."
+    location "Voss's Sink"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 7 65535
+    notice 350
+}
+
+moment "A hare sits up in the row" {
+    title "A hare sits up in the row"
+    describe "A hare sits up between two stakes with its ears against the light and looks at the walker, then goes on eating the bud as though the walker were another stake."
+    location "Treadwell's Rows"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 21 65535
+    notice 350
+}
+
+moment "Dark grapes on the wall" {
+    title "Dark grapes on the wall"
+    describe "The late grapes hang under the leaves, small, black and sour, and a single one eaten from the vine in the sun is the first thing of the day that makes the mouth run. The pickers eat as many as they pick."
+    location "Treadwell's Rows"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Pressed vine leaf"
+}
+
+item "Pressed vine leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Cornel before the leaf" {
+    title "Cornel before the leaf"
+    describe "In the last cold weeks the cornel flowers yellow on bare twigs along the foot of the pavement wall, a haze of it in the grey, before a single leaf has come. The red fruit that follows is tart until the first frost has been on it."
+    location "Swale's Pavement"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 56 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Garlic leaf shining in the sink" {
+    title "Garlic leaf shining in the sink"
+    describe "In rain the broad leaves of the sink garlic shine like wet slate across the black soil of the floor, and a leaf torn at the foot of the stair can be smelt from the top of it."
+    location "The Great Sink"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 14
+    days 28 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The chub rise at dusk" {
+    title "The chub rise at dusk"
+    describe "At dusk the vine beetles that have fallen into the Beck bring the chub up from under the banks, and the pool is pocked as in a shower, ring after ring crossing and spoiling the last light."
+    location "Treadwell's Rows"
+    occasion "fish"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 21
+    days 14 65535
+    notice 350
+}
+
+moment "A cooper hoops a cask" {
+    title "A cooper hoops a cask"
+    describe "In the first cellar a cooper drives the last hoop onto a cask with a driver and the flat of his hand, three strokes and a pause, and the whole vault answers with the note of the stave."
+    location "Stannard's Cellars"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Cooper's chalk stub"
+}
+
+item "Cooper's chalk stub" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The oldest beam" {
+    title "The oldest beam"
+    describe "The beam of the first press is the oldest timber on the floor, black, grained like iron and polished along its underside by a hundred vintages of leaning hands. Nothing else on the hills is made of a tree that size."
+    location "Ottley's Press"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "Hams in the draught" {
+    title "Hams in the draught"
+    describe "The hams hang in the draught of the first gallery, each in a cloth the colour of the cave, and the cheeses sit on slats beside them with the rind coming up in a bloom. A cloth turned over shows a ham the colour of old oak."
+    location "Carrick's Hollow"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+}
+
+moment "A wall-mender's stone" {
+    title "A wall-mender's stone"
+    describe "A mender sets a coping stone on the Parapet wall by turning it in his hands until the flat of it finds the flat below, without mortar and without a word, and then leans his whole weight on it to see."
+    location "Brandt's Parapet"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 56 65535
+    notice 350
+    keepsake "Limestone coping chip"
+}
+
+item "Limestone coping chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Roped across the pavement" {
+    title "Roped across the pavement"
+    describe "A party crosses the pavement roped, each tied to the next, the front man sounding each slab with the butt of a pole before he trusts a foot to it. The sound of the pole is the sound of a bell, and a slab that sounds hollow is left."
+    location "Swale's Pavement"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 7 65535
+    notice 350
+}
+
+moment "Two hundred steps" {
+    title "Two hundred steps"
+    describe "At the head of the cliff stair at Voss's a walker looks down two hundred steps to the Shelf Pool, and the first step is taken without anyone having said that they will."
+    location "Voss's Sink"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 19
+    days 0 65535
+    notice 450
+}
+
+moment "Seven casks on a shelf" {
+    title "Seven casks on a shelf"
+    describe "At the back of the first cellar, under the stair that comes up from below, seven casks stand racked on a stone shelf with a chock at each end, dusted that morning. Six are stamped on the head with a ring and a stroke, and the seventh with a pair of crossed hoops."
+    location "Stannard's Cellars"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 21 65535
+    notice 350
+}
+
+moment "The cave under the wall breathes" {
+    title "The cave under the wall breathes"
+    describe "The cave under the Parapet breathes out so hard on a windy day that the vines at its mouth lean away from it, and a walker who passes it with a lamp lit holds the flame in his hand and feels it pulled."
+    location "Brandt's Parapet"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 35 65535
+    notice 350
+    weather "wind"
+}

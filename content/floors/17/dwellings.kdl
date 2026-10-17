@@ -1,0 +1,107 @@
+pack "world"
+
+dwelling "The Hoop-Stack Loft" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 18800
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "A loft over a vault on the Cooper's Row side of the street, with a larder dug into the party wall where the draught of the cut keeps a cheese a season, and a stack of spare hoops in the corner that the tenant is asked not to count."
+    drawback "The vault below is kept by a man who tests his casks with a mallet at all hours, and the whole loft rings."
+}
+
+dwelling "The Lamp-Lane Room" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 23500
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the corner of the street roof where the lane of lamps comes up from the first cellar, with a window cut through the slab so that the whole line of the street can be watched from the bed."
+    drawback "The lamps are trimmed at dusk with a long pole against the glass, and the pole is never quite quiet."
+}
+
+dwelling "The Chalk-Dust Garret" {
+    location "Stannard's Cellars"
+    rung "let-room"
+    rent-weekly 27700
+    beds 1
+    comfort 4
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A garret reached by a ladder from a dry vault, with a curing rack across the rafters and a hearth that burns the prunings of a dozen plots, and a bed kept so dry that the blankets crackle."
+    drawback "The dry vault below is the dearest in the street, and the tenant is reminded of it at the end of each week."
+}
+
+dwelling "The Counting-House Lease" {
+    location "Stannard's Cellars"
+    rung "lease"
+    rent-weekly 131400
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "The old clerks' house beside the first cellar, with a kitchen where the clerks' dinner was cooked and a cellar of its own on the middle of the price board, on a long bench of oak that came down three stairs with a load of staves."
+    drawback "The clerk of the first cellar still comes by on the first of each quarter to count the drip, and expects a chair and a glass of what is in the cellar."
+}
+
+dwelling "The Vintner's House" {
+    location "Stannard's Cellars"
+    rung "deed"
+    price 11400000
+    beds 6
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "still"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The house of the wine-merchant of Stannard's, built over the largest private vault in the town with its own kitchen and still-room a walled yard of red earth behind it with a row of the dark vine along the wall, and a long bench under the south window that looks over the street roof to the vines on the hill."
+    drawback "Half the street comes to the door on the morning after the vintage to ask what the cellar below made of the year."
+}
+
+dwelling "The Bough Room" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 17200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A room over the long room of the Green Branch with a bench along the window wall that overlooks the lip of the sink, and a stair that comes down by the open cask at the end of the room."
+    drawback "The house keeps its door on the latch all year and the sound of the tavern comes up through the floor till the last drinker has put out the bough."
+}
+
+dwelling "The Pen-Wall Room" {
+    location "Voss's Sink"
+    rung "let-room"
+    rent-weekly 22100
+    beds 2
+    comfort 3
+    feature "larder"
+    furnish-slots 4
+    describe "A room built into the wall of a goat pen on the ledge path, with a cool shelf cut in the rock behind the bed for the cheeses and a window onto the gardens below."
+    drawback "The goats are driven up the ledge path at first light and the whole wall hears them pass."
+}
+
+dwelling "The Ledge-Path House" {
+    location "Voss's Sink"
+    rung "lease"
+    rent-weekly 151300
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "garden"
+    furnish-slots 7
+    describe "A house where the ledge path leaves the cliff stair, with a kitchen at the landing and a cellar cut back into the rock, a bench along the ledge in the sun that stays on the stone until late and, below the door, a walled bed in the black soil of the sink floor."
+    drawback "The path under the window is the only way to the sink floor, and the traffic of the gardeners begins before light."
+}

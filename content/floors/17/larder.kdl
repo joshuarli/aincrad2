@@ -1,0 +1,364 @@
+world {
+    item "Cave Ham" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 870
+        sell-price 217
+    }
+
+    ingredient "Cave Ham" {
+        group "red-meat"
+        from how="shop" id="stannards-grocer"
+    }
+
+    item "Cave Cheese" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 780
+        sell-price 195
+    }
+
+    ingredient "Cave Cheese" {
+        group "dairy"
+        from how="shop" id="voss-sink-grocer"
+    }
+
+    item "Cellar Turnip" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 70
+        sell-price 17
+    }
+
+    ingredient "Cellar Turnip" {
+        group "greens"
+        from how="shop" id="voss-sink-grocer"
+    }
+
+    item "Pomace Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 290
+        sell-price 72
+    }
+
+    ingredient "Pomace Bait" {
+        group "bait"
+        from how="forage" id="Ottley's Press"
+    }
+
+    item "Cave Crickets" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 290
+        sell-price 72
+    }
+
+    ingredient "Cave Crickets" {
+        group "bait"
+        from how="forage" id="Carrick's Hollow"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "racked-ham-and-sour-turnip" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Racked Ham and Sour Turnip" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Cave Ham" 2
+        ingredient "Cellar Turnip" 3
+        ingredient "Vinegar" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    recipe "green-branch-garlic-cheese" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Green Branch Garlic Cheese" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Cave Cheese" 2
+        ingredient "Sink Garlic" 1
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    item "Vineyard Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 3860
+        sell-price 965
+    }
+
+    dish "Vineyard Hare" {
+        savour "red-meat"
+        price 3860
+    }
+
+    recipe "vineyard-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Vineyard Hare" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Red-Earth Grape" 2
+        ingredient "Vinegar" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cave Larder"
+    }
+
+    item "Partridge in Vine Leaves" {
+        rarity "common"
+        kind "food"
+        buy-price 3690
+        sell-price 922
+    }
+
+    dish "Partridge in Vine Leaves" {
+        savour "red-meat"
+        price 3690
+    }
+
+    recipe "partridge-in-vine-leaves" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Partridge in Vine Leaves" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Vine Leaf" 2
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cave Larder"
+    }
+
+    item "Beck Crayfish Boil" {
+        rarity "common"
+        kind "food"
+        buy-price 3490
+        sell-price 872
+    }
+
+    dish "Beck Crayfish Boil" {
+        savour "fish"
+        price 3490
+    }
+
+    recipe "beck-crayfish-boil" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Beck Crayfish Boil" qty=1
+        difficulty 459
+        minutes 40
+        ingredient "Beck Crayfish" 2
+        ingredient "Vinegar" 1
+        ingredient "Sink Garlic" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cave Larder"
+    }
+
+    item "Spring Asparagus and Ham" {
+        rarity "common"
+        kind "food"
+        buy-price 700
+        sell-price 175
+    }
+
+    dish "Spring Asparagus and Ham" {
+        savour "greens"
+        price 700
+    }
+
+    recipe "spring-asparagus-and-ham" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Spring Asparagus and Ham" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Thorn Asparagus" 3
+        ingredient "Cave Ham" 1
+        ingredient "Cooking Oil" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    item "Cellar Turnip Pottage" {
+        rarity "common"
+        kind "food"
+        buy-price 700
+        sell-price 175
+    }
+
+    dish "Cellar Turnip Pottage" {
+        savour "greens"
+        price 700
+    }
+
+    recipe "cellar-turnip-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cellar Turnip Pottage" qty=1
+        difficulty 454
+        minutes 60
+        ingredient "Cellar Turnip" 3
+        ingredient "Broad Beans" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    item "Baked Pomace Carp" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 11400
+        sell-price 2850
+    }
+
+    dish "Baked Pomace Carp" {
+        savour "fish"
+        price 11400
+    }
+
+    recipe "baked-pomace-carp" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Baked Pomace Carp" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Pomace Carp" 2
+        ingredient "Pomace Cap" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    item "Shelf Pool Eel Stew" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 12200
+        sell-price 3050
+    }
+
+    dish "Shelf Pool Eel Stew" {
+        savour "fish"
+        price 12200
+    }
+
+    recipe "shelf-pool-eel-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Shelf Pool Eel Stew" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Sink Eel" 2
+        ingredient "Vinegar" 1
+        ingredient "Cellar Turnip" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cave Larder"
+    }
+
+    item "Vintage Boar Stew" {
+        rarity "rare"
+        kind "food"
+        buy-price 19300
+        sell-price 4825
+    }
+
+    dish "Vintage Boar Stew" {
+        savour "red-meat"
+        price 19300
+    }
+
+    recipe "vintage-boar-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Vintage Boar Stew" qty=1
+        difficulty 838
+        minutes 100
+        ingredient "Wild Pork" 3
+        ingredient "Red-Earth Grape" 2
+        ingredient "Vinegar" 1
+        ingredient "Pavement Cornel" 2
+        ingredient "Cellar Turnip" 2
+        servings 6
+        in-book "The Cave Larder"
+    }
+
+    item "The Green Branch Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 19300
+        sell-price 4825
+    }
+
+    dish "The Green Branch Table" {
+        savour "fish"
+        price 19300
+    }
+
+    recipe "the-green-branch-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Green Branch Table" qty=1
+        difficulty 950
+        minutes 90
+        ingredient "The Lees Carp" 1
+        ingredient "The Downrunner" 1
+        ingredient "Cave Ham" 3
+        ingredient "Cave Cheese" 2
+        ingredient "Cellar Turnip" 4
+        ingredient "Sink Garlic" 2
+        servings 12
+        in-book "The Cave Larder"
+    }
+
+    recipe "stannard-red-earth-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Stannard Red-Earth Wine" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Red-Earth Grape" 6
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Vinegar and Dark Wine"
+    }
+
+    recipe "voss-cornel-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Voss Cornel Cup" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Pavement Cornel" 3
+        ingredient "Sugar" 2
+        ingredient "Leaven" 1
+        in-book "Vinegar and Dark Wine"
+    }
+
+}

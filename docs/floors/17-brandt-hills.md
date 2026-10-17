@@ -3,10 +3,10 @@
 Vineyard hills over limestone caves, with sinkholes where the streams go down. Plain country,
 sunlit and walled, and all of its danger under the vines.
 
-Written ahead of its content: no directory for this floor is in the tree yet and it is not
-listed in `content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces
-are in [SPINE.md](SPINE.md) and its roster in [11-20-stratum.md](11-20-stratum.md); this book
-keeps the design the content will not state.
+Built in `content/floors/17/` and `content/cards/pack-17/`, and not yet listed in
+`content/pack.kdl`. Its words, cards and KDL follow this book, which keeps the design the
+content will not state. The floor's interfaces are in [SPINE.md](SPINE.md) and its roster in
+[11-20-stratum.md](11-20-stratum.md).
 
 ## The country
 
@@ -498,4 +498,21 @@ a company that has left two behind counts what is left.
   boss's deepest cellar is the one farthest into the hill, which is also the highest, because
   the labyrinth climbs. The trade table gains the cheese, made of goats' milk from Voss's, the
   floor's one milked animal. The roster is otherwise the sketch's.
+- **Against floor 16's book.** The mill river slackens on the day the sinkholes run backwards
+  because the Beck is not going down: the sinks stop taking it, and the cave river has nothing
+  behind it until the narrow place clears.
+- **In the content, where the compiler cannot say what the book says.** The ladder gives six open
+  zones, so Ruddock's Garden and Hollis's Gallery are hidden rooms (in Treadwell's Rows and
+  Carrick's Hollow) and not zones, the Beck is fished in the Rows, the Leak Pools in Carrick's Hollow
+  and the Shelf Pool at Voss's, and the Great Sink is one zone, the field boss's room, from which the
+  stair goes up. The amphibian body plan has no frill or tail, so the Pale Olm's and the Great Olm's
+  gills are their heads: breaking the head takes away every move they have, the Great Olm's cut frill
+  comes from it, and the Pale Olm's mending is a heal on its bite. A water has no autumn and a game one
+  range of hours, so the Sink Eel is out from seven in the evening to four and the Lees Carp comes to the line in
+  rain; the Pomace Boar keeps to autumn. A dish cannot take wine, so the stews take the dark grape and
+  vinegar, and the Bled Man's Cup is the wine itself. A cup of anything drinkable becomes the new wine:
+  the Cellar Hob leaves the fight for Stannard Red-Earth Wine thrown to it. The bats' noise and the
+  toad's lamp are not coded: both fall on the fighter the creature is angriest with. Whether a colony
+  was kept quiet, or a spider's leg taken with the lamp held low, is a chance the key's drop carries, and
+  a crust lizard's quickness is a status it puts on itself.
 - **Against the spine.** None.

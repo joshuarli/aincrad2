@@ -1,0 +1,513 @@
+pack "world"
+
+item "Red-Earth Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Red-Earth Grape" {
+    group "fruit"
+    from how="forage" id="Treadwell's Rows"
+}
+
+find "Red-Earth Grape" {
+    location "Treadwell's Rows"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Parapet Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Parapet Grape" {
+    group "fruit"
+    from how="forage" id="Brandt's Parapet"
+}
+
+find "Parapet Grape" {
+    location "Brandt's Parapet"
+    hours 0 23
+    rule "keeps-walking" amount=200 condition="long-stride"
+}
+
+item "Pavement Cornel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pavement Cornel" {
+    group "fruit"
+    from how="forage" id="Swale's Pavement"
+}
+
+item "Spindle Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spindle Berry" {
+    group "fruit"
+    from how="forage" id="Swale's Pavement"
+}
+
+find "Pavement Cornel" {
+    location "Swale's Pavement"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Spindle Berry" cooked-as="Spindle Berry Jam" difficulty=560 chance=350 harm="violent-sickness" trained="Pavement Cornel is a small red fruit on a hard-wooded bush that flowered yellow before it had a leaf, and is tart until the frost; Spindle Berry is a pink four-lobed husk splitting on an orange seed, on a green bush with square twigs."
+}
+
+item "Vine Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Vine Leaf" {
+    group "greens"
+    from how="forage" id="Treadwell's Rows"
+}
+
+find "Vine Leaf" {
+    location "Treadwell's Rows"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Thorn Asparagus" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Thorn Asparagus" {
+    group "greens"
+    from how="forage" id="Swale's Pavement"
+}
+
+item "Black Bryony" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Black Bryony" {
+    group "greens"
+    from how="forage" id="Swale's Pavement"
+}
+
+find "Thorn Asparagus" {
+    location "Swale's Pavement"
+    hours 0 23
+    after "rain"
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Black Bryony" cooked-as="Black Bryony Shoots" difficulty=580 chance=350 harm="violent-sickness" trained="Thorn Asparagus shoots stand straight up out of the ground, spined and grey-green; Black Bryony shoots twine round the stem of the bush beside them and are thornless, with glossy heart-shaped leaves at every turn."
+}
+
+item "Sink Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sink Garlic" {
+    group "greens"
+    from how="forage" id="The Great Sink"
+}
+
+item "Sink Arum" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sink Arum" {
+    group "greens"
+    from how="forage" id="The Great Sink"
+}
+
+find "Sink Garlic" {
+    location "The Great Sink"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Sink Arum" cooked-as="Sink Arum Broth" difficulty=540 chance=350 harm="violent-sickness" trained="Sink Garlic has a broad shining leaf that smells of garlic the moment it is torn; Sink Arum has the same leaf and no smell, and burns the mouth."
+}
+
+item "Pomace Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pomace Cap" {
+    group "mushroom"
+    from how="forage" id="Ottley's Press"
+}
+
+item "Stave Crust" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Stave Crust" {
+    group "mushroom"
+    from how="forage" id="Ottley's Press"
+}
+
+find "Pomace Cap" {
+    location "Ottley's Press"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=2
+    look-alike "Stave Crust" cooked-as="Stave Crust Fry" difficulty=570 chance=350 harm="food-poisoned" trained="Pomace Cap is a soft round pale cap with white gills that comes up out of the spent skins and smells of must; Stave Crust is a brown rind on the staves of the wet casks, without gills, and smells of the damp cellar."
+}
+
+item "Pomace Cap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pomace Cap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pomace Cap Fry" {
+    rule "fills-more" amount=2
+}
+
+recipe "pomace-cap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pomace Cap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pomace Cap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Vine Leaf Ham Wrap" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Vine Leaf Ham Wrap" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Vine Leaf Ham Wrap" {
+    rule "no-kitchen"
+}
+
+recipe "vine-leaf-ham-wrap" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Vine Leaf Ham Wrap" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Vine Leaf" 2
+    ingredient "Cave Ham" 1
+    servings 2
+}
+
+item "Asparagus in Vinegar" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Asparagus in Vinegar" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Asparagus in Vinegar" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "asparagus-in-vinegar" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Asparagus in Vinegar" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thorn Asparagus" 2
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Sink Garlic Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sink Garlic Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sink Garlic Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "sink-garlic-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sink Garlic Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sink Garlic" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cornel Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cornel Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cornel Compote" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cornel-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cornel Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pavement Cornel" 2
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Parapet Verjuice" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Parapet Verjuice" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Parapet Verjuice" {
+    rule "keeps-walking" amount=200 condition="long-stride"
+}
+
+recipe "parapet-verjuice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parapet Verjuice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Parapet Grape" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Red-Earth Must" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Red-Earth Must" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Red-Earth Must" {
+    rule "settles-stomach"
+}
+
+recipe "red-earth-must" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red-Earth Must" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Red-Earth Grape" 3
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Cave Bat" {
+    loves "Cave Crickets" does="leaves-fight"
+    hates "Sink Garlic" does="driven-off"
+    note "A cave bat lives on the crickets of the cave wall and leaves a fight for a held one. Garlic in the cave air sends the colony up into the dome."
+}
+
+creature-taste "Cellar Hob" {
+    loves "Stannard Red-Earth Wine" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A cup of the new wine is the hob's by custom, and while it drinks it has no quarrel. Pepper in the cellar air sends it back up the slope of the vault."
+}
+
+creature-taste "Vine Beetle" {
+    loves "Vine Leaf" does="stops-to-eat"
+    hates "Sink Garlic" does="driven-off"
+    note "A chafer will stop on the shoulder of anyone who holds out a vine leaf, and eat. Garlic on the wind drives it off the vines."
+}
+
+creature-taste "Sink Toad" {
+    loves "Cave Crickets" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A toad at a sink mouth waits for the crickets that come up on the draught and stops for a held one. Pepper in its throat sends it at the nearest light."
+}
+
+creature-taste "Row Burrower" {
+    loves "Red Worms" does="stops-to-eat"
+    hates "Sink Garlic" does="enraged"
+    note "A burrower of the rows eats the worms and grubs of the red earth and stops for a held one. Garlic in the soil makes it savage."
+}
+
+creature-taste "Sink Worm" {
+    loves "Pomace Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The worm in the sink floor lives on the skins the presses throw down and stops for a handful of their leavings. Pepper on the air drives it deep into the soil."
+}
+
+gift-rule "Pavement Cornel" {
+    welcome "sociability" 0
+}
+
+gift-rule "Spindle Berry" {
+    slight "sociability" 0
+}
+
+item "Spindle Berry Jam" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Spindle Berry Jam" {
+    savour "sweet"
+}
+
+recipe "spindle-berry-jam" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Spindle Berry Jam" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Spindle Berry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Black Bryony Shoots" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Black Bryony Shoots" {
+    savour "greens"
+}
+
+recipe "black-bryony-shoots" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Black Bryony Shoots" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Black Bryony" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Sink Arum Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Sink Arum Broth" {
+    savour "greens"
+}
+
+recipe "sink-arum-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sink Arum Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Sink Arum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Stave Crust Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Stave Crust Fry" {
+    savour "greens"
+}
+
+recipe "stave-crust-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Stave Crust Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Stave Crust" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}

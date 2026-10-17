@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Vine Beetle. A chafer with wing-cases like plate, hung under the vine leaves by day and flying at dusk to a lamp. Closed, it turns every edge.
+
+world {
+    monster "Vine Beetle" {
+        level 18
+        col-min 24500
+        col-max 25500
+        drop "Chafer Wing-Case" chance=600 quantity=1
+        drop "Chafer Plate" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "vine-beetle-wing-cases-shut-on-a-shoulder"
+    cue "vine-beetle-cases-lifting"
+    cue "vine-beetle-cases-clapping-shut"
+
+    // The beetle lifts its wing-cases to bite and leaves its back open to do it; the bite is deep and the recovery long, and the open back is the only time an edge goes in.
+    ability "vine-beetle-case-lift-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+        telegraph at=0 cue="vine-beetle-wing-cases-shut-on-a-shoulder" specificity=1
+        telegraph at=16 cue="vine-beetle-cases-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // With its cases shut it knocks them against whatever is nearest, plate on mail, and the clap of it jars the arm.
+    ability "vine-beetle-plate-knock" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1350 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="vine-beetle-cases-clapping-shut" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "vine-beetle-mandibles" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "vine-beetle-case-lift-bite"
+        grants "vine-beetle-plate-knock"
+    }
+
+    equipment "vine-beetle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 9
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // Do not spend blows on the shut cases, which turn a blade; hit it in the moment the cases lift to bite, or bring a hammer, which cracks plate that a sword only scrapes.
+    species "vine-beetle" body="insect" doctrine="lurk" bulk=180 tags="insect bruiser" mirrors-monster="Vine Beetle" {
+        attribute "might" 10
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 9
+        attribute "experience" 18
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "vine-beetle-mandibles"
+        natural "vine-beetle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "vine-beetle-wing-cases-shut-on-a-shoulder" "the wing-cases shut like a plate on a shoulder"
+    term "cue" "vine-beetle-cases-lifting" "the cases lifting a finger's breadth at the rear"
+    term "cue" "vine-beetle-cases-clapping-shut" "the cases clapping shut over the back"
+    term "ability" "vine-beetle-case-lift-bite" "case lift bite"
+    term "ability" "vine-beetle-plate-knock" "plate knock"
+    term "equipment" "vine-beetle-mandibles" "mandibles"
+    term "species" "vine-beetle" "vine beetle" plural="vine beetles"
+}

@@ -1,0 +1,91 @@
+// Imported from content cards.
+// Row Burrower. A burrower of the red earth, heavy and short in the leg, that works the rows and throws the earth out behind it, which is why the rows are humped. It cannot dig the limestone, and every plot ends where it does.
+
+world {
+    monster "Row Burrower" {
+        level 19
+        col-min 24800
+        col-max 25800
+        drop "Burrower Pelt" chance=600 quantity=1
+        drop "Burrower Claw" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "row-burrower-forepaws-digging-in"
+    cue "row-burrower-red-earth-fanning-up"
+    cue "row-burrower-back-rising-out-of-the-row"
+
+    // Both forepaws throw loose red earth into the face of the lead fighter, and while he claws at his eyes the burrower is on him.
+    ability "row-burrower-earth-fling" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=120
+            }
+        }
+        telegraph at=0 cue="row-burrower-forepaws-digging-in" specificity=1
+        telegraph at=12 cue="row-burrower-red-earth-fanning-up" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Short in the leg and heavy in the back, it bites low from its hump at the shin of the fighter it has blinded.
+    ability "row-burrower-hump-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1450 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=50
+            }
+        }
+        telegraph at=0 cue="row-burrower-back-rising-out-of-the-row" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "row-burrower-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "row-burrower-earth-fling"
+        grants "row-burrower-hump-bite"
+    }
+
+    equipment "row-burrower-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
+        }
+    }
+
+    // Take the first fling with a cloth over the face and strike the snout while the earth is still in the air; it cannot dig the limestone, so it never follows a party onto the pavement.
+    species "row-burrower" body="burrower" doctrine="lurk" bulk=1100 tags="beast burrower bruiser" mirrors-monster="Row Burrower" {
+        attribute "might" 13
+        attribute "agility" 7
+        attribute "endurance" 15
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "row-burrower-teeth"
+        natural "row-burrower-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "row-burrower-forepaws-digging-in" "both forepaws digging in at the foot of a hump"
+    term "cue" "row-burrower-red-earth-fanning-up" "a fan of red earth lifting off both forepaws"
+    term "cue" "row-burrower-back-rising-out-of-the-row" "a broad back rising out of the hump of the row"
+    term "ability" "row-burrower-earth-fling" "earth fling"
+    term "ability" "row-burrower-hump-bite" "hump bite"
+    term "equipment" "row-burrower-teeth" "teeth"
+    term "species" "row-burrower" "row burrower" plural="row burrowers"
+}
