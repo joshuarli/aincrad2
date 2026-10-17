@@ -1,6 +1,6 @@
 The exact shape of a part. A part is one JSON object:
 
-- `part` (string): `shared`, or `floor-01` to `floor-10`.
+- `part` (string): `shared`, or `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
 - `cards` (list of cards): the cards of the part, each one of the kinds below.
 
 Rules that hold everywhere:
@@ -21,7 +21,7 @@ Value ranges by integer width, used below: `u8` 0 to 255, `u16` 0 to 65535, `u32
 
 One per floor.
 
-- `id` (string): `floor-01` to `floor-10`.
+- `id` (string): `floor-` and the floor's number, two digits at least: `floor-01`, `floor-100`.
 - `floor` (u8): the floor number.
 - `name` (string)
 - `theme` (Theme, below)
@@ -71,7 +71,7 @@ A kind of weapon: what it is to fight with one, and the techniques it gives.
 - `type` (string): weapon type id.
 - `floor` (u8)
 - `rarity` (Rarity)
-- `power` (u8): tier, 1 to 12. The Recruit's Practice Blade is 1, a first-floor shop sword 2, the first floor's rare quest blade 3. A floor's shop weapons sit about one above its number, its rare finds one more, a boss's reward two more.
+- `power` (u8): tier, 1 to 12. The Recruit's Practice Blade is 1, a first-floor shop sword 2, the first floor's rare quest blade 3. Up to the tenth floor a floor's shop weapons sit about one above its number, its rare finds one more, a boss's reward two more; the tier ends at 12, so the request's table gives the tier of a shop weapon and of a trophy for the floors above.
 - `channel` (damage kind)
 - `accuracy` (i8): added to every attack's accuracy, -20 to 20.
 - `penetration` (u16): share of armor this weapon ignores, permille.

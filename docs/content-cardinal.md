@@ -206,20 +206,34 @@ these kinds:
 
 - An **arsenal pack** says how the floors are fought: weapon types, techniques, statuses, body
   plans, creatures, bosses, items, quests, vendors and zones (`crates/cards/src/cards.rs`;
-  [`docs/content/card-format.md`](content/card-format.md) is its field-by-field format, shown in the pack prompt and checked against the card types by a test). Parts: `shared` and `floor-01` to `floor-10`.
+  [`docs/content/card-format.md`](content/card-format.md) is its field-by-field format, shown in the pack prompt and checked against the card types by a test). Parts: `shared` and `floor-01` to `floor-100`.
 - A **life pack** says how they are lived on: scales, conditions, habits, traits, pastimes, the
   larder, materials, gear, recipes, books, chests, towns, dwellings and the cast
   (`crates/cards/src/life.rs`). Parts: `shared-rules`, `shared-larder`, `shared-cast` and
   `floor-01` to `floor-10`. A life card writes every field, `null` where it has nothing to say.
 - A **frontier pack** rewrites floors of an arsenal pack and adds what they lack to be climbed
   (`crates/cards/src/frontier.rs`). It is read beside the arsenal pack it rewrites, as one pack in
-  two directories.
+  two directories, or in one if the arsenal parts are in it. A floor other than the first needs an
+  arsenal part with its `floor` card in that pack, or the check refuses it by name.
 
 | Command | Does |
 |---|---|
-| `a2-cards pack-prompt --world W --battle B --template docs/content/pack-prompt.template.md --examples tests/cards/sample` | prints the request for an arsenal pack from the template and what the tree defines now (`inventory`), so it is never stale; the example parts must themselves pass the check |
+| `a2-cards pack-prompt --world W --battle B --template docs/content/pack-prompt.template.md --examples docs/content/prompt-example --floors FIRST-LAST` | prints the request for an arsenal pack of floors FIRST to LAST (each 11 to 100) from the template, what the tree defines now (`inventory`), and the levels, money and counts of those floors from the ladder, so it is never stale; the example parts must themselves pass the check |
 | `a2-cards check-cards DIR... --world W --battle B` | lists everything wrong with a pack of either kind, one line each as `part / kind id: what`; every directory a pack lies in is read as one pack |
 | `a2-cards import-cards DIR... --into TREE [--dry-run] [--deepen FLOOR]...` | writes the pack into the tree as source; `--dry-run` changes nothing; `--deepen` also writes a hand-kept floor's field boss, new creatures and labyrinth levels |
+
+A frontier pack is held, floor by floor, to the scales of `crates/cards/src/frontier_scale.rs`.
+Floors 11 to 100 take their levels and money from `a2_content::ladder` ([LADDER.md](LADDER.md)),
+and how many creatures, zones, plain weapons and dwellings each part holds from how far the cone
+has narrowed ([CASTLE.md](CASTLE.md) law 5): 13 ordinary creatures a floor from the eleventh to
+the thirtieth, then 12 to the fiftieth, 11 to the sixtieth, 10 to the seventieth, 8 to the
+eightieth, 5 and one settlement to the ninetieth, 6 to the ninety-ninth, and on the hundredth the
+palace's one guard. Each has a labyrinth of three levels and two bosses, a field boss and a floor
+boss, but the palace has no field boss. Scales the card format caps (a weapon's tier at 12, a
+protection at 12, a proficiency at 1000) stay where floor 10 left them; a potion's healing keeps
+rising by 70 a floor. Floors 1 to 10 are checked to the table their packs were written to, on a
+level scale the tree has since left, and keep their six levels; a floor outside 1 to 100 is
+refused. The request prints the same bounds, so a request and its check cannot differ.
 
 A life pack is checked and imported against the tree with every floor it describes built, whether
 or not `pack.kdl` lists it. Any import is tried on a copy twice before the tree is touched: as the

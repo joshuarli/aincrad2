@@ -284,10 +284,12 @@ impl<'a> Pack<'a> {
     }
 }
 
+const LIFE_FLOORS: std::ops::RangeInclusive<u8> = 1..=10;
+
 /// The floor a part is of: `floor-03` is 3. The shared parts are of none.
 pub(crate) fn floor_of(part: &str) -> Option<u8> {
     let floor: u8 = part.strip_prefix("floor-")?.parse().ok()?;
-    (crate::cards::FLOORS.contains(&floor) && part == format!("floor-{floor:02}")).then_some(floor)
+    (LIFE_FLOORS.contains(&floor) && part == format!("floor-{floor:02}")).then_some(floor)
 }
 
 /// How many floors above the first a part's scales sit. What belongs to no floor is

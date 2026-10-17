@@ -1,6 +1,7 @@
 mod cards;
 mod frontier;
 mod frontier_check;
+mod frontier_scale;
 mod import;
 mod import_floors;
 mod import_frontier;
@@ -24,8 +25,9 @@ Usage: a2-cards <COMMAND>
 Commands:
   inventory <WORLD> <BATTLE>
       Print what the world and battle packs already define, as JSON: what a content pack is written against.
-  pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES>
-      Print the prompt that asks for a content-card pack, from its template and what exists now.
+  pack-prompt --world <WORLD> --battle <BATTLE> --template <TEMPLATE> --examples <EXAMPLES> --floors <FIRST-LAST>
+      Print the prompt that asks for a content-card pack of floors FIRST to LAST (11 to 100), from its template, what exists
+      now and the ladder's levels and money for those floors.
       --examples is a directory of example parts shown in the prompt; they must themselves pass the check.
   import-cards <DIR>... --into <INTO> [--dry-run] [--deepen <FLOOR>]...
       Write a checked pack of content-card parts into a content tree as its own source files.
@@ -59,7 +61,7 @@ const COMMANDS: [&str; 4] = ["inventory", "pack-prompt", "import-cards", "check-
 
 enum Cmd {
     Inventory { world: PathBuf, battle: PathBuf },
-    PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf },
+    PackPrompt { world: PathBuf, battle: PathBuf, template: PathBuf, examples: PathBuf, floors: frontier_scale::RequestedFloors },
     ImportCards { dirs: Vec<PathBuf>, into: PathBuf, dry_run: bool, deepen: Vec<u8> },
     CheckCards { dirs: Vec<PathBuf>, world: PathBuf, battle: PathBuf },
 }
@@ -88,6 +90,11 @@ fn directories(values: Vec<OsString>) -> ParseResult<Vec<PathBuf>> {
     Ok(values.into_iter().map(PathBuf::from).collect())
 }
 
+fn requested_floors(text: &str) -> ParseResult<frontier_scale::RequestedFloors> {
+    let (first, last) = text.split_once('-').ok_or_else(|| format!("--floors takes FIRST-LAST, such as 11-20, not '{text}'"))?;
+    Ok(frontier_scale::RequestedFloors::new(first.parse()?, last.parse()?)?)
+}
+
 fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let mut parser = lexopt::Parser::from_args(args);
     let name = match parser.next()? {
@@ -99,7 +106,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
     let mut values = Vec::new();
     let (mut world, mut battle) = (None, None);
-    let (mut template, mut examples, mut into) = (None, None, None);
+    let (mut template, mut examples, mut into, mut floors) = (None, None, None, None);
     let mut dry_run = false;
     let mut deepen = Vec::new();
     while let Some(arg) = parser.next()? {
@@ -110,6 +117,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             ("pack-prompt" | "check-cards", Long("battle")) => battle = Some(path(&mut parser)?),
             ("pack-prompt", Long("template")) => template = Some(path(&mut parser)?),
             ("pack-prompt", Long("examples")) => examples = Some(path(&mut parser)?),
+            ("pack-prompt", Long("floors")) => floors = Some(requested_floors(&parser.value()?.string()?)?),
             ("import-cards", Long("into")) => into = Some(path(&mut parser)?),
             ("import-cards", Long("dry-run")) => dry_run = true,
             ("import-cards", Long("deepen")) => deepen.push(parser.value()?.parse()?),
@@ -118,7 +126,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     }
     let cmd = match name.as_str() {
         "inventory" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::Inventory { world, battle } }
-        "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")? } }
+        "pack-prompt" => { positionals(values, [])?; Cmd::PackPrompt { world: required(world, "--world")?, battle: required(battle, "--battle")?, template: required(template, "--template")?, examples: required(examples, "--examples")?, floors: required(floors, "--floors")? } }
         "import-cards" => Cmd::ImportCards { dirs: directories(values)?, into: required(into, "--into")?, dry_run, deepen },
         "check-cards" => Cmd::CheckCards { dirs: directories(values)?, world: required(world, "--world")?, battle: required(battle, "--battle")? },
         other => unreachable!("{other} is in COMMANDS but has no case"),
@@ -144,7 +152,7 @@ fn run(cmd: Cmd) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::PackPrompt { world, battle, template, examples } => {
+        Cmd::PackPrompt { world, battle, template, examples, floors } => {
             let inventory = cards::Inventory::of(&a2_cardinal::compile(&world)?, &a2_cardinal::battle::compile_battle(&battle)?);
             let parts = cards::read(&examples)?;
             let problems = cards::check(&parts, &inventory);
@@ -154,7 +162,7 @@ fn run(cmd: Cmd) -> Result<()> {
                 shown.push((path.file_name().and_then(|name| name.to_str()).unwrap_or("part.json").to_owned(), std::fs::read_to_string(&path)?));
             }
             let template = std::fs::read_to_string(&template)?;
-            let prompt = cards::prompt(&template, &inventory, &shown)?;
+            let prompt = cards::prompt(&template, &inventory, &shown, floors)?;
             #[allow(clippy::print_stdout)]
             {
                 print!("{prompt}");
@@ -237,6 +245,17 @@ mod tests {
         assert!(error(&["cards-schema"]).contains("unknown command"));
         assert!(matches!(parsed(&["pack-prompt", "--help"]), Ok(Parsed::Help)));
         assert!(matches!(command(&["inventory", "world", "battle"]), Cmd::Inventory { .. }));
+    }
+
+    #[test]
+    fn a_prompt_is_asked_for_floors_the_ladder_scales() {
+        let ask = |floors: &[&str]| { let mut args = vec!["pack-prompt", "--world", "w", "--battle", "b", "--template", "t", "--examples", "e"]; args.extend_from_slice(floors); parsed(&args) };
+        let Ok(Parsed::Command(Cmd::PackPrompt { floors, .. })) = ask(&["--floors", "11-20"]) else { panic!("11-20 did not parse") };
+        assert_eq!((floors.first(), floors.last()), (11, 20));
+        let refused = |floors: &str| match ask(&["--floors", floors]) { Err(error) => error.to_string(), Ok(_) => panic!("{floors} parsed") };
+        assert!(match ask(&[]) { Err(error) => error.to_string(), Ok(_) => panic!("floors were not required") }.contains("--floors"));
+        for floors in ["1-10", "10-20", "11-101", "0-11", "20-11"] { assert!(refused(floors).contains("floors"), "{floors}"); }
+        assert!(refused("11").contains("FIRST-LAST") && refused("a-b").contains("invalid digit"));
     }
 
     #[test]

@@ -4,8 +4,8 @@
 //! An arsenal pack says how the floors are fought: floors, zones, weapon types,
 //! techniques, statuses, body plans, creatures, bosses, items, quests and vendors. A
 //! life pack says how they are lived on. The two share no kind of card, so the cards
-//! themselves say which a directory is; both name floor parts `floor-01` to `floor-10`,
-//! so the part names alone would not.
+//! themselves say which a directory is; both name floor parts `floor-01`, `floor-02` and
+//! so on, so the part names alone would not.
 //!
 //! A frontier pack rewrites floors of an arsenal pack and adds what they lack to be
 //! climbed. Its parts are told by their names (`floor-02-bestiary`), since half its

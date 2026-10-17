@@ -9,42 +9,9 @@ use hashbrown::HashMap;
 use a2_content::{Content, HarvestState, ItemKind, ItemRarity, LocationKind, Origin};
 
 use crate::cards::{hyphenated, ArmorCard, ArmorClass, ArmorSlot, BossCard, Card as Arsenal, Channel, Encounter, Inventory, Kind, MonsterCard, MoveCard, MoveEffect, MoveKind, PackPart, Rarity, Role, SourceKind, VendorKind, WeaponCard, ZoneCard};
-use crate::frontier::{by_floor, part_of, Card, Floor, Making, Part};
+use crate::frontier::{by_floor, part_of, Card, Floor, Making, Part, HALVES};
+use crate::frontier_scale::{self, bounds, BedsIn, Bounds};
 use crate::life::{Dwelling, Tenure};
-
-/// What the request asks of each part: how many cards of which kinds. A trophy is a
-/// weapon or a piece of armor.
-const ASKED: [(&str, &[(&str, usize)]); 29] = [
-    ("floor-01-bestiary", &[("boss", 1), ("monster", 2), ("move", 9), ("weapon armor", 1)]),
-    ("floor-01-places", &[("level", 8), ("creature-kinds", 1), ("dwelling", 12)]),
-    ("floor-02-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-02-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-02-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-03-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-03-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-03-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-04-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-04-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-04-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-05-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-05-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-05-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-06-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-06-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-06-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-07-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-07-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-07-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-08-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-08-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-08-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-09-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-09-country", &[("zone", 6), ("weapon", 7), ("armor", 2)]),
-    ("floor-09-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-    ("floor-10-bestiary", &[("monster", 13), ("boss", 2), ("move", 40), ("weapon armor", 1)]),
-    ("floor-10-country", &[("zone", 6), ("weapon", 9), ("armor", 2)]),
-    ("floor-10-places", &[("level", 6), ("zone-ground", 6), ("creature-kinds", 1), ("remedy", 4), ("field-tool", 2), ("dwelling", 12)]),
-];
 
 const HELD: [&str; 13] = ["sword", "curved-sword", "rapier", "knife", "spear", "mace", "hammer", "staff", "hand-axe", "greataxe", "greatsword", "halberd", "war-pick"];
 const NATURAL: [&str; 12] = ["bite", "wolf-jaws", "claw", "horn", "tusk", "sting", "mandible", "beak", "tail", "lash", "slam", "breath"];
@@ -71,76 +38,6 @@ const HP_SLACK: u32 = 100;
 /// Texts at least this alike, permille, are near-copies; shorter prose than this many characters is not compared.
 const NEAR_COPY: usize = 720;
 const SHORTEST_PROSE: usize = 25;
-
-/// The request's bounds for one floor. A range is its least and its most.
-struct Bounds {
-    /// The top of the floor's level range, which a boss recommends.
-    top: u8,
-    new_level: (u8, u8),
-    field_boss_level: (u8, u8),
-    lord_level: (u8, u8),
-    col: (u32, u32),
-    lord_party: (u8, u8),
-    shop_power: u8,
-    shop_price: (u32, u32),
-    trophy_power: u8,
-    trophy_sell: (u32, u32),
-    weapon_durability: (u16, u16),
-    armor_protection: (u8, u8),
-    armor_durability: (u16, u16),
-    armor_price: (u32, u32),
-    trophy_protection: (u8, u8),
-    shelf_price: (u32, u32),
-    slow_heals: u32,
-    making_common: (u32, u32),
-    making_uncommon: (u32, u32),
-    let_rent: (u32, u32),
-    lease_rent: (u32, u32),
-    first_stair: (u16, u16),
-    /// The band the levels this pack adds lie within, and from which order they are new.
-    deep_band: (u8, u8),
-    new_from: u8,
-    levels: usize,
-    beds: u32,
-    /// The towns that must each hold at least so many of the new beds.
-    beds_in: &'static [(&'static str, u32)],
-}
-
-fn bounds(floor: u8) -> Option<Bounds> {
-    Some(match floor {
-        1 => Bounds { top: 10, new_level: (10, 12), field_boss_level: (9, 10), lord_level: (0, 0), col: (40, 120), lord_party: (12, 18), shop_power: 0, shop_price: (0, 0), trophy_power: 3, trophy_sell: (250, 400), weapon_durability: (110, 140),
-            armor_protection: (0, 0), armor_durability: (0, 0), armor_price: (0, 0), trophy_protection: (4, 6), shelf_price: (0, 0), slow_heals: 0, making_common: (0, 0), making_uncommon: (0, 0), let_rent: (150, 450), lease_rent: (900, 2400),
-            first_stair: (200, 350), deep_band: (9, 12), new_from: 5, levels: 8, beds: 40, beds_in: &[("town-of-beginnings", 16), ("horunka", 8)] },
-        2 => Bounds { top: 15, new_level: (14, 16), field_boss_level: (15, 15), lord_level: (16, 17), col: (80, 160), lord_party: (18, 24), shop_power: 3, shop_price: (240, 300), trophy_power: 4, trophy_sell: (400, 640), weapon_durability: (160, 200),
-            armor_protection: (3, 5), armor_durability: (165, 185), armor_price: (790, 950), trophy_protection: (5, 7), shelf_price: (80, 260), slow_heals: 320, making_common: (40, 190), making_uncommon: (240, 390), let_rent: (240, 720), lease_rent: (1440, 3840),
-            first_stair: (230, 380), deep_band: (13, 16), new_from: 1, levels: 6, beds: 42, beds_in: &[("urbus", 14), ("taran", 14)] },
-        3 => Bounds { top: 19, new_level: (18, 20), field_boss_level: (19, 19), lord_level: (20, 21), col: (128, 256), lord_party: (18, 24), shop_power: 4, shop_price: (384, 480), trophy_power: 5, trophy_sell: (640, 1000), weapon_durability: (185, 230),
-            armor_protection: (4, 6), armor_durability: (195, 215), armor_price: (1265, 1500), trophy_protection: (6, 8), shelf_price: (130, 420), slow_heals: 390, making_common: (80, 230), making_uncommon: (280, 430), let_rent: (384, 1152), lease_rent: (2304, 6144),
-            first_stair: (260, 410), deep_band: (17, 20), new_from: 1, levels: 6, beds: 42, beds_in: &[("zumfut", 14), ("dessel", 14)] },
-        4 => Bounds { top: 23, new_level: (22, 24), field_boss_level: (23, 23), lord_level: (24, 25), col: (204, 408), lord_party: (18, 24), shop_power: 5, shop_price: (614, 768), trophy_power: 6, trophy_sell: (1020, 1600), weapon_durability: (205, 250),
-            armor_protection: (4, 6), armor_durability: (220, 240), armor_price: (2023, 2410), trophy_protection: (7, 9), shelf_price: (210, 670), slow_heals: 460, making_common: (120, 270), making_uncommon: (320, 470), let_rent: (614, 1843), lease_rent: (3686, 9830),
-            first_stair: (290, 440), deep_band: (21, 24), new_from: 1, levels: 6, beds: 42, beds_in: &[("rovia", 14), ("usco", 14)] },
-        5 => Bounds { top: 27, new_level: (26, 28), field_boss_level: (27, 27), lord_level: (28, 29), col: (328, 656), lord_party: (18, 24), shop_power: 6, shop_price: (983, 1229), trophy_power: 7, trophy_sell: (1640, 2560), weapon_durability: (230, 270),
-            armor_protection: (4, 6), armor_durability: (250, 270), armor_price: (3237, 3850), trophy_protection: (7, 9), shelf_price: (330, 1080), slow_heals: 530, making_common: (160, 310), making_uncommon: (360, 510), let_rent: (983, 2949), lease_rent: (5898, 15728),
-            first_stair: (320, 470), deep_band: (25, 28), new_from: 1, levels: 6, beds: 42, beds_in: &[("karluin", 14), ("shiyaya", 14)] },
-        6 => Bounds { top: 31, new_level: (30, 32), field_boss_level: (31, 31), lord_level: (32, 33), col: (524, 1048), lord_party: (18, 24), shop_power: 7, shop_price: (1573, 1966), trophy_power: 8, trophy_sell: (2620, 4100), weapon_durability: (250, 295),
-            armor_protection: (4, 6), armor_durability: (275, 295), armor_price: (5180, 6160), trophy_protection: (7, 9), shelf_price: (530, 1720), slow_heals: 600, making_common: (200, 350), making_uncommon: (400, 550), let_rent: (1572, 4718), lease_rent: (9437, 25165),
-            first_stair: (350, 500), deep_band: (29, 32), new_from: 1, levels: 6, beds: 42, beds_in: &[("stachion", 14), ("gosukai", 14)] },
-        7 => Bounds { top: 35, new_level: (34, 36), field_boss_level: (35, 35), lord_level: (36, 37), col: (838, 1676), lord_party: (18, 24), shop_power: 8, shop_price: (2517, 3146), trophy_power: 9, trophy_sell: (4190, 6550), weapon_durability: (270, 315),
-            armor_protection: (4, 6), armor_durability: (305, 325), armor_price: (8288, 9860), trophy_protection: (8, 10), shelf_price: (850, 2750), slow_heals: 670, making_common: (240, 390), making_uncommon: (440, 590), let_rent: (2516, 7549), lease_rent: (15099, 40265),
-            first_stair: (380, 530), deep_band: (33, 36), new_from: 1, levels: 6, beds: 42, beds_in: &[("volupta", 14), ("rixio", 14)] },
-        8 => Bounds { top: 39, new_level: (38, 40), field_boss_level: (39, 39), lord_level: (40, 41), col: (1342, 2684), lord_party: (18, 24), shop_power: 9, shop_price: (4027, 5033), trophy_power: 10, trophy_sell: (6710, 10490), weapon_durability: (295, 340),
-            armor_protection: (4, 6), armor_durability: (330, 350), armor_price: (13261, 15780), trophy_protection: (8, 10), shelf_price: (1360, 4400), slow_heals: 740, making_common: (280, 430), making_uncommon: (480, 630), let_rent: (4026, 12079), lease_rent: (24159, 64424),
-            first_stair: (410, 560), deep_band: (37, 40), new_from: 1, levels: 6, beds: 42, beds_in: &[("frieven", 14), ("sluve", 14)] },
-        9 => Bounds { top: 43, new_level: (42, 44), field_boss_level: (43, 43), lord_level: (44, 45), col: (2148, 4296), lord_party: (18, 24), shop_power: 10, shop_price: (6442, 8053), trophy_power: 11, trophy_sell: (10740, 16780), weapon_durability: (315, 360),
-            armor_protection: (4, 6), armor_durability: (360, 380), armor_price: (21217, 25250), trophy_protection: (8, 10), shelf_price: (2180, 7050), slow_heals: 810, making_common: (320, 470), making_uncommon: (520, 670), let_rent: (6442, 19327), lease_rent: (38654, 103079),
-            first_stair: (440, 590), deep_band: (41, 44), new_from: 1, levels: 6, beds: 42, beds_in: &[("karn", 14), ("veld", 14)] },
-        10 => Bounds { top: 48, new_level: (47, 49), field_boss_level: (48, 48), lord_level: (49, 50), col: (3436, 6872), lord_party: (18, 24), shop_power: 11, shop_price: (10308, 12885), trophy_power: 12, trophy_sell: (17180, 26840), weapon_durability: (340, 380),
-            armor_protection: (4, 6), armor_durability: (390, 410), armor_price: (33947, 40400), trophy_protection: (8, 10), shelf_price: (3490, 11270), slow_heals: 880, making_common: (360, 510), making_uncommon: (560, 710), let_rent: (10307, 30923), lease_rent: (61847, 164926),
-            first_stair: (470, 620), deep_band: (46, 49), new_from: 1, levels: 6, beds: 42, beds_in: &[("sazanka", 14), ("kuroe", 14)] },
-        _ => return None,
-    })
-}
 
 /// What a floor held before this pack, as the cards name things: from the arsenal pack's
 /// cards where it describes the floor whole, and from the tree where the floor is kept by hand.
@@ -270,8 +167,9 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
     ids(&check, parts);
     let floors = by_floor(parts);
     for (number, floor) in &floors {
-        let Some(bounds) = bounds(*number) else { check.problems.borrow_mut().push(format!("floor-{number:02}: the request is for floors 1 to 10")); continue; };
+        let Some(bounds) = bounds(*number) else { check.problems.borrow_mut().push(format!("floor-{number:02}: floor {number} is outside the castle's floors, 1 to {}", a2_content::ladder::LAST_FLOOR)); continue; };
         let before = check.before(*number);
+        if *number != 1 && before.lord.is_empty() { check.problems.borrow_mut().push(format!("floor-{number:02}: no part of the arsenal pack describes floor {number} whole, with a `floor` card; a frontier pack rewrites a floor of an arsenal pack and is given beside it")); continue; }
         bestiary(&check, *number, floor, &before, &bounds);
         country(&check, *number, floor, &before, &bounds);
         climb(&check, *number, floor, &before, &bounds);
@@ -287,10 +185,10 @@ pub fn check(parts: &[Part], arsenal: &[PackPart], tree: &Inventory, authored: &
 /// Each part holds what the request asks of it and nothing else, and no part is missing.
 fn asked(check: &Check, parts: &[Part]) {
     for part in parts {
-        let Some((_, wanted)) = ASKED.iter().find(|(name, _)| *name == part.part) else { check.problems.borrow_mut().push(format!("{}: is no part the request asks for", part.part)); continue; };
+        let Some(wanted) = frontier_scale::asked_of(&part.part) else { check.problems.borrow_mut().push(format!("{}: is no part the request asks for", part.part)); continue; };
         if parts.iter().filter(|other| other.part == part.part).count() > 1 { check.problems.borrow_mut().push(format!("{}: is written more than once", part.part)); }
         let Some((floor, _)) = part_of(&part.part) else { continue; };
-        for (kinds, count) in *wanted {
+        for (kinds, count) in &wanted {
             let found = part.cards.iter().filter(|card| kinds.split(' ').any(|kind| kind == card.kind())).count();
             if found != *count { check.problems.borrow_mut().push(format!("{}: has {found} {} cards; the request asks for {count}", part.part, kinds.replace(' ', " or "))); }
         }
@@ -300,9 +198,13 @@ fn asked(check: &Check, parts: &[Part]) {
             if let Some(of) = of && of != floor { check.at(&part.part, card.kind(), &card.id(), format!("is of floor {of} but written in {}", part.part)); }
         }
     }
-    let order: Vec<&str> = parts.iter().filter_map(|part| ASKED.iter().position(|(name, _)| *name == part.part)).map(|at| ASKED[at].0).collect();
-    if order.windows(2).any(|pair| ASKED.iter().position(|(name, _)| *name == pair[0]) > ASKED.iter().position(|(name, _)| *name == pair[1])) { check.problems.borrow_mut().push("the parts are not in the order the request gives them".to_owned()); }
-    for (name, _) in ASKED { if part_of(name).is_some_and(|(number, _)| parts.iter().any(|part| part_of(&part.part).is_some_and(|(floor, _)| floor == number))) && !parts.iter().any(|part| part.part == name) { check.problems.borrow_mut().push(format!("{name}: the part is missing")); } }
+    let place = |part: &Part| part_of(&part.part).filter(|_| frontier_scale::asked_of(&part.part).is_some()).and_then(|(floor, half)| HALVES.iter().position(|known| *known == half).map(|half| (floor, half)));
+    let order: Vec<(u8, usize)> = parts.iter().filter_map(place).collect();
+    if order.windows(2).any(|pair| pair[0] > pair[1]) { check.problems.borrow_mut().push("the parts are not in the order the request gives them".to_owned()); }
+    let floors: BTreeSet<u8> = parts.iter().filter_map(|part| part_of(&part.part).map(|(floor, _)| floor)).collect();
+    for floor in floors {
+        for (name, _) in frontier_scale::asked(floor).unwrap_or_default() { if !parts.iter().any(|part| part.part == name) { check.problems.borrow_mut().push(format!("{name}: the part is missing")); } }
+    }
 }
 
 /// Every id is lower-case words joined by hyphens and is one thing in the document. One
@@ -489,7 +391,7 @@ fn bestiary(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &
         if !floor.monsters.iter().any(|card| card.id == known.id) && !floor.bosses.iter().any(|card| card.id == known.id) { check.problems.borrow_mut().push(format!("{part}: the floor's {} is not written again", known.id)); }
     }
     let fresh = floor.monsters.iter().filter(|card| !before.monsters.iter().any(|known| known.id == card.id)).count();
-    if fresh != 2 { check.problems.borrow_mut().push(format!("{part}: has {fresh} new creatures; the request asks for two")); }
+    if fresh != bounds.fresh_creatures { check.problems.borrow_mut().push(format!("{part}: has {fresh} new creatures; the request asks for {}", bounds.fresh_creatures)); }
     // Every bulk material of a floor whose creatures are all written again is left by one of them.
     if !before.monsters.is_empty() && let Some(placed) = check.world.floors.iter().find(|def| def.number == number) {
         for id in check.world.materials.iter().filter(|def| placed.items.contains(&def.item)).map(|def| hyphenated(&check.world.items[def.item.index()].name)) {
@@ -571,7 +473,7 @@ fn weapon_card(check: &Check, part: &str, card: &WeaponCard, before: &Before, bo
         if card.rarity != Rarity::Rare || card.buy_price.is_some() || card.power != bounds.trophy_power || !within(card.sell_price, bounds.trophy_sell) { wrong(format!("a trophy is rare, is bought nowhere, has power {} and sells for {}..{}", bounds.trophy_power, bounds.trophy_sell.0, bounds.trophy_sell.1)); }
     } else {
         if card.rarity != Rarity::Common || card.power != bounds.shop_power { wrong(format!("a shop weapon of this floor is common and of power {}", bounds.shop_power)); }
-        match card.buy_price { Some(price) if within(price, bounds.shop_price) => if price.abs_diff(card.sell_price * 3) > 2 { wrong(format!("sells for {}; a shop thing sells for a third of its price, {price}", card.sell_price)); }, _ => wrong(format!("its buy_price is outside {}..{}", bounds.shop_price.0, bounds.shop_price.1)) }
+        match card.buy_price { Some(price) if within(price, bounds.shop_price) => if price.abs_diff(card.sell_price.saturating_mul(3)) > 2 { wrong(format!("sells for {}; a shop thing sells for a third of its price, {price}", card.sell_price)); }, _ => wrong(format!("its buy_price is outside {}..{}", bounds.shop_price.0, bounds.shop_price.1)) }
         if !card.sources.iter().all(|source| source.how == SourceKind::Shop && source.from.as_deref() == Some(before.smith.as_str())) { wrong(format!("is sold by the floor's smith, {}", before.smith)); }
         let sold = |weapon: &str| before.stock.iter().any(|(vendor, sells, _)| *vendor == before.smith && *sells == weapon);
         if before.weapons.iter().any(|(id, kind)| *kind == card.weapon_type && sold(id)) { wrong(format!("the smith already sells a {}; one plain weapon for each type the smith lacks", card.weapon_type)); }
@@ -590,7 +492,7 @@ fn armor_card(check: &Check, part: &str, card: &ArmorCard, before: &Before, boun
         if card.rarity != Rarity::Common || !matches!(card.class, ArmorClass::Leather | ArmorClass::Hide | ArmorClass::Cloth) || !matches!(card.slot, ArmorSlot::Arms | ArmorSlot::Legs) { wrong("the plain armor asked for is common, of leather, hide or cloth, for arms or legs".to_owned()); }
         if edges.iter().any(|value| !within(*value, bounds.armor_protection)) || card.protection.fire > 1 { wrong(format!("protection is {}..{} a channel and fire 0..1", bounds.armor_protection.0, bounds.armor_protection.1)); }
         if !within(card.durability, bounds.armor_durability) { wrong(format!("durability {} is outside {}..{}", card.durability, bounds.armor_durability.0, bounds.armor_durability.1)); }
-        match card.buy_price { Some(price) if within(price, bounds.armor_price) => if price.abs_diff(card.sell_price * 3) > 2 { wrong(format!("sells for {}; a shop thing sells for a third of its price, {price}", card.sell_price)); }, _ => wrong(format!("its buy_price is outside {}..{}", bounds.armor_price.0, bounds.armor_price.1)) }
+        match card.buy_price { Some(price) if within(price, bounds.armor_price) => if price.abs_diff(card.sell_price.saturating_mul(3)) > 2 { wrong(format!("sells for {}; a shop thing sells for a third of its price, {price}", card.sell_price)); }, _ => wrong(format!("its buy_price is outside {}..{}", bounds.armor_price.0, bounds.armor_price.1)) }
         if !card.sources.iter().all(|source| source.how == SourceKind::Shop && source.from.as_deref() == Some(before.armorer.as_str())) { wrong(format!("is sold by the floor's armorer, {}", before.armorer)); }
     }
 }
@@ -651,6 +553,10 @@ fn grounds(check: &Check, part: &str, kind: &str, id: &str, ground: &[String]) {
     if !(1..=3).contains(&ground.len()) || ground.iter().any(|word| !GROUND.contains(&word.as_str())) || ground.iter().collect::<BTreeSet<_>>().len() != ground.len() { check.at(part, kind, id, format!("its ground {ground:?} is not one to three different words of the request's list")); }
 }
 
+fn ordinal(order: u8) -> &'static str {
+    match order { 2 => "second", 3 => "third", 4 => "fourth", _ => unreachable!("a labyrinth admits new creatures from its second to its fourth level") }
+}
+
 /// The labyrinth as levels, what the ground of each place is, and what kind of thing each creature is.
 fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bounds) {
     let part = format!("floor-{number:02}-places");
@@ -689,7 +595,7 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
             if level.level_min < below.level_min || level.level_max < below.level_max { wrong("its band falls below the level before it".to_owned()); }
             if !within(i32::from(level.stair_difficulty) - i32::from(below.stair_difficulty), (30, 50)) { wrong(format!("its stair is found at {}; 30..50 above the {} of the level before", level.stair_difficulty, below.stair_difficulty)); }
         } else if !within(level.stair_difficulty, bounds.first_stair) { wrong(format!("the first stair is found at {}; {}..{}", level.stair_difficulty, bounds.first_stair.0, bounds.first_stair.1)); }
-        let barred = if number == 1 { level.order == 2 } else { level.order == 1 };
+        let barred = if number == 1 { level.order == 2 } else { level.order == 1 && frontier_scale::has_field_boss(number) };
         match (&level.barred_by, barred) {
             (Some(boss), true) => if Some(boss.as_str()) != field_boss { wrong(format!("is barred by `{boss}`; the floor's field boss is `{}`", field_boss.unwrap_or_default())); },
             (None, true) => wrong("is the level the field boss bars, and says nobody bars it".to_owned()),
@@ -698,7 +604,7 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
         }
         grounds(check, &part, "level", &level.id, &level.ground);
         meetings(check, &part, "level", &level.id, floor, &level.encounters, level.encounters_per_hour, if is_tier { (1, 1) } else { (2, 4) });
-        if number != 1 && level.order <= 3 && let Some(early) = level.encounters.iter().find(|each| fresh.contains(&each.monster.as_str())) { check.at(&part, "level", &level.id, format!("meets the new creature {} below the fourth level", early.monster)); }
+        if number != 1 && level.order < bounds.fresh_from && let Some(early) = level.encounters.iter().find(|each| fresh.contains(&each.monster.as_str())) { check.at(&part, "level", &level.id, format!("meets the new creature {} below the {} level", early.monster, ordinal(bounds.fresh_from))); }
         if number == 1 && level.order >= bounds.new_from && (!level.chests.is_empty() || level.encounters.iter().any(|each| !fresh.contains(&each.monster.as_str()) && each.monster != "ruin-kobold-sentinel")) { check.at(&part, "level", &level.id, "a new level of the first floor has no chest and meets the two new creatures or the sentinel".to_owned()); }
         for id in &level.chests {
             if let Some(first) = stood.insert(id, &level.id) { check.at(&part, "level", &level.id, format!("the chest {id} also stands on {first}")); }
@@ -794,7 +700,7 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
     if !floor.remedies.is_empty() {
         let mut kinds = rewritten.clone(); kinds.sort();
         let expected = match number { 5 => ["nerve-draught", "tonic"], 6 => ["tonic", "tonic"], 9 => ["slow-draught", "tonic"], _ => ["antidote", "tonic"] };
-        if kinds != expected { check.problems.borrow_mut().push(format!("{part}: the floor's two remedies that did nothing must be {expected:?}; found {rewritten:?}")); }
+        if frontier_scale::RETIRED_FLOORS.contains(&number) && kinds != expected { check.problems.borrow_mut().push(format!("{part}: the floor's two remedies that did nothing must be {expected:?}; found {rewritten:?}")); }
         if fresh.len() != 2 || fresh[0] == fresh[1] || fresh.iter().any(|kind| rewritten.contains(kind)) { check.problems.borrow_mut().push(format!("{part}: the two new remedies are of two other kinds; found {fresh:?}")); }
     }
     for card in &floor.tools {
@@ -811,7 +717,7 @@ fn shelf(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
     if floor.tools.len() == 2 && floor.tools[0].kind == floor.tools[1].kind { check.problems.borrow_mut().push(format!("{part}: the two field tools are of one kind")); }
 }
 
-/// More places to live: eight let rooms and four leases, with the beds the request counts.
+/// More places to live: let rooms and leases, with the beds the request counts.
 fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
     let part = format!("floor-{number:02}-places");
     if floor.dwellings.is_empty() { return; }
@@ -827,10 +733,14 @@ fn lodgings(check: &Check, number: u8, floor: &Floor, bounds: &Bounds) {
         if card.name.trim().is_empty() || card.describe.trim().is_empty() || card.drawback.trim().is_empty() { wrong("has a name, a describe and a drawback".to_owned()); }
     }
     let count = |rung: Tenure| floor.dwellings.iter().filter(|card| card.rung == rung).count();
-    if (count(Tenure::LetRoom), count(Tenure::Lease)) != (8, 4) { check.problems.borrow_mut().push(format!("{part}: has {} let rooms and {} leases; the request asks for 8 and 4", count(Tenure::LetRoom), count(Tenure::Lease))); }
+    if (count(Tenure::LetRoom), count(Tenure::Lease)) != bounds.dwellings { check.problems.borrow_mut().push(format!("{part}: has {} let rooms and {} leases; the request asks for {} and {}", count(Tenure::LetRoom), count(Tenure::Lease), bounds.dwellings.0, bounds.dwellings.1)); }
     let beds = |zone: Option<&str>| floor.dwellings.iter().filter(|card| zone.is_none_or(|zone| card.zone == zone)).map(|card| card.beds).sum::<u32>();
     if beds(None) != bounds.beds { check.problems.borrow_mut().push(format!("{part}: its dwellings have {} beds; the request asks for exactly {}", beds(None), bounds.beds)); }
-    for (zone, least) in bounds.beds_in { if beds(Some(zone)) < *least { check.problems.borrow_mut().push(format!("{part}: {} of the new beds are in {zone}; at least {least}", beds(Some(zone)))); } }
+    let spread: Vec<(&str, u32)> = match bounds.beds_in {
+        BedsIn::Named(named) => named.to_vec(),
+        BedsIn::EachSettlement => towns.iter().map(|town| (town.as_str(), BedsIn::least_each(bounds.beds, towns.len()))).collect(),
+    };
+    for (zone, least) in spread { if beds(Some(zone)) < least { check.problems.borrow_mut().push(format!("{part}: {} of the new beds are in {zone}; at least {least}", beds(Some(zone)))); } }
     if number >= 4 && !floor.dwellings.iter().any(|card| card.rung == Tenure::Lease && card.beds == 6 && card.features.iter().any(|feature| feature == "kitchen") && card.features.iter().any(|feature| matches!(feature.as_str(), "forge" | "cellar"))) { check.problems.borrow_mut().push(format!("{part}: no six-bed lease has a kitchen and a forge or cellar for a guild hall")); }
 }
 
@@ -1087,4 +997,259 @@ mod tests {
         assert!(problems(&incomplete).iter().any(|problem| problem == "floor-07-places: the part is missing"));
     }
 
+    fn floor_ten(half: &str) -> Vec<Card> {
+        let text = std::fs::read_to_string(root().join(format!("content/cards/pack-05/corrected/floor-10-{half}.json"))).unwrap();
+        serde_json::from_str::<Part>(&text).unwrap().cards
+    }
+
+    fn probe() -> Check<'static> {
+        static WORLD: std::sync::OnceLock<Content> = std::sync::OnceLock::new();
+        static EMPTY: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
+        Check { arsenal: &[], tree: EMPTY.get_or_init(Inventory::default), authored: EMPTY.get_or_init(Inventory::default), world: WORLD.get_or_init(|| a2_cardinal::compile(&root().join("content")).unwrap()), own: &[], kept: &[], problems: std::cell::RefCell::new(Vec::new()), superseded: std::cell::RefCell::new(Vec::new()) }
+    }
+
+    fn said(check: &Check, word: &str) -> Vec<String> { check.problems.borrow().iter().filter(|problem| problem.contains(word)).cloned().collect() }
+
+    fn ordinary() -> MonsterCard {
+        floor_ten("bestiary").into_iter().find_map(|card| match card { Card::Monster(card) if card.role != Role::Elite => Some(card), _ => None }).unwrap()
+    }
+
+    fn at_level_and_col(floor: u8, level: u8, col: (u32, u32), boss: Option<bool>) -> Vec<String> {
+        let check = probe();
+        let mut card = ordinary();
+        (card.level, card.col_min, card.col_max) = (level, col.0, col.1);
+        if boss.is_some() { (card.col_min, card.col_max) = (0, 0); }
+        let bounds = bounds(floor).unwrap();
+        creature(&check, "floor-x-bestiary", "monster", floor, &Floor::default(), &Before::default(), &bounds, &card, boss);
+        let mut found = said(&check, "level ");
+        found.extend(said(&check, "col "));
+        found
+    }
+
+    #[test]
+    fn a_ladder_floors_creatures_are_held_to_the_ladders_levels_and_pay() {
+        for floor in [11, 50, 100] {
+            let rung = a2_content::ladder::rung(floor).unwrap();
+            let (low, high) = (rung.new_levels.least, rung.new_levels.most);
+            let pay = rung.prices.unwrap().kill_pay;
+            assert_eq!(at_level_and_col(floor, low, (pay.least, pay.most), None), Vec::<String>::new(), "floor {floor}");
+            assert_eq!(at_level_and_col(floor, high, (pay.least, pay.most), None), Vec::<String>::new(), "floor {floor}");
+            assert_eq!(at_level_and_col(floor, low - 1, (pay.least, pay.most), None).len(), 1, "floor {floor} below its levels");
+            assert_eq!(at_level_and_col(floor, high + 1, (pay.least, pay.most), None).len(), 1, "floor {floor} above its levels");
+            assert_eq!(at_level_and_col(floor, low, (pay.least - 1, pay.most), None).len(), 1, "floor {floor} paying under the ladder");
+            assert_eq!(at_level_and_col(floor, low, (pay.least, pay.most + 1), None).len(), 1, "floor {floor} paying over the ladder");
+            assert!(at_level_and_col(floor, low, (pay.least, pay.most + 1), None)[0].contains(&format!("{}..{}", pay.least, pay.most)));
+        }
+    }
+
+    #[test]
+    fn the_two_bosses_of_a_ladder_floor_are_fought_at_the_levels_it_names() {
+        for floor in [11, 50, 100] {
+            let rung = a2_content::ladder::rung(floor).unwrap();
+            assert!(at_level_and_col(floor, rung.field_boss_level, (0, 0), Some(false)).is_empty(), "floor {floor} field boss");
+            assert!(at_level_and_col(floor, rung.lord_level, (0, 0), Some(true)).is_empty(), "floor {floor} floor boss");
+            assert_eq!(at_level_and_col(floor, rung.field_boss_level + 1, (0, 0), Some(false)).len(), 1, "floor {floor} field boss a level over");
+            assert_eq!(at_level_and_col(floor, rung.lord_level - 1, (0, 0), Some(true)).len(), 1, "floor {floor} floor boss a level under");
+        }
+    }
+
+    fn plain_weapon(floor: u8, price: u32) -> Vec<String> {
+        let check = probe();
+        let Some(Card::Weapon(mut card)) = floor_ten("country").into_iter().find(|card| matches!(card, Card::Weapon(card) if card.rarity == Rarity::Common)) else { panic!("floor 10 has a plain weapon") };
+        (card.buy_price, card.sell_price) = (Some(price), price / 3);
+        weapon_card(&check, "floor-x-country", &card, &Before::default(), &bounds(floor).unwrap(), false);
+        said(&check, "buy_price")
+    }
+
+    fn plain_armor(floor: u8, price: u32) -> Vec<String> {
+        let check = probe();
+        let Some(Card::Armor(mut card)) = floor_ten("country").into_iter().find(|card| matches!(card, Card::Armor(_))) else { panic!("floor 10 has plain armor") };
+        (card.buy_price, card.sell_price) = (Some(price), price / 3);
+        armor_card(&check, "floor-x-country", &card, &Before::default(), &bounds(floor).unwrap(), false);
+        said(&check, "buy_price")
+    }
+
+    fn trophy(floor: u8, sells: u32) -> Vec<String> {
+        let check = probe();
+        let bounds = bounds(floor).unwrap();
+        let Some(Card::Weapon(mut card)) = floor_ten("bestiary").into_iter().find(|card| matches!(card, Card::Weapon(_))) else { panic!("floor 10's bestiary has a trophy") };
+        (card.rarity, card.buy_price, card.power, card.sell_price) = (Rarity::Rare, None, bounds.trophy_power, sells);
+        weapon_card(&check, "floor-x-bestiary", &card, &Before::default(), &bounds, true);
+        said(&check, "a trophy is rare")
+    }
+
+    fn shelf_tool(floor: u8, price: u32) -> Vec<String> {
+        let check = probe();
+        let Some(Card::FieldTool(mut card)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::FieldTool(_))) else { panic!("floor 10 has a field tool") };
+        card.price = price;
+        let held = Floor { tools: vec![&card], ..Floor::default() };
+        shelf(&check, floor, &held, &Before::default(), &bounds(floor).unwrap());
+        said(&check, "price ")
+    }
+
+    fn room(floor: u8, rung: Tenure, rent: u32) -> Vec<String> {
+        let check = probe();
+        let Some(Card::Dwelling(mut card)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Dwelling(card) if card.rung == rung)) else { panic!("floor 10 has such a dwelling") };
+        (card.rent_weekly, card.price) = (Some(rent), None);
+        let held = Floor { dwellings: vec![&card], ..Floor::default() };
+        lodgings(&check, floor, &held, &bounds(floor).unwrap());
+        said(&check, "weekly rent")
+    }
+
+    #[test]
+    fn a_ladder_floors_gear_and_rooms_are_priced_by_the_ladder() {
+        type Case = (&'static str, fn(u8) -> (u32, u32), fn(u8, u32) -> Vec<String>);
+        let cases: [Case; 6] = [
+            ("shop weapon", |floor| bounds(floor).unwrap().shop_price, plain_weapon),
+            ("shop armor", |floor| bounds(floor).unwrap().armor_price, plain_armor),
+            ("trophy", |floor| bounds(floor).unwrap().trophy_sell, trophy),
+            ("shelf thing", |floor| bounds(floor).unwrap().shelf_price, shelf_tool),
+            ("let room", |floor| bounds(floor).unwrap().let_rent, |floor, rent| room(floor, Tenure::LetRoom, rent)),
+            ("lease", |floor| bounds(floor).unwrap().lease_rent, |floor, rent| room(floor, Tenure::Lease, rent)),
+        ];
+        for floor in [11, 50, 100] {
+            for (what, range, problems) in cases {
+                let (least, most) = range(floor);
+                assert_eq!(problems(floor, least), Vec::<String>::new(), "floor {floor}: the least a {what} may ask");
+                assert_eq!(problems(floor, most), Vec::<String>::new(), "floor {floor}: the most a {what} may ask");
+                for out in [least - 1, most + 1] {
+                    let found = problems(floor, out);
+                    assert!(found.len() == 1 && found[0].contains(&format!("{least}..{most}")), "floor {floor}: a {what} at {out}: {found:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_elite_of_a_ladder_floor_carries_half_again() {
+        for floor in [11, 50, 100] {
+            let bounds = bounds(floor).unwrap();
+            let mut card = ordinary();
+            card.role = Role::Elite;
+            let carries = |most: u32| { let check = probe(); let mut card = card.clone(); (card.col_min, card.col_max) = (bounds.col.0, most); creature(&check, "floor-x-bestiary", "monster", floor, &Floor::default(), &Before::default(), &bounds, &card, None); said(&check, "col ") };
+            assert!(carries(bounds.col.1 * 3 / 2).is_empty(), "floor {floor}");
+            assert_eq!(carries(bounds.col.1 * 3 / 2 + 1).len(), 1, "floor {floor}");
+        }
+    }
+
+    #[test]
+    fn ladder_floors_are_asked_their_own_parts_and_no_floor_past_the_hundredth_is_asked_anything() {
+        let parts = |names: &[&str]| -> Vec<Part> { names.iter().map(|name| Part { part: (*name).to_owned(), cards: Vec::new(), lacking: Vec::new() }).collect() };
+        let problems = |names: &[&str]| { let check = probe(); asked(&check, &parts(names)); check.problems.into_inner() };
+        let found = problems(&["floor-11-bestiary", "floor-100-bestiary", "floor-50-places"]);
+        for expected in ["floor-11-bestiary: has 0 monster cards; the request asks for 13", "floor-11-bestiary: has 0 move cards; the request asks for 40", "floor-100-bestiary: has 0 monster cards; the request asks for 1", "floor-100-bestiary: has 0 boss cards; the request asks for 1", "floor-100-bestiary: has 0 move cards; the request asks for 11", "floor-50-places: has 0 level cards; the request asks for 3", "floor-50-places: has 0 dwelling cards; the request asks for 12", "floor-11-country: the part is missing", "floor-50-bestiary: the part is missing", "floor-100-places: the part is missing"] {
+            assert!(found.iter().any(|problem| problem == expected), "wanted `{expected}` among {found:#?}");
+        }
+        assert!(problems(&["floor-101-bestiary"]).iter().any(|problem| problem == "floor-101-bestiary: is no part the request asks for"));
+        assert!(problems(&["floor-50-places", "floor-11-bestiary"]).iter().any(|problem| problem == "the parts are not in the order the request gives them"));
+        let have = shipped();
+        for floor in [0, 101, 255] {
+            let outside = check(&parts(&[&format!("floor-{floor:02}-bestiary")]), &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &have.kept).problems;
+            assert!(outside.iter().any(|problem| problem == &format!("floor-{floor:02}: floor {floor} is outside the castle's floors, 1 to 100")), "{outside:#?}");
+        }
+    }
+
+    #[test]
+    fn a_ladder_floor_the_arsenal_pack_does_not_describe_whole_is_refused_by_name() {
+        let have = shipped();
+        let part = Part { part: "floor-11-bestiary".to_owned(), cards: Vec::new(), lacking: Vec::new() };
+        let found = check(&[part], &have.arsenal, &have.tree, &have.authored, &have.world, &have.own, &have.kept).problems;
+        assert!(found.iter().any(|problem| problem.starts_with("floor-11: no part of the arsenal pack describes floor 11 whole")), "{found:#?}");
+    }
+
+    fn climb_of(floor: u8, levels: &[crate::frontier::LevelCard], fresh: &[&str]) -> Vec<String> {
+        let check = probe();
+        let mut creatures: Vec<MonsterCard> = Vec::new();
+        for id in fresh { let mut card = ordinary(); card.id = (*id).to_owned(); card.floor = floor; creatures.push(card); }
+        let held = Floor { levels: levels.iter().collect(), monsters: creatures.iter().collect(), ..Floor::default() };
+        let before = Before { labyrinth: levels[0].id.clone(), ..Before::default() };
+        climb(&check, floor, &held, &before, &bounds(floor).unwrap());
+        check.problems.into_inner()
+    }
+
+    fn tower(floor: u8, levels: u8) -> Vec<crate::frontier::LevelCard> {
+        let Some(Card::Level(first)) = floor_ten("places").into_iter().find(|card| matches!(card, Card::Level(_))) else { panic!("floor 10 has a level") };
+        let rung = a2_content::ladder::rung(floor).unwrap();
+        (1..=levels).map(|order| {
+            let mut level = first.clone();
+            level.id = if order == 1 { "lantern-labyrinth".to_owned() } else { format!("lantern-labyrinth-level-{order}") };
+            level.labyrinth = "lantern-labyrinth".to_owned();
+            (level.floor, level.order, level.level_min, level.level_max, level.stair_difficulty) = (floor, order, rung.new_levels.least, rung.new_levels.most, 470 + 40 * u16::from(order - 1));
+            level.barred_by = (order == 1 && floor != 100).then(|| "field-lord".to_owned());
+            level.chests.clear();
+            level
+        }).collect()
+    }
+
+    #[test]
+    fn a_ladder_floor_has_a_labyrinth_of_three_levels_on_the_floors_levels() {
+        for floor in [11, 50, 100] {
+            let found = climb_of(floor, &tower(floor, 3), &[]);
+            assert!(!found.iter().any(|problem| problem.contains("the labyrinth has") || problem.contains("band") || problem.contains("stair")), "floor {floor}: {found:#?}");
+            let six = climb_of(floor, &tower(floor, 6), &[]);
+            assert!(six.iter().any(|problem| problem.ends_with("the labyrinth has 6 levels; the request asks for 3")), "floor {floor}: {six:#?}");
+            let mut low = tower(floor, 3);
+            (low[1].level_min, low[1].level_max) = (low[1].level_min - 2, low[1].level_max - 2);
+            assert!(climb_of(floor, &low, &[]).iter().any(|problem| problem.contains("level lantern-labyrinth-level-2: its band")), "floor {floor}");
+        }
+    }
+
+    #[test]
+    fn new_creatures_of_a_three_level_labyrinth_are_met_from_its_second_level() {
+        let mut levels = tower(11, 3);
+        let meets = |level: &mut crate::frontier::LevelCard| { level.encounters = ordinary_groups("fresh-one", "fresh-two"); };
+        meets(&mut levels[0]);
+        let found = climb_of(11, &levels, &["fresh-one", "fresh-two"]);
+        assert!(found.iter().any(|problem| problem.contains("meets the new creature fresh-one below the second level")), "{found:#?}");
+        let mut levels = tower(11, 3);
+        meets(&mut levels[1]);
+        assert!(!climb_of(11, &levels, &["fresh-one", "fresh-two"]).iter().any(|problem| problem.contains("below the")));
+    }
+
+    fn ordinary_groups(first: &str, second: &str) -> Vec<crate::cards::Encounter> {
+        vec![crate::cards::Encounter { monster: first.to_owned(), count_min: 1, count_max: 2, weight: 60 }, crate::cards::Encounter { monster: second.to_owned(), count_min: 1, count_max: 2, weight: 40 }]
+    }
+
+    #[test]
+    fn the_palace_has_no_field_boss_to_bar_its_first_level() {
+        let mut levels = tower(100, 3);
+        assert!(!climb_of(100, &levels, &[]).iter().any(|problem| problem.contains("bars") || problem.contains("is barred")));
+        levels[0].barred_by = Some("field-lord".to_owned());
+        assert!(climb_of(100, &levels, &[]).iter().any(|problem| problem.contains("is barred; one level a floor is")));
+        let mut levels = tower(50, 3);
+        levels[0].barred_by = None;
+        assert!(climb_of(50, &levels, &[]).iter().any(|problem| problem.contains("is the level the field boss bars, and says nobody bars it")));
+    }
+
+    fn on_floor_eighty_five() -> Check<'static> {
+        static WORLD: std::sync::OnceLock<Content> = std::sync::OnceLock::new();
+        let world = WORLD.get_or_init(|| { let mut world = probe().world.clone(); world.floors.iter_mut().find(|floor| floor.number == 10).unwrap().number = 85; world });
+        Check { world, ..probe() }
+    }
+
+    fn beds_of(beds_in: [(&str, u8, u8); 6]) -> Vec<String> {
+        let check = on_floor_eighty_five();
+        let bounds = bounds(85).unwrap();
+        let cards: Vec<Dwelling> = floor_ten("places").into_iter().filter_map(|card| match card { Card::Dwelling(card) => Some(card), _ => None }).collect();
+        let mut chosen: Vec<Dwelling> = Vec::new();
+        for ((zone, beds, rung), card) in beds_in.iter().zip(cards.iter().filter(|card| card.rung == Tenure::LetRoom).take(4).chain(cards.iter().filter(|card| card.rung == Tenure::Lease).take(2))) {
+            let mut card = card.clone();
+            (card.zone, card.beds, card.price) = ((*zone).to_owned(), u32::from(*beds), None);
+            card.rent_weekly = Some(if *rung == 0 { bounds.let_rent.0 } else { bounds.lease_rent.0 });
+            chosen.push(card);
+        }
+        let held = Floor { dwellings: chosen.iter().collect(), ..Floor::default() };
+        lodgings(&check, 85, &held, &bounds);
+        said(&check, "beds")
+    }
+
+    #[test]
+    fn a_floors_beds_are_spread_over_the_settlements_it_has() {
+        let spread = [("sazanka", 6, 0), ("kuroe", 5, 0), ("sazanka", 4, 0), ("kuroe", 3, 0), ("sazanka", 2, 1), ("kuroe", 1, 1)];
+        assert_eq!(beds_of(spread), Vec::<String>::new());
+        let found = beds_of([("sazanka", 6, 0), ("sazanka", 5, 0), ("sazanka", 4, 0), ("sazanka", 3, 0), ("sazanka", 2, 1), ("kuroe", 1, 1)]);
+        assert_eq!(found, ["floor-85-places: 1 of the new beds are in kuroe; at least 7"]);
+        let found = beds_of([("sazanka", 6, 0), ("kuroe", 5, 0), ("sazanka", 4, 0), ("kuroe", 3, 0), ("sazanka", 2, 1), ("kuroe", 2, 1)]);
+        assert_eq!(found, ["floor-85-places: its dwellings have 22 beds; the request asks for exactly 21"]);
+    }
 }

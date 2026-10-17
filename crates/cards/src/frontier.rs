@@ -25,7 +25,8 @@ pub const HALVES: [&str; 3] = ["bestiary", "country", "places"];
 /// The floor and half a part of this name is of, if it is a frontier part's name.
 pub fn part_of(name: &str) -> Option<(u8, &str)> {
     let (floor, half) = name.strip_prefix("floor-")?.split_once('-')?;
-    (floor.len() == 2 && HALVES.contains(&half)).then(|| floor.parse().ok()).flatten().map(|floor| (floor, half))
+    let number: u8 = floor.parse().ok()?;
+    (HALVES.contains(&half) && floor == format!("{number:02}")).then_some((number, half))
 }
 
 #[derive(Clone, Debug, Deserialize)]

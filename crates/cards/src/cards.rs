@@ -13,13 +13,13 @@ use hashbrown::HashMap;
 use serde::{Deserialize, Serialize};
 
 /// Floors a pack may describe.
-pub const FLOORS: std::ops::RangeInclusive<u8> = 1..=10;
+pub const FLOORS: std::ops::RangeInclusive<u8> = 1..=a2_content::ladder::LAST_FLOOR;
 
 /// One file of a pack: the shared arsenal, or everything that belongs to one floor.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackPart {
-    /// `shared`, or `floor-01` to `floor-10`.
+    /// `shared`, or `floor-01` to `floor-100`.
     pub part: String,
     pub cards: Vec<Card>,
 }
@@ -78,7 +78,7 @@ pub enum SourceKind { Shop, Drop, Quest, BossReward, Craft, Chest, Starting }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FloorCard {
-    /// `floor-01` to `floor-10`.
+    /// `floor-01` to `floor-100`.
     pub id: String,
     pub floor: u8,
     pub name: String,
@@ -913,7 +913,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
     // What each part defines, before anything is resolved against it.
     for part in parts {
         let expected: Option<u8> = part.part.strip_prefix("floor-").and_then(|number| number.parse().ok());
-        if part.part != "shared" && !expected.is_some_and(|floor| FLOORS.contains(&floor) && part.part == format!("floor-{floor:02}")) { problems.push(format!("{}: a part is `shared` or `floor-01` to `floor-10`", part.part)); }
+        if part.part != "shared" && !expected.is_some_and(|floor| FLOORS.contains(&floor) && part.part == format!("floor-{floor:02}")) { problems.push(format!("{}: a part is `shared` or `floor-01` to `floor-{}`", part.part, FLOORS.end())); }
         for card in &part.cards {
             let mut define = |kind: Kind, id: &str, name: &str, floor: Option<u8>| {
                 let at = format!("{} / {} {id}", part.part, kind.name());
@@ -922,7 +922,7 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
                 if let Some(first) = defined.insert((kind, id.to_owned()), &part.part) { problems.push(format!("{at}: also defined in {first}")); }
                 if !name.is_empty() && let Some(other) = names.insert((kind, name.to_lowercase()), id.to_owned()) && other != id { problems.push(format!("{at}: shares the name \"{name}\" with {other}")); }
                 if let Some(floor) = floor {
-                    if !FLOORS.contains(&floor) { problems.push(format!("{at}: floor {floor} is outside 1 to 10")); }
+                    if !FLOORS.contains(&floor) { problems.push(format!("{at}: floor {floor} is outside {} to {}", FLOORS.start(), FLOORS.end())); }
                     if expected.is_some_and(|expected| expected != floor) { problems.push(format!("{at}: is of floor {floor} but written in {}", part.part)); }
                 }
             };
@@ -1143,20 +1143,36 @@ pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
     problems
 }
 
-/// The prompt that asks for a pack: `template` with `{{INVENTORY}}`, `{{FORMAT}}` and
-/// `{{EXAMPLES}}` replaced by what exists now, the card format, and the example parts as
-/// they are now, so that what is asked for is what would be accepted.
-pub fn prompt(template: &str, have: &Inventory, examples: &[(String, String)]) -> Result<String, String> {
+/// The prompt that asks for a pack of the floors `floors`: `template` with its markers
+/// replaced by what exists now, the card format, the example parts as they are now and the
+/// ladder's levels and money for those floors, so that what is asked for is what would
+/// be accepted.
+pub fn prompt(template: &str, have: &Inventory, examples: &[(String, String)], floors: crate::frontier_scale::RequestedFloors) -> Result<String, String> {
     let mut shown = String::new();
     for (name, text) in examples {
         let part: PackPart = serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))?;
         shown.push_str(&format!("`{name}`\n\n```json\n{}\n```\n\n", serde_json::to_string_pretty(&part).expect("a part serializes")));
     }
+    let first_part = format!("floor-{:02}", floors.first());
+    let last_part = format!("floor-{:02}", floors.last());
+    let named = [("{{FIRST_FLOOR}}", floors.first().to_string()), ("{{LAST_FLOOR}}", floors.last().to_string()), ("{{FIRST_PART}}", first_part), ("{{LAST_PART}}", last_part)];
+    let tabled = [("{{LADDER}}", crate::frontier_scale::ladder_table(floors)), ("{{VOLUME}}", crate::frontier_scale::volume_table(floors)), ("{{INVENTORY}}", have.to_json()), ("{{FORMAT}}", FORMAT.trim_end().to_owned()), ("{{EXAMPLES}}", shown.trim_end().to_owned())];
     let mut out = template.to_owned();
-    for (marker, text) in [("{{INVENTORY}}", have.to_json()), ("{{FORMAT}}", FORMAT.trim_end().to_owned()), ("{{EXAMPLES}}", shown.trim_end().to_owned())] {
-        if out.matches(marker).count() != 1 { return Err(format!("the template needs {marker} exactly once")); }
-        out = out.replace(marker, &text);
+    for (marker, text) in &named {
+        if !out.contains(marker) { return Err(format!("the template needs {marker}")); }
+        out = out.replace(marker, text);
     }
+    for (marker, _) in &tabled {
+        if out.matches(marker).count() != 1 { return Err(format!("the template needs {marker} exactly once")); }
+    }
+    let mut rest = out.as_str();
+    while let Some(start) = rest.find("{{") {
+        let end = rest[start..].find("}}").map_or(rest.len(), |end| start + end + 2);
+        let marker = &rest[start..end];
+        if !tabled.iter().any(|(known, _)| *known == marker) { return Err(format!("the template has {marker}, which is no marker of a prompt")); }
+        rest = &rest[end..];
+    }
+    for (marker, text) in &tabled { out = out.replace(marker, text); }
     Ok(out)
 }
 
@@ -1362,12 +1378,53 @@ pub(crate) mod tests {
         }
     }
 
+    const TEMPLATE: &str = include_str!("../../../docs/content/pack-prompt.template.md");
+
+    fn sample_examples() -> Vec<(String, String)> { vec![("shared.json".to_owned(), include_str!("../../../tests/cards/sample/shared.json").to_owned())] }
+
+    fn floors(first: u8, last: u8) -> crate::frontier_scale::RequestedFloors { crate::frontier_scale::RequestedFloors::new(first, last).unwrap() }
+
     #[test]
     fn the_prompt_carries_the_card_format_and_no_marker_is_left() {
-        let template = "{{INVENTORY}}\n{{FORMAT}}\n{{EXAMPLES}}";
-        let text = prompt(template, &first_floor(), &[("shared.json".to_owned(), include_str!("../../../tests/cards/sample/shared.json").to_owned())]).unwrap();
+        let template = "{{FIRST_FLOOR}} {{LAST_FLOOR}} {{FIRST_PART}} {{LAST_PART}}\n{{LADDER}}\n{{VOLUME}}\n{{INVENTORY}}\n{{FORMAT}}\n{{EXAMPLES}}";
+        let text = prompt(template, first_floor(), &sample_examples(), floors(11, 20)).unwrap();
         assert!(text.contains(FORMAT.trim_end()) && !text.contains("{{"));
-        assert!(prompt("{{INVENTORY}}\n{{EXAMPLES}}", &first_floor(), &[]).unwrap_err().contains("{{FORMAT}}"));
+        assert!(text.starts_with("11 20 floor-11 floor-20\n"));
+        assert!(prompt("{{INVENTORY}}\n{{EXAMPLES}}", first_floor(), &[], floors(11, 20)).unwrap_err().contains("{{FIRST_FLOOR}}"));
+        let without_format = template.replace("{{FORMAT}}", "");
+        assert!(prompt(&without_format, first_floor(), &[], floors(11, 20)).unwrap_err().contains("{{FORMAT}}"));
+        assert!(prompt(&format!("{template} {{{{TYPO}}}}"), first_floor(), &[], floors(11, 20)).unwrap_err().contains("{{TYPO}}"));
+    }
+
+    #[test]
+    fn the_request_for_floors_is_for_those_floors_on_the_ladder() {
+        let text = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(11, 13)).unwrap();
+        assert!(text.starts_with("# Content pack request: Aincrad, floors 11 to 13\n") && !text.contains("{{"));
+        assert!(text.contains("| 11 | 11..12 | 11 | 12 | 18171..20055 |") && text.contains("| 13 | 13..14 | 13 | 14 | 20036..22113 |") && !text.contains("| 14 | 14..15"), "{text}");
+        assert!(text.contains("| 11 | 13 | 11 | yes | 2 | 6 | 3 |"));
+        assert!(text.contains("`\"part\": \"floor-11\"` to `\"floor-13\"`"), "the floor parts are named from the request");
+        let last = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(100, 100)).unwrap();
+        assert!(last.contains("| 100 | 100..101 | 100 | 101 |") && last.contains("| 100 | 1 | 1 | no | 1 | 2 | 3 |"), "{last}");
+        assert_eq!(text, prompt(TEMPLATE, first_floor(), &sample_examples(), floors(11, 13)).unwrap());
+    }
+
+    #[test]
+    fn the_example_of_the_request_repeats_nothing_the_tree_has_and_passes_the_check() {
+        let content = crate::import::tests::root().join("content");
+        let have = Inventory::of(&a2_cardinal::compile(&content).unwrap(), &a2_cardinal::battle::compile_battle(&content).unwrap());
+        let parts = read(&crate::import::tests::root().join("docs/content/prompt-example")).unwrap();
+        assert_eq!(check(&parts, &have), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_request_for_any_floor_says_nothing_of_the_first_ten_as_its_own() {
+        for (first, last) in [(11, 20), (51, 60), (91, 100)] {
+            let text = prompt(TEMPLATE, first_floor(), &sample_examples(), floors(first, last)).unwrap();
+            for retired in ["floors 1 to 10", "floor-01\" to \"floor-10", "`floor-01` to `floor-10`", "first ten floors", "environments of the ten", "F10 41", "multiply by about 1.6"] {
+                assert!(!text.contains(retired), "the request for floors {first} to {last} says `{retired}`");
+            }
+            assert!(text.contains(&format!("floors {first} to {last}")) && text.contains(&format!("floor-{first:02}")));
+        }
     }
 
     #[test]

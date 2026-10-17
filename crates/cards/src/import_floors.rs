@@ -256,11 +256,7 @@ impl<'a> Writer<'a, '_> {
         // company it asks for, to be tuned in the file.
         let power = u32::from(card.recommended_party) * u32::from(card.recommended_level) * 20;
         let _ = writeln!(world, "        reward {:?}\n        recommended-power {power}\n        xp 2000\n        col {}", self.names.of(&[Kind::Weapon, Kind::Armor, Kind::Item], &card.reward), power * 4);
-        // What it asks of a raid begins two levels under the level the card is for, and with
-        // the fewest who may go in at three, to be tuned in the file as its worth is.
-        // A field boss stands before a floor's labyrinth, so it is met by people two levels
-        // short of those its lord asks for.
-        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", card.recommended_level.saturating_sub(if lord { 2 } else { 4 }).max(1));
+        let _ = writeln!(world, "        raid-min-level {}\n        raid-min-size 3", crate::frontier_scale::raid_min_level(floor, creature.level, card.recommended_level, lord));
         for (index, phase) in card.phases.iter().enumerate() {
             let next = card.phases.get(index + 1).map_or(0, |next| u32::from(next.below));
             let hp = creature.world.hp * (u32::from(phase.below) - next) / 1000;
@@ -458,7 +454,7 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
 }
 
 #[cfg(test)]
-mod armor_slot_tests {
+mod tests {
     use super::*;
 
     #[test]
@@ -476,5 +472,45 @@ mod armor_slot_tests {
         let floor=Floor {armor:cards.iter().collect(),..Floor::default()};
         let file=writer.owned(&floor,"unused.kdl".into(),"Imported armor");
         crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
+    }
+
+    fn raid_min_level_written(floor: u8, level: u8, recommended: u8, lord: bool) -> String {
+        let text = std::fs::read_to_string(crate::import::tests::root().join("content/cards/pack-05/corrected/floor-10-bestiary.json")).unwrap();
+        let part: crate::frontier::Part = serde_json::from_str(&text).unwrap();
+        let Some(crate::frontier::Card::Boss(mut boss)) = part.cards.into_iter().find(|card| matches!(card, crate::frontier::Card::Boss(_))) else { panic!("floor 10 has a boss") };
+        (boss.floor, boss.creature.level, boss.recommended_level) = (floor, level, recommended);
+        let have = crate::cards::Inventory::default();
+        let engine = crate::import::Engine { slots: Vec::new(), bodies: Vec::new() };
+        let mut importer = Importer { have: &have, engine: &engine, moves: Vec::new(), statuses: Vec::new(), cues: BTreeSet::new(), notes: Vec::new(), removes: Vec::new() };
+        let empty = BTreeSet::new();
+        let mut writer = Writer { importer: &mut importer, names: Names { names: BTreeMap::new(), have: &have }, types: &[], plans: &[], owned: &empty, shared: &empty, written: BTreeSet::new(), kinds: HashMap::new() };
+        let file = writer.boss(floor, &boss, None, lord);
+        file.text.lines().find(|line| line.trim_start().starts_with("raid-min-level")).expect("a boss asks something of a raid").trim().to_owned()
+    }
+
+    #[test]
+    fn a_boss_of_a_ladder_floor_asks_the_level_it_is_fought_at_of_a_raid() {
+        assert_eq!(raid_min_level_written(11, 12, 12, true), "raid-min-level 12");
+        assert_eq!(raid_min_level_written(11, 11, 12, false), "raid-min-level 11");
+        assert_eq!(raid_min_level_written(100, 101, 101, true), "raid-min-level 101");
+    }
+
+    #[test]
+    fn a_boss_of_a_retired_floor_asks_what_it_always_did() {
+        assert_eq!(raid_min_level_written(10, 50, 48, true), "raid-min-level 46");
+        assert_eq!(raid_min_level_written(10, 48, 48, false), "raid-min-level 44");
+    }
+
+    #[test]
+    fn a_floor_above_the_tenth_is_written_beside_the_floors_below_it() {
+        let dir = crate::import::tests::tree("ladder-floor");
+        let root = crate::import::tests::root();
+        let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&["content/cards/pack-01", "docs/content/prompt-example", "content/cards/pack-04/corrected", "content/cards/pack-05/corrected"].map(|name| root.join(name))).unwrap() else { panic!("the shipped packs and the example floor are an arsenal pack") };
+        let (imported, _) = crate::import::into(&dir, &parts, &frontier, &[], true).unwrap();
+        let paths: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| path.starts_with("floors/11/")).collect();
+        assert_eq!(paths, ["floors/11/bestiary/trembling-elk.kdl", "floors/11/boss.kdl", "floors/11/items.kdl", "floors/11/quests.kdl", "floors/11/world.kdl"]);
+        let lord = imported.files.iter().find(|file| file.path == "floors/11/boss.kdl").unwrap();
+        assert!(lord.text.lines().any(|line| line.trim() == "raid-min-level 12"), "{}", lord.text);
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 }
