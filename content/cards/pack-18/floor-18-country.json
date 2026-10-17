@@ -1,0 +1,575 @@
+{
+  "part": "floor-18-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-rakers-wall",
+      "floor": 18,
+      "name": "The Rakers' Wall",
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "The east rim of the floor is a dyke of clay faced with cut salt, white on the face and tamarisk at the landward foot, with a road two carts wide along the crest and a long white slope of facing blocks falling from it to the pans; at its oldest stretch, a quarter mile south of Ingram's Dyke, the clay core was laid before the facing and has split in the dry, and the cracks run in from the face as wide as a hand and deeper than a rake handle.",
+      "connects": [
+        {
+          "to": "ingram-s-dyke",
+          "minutes": 15
+        },
+        {
+          "to": "andertons-pans",
+          "minutes": 50
+        },
+        {
+          "to": "the-brine-cellars",
+          "minutes": 90
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dyke-scorpion",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "glare-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "lawtons-pans",
+      "floor": 18,
+      "name": "Lawton's Pans",
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "Shallow green squares of weak brine lie walled by clay banks one boot wide, each floored with a felt of alga the colour of a bottle, and between them runs the Lead, the one open channel on the floor, slow and salting along its length with reed standing grey at the foot of every bank.",
+      "connects": [
+        {
+          "to": "plumleys-reed",
+          "minutes": 40
+        },
+        {
+          "to": "andertons-pans",
+          "minutes": 40
+        },
+        {
+          "to": "duttons-drift",
+          "minutes": 55
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pool-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 40
+        },
+        {
+          "monster": "fiddler-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "andertons-pans",
+      "floor": 18,
+      "name": "Anderton's Pans",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "The pans are pink where the red bloom and the shrimp that feed on it are the same colour, with a brown rim of cast eggs along every bank and flamingos standing on one leg in the water; at their far edge, where Prewitt's Causeway leaves the last of them at the lake, seven domed heaps of clean salt stand in a row beside the bitter heaps, whose grey shells are broken.",
+      "connects": [
+        {
+          "to": "lawtons-pans",
+          "minutes": 40
+        },
+        {
+          "to": "the-rakers-wall",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "heap-centipede",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "glare-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "salt-gull",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "plumleys-reed",
+      "floor": 18,
+      "name": "Plumley's Reed",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "The great reed belt of the north shore stands grey and whistling where the sweet water of the Skin lies a hand to an arm deep on the brine, and behind it the strip of salt-meadow grass called Bostock's Meadow runs out to the first of the pans, where the carters' teams graze in the dry weeks and the white horses come down to drink.",
+      "connects": [
+        {
+          "to": "garrard-s-wich",
+          "minutes": 20
+        },
+        {
+          "to": "lawtons-pans",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "marsh-terrapin",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "fiddler-crab",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "salt-gull",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 25
+        },
+        {
+          "monster": "lake-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "leftwichs-redheaps",
+      "floor": 18,
+      "name": "Leftwich's Redheaps",
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "Mounds higher than a house of broken clay salt-pots stand at the west end of the north shore, red-orange under a crust of white, the Garrards' mornings thrown on the heap pot by pot, with whole pots lying among the sherds that were thrown away unbroken and are taken at first sight for one more thing the households made.",
+      "connects": [
+        {
+          "to": "garrard-s-wich",
+          "minutes": 40
+        },
+        {
+          "to": "duttons-drift",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pot-crab",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "lake-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "duttons-drift",
+      "floor": 18,
+      "name": "Dutton's Drift",
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 19,
+      "level_max": 20,
+      "description": "Loose salt dust blown into banks as high as a roof lies in the lee of the south-west banks, soft as flour underfoot and grey with the bitter salts of the dry beds, and the plank-walks run out across it and stop where the drift is too deep for them.",
+      "connects": [
+        {
+          "to": "lawtons-pans",
+          "minutes": 55
+        },
+        {
+          "to": "leftwichs-redheaps",
+          "minutes": 60
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "crust-skink",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "glare-lizard",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "pan-beetle",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-drying-floor",
+      "floor": 18,
+      "name": "The Drying Floor",
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 20,
+      "level_max": 20,
+      "description": "Three walls and a line of arches along the fourth, with the rimed white roof of the floor itself for a ceiling; at noon the glare off the flats pours in through the arches onto a floor of salt-glazed tiles as slick as ice, and the gulls of the floor roost in hundreds along the parapet above. The stair to the floor above goes up out of the far corner under a stone hood, the one patch of shade in the room.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "pan-knife",
+      "name": "Pan Knife",
+      "type": "knife",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 348,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 15228,
+      "sell_price": 5076,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A knife ground from the iron of Kemble and blacked with pitch against the salt, oiled each night with the oil of Orsley Terraces; it cuts reed, crust and cord, and goes to scale in a season if the oiling is missed."
+    },
+    {
+      "card": "weapon",
+      "id": "reed-bill",
+      "name": "Reed Bill",
+      "type": "billhook",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 120,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 16176,
+      "sell_price": 5392,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A short hooked blade on a pegged tamarisk haft, made for cutting the standing reed of Plumley's Reed at the root; the hook draws a stem to the edge and the same stroke takes it."
+    },
+    {
+      "card": "weapon",
+      "id": "salt-rake",
+      "name": "Salt Rake",
+      "type": "halberd",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": -1,
+      "penetration": 100,
+      "durability": 362,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 16650,
+      "sell_price": 5550,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A pole of tamarisk with a rake's toothed head, the tool that lifts a plate of crust off a table; the head is hardened a year in the brine pit and the hook at its back is ground to an edge."
+    },
+    {
+      "card": "weapon",
+      "id": "eel-leister",
+      "name": "Eel Leister",
+      "type": "spear",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 140,
+      "durability": 350,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 17124,
+      "sell_price": 5708,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A three-tined spear on a long tamarisk shaft, each tine barbed on its inner side, made for the eels of the Skin; the shaft is long enough to reach through the sweet water to the brine below."
+    },
+    {
+      "card": "weapon",
+      "id": "crust-maul",
+      "name": "Crust Maul",
+      "type": "hammer",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -3,
+      "penetration": 90,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 17598,
+      "sell_price": 5866,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A maul with a head of salted oak banded in iron, carried down from Lorimer's Corkyard and not replaced twice, that breaks the crust at the edge of a table and breaks a good deal else as easily."
+    },
+    {
+      "card": "weapon",
+      "id": "weigh-stone-mace",
+      "name": "Weigh-Stone Mace",
+      "type": "mace",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": -1,
+      "penetration": 110,
+      "durability": 366,
+      "encumbrance": 8,
+      "upgrade_cap": 5,
+      "buy_price": 18072,
+      "sell_price": 6024,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A stone weight of the Tryhouse's pattern set on a haft of salt-seasoned wood, the same weight as sits on the horn-panned beam, and as honest in a fight as it is on the beam."
+    },
+    {
+      "card": "weapon",
+      "id": "dyke-pick",
+      "name": "Dyke Pick",
+      "type": "war-pick",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 310,
+      "durability": 376,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 18546,
+      "sell_price": 6182,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A pick with a narrow head of Kemble iron, set for the dykers who open the clay of the Wall where it has settled; it goes into the clay core as a rake goes into crust, and through a good deal that is harder."
+    },
+    {
+      "card": "weapon",
+      "id": "carters-pitch-blade",
+      "name": "Carter's Pitch-Blade",
+      "type": "sword",
+      "floor": 18,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 4,
+      "penetration": 115,
+      "durability": 352,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 19020,
+      "sell_price": 6340,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-smith"
+        }
+      ],
+      "flavor": "A carter's sword of Kemble iron, blacked with pitch to the guard, that rides in a sheath of grey-salted hide on the near side of a wagon seat against whatever comes out of the Wall's cracks after dark."
+    },
+    {
+      "card": "weapon",
+      "id": "glaze-tail-flail",
+      "name": "Glaze-Tail Flail",
+      "type": "flail",
+      "floor": 18,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": -4,
+      "penetration": 130,
+      "durability": 352,
+      "encumbrance": 11,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 28400,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "noon-monitor"
+        }
+      ],
+      "flavor": "A flail whose swingle is the knob of bone at the end of the Noon Monitor's tail, glazed grey by the salt it lay on, hung from a tamarisk haft by a chain of Kemble iron; it swings flat across a floor and comes back round."
+    },
+    {
+      "card": "armor",
+      "id": "salt-hide-sleeves",
+      "name": "Salt-Hide Sleeves",
+      "floor": 18,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 55200,
+      "sell_price": 18400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-armorer"
+        }
+      ],
+      "flavor": "Sleeves of hide cured in the grey salt raked from the foot of the crust, the only tanning the floor has; the leather comes out hard and pale and slow to take a dye, and keeps its shape on the arm through a season's raking."
+    },
+    {
+      "card": "armor",
+      "id": "harness-leather-gaiters",
+      "name": "Harness-Leather Gaiters",
+      "floor": 18,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "leather",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 4,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 398,
+      "buy_price": 61500,
+      "sell_price": 20500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "garrards-wich-armorer"
+        }
+      ],
+      "flavor": "Gaiters cut from the carters' harness leather, the best on the floor, blacked with pitch and stitched with withy; a scorpion strikes at the shin, and a shin in harness leather is struck at once and not twice."
+    }
+  ]
+}
