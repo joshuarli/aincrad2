@@ -2,7 +2,7 @@ pack "world"
 
 // Imported from content cards.
 
-// The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Brim in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Brim shows as a bright line at the far end of the bay.
+// The south end of the lake, cold, fresh and clear to the depth of a man and black below that, where the island lies a mile from the Hem in the lee of the rim: the moored reed hulls swing on their ropes in rows, a cormorant stands on every mast with its wings held out, and the fold of the Hem shows as a bright line at the far end of the bay.
 location "The Outer Bay" {
     kind "field"
     safe #false

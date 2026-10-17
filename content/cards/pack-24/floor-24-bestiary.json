@@ -50,7 +50,7 @@
     "boldness": 900,
     "retreat_below": 500,
     "focus": "nearest",
-    "notes": "Comes up the Reed Quay in the weeks the reed is cut and fights hardest then; his skin splits in the air within the hour, so he rushes and holds no line, and when he is hurt past half he goes for the lake by the shortest way, through whoever stands between."
+    "notes": "Comes up the Reed Quay in the weeks the reed is cut and fights hardest then; his skin splits in the air within the hour, so he rushes and holds no line, and he presses on to the end."
    },
    "group_min": 1,
    "group_max": 3,
@@ -83,7 +83,7 @@
     "defense": 0
    },
    "lore": "A lean grey-green man of the lake people, pale below, with the gill-slits of his neck folded shut in air and a spear whose point is a splinter of bone. He raids the quay because the reed was cut over the beds where his young lie, and he is rough and loud and does not feint.",
-   "tell": "He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown. A raider hurt past half turns for the water, and he does not come back that night.",
+   "tell": "He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown.",
    "verbs": [
     "speared",
     "thrust at",
@@ -161,7 +161,7 @@
     "defense": 0
    },
    "lore": "A smooth grey-green man of the lake people who goes under the island's edge or the pier and is never seen on the surface. His hands are webbed to the second joint and close like a clamp.",
-   "tell": "The water bulges once at the edge of the planks before the hands come up, and he rises only where the planks end; the island teaches every child to stand a pace back from the edge. A fighter he has hauled in is wet and cold and a pace further from his friends.",
+   "tell": "The water bulges once at the edge of the planks before the hands come up, and he rises only where the planks end. A fighter he has hauled in is wet and cold and a pace further from his friends.",
    "verbs": [
     "seized",
     "hauled under",
@@ -300,7 +300,7 @@
     "boldness": 300,
     "retreat_below": 350,
     "focus": "weakest",
-    "notes": "Keeps behind the line and tends the fallen and the bleeding with a spoonful from his bag; he fights with the staff only when there is nobody left to tend, and leaves when the line is gone."
+    "notes": "Keeps behind the front rank and goes to the fallen and the bleeding with what is in his bag; he strikes with the staff only when there is nobody left to tend, and leaves when he is hurt."
    },
    "group_min": 1,
    "group_max": 1,
@@ -326,8 +326,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He goes behind the line putting a spoonful into whoever is hurt, and a line that has lost him does not get up again.",
-   "tell": "Leave him and the line does not fall, so go past the front rank to him. He is slow and light and never in the front, and he does not run far.",
+   "lore": "An old man of the lake people, slow and light, who carries a bag of dried lake bitter and a flat bone spoon. He keeps behind the line to bind and rouse the fallen of his shoal.",
+   "tell": "He stays behind the front rank, so go past it to him. He is slow and light and never in the front.",
    "verbs": [
     "rapped",
     "struck",
@@ -383,7 +383,7 @@
     "boldness": 800,
     "retreat_below": 0,
     "focus": "threat",
-    "notes": "Leads from the second rank with the drum slung at his left arm; the rest of the shoal fight on his count, and when he falls they break for the nearest water."
+    "notes": "Leads from the second rank with the drum slung at his left arm and beats the count to quicken his own blows; he stands in the line and does not run."
    },
    "group_min": 1,
    "group_max": 1,
@@ -415,8 +415,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The rest of his shoal strike on the beat.",
-   "tell": "His drum gives the count of the raid, so watch the stick and not the spears. The shoal is bold while he stands, and when he falls it breaks, each for the nearest water.",
+   "lore": "The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The beat is the count of his own blows.",
+   "tell": "His drum gives the count of his own blows, so watch the stick and not the spears. When he holds the beat a moment longer than the count, a heavy blow is coming down.",
    "verbs": [
     "rapped",
     "beat",
@@ -472,7 +472,7 @@
     "boldness": 600,
     "retreat_below": 0,
     "focus": "nearest",
-    "notes": "Lies on the black grit of the north shore in the afternoon sun and does not move for the first blows; then the neck comes out, and it does not leave its patch of grit."
+    "notes": "Lies on the black grit of the north shore in the afternoon sun and does not move for the first blows; then the neck comes out."
    },
    "group_min": 1,
    "group_max": 2,
@@ -582,7 +582,7 @@
     "defense": 0
    },
    "lore": "A freshwater crab the width of a shield, with claws like pruning shears, that lives on the underside of every reed floor on the lake and eats the old straw from beneath. It cuts up through the floor to what walks on it.",
-   "tell": "A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift. The lanes of the island are strewn with quay-sand each spring, and a crab will not cut through grit.",
+   "tell": "A patch of floor that sags a finger and springs back is a crab below it, so move off the patch before the reed ends lift.",
    "verbs": [
     "sheared",
     "snipped",
@@ -1863,7 +1863,7 @@
     "drummed",
     "called"
    ],
-   "description": "He beats the count on the drum-skin and the blows of his shoal come quicker for it."
+   "description": "He beats the count on the drum-skin and his own blows come quicker for it."
   },
   {
    "card": "move",
@@ -2332,9 +2332,9 @@
    "channel": "pierce",
    "damage": 1350,
    "accuracy": 3,
-   "startup": 12,
+   "startup": 16,
    "active": 2,
-   "recovery": 22,
+   "recovery": 30,
    "stamina": 8,
    "cooldown": 0,
    "aimable": false,
@@ -2376,11 +2376,11 @@
    "channel": "pierce",
    "damage": 2500,
    "accuracy": 3,
-   "startup": 26,
+   "startup": 18,
    "active": 3,
-   "recovery": 40,
+   "recovery": 44,
    "stamina": 14,
-   "cooldown": 260,
+   "cooldown": 300,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2388,10 +2388,10 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "bleeding",
-     "ticks": 60,
+     "status": "staggered",
+     "ticks": 40,
      "on_self": false,
-     "chance": 400
+     "chance": 500
     }
    ],
    "tells": [
@@ -2402,13 +2402,13 @@
      "specificity": 1
     },
     {
-     "at": 12,
+     "at": 8,
      "cue": "net-cormorant-neck-drawing-back",
      "looks_like": "the neck drawing back over the shoulders",
      "specificity": 2
     },
     {
-     "at": 20,
+     "at": 14,
      "cue": "net-cormorant-bill-levelled-at-the-hand",
      "looks_like": "the hooked bill levelled at a hand",
      "specificity": 3
@@ -2420,7 +2420,7 @@
     "dived at",
     "hooked"
    ],
-   "description": "It folds the wings to its sides and drops off the mast bill first, hooks what it is after, and has the wings open again before the fighter has turned."
+   "description": "It folds the wings to its sides and drops off the mast bill first, hooks at the hand that holds the fish, and has the wings open again before the fighter has turned."
   },
   {
    "card": "move",
@@ -2432,9 +2432,9 @@
    "channel": "pierce",
    "damage": 1450,
    "accuracy": 2,
-   "startup": 12,
+   "startup": 10,
    "active": 2,
-   "recovery": 24,
+   "recovery": 20,
    "stamina": 9,
    "cooldown": 140,
    "aimable": false,
@@ -2476,11 +2476,11 @@
    "channel": "pierce",
    "damage": 2500,
    "accuracy": 2,
-   "startup": 26,
+   "startup": 30,
    "active": 3,
-   "recovery": 40,
+   "recovery": 34,
    "stamina": 14,
-   "cooldown": 260,
+   "cooldown": 220,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2502,13 +2502,13 @@
      "specificity": 1
     },
     {
-     "at": 12,
+     "at": 14,
      "cue": "shore-caracara-heads-lifting-together",
      "looks_like": "both heads lifting together",
      "specificity": 2
     },
     {
-     "at": 20,
+     "at": 23,
      "cue": "shore-caracara-both-bills-levelled-at-the-wound",
      "looks_like": "both bills levelled at the same wound",
      "specificity": 3
@@ -2532,9 +2532,9 @@
    "channel": "pierce",
    "damage": 1400,
    "accuracy": 2,
-   "startup": 12,
+   "startup": 14,
    "active": 2,
-   "recovery": 22,
+   "recovery": 20,
    "stamina": 8,
    "cooldown": 120,
    "aimable": false,
@@ -2576,11 +2576,11 @@
    "channel": "pierce",
    "damage": 2400,
    "accuracy": 3,
-   "startup": 24,
+   "startup": 20,
    "active": 3,
-   "recovery": 36,
+   "recovery": 32,
    "stamina": 12,
-   "cooldown": 240,
+   "cooldown": 200,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2602,13 +2602,13 @@
      "specificity": 1
     },
     {
-     "at": 10,
+     "at": 8,
      "cue": "spiny-shoal-backs-breaking-the-surface",
      "looks_like": "grey backs breaking the surface",
      "specificity": 2
     },
     {
-     "at": 18,
+     "at": 15,
      "cue": "spiny-shoal-spines-lifting-all-together",
      "looks_like": "three hundred spines lifting together",
      "specificity": 3
@@ -2632,9 +2632,9 @@
    "channel": "pierce",
    "damage": 1350,
    "accuracy": 3,
-   "startup": 12,
+   "startup": 8,
    "active": 2,
-   "recovery": 22,
+   "recovery": 18,
    "stamina": 8,
    "cooldown": 0,
    "aimable": false,
@@ -2676,11 +2676,11 @@
    "channel": "pierce",
    "damage": 3000,
    "accuracy": 0,
-   "startup": 30,
+   "startup": 20,
    "active": 3,
    "recovery": 44,
    "stamina": 18,
-   "cooldown": 240,
+   "cooldown": 220,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2699,13 +2699,13 @@
      "specificity": 1
     },
     {
-     "at": 14,
+     "at": 9,
      "cue": "the-reedback-turtle-neck-drawing-back-into-an-s",
      "looks_like": "the neck drawing back into an S along the shell",
      "specificity": 2
     },
     {
-     "at": 24,
+     "at": 16,
      "cue": "the-reedback-turtle-head-level-with-a-fighters-chest",
      "looks_like": "the head coming level with a fighter's chest",
      "specificity": 3
@@ -2729,11 +2729,11 @@
    "channel": "pierce",
    "damage": 1500,
    "accuracy": 0,
-   "startup": 12,
+   "startup": 10,
    "active": 2,
-   "recovery": 26,
+   "recovery": 20,
    "stamina": 10,
-   "cooldown": 100,
+   "cooldown": 90,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2773,11 +2773,11 @@
    "channel": "blunt",
    "damage": 3300,
    "accuracy": 0,
-   "startup": 30,
+   "startup": 36,
    "active": 3,
    "recovery": 44,
    "stamina": 18,
-   "cooldown": 300,
+   "cooldown": 340,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2803,13 +2803,13 @@
      "specificity": 1
     },
     {
-     "at": 16,
+     "at": 19,
      "cue": "the-reedback-turtle-shell-rising-through-the-shallows",
      "looks_like": "the dark shell rising through the shallows",
      "specificity": 2
     },
     {
-     "at": 26,
+     "at": 31,
      "cue": "the-reedback-turtle-shell-under-a-fighters-feet",
      "looks_like": "the shell coming up under a fighter's feet",
      "specificity": 3
@@ -2833,11 +2833,11 @@
    "channel": "blunt",
    "damage": 1200,
    "accuracy": 0,
-   "startup": 22,
+   "startup": 18,
    "active": 3,
-   "recovery": 36,
+   "recovery": 40,
    "stamina": 12,
-   "cooldown": 260,
+   "cooldown": 220,
    "aimable": false,
    "area": true,
    "min_proficiency": 0,
@@ -2864,7 +2864,7 @@
      "specificity": 1
     },
     {
-     "at": 12,
+     "at": 10,
      "cue": "the-reedback-turtle-wave-rolling-off-the-shell",
      "looks_like": "a wave rolling off the shell along the shore",
      "specificity": 2
@@ -2888,11 +2888,11 @@
    "channel": "pierce",
    "damage": 3000,
    "accuracy": 0,
-   "startup": 30,
+   "startup": 34,
    "active": 3,
-   "recovery": 44,
+   "recovery": 36,
    "stamina": 18,
-   "cooldown": 240,
+   "cooldown": 260,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2911,13 +2911,13 @@
      "specificity": 1
     },
     {
-     "at": 14,
+     "at": 16,
      "cue": "the-reedback-turtle-head-drawn-flat-into-the-shell",
      "looks_like": "the head drawn flat into the shell and held there",
      "specificity": 2
     },
     {
-     "at": 24,
+     "at": 27,
      "cue": "the-reedback-turtle-shell-offered-to-the-party",
      "looks_like": "the shell left open to the party",
      "specificity": 3
@@ -2941,11 +2941,11 @@
    "channel": "blunt",
    "damage": 3000,
    "accuracy": 2,
-   "startup": 30,
+   "startup": 20,
    "active": 3,
    "recovery": 44,
    "stamina": 18,
-   "cooldown": 280,
+   "cooldown": 320,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2972,13 +2972,13 @@
      "specificity": 1
     },
     {
-     "at": 14,
+     "at": 9,
      "cue": "sagskin-the-lake-frog-throat-swelling-in-the-hole",
      "looks_like": "the throat swelling in the hole in the mat",
      "specificity": 2
     },
     {
-     "at": 24,
+     "at": 16,
      "cue": "sagskin-the-lake-frog-tongue-leaving-the-mouth",
      "looks_like": "the tongue leaving the mouth across the hall",
      "specificity": 3
@@ -3002,11 +3002,11 @@
    "channel": "blunt",
    "damage": 1500,
    "accuracy": 3,
-   "startup": 12,
+   "startup": 8,
    "active": 2,
-   "recovery": 24,
+   "recovery": 18,
    "stamina": 10,
-   "cooldown": 130,
+   "cooldown": 90,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -3046,11 +3046,11 @@
    "channel": "blunt",
    "damage": 3400,
    "accuracy": 1,
-   "startup": 32,
+   "startup": 36,
    "active": 3,
    "recovery": 44,
    "stamina": 18,
-   "cooldown": 300,
+   "cooldown": 360,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -3076,13 +3076,13 @@
      "specificity": 1
     },
     {
-     "at": 16,
+     "at": 18,
      "cue": "sagskin-the-lake-frog-hind-legs-gathering-under-the-body",
      "looks_like": "the hind legs gathering under the body",
      "specificity": 2
     },
     {
-     "at": 26,
+     "at": 29,
      "cue": "sagskin-the-lake-frog-body-leaving-the-hole",
      "looks_like": "the whole body leaving the hole in the mat",
      "specificity": 3
@@ -3106,11 +3106,11 @@
    "channel": "blunt",
    "damage": 1500,
    "accuracy": 3,
-   "startup": 12,
+   "startup": 14,
    "active": 2,
-   "recovery": 24,
+   "recovery": 28,
    "stamina": 10,
-   "cooldown": 140,
+   "cooldown": 150,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -3150,11 +3150,11 @@
    "channel": "blunt",
    "damage": 1100,
    "accuracy": 0,
-   "startup": 24,
+   "startup": 30,
    "active": 3,
-   "recovery": 36,
+   "recovery": 30,
    "stamina": 12,
-   "cooldown": 260,
+   "cooldown": 220,
    "aimable": false,
    "area": true,
    "min_proficiency": 0,
@@ -3181,7 +3181,7 @@
      "specificity": 1
     },
     {
-     "at": 12,
+     "at": 15,
      "cue": "sagskin-the-lake-frog-throat-swelling-to-the-jaw",
      "looks_like": "the throat swelling to the jaw",
      "specificity": 2
@@ -3205,11 +3205,11 @@
    "channel": "blunt",
    "damage": 3500,
    "accuracy": 0,
-   "startup": 32,
+   "startup": 34,
    "active": 3,
-   "recovery": 44,
+   "recovery": 42,
    "stamina": 18,
-   "cooldown": 300,
+   "cooldown": 330,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -3231,13 +3231,13 @@
      "specificity": 1
     },
     {
-     "at": 16,
+     "at": 17,
      "cue": "sagskin-the-lake-frog-folds-spreading-across-the-mat",
      "looks_like": "the folds spreading across the mat",
      "specificity": 2
     },
     {
-     "at": 26,
+     "at": 28,
      "cue": "sagskin-the-lake-frog-folds-closing-overhead",
      "looks_like": "the folds closing over a fighter's head",
      "specificity": 3
@@ -3261,11 +3261,11 @@
    "channel": "blunt",
    "damage": 1550,
    "accuracy": 1,
-   "startup": 12,
+   "startup": 10,
    "active": 2,
-   "recovery": 26,
+   "recovery": 20,
    "stamina": 10,
-   "cooldown": 120,
+   "cooldown": 110,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -3303,11 +3303,11 @@
    "channel": "blunt",
    "damage": 1400,
    "accuracy": 0,
-   "startup": 22,
+   "startup": 26,
    "active": 3,
-   "recovery": 34,
+   "recovery": 40,
    "stamina": 12,
-   "cooldown": 260,
+   "cooldown": 280,
    "aimable": false,
    "area": true,
    "min_proficiency": 0,
@@ -3334,7 +3334,7 @@
      "specificity": 1
     },
     {
-     "at": 12,
+     "at": 14,
      "cue": "sagskin-the-lake-frog-folds-sweeping-the-hall",
      "looks_like": "the folds sweeping out across the hall",
      "specificity": 2

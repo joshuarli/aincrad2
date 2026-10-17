@@ -549,7 +549,7 @@
    "comfort": 3,
    "features": [],
    "furnish_slots": 4,
-   "describe": "A room in the last house of a row, against the wall of the clay hearth-house bedded on quay-sand, so that the reed floor is warm underfoot and the mats smell of dry smoke.",
+   "describe": "A room at the end of a row, against the wall of the clay hearth-house bedded on quay-sand, so that the reed floor is warm underfoot and the mats smell of dry smoke.",
    "drawback": "The keeper rakes the hearth at dusk and the whole row wakes to the sound, and the room has no window but the door."
   },
   {
@@ -567,7 +567,7 @@
     "view"
    ],
    "furnish_slots": 5,
-   "describe": "A room under a window pole, with the clay cup of oil hung outside the wall on its horn hook, so that the window is a ring of light on the water at dusk and a bar of grey on the Brim at dawn.",
+   "describe": "A room under a window pole, with the clay cup of oil hung outside the wall on its horn hook, so that the window is a ring of light on the water at dusk and a bar of grey on the Hem at dawn.",
    "drawback": "The cup is lit at dusk by whoever has the last boat in, and the room is never quite dark."
   },
   {
@@ -585,7 +585,7 @@
     "curing-rack"
    ],
    "furnish_slots": 4,
-   "describe": "A loft over the Brine Trough with a rack across the beams for fish brought up from the salting, so that the tenants sleep among the hung bleak with the stave benches creaking below them.",
+   "describe": "A loft over the Brine Trough with the beams hung with fish brought up from the salting, so that the tenants sleep among the drying bleak with the stave benches creaking below them.",
    "drawback": "Salt creeps up through the boards and furs every iron thing in the room, and the cooks begin at five."
   },
   {
@@ -637,7 +637,7 @@
     "view"
    ],
    "furnish_slots": 5,
-   "describe": "A room under the thatch at the outer end of the island, the roof a hand thick over the beams and a window on the bay where the boats swing round to face the Brim at first light.",
+   "describe": "A room under the thatch at the outer end of the island, the roof a hand thick over the beams and a window on the bay where the boats swing round to face the Hem at first light.",
    "drawback": "The wind off the rim comes straight through the window in the afternoons, and the thatch above the bed is loud in a gale."
   },
   {
@@ -751,7 +751,7 @@
     "bench"
    ],
    "furnish_slots": 6,
-   "describe": "A house of reed over shingle where the float grounded, with roots through the floor and a bench along the wall where lines are spliced for the ferry, half island and half land.",
+   "describe": "A house of reed over shingle where the float grounded, with roots through the floor and a corner where the ferry's lines are spliced, half island and half land.",
    "drawback": "The reed that rooted through the floor lifts the boards, and the house is never level for long."
   }
  ]

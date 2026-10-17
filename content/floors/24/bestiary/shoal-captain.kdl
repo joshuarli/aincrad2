@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Shoal Captain. The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The rest of his shoal strike on the beat.
+// Shoal Captain. The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The beat is the count of his own blows.
 
 world {
     monster "Shoal Captain" {
@@ -35,7 +35,7 @@ battle {
         cooldown 280
     }
 
-    // He beats the count on the drum-skin and the blows of his shoal come quicker for it.
+    // He beats the count on the drum-skin and his own blows come quicker for it.
     ability "shoal-captain-count-beat" tags="melee skill blunt natural" {
         intent "defense"
         phases startup=10 resolve=1 recovery=22
@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // His drum gives the count of the raid, so watch the stick and not the spears. The shoal is bold while he stands, and when he falls it breaks, each for the nearest water.
+    // His drum gives the count of his own blows, so watch the stick and not the spears. When he holds the beat a moment longer than the count, a heavy blow is coming down.
     species "shoal-captain" body="humanoid" doctrine="captain" bulk=1000 tags="humanoid elite" mirrors-monster="Shoal Captain" {
         attribute "might" 15
         attribute "agility" 12

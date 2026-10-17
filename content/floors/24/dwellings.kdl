@@ -8,8 +8,8 @@ dwelling "The Racks Loft" {
     comfort 3
     feature "bench"
     furnish-slots 4
-    describe "A loft built on the frame of the Racks along the windward edge, where the cured fish hang in rows below the floor and a bench under the thatch looks out over the bay to the line of the Brim."
-    drawback "The wind comes straight through the drying frames, and the room smells of salt fish in every weather."
+    describe "A loft built on the frame of the Racks along the windward edge, where the cured fish hang in rows below the floor and a bench under the thatch looks out over the bay to the line of the Hem."
+    drawback "The wind goes through the drying frames, and the room smells of salt fish in every weather."
 }
 
 dwelling "The Gutting Steps Room" {
@@ -21,7 +21,7 @@ dwelling "The Gutting Steps Room" {
     feature "view"
     furnish-slots 4
     describe "A room over the Gutting Steps where the oil is pressed, warm through the floor from the press-house hearth, with a window on the water below the steps and the grey backs of the spinebacks turning where the offal goes in."
-    drawback "The press runs from first light, and the whole room shakes with the beam."
+    drawback "The press begins at first light, and the beam sets the floor trembling."
 }
 
 dwelling "The Oil-Press House" {
@@ -35,7 +35,7 @@ dwelling "The Oil-Press House" {
     feature "bench"
     feature "garden"
     furnish-slots 6
-    describe "The press-house at the Gutting Steps, with a clay hearth bedded on quay-sand at the end of its row, a rack across the roof-tree for the strings of smelt, and a bench along the wall where the sacks of pressed smelt are tied."
+    describe "The press-house at the Gutting Steps, with a clay hearth bedded on quay-sand at the end of its row, strings of smelt hung from the roof-tree, and a low bench by the wall where the pressed sacks are tied."
     drawback "The press leaves a skin of oil on every board, and the floor is slick underfoot at the foot of the stair."
 }
 
@@ -51,7 +51,7 @@ dwelling "The Old Frontage" {
     feature "view"
     feature "garden"
     furnish-slots 8
-    describe "The frontage of one of the six oldest households, a house of laid reed on the Reed Quay side of the island with a clay hearth bedded on quay-sand, a larder raised on piles above the wet reed and a bench under the south window that looks down the bay to the Brim."
+    describe "The frontage of one of the six oldest households, a house of laid reed on the Reed Quay side of the island with a clay hearth bedded on quay-sand, a larder raised on piles above the wet reed and a bench under the window that looks down the bay to the Hem."
     drawback "Every spring the whole frontage is taken up and laid again, and for the day of the re-laying the house has no floor."
 }
 
@@ -63,7 +63,7 @@ dwelling "The Well-Head Room" {
     comfort 2
     feature "curing-rack"
     furnish-slots 3
-    describe "A room built against the stone lining of the stair's well-head, with a rack across the beams for the bleak and the lily nut brought over the ferry, and the lake standing to the second step below the door."
+    describe "A room built against the stone lining of the stair's well-head, with the beams hung with the bleak and the lily nut brought over the ferry, and the lake standing to the second step below the door."
     drawback "When the lake is high the water comes up the matted steps in the night, and the mats go down the stair with it."
 }
 

@@ -363,13 +363,13 @@ recipe "sedge-nut-cakes" {
 creature-taste "Quay Raider" {
     loves "Bay Silverside" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A raider coming up the quay with the reed-cutters' blood in his eye will stop for a silverside held out to him, though his shoal is already on the planks. The sting of pepper on the air sends him back to the water."
+    note "A raider coming up the quay with the reed-cutters' blood in his eye will stop for a silverside held out to him, though his shoal is already on the planks. Pepper flung into his eyes sends him back down the planks to the water."
 }
 
 creature-taste "Lake Diver" {
     loves "Weed Shrimp" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A diver lying under the edge of the planks will take a handful of weed shrimp thrown on the water and forget the ankle he came for. The sour breath of vinegar on the planks keeps him under."
+    note "A diver lying under the edge of the planks will take a handful of weed shrimp thrown on the water and forget the ankle he came for. A splash of vinegar along the edge of the planks keeps him under."
 }
 
 creature-taste "Basin Turtle" {
@@ -381,7 +381,7 @@ creature-taste "Basin Turtle" {
 creature-taste "Tongue Frog" {
     loves "Bed Bleak" does="stops-to-eat"
     hates "Black Pepper" does="enraged"
-    note "A frog on its perch strikes at a bleak held out on a string as it strikes at a midge. Pepper on the air sets it snapping at the party instead."
+    note "A frog on its perch strikes at a bleak dangled on a string as it strikes at a midge, and has no tongue to spare for the party. Pepper in the reed sets it snapping at whoever is nearest."
 }
 
 creature-taste "Reed Constrictor" {
@@ -393,19 +393,19 @@ creature-taste "Reed Constrictor" {
 creature-taste "Lake Grebe" {
     loves "Bed Bleak" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A raft of grebes turns on a bleak flung into the water and dives for it all together. Pepper on the wind turns the raft away from the one who flung it."
+    note "A raft of grebes turns on a bleak flung into the water and dives for it all together, ring and all. Pepper on the wind sends the raft off across the bay, away from the one who flung it."
 }
 
 creature-taste "Net Cormorant" {
     loves "Lamp Smelt" does="leaves-fight"
     hates "Vinegar" does="driven-off"
-    note "A cormorant on its mast leaves any fight for a smelt held out, as it leaves the net for one. The smell of vinegar on a net keeps it off the net."
+    note "A cormorant on its mast leaves any fight for a smelt held out, as it leaves the net for one. A net rinsed in vinegar keeps it off the mesh."
 }
 
 creature-taste "Shore Caracara" {
     loves "Bed Shiner" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A caracara walking the flats will leave a bleeding fighter for a shiner thrown ahead of it on the shingle. Pepper on the air turns the pair back down the shore."
+    note "A caracara walking the flats will leave a bleeding fighter for a shiner thrown ahead of it on the shingle. A pinch of pepper on the wind turns the pair away down the shingle."
 }
 
 gift-rule "Lily Nut" {
