@@ -327,7 +327,8 @@ Design reasons the content does not state:
   chosen at the Net and the Notch Wall for a true flat, a stone to a blade. Both go down the Collar one to Lipside on
   88, where the salt cutters saw block with the coarse grit and keep their picks and axes on the stone, and Lipside
   sells on down with the wool whatever it does not use. Both go up one to Claypit on 90 as well, which tempers its pots
-  with the fine grit and keeps its spade edges and wire saws on the stone.
+  with the fine grit and keeps its spade edges and wire saws on the stone, and eight up to the Sculptors' Lodge on 97, whose chisels and
+  frame-saws wear faster than any trade's.
 - What Streamfoot buys it buys from somewhere named, and what comes from below comes up through Lipside. Felt and fleece
   come up one from the Wool Camp on 88, block salt one from Lipside, and the cushion-plant fuel of the Isle, cut where
   the stair starts. Flour comes up forty-one from the mills of Lindarth on 48, by Kamapar on 80 and then Lipside, and
@@ -335,7 +336,8 @@ Design reasons the content does not state:
   holds the file. Dead bristlecone, poles and slats, comes up three from Drywood on 86, fur-seal skin for the linings of
   coats six from Haulout on 83, and fulmar oil for the lamps, down for the quilts and rope of plaited hair eight from
   Ropehead on 81. From above come Claypit's jars, bowls and bricks, down one, since Streamfoot has no kiln and no clay
-  but the dust. Fuel and flour are the dear things, and water is sold by the pot for what it costs to melt.
+  but the dust, and, when the stairs are open, pickles, preserved plums and cordial, down three from the Still-Room on 92, since nothing
+  sweet grows in the valleys. Fuel and flour are the dear things, and water is sold by the pot for what it costs to melt.
 - Streamfoot is the way house to 90. The flour, felt, fuel and timber that Claypit must buy come up through the Collar
   and are carried on up the Pillar by the porters of both floors, and Claypit's jars and bricks come down the same way
   past the Whet Bench.

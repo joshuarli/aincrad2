@@ -180,7 +180,7 @@ sharpest ridge at the rim, where the run does not reach and nothing grows, and o
 colour of the flower.
 
 **Waters.** Three are fished. **The Weep** is fished in the weeks of the run with a felt veil held as a net, for the
-Weep Toothcarp that shoals in the pools and the Wash Loach that holds under the lips of the crust; they are dried flat
+Weep Toothcarp that shoals in the pools and the Crust Loach that holds under the lips of the crust; they are dried flat
 on the ridge faces. **The Cisterns** are fished by lifting a lid and dipping a pot: every household keeps a few Cistern
 Minnow to eat the gnat larvae and a Cistern Crucian that is grown a year, and the crucian is stewed on the day after the
 rain. **The Old Bore** is fished by a line let down in the dark with a hook of bent iron wire, for the Bore Barb, white
@@ -224,7 +224,7 @@ Beetle** eats the droppings of the glider, the **Clay Partridge** and the **Ridg
 egg in the pellet, whose grub eats the ball from inside; the **Clay Wright** eats the spoiled pellets and the grubs in
 them. The partridge eats Wash Barley seed, the flower's seed, ants and the grubs of broken pellets. The jerboa eats the
 Ridge Onion bulb, the pith of Weep Reed and the Wash Barley seed. In the water the Weep Gnat larvae and the green film
-on the crust feed the **Weep Toothcarp**, and the **Wash Loach** eats larvae and the toothcarp's eggs. In the cisterns
+on the crust feed the **Weep Toothcarp**, and the **Crust Loach** eats larvae and the toothcarp's eggs. In the cisterns
 the larvae feed the **Cistern Minnow**, and the **Cistern Crucian** eats the film and the minnow's fry. In the Old Bore
 the **Bore Shrimp** eat what falls in, dust and dead gnats, the **Bore Barb** eats the shrimp, and the **Bore Gudgeon**
 the shrimp and the barb's fry. The Rain Fish and the Door Carp are not known to eat. Claypit keeps no animal: there is
@@ -317,7 +317,8 @@ Design reasons the content does not state:
   and charcoal that Drywood on 86 packs, four down; clay lamps three down to Lampmouth on 87, jars and bricks two down
   to Lipside on 88, whatever Streamfoot does not buy, and the pots of the slaking beds five down to Limeburn on 85;
   and, up one when the stair is open, pans and crocks, plaster and brick to Byre End on 91, which must buy from below
-  what it keeps and cannot make.
+  what it keeps and cannot make; stoneware bottles and crocks two up to the Still-Room on 92, by way of Byre End; and pots nine up to
+  the Mew Loft on 99.
 - What Claypit buys it buys from somewhere named. Flour comes up ten from Kamapar on 80, the last market below the
   Islands, and the last two flights of it from Lipside on 88, where the caravans stop; iron for spade edges, wire-saw
   wire, knife blades and rings comes up the same road, steel from Dukhmalt on 72 by Kamapar. Door planks and charcoal
@@ -347,7 +348,7 @@ Design reasons the content does not state:
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Clay
 Partridge** (Game Bird), about all day and all year along the Wash's margins round Claypit; and the **Ridge Jerboa**
 (Field Hare), at dusk and in the cool months only, on the crust. Wood: scarce, the bristlecone door plank only. Zone
-state: `broken` for the Flakes under a crest and a wall. Fish of the three waters: Weep Toothcarp and Wash Loach;
+state: `broken` for the Flakes under a crest and a wall. Fish of the three waters: Weep Toothcarp and Crust Loach;
 Cistern Minnow and Cistern Crucian; Bore Barb and Bore Gudgeon; and the legends The Rain Fish and The Door Carp.
 Look-alike: one, Wash Darnel, growing among the Wash Barley it is taken for. Gardens: Wash Barley (Wash Darnel its
 stray) and Ridge Onion, in pots set in the lee of each hollow. Rows for `docs/ingredient-judgement.tsv`, floor 90 (Clay
@@ -358,7 +359,7 @@ Partridge takes 90 in the floors column of Game Bird, Ridge Jerboa in that of Fi
 | Wash Barley | grain | safe-raw | the small hard-eared wild barley of the Wash crust |
 | Wash Darnel | grain | poisonous-raw, violent-sickness, no preparation | the grass among the barley whose ear is its twin and whose seed has a black spot at the tip |
 | Ridge Onion | greens | safe-raw | the small sharp onion of the north faces of the crests |
-| Weep Toothcarp, Wash Loach, Cistern Minnow, Cistern Crucian, Bore Barb, Bore Gudgeon, The Rain Fish, The Door Carp | fish | safe-raw | the general parasite caution only |
+| Weep Toothcarp, Crust Loach, Cistern Minnow, Cistern Crucian, Bore Barb, Bore Gudgeon, The Rain Fish, The Door Carp | fish | safe-raw | the general parasite caution only |
 
 ## The First Company
 
