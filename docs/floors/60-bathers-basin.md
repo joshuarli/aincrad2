@@ -214,7 +214,7 @@ comes down from the pines to the warm ground in the snow months and eats pine nu
 bilberry and young pine in the Cold Ring. The **Rut Bull** and the **Basin Hind** graze the Ring Grass in summer and the Run
 Sedge in winter. The **Steam Bear** eats frogs, rudd and what the pools drown, the **Lean Bear** eats what a pack holds and,
 failing a pack, elk calves, and the **Sinter Bear** eats elk and char. The one kept animal is the **Cut Duck**, a small white
-duck, reared from ducklings the carriers bring up from the Tarn Duck's nests on Haul Tarn, six stairs down on 54, in the thaw weeks, and run on the duckweed of the pans for its eggs. The strays of the tower eat what runs in the drip: the Basin Otter, fry that
+duck, reared from wild ducklings netted on the Lip Pools in the thaw weeks, and run on the duckweed of the pans for its eggs. The strays of the tower eat what runs in the drip: the Basin Otter, fry that
 come up the stair in the wet, and the Basin Egret, the flies of the top basin. Nothing hunts the Sinter Bear, and nothing
 hunts the Throat Serpent, which eats what each surge brings down the throat. The **Kettle Carp** is said to live in the hottest
 pool of the Plain and the **Downgoer** in the Swallow.
