@@ -1,0 +1,186 @@
+pack "world"
+
+trap "plank-edge-undercut" {
+    location "The Outer Bay"
+    kind "pit"
+    difficulty 450
+    describe "Where a lashing of the quay has rotted through, the planks beyond it hang on their neighbours and drop a hand's depth into the water the moment a boot comes down, with the cold of the lake to the knee."
+}
+
+trap "stook-stub-bed" {
+    location "The Cut Beds"
+    kind "pit"
+    difficulty 500
+    describe "A bed of cut stubs left standing under a hand of water, sharp as spears and the colour of the water, that takes a boot through the sole and holds it."
+}
+
+trap "mat-thin-patch" {
+    location "The Shaken Mat"
+    kind "pit"
+    difficulty 550
+    describe "A patch of the mat where the roots have died and the reed lies loose on the water, which bears a fighter who walks steadily and drops one who stops, to the chest."
+}
+
+trap "float-line-snare" {
+    location "The Shaken Mat"
+    kind "snare"
+    difficulty 550
+    describe "A cord of twisted reed laid across the mat at ankle height, run to a bent stem and set by a hunter of the lake people for whoever walks it, which takes the foot and brings the stem up with it."
+}
+
+trap "grit-slide-bank" {
+    location "Burn Foot"
+    kind "pit"
+    difficulty 600
+    describe "A bank of black grit as coarse as lentils piled against the old piles of First Landing, which looks as firm as the shore and runs out from under a boot to the waist."
+}
+
+trap "scree-skin" {
+    location "Flood Boat"
+    kind "pit"
+    difficulty 650
+    describe "A skin of loose scree over the wet clay below the boat, which holds for a pace and then lets go the whole slope above the shore."
+}
+
+trap "drum-skin-alarm" {
+    location "Sunk Float"
+    kind "alarm"
+    difficulty 650
+    describe "A hide stretched across the mouth of a sunk jar on the bank and tied to the old courses of the float, which booms when a boat's keel scrapes the reed and carries across the water."
+}
+
+trap "wet-stair-undertow" {
+    location "The Leaning Stack"
+    kind "pit"
+    difficulty 700
+    describe "A flight of the Wet Stair whose tread is under a hand of water and has gone, so that the next step is a drop into the hall where the spinebacks wait."
+}
+
+trap "grebe-white-tread" {
+    location "The Landings"
+    kind "pit"
+    difficulty 750
+    describe "A landing so whitened by droppings that its edge cannot be seen from its centre, with a gap of a body's length in the rail behind the whitewash."
+}
+
+trap "column-end-dust" {
+    location "The Column Stair"
+    kind "gas"
+    difficulty 800
+    describe "A pocket under the broken ends of the columns where the wind in the stone gathers a fine black dust that rises at a footfall and takes the breath."
+}
+
+hidden-room "tied-bed-lying-up" {
+    location "The Cut Beds"
+    difficulty 1250
+    describe "A hollow in the one stand of reed that nobody cuts, where the stems have been bent over into a roof and a bed of dry stalks laid on the mat; the rope of the island comes in through the stems at one side, and six can lie in it."
+    rest
+}
+
+hidden-room "first-landing-pile-hollow" {
+    location "Burn Foot"
+    difficulty 1300
+    describe "A hollow in the heart of one of the rotted piles of First Landing, closed with a plug of reed, where a porter left his savings the year the shingle went under. A little col lies in it."
+    cache col=2290
+}
+
+hidden-room "stack-seep-pocket" {
+    location "The Leaning Stack"
+    difficulty 1200
+    describe "A pocket in the wall of the Wet Stair above the seep, too high for the spinebacks and too deep for the hum of the pillar to carry, where a person can hear their own breath."
+    quiet
+}
+
+hidden-room "mat-crab-hole" {
+    location "The Shaken Mat"
+    difficulty 1400
+    describe "A hole in the mat the width of a shield, its edges cut clean as with shears and its reed ends pulled under, from which the clicking of claws comes up."
+    lair "Rootcutter Crab" count=2
+}
+
+chance-at "The Outer Bay" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Cut Beds" {
+    happens "met-in-the-dark" odds=35
+    happens "spring" odds=30
+}
+
+chance-at "The Shaken Mat" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Burn Foot" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Sunk Float" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "Flood Boat" {
+    happens "met-in-the-dark" odds=50
+    happens "cache" odds=30
+}
+
+chance-at "The Leaning Stack" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Landings" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Column Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "shaken-mat-reed-box" {
+    location "The Shaken Mat"
+    describe "A box of plank, sealed with pitch and lashed to a bundle of reed, lies in the weed of the mat a pace under the surface, floated there by someone who meant to come back for it."
+    searching-min 700
+    book "Window Poles"
+    col 10800
+}
+
+chest "flood-boat-keel-cache" {
+    location "Flood Boat"
+    describe "Under the bottom-up hull, wrapped in a skin and laid along the keel, lies a stave of burn willow as long as the boat is wide, never cut, grown straight."
+    searching-min 860
+    key "Burn Willow Stave"
+    col 20400
+}
+
+chest "stack-wet-ledge-box" {
+    location "The Leaning Stack"
+    describe "On a ledge above the seep in the wall of the Wet Stair, a box of reed-stone with a lid of the same stone, whitened to the colour of the wall, held shut with a peg of willow."
+    searching-min 880
+    book "The Scute Jerkin"
+    col 30000
+}
+
+chest "landings-clean-box" {
+    location "The Landings"
+    describe "Behind the one clean landing, in a niche that the draught keeps free of droppings, a box of plank stands with a coot's wing-feather thrust through the hasp."
+    searching-min 940
+    gear "Mat-Weave Hood"
+    col 39600
+}
+
+chest "tied-bed-rope-cache" {
+    location "The Outer Bay"
+    describe "Sunk at the foot of the one stand of reed that nobody cuts, in a net of reed cord weighted with stones, lies a coil of rope, grey and furred, one strand of which has been cut clean."
+    searching-min 1080
+    key "Old Rope Strand"
+    col 49200
+}

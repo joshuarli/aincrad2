@@ -1,0 +1,28 @@
+pack "world"
+
+game "Reed Coot" {
+    location "The Outer Bay"
+    meat "Game Bird"
+    stock 10
+    regrow 2
+    wariness 200
+}
+
+game "Bed Rat" {
+    location "The Cut Beds"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 160
+    from-hour 17
+    to-hour 22
+}
+
+game "Flat Goose" {
+    location "Burn Foot"
+    meat "Game Bird"
+    stock 8
+    regrow 1
+    wariness 260
+    season "autumn"
+}

@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // His drum gives the count of the raid, so watch the stick and not the spears. When he falls the shoal scatters, each for the nearest water.
+    // His drum gives the count of the raid, so watch the stick and not the spears. The shoal is bold while he stands, and when he falls it breaks, each for the nearest water.
     species "shoal-captain" body="humanoid" doctrine="captain" bulk=1000 tags="humanoid elite" mirrors-monster="Shoal Captain" {
         attribute "might" 15
         attribute "agility" 12

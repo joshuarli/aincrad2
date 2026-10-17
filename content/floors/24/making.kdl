@@ -14,6 +14,7 @@ recipe "smelt-oil-dressing" {
     ingredient "Cooking Oil" 1
     ingredient-of "greens" 1
     fuel "fibre" 6
+    in-book "Sturgeon Leather"
 }
 
 recipe "silverside-broth" {
@@ -26,6 +27,7 @@ recipe "silverside-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "fibre" 4
+    in-book "Bitter and Mash"
 }
 
 recipe "dried-bitter-antidote" {
@@ -38,6 +40,7 @@ recipe "dried-bitter-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "fibre" 3
+    in-book "Bitter and Mash"
 }
 
 recipe "quay-cordial" {
@@ -50,6 +53,7 @@ recipe "quay-cordial" {
     ingredient "Cooking Oil" 1
     ingredient-of "spice" 1
     fuel "fibre" 3
+    in-book "Bitter and Mash"
 }
 
 recipe "drift-cast-net" {
@@ -60,6 +64,7 @@ recipe "drift-cast-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 12
+    in-book "Sturgeon Leather"
 }
 
 recipe "scum-bead-phial" {
@@ -72,6 +77,7 @@ recipe "scum-bead-phial" {
     ingredient-of "greens" 1
     fuel "fibre" 2
     part "pot" 1
+    in-book "Bitter and Mash"
 }
 
 recipe "make-holdweir-fish-spear" {
@@ -84,6 +90,7 @@ recipe "make-holdweir-fish-spear" {
     fuel "wood" 520
     fuel "fibre" 160
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-quay-boat-hook" {
@@ -97,6 +104,7 @@ recipe "make-quay-boat-hook" {
     fuel "fibre" 107
     part "haft" 1
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-willow-fowling-bow" {
@@ -109,6 +117,7 @@ recipe "make-willow-fowling-bow" {
     fuel "wood" 520
     fuel "fibre" 160
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-stair-carried-sword" {
@@ -121,6 +130,7 @@ recipe "make-stair-carried-sword" {
     fuel "wood" 520
     fuel "fibre" 160
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-steps-gutting-knife" {
@@ -133,6 +143,7 @@ recipe "make-steps-gutting-knife" {
     fuel "wood" 520
     fuel "fibre" 160
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-stook-billhook" {
@@ -145,6 +156,7 @@ recipe "make-stook-billhook" {
     fuel "wood" 520
     fuel "fibre" 160
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-rack-post-maul" {
@@ -158,6 +170,7 @@ recipe "make-rack-post-maul" {
     fuel "fibre" 107
     part "haft" 1
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-sturgeon-club" {
@@ -171,6 +184,7 @@ recipe "make-sturgeon-club" {
     fuel "fibre" 107
     part "haft" 1
     part "grip" 1
+    in-book "Under the Thatch"
 }
 
 recipe "make-scute-studded-bracers" {
@@ -183,6 +197,7 @@ recipe "make-scute-studded-bracers" {
     fuel "hide" 740
     fuel "fibre" 120
     part "fittings" 1
+    in-book "Sturgeon Leather"
 }
 
 recipe "make-lashed-reed-gaiters" {
@@ -195,5 +210,31 @@ recipe "make-lashed-reed-gaiters" {
     fuel "hide" 740
     fuel "fibre" 120
     part "fittings" 1
+    in-book "Sturgeon Leather"
+}
+
+pages "Bitter and Mash" {
+    teaches "silverside-broth"
+    teaches "dried-bitter-antidote"
+    teaches "quay-cordial"
+    teaches "scum-bead-phial"
+}
+
+pages "Sturgeon Leather" {
+    teaches "smelt-oil-dressing"
+    teaches "drift-cast-net"
+    teaches "make-scute-studded-bracers"
+    teaches "make-lashed-reed-gaiters"
+}
+
+pages "Under the Thatch" {
+    teaches "make-holdweir-fish-spear"
+    teaches "make-quay-boat-hook"
+    teaches "make-willow-fowling-bow"
+    teaches "make-stair-carried-sword"
+    teaches "make-steps-gutting-knife"
+    teaches "make-stook-billhook"
+    teaches "make-rack-post-maul"
+    teaches "make-sturgeon-club"
 }
 

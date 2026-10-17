@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "stack-wet-ledge-box"
+   ],
    "holds": "The way on is the third flight, the only one whose treads are green with thread weed, because the seep from the Stack's heart comes down it."
   },
   {
@@ -84,7 +86,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "landings-clean-box"
+   ],
    "holds": "The way on is behind the one landing that is clean, since the draught from the stair above keeps the grebes off it."
   },
   {

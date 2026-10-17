@@ -83,7 +83,7 @@
     "defense": 0
    },
    "lore": "A lean grey-green man of the lake people, pale below, with the gill-slits of his neck folded shut in air and a spear whose point is a splinter of bone. He raids the quay because the reed was cut over the beds where his young lie, and he is rough and loud and does not feint.",
-   "tell": "He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown. A raider hurt past half turns for the water and does not come back that night.",
+   "tell": "He throws the spear and then thrusts with the same shaft, so step off the line of the throw and close on the hand that has thrown. A raider hurt past half turns for the water, and he does not come back that night.",
    "verbs": [
     "speared",
     "thrust at",
@@ -416,7 +416,7 @@
     "defense": 0
    },
    "lore": "The captain of a shoal of lake raiders, who beats a drum of frog skin stretched over a hollow of reed-stone. The rest of his shoal strike on the beat.",
-   "tell": "His drum gives the count of the raid, so watch the stick and not the spears. When he falls the shoal scatters, each for the nearest water.",
+   "tell": "His drum gives the count of the raid, so watch the stick and not the spears. The shoal is bold while he stands, and when he falls it breaks, each for the nearest water.",
    "verbs": [
     "rapped",
     "beat",
@@ -498,8 +498,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "The lake basin's own turtle, as broad as a door, which suns on the black grit of the north shore in the afternoon. It is slow as stone and answers the first blows with the shell alone, and then the head comes out on a neck half again as long as the shell.",
-   "tell": "A fighter who has closed to a spear's length is inside the reach of the neck, not outside it. The neck draws back into an S before it strikes, so step out of the S and not into it.",
+   "lore": "The lake basin's own turtle, as broad as a door, which suns on the black grit of the north shore in the afternoon. It is slow as stone and sits through the first blows on its shell, and then the head comes out on a neck half again as long as the shell.",
+   "tell": "The neck draws back into an S before it strikes. Step out of the S and not into it.",
    "verbs": [
     "snapped at",
     "bit",
@@ -739,7 +739,7 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A thick water snake of the beds that found a roof is warm and holds rats. It does not bite: it falls and coils.",
+   "lore": "A thick water snake of the beds that found a roof is warm and holds rats, and hangs in the thatch over a hearth-house. It falls on what walks below and coils.",
    "tell": "The thatch sags a hand's breadth where the body lies, so look up before you stand under a quay roof. The answer to the coil is to be out from under the drop.",
    "verbs": [
     "dropped on",
@@ -881,7 +881,7 @@
     "boldness": 700,
     "retreat_below": 400,
     "focus": "weakest",
-    "notes": "Sits on a mast or a rack with the wings held out, stoops once on whoever holds a fish or a net, and goes back to the same perch."
+    "notes": "Sits on a mast or a rack with the wings held out, stoops once on whoever holds a fish or a net, and breaks off before it comes again."
    },
    "group_min": 1,
    "group_max": 2,
@@ -907,8 +907,8 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A black bird that sits on masts and drying racks with its wings held out, dives on nets and strips them, and lunges at any hand that holds a fish. It stoops from a mast and goes back to the same mast.",
-   "tell": "It is hit on its mast, and a party that stands under the mast is struck again from the same place, so stand off and take the stoop where it lands. Wings held out is the sit; wings folded to the body is the dive.",
+   "lore": "A black bird that sits on masts and drying racks with its wings held out, dives on nets and strips them, and lunges at any hand that holds a fish. It keeps to one mast and stoops from it.",
+   "tell": "Wings held out is the sit and wings folded to the body is the dive. It strikes once and breaks off before it comes again, so use the gap between stoops and not the stoop.",
    "verbs": [
     "stooped on",
     "snatched at",

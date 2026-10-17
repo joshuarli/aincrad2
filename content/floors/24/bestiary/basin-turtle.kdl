@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Basin Turtle. The lake basin's own turtle, as broad as a door, which suns on the black grit of the north shore in the afternoon. It is slow as stone and answers the first blows with the shell alone, and then the head comes out on a neck half again as long as the shell.
+// Basin Turtle. The lake basin's own turtle, as broad as a door, which suns on the black grit of the north shore in the afternoon. It is slow as stone and sits through the first blows on its shell, and then the head comes out on a neck half again as long as the shell.
 
 world {
     monster "Basin Turtle" {
@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // A fighter who has closed to a spear's length is inside the reach of the neck, not outside it. The neck draws back into an S before it strikes, so step out of the S and not into it.
+    // The neck draws back into an S before it strikes. Step out of the S and not into it.
     species "basin-turtle" body="turtle" doctrine="mob" bulk=3200 tags="turtle bruiser" mirrors-monster="Basin Turtle" {
         attribute "might" 15
         attribute "agility" 6

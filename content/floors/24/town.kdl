@@ -9,6 +9,9 @@ floor-life "24" {
     weather "heat" 30
     weather-note "The lake is never still, and the island rides every swell that crosses it: the lashings of the Reed Quay take and give at each lift, so that a long slow creak means calm and a quick one means wind off the rim, and the fog that smokes off the open water at dawn lies on the beds until the light comes level across the bay."
     scarce "wood"
+    tempering-key "Reed-Grown Scute"
+    tempering-key "Sagskin's Folded Hide"
+    tempering-key "Dry Raider Spear"
 }
 
 location "Panareze" {
@@ -39,7 +42,7 @@ location "Parted Float" {
 }
 
 edge "floor-24-stair" {
-    from "Dunstan's Crown"
+    from "The Sillgate"
     to "Parted Float"
     minutes 10
     hidden #false
@@ -97,6 +100,12 @@ vendor "panareze-grocer" {
     stock "Vinegar" price=9
     stock "Leaven" price=6
     stock "Black Pepper" price=17
+    stock "Cured Silverside" price=1040
+    stock "Lily Meal" price=96
+    stock "Lily Roots" price=5
+    stock "Bitter Cuttings" price=6
+    stock "Bead Stems" price=4
+    stock "Reed Rhizomes" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -146,10 +155,69 @@ vendor "parted-float-grocer" {
     stock "Vinegar" price=9
     stock "Leaven" price=6
     stock "Black Pepper" price=18
+    stock "Cured Silverside" price=1090
+    stock "Lily Meal" price=90
+    stock "Lily Roots" price=5
+    stock "Bitter Cuttings" price=6
+    stock "Bead Stems" price=4
+    stock "Reed Rhizomes" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Brim Fold" {
+    location "The Outer Bay"
+    describe "From the end of the Reed Quay, under the Last Lamp on its horn hook, the bay runs a mile to the Brim, where the lake goes over its sill in one smooth fold thirty paces wide and cloud lies under it. The fold is seen and not heard: the sound comes up as a hush that is felt in the boards before it is known, and at first light the boats at the pier swing one after another to face it."
+    best-at "dawn"
+}
+
+vista "The Falls of the Burns" {
+    location "Burn Foot"
+    describe "The burns come over the cliff in the north in thin falls, white for the first hundred paces and a haze for the last, and land on a fan of black grit; the spray keeps the stones wet all year, and in the wind it is thrown along the shore in a drift of cold, with the leaning pillar standing pale in it a bowshot off."
+    best-at "wind"
+}
+
+errand "tally-sticks-for-the-quay" {
+    title "Tally Sticks for the Quay"
+    giver "Panareze"
+    summary "Every boat that crosses pays at the Boat Roof in kind, and the keeper cuts a notch for it in a stick of willow with the bone hook of a cormorant's bill, one stick for each household. The old hooks are worn flat and the keeper is short of willow to cut new sticks on; he pays for five of the hooks the cormorants wear on their bills and for three basin scutes to bind the sticks in bundles."
+    needs "Cormorant Hook" 5
+    needs "Basin Scute" 3
+    reward-key "Quay Keeper's Tally"
+    reward-col 5200
+}
+
+errand "a-dry-spear-for-the-ferry" {
+    title "A Dry Spear for the Ferry"
+    giver "Parted Float"
+    summary "The ferry's boat-hooks are fended off the stage with bone, since iron comes dear up the stair, and the ferrymen are short of tips. They pay for four of the spear tips the raiders wear and for six dry skins to bind them, and give the book of what they make of a spear that has been taken from a raider with the skin still dry."
+    needs "Bone Spear Tip" 4
+    needs "Dry Raider Skin" 6
+    reward-book "A Dry Spear"
+    reward-col 6200
+}
+
+errand "down-for-the-thatch" {
+    title "Down for the Thatch"
+    giver "Panareze"
+    summary "The thatch is a hand thick over the whole island, and the thatchers line the ridge of each roof with down against the wet. They are short this year, and pay for six tufts of grebe down and for three slips of constrictor slough, which tell them which roofs have a snake in them before they climb."
+    needs "Grebe Down" 6
+    needs "Constrictor Slough" 3
+    reward-ingredient "Cured Silverside"
+    reward-col 5800
+}
+
+shelf "panareze-general" {
+    stock "Lily Mash Bait" price=410
+    stock "Gutting Offal Bait" price=410
+    stock "Under the Thatch" price=8800
+    stock "Sturgeon Leather" price=9530
+    stock "Holdweir Heads" price=13600
+    stock "The Brine Trough Table" price=8160
+    stock "Bitter and Mash" price=9520
+    stock "The Bay, the Beds and the Burns" price=5440
 }

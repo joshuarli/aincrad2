@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Net Cormorant. A black bird that sits on masts and drying racks with its wings held out, dives on nets and strips them, and lunges at any hand that holds a fish. It stoops from a mast and goes back to the same mast.
+// Net Cormorant. A black bird that sits on masts and drying racks with its wings held out, dives on nets and strips them, and lunges at any hand that holds a fish. It keeps to one mast and stoops from it.
 
 world {
     monster "Net Cormorant" {
@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // It is hit on its mast, and a party that stands under the mast is struck again from the same place, so stand off and take the stoop where it lands. Wings held out is the sit; wings folded to the body is the dive.
+    // Wings held out is the sit and wings folded to the body is the dive. It strikes once and breaks off before it comes again, so use the gap between stoops and not the stoop.
     species "net-cormorant" body="bird" doctrine="harry" bulk=300 tags="bird skirmisher" mirrors-monster="Net Cormorant" {
         attribute "might" 10
         attribute "agility" 15

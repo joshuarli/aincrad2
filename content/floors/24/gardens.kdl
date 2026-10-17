@@ -1,0 +1,129 @@
+pack "world"
+
+plot "The Oil-Press House" {
+    dwelling "The Oil-Press House"
+    area 4
+    soil "clay"
+}
+
+plot "The Old Frontage" {
+    dwelling "The Old Frontage"
+    area 3
+    soil "clay"
+}
+
+plot "Panareze allotment 1" {
+    location "Panareze"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Panareze allotment 2" {
+    location "Panareze"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Panareze allotment 3" {
+    location "Panareze"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Parted Float allotment 1" {
+    location "Parted Float"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Parted Float allotment 2" {
+    location "Parted Float"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Parted Float allotment 3" {
+    location "Parted Float"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Lily Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Bitter Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Bead Stems" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Reed Rhizomes" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+
+crop "Lily Nut" {
+    seed "Lily Roots"
+    days 80
+    yield 3
+    season "summer" yield=700
+    season "autumn" yield=1000
+    thirst 3
+    blight 7
+}
+
+crop "Lake Bitter" {
+    seed "Bitter Cuttings"
+    days 50
+    yield 2
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=800
+    hardy #true
+    thirst 4
+    blight 6
+}
+
+crop "Lake Beads" {
+    seed "Bead Stems"
+    days 40
+    yield 3
+    season "spring" yield=600
+    season "summer" yield=1000
+    season "autumn" yield=800
+    thirst 3
+    blight 10
+    stray "Scum Bead" chance=140
+}
+
+crop "Reed Shoot" {
+    seed "Reed Rhizomes"
+    days 60
+    yield 3
+    season "winter" yield=1000
+    season "spring" yield=800
+    hardy #true
+    thirst 2
+    blight 4
+}

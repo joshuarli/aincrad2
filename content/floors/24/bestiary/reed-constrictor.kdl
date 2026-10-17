@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Reed Constrictor. A thick water snake of the beds that found a roof is warm and holds rats. It does not bite: it falls and coils.
+// Reed Constrictor. A thick water snake of the beds that found a roof is warm and holds rats, and hangs in the thatch over a hearth-house. It falls on what walks below and coils.
 
 world {
     monster "Reed Constrictor" {
