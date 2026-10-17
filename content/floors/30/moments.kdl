@@ -70,9 +70,9 @@ moment "The clicking stops" {
     notice 350
 }
 
-moment "The hush on the shore" {
-    title "The hush on the shore"
-    describe "At first light the hiss of the threads on the near shore is missing, a thin sound like rain on a roof from far out on the lake that has been there every morning of a life, and the whole shelf listens to the lack of it."
+moment "The hiss of the threads" {
+    title "The hiss of the threads"
+    describe "At first light a thin sound like rain on a roof comes in from far out on the lake, where the threads from the roof land, and the wind carries their spray to the shore as a haze that furs the poles of the Racks with rime before the sun is over the fells."
     location "Pole's Length"
     occasion "walk"
     flavour "stillness"
@@ -148,9 +148,9 @@ item "Stake rag" {
     sell-price 0
 }
 
-moment "Ringing under the pole" {
-    title "Ringing under the pole"
-    describe "The iron-shod pole is struck on the plate at every step and the note called back. A high clear ring is ice, a dull one is not, and a dull one is answered by a step to the side and the pole struck again."
+moment "Ringing under the crook" {
+    title "Ringing under the crook"
+    describe "A fisher going out to the stakes strikes the shelf with the iron foot of his crook at every step and listens. A high clear ring is sound ice and a dull one is not, and a dull one is answered by a step to the side and the iron struck again."
     location "Pole's Length"
     occasion "walk"
     flavour "resolve"
@@ -275,10 +275,10 @@ moment "Blocks cut from the crust" {
     notice 400
 }
 
-moment "The sledge that cut the track" {
-    title "The sledge that cut the track"
-    describe "At the foot of the gorge the track of the first sledge is still in the snow where a log was dragged behind it, a trench the width of a runner, and the runners of all the sledges since have followed it exactly."
-    location "Back Drift"
+moment "Tallow on the runners" {
+    title "Tallow on the runners"
+    describe "Over the door of the Lake House six pale runners of cast antler are nailed in two rows of three, each as long as a man and worn to a gloss along the underside, and a hand with a rag of tallow goes along them one after another. Not one has a mark of use on it."
+    location "Sledgemark"
     occasion "walk"
     flavour "craft"
     condition "inspired-craft"
@@ -290,7 +290,7 @@ moment "The sledge that cut the track" {
 moment "Sinew drawn from the cull" {
     title "Sinew drawn from the cull"
     describe "On the Racks at the killing the sinew is drawn from the back of the cull, a hand's breadth of white cord from each animal, and dried on a pole until it is as hard as wire, to be pounded soft with a stone and split into threads for every purpose."
-    location "The Fell Edge"
+    location "Sledgemark"
     occasion "walk"
     flavour "craft"
     condition "inspired-craft"

@@ -17,8 +17,8 @@ battle {
     cue "ice-otter-forefeet-planting"
     cue "ice-otter-belly-going-flat"
 
-    // The otter takes a fighter's leg at the lip of the hole and drags him toward the water, the icewater running off its jaws.
-    ability "ice-otter-hole-drag" tags="melee heavy pointed natural" {
+    // The otter takes a fighter's leg at the lip of the hole and wrenches him off his feet, the icewater running off its jaws.
+    ability "ice-otter-hole-wrench" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
         cost stamina=16
@@ -57,7 +57,7 @@ battle {
     equipment "ice-otter-teeth" slot="jaws" natural=#true {
         weapon family="icewater-teeth" power=5 channel="pierce" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "ice-otter-hole-drag"
+        grants "ice-otter-hole-wrench"
         grants "ice-otter-belly-slide"
     }
 
@@ -91,7 +91,7 @@ text {
     term "cue" "ice-otter-jaws-opening" "the jaws opening with the water streaming off them"
     term "cue" "ice-otter-forefeet-planting" "the forefeet planting on the ice at the lip"
     term "cue" "ice-otter-belly-going-flat" "the whole body going flat to the ice with the hind feet gathering"
-    term "ability" "ice-otter-hole-drag" "hole drag"
+    term "ability" "ice-otter-hole-wrench" "hole wrench"
     term "ability" "ice-otter-belly-slide" "belly slide"
     term "equipment" "ice-otter-teeth" "teeth"
     term "species" "ice-otter" "ice otter" plural="ice otters"

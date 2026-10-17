@@ -276,9 +276,9 @@ will leave the whole trail for a dropped mitten.
 **Cats: the drift.** Floor 26's Scree Cat strikes the last of a file and climbs, and floor 29's lynxes wait
 on a limb or follow a line. The **Snowbank Lynx** is the colour of the crust, with feet as wide as a hand,
 tufted ears and a stub of tail. It lies in a hollow it has scooped in the lee of a drift and drops on a
-fighter's back out of the snow, claws in, and holds. The first blow is not the fight: the claws are, and a
-fighter carrying it fights worse by the round. It is pulled off by a comrade or it stays until one of them is
-down. A thread of breath off a drift in the cold is the tell.
+fighter's back out of the snow, claws in, and holds. The first blow is not the fight: the claws are, and
+they keep working until the lynx is dead or the fighter is down. A thread of breath off a drift in the cold is
+the tell.
 
 **Weasels and otters: the tunnel and the hole.** Floor 21's Snow Ermine is white on snow and so seen late, and
 floor 22's Holt Otter is a family at a holt with two doors. The **Snow Weasel** is smaller than the ermine
@@ -320,7 +320,7 @@ all fours, and goes up the walls of the porch and comes down from them. Breaking
 Its rubbing itself along the carcass, flank and cheek, is the tell of the rush.
 
 *The false story.* **The First Rush**: that its first rush is all it has, and that a party that gives
-ground through it will find it spent. The second rush is harder than the first.
+ground through it will find it spent. The second rush holds where the first only drives back.
 
 ### The floor boss
 
@@ -371,8 +371,12 @@ Design reasons the content does not state:
   not stiff in the wet; the furs are reindeer, fox and wolverine, which sheds frost. Armour is antler plates
   laced with sinew over a fur-lined hide.
 - The cooks have dried reindeer shaved on blood bread, marrow boiled in the bone, burbot baked on a hot
-  stone, vendace smoked and grayling fried in tallow. The drink is a cordial of arctic raspberry and a weak tea
-  of herd moss. The medicine is bone-fat for frostbite and herd moss steeped for a cough.
+  stone, vendace smoked and grayling fried in tallow, char simmered in marrow, hare stewed in tallow with
+  bulbils, ptarmigan stuffed with crowberries and roasted, a hind's haunch kept a night under snow, and a
+  chowder of powan and ruffe. The drink is a cordial of arctic raspberry and a weak tea of herd moss. The
+  medicine is bone-fat for frostbite and for a mauling, herd moss steeped for a cough, bilberries scalded for an
+  upset stomach, and the leaf of the arctic raspberry steeped, which Holefast gives a fisher who has eaten the
+  lily for the chive.
 - The keys that finish good gear come from fights read rightly: the Fell Wolverine's long tooth, Whiterack's
   white tine, a Blue Fox's pelt, a Snowbank Lynx's pad, a Snow Owl's wing feather taken whole, and the two
   fish of legend.
@@ -388,6 +392,10 @@ Design reasons the content does not state:
   Venison with the Hunting Bow. Each goes into the stalking bout of its kind.
 - **Waters**, three in `waters.kdl`: the Stalks (Stalk Grayling, Thread Ruffe, and The Sail Fin), the Holes
   (Hole Vendace, Winter Burbot) and Eyeless Tarn (Fell Char, Far Powan, and The Blind Char).
+- **Baits**, three, each from a place of the floor: Cull Grub Bait, the grubs of the offal heaps behind the Racks,
+  sold at the general dealer's; Midge Bait, the larvae of the sedge pools of Closed Ring; Lemming Gut Bait, the gut
+  of the lemmings drowned at the head of the lake. The Sail Fin is said to take midge, the burbot lemming gut and
+  the Blind Char the grub.
 - **House drinks:** Raspberry Cordial at the Tally Pot; Fell Tea at the Last Hole. **Dishes** the larder must
   write: dried reindeer strips and blood bread, which keep, and vendace smoked on blood bread; marrow broth
   and burbot on a hot stone, cooked to be eaten at once.
@@ -461,9 +469,10 @@ is what the town did about it: it had not gone first, and it has taken turns sin
   thread still falling, so the Sail Fin rises in a wind at the low noon and the Blind Char under an overcast
   sky. The first level of Cutthrough is named for the stair and holds the porch and Scrap Stair together,
   because the first level of a labyrinth takes the labyrinth's name. The Fell Wolverine's rushes are two
-  heavy moves with cooldowns of 260 and 340, so the harder wall rush comes after the first rush in each
-  cycle but is lower in raw damage and holds where the first rush only drives back. No status can grow by
-  the round, so the lynx's claws are a constricting move that repeats and not a hold that deepens. The fell
+  heavy moves with cooldowns of 260 and 340, so the wall rush, which holds where the first rush only
+  drives back, comes after the first rush in each cycle because it is lower in raw damage and the importer
+  writes the heavier move first. No status can grow by the round and no
+  fighter can be pulled off, so the lynx's claws are a constricting move that repeats and not a hold that deepens. The fell
   bulbil and herd moss are of the greens group, which has no roots or lichen; the redcap is a look-alike and
   has the orangecap for its twin, a mushroom the book does not name, because a poison no cooking spoils is
   only a poison in the larder as the double of something that can be eaten. The tower's stray, the yearling
