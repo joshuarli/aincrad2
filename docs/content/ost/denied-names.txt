@@ -1,0 +1,132 @@
+# Names a track prompt, title or exclude list must never carry: case-insensitive substrings, one per line; lines starting with # are comments.
+# The source of the castle and its realm
+aincrad
+sword art online
+swordland
+ruby palace
+kirito
+asuna
+kayaba
+heathcliff
+lisbeth
+sinon
+eugeo
+# The owner's reference works, composers and their characters
+frieren
+beyond journey's end
+himmel
+heiter
+violet evergarden
+evergarden
+evan call
+yuki kajiura
+kajiura
+kalafina
+fiction junction
+eir aoi
+ghibli
+joe hisaishi
+hisaishi
+totoro
+spirited away
+princess mononoke
+mononoke
+howl's moving castle
+kiki's delivery
+nausicaa
+laputa
+ponyo
+chihiro
+porco rosso
+# Other anime and film
+naruto
+attack on titan
+demon slayer
+mushishi
+made in abyss
+cowboy bebop
+evangelion
+ghost in the shell
+fullmetal alchemist
+re:zero
+kimi no na wa
+# Franchises, games and studios
+final fantasy
+dragon quest
+chrono trigger
+zelda
+pokemon
+elder scrolls
+skyrim
+dark souls
+elden ring
+nier automata
+the witcher
+world of warcraft
+genshin
+xenoblade
+fire emblem
+star wars
+lord of the rings
+middle-earth
+harry potter
+game of thrones
+pixar
+disney
+dreamworks
+square enix
+nintendo
+marvel studios
+studio ghibli
+# Composers and arrangers
+nobuo uematsu
+uematsu
+koji kondo
+yasunori mitsuda
+mitsuda
+hans zimmer
+zimmer
+john williams
+howard shore
+ramin djawadi
+djawadi
+jeremy soule
+yoko shimomura
+yoko kanno
+kenji kawai
+michiru oshima
+kevin penkin
+ludovico einaudi
+einaudi
+max richter
+yiruma
+ryuichi sakamoto
+sakamoto
+james horner
+danny elfman
+hiroyuki sawano
+sawano
+masashi hamauzu
+motoi sakuraba
+koichi sugiyama
+# Bands and singers
+beatles
+led zeppelin
+metallica
+coldplay
+radiohead
+pink floyd
+nightwish
+blind guardian
+within temptation
+dragonforce
+wintersun
+two steps from hell
+audiomachine
+x japan
+clannad
+loreena mckennitt
+lisa gerrard
+sarah brightman
+celtic woman
+yoasobi
