@@ -1,0 +1,358 @@
+world {
+    item "Smoked Whitefish" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1010
+        sell-price 252
+    }
+
+    ingredient "Smoked Whitefish" {
+        group "fish"
+        from how="shop" id="smokefall-grocer"
+    }
+
+    item "Hard-Smoked Stranger" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 640
+        sell-price 160
+    }
+
+    ingredient "Hard-Smoked Stranger" {
+        group "fish"
+        from how="quest" id="pelts-for-the-racks"
+    }
+
+    item "Lake Shrimp Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 84
+    }
+
+    ingredient "Lake Shrimp Bait" {
+        group "bait"
+        from how="shop" id="coral-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Perch Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 335
+        sell-price 84
+    }
+
+    ingredient "Perch Gut Bait" {
+        group "bait"
+        from how="shop" id="lostnet-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "closed-loaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Closed Loaf" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Flour" 3
+        ingredient "Deep Whitefish" 1
+        ingredient "Salt" 1
+        ingredient "Leaven" 1
+        servings 4
+        in-book "The Kept Lamp Supper"
+    }
+
+    recipe "smoked-whitefish-on-rye" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Smoked Whitefish on Rye" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Smoked Whitefish" 2
+        ingredient "Flour" 2
+        ingredient "Door Dill" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kept Lamp Supper"
+    }
+
+    recipe "whitefish-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Whitefish Soup" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Rise Whitefish" 2
+        ingredient "Sand Turnip" 2
+        ingredient "Door Dill" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Fried Lamp Whitefish" {
+        rarity "common"
+        kind "food"
+        buy-price 4650
+        sell-price 1162
+    }
+
+    dish "Fried Lamp Whitefish" {
+        savour "fish"
+        price 4650
+    }
+
+    recipe "fried-lamp-whitefish" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Lamp Whitefish" qty=1
+        difficulty 460
+        minutes 40
+        ingredient "Lamp Whitefish" 3
+        ingredient "Flour" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Esker Hare Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 4780
+        sell-price 1195
+    }
+
+    dish "Esker Hare Stew" {
+        savour "red-meat"
+        price 4780
+    }
+
+    recipe "esker-hare-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Esker Hare Stew" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Sand Turnip" 2
+        ingredient "Shore Bean" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Perch in Dill" {
+        rarity "common"
+        kind "food"
+        buy-price 4590
+        sell-price 1148
+    }
+
+    dish "Perch in Dill" {
+        savour "fish"
+        price 4590
+    }
+
+    recipe "perch-in-dill" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Perch in Dill" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Jetty Perch" 2
+        ingredient "Door Dill" 2
+        ingredient "Sand Turnip" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Burbot Chowder" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 14100
+        sell-price 3525
+    }
+
+    dish "Burbot Chowder" {
+        savour "fish"
+        price 14100
+    }
+
+    recipe "burbot-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Burbot Chowder" qty=1
+        difficulty 652
+        minutes 90
+        ingredient "Night Burbot" 2
+        ingredient "Sand Turnip" 2
+        ingredient "Door Dill" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Alder Hen Roast" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 14600
+        sell-price 3650
+    }
+
+    dish "Alder Hen Roast" {
+        savour "red-meat"
+        price 14600
+    }
+
+    recipe "alder-hen-roast" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Alder Hen Roast" qty=1
+        difficulty 648
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Mire Cranberry" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Stranger Salmon on Alder" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 15500
+        sell-price 3875
+    }
+
+    dish "Stranger Salmon on Alder" {
+        savour "fish"
+        price 15500
+    }
+
+    recipe "stranger-salmon-on-alder" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Stranger Salmon on Alder" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Stranger Salmon" 2
+        ingredient "Door Horseradish" 1
+        ingredient "Cooking Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "Smokefall Whitefish Board" {
+        rarity "rare"
+        kind "food"
+        buy-price 23200
+        sell-price 5800
+    }
+
+    dish "Smokefall Whitefish Board" {
+        savour "fish"
+        price 23200
+    }
+
+    recipe "smokefall-whitefish-board" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Smokefall Whitefish Board" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Smoked Whitefish" 2
+        ingredient "Rise Whitefish" 2
+        ingredient "Door Horseradish" 1
+        ingredient "Flour" 1
+        servings 4
+        in-book "The Kept Lamp Supper"
+    }
+
+    item "The Rise Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 23200
+        sell-price 5800
+    }
+
+    dish "The Rise Table" {
+        savour "fish"
+        price 23200
+    }
+
+    recipe "the-rise-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Rise Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Old Stranger" 1
+        ingredient "The Seine Pike" 1
+        ingredient "Rise Whitefish" 3
+        ingredient "Door Horseradish" 2
+        ingredient "Sand Turnip" 2
+        ingredient "Smoked Whitefish" 2
+        servings 12
+        in-book "The Kept Lamp Supper"
+    }
+
+    recipe "strained-ale" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Strained Ale" qty=1
+        difficulty 452
+        minutes 60
+        ingredient "Flour" 3
+        ingredient "Mire Cranberry" 2
+        ingredient "Leaven" 1
+        batch-days 4
+        ages #true
+        needs-cask #true
+        in-book "Spruce and Cranberry"
+    }
+
+    recipe "spruce-beer" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Spruce Beer" qty=1
+        difficulty 452
+        minutes 60
+        ingredient "Black Spruce Tip" 3
+        ingredient "Flour" 2
+        ingredient "Leaven" 1
+        batch-days 3
+        ages #true
+        needs-cask #true
+        in-book "Spruce and Cranberry"
+    }
+
+    recipe "cranberry-cup" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cranberry Cup" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Mire Cranberry" 3
+        ingredient "Sugar" 1
+        in-book "Spruce and Cranberry"
+    }
+}

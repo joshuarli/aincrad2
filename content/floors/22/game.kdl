@@ -1,0 +1,27 @@
+pack "world"
+
+game "Esker Hare" {
+    location "Stove Boat"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Alder Hen" {
+    location "Spoilt Catch"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+}
+
+game "Lake Teal" {
+    location "Splint Bay"
+    meat "Game Bird"
+    stock 8
+    regrow 2
+    wariness 260
+    season "autumn"
+}

@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Lake Osprey. A pale-breasted fish hawk with a dark stripe through the eye and long crooked wings, that hangs on the wind over open water and takes whitefish and perch from the surface. A boat or a wader is the same to it as a fish.
+
+world {
+    monster "Lake Osprey" {
+        level 25
+        col-min 31400
+        col-max 32600
+        drop "Osprey Feather" chance=600 quantity=1
+        drop "Osprey Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "lake-osprey-wings-hovering"
+    cue "lake-osprey-head-sighting"
+    cue "lake-osprey-feet-dropping"
+    cue "lake-osprey-wet-wings-beating"
+    cue "lake-osprey-talons-trailing"
+
+    // The bird hangs over the water until it has chosen the highest head, then folds and falls feet first with the talons forward, never over land.
+    ability "lake-osprey-feet-first-drop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+        telegraph at=0 cue="lake-osprey-wings-hovering" specificity=1
+        telegraph at=12 cue="lake-osprey-head-sighting" specificity=2
+        telegraph at=20 cue="lake-osprey-feet-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // On the climb out the trailing talons rake once across the shoulder of the fighter it has just struck, and then the bird is over open water again.
+    ability "lake-osprey-wet-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="lake-osprey-wet-wings-beating" specificity=1
+        telegraph at=8 cue="lake-osprey-talons-trailing" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "lake-osprey-talons" slot="jaws" natural=#true {
+        weapon family="osprey-talons" power=4 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "lake-osprey-feet-first-drop"
+        grants "lake-osprey-wet-rake"
+    }
+
+    equipment "lake-osprey-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A hanging osprey is about to fall. It drops feet first on anyone in a boat or wading, never over land, then climbs and hangs again over the same water; it takes the head of whoever stands highest, so keep low and stay out of the water while it hangs.
+    species "lake-osprey" body="bird" doctrine="harry" bulk=350 tags="bird skirmisher" mirrors-monster="Lake Osprey" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 9
+        attribute "perception" 18
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lake-osprey-talons"
+        natural "lake-osprey-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lake-osprey-wings-hovering" "the wings held in a hover over the water"
+    term "cue" "lake-osprey-head-sighting" "the head cocked toward one hat or helm"
+    term "cue" "lake-osprey-feet-dropping" "the feet dropping forward as the wings fold"
+    term "cue" "lake-osprey-wet-wings-beating" "wet wings beating hard on the way up"
+    term "cue" "lake-osprey-talons-trailing" "the talons trailing low as it passes"
+    term "ability" "lake-osprey-feet-first-drop" "feet-first drop"
+    term "ability" "lake-osprey-wet-rake" "wet rake"
+    term "equipment" "lake-osprey-talons" "talons"
+    term "species" "lake-osprey" "lake osprey" plural="lake ospreys"
+}

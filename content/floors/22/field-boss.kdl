@@ -1,0 +1,216 @@
+// Imported from content cards.
+// The Causeway Otter, the field boss of floor 22, whose fall opens the way into its labyrinth. An otter as long as a lake boat, dark and sleek, whose holt lies in the laid stones of the causeway that Coral raised to the island. She keeps the stones and the water on either side of them, and the stair to the Brim is behind her.
+
+world {
+    pattern "The Causeway Slide" {
+    }
+
+    pattern "The Holt Door" {
+    }
+
+    pattern "The Other Door" {
+    }
+
+    boss "The Causeway Otter" {
+        location "Dry Crossing"
+        sentinel "Holt Otter"
+        reward "Causeway Pelt Mantle"
+        recommended-power 4000
+        xp 8300
+        col 82740
+        raid-min-level 24
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Causeway Slide" hp=635
+        phase 2 below-hp=450 pattern="The Holt Door" hp=520
+    }
+}
+
+battle {
+    cue "the-causeway-otter-whiskers-laid-flat"
+    cue "the-causeway-otter-forepaws-tucking"
+    cue "the-causeway-otter-belly-wetting"
+    cue "the-causeway-otter-tail-lifting"
+    cue "the-causeway-otter-tail-swinging"
+    cue "the-causeway-otter-head-withdrawing"
+    cue "the-causeway-otter-shoulders-hunching"
+    cue "the-causeway-otter-jaws-showing"
+    cue "the-causeway-otter-nose-showing"
+    cue "the-causeway-otter-whiskers-flaring"
+    cue "the-causeway-otter-stones-shifting-behind"
+    cue "the-causeway-otter-jaws-showing-behind"
+
+    // She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits is thrown back off the stones, soaked to the skin.
+    ability "the-causeway-otter-wet-stone-slide" tags="melee heavy blunt natural the-causeway-slide" {
+        intent "damage" "single"
+        phases startup=30 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "soaked" ticks=120
+            }
+        }
+        telegraph at=0 cue="the-causeway-otter-whiskers-laid-flat" specificity=1
+        telegraph at=14 cue="the-causeway-otter-forepaws-tucking" specificity=2
+        telegraph at=24 cue="the-causeway-otter-belly-wetting" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The tail that steers the slide flicks sideways at the fighter standing beside the stones and throws the cold water of the lake over him.
+    ability "the-causeway-otter-rudder-flick" tags="melee skill blunt natural the-causeway-slide" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=70
+            }
+        }
+        telegraph at=0 cue="the-causeway-otter-tail-lifting" specificity=1
+        telegraph at=7 cue="the-causeway-otter-tail-swinging" specificity=2
+        interrupt by="stagger"
+    }
+
+    // Backed into the mouth of her holt at the island end she strikes out of it with the whole forebody, and a fighter who crowds the door is taken in the jaws and held there.
+    ability "the-causeway-otter-door-strike" tags="melee heavy pointed natural the-holt-door" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+            }
+        }
+        telegraph at=0 cue="the-causeway-otter-head-withdrawing" specificity=1
+        telegraph at=14 cue="the-causeway-otter-shoulders-hunching" specificity=2
+        telegraph at=22 cue="the-causeway-otter-jaws-showing" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A bite out of the dark of the doorway at the nearest leg, and the head is back inside the stones before the answer.
+    ability "the-causeway-otter-door-bite" tags="melee skill pointed natural the-holt-door" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1550 accuracy=2 channel="pierce"
+        telegraph at=0 cue="the-causeway-otter-nose-showing" specificity=1
+        telegraph at=7 cue="the-causeway-otter-whiskers-flaring" specificity=2
+        interrupt by="stagger"
+    }
+
+    // The rush the old story gives her, out of a second doorway behind the party that her laid stones do not have.
+    ability "the-causeway-otter-other-door-rush" tags="melee heavy pointed natural the-other-door" {
+        intent "damage" "single"
+        phases startup=28 resolve=2 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce"
+        telegraph at=0 cue="the-causeway-otter-head-withdrawing" specificity=1
+        telegraph at=14 cue="the-causeway-otter-stones-shifting-behind" specificity=2
+        telegraph at=22 cue="the-causeway-otter-jaws-showing-behind" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    equipment "the-causeway-otter-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=160 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "the-causeway-otter-wet-stone-slide"
+        grants "the-causeway-otter-rudder-flick"
+        grants "the-causeway-otter-door-strike"
+        grants "the-causeway-otter-door-bite"
+        grants "the-causeway-otter-other-door-rush"
+    }
+
+    equipment "the-causeway-otter-rudder" slot="tail" natural=#true {
+        weapon family="tail" power=6 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-51
+    }
+
+    equipment "the-causeway-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // Her whiskers laid flat along the muzzle are the tell of the slide, which throws her whole body into the front rank and shoves what it hits back, soaked; the tail flicks the cold water of the lake over whoever stands beside the stones. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.
+    species "the-causeway-otter" body="tailed-quadruped" doctrine="warden" bulk=5200 tags="beast tailed-quadruped boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 15
+        attribute "endurance" 17
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 15
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 1003
+        scale "blood" 752
+        scale "shock" 501
+        scale "poise" 501
+        natural "the-causeway-otter-teeth"
+        natural "the-causeway-otter-rudder"
+        natural "the-causeway-otter-hide"
+        ability "advance"
+    }
+
+    // Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is shoved back off the stones, and flicks the cold water over whoever stands beside the stones.
+    doctrine "the-causeway-otter-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-causeway-otter-wet-stone-slide" target="highest(threat)"
+        rule do="the-causeway-otter-rudder-flick" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Backs into the holt in the stones at the island end and fights from its mouth, braced in the doorway, with two young otters out of the stones beside her; the head comes out to strike and goes back in.
+    doctrine "the-causeway-otter-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="the-causeway-otter-door-strike" target="highest(threat)"
+        rule do="the-causeway-otter-door-bite" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="The Causeway Otter" species="the-causeway-otter" sentinel="holt-otter" {
+        phase below=1000 doctrine="the-causeway-otter-phase-1"
+        phase below=450 doctrine="the-causeway-otter-phase-2" adds=2 status="braced"
+        pattern "The Causeway Slide" tag="the-causeway-slide"
+        pattern "The Holt Door" tag="the-holt-door"
+        pattern "The Other Door" tag="the-other-door"
+        drop part="tail" item="Causeway Otter's Tail"
+    }
+}
+
+text {
+    term "cue" "the-causeway-otter-whiskers-laid-flat" "the whiskers laid flat along the muzzle"
+    term "cue" "the-causeway-otter-forepaws-tucking" "the forepaws tucked in under the chest"
+    term "cue" "the-causeway-otter-belly-wetting" "the belly wetted on the stone ahead of the slide"
+    term "cue" "the-causeway-otter-tail-lifting" "the tail lifting clear of the stones"
+    term "cue" "the-causeway-otter-tail-swinging" "the tail swung out wide behind her"
+    term "cue" "the-causeway-otter-head-withdrawing" "the head withdrawing into the dark of the holt mouth"
+    term "cue" "the-causeway-otter-shoulders-hunching" "the shoulders hunching in the stones of the doorway"
+    term "cue" "the-causeway-otter-jaws-showing" "the jaws showing in the dark"
+    term "cue" "the-causeway-otter-nose-showing" "the nose showing at the edge of the doorway"
+    term "cue" "the-causeway-otter-whiskers-flaring" "the whiskers flaring in the dark"
+    term "cue" "the-causeway-otter-stones-shifting-behind" "a stone shifting in the causeway behind the party"
+    term "cue" "the-causeway-otter-jaws-showing-behind" "jaws showing at a second doorway at the party's back"
+    term "ability" "the-causeway-otter-wet-stone-slide" "wet stone slide"
+    term "ability" "the-causeway-otter-rudder-flick" "rudder flick"
+    term "ability" "the-causeway-otter-door-strike" "door strike"
+    term "ability" "the-causeway-otter-door-bite" "door bite"
+    term "ability" "the-causeway-otter-other-door-rush" "other door rush"
+    term "equipment" "the-causeway-otter-teeth" "teeth"
+    term "equipment" "the-causeway-otter-rudder" "rudder"
+    term "species" "the-causeway-otter" "the causeway otter" plural="causeway otters"
+}

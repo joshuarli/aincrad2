@@ -3,7 +3,7 @@
 Pine forest on sand ridges and five small lakes. The quiet floor of the Lakes and the North:
 almost nothing hunts in the open, and every creature keeps one place.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/22/` and `content/cards/pack-22/`, and not yet listed in
 `content/pack.kdl`. Words, cards and KDL follow this book. The floor's interfaces are in
 [SPINE.md](SPINE.md) and its roster in [21-30-stratum.md](21-30-stratum.md); this book keeps the
 design the content will not state.
@@ -482,3 +482,33 @@ round it.
   hemp comes by Kemble and not from floor 20.
 - **Against the spine.** The Last Bay's water brims to the sill and does not pass it, so the
   lakes' only outflow is down through the floor; it only seems to run into the cloud.
+- **In the content, where the compiler or the importer cannot say what the book says.**
+  - *Places.* A floor has six open zones and the boss room, so the grounds the book names are
+    merged by lake. Stove Boat holds Sunk Cart and Stopped Door, Barefoot Spit holds Black Calf and
+    the Empty Pond, Long Look holds Slipped Load, Splint Bay holds Dropped Pike and the Drain, and
+    Dry Crossing holds Landed Boat and First Stranger. The Empty Pond, the Drain, First Stranger and
+    Landed Boat are hidden rooms of their zones. The boss room is Brimful Hall, because floor 24's
+    sill is the Brim. The Drain is a shelf of gravel above the lake's bed, a hidden room of Splint Bay
+    and not a place of the Fifth Lake itself.
+  - *Creatures.* The Holt Otter is met in fours, the fifth keeping the holt, because a group is at
+    most four. A creature's weapon carries no reach, so the polecat's spray breaks in the face of the
+    first fighter in reach and the crane's stab is at the nearest face; no species steps back, so the
+    loon's dive, the osprey's climb and the newt's return are a dodging stance after the blow; a
+    status moves stats, so the swan's wing drains the fighter's stance and does not knock the weapon
+    from his hand, and the otter's slide shoves the front rank back, soaked, and does not throw it into
+    the lake. A pelt, a pinion, a tail and a fang are each taken from the part the book names, and
+    breaking the Holt Otter's head takes every blow of its teeth with it, while breaking the Causeway
+    Otter's tail takes the tail's own blows and breaking Lakecoil's head the fangs' own.
+  - *Bosses.* The Causeway Otter calls two Holt Otters at the Holt Door and Lakecoil calls water
+    tigers in Ring and Drown, since each boss must have one phase with reinforcements.
+  - *Water and game.* A water has one place, so the First Lake is fished at Coral, the Second at
+    Smokefall and Lostnet Bay at Lostnet; nothing says in which months a lake is low or when the rise
+    comes, so the rise whitefish are only a matter of hours. A game has one range of hours or none, and
+    stalking needs an unsafe field, so the Esker Hare is stalked in Stove Boat and not on the ridge
+    edges round Coral, the Alder Hen in Spoilt Catch, and the Lake Teal, which keeps to autumn, in
+    Splint Bay and not in the Fifth Lake's backwaters. Only two of the three fish of legend are named;
+    the long shape over the Drain has no hook and no key.
+  - *Finds.* A find has no frost, so the frost funnel is found in fog.
+  - *Shop.* The smith sells a spear, a halberd, a hand-axe, a knife, a hammer, a staff, a rapier and
+    a mace, and no sword, since swords come up from below.
+  - *The stair.* The stair into the floor starts from The Bare Floor, the boss room of floor 21.

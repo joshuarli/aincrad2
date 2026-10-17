@@ -1,0 +1,3415 @@
+{
+  "part": "floor-22-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "shore-moose",
+      "name": "Shore Moose",
+      "plural": "Shore Moose",
+      "floor": 22,
+      "zones": [
+        "stove-boat"
+      ],
+      "level": 25,
+      "role": "guardian",
+      "body": "ox",
+      "bulk": 3600,
+      "attributes": {
+        "might": 15,
+        "agility": 9,
+        "endurance": 16,
+        "perception": 11,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "shore-moose-hooves",
+          "name": "hooves",
+          "type": "moose-hooves",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 3,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "shore-moose-shallows-drive",
+        "shore-moose-wave-stamp"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stands belly-deep in her own bay with the calf behind her and fights whoever wades into it; she does not leave the water to follow a party out of it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "moose-hair",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "cow-moose-hide",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31300,
+      "col_max": 32500,
+      "world": {
+        "hp": 1260,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cow moose as tall at the shoulder as a rider on a horse, grey-brown and long in the face, who stands knee-deep in a bay with the year's calf and pulls pondweed and lily stalks from the bottom. Sand this poor keeps no herd of her kind, only the cow and the calf, and the water is her wall.",
+      "tell": "She fights only from the water, and her stamp throws the shallows over whoever stands in them, soaked and chilled, so do not answer it from the bay. A party that waits on the shingle is not followed: take the shore and not the shallows.",
+      "verbs": [
+        "stamped",
+        "drove back",
+        "drenched"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "holt-otter",
+      "name": "Holt Otter",
+      "plural": "Holt Otters",
+      "floor": 22,
+      "zones": [
+        "stove-boat"
+      ],
+      "level": 24,
+      "role": "swarm",
+      "body": "tailed-quadruped",
+      "bulk": 500,
+      "attributes": {
+        "might": 9,
+        "agility": 17,
+        "endurance": 10,
+        "perception": 14,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "holt-otter-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 4,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "holt-otter-near-door-out",
+        "holt-otter-bank-check"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes out of the near door of a bank holt in a family, the two in front changing places with the two behind them, and goes back in at the far door when it has bitten."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "holt-fur",
+          "chance": 650,
+          "quantity": 1
+        },
+        {
+          "item": "holt-otter-tooth",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31200,
+      "col_max": 32400,
+      "world": {
+        "hp": 1120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A river otter of the lakes, sleek and dark and a body-length and a half from nose to tail-tip, one of a family of five that holds a bank holt beside a spawning gravel. Four come out of the doors together and the fifth keeps the holt.",
+      "tell": "Do not count on the front thinning: two come out of the near door as two go in at the far one, so the otter that bites is always a fresh one. Each bite is small and they are quick, so break the rush with a blow that takes two at once and keep your back off the bank.",
+      "verbs": [
+        "bit",
+        "darted at",
+        "checked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "crest-badger",
+      "name": "Crest Badger",
+      "plural": "Crest Badgers",
+      "floor": 22,
+      "zones": [
+        "stove-boat"
+      ],
+      "level": 25,
+      "role": "guardian",
+      "body": "quadruped",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 8,
+        "endurance": 17,
+        "perception": 11,
+        "will": 13,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "crest-badger-claws",
+          "name": "claws",
+          "type": "badger-claws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "moves": [
+        "crest-badger-through-the-crust",
+        "crest-badger-sand-gives"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Fights anywhere on the hollow crest over its sett and never leaves it; thick in the hide and slow to turn."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "badger-bristle",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "badger-claw",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31400,
+      "col_max": 32700,
+      "world": {
+        "hp": 1260,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A badger as broad as a hearthstone and nearly as low, black and silver, whose sett is a warren of tunnels under the crest of an esker. The crest over the sett is hollow, and the crest is its ground.",
+      "tell": "It has no sett mouth to brace in; the crest above its tunnels is the ground, and every few steps the sand over one gives and a fighter goes through to the thigh with the badger above him. Keep off the hollow, hold the shield arm in close because the claws open it, and do not follow it onto the sand.",
+      "verbs": [
+        "clawed",
+        "raked",
+        "tore at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "smokehouse-polecat",
+      "name": "Smokehouse Polecat",
+      "plural": "Smokehouse Polecats",
+      "floor": 22,
+      "zones": [
+        "spoilt-catch"
+      ],
+      "level": 24,
+      "role": "skirmisher",
+      "body": "tailed-quadruped",
+      "bulk": 350,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 14,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "smokehouse-polecat-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "smokehouse-polecat-roof-spray",
+        "smokehouse-polecat-roof-drop"
+      ],
+      "behavior": {
+        "doctrine": "thrower",
+        "boldness": 400,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Sprays from the roof of its ruin and comes down only to finish the weakest fighter; it keeps to the ruin."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "polecat-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31150,
+      "col_max": 32200,
+      "world": {
+        "hp": 1100,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark polecat with a pale mask and a long supple back that lives on the roof of a roofless smokehouse, where the old fish bring in the voles. It carries a stench gland under its tail and uses it from across the room.",
+      "tell": "Do not stand in a line: the spray breaks in the face of the first fighter in reach, who goes dazed and sick. It closes only on the weakest, to finish him, so keep the hurt behind the line and take the polecat at the foot of the wall.",
+      "verbs": [
+        "bit",
+        "sprayed",
+        "dropped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "weed-newt",
+      "name": "Weed Newt",
+      "plural": "Weed Newts",
+      "floor": 22,
+      "zones": [
+        "barefoot-spit",
+        "floodline"
+      ],
+      "level": 24,
+      "role": "ambusher",
+      "body": "amphibian",
+      "bulk": 150,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 10,
+        "perception": 15,
+        "will": 8,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "weed-newt-jaws",
+          "name": "jaws",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "weed-newt-numbing-bite",
+        "weed-newt-back-to-the-stems"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Hangs motionless in the weed of its bay with its jaws open, bites the leg of whoever wades and is back among the stems before the answer; it does not leave the bay."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "newt-skin",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31250,
+      "col_max": 32300,
+      "world": {
+        "hp": 1060,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A newt as long as a forearm, green-grey above with a pale throat, that hangs in the weed beds of a shallow bay with its jaws open. It poisons not the hand that strikes it but the leg that wades.",
+      "tell": "It does not chase: the bite takes the wading leg and does not hurt, and the leg is numb and heavy within a few breaths while the newt is back in the weed. Wade the sand and not the weed, and strike it from the shore.",
+      "verbs": [
+        "bit",
+        "nipped",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "spawn-toad",
+      "name": "Spawn Toad",
+      "plural": "Spawn Toads",
+      "floor": 22,
+      "zones": [
+        "long-look",
+        "floodline"
+      ],
+      "level": 24,
+      "role": "swarm",
+      "body": "amphibian",
+      "bulk": 100,
+      "attributes": {
+        "might": 5,
+        "agility": 9,
+        "endurance": 8,
+        "perception": 9,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "spawn-toad-bodies",
+          "name": "bodies",
+          "type": "toad-bodies",
+          "power": 2,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "spawn-toad-crossing-crush",
+        "spawn-toad-spring-wave"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Crosses the road to its marsh in a crowd and fights as one body, the crush under a fighter's feet being the blow."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "toad-skin",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31100,
+      "col_max": 32100,
+      "world": {
+        "hp": 1090,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A toad no bigger than a fist, brown and warty and wet, that crosses the road to the marsh in the weeks of spring by the hundred. One is nothing and forty are a road that moves.",
+      "tell": "A veteran of floor 17's sink toad, which is as big as a calf, will find one of these nothing; it is the crowd that matters. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.",
+      "verbs": [
+        "swarmed",
+        "rolled over",
+        "flooded"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "esker-adder",
+      "name": "Esker Adder",
+      "plural": "Esker Adders",
+      "floor": 22,
+      "zones": [
+        "barefoot-spit",
+        "spoilt-catch"
+      ],
+      "level": 25,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 80,
+      "attributes": {
+        "might": 6,
+        "agility": 16,
+        "endurance": 8,
+        "perception": 15,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "esker-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 5,
+          "penetration": 300
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "esker-adder-bite-once",
+        "esker-adder-under-a-stone"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 700,
+        "retreat_below": 200,
+        "focus": "nearest",
+        "notes": "Lies motionless on sun-warmed stone, bites the foot that comes near once and goes under a stone; it never leaves its patch of gravel."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "adder-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "esker-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31500,
+      "col_max": 32800,
+      "world": {
+        "hp": 1180,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey adder with a dark zigzag down the back, so near the colour of the gravel it lies on that it is seen only when it moves. Its country gave it one spit of warm stone in a cold place, and it never leaves it.",
+      "tell": "Floor 15's stone adder hisses for a long time first; this one gives no warning at all. Watch the gravel and not the air: it bites the foot that comes near, once, and goes under a stone, and the venom is the fight that follows, so carry the cure before you walk the spit.",
+      "verbs": [
+        "bit",
+        "struck",
+        "stabbed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-osprey",
+      "name": "Lake Osprey",
+      "plural": "Lake Ospreys",
+      "floor": 22,
+      "zones": [
+        "dry-crossing"
+      ],
+      "level": 25,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 350,
+      "attributes": {
+        "might": 10,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 18,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-osprey-talons",
+          "name": "talons",
+          "type": "osprey-talons",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 150
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "lake-osprey-feet-first-drop",
+        "lake-osprey-wet-rake"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Hangs over open water and drops on the highest head in a boat or in the shallows, then climbs out and hangs again over the same water."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "osprey-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "osprey-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31400,
+      "col_max": 32600,
+      "world": {
+        "hp": 1200,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pale-breasted fish hawk with a dark stripe through the eye and long crooked wings, that hangs on the wind over open water and takes whitefish and perch from the surface. A boat or a wader is the same to it as a fish.",
+      "tell": "A hanging osprey is about to fall. It drops feet first on anyone in a boat or wading, never over land, then climbs and hangs again over the same water; it takes the head of whoever stands highest, so keep low and stay out of the water while it hangs.",
+      "verbs": [
+        "dropped on",
+        "seized",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "black-throat-loon",
+      "name": "Black-Throat Loon",
+      "plural": "Black-Throat Loons",
+      "floor": 22,
+      "zones": [
+        "splint-bay"
+      ],
+      "level": 24,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 450,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 10,
+        "perception": 14,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "black-throat-loon-bill",
+          "name": "bill",
+          "type": "loon-bill",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "black-throat-loon-dagger-and-dive",
+        "black-throat-loon-far-side-rise"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 400,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Stabs from the water, dives and rises to stab again; it nests on its islet and fights only from the water."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "loon-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "loon-dagger-bill",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31200,
+      "col_max": 32300,
+      "world": {
+        "hp": 1120,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A big diving bird with a black throat, a chequered back and a long dagger of a bill, that nests at the waterline of a lake islet where it cannot walk and calls at night in answer to the next pair. On any ground but water it is clumsy.",
+      "tell": "It fights only from the water: one stab with the bill and a dive, and for the length of the dive nothing touches it, riding low with its neck drawn in. Do not chase the ring it leaves; wait out the dive and strike when the black head comes up.",
+      "verbs": [
+        "stabbed",
+        "speared",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "lake-swan",
+      "name": "Lake Swan",
+      "plural": "Lake Swans",
+      "floor": 22,
+      "zones": [
+        "splint-bay"
+      ],
+      "level": 25,
+      "role": "bruiser",
+      "body": "bird",
+      "bulk": 900,
+      "attributes": {
+        "might": 14,
+        "agility": 9,
+        "endurance": 13,
+        "perception": 11,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "lake-swan-wings",
+          "name": "wings",
+          "type": "swan-wings",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 3,
+        "fire": 0
+      },
+      "moves": [
+        "lake-swan-both-wings",
+        "lake-swan-hummock-charge"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Guards a reed hummock with its neck arched and its wings half raised and fights whoever comes to the margin; it does not leave the reeds."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "swan-quill",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "swan-wing-bone",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31500,
+      "col_max": 32900,
+      "world": {
+        "hp": 1280,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A great white swan with a black knob on its bill, as tall as a child and heavier than a goose by ten times, that guards a reed hummock of the Fourth Lake. It holds the hummock and nothing beyond it.",
+      "tell": "It guards the hummock and nothing beyond it, so stay clear of the margin and it will not come. If you do not, it beats with both wings together, and a wing across a forearm wrenches the arm and drains the fighter's stance: plant your feet and take the second beat on the shield.",
+      "verbs": [
+        "beat",
+        "buffeted",
+        "clouted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "marsh-crane",
+      "name": "Marsh Crane",
+      "plural": "Marsh Cranes",
+      "floor": 22,
+      "zones": [
+        "long-look"
+      ],
+      "level": 24,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 600,
+      "attributes": {
+        "might": 10,
+        "agility": 13,
+        "endurance": 9,
+        "perception": 16,
+        "will": 11,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "marsh-crane-bill",
+          "name": "bill",
+          "type": "crane-bill",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 260
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "marsh-crane-long-stab",
+        "marsh-crane-warning-dance"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 600,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Dances at the edge of its nest marsh as a warning and, if the party does not turn, stabs at the nearest face; it holds the marsh and does not follow beyond it."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "crane-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "crane-leg-bone",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31300,
+      "col_max": 32500,
+      "world": {
+        "hp": 1130,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A tall grey crane with a red crown and a long bill, that dances at the edge of its nest marsh whenever a stranger comes in sight, bowing and leaping with the wings spread. The marsh is its ground and the dance is a warning.",
+      "tell": "The dance is a warning and not yet a fight: turn back and it ends. If the party does not turn, the dance ends in a long stab at the nearest face, so either leave the marsh or close in under the neck at once; do not stand and wait.",
+      "verbs": [
+        "stabbed",
+        "speared",
+        "buffeted"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "skerry-gull",
+      "name": "Skerry Gull",
+      "plural": "Skerry Gulls",
+      "floor": 22,
+      "zones": [
+        "dry-crossing"
+      ],
+      "level": 24,
+      "role": "swarm",
+      "body": "bird",
+      "bulk": 150,
+      "attributes": {
+        "might": 5,
+        "agility": 13,
+        "endurance": 7,
+        "perception": 12,
+        "will": 6,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "skerry-gull-bills",
+          "name": "bills",
+          "type": "gull-bills",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "skerry-gull-colony-comes-down",
+        "skerry-gull-din-over-the-boat"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 1000,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Comes down on a skerry's landing all together and does not follow a boat off it; the din does more harm than the beaks."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "skerry-feather",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31100,
+      "col_max": 32200,
+      "world": {
+        "hp": 1090,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey-backed gull with a yellow bill and a red spot on it, that nests in a colony on the bare skerries of the First Lake and lives on spent salmon and other birds' eggs. There is no sea behind it and it has never seen one.",
+      "tell": "A veteran of floor 18's salt gull, which does nothing to a whole man, finds these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.",
+      "verbs": [
+        "pecked",
+        "mobbed",
+        "swooped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "water-tiger",
+      "name": "Water Tiger",
+      "plural": "Water Tigers",
+      "floor": 22,
+      "zones": [
+        "splint-bay",
+        "floodline"
+      ],
+      "level": 25,
+      "role": "ambusher",
+      "body": "insect",
+      "bulk": 150,
+      "attributes": {
+        "might": 11,
+        "agility": 11,
+        "endurance": 12,
+        "perception": 12,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "water-tiger-jaws",
+          "name": "jaws",
+          "type": "tiger-jaws",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "water-tiger-hollow-hold",
+        "water-tiger-drain-grip"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lies in the weed of its bay and seizes the hand that reaches into it; it does not chase and it does not leave the water."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "tiger-jaw",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 31350,
+      "col_max": 32500,
+      "world": {
+        "hp": 1220,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The larva of the great diving beetle, as long as a hand, brown and armoured, with a broad head and two hollow sickle jaws. It lives in the weed of the shallow bays, and the beetle it becomes is what flies between the lakes at night.",
+      "tell": "It does not chase and it does not take the wading leg, which is the newt's: it takes the hand that reaches into the weed, a netter's or a diver's, and the jaws close and hold and drain the arm. Keep your hands out of the weed bed, and fight it from the bank.",
+      "verbs": [
+        "seized",
+        "clamped on",
+        "gripped"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-causeway-otter",
+      "title": "The Causeway Otter",
+      "floor": 22,
+      "room": "dry-crossing",
+      "creature": {
+        "id": "the-causeway-otter",
+        "name": "The Causeway Otter",
+        "plural": "Causeway Otters",
+        "floor": 22,
+        "zones": [
+          "dry-crossing"
+        ],
+        "level": 24,
+        "role": "field-boss",
+        "body": "tailed-quadruped",
+        "bulk": 5200,
+        "attributes": {
+          "might": 18,
+          "agility": 15,
+          "endurance": 17,
+          "perception": 14,
+          "will": 15,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-causeway-otter-teeth",
+            "name": "teeth",
+            "type": "bite",
+            "power": 7,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 160
+          },
+          {
+            "id": "the-causeway-otter-rudder",
+            "name": "rudder",
+            "type": "tail",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": -1,
+            "penetration": 80
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 5,
+          "fire": 0
+        },
+        "moves": [
+          "the-causeway-otter-wet-stone-slide",
+          "the-causeway-otter-rudder-flick",
+          "the-causeway-otter-door-strike",
+          "the-causeway-otter-door-bite",
+          "the-causeway-otter-other-door-rush"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Keeps the causeway and the water on either side of it, sliding along the stones in the open and backing into the mouth of her holt at the island end to strike from it."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "tail",
+            "drop": "causeway-otter-s-tail",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 3700,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "An otter as long as a lake boat, dark and sleek, whose holt lies in the laid stones of the causeway that Coral raised to the island. She keeps the stones and the water on either side of them, and the stair to the Brim is behind her.",
+        "tell": "Her whiskers laid flat along the muzzle are the tell of the slide, which throws her whole body into the front rank and shoves what it hits back, soaked; the tail flicks the cold water of the lake over whoever stands beside the stones. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.",
+        "verbs": [
+          "slid into",
+          "struck out at",
+          "seized"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Causeway Slide",
+          "moves": [
+            "the-causeway-otter-wet-stone-slide",
+            "the-causeway-otter-rudder-flick"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Slides along the wet stones with her whiskers flat and her whole body behind the throw, so that the front rank is shoved back off the stones, and flicks the cold water over whoever stands beside the stones."
+        },
+        {
+          "below": 450,
+          "pattern": "The Holt Door",
+          "moves": [
+            "the-causeway-otter-door-strike",
+            "the-causeway-otter-door-bite"
+          ],
+          "adds": {
+            "monster": "holt-otter",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "braced",
+          "behavior": "Backs into the holt in the stones at the island end and fights from its mouth, braced in the doorway, with two young otters out of the stones beside her; the head comes out to strike and goes back in."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Other Door",
+        "moves": [
+          "the-causeway-otter-other-door-rush"
+        ]
+      },
+      "reward": "causeway-pelt-mantle",
+      "recommended_party": 8,
+      "recommended_level": 25
+    },
+    {
+      "card": "boss",
+      "id": "lakecoil-the-mere-serpent",
+      "title": "Lakecoil The Mere Serpent",
+      "floor": 22,
+      "room": "brimful-hall",
+      "creature": {
+        "id": "lakecoil-the-mere-serpent",
+        "name": "Lakecoil The Mere Serpent",
+        "plural": "Lakecoils",
+        "floor": 22,
+        "zones": [
+          "brimful-hall"
+        ],
+        "level": 25,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 12000,
+        "attributes": {
+          "might": 19,
+          "agility": 12,
+          "endurance": 19,
+          "perception": 15,
+          "will": 16,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "lakecoil-the-mere-serpent-coils",
+            "name": "coils",
+            "type": "slam",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 60
+          },
+          {
+            "id": "lakecoil-the-mere-serpent-fangs",
+            "name": "fangs",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 250
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 5,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "lakecoil-the-mere-serpent-ledge-edge-strike",
+          "lakecoil-the-mere-serpent-water-flick",
+          "lakecoil-the-mere-serpent-ledge-constrict",
+          "lakecoil-the-mere-serpent-coil-sweep",
+          "lakecoil-the-mere-serpent-ledge-bite",
+          "lakecoil-the-mere-serpent-under-pull",
+          "lakecoil-the-mere-serpent-ring-crush",
+          "lakecoil-the-mere-serpent-held-bite",
+          "lakecoil-the-mere-serpent-sleeping-still-strike"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the flooded hall with only the head showing, and comes up on the ledge to coil round the nearest fighter and pull him under."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "lakecoil-s-long-fang",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 11000,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A serpent as thick as a mast, dark green above and pale below, that lies in the round hall at the top of the Brim, a lake held inside stone. It has never been seen to leave the water, and the hall's water has never been seen to rise or fall.",
+        "tell": "A single ring spreading on the water from under the ledge is the tell of the strike. The stillness is the aim: it feels the ledge through the water, and a quiet crossing is no safer than a loud one. Break the head and the long fang comes away whole, and the blows of the fangs with it.",
+        "verbs": [
+          "struck",
+          "coiled round",
+          "dragged under"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Still Water",
+          "moves": [
+            "lakecoil-the-mere-serpent-ledge-edge-strike",
+            "lakecoil-the-mere-serpent-water-flick"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies with only the head above the still water and strikes at whoever stands at the ledge's edge; one ring spreading from under the ledge comes before the strike."
+        },
+        {
+          "below": 650,
+          "pattern": "Coil Round",
+          "moves": [
+            "lakecoil-the-mere-serpent-ledge-constrict",
+            "lakecoil-the-mere-serpent-coil-sweep",
+            "lakecoil-the-mere-serpent-ledge-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Comes up onto the ledge and lays its coils round the nearest fighter, sweeping the rest off their feet with the ring of its body while the head bites from above."
+        },
+        {
+          "below": 300,
+          "pattern": "Ring and Drown",
+          "moves": [
+            "lakecoil-the-mere-serpent-under-pull",
+            "lakecoil-the-mere-serpent-ring-crush",
+            "lakecoil-the-mere-serpent-held-bite"
+          ],
+          "adds": {
+            "monster": "water-tiger",
+            "count": 1,
+            "per_raiders": 8
+          },
+          "status": null,
+          "behavior": "Draws the ring in round the ledge and pulls what it holds under the lip, the water rising over the stone, while the water tigers of the flooded hall seize the hands of the fighters at the edge."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Drawn Breath",
+        "moves": [
+          "lakecoil-the-mere-serpent-sleeping-still-strike"
+        ]
+      },
+      "reward": "ledge-fang-falchion",
+      "recommended_party": 20,
+      "recommended_level": 25
+    },
+    {
+      "card": "move",
+      "id": "shore-moose-shallows-drive",
+      "name": "shallows drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shore-moose-hooves-splaying",
+          "looks_like": "the hooves splaying wide on the bottom of the bay",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "shore-moose-head-dropping",
+          "looks_like": "the head dropping level with the surface",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "shore-moose-shoulder-set",
+          "looks_like": "the shoulder set square on the line between the cow and the calf",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove",
+        "shouldered",
+        "swept back"
+      ],
+      "description": "She lowers her head to the water and drives through the shallows shoulder first, so that the wave in front of her goes into whoever is standing in it and carries him back toward the shore."
+    },
+    {
+      "card": "move",
+      "id": "shore-moose-wave-stamp",
+      "name": "wave stamp",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "shore-moose-hoof-high",
+          "looks_like": "a forehoof lifted high above the surface",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "shore-moose-bay-drawing-back",
+          "looks_like": "the water of the bay drawn back in a ring round her legs",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flung water over",
+        "drenched",
+        "stamped at"
+      ],
+      "description": "A forehoof brought down flat on the water and then the other, so that the shallows are thrown in a cold sheet over everyone within her reach."
+    },
+    {
+      "card": "move",
+      "id": "holt-otter-near-door-out",
+      "name": "near door out",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "holt-otter-whiskers-forward",
+          "looks_like": "the whiskers pushed forward in the doorway",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "holt-otter-second-pair-turning",
+          "looks_like": "a second pair of heads turning in the doorway behind the first",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "holt-otter-flank-sliding",
+          "looks_like": "a wet flank sliding out along the bank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "darted at",
+        "snapped",
+        "bit"
+      ],
+      "description": "Two come out of the near door as two go in at the far one, so that the bite that lands is from an otter that was not there a breath ago, and the one that struck is already gone back."
+    },
+    {
+      "card": "move",
+      "id": "holt-otter-bank-check",
+      "name": "bank check",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "holt-otter-back-arching",
+          "looks_like": "the back arching low along the bank",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "holt-otter-haunches-bunching",
+          "looks_like": "the haunches bunching under the body",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "holt-otter-shoulder-dropping",
+          "looks_like": "the shoulder dropping toward the shins",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "checked",
+        "slammed"
+      ],
+      "description": "A slick shoulder driven low into the legs of whoever stands on the bank, hard enough to throw him down on the gravel of the spawning bed."
+    },
+    {
+      "card": "move",
+      "id": "crest-badger-through-the-crust",
+      "name": "through the crust",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 36,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-badger-sand-trembling",
+          "looks_like": "the sand of the crest trembling over a tunnel",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "crest-badger-turf-sinking",
+          "looks_like": "the turf sinking under a boot",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "crest-badger-claws-reaching-up",
+          "looks_like": "the long claws reaching up through the hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed down",
+        "tore at"
+      ],
+      "description": "The sand over a tunnel gives and a fighter goes through to the thigh, and the badger, standing on the crest above him, drives its foreclaws down into the shield arm that is caught there."
+    },
+    {
+      "card": "move",
+      "id": "crest-badger-sand-gives",
+      "name": "sand gives",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "crest-badger-sand-hissing",
+          "looks_like": "sand running down into the hollow with a hiss",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "crest-badger-ground-dipping",
+          "looks_like": "the ground dipping in a ring round the boots",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "clawed at",
+        "raked through",
+        "tore across"
+      ],
+      "description": "The crest over the hollow slumps under every boot within reach at once, and the fighters stand knee-deep in sand with the badger above them and no footing to answer from."
+    },
+    {
+      "card": "move",
+      "id": "smokehouse-polecat-roof-spray",
+      "name": "roof spray",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "smokehouse-polecat-tail-lifting",
+          "looks_like": "the tail lifted straight over the back",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "smokehouse-polecat-rump-turning",
+          "looks_like": "the rump swung round toward the fighters",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "smokehouse-polecat-hind-feet-setting",
+          "looks_like": "the hind feet set wide on the ridge of the roof",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprayed",
+        "drenched",
+        "spattered"
+      ],
+      "description": "The tail goes up and the rump turns on the edge of the roof, and a jet of musk from the gland under it breaks in the face of the nearest fighter, who goes blind and sick and stands where he is."
+    },
+    {
+      "card": "move",
+      "id": "smokehouse-polecat-roof-drop",
+      "name": "roof drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 200,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "smokehouse-polecat-roof-edge-crouch",
+          "looks_like": "the polecat crouching at the edge of the roof",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "smokehouse-polecat-forefeet-leaving",
+          "looks_like": "the forefeet leaving the tiles",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "bit",
+        "savaged"
+      ],
+      "description": "The polecat comes down off the edge of the roof onto the weakest fighter in reach, teeth first, and is back up the wall before the answer lands."
+    },
+    {
+      "card": "move",
+      "id": "weed-newt-numbing-bite",
+      "name": "numbing bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 13,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weed-newt-jaws-opening",
+          "looks_like": "the pale throat opening among the stems",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "weed-newt-weed-parting",
+          "looks_like": "the weed parting a hand's breadth above the water",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "weed-newt-head-lunging",
+          "looks_like": "the head lunging at the shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nipped",
+        "gaped at"
+      ],
+      "description": "The bite does not hurt: the newt takes the wading shin in its open jaws and lets go, and within a few breaths the leg is numb and heavy to the knee, with the newt already back among the stems."
+    },
+    {
+      "card": "move",
+      "id": "weed-newt-back-to-the-stems",
+      "name": "back to the stems",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "weed-newt-stem-shivering",
+          "looks_like": "one stem shivering where no wind moves the rest",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "weed-newt-throat-showing",
+          "looks_like": "a pale throat showing in the green",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A snap at the nearest ankle and the newt is in the weed again, motionless, as though it had never moved."
+    },
+    {
+      "card": "move",
+      "id": "spawn-toad-crossing-crush",
+      "name": "crossing crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spawn-toad-road-heaving",
+          "looks_like": "the road heaving with small wet backs",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "spawn-toad-hops-converging",
+          "looks_like": "the hops converging on one pair of boots",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swarmed over",
+        "crushed under",
+        "rolled over"
+      ],
+      "description": "Forty toads in the road and every one nothing, but they come across a fighter's feet together, and the footing under him is a heap of soft bodies that rolls."
+    },
+    {
+      "card": "move",
+      "id": "spawn-toad-spring-wave",
+      "name": "spring wave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "spawn-toad-wet-backs-rising",
+          "looks_like": "a wet swell of backs rising at the roadside",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "spawn-toad-swell-breaking",
+          "looks_like": "the swell breaking toward the ankles",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "washed over",
+        "bore back",
+        "flooded over"
+      ],
+      "description": "The roadside empties onto the road at once and the whole crowd is under one stride, so that the fighter is carried back a pace on a tide of toads."
+    },
+    {
+      "card": "move",
+      "id": "esker-adder-bite-once",
+      "name": "bite once",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 5,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "esker-adder-gravel-shifting",
+          "looks_like": "one grey stone of the gravel shifting",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "esker-adder-neck-drawing-back",
+          "looks_like": "a neck drawing back in an S behind the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "stabbed at"
+      ],
+      "description": "The foot that comes near is bitten once, low, through the boot, and the venom is the fight: it works for a long time after the snake has gone."
+    },
+    {
+      "card": "move",
+      "id": "esker-adder-under-a-stone",
+      "name": "under a stone",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "esker-adder-head-sinking",
+          "looks_like": "the head sinking behind a stone",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked at",
+        "nipped",
+        "bit"
+      ],
+      "description": "A flick of the head at the nearest ankle and the adder slides under the nearest stone, out of reach of the answer."
+    },
+    {
+      "card": "move",
+      "id": "lake-osprey-feet-first-drop",
+      "name": "feet-first drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-osprey-wings-hovering",
+          "looks_like": "the wings held in a hover over the water",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lake-osprey-head-sighting",
+          "looks_like": "the head cocked toward one hat or helm",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "lake-osprey-feet-dropping",
+          "looks_like": "the feet dropping forward as the wings fold",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped on",
+        "plunged at",
+        "seized"
+      ],
+      "description": "The bird hangs over the water until it has chosen the highest head, then folds and falls feet first with the talons forward, never over land."
+    },
+    {
+      "card": "move",
+      "id": "lake-osprey-wet-rake",
+      "name": "wet rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-osprey-wet-wings-beating",
+          "looks_like": "wet wings beating hard on the way up",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "lake-osprey-talons-trailing",
+          "looks_like": "the talons trailing low as it passes",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "tore at"
+      ],
+      "description": "On the climb out the trailing talons rake once across the shoulder of the fighter it has just struck, and then the bird is over open water again."
+    },
+    {
+      "card": "move",
+      "id": "black-throat-loon-dagger-and-dive",
+      "name": "dagger and dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 3,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-throat-loon-neck-drawn-in",
+          "looks_like": "the neck drawn in against the breast",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "black-throat-loon-bill-levelling",
+          "looks_like": "the dagger bill levelled just above the water",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "black-throat-loon-water-closing",
+          "looks_like": "the water closing over the black head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "speared",
+        "drove at"
+      ],
+      "description": "One stab up out of the water with the long bill at the belly or thigh of whoever wades, and the loon is under before the answer, riding low."
+    },
+    {
+      "card": "move",
+      "id": "black-throat-loon-far-side-rise",
+      "name": "far-side rise",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "black-throat-loon-ring-spreading",
+          "looks_like": "a single empty ring spreading on the water behind the party",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "black-throat-loon-black-head-rising",
+          "looks_like": "a black head rising where nobody stood",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "pricked",
+        "struck"
+      ],
+      "description": "The loon surfaces within reach of the nearest fighter, stabs once and tips under again, leaving only a ring on the water."
+    },
+    {
+      "card": "move",
+      "id": "lake-swan-both-wings",
+      "name": "both wings",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 220,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 200
+        },
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-swan-wings-half-raised",
+          "looks_like": "the wings half raised over the arched neck",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "lake-swan-neck-drawing-back",
+          "looks_like": "the neck drawing back between the shoulders",
+          "specificity": 2
+        },
+        {
+          "at": 19,
+          "cue": "lake-swan-wings-opening",
+          "looks_like": "both wings opening wide at once",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat",
+        "buffeted",
+        "clouted"
+      ],
+      "description": "Both wings open and come in together, and a wing across a forearm wrenches the arm and throws the fighter off his stance; the beat is quick and it is the whole fight."
+    },
+    {
+      "card": "move",
+      "id": "lake-swan-hummock-charge",
+      "name": "hummock charge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lake-swan-neck-lowering",
+          "looks_like": "the neck lowered level over the reeds",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "lake-swan-feet-pattering",
+          "looks_like": "the feet pattering on the water",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "charged",
+        "drove back",
+        "shouldered"
+      ],
+      "description": "Neck low and wings half open, the swan runs across the reed margin at whoever has come nearest the hummock and drives him back off it with the shoulder of the wing."
+    },
+    {
+      "card": "move",
+      "id": "marsh-crane-long-stab",
+      "name": "long stab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2500,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-crane-last-bow-held",
+          "looks_like": "the last bow of the dance held low and not rising",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "marsh-crane-neck-coiling",
+          "looks_like": "the long neck coiling back on itself",
+          "specificity": 2
+        },
+        {
+          "at": 19,
+          "cue": "marsh-crane-bill-levelling",
+          "looks_like": "the bill levelled at a face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed",
+        "speared",
+        "drove at"
+      ],
+      "description": "If the party has not turned, the dance ends and the neck uncoils: the bill is driven straight at the nearest face with the whole length of the neck behind it."
+    },
+    {
+      "card": "move",
+      "id": "marsh-crane-warning-dance",
+      "name": "warning dance",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 9,
+      "cooldown": 240,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "marsh-crane-crane-bowing",
+          "looks_like": "the crane bowing low with the wings spread",
+          "specificity": 1
+        },
+        {
+          "at": 9,
+          "cue": "marsh-crane-crane-leaping",
+          "looks_like": "the crane leaping stiff-legged into the air",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "beat back",
+        "flurried at",
+        "buffeted"
+      ],
+      "description": "The bowing and leaping that warns a stranger off its marsh: the wings beat the ground and everyone within reach is knocked a pace back by the flurry."
+    },
+    {
+      "card": "move",
+      "id": "skerry-gull-colony-comes-down",
+      "name": "colony comes down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "morale",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skerry-gull-skerry-lifting",
+          "looks_like": "the whole skerry lifting off its stones at once",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "skerry-gull-screaming-rising",
+          "looks_like": "the screaming rising to a roar",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked",
+        "mobbed",
+        "swooped on"
+      ],
+      "description": "A dozen come down together, each a small blow, and the noise of the dozen is a roar that drowns the calls of the company and wears at nerve more than at flesh."
+    },
+    {
+      "card": "move",
+      "id": "skerry-gull-din-over-the-boat",
+      "name": "din over the boat",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 32,
+      "stamina": 10,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "focus",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skerry-gull-wings-wheeling",
+          "looks_like": "the wings wheeling in a ring over the boat",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "skerry-gull-ring-tightening",
+          "looks_like": "the ring tightening down toward the heads",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "wheeled over",
+        "mobbed",
+        "shrieked at"
+      ],
+      "description": "The colony wheels low over the landing in a ring, shrieking, and no order carries from one fighter to the next through the din."
+    },
+    {
+      "card": "move",
+      "id": "water-tiger-hollow-hold",
+      "name": "hollow hold",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 3,
+      "startup": 22,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-tiger-stem-bending",
+          "looks_like": "a weed stem bending toward the hand that reaches",
+          "specificity": 1
+        },
+        {
+          "at": 11,
+          "cue": "water-tiger-jaws-parting",
+          "looks_like": "two sickle jaws parting under the leaves",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "water-tiger-jaws-lunging",
+          "looks_like": "the jaws lunging at the wrist",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "seized",
+        "clamped on",
+        "gripped"
+      ],
+      "description": "The hollow jaws close on the hand or the wading leg and do not open, sucking the strength out of the arm they hold."
+    },
+    {
+      "card": "move",
+      "id": "water-tiger-drain-grip",
+      "name": "drain grip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "water-tiger-jaws-tightening",
+          "looks_like": "the sickle jaws tightening on what they hold",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "water-tiger-body-flexing",
+          "looks_like": "the body flexing against the weed",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gripped",
+        "drained",
+        "clamped on"
+      ],
+      "description": "Held fast, the arm goes slack by degrees as the jaws drain it, and the tiger holds on through every blow on its body."
+    },
+    {
+      "card": "move",
+      "id": "the-causeway-otter-wet-stone-slide",
+      "name": "wet stone slide",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3100,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "soaked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-causeway-otter-whiskers-laid-flat",
+          "looks_like": "the whiskers laid flat along the muzzle",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-causeway-otter-forepaws-tucking",
+          "looks_like": "the forepaws tucked in under the chest",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-causeway-otter-belly-wetting",
+          "looks_like": "the belly wetted on the stone ahead of the slide",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "slid into",
+        "bore down",
+        "swept off"
+      ],
+      "description": "She throws her whole body along the wet stones of the causeway into the front rank, the length of a boat of her, and what she hits is thrown back off the stones, soaked to the skin."
+    },
+    {
+      "card": "move",
+      "id": "the-causeway-otter-rudder-flick",
+      "name": "rudder flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "chilled",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-causeway-otter-tail-lifting",
+          "looks_like": "the tail lifting clear of the stones",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "the-causeway-otter-tail-swinging",
+          "looks_like": "the tail swung out wide behind her",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "whipped",
+        "struck"
+      ],
+      "description": "The tail that steers the slide flicks sideways at the fighter standing beside the stones and throws the cold water of the lake over him."
+    },
+    {
+      "card": "move",
+      "id": "the-causeway-otter-door-strike",
+      "name": "door strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-causeway-otter-head-withdrawing",
+          "looks_like": "the head withdrawing into the dark of the holt mouth",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-causeway-otter-shoulders-hunching",
+          "looks_like": "the shoulders hunching in the stones of the doorway",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-causeway-otter-jaws-showing",
+          "looks_like": "the jaws showing in the dark",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck out at",
+        "seized",
+        "drove at"
+      ],
+      "description": "Backed into the mouth of her holt at the island end she strikes out of it with the whole forebody, and a fighter who crowds the door is taken in the jaws and held there."
+    },
+    {
+      "card": "move",
+      "id": "the-causeway-otter-door-bite",
+      "name": "door bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1550,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-causeway-otter-nose-showing",
+          "looks_like": "the nose showing at the edge of the doorway",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "the-causeway-otter-whiskers-flaring",
+          "looks_like": "the whiskers flaring in the dark",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "nipped"
+      ],
+      "description": "A bite out of the dark of the doorway at the nearest leg, and the head is back inside the stones before the answer."
+    },
+    {
+      "card": "move",
+      "id": "the-causeway-otter-other-door-rush",
+      "name": "other door rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-causeway-otter-head-withdrawing",
+          "looks_like": "the head withdrawing into the dark of the holt mouth",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-causeway-otter-stones-shifting-behind",
+          "looks_like": "a stone shifting in the causeway behind the party",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-causeway-otter-jaws-showing-behind",
+          "looks_like": "jaws showing at a second doorway at the party's back",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-causeway-otter-door-strike",
+      "verbs": [
+        "rushed out",
+        "burst out",
+        "surged"
+      ],
+      "description": "The rush the old story gives her, out of a second doorway behind the party that her laid stones do not have."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-ledge-edge-strike",
+      "name": "ledge-edge strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-ring-spreading",
+          "looks_like": "one ring spreading on the water from under the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "lakecoil-the-mere-serpent-head-rising",
+          "looks_like": "the black head rising a hand above the water",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "lakecoil-the-mere-serpent-neck-bowing",
+          "looks_like": "the neck bowing back to strike",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit",
+        "drove at"
+      ],
+      "description": "Only the head shows, and out of still water it strikes at whoever stands at the ledge's edge, the whole length of the neck behind the fangs."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-water-flick",
+      "name": "water flick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-surface-trembling",
+          "looks_like": "the surface trembling over the head",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "lakecoil-the-mere-serpent-snout-lifting",
+          "looks_like": "the snout lifting clear of the water",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked",
+        "nipped",
+        "struck"
+      ],
+      "description": "A flick of the snout out of the water at the nearest fighter on the ledge, and the head is under the surface again before the answer."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-ledge-constrict",
+      "name": "ledge constrict",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-coils-rising",
+          "looks_like": "wet coils rising over the lip of the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "lakecoil-the-mere-serpent-loop-opening",
+          "looks_like": "a loop opening on the stone",
+          "specificity": 2
+        },
+        {
+          "at": 28,
+          "cue": "lakecoil-the-mere-serpent-loop-closing",
+          "looks_like": "the loop closing round the nearest fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "constricted",
+        "crushed"
+      ],
+      "description": "It comes up on the ledge itself and lays a loop of its body round whoever is nearest, and the loop closes."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-coil-sweep",
+      "name": "coil sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-ring-lifting",
+          "looks_like": "the tail of the ring lifting from the water",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lakecoil-the-mere-serpent-ring-sweeping",
+          "looks_like": "the ring sweeping along the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "knocked down",
+        "swung through"
+      ],
+      "description": "The body that lies round the hall in a ring sweeps along the ledge and knocks everyone standing on it off their feet."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-ledge-bite",
+      "name": "ledge bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-head-lifting",
+          "looks_like": "the head lifting over the lip of the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "lakecoil-the-mere-serpent-jaws-opening",
+          "looks_like": "the jaws opening above the fighters",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "seized"
+      ],
+      "description": "From the ledge it bites at the nearest head, quick, and draws the coils back round itself."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-under-pull",
+      "name": "under pull",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 36,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 200
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-held-fighter-lifted",
+          "looks_like": "the held fighter lifted from the stone",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "lakecoil-the-mere-serpent-head-sinking",
+          "looks_like": "the head sinking under the lip of the ledge",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "lakecoil-the-mere-serpent-water-closing",
+          "looks_like": "the water closing over the edge of the ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dragged under",
+        "pulled down",
+        "drowned"
+      ],
+      "description": "It pulls what it holds under the lip of the ledge and the water closes over the place, and the breath goes out of the fighter in the coils."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-ring-crush",
+      "name": "ring crush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 160
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-ring-tightening",
+          "looks_like": "the ring tightening round the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "lakecoil-the-mere-serpent-water-rising",
+          "looks_like": "the water rising a thumb over the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "crushed",
+        "pressed",
+        "drew in on"
+      ],
+      "description": "The ring draws in round the ledge and everyone on it is pressed together against the wall, the water coming up over their boots."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-held-bite",
+      "name": "held bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-head-turning",
+          "looks_like": "the head turning toward the fighter in the coils",
+          "specificity": 1
+        },
+        {
+          "at": 7,
+          "cue": "lakecoil-the-mere-serpent-fangs-bared",
+          "looks_like": "the fangs bared above the held man",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "bit into",
+        "fanged"
+      ],
+      "description": "A bite at the fighter in the coils, from so close that the long fangs find him however he turns."
+    },
+    {
+      "card": "move",
+      "id": "lakecoil-the-mere-serpent-sleeping-still-strike",
+      "name": "sleeping still strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 32,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "lakecoil-the-mere-serpent-ring-spreading",
+          "looks_like": "one ring spreading on the water from under the ledge",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "lakecoil-the-mere-serpent-water-smoothing",
+          "looks_like": "the water smoothing over to a sheet",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "lakecoil-the-mere-serpent-ledge-quiet",
+          "looks_like": "the ledge standing quiet over the sheet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "lakecoil-the-mere-serpent-ledge-edge-strike",
+      "verbs": [
+        "struck",
+        "bit",
+        "drove at"
+      ],
+      "description": "The strike the old story promises out of a hall gone quite still, where the sleeper is said to lie."
+    },
+    {
+      "card": "armor",
+      "id": "causeway-pelt-mantle",
+      "name": "Causeway Pelt Mantle",
+      "floor": 22,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 8,
+        "blunt": 9,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 6,
+      "durability": 440,
+      "buy_price": null,
+      "sell_price": 24500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-causeway-otter"
+        }
+      ],
+      "flavor": "A mantle cut from the pelt of the otter of the causeway, dark and close and slick as wet stone, that sheds the lake and turns a blow, with the grain of the fur running down the back as the otter lay on the stones."
+    }
+  ]
+}

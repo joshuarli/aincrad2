@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Rudder Gaff" {
+    location "Coral"
+    needs "Causeway Otter's Tail"
+    quantity 1
+    reward "Rudder Gaff"
+}

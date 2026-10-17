@@ -1,0 +1,632 @@
+pack "world"
+
+item "Black Spruce Tip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Black Spruce Tip" {
+    group "greens"
+    from how="forage" id="Long Look"
+    season "spring"
+}
+
+item "Mire Cranberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mire Cranberry" {
+    group "fruit"
+    from how="forage" id="Long Look"
+}
+
+find "Mire Cranberry" {
+    location "Long Look"
+    hours 6 19
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Shade Bramble" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Shade Bramble" {
+    group "fruit"
+    from how="forage" id="Stove Boat"
+}
+
+item "Spruce Baneberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spruce Baneberry" {
+    group "fruit"
+    from how="forage" id="Stove Boat"
+}
+
+find "Shade Bramble" {
+    location "Stove Boat"
+    hours 6 18
+    weather "clear"
+    rule "eases-homesick"
+    look-alike "Spruce Baneberry" cooked-as="Baneberry Compote" difficulty=560 chance=350 harm="violent-sickness" trained="Shade Bramble bears its red fruit in loose clusters on arching canes that are prickled and have toothed leaves in threes; Spruce Baneberry stands up unarmed with its red berries in a short dense spike and leaves cut into many toothed leaflets."
+}
+
+item "Door Dill" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Door Dill" {
+    group "greens"
+    from how="forage" id="Spoilt Catch"
+}
+
+find "Door Dill" {
+    location "Spoilt Catch"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Door Horseradish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Door Horseradish" {
+    group "spice"
+    from how="forage" id="Spoilt Catch"
+}
+
+item "Shore Monkshood" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Shore Monkshood" {
+    group "spice"
+    from how="forage" id="Spoilt Catch"
+}
+
+find "Door Horseradish" {
+    location "Spoilt Catch"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Shore Monkshood" cooked-as="Monkshood Toast" difficulty=580 chance=350 harm="poisoning" trained="Door Horseradish has long crinkled leaves and a pale root that stings the nose when it is scraped; Shore Monkshood has deeply cut hand-shaped leaves, a dark root like a small turnip and, in summer, blue hooded flowers, and its root has no smell at all."
+}
+
+item "Moss Milkcap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moss Milkcap" {
+    group "mushroom"
+    from how="forage" id="Splint Bay"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+item "Fringed Milkcap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fringed Milkcap" {
+    group "mushroom"
+    from how="forage" id="Splint Bay"
+}
+
+find "Moss Milkcap" {
+    location "Splint Bay"
+    hours 0 23
+    after "rain"
+    rule "fills-more" amount=3
+    look-alike "Fringed Milkcap" cooked-as="Fringed Milkcap Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Moss Milkcap has a smooth slimy pale cap dimpled like a shallow bowl and a milk that bites the tongue; Fringed Milkcap has a dry pink-buff cap with a woolly fringe curled under the rim and grows in rings beside the moss."
+}
+
+item "Frost Funnel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Frost Funnel" {
+    group "mushroom"
+    from how="forage" id="Long Look"
+    raw-risk "food-poisoned"
+}
+
+item "Rust Webcap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rust Webcap" {
+    group "mushroom"
+    from how="forage" id="Long Look"
+}
+
+find "Frost Funnel" {
+    location "Long Look"
+    hours 0 23
+    weather "fog"
+    rule "warms" amount=300 condition="warmed-through"
+    look-alike "Rust Webcap" cooked-as="Webcap Fry" difficulty=580 chance=350 harm="poisoning" trained="Frost Funnel is a hollow grey-brown trumpet with blunt yellow veins where gills would be; Rust Webcap is a rust-orange cap with true gills and the remnants of a cobweb veil hanging from the stem."
+}
+
+item "Esker Brain" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Esker Brain" {
+    group "mushroom"
+    from how="forage" id="Stove Boat"
+    raw-risk "violent-sickness"
+    prepare "boil"
+}
+
+find "Esker Brain" {
+    location "Stove Boat"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Cranberry Rye Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cranberry Rye Cakes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cranberry Rye Cakes" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "cranberry-rye-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cranberry Rye Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mire Cranberry" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bramble Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bramble Compote" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bramble Compote" {
+    rule "eases-homesick"
+}
+
+recipe "bramble-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bramble Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shade Bramble" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Door Dill Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Door Dill Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Door Dill Broth" {
+    rule "settles-stomach"
+}
+
+recipe "door-dill-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Door Dill Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Door Dill" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Horseradish Toast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Horseradish Toast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Horseradish Toast" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "horseradish-toast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Horseradish Toast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Door Horseradish" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Soaked Milkcap Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Milkcap Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Soaked Milkcap Fry" {
+    rule "fills-more" amount=3
+}
+
+recipe "soaked-milkcap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Milkcap Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moss Milkcap" 1
+    ingredient "Cooking Oil" 1
+    step "soak"
+    servings 2
+}
+
+item "Frost Funnel Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Frost Funnel Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Frost Funnel Fry" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "frost-funnel-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Frost Funnel Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Frost Funnel" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Parboiled Brain Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parboiled Brain Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Parboiled Brain Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "parboiled-brain-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parboiled Brain Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Esker Brain" 1
+    ingredient "Cooking Oil" 1
+    step "boil"
+    servings 2
+}
+
+item "Black Spruce Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Black Spruce Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Black Spruce Tea" {
+    rule "ends-hangover"
+}
+
+recipe "black-spruce-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Black Spruce Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Black Spruce Tip" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Dill Turnips" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Dill Turnips" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Dill Turnips" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "dill-turnips" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dill Turnips" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sand Turnip" 1
+    ingredient "Door Dill" 1
+    ingredient "Vinegar" 1
+    servings 2
+}
+
+item "Cold Bean Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cold Bean Mash" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Cold Bean Mash" {
+    rule "no-kitchen"
+}
+
+recipe "cold-bean-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cold Bean Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shore Bean" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Baneberry Compote" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Baneberry Compote" {
+    savour "sweet"
+}
+
+recipe "baneberry-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Baneberry Compote" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Spruce Baneberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Monkshood Toast" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Monkshood Toast" {
+    savour "grain"
+}
+
+recipe "monkshood-toast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Monkshood Toast" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Shore Monkshood" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Fringed Milkcap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Fringed Milkcap Fry" {
+    savour "greens"
+}
+
+recipe "fringed-milkcap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fringed Milkcap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Fringed Milkcap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Webcap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Webcap Fry" {
+    savour "greens"
+}
+
+recipe "webcap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Webcap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Rust Webcap" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+creature-taste "Holt Otter" {
+    loves "Rise Whitefish" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An otter family stops at the doors for a whitefish held out, with the fish still wet. Pepper on the air turns the whole family back into the bank."
+}
+
+creature-taste "Crest Badger" {
+    loves "Offal Bait" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A badger will stop on its own crest for offal as it stops for the gut pit's leavings, and take its time. The sour smell of vinegar over its sett drives it down into the tunnels."
+}
+
+creature-taste "Smokehouse Polecat" {
+    loves "Smoked Whitefish" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A polecat comes down off its roof for a smoked whitefish held up at the foot of its wall and forgets the fight for it. The sour reek of vinegar on the air sends it back up the wall and over the ridge of the roof."
+}
+
+creature-taste "Weed Newt" {
+    loves "Pond Snail Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A newt in its weed stops for a snail dropped before it, jaws shut for once. Pepper in the water sends it down into the stems."
+}
+
+creature-taste "Lake Osprey" {
+    loves "Rise Whitefish" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An osprey over the water leaves a fight for a whitefish thrown up on the surface and takes it from the top. Pepper on the wind turns it back to hang over another bay."
+}
+
+creature-taste "Black-Throat Loon" {
+    loves "Lamp Whitefish" does="stops-to-eat"
+    hates "Door Horseradish" does="driven-off"
+    note "A loon surfaces for a lamp whitefish tossed on the water and will not dive again until it has taken it. The sting of horseradish on a hand or a boat sends it under and away."
+}
+
+creature-taste "Marsh Crane" {
+    loves "Mire Cranberry" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A crane stops its dance for a mire cranberry held out at the margin, as it stops for the ones in its own marsh. Pepper on the air breaks its stride and sends it back into the sedge."
+}
+
+creature-taste "Skerry Gull" {
+    loves "Stranger Salmon" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A gull colony leaves a landing for a stranger salmon thrown down on the skerry, every bird for itself. The sour smell of vinegar over the nests sends the whole colony up and out over the lake."
+}
+
+gift-rule "Mire Cranberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Shore Monkshood" {
+    slight "sociability" 0
+}

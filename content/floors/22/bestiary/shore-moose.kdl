@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Shore Moose. A cow moose as tall at the shoulder as a rider on a horse, grey-brown and long in the face, who stands knee-deep in a bay with the year's calf and pulls pondweed and lily stalks from the bottom. Sand this poor keeps no herd of her kind, only the cow and the calf, and the water is her wall.
+
+world {
+    monster "Shore Moose" {
+        level 25
+        col-min 31300
+        col-max 32500
+        drop "Moose Hair" chance=600 quantity=1
+        drop "Cow Moose Hide" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "shore-moose-hooves-splaying"
+    cue "shore-moose-head-dropping"
+    cue "shore-moose-shoulder-set"
+    cue "shore-moose-hoof-high"
+    cue "shore-moose-bay-drawing-back"
+
+    // She lowers her head to the water and drives through the shallows shoulder first, so that the wave in front of her goes into whoever is standing in it and carries him back toward the shore.
+    ability "shore-moose-shallows-drive" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "chilled" ticks=84
+            }
+        }
+        telegraph at=0 cue="shore-moose-hooves-splaying" specificity=1
+        telegraph at=10 cue="shore-moose-head-dropping" specificity=2
+        telegraph at=18 cue="shore-moose-shoulder-set" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A forehoof brought down flat on the water and then the other, so that the shallows are thrown in a cold sheet over everyone within her reach.
+    ability "shore-moose-wave-stamp" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=18 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "chilled" ticks=128
+            }
+        }
+        telegraph at=0 cue="shore-moose-hoof-high" specificity=1
+        telegraph at=12 cue="shore-moose-bay-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "shore-moose-hooves" slot="jaws" natural=#true {
+        weapon family="moose-hooves" power=5 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "shore-moose-shallows-drive"
+        grants "shore-moose-wave-stamp"
+    }
+
+    equipment "shore-moose-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // She fights only from the water, and her stamp throws the shallows over whoever stands in them, soaked and chilled, so do not answer it from the bay. A party that waits on the shingle is not followed: take the shore and not the shallows.
+    species "shore-moose" body="ox" doctrine="warden" bulk=3600 tags="beast ox guardian" mirrors-monster="Shore Moose" {
+        attribute "might" 15
+        attribute "agility" 9
+        attribute "endurance" 16
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "shore-moose-hooves"
+        natural "shore-moose-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "shore-moose-hooves-splaying" "the hooves splaying wide on the bottom of the bay"
+    term "cue" "shore-moose-head-dropping" "the head dropping level with the surface"
+    term "cue" "shore-moose-shoulder-set" "the shoulder set square on the line between the cow and the calf"
+    term "cue" "shore-moose-hoof-high" "a forehoof lifted high above the surface"
+    term "cue" "shore-moose-bay-drawing-back" "the water of the bay drawn back in a ring round her legs"
+    term "ability" "shore-moose-shallows-drive" "shallows drive"
+    term "ability" "shore-moose-wave-stamp" "wave stamp"
+    term "equipment" "shore-moose-hooves" "hooves"
+    term "species" "shore-moose" "shore moose" plural="shore moose"
+}

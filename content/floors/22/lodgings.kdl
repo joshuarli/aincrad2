@@ -1,0 +1,160 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 22 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Carry Rope Room" {
+    location "Coral"
+    rung "let-room"
+    rent-weekly 19400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A plain room at the back of a house on the Carry, with a window on the rollers and a hook on the wall for a coil of haul-rope, warm from the neighbour's hearth through the wall."
+    drawback "The rope team goes out at every boat that comes up, and the count is shouted past the window at any hour of the night."
+}
+
+dwelling "Hull Rib Room" {
+    location "Coral"
+    rung "let-room"
+    rent-weekly 31200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A room built between the ribs of a hull hauled up beside the Stuck Hull and roofed with its planking, with a window cut where a strake was and a view down the Carry to the Second Lake."
+    drawback "The planks of the hull tick and settle as they dry in the wind off the First Lake, and in a gale the whole room creaks."
+}
+
+dwelling "Jetty End Room" {
+    location "Coral"
+    rung "let-room"
+    rent-weekly 41800
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "dock"
+    furnish-slots 5
+    describe "A room over the root of the jetty with a door on the planking, a bench under the lake window and a ladder down to the piles where a boat can be tied, close enough to the water that the drip rings are heard."
+    drawback "The jetty is mended every spring and the hammering starts at first light, and the boards are wet underfoot from the first mist to the last."
+}
+
+dwelling "Half Roof Loft" {
+    location "Smokefall"
+    rung "let-room"
+    rent-weekly 21200
+    beds 2
+    comfort 2
+    feature "bench"
+    furnish-slots 3
+    describe "A loft above the Half Roof's open side, with a bench along the gable for mending nets and the draught of the smokehouse drawing the smoke past the window and away."
+    drawback "The smoke comes in at the gable whenever the wind turns, and the loft smells of alder from the first week to the last."
+}
+
+dwelling "Stack Shadow Room" {
+    location "Smokefall"
+    rung "let-room"
+    rent-weekly 29800
+    beds 3
+    comfort 3
+    feature "bath"
+    furnish-slots 4
+    describe "A room in the lee of the three clay stacks, warm all the year from the flue behind the wall, with a trough of water heated by the stack for washing off the soot of the slag beach."
+    drawback "The stacks are fired together at the turn of the ore boats and the whole room shakes with the bellows."
+}
+
+dwelling "Smoke Rack Room" {
+    location "Smokefall"
+    rung "let-room"
+    rent-weekly 36400
+    beds 3
+    comfort 3
+    feature "curing-rack"
+    furnish-slots 4
+    describe "A room with a rack across the roof-tree that a lodger may hang a catch on, in the lee of the smokehouse row where the alder smoke stands blue against the Second Lake each morning."
+    drawback "Every smokehouse is lit at once the morning after the rise, and the room is thick with smoke for three days."
+}
+
+dwelling "Bark Float Room" {
+    location "Lostnet"
+    rung "let-room"
+    rent-weekly 20400
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room over the floor where the bark floats for the nets are cut and sorted, with a smell of birch bark in the boards and a view of the bay from the gable."
+    drawback "The bark is cut and counted from first light, and the sorters sing out the count through the floor."
+}
+
+dwelling "Bay Window Room" {
+    location "Lostnet"
+    rung "let-room"
+    rent-weekly 38200
+    beds 3
+    comfort 4
+    feature "view"
+    furnish-slots 5
+    describe "A room with a wide window over the bay of the sunk seine, from which the divers' boats are seen going out at low water and coming back low in the water with a blue man hauled up between them."
+    drawback "The window is open to every wind off the bay and the room is never warm before noon."
+}
+
+dwelling "Haul-Rope Warehouse" {
+    location "Coral"
+    rung "lease"
+    rent-weekly 214000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A long stone-footed warehouse behind the Carry where the haul-ropes are stored and dried, turned into a house with a clay-hooded kitchen at one end, a cellar dug into the cool gravel under the floor and a bench along the length of the south wall."
+    drawback "The ropes still hang in the roof, and the rope team comes in at all hours to take down the one that has dried."
+}
+
+dwelling "Fish Rack House" {
+    location "Coral"
+    rung "lease"
+    rent-weekly 176000
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A narrow house at the foot of the Carry's rack, with a shopfront on the road, a larder cut into the gravel behind it, a curing rack across the beams and a kitchen under a hood of clay."
+    drawback "The gulls strip the rack from first light, and the quarrel over each fish comes in at the shopfront."
+}
+
+dwelling "Ore Boat House" {
+    location "Smokefall"
+    rung "lease"
+    rent-weekly 158000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house by the landing where the ore boats come in, with a shopfront on the beach road, a kitchen that uses the smoke of the stacks, a curing rack and a bench for tallying the loads."
+    drawback "The ore boats land at dawn, and the beach clinks and rattles as the slag is raked from first light."
+}
+
+dwelling "Net-Maker's House" {
+    location "Lostnet"
+    rung "lease"
+    rent-weekly 192000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "loom"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on the shore of the bay where a net-maker's family has knotted twine for three generations, with a loom frame in the main room, a cellar in the gravel and a kitchen with a hearth of beach stone."
+    drawback "The knotting is a tapping that comes through every wall all day, and hemp dust lies in every corner."
+}
+
