@@ -2,7 +2,7 @@
 
 Honeycomb rock, cut through and shut in. The feared floor of the Lakes and the North.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/27/` and `content/cards/pack-27/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [21-30-stratum.md](21-30-stratum.md). Words, cards and KDL follow this book, which keeps the design
 they will not state.
@@ -103,8 +103,8 @@ goes up with its bedding and its jars to the Crown. Every stone in the Middle Ro
 next household along, and the Rock breathes: the draught runs in at the Face, through the honeycomb
 and out at the Seams, and no lamp is lit because every room is bright. Nothing is cooked. The apricots
 are laid on cloths on the cones, the felts beaten, the stores turned in the sun, and at noon the whole
-town eats a cold meal on the Crown with its stones open behind it: bread, cheese, dried apricot and a
-squab cooked the day before. Those who have been shut in sit together. In the evening the lofts are
+town eats a cold meal on the Crown with its stones open behind it: bread, cheese, dried apricot, a pickled
+dove egg and a squab cooked the day before. Those who have been shut in sit together. In the evening the lofts are
 swept and the dung thrown from the sills, and the sweepings go over the edge in the still air.
 Nobody goes below the last landing of the Long Stair that day, and the kobolds do not come up. At
 the evening bell every household goes in by its own door, counts itself again and rolls the stone.
@@ -222,7 +222,7 @@ kobold, and the foal lets a person pass.
 
 The floor grows little, and what grows grows where the Drip or the sun can reach it. The Crown is crust with
 tufts of door-silk grass in the seams where a plume has lodged, and a low shrub that holds in the cracks, the
-**rock terebinth**, whose red berries dry on the twig and whose resin is chewed. The silt pockets of the First
+**rock terebinth**, whose red berries dry on the twig and whose resin is chewed, and burned as a bead for a small steady light. The silt pockets of the First
 Cleft are the gardens: **pocket apricot** on the walls, **pocket grape** on poles, **pocket lentil** in the
 beds and **pocket cucumber** on the wall in summer. Among the cucumbers, and taken for them by the unwary,
 grows the **spit gourd**, a small ridged hairy fruit of the same green whose ripe fruit bursts and spits its
@@ -285,14 +285,14 @@ a veteran looks for the tidy. The **Cistern Spider** has no tidy lid. It webs th
 a skin and dusts it with the same pale dust as the floor, so that it is not too tidy but exactly like the rest, and the
 first fighter to put a foot on it is in the web and the cold water under it, and the spider comes up the silk. The
 tell is a cold breath at the ankle and a drip heard somewhere below. The **Loft Weaver** is a small grey-brown spider of
-the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and the line wraps a weapon arm; the
-bead smells of a moth, and the moths come. Floor 17's Karst Spider strikes from beyond reach: this one throws. The doves
+the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and the line wraps whoever stands at the
+door; the bead smells of a moth, and the moths come. Floor 17's Karst Spider strikes from beyond reach: this one throws. The doves
 go quiet before it throws, and a thread glints in the loft door's light.
 
 **Scorpions, centipedes and beetles: dust, holes and dung.** Floor 17's Cave Scorpion stings once from under a cask and
 goes under again. The **Tuff Scorpion** is as pale as the rock and lies buried in loose dust with the tip of its sting
-clear, and strikes once and goes under; the sting is the smaller part of it. The venom works for an hour, and the fight is
-the clock: a fighter stung has an hour of fighting in him. A fresh-turned hollow in dust the width of a palm is where it
+clear, and strikes once and goes under; the sting is the smaller part of it. The venom works slowly, and the fight is
+the clock: a fighter stung has only so long to fight in. A fresh-turned hollow in dust the width of a palm is where it
 lay. The **Honeycomb Centipede** has the round holes between the rooms for its roads, and where three of them meet it comes
 out of one, never the same one twice, and goes back into another; the first hole it used is the last it will. Dry rice poured
 down a pipe is the sound of it in the wall. The **Guano Beetle** is a beetle as long as a forearm whose wing-cases are
@@ -313,9 +313,8 @@ brows, and the soot never leaves their hands. The **Lamp Kobold** throws lit lam
 lanyard, and the oil goes on burning on whoever is hit; he keeps his band and closes only to finish whoever he has lit. The
 **Cell Kobold** is a digger who comes out of a hole too small for a human, strikes with a pick and goes back in, and a party
 that has met him once keeps its back to a wall. The **Door Kobold** keeps the passage-stones. He rolls one across the passage
-once the party is in, which splits it, and his stone has a lever slot on both faces, because lamp-lighters had to get through in
-the dark. A fighter feeling along the stone for the slot takes a count of twenty, and the half of the party that is cut off is
-alone for that count. Kill him and the stone stays where it is.
+once the party is in, and it drives the fighters at its edge back against it, and his stone has a lever slot on both faces,
+because lamp-lighters had to get through in the dark. Kill him and the stone stays where it is.
 
 **Things that pass for something else: the lamp, the voice, the door.** A lamp burning in a wall niche is the bait. The **Niche
 Lure** is a soft animal as pale as a grub and as thick as a man's arm that lives in a hole bored behind the niche's back wall,
@@ -331,7 +330,7 @@ the sound has left the party's lamp.
 **The Doorstone.** A pill millipede the size of a millstone, grey as the rock, that rests in the frame of the Foot Door as the
 door-stone and keeps the stair to the tower's first level. A party can take it. It is fought in two phases. In **Door** it lies in
 the frame, and the party squeezes past it into the Needle's foot, and it rolls shut behind them. In **Roll** it rolls the length
-of the passage on its back and the raid must find a niche in the wall to stand in. Breaking a plate of the back frees the
+of the passage on its back and carries whoever is in it. Breaking a plate of the back frees the
 stone-grey plate. Dust falling from the lintel is the tell.
 
 *The false story.* **The Closed Door**: that once it has rolled shut the fight is over until it opens, so a party may rest. It
@@ -341,9 +340,9 @@ has rolled shut to be the wall at the party's back, and it begins to roll again 
 
 **Sootwick The Lamp Lord.** A kobold lord, black to the elbow with soot, who keeps the Lamp Gallery at the top of the Needle and
 snuffs its lamps with a long pole, one at a time. It is a raid's fight, in three phases. In **Full Lamps** the gallery is lit and he
-stays at the back while his guard fights. In **Snuffing** he puts out a lamp each minute and the dark takes more of the room. In
-**Dark Gallery** every lamp is out and he fights by touch, and he knows the stair. Breaking the snuffing pole keeps the remaining
-lamps lit and frees the pole. The smell of a snuffed wick is the tell.
+stays at the back while his guard fights. In **Snuffing** he puts out a lamp at a time, the nearest to the raid, and the dark takes more of the room. In
+**Dark Gallery** every lamp is out and he fights by touch, and he knows the stair. Breaking the hand that holds the
+snuffing pole frees the pole. The smell of a snuffed wick is the tell.
 
 *The false story.* **The Counted Lamps**: that he snuffs the lamps in the order they were lit, so a raid may stand by the last lit.
 He snuffs the one nearest the raid.
@@ -357,7 +356,7 @@ it; a few of the trapped do. It has no name.
 
 **The Lamp Carp** is the fish of legend of the Black Cistern, long as a bench, said by the trapped to rise to a lamp held out over the
 water and to sink when it is snuffed. **The Shut Pike** is the pike of a cistern whose door-stone was rolled across its mouth and never
-opened, said to have grown in the dark on its own kind. Neither has been landed.
+opened, said to have had nothing to eat but what was shut in with it. Neither has been landed.
 
 ## What people make of it
 
@@ -380,7 +379,7 @@ Design reasons the content does not state:
   pale yellow and stiff. Armour is a felt coat quilted with dove down and a cap of boiled leather, since ceilings are low.
 - The cooks have squab roasted in a sealed clay pot in the ashes, broken at the table; lentils with dried apricot; cucumber in brine; loft
   cap fried in squab fat; must boiled to syrup; terebinth berries roasted and brewed dark in the morning; and flatbread from Kemble's flour.
-  Terebinth resin is the salve for a cut and a scorpion's sting; a cold cloth from the High Cistern is the rest of the medicine.
+  Terebinth resin is the salve for a cut and a scorpion's sting; a cloth soaked in the High Cistern's cold gives a spent fighter his wind back.
 - The keys that finish good gear come from fights read rightly: the Doorstone's stone-grey plate, Sootwick's snuffing pole, a Door Kobold's
   lever, a Lamp Kobold's lamp taken unlit, a Guano Beetle's neck plate, and the two fish of legend.
 
@@ -454,21 +453,18 @@ once, which is the night Lampsout is named for. The six knew nothing of that, an
   Stair is the third level, whose niches grow heavier with soot at each landing, and the Lamp
   Gallery is the boss room, where the one clean niche is and the stair to the floor above
   climbs behind it. Shutdoor has a tavern, the Noon Coin, which the book does not name.
-- **What the moves do.** A status only moves stats and the engine has no pull or step back, so
-  the Doorstone's roll pushes two bands and throws the fighter off balance, and the Door
-  Kobold's stone pushes two bands and pins one fighter against it; it does not cut the party in
-  two for a count of twenty. The Loft Weaver's bead nets the fighter, not a weapon arm. The
-  Tuff Scorpion's venom is a poisoning that lasts as long as a status may, 240 ticks, and not
-  an hour. The Gallery Bat's swerve is a dodging stance. The Dovecall's call shakes a fighter
+- **What the moves do.** A status only moves stats and the engine has no pull, step back, cut
+  party or safe niche, so the Doorstone's roll pushes two bands and throws the fighter off
+  balance, and the Door Kobold's stone pushes two bands and pins one fighter against it. The
+  Loft Weaver's bead nets the fighter. The Tuff Scorpion's venom is a poisoning of 240 ticks,
+  the longest a status may last. Sootwick's word hastes himself, not his guard. The Gallery Bat's swerve is a dodging stance. The Dovecall's call shakes a fighter
   and does not draw him. The Cistern Spider's web pins. The Lantern Moth is a swarm body, not
   an insect, because it comes to the lamp in dozens.
 - **The bosses.** A boss has exactly one phase with reinforcements, so the Doorstone brings a
-  Lantern Moth for every four of the raid while it rolls, to the lamps of the raid that stands
-  in the niches, and Sootwick brings a Door Kobold for every six in Full Lamps and none after.
+  Lantern Moth for every four of the raid while it rolls, to the lamps of the raid, and Sootwick brings a Door Kobold for every six in Full Lamps and none after.
   The insect body has no back, so the stone-grey plate is the Doorstone's left wing, and the
   humanoid body has no pole, so the snuffing pole is Sootwick's right hand. The Counted Lamps
-  and the Closed Door are false stories whose moves look like a true one's, and neither
-  keeps the remaining lamps lit, which no card can say.
+  and the Closed Door are false stories whose moves look like a true one's.
 - **Food and water.** The terebinth berry is judged cook-through, since the compiler knows only
   soaking, boiling and dressing and not roasting. Nothing says in which hours the pocket hare
   is about, so it keeps the span from dusk to dawn; the Shut Pike lives in a basin of the Drip

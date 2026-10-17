@@ -46,7 +46,7 @@ trap "round-hole-drop" {
     location "The Draught Room"
     kind "pit"
     difficulty 600
-    describe "The round hole in the east wall of the room, lipped with clean stone and big enough for a body, that goes straight down; the draught that runs through it makes a lamp lean toward it."
+    describe "The round hole in the east wall of the room, lipped with clean stone and big enough for a body, that a dropped pebble never answers; the draught that runs through it makes a lamp lean toward it."
 }
 
 trap "deep-dung-sink" {

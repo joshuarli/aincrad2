@@ -114,7 +114,7 @@ errand "levers-for-the-landing" {
 errand "hides-for-the-cap-cellars" {
     title "Hides for the Cap Cellars"
     giver "Shutdoor"
-    summary "The cap cellars of Shutdoor are bedded in dung and straw over a floor of tuff, and the hides that cover the beds in the thaw wear out in a season. The households pay for the rings of a worm's hide and for the hides of the diggers' holes, which keep the damp out of the straw, and give in return a jar of the eggs they pickle at the airing."
+    summary "The cap cellars of Shutdoor are bedded in dung and straw over a floor of tuff, and the hides that cover the beds in the thaw wear out in a season. The households pay for the rings of a worm's hide and for the hides of the diggers' holes, which keep the damp out of the straw, and give in return a jar of the eggs they pickle in the cellar."
     needs "Worm Ring" 5
     needs "Digger Hide" 4
     reward-ingredient "Pickled Dove Egg"

@@ -304,13 +304,13 @@ fare-rule "Loft Cap in Squab Fat" {
 creature-taste "Lantern Moth" {
     loves "Wick Cloth" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A moth's grubs live on wick, felt and feather, and the adult comes to a twist of wick cloth held out as to a flame and stops on it. The sharp smell of vinegar on the air sends the flock up into the roof."
+    note "A moth's grubs live on wick, felt and feather, and the adult comes to a twist of wick cloth held out as to a flame and stops on it. A splash of vinegar on the lamp-glass sends the flock up into the roof."
 }
 
 creature-taste "Gallery Bat" {
     loves "Moth Bait" does="stops-to-eat"
     hates "Black Pepper" does="driven-off"
-    note "A bat that hunts the lit sills takes a pinch of moth bait thrown ahead of it and turns for it in the air. Pepper in the nose turns it away from the hand that holds it."
+    note "A bat that hunts the lit sills takes a pinch of moth bait thrown ahead of it and turns for it in the air. Pepper blown into an arch sends the whole colony out over the cloud, sneezing."
 }
 
 creature-taste "Cistern Spider" {

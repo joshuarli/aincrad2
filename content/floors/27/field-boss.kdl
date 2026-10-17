@@ -69,7 +69,7 @@ battle {
         interrupt by="stagger"
     }
 
-    // It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried; a niche in the wall is the one place it does not reach.
+    // It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried back down its length.
     ability "the-doorstone-passage-roll" tags="melee heavy blunt natural the-roll-the-doorstone" {
         intent "damage" "single"
         phases startup=36 resolve=3 recovery=44
@@ -143,7 +143,7 @@ battle {
         }
     }
 
-    // Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so find a niche in the wall to stand in. A plate of its back breaks off whole and is stone-grey.
+    // Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so do not rest, and do not stand in the length of the passage when the dust falls. A plate of its back breaks off whole and is stone-grey.
     species "the-doorstone" body="insect" doctrine="warden" bulk=4800 tags="insect boss fieldboss" {
         attribute "might" 17
         attribute "agility" 6
@@ -171,7 +171,7 @@ battle {
         boldness 1000
     }
 
-    // Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the one place the roll does not reach is a niche in the wall; the moths of the Lower City come to the lamps of the raid that stands in the niches.
+    // Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the moths of the Lower City come to the lamps of the raid while it rolls.
     doctrine "the-doorstone-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="the-doorstone-passage-roll" target="highest(threat)"

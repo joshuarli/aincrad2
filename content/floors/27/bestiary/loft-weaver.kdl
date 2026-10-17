@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Loft Weaver. A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already round his arm.
+// Loft Weaver. A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already wound round him.
 
 world {
     monster "Loft Weaver" {
@@ -16,7 +16,7 @@ battle {
     cue "loft-weaver-bead-swinging"
     cue "loft-weaver-bead-smelling-of-moth"
 
-    // A sticky bead whirls out of the dark of the loft on its line and wraps the arm of the fighter at the door, and the line goes taut behind it.
+    // A sticky bead whirls out of the dark of the loft on its line and wraps the fighter at the door from shoulder to hip, and the line goes taut behind it.
     ability "loft-weaver-bead-throw" tags="melee heavy blunt natural" {
         intent "damage" "control" "single"
         phases startup=24 resolve=2 recovery=30

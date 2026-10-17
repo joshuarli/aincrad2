@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down; a cold cloth lifts it off. Put the lamp behind a shoulder and take them at the glass.
+    // A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down. Put the lamp behind a shoulder and take them at the glass.
     species "lantern-moth" body="swarm" doctrine="mob" bulk=250 tags="insect swarm swarm" mirrors-monster="Lantern Moth" {
         attribute "might" 7
         attribute "agility" 15

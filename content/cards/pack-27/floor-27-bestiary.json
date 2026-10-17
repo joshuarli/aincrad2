@@ -79,7 +79,7 @@
     "defense": 0
    },
    "lore": "A pale powdery moth the size of a palm that every loft in the rock breeds and loses, and that has made the nearest flame its home; dozens come to a party's lamp at once and the dust of their wings hangs in the air round it, so that a fighter at the lamp sees less each time they beat.",
-   "tell": "A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down; a cold cloth lifts it off. Put the lamp behind a shoulder and take them at the glass.",
+   "tell": "A flame that turns low and yellow in a clear passage is moths on it, and the dust that makes it so lies on every eye for a count after the moths are down. Put the lamp behind a shoulder and take them at the glass.",
    "verbs": [
     "dusted",
     "beat",
@@ -341,7 +341,7 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already round his arm.",
+   "lore": "A small grey-brown spider of the loft tiers that swings a sticky bead on a line as a herdsman swings a bolas, and lives on the flies, moths and squabs among the nests. The bead smells of a moth, and the moths come; a fighter who walks under a loft door finds the line already wound round him.",
    "tell": "The doves go quiet before it throws, and a thread glints across the loft door in the light: keep a pace out of the door and the bead falls short. Cut the line where it wraps and the moths it called are the second fight.",
    "verbs": [
     "wrapped",
@@ -957,7 +957,7 @@
     "attack": 0,
     "defense": 0
    },
-   "lore": "The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and his stone has a lever slot on both faces.",
+   "lore": "The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in and drives the fighters at its edge back against it, and his stone has a lever slot on both faces.",
    "tell": "Dust jumping out of the groove is the stone coming, so stand out of the groove. Kill him and the stone stays where it is; do not wait for it to open.",
    "verbs": [
     "rolled over",
@@ -1222,7 +1222,7 @@
      "defense": 0
     },
     "lore": "A pill millipede the size of a millstone, grey as the rock, that rests in the frame of the Foot Door as the door-stone and keeps the stair to the first level of the Needle. A party can take it, in its two ways of being a door: squeezing past it in the frame, and keeping out of its way in the passage when it rolls.",
-    "tell": "Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so find a niche in the wall to stand in. A plate of its back breaks off whole and is stone-grey.",
+    "tell": "Dust falling from the lintel is the tell, in both its phases. Once it has shut behind the party do not rest: it has shut to be the wall at your back and it begins to roll again from the other end, so do not rest, and do not stand in the length of the passage when the dust falls. A plate of its back breaks off whole and is stone-grey.",
     "verbs": [
      "rolled over",
      "pressed",
@@ -1254,7 +1254,7 @@
       "per_raiders": 4
      },
      "status": null,
-     "behavior": "Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the one place the roll does not reach is a niche in the wall; the moths of the Lower City come to the lamps of the raid that stands in the niches."
+     "behavior": "Comes off the frame onto its back and runs the length of the passage, turning on its rim at each end to grind across it; the passage is its whole road, and the moths of the Lower City come to the lamps of the raid while it rolls."
     }
    ],
    "rumor": {
@@ -1386,7 +1386,7 @@
       "per_raiders": 6
      },
      "status": null,
-     "behavior": "Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and the guard moves as one."
+     "behavior": "Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and his own hands quicken."
     },
     {
      "below": 650,
@@ -1398,7 +1398,7 @@
      ],
      "adds": null,
      "status": null,
-     "behavior": "Comes forward along the ring of niches and puts out a lamp a minute with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left."
+     "behavior": "Comes forward along the ring of niches and puts out a lamp at a time with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left."
     },
     {
      "below": 300,
@@ -1810,7 +1810,7 @@
     "bound",
     "snared"
    ],
-   "description": "A sticky bead whirls out of the dark of the loft on its line and wraps the arm of the fighter at the door, and the line goes taut behind it."
+   "description": "A sticky bead whirls out of the dark of the loft on its line and wraps the fighter at the door from shoulder to hip, and the line goes taut behind it."
   },
   {
    "card": "move",
@@ -2727,7 +2727,7 @@
     "unnerved",
     "undid"
    ],
-   "description": "The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are drawn to it, unsure of the way back to the lamp."
+   "description": "The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are shaken, unsure of the way back to the lamp."
   },
   {
    "card": "move",
@@ -2937,7 +2937,7 @@
     "ran down",
     "flattened"
    ],
-   "description": "It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried; a niche in the wall is the one place it does not reach."
+   "description": "It comes off the frame onto its back and rolls the length of the passage, and whoever is in the passage is run down and carried back down its length."
   },
   {
    "card": "move",
@@ -3183,7 +3183,7 @@
     "ordered",
     "signalled"
    ],
-   "description": "A raised hand and one word, and the guard in front of him moves as one; he himself does not leave the back."
+   "description": "A raised hand and one word, and his own hands go quicker for it while the guard in front of him fights; he does not leave the back."
   },
   {
    "card": "move",

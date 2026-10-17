@@ -15,7 +15,7 @@ battle {
     cue "dovecall-throat-sac-swelling"
     cue "dovecall-answering-coo"
 
-    // The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are drawn to it, unsure of the way back to the lamp.
+    // The sac swells and the call goes out over the passage in the voice of every loft in the rock, and the fighters who hear it are shaken, unsure of the way back to the lamp.
     ability "dovecall-nest-call" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=30 resolve=3 recovery=36

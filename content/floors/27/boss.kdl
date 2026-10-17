@@ -80,7 +80,7 @@ battle {
         cooldown 120
     }
 
-    // A raised hand and one word, and the guard in front of him moves as one; he himself does not leave the back.
+    // A raised hand and one word, and his own hands go quicker for it while the guard in front of him fights; he does not leave the back.
     ability "sootwick-guard-word" tags="melee skill blunt natural full-lamps" {
         intent "defense"
         phases startup=14 resolve=1 recovery=24
@@ -245,7 +245,7 @@ battle {
         ability "guard"
     }
 
-    // Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and the guard moves as one.
+    // Stands at the back of a gallery lit to the roof and lets his guard take the front, throwing lit oil over their heads and trimming whoever reaches him; he gives a word and his own hands quicken.
     doctrine "sootwick-the-lamp-lord-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="sootwick-back-room-lob" target="highest(threat)"
@@ -256,7 +256,7 @@ battle {
         boldness 1000
     }
 
-    // Comes forward along the ring of niches and puts out a lamp a minute with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left.
+    // Comes forward along the ring of niches and puts out a lamp at a time with the long pole, the nearest to the raid first; the dark takes more of the room with each one and the soot of the snuffed wicks hangs in what is left.
     doctrine "sootwick-the-lamp-lord-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="sootwick-pole-snuff" target="highest(threat)"

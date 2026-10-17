@@ -84,7 +84,7 @@ item "The Shut Pike" {
 fish "The Shut Pike" {
     named #true
     strength 950
-    lore "The households say a basin of the Drip Pools was shut by a stone rolled across its mouth and never opened, and that a pike has grown there in the dark on its own kind."
+    lore "The households say a basin of the Drip Pools was shut by a stone rolled across its mouth and never opened, and that whatever lives there has had only what was shut in with it to eat."
 }
 
 water "The High Cistern" {

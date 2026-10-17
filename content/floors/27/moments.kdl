@@ -186,7 +186,7 @@ moment "Grapes boiled down" {
 
 moment "The cap and the other cap" {
     title "The cap and the other cap"
-    describe "Two white mushrooms stand on the straw of a cellar bed, one round and thick-stemmed with a smell of damp straw, the other slender and ringed on the stem with no smell at all. The bed-keeper tears a cap of each across and holds it to the nose before she cuts."
+    describe "Two white mushrooms stand on the straw of a cellar bed, one round and thick-stemmed with a smell of damp straw, the other slender and ringed on the stem with no smell at all. The bed-keeper tears one of each across and smells the broken edge before she cuts."
     location "The Long Stair"
     occasion "forage"
     flavour "appetite"
@@ -198,7 +198,7 @@ moment "The cap and the other cap" {
 
 moment "Berries roasted dark" {
     title "Berries roasted dark"
-    describe "At first light a woman turns the red berries of the terebinth in a dry pan over a coal until they are black and cracking, and the smell fills the passage before the pan is off the fire. The brew is dark as a lamp-pot and drunk in a mouthful by everyone who passes."
+    describe "At first light a woman turns the red berries of the terebinth in a dry pan on a coal until they are black and cracking, and the smell fills the passage before the pan is off the fire. The brew is dark as a lamp-pot and drunk in a mouthful by everyone who passes."
     location "The Crown"
     occasion "forage"
     flavour "appetite"

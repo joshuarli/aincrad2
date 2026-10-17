@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Door Kobold. The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in, which splits it, and his stone has a lever slot on both faces.
+// Door Kobold. The kobold who keeps the passage-stones of the Lower City, small and grey and heavy in the shoulder, with a door bar as long as himself. He rolls a stone across the passage once the party is in and drives the fighters at its edge back against it, and his stone has a lever slot on both faces.
 
 world {
     monster "Door Kobold" {
