@@ -22,6 +22,21 @@ fn nullable<'de, D: Deserializer<'de>, T: Deserialize<'de>>(deserializer: D) -> 
 /// The three halves of a floor a frontier pack is written in, as a part's name ends.
 pub const HALVES: [&str; 3] = ["bestiary", "country", "places"];
 
+pub const NO_RESISTANCE: &str = "`resists` and `weak_to` are not carried into the battle pack, which has no place for either; leave both empty and give the creature's `hide` or its armor the difference";
+
+pub fn saying_resistance(parts: &[Part]) -> Vec<String> {
+    let mut found = Vec::new();
+    for part in parts {
+        let Some((floor, _)) = part_of(&part.part) else { continue; };
+        if !crate::frontier_scale::LADDER_FLOORS.contains(&floor) { continue; }
+        for card in &part.cards {
+            let creature = match card { Card::Monster(card) => card, Card::Boss(card) => &card.creature, _ => continue };
+            if !creature.resists.is_empty() || !creature.weak_to.is_empty() { found.push(format!("{} / {} {}", part.part, card.kind(), card.id())); }
+        }
+    }
+    found
+}
+
 /// The floor and half a part of this name is of, if it is a frontier part's name.
 pub fn part_of(name: &str) -> Option<(u8, &str)> {
     let (floor, half) = name.strip_prefix("floor-")?.split_once('-')?;

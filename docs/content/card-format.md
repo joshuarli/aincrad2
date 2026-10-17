@@ -165,8 +165,8 @@ A technique, of a weapon type or of a creature's own body.
 - `behavior` (Behavior)
 - `group_min` (u8)
 - `group_max` (u8)
-- `resists` (list of ChannelShare)
-- `weak_to` (list of ChannelShare)
+- `resists` (list of ChannelShare): `[]` on a floor above the tenth. The battle pack has no field for what a creature resists, so the import refuses a creature of a floor above the tenth that fills it; what a creature stops is its `hide` or its armor.
+- `weak_to` (list of ChannelShare): `[]` on a floor above the tenth, for the same reason. A creature is weak to a kind of harm by having no `hide` against it.
 - `breakable` (list of Breakable)
 - `drops` (list of Drop)
 - `col_min` (u32)
@@ -363,7 +363,7 @@ The six attributes, each 1 to 20. A new adventurer has 6 or 7 in each.
 ### ChannelShare
 
 - `channel` (damage kind)
-- `share` (u16): share of such damage it shrugs off (in `resists`) or takes on top (in `weak_to`), permille.
+- `share` (u16): share of such damage it shrugs off (in `resists`) or takes on top (in `weak_to`), permille. Floors 1 to 10 only: the import carries none of it into the battle pack.
 
 ### Breakable
 

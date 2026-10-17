@@ -540,6 +540,27 @@ mod tests {
     }
 
     #[test]
+    fn a_creature_of_a_ladder_floor_that_says_what_it_resists_is_refused_where_the_first_ten_floors_are_not() {
+        let (dir, parts, mut frontier) = crate::import::tests::alone("alone-resists");
+        let share = || vec![crate::cards::ChannelShare { channel: crate::cards::Channel::Slash, share: 300 }];
+        fn first(frontier: &mut [crate::frontier::Part]) -> &mut crate::cards::MonsterCard {
+            frontier.iter_mut().filter(|part| part.part == "floor-11-bestiary").flat_map(|part| &mut part.cards).find_map(|card| match card { crate::frontier::Card::Monster(card) => Some(card), _ => None }).unwrap()
+        }
+        first(&mut frontier).resists = share();
+        let id = first(&mut frontier).id.clone();
+        let refused = crate::import::into(&dir, &parts, &frontier, &[], true).err().expect("a ladder floor's creature may not carry a field that does nothing").to_string();
+        assert!(refused.contains("`hide`") && refused.contains(&format!("floor-11-bestiary / monster {id}")), "{refused}");
+        let creature = first(&mut frontier);
+        (creature.resists, creature.weak_to) = (Vec::new(), share());
+        assert!(crate::import::into(&dir, &parts, &frontier, &[], true).is_err());
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+        let old = crate::pack::read(&["content/cards/pack-01", "content/cards/pack-05/corrected"].map(|dir| crate::import::tests::root().join(dir))).unwrap();
+        let crate::pack::Pack::Arsenal(_, old) = old else { panic!("the shipped floors are an arsenal pack") };
+        assert!(old.iter().flat_map(|part| &part.cards).any(|card| matches!(card, crate::frontier::Card::Monster(card) if !card.resists.is_empty())), "floors 4 to 10 still say what a creature resists");
+        assert!(crate::frontier::saying_resistance(&old).is_empty());
+    }
+
+    #[test]
     fn a_floor_above_the_tenth_is_written_beside_the_floors_below_it() {
         let dir = crate::import::tests::tree("ladder-floor");
         let root = crate::import::tests::root();

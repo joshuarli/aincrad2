@@ -395,6 +395,7 @@ fn creature(check: &Check, part: &str, kind: &str, number: u8, floor: &Floor, be
     let (group, moves) = match boss { Some(true) => ((1, 1), 9), Some(false) => ((1, 1), 5), None => ((1, 6), 2) };
     if card.group_min == 0 || card.group_min > card.group_max || !within(card.group_min, group) || !within(card.group_max, group) { wrong(format!("group size {}..{} is not within {}..{}", card.group_min, card.group_max, group.0, group.1)); }
     if card.moves.len() != moves { wrong(format!("has {} moves; the request asks for {moves}", card.moves.len())); }
+    if frontier_scale::LADDER_FLOORS.contains(&number) && !(card.resists.is_empty() && card.weak_to.is_empty()) { wrong(crate::frontier::NO_RESISTANCE.to_owned()); }
     if card.resists.iter().chain(&card.weak_to).any(|share| share.share > 1000) { wrong("resistances and weaknesses are permille".to_owned()); }
     for breakable in &card.breakable {
         if let Some(parts) = &parts && !parts.iter().any(|(name, _)| *name == breakable.part) { wrong(format!("its body plan `{}` has no part `{}`", card.body, breakable.part)); }
@@ -1351,6 +1352,17 @@ mod tests {
         let refused = cue_problems(&beside(&shared, &have.tree), "hoof-scrape-of-nobody");
         assert_eq!(refused.len(), 1, "{refused:#?}");
         assert!(refused[0].contains("does not begin with the creature's name"));
+    }
+
+    #[test]
+    fn only_a_ladder_floors_creature_is_refused_for_saying_what_it_resists() {
+        for (floor, refused) in [(10, 0), (11, 1), (100, 1)] {
+            let check = probe();
+            let mut card = ordinary();
+            (card.resists, card.weak_to) = (vec![crate::cards::ChannelShare { channel: Channel::Slash, share: 200 }], Vec::new());
+            creature(&check, "floor-x-bestiary", "monster", floor, &Floor::default(), &Before::default(), &bounds(floor).unwrap(), &card, None);
+            assert_eq!(said(&check, "`hide`").len(), refused, "floor {floor}");
+        }
     }
 
     fn remedies_of(kinds: [&str; 4], before: &Before) -> Vec<String> {

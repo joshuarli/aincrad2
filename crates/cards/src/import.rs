@@ -371,6 +371,8 @@ pub fn import_with(parts: &[PackPart], frontier: &[crate::frontier::Part], rewri
 /// life of the floors it rewrites (their books, their plain recipes), so with one the
 /// tree is read with every floor it holds built.
 pub fn into(tree: &std::path::Path, parts: &[PackPart], frontier: &[crate::frontier::Part], deepen: &[u8], dry_run: bool) -> crate::Result<(Imported, Vec<String>)> {
+    let saying = crate::frontier::saying_resistance(frontier);
+    if !saying.is_empty() { return Err(format!("{}:\n{}", crate::frontier::NO_RESISTANCE, saying.join("\n")).into()); }
     let imported = if frontier.is_empty() {
         let (inventory, engine) = authored(tree, owns)?;
         import(parts, &inventory, &engine)

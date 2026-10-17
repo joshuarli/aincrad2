@@ -96,7 +96,7 @@ Stay on these scales. They are checked.
 | **Col** dropped per kill | by floor | the ladder below; an elite carries half again |
 | **Prices** in Col | by floor | the ladder below; F1 for comparison: potion 20–30, shop sword 150, armor 700–900 |
 | **Drop `chance`** | permille | common material 500–700; uncommon 150–300; rare 20–60 |
-| `boldness`, `retreat_below`, `coverage`, `penetration`, resist/weak `share` | permille, 0–1000 | |
+| `boldness`, `retreat_below`, `coverage`, `penetration` | permille, 0–1000 | |
 
 **The ladder** holds each floor asked for here to these levels and prices. Money is in Col;
 a range is its least and its most.
@@ -178,7 +178,7 @@ the same environment.
   veteran would tell a newcomer, and it must be true of the card: a move with a long
   wind-up, a weak channel, a part worth breaking, what it does when hurt.
 - **No two creatures on a floor fight alike.** Vary body plan, role, doctrine, group
-  size, what they resist, how they open and what they do when losing.
+  size, the `hide` each is born in, how they open and what they do when losing.
 - **Families.** A floor's creatures come in three or four families (a beast, a tribe of
   humanoids, something of the environment), each with weaker and stronger members that
   share drops and some moves.
