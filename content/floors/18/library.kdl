@@ -14,7 +14,7 @@ book "The Rake and the Pick" {
     teaches "make-sting-pointed-spear"
     teaches "make-rim-headed-mace"
     teaches "make-plastron-pane-lantern"
-    teaches "fit-kemble-iron-fittings"
+    teaches "fit-pan-iron-fittings"
     min-proficiency 0
     from how="shop" id="garrards-wich-general"
     price 10148

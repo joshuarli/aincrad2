@@ -323,7 +323,7 @@
       "floor": 18,
       "rarity": "common",
       "kind": "tonic",
-      "describe": "Pipe water with a pinch of salt and a crushed green stem, poured over the open eye from a horn cup, which is what every raker carries a skin of for brine in the eyes. It clears the sting and leaves the eyes braced against the glare, and it mends no wound.",
+      "describe": "Pipe water with a crushed green stem and a grain of salt, poured over the open eye from a horn cup. It washes out brine and the sting of it and leaves the eyes braced for the white of noon, and it mends no wound.",
       "heals": null,
       "over_ticks": null,
       "treats": "smoke-blind",
@@ -411,7 +411,7 @@
       "floor": 18,
       "rarity": "common",
       "kind": "antidote",
-      "describe": "Sage steeped in the vinegar of the floor above, drunk by the spoonful and rubbed round a sting, which the carters keep in the lid of every wagon seat. It ends the poison of a dyke scorpion and does not close a wound.",
+      "describe": "Sage steeped in the vinegar of the floor below, drunk by the spoonful and rubbed round a sting, which the carters keep in the lid of every wagon seat. It ends the poison of a dyke scorpion and does not close a wound.",
       "heals": null,
       "over_ticks": null,
       "treats": "poisoned",
@@ -569,7 +569,7 @@
         "larder"
       ],
       "furnish_slots": 5,
-      "describe": "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor above, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards.",
+      "describe": "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor below, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards.",
       "drawback": "The vinegar comes up through the floor and the whole loft smells of it, and nothing left open there keeps its own taste."
     },
     {

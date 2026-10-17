@@ -564,7 +564,7 @@ Notch Trout	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond 
 The Screen Trout	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Skin Perch	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Skin Eel	fish	18	dangerous-unless-prepared	violent-sickness	400	cook-through	The blood of the Skin eel holds a toxin that sickens raw, and only a cook who heats the eel through breaks it down.
-The Line Eel	fish	18	dangerous-unless-prepared	violent-sickness	400	cook-through	The Line Eel's blood holds the eel's toxin and sickens raw; the heat of the pot breaks it down and nothing else on the floor does.
+The Line Eel	fish	18	dangerous-unless-prepared	violent-sickness	400	cook-through	The Line Eel's blood holds the eel's toxin and sickens raw; the heat of the pot breaks it down and nothing else does.
 Lead Killifish	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Lead Stickleback	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Dried Shrimp Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Drying does not clear the vibrio from a shrimp, and the bait is not eaten uncooked.

@@ -720,7 +720,7 @@ world {
         in-book "Tamarisk and Trestle"
     }
 
-    recipe "fit-kemble-iron-fittings" {
+    recipe "fit-pan-iron-fittings" {
         craft "smithing"
         station "forge"
         tier "uncommon"

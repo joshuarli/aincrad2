@@ -36,7 +36,7 @@ dwelling "Pickle Loft" {
     comfort 3
     feature "larder"
     furnish-slots 5
-    describe "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor above, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards."
+    describe "The loft over the pickling shed, where glasswort is put up in the vinegar of the floor below, with a dry shelf along the ridge-beam for jars and the smell of the vats under the boards."
     drawback "The vinegar comes up through the floor and the whole loft smells of it, and nothing left open there keeps its own taste."
 }
 
