@@ -1,0 +1,715 @@
+pack "world"
+
+item "Wheatgrass Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wheatgrass Seed" {
+    group "grain"
+    from how="forage" id="The East Grass"
+}
+
+find "Wheatgrass Seed" {
+    location "The East Grass"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Plain Chive" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Plain Chive" {
+    group "greens"
+    from how="forage" id="The Bends"
+}
+
+find "Plain Chive" {
+    location "The Bends"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Plain Camas" cooked-as="Camas Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Plain Chive has flat blades that smell of onion when one is crushed and a round head of pink-purple flowers; Plain Camas has the same blades and bulb, no smell of onion at all, and a loose spray of pale blue flowers where the chive has its head."
+}
+
+item "Plain Camas" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Plain Camas" {
+    group "greens"
+    from how="forage" id="The Bends"
+}
+
+item "Ring Champignon" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ring Champignon" {
+    group "mushroom"
+    from how="forage" id="The East Grass"
+    raw-risk "food-poisoned"
+}
+
+find "Ring Champignon" {
+    location "The East Grass"
+    hours 5 10
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Ring Funnel" cooked-as="Funnel Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Ring Champignon has a buff bell cap, pale gills that stop short of a tough stem, and a smell of meal when it is crushed; Ring Funnel is a pale smooth funnel with white gills running down the stem and no smell at all."
+}
+
+item "Ring Funnel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ring Funnel" {
+    group "mushroom"
+    from how="forage" id="The East Grass"
+}
+
+item "Sagewort Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sagewort Leaf" {
+    group "spice"
+    from how="forage" id="The Bends"
+}
+
+find "Sagewort Leaf" {
+    location "The Bends"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Sedge Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sedge Root" {
+    group "greens"
+    from how="forage" id="The Spread"
+}
+
+find "Sedge Root" {
+    location "The Spread"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Reed Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Reed Shoot" {
+    group "greens"
+    from how="forage" id="The Spread"
+}
+
+find "Reed Shoot" {
+    location "The Spread"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Willow Rind" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Willow Rind" {
+    group "spice"
+    from how="forage" id="The Spread"
+}
+
+find "Willow Rind" {
+    location "The Spread"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Beard Lichen" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Beard Lichen" {
+    group "greens"
+    from how="forage" id="The Spread"
+    raw-risk "food-poisoned"
+    prepare "soak"
+}
+
+find "Beard Lichen" {
+    location "The Spread"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Saltwort" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Saltwort" {
+    group "greens"
+    from how="forage" id="The Bends"
+}
+
+find "Saltwort" {
+    location "The Bends"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Suslik Seed Hoard" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Suslik Seed Hoard" {
+    group "grain"
+    from how="forage" id="The Bends"
+}
+
+find "Suslik Seed Hoard" {
+    location "The Bends"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Plain Thyme" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Plain Thyme" {
+    group "spice"
+    from how="forage" id="The East Grass"
+}
+
+find "Plain Thyme" {
+    location "The East Grass"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Dung Puffball" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dung Puffball" {
+    group "mushroom"
+    from how="forage" id="The East Grass"
+}
+
+find "Dung Puffball" {
+    location "The East Grass"
+    hours 5 10
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Parched Wheatgrass" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Parched Wheatgrass" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Wheatgrass" {
+    rule "fills-more" amount=2
+}
+
+recipe "parched-wheatgrass" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Parched Wheatgrass" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wheatgrass Seed" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Chive Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chive Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Chive Broth" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "chive-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chive Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Plain Chive" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Fried Ring Champignon" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Ring Champignon" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fried Ring Champignon" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "fried-ring-champignon" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fried Ring Champignon" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ring Champignon" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Sagewort Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sagewort Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sagewort Tea" {
+    rule "settles-stomach"
+}
+
+recipe "sagewort-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sagewort Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sagewort Leaf" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Roast Sedge Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Sedge Root" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Sedge Root" {
+    rule "no-kitchen"
+}
+
+recipe "roast-sedge-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Sedge Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sedge Root" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Reed Shoots in Whey" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Reed Shoots in Whey" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Reed Shoots in Whey" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "reed-shoots-in-whey" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Reed Shoots in Whey" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Reed Shoot" 1
+    ingredient "Mare Milk" 1
+    servings 2
+}
+
+item "Willow Rind Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Willow Rind Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Willow Rind Tea" {
+    rule "ends-hangover"
+}
+
+recipe "willow-rind-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Willow Rind Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Willow Rind" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Leached Lichen Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Leached Lichen Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Leached Lichen Cakes" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "leached-lichen-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Leached Lichen Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Beard Lichen" 1
+    ingredient "Flour" 1
+    step "soak"
+    servings 2
+}
+
+item "Saltwort Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Saltwort Fry" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Saltwort Fry" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "saltwort-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Saltwort Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Saltwort" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Hoard Seed Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hoard Seed Cakes" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Hoard Seed Cakes" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "hoard-seed-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hoard Seed Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Suslik Seed Hoard" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Plain Thyme Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Plain Thyme Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Plain Thyme Tea" {
+    rule "eases-homesick"
+}
+
+recipe "plain-thyme-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plain Thyme Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Plain Thyme" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Puffball Slices" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Puffball Slices" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Puffball Slices" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "puffball-slices" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Puffball Slices" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dung Puffball" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+creature-taste "Cull Wolf" {
+    loves "Dried Mutton Strips" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A wolf that follows the flocks takes mutton held out ahead of it and stops to eat. Pepper on the air turns it from the hand that holds it."
+}
+
+creature-taste "Den Wolf" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A she-wolf feeding whelps takes a hare from the hand and turns to carry it down the hole. The sour smell of vinegar makes her back off from the cloth."
+}
+
+creature-taste "Old Camp Mastiff" {
+    loves "Plain Horse Cut" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A dog that nobody has fed since the camp struck stops for horse as for any meal. Pepper in its nose drives it wild on its stones."
+}
+
+creature-taste "Plain Stallion" {
+    loves "Salt" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A stud stops for a handful of salt as every horse of the plain does, whatever else is going on. Pepper in the air enrages him."
+}
+
+creature-taste "Kulan" {
+    loves "Reed Shoot" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A wild ass lifts its head from the grass for the pale shoot of a reed and comes a step toward it. Vinegar turns it away."
+}
+
+creature-taste "Saiga Herd" {
+    loves "Wheatgrass Seed" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A herd runs through the lane and slows for a scatter of wheatgrass seed laid in it. Pepper on the wind turns its leaders."
+}
+
+creature-taste "Steppe Eagle" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A steppe eagle will leave a fight for a hare laid out on open ground. Vinegar on the air turns it from the line."
+}
+
+creature-taste "Saker Falcon" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A saker stoops to a bird held out on the glove whatever the party is doing. Pepper on the air drives it up into the height."
+}
+
+creature-taste "Plain Bustard" {
+    loves "Grasshopper Bait" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bustard in its ring steps toward a strung grasshopper and eats it. Pepper in the air sends it back to the ring's far side."
+}
+
+creature-taste "Burrow Suslik" {
+    loves "Suslik Seed Hoard" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A suslik by its hole stops for a seed hoard held out, even with a boot in the next hole. Vinegar at the hole's mouth drives it down."
+}
+
+creature-taste "Dusk Jerboa" {
+    loves "Sedge Root" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "Jerboas stop in a bunch for the root of a sedge laid on the ground. Pepper on the wind scatters them."
+}
+
+creature-taste "Turf Worm" {
+    loves "Plain Horse Cut" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A worm will turn from a fight toward horse dropped on the sod. Vinegar on the ground sends it down."
+}
+
+creature-taste "Turf Wasp" {
+    loves "Field Hare" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A wasp that feeds its grubs on what the wolves leave comes to a hare laid in the grass. Vinegar on the air drives the cloud back into the hole."
+}
+
+gift-rule "Mare Milk" {
+    welcome "sociability" 0
+}
+
+gift-rule "Ring Funnel" {
+    slight "sociability" 0
+}
+
+item "Camas Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Camas Fry" {
+    savour "greens"
+}
+
+recipe "camas-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Camas Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Plain Camas" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}
+
+item "Funnel Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Funnel Fry" {
+    savour "greens"
+}
+
+recipe "funnel-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Funnel Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Ring Funnel" 1
+    ingredient "Mutton Tallow" 1
+    servings 2
+}

@@ -38,7 +38,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "horse-ramp-wall-niche"
+   ],
    "holds": "The way on is the passage with a dry floor and a drift of awns along its wall at every turn; the ones that go down toward the water are wet underfoot."
   },
   {
@@ -78,7 +80,9 @@
     }
    ],
    "encounters_per_hour": 2,
-   "chests": [],
+   "chests": [
+    "halter-gallery-peg-box"
+   ],
    "holds": "The way on is the turn with a peg in the wall; the wrong turns have none."
   },
   {

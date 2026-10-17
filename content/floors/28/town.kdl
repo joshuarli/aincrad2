@@ -101,6 +101,7 @@ errand "horsehair-for-the-rope-walk" {
     summary "The rope that ties every horse on the Bar is twisted from the mane and tail of stallions, since a mare's hair is too soft to hold, and the rope-walk by the Tether has used the last of the stock. It pays by the weight for manes cut from wild studs and for the cord-tails of jerboas, which the children twist into the lashing line."
     needs "Stallion Mane" 8
     needs "Jerboa Tail Cord" 3
+    reward-key "Rope-Walk Hook"
     reward-col 5800
 }
 
@@ -110,6 +111,7 @@ errand "hides-for-the-salt" {
     summary "Every hide the Ford sells is soaked at Bitter Well in a well-water no one can drink, and the tanners are short of skins to soak. They pay for the pelts of the wolves that follow the herds and for the grey hides of the tent dogs left behind, which come out of the salt stiff enough to stand."
     needs "Cull Wolf Pelt" 5
     needs "Camp Dog Hide" 3
+    reward-ingredient "Cured Silverside"
     reward-col 6100
 }
 
@@ -119,6 +121,7 @@ errand "pins-for-the-picket-line" {
     summary "An iron pin is the dearest thing on the Bar after salt, and a horse that pulls one makes a hundred. The smith is short of iron to draw new ones and pays for the pins of the camps that struck in the night, and for the hooves of studs shod by nothing but the plain."
     needs "Tether Pin Iron" 3
     needs "Stallion Hoof" 2
+    reward-book "A Loop for the Rider"
     reward-col 6900
 }
 
@@ -134,10 +137,16 @@ vendor "quarrel-ford-grocer" {
     smith #false
     stock "Flour" price=16
     stock "Salt" price=38
+    stock "Sugar" price=15
     stock "Cooking Oil" price=12
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=17
+    stock "Dried Mutton Strips" price=1500
+    stock "Hard Curd" price=700
+    stock "Mare Milk" price=420
+    stock "Mutton Tallow" price=180
+    stock "Chive Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -181,14 +190,28 @@ vendor "bitter-well-grocer" {
     smith #false
     stock "Flour" price=17
     stock "Salt" price=40
+    stock "Sugar" price=16
     stock "Cooking Oil" price=13
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=18
+    stock "Hard Curd" price=760
+    stock "Mare Milk" price=460
+    stock "Mutton Tallow" price=190
+    stock "Chive Sets" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "quarrel-ford-general" {
+    stock "Curd Paste Bait" price=495
+    stock "The Picket Iron" price=16500
+    stock "Felt and Horsehide" price=11580
+    stock "The Long Tent Pot" price=9920
+    stock "Whey and Wolf-Hair" price=11575
+    stock "The Bar's Three Waters" price=6615
 }

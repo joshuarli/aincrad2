@@ -134,6 +134,66 @@ world {
         chance 300
     }
 
+    item "Spread Willow Stave" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Spread Willow Stave" {
+        from how="chest" id="horse-ramp-wall-niche"
+        chance 1000
+    }
+
+    item "Night Camp Hearth Stone" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Night Camp Hearth Stone" {
+        from how="chest" id="night-camp-ash-cache"
+        chance 1000
+    }
+
+    item "Rope-Walk Hook" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Rope-Walk Hook" {
+        from how="quest" id="horsehair-for-the-rope-walk"
+        chance 1000
+    }
+
+    item "Pole Fish Barbel" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Pole Fish Barbel" {
+        from how="fish" id="Lost Water"
+        chance 1000
+    }
+
+    item "Felt Carp Moss" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Felt Carp Moss" {
+        from how="fish" id="The Spread"
+        chance 1000
+    }
+
     item "Rope-Eye Loop-Pole" {
         rarity "common"
         kind "weapon"
@@ -158,7 +218,7 @@ world {
         sell-price 0
     }
 
-    item "Quilted Felt Jerkin" {
+    item "Felt-Lined Jerkin" {
         rarity "common"
         kind "armor"
         armor-slot "torso"
@@ -270,6 +330,127 @@ world {
         grade-shift 0
     }
 
+    item "Plate-Faced Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Fang-Set Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Saker-Fletched Bow" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "bow"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Rider-Down Loop-Pole" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quill-Fringed Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Tether Peg Rack" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Tether Peg Rack" {
+        kind "shelf"
+        comfort 2
+    }
+
+    item "Three-Stone Hearth" {
+        rarity "rare"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Three-Stone Hearth" {
+        kind "stove"
+        comfort 2
+    }
+
+    item "Lost Water Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Lost Water Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Felt Carp"
+        opens "The Pole Fish"
+    }
+
+    item "Carp Moss Salve" {
+        rarity "rare"
+        kind "consumable"
+        buy-price 0
+        sell-price 0
+    }
+
+    remedy "Carp Moss Salve" {
+        kind "salve"
+        condition "salved"
+        potency 1500
+    }
+
+    item "Mantle-Tuft Loop-Pole" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
     recipe "make-rope-eye-loop-pole" {
         craft "smithing"
         station "forge"
@@ -281,6 +462,7 @@ world {
         fuel "wood" 107
         part "haft" 1
         part "grip" 1
+        in-book "The Picket Iron"
     }
 
     recipe "make-gut-strung-bow" {
@@ -293,18 +475,20 @@ world {
         fuel "wood" 520
         fuel "fibre" 107
         part "fittings" 1
+        in-book "Under the Tent Frame"
     }
 
-    recipe "make-quilted-felt-jerkin" {
+    recipe "make-felt-lined-jerkin" {
         craft "tailoring"
         station "curing-rack"
         tier "common"
-        makes "Quilted Felt Jerkin" qty=1
+        makes "Felt-Lined Jerkin" qty=1
         difficulty 460
         minutes 110
         fuel "hide" 740
         fuel "fibre" 120
         part "fittings" 1
+        in-book "Felt and Horsehide"
     }
 
     recipe "make-felt-plate-cap" {
@@ -316,6 +500,7 @@ world {
         minutes 110
         fuel "fibre" 440
         fuel "hide" 120
+        in-book "Felt and Horsehide"
     }
 
     recipe "make-stirrup-iron-hatchet" {
@@ -328,6 +513,7 @@ world {
         fuel "metal" 760
         fuel "wood" 214
         part "grip" 1
+        in-book "The Picket Iron"
     }
 
     recipe "make-pin-driver-maul" {
@@ -340,6 +526,7 @@ world {
         fuel "wood" 614
         fuel "bone" 107
         part "fittings" 1
+        in-book "Under the Tent Frame"
     }
 
     recipe "make-tent-pole-spear" {
@@ -353,6 +540,7 @@ world {
         fuel "metal" 118
         part "haft" 1
         part "grip" 1
+        in-book "The Picket Iron"
     }
 
     recipe "make-horsehide-gauntlets" {
@@ -365,6 +553,7 @@ world {
         fuel "hide" 823
         fuel "fibre" 353
         part "fittings" 1
+        in-book "Felt and Horsehide"
     }
 
     recipe "make-wolf-hair-hood" {
@@ -377,6 +566,7 @@ world {
         fuel "fibre" 700
         fuel "hide" 260
         part "fittings" 1
+        in-book "Felt and Horsehide"
     }
 
     recipe "make-felt-skirted-hearth-table" {
@@ -389,6 +579,7 @@ world {
         fuel "wood" 823
         fuel "fibre" 118
         part "fittings" 1
+        in-book "Under the Tent Frame"
     }
 
     recipe "make-hanging-dung-brazier" {
@@ -401,6 +592,7 @@ world {
         fuel "bone" 823
         fuel "metal" 118
         part "fittings" 1
+        in-book "The Picket Iron"
     }
 
     recipe "make-willow-pole-rod" {
@@ -413,6 +605,149 @@ world {
         fuel "wood" 614
         fuel "fibre" 142
         part "fittings" 1
+        in-book "Under the Tent Frame"
+    }
+
+    recipe "make-plate-faced-maul" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Plate-Faced Maul" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Sod Worm's Head Plate" 1
+        in-book "Beneath the Hearth Ring"
+    }
+
+    recipe "make-fang-set-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Fang-Set Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cull Wolf's First Fang" 1
+        in-book "Beneath the Hearth Ring"
+    }
+
+    recipe "make-saker-fletched-bow" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Saker-Fletched Bow" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 919
+        fuel "fibre" 215
+        part "fittings" 1
+        key "Saker's Flight Feather" 1
+        in-book "Under the Tent Frame"
+    }
+
+    recipe "make-rider-down-loop-pole" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Rider-Down Loop-Pole" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        in-book "A Loop for the Rider"
+    }
+
+    recipe "make-quill-fringed-cloak" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Quill-Fringed Cloak" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Bustard's Wing Quill" 1
+        in-book "The Quill Cloak"
+    }
+
+    recipe "make-tether-peg-rack" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Tether Peg Rack" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Rope-Walk Hook" 1
+        in-book "Under the Tent Frame"
+    }
+
+    recipe "make-three-stone-hearth" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Three-Stone Hearth" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 972
+        fuel "fibre" 162
+        part "fittings" 1
+        key "Night Camp Hearth Stone" 1
+        in-book "Under the Tent Frame"
+    }
+
+    recipe "make-lost-water-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Lost Water Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Spread Willow Stave" 1
+        in-book "Under the Tent Frame"
+    }
+
+    recipe "make-carp-moss-salve" {
+        craft "mixing"
+        station "kitchen"
+        tier "rare"
+        makes "Carp Moss Salve" qty=3
+        difficulty 840
+        minutes 90
+        key "Felt Carp Moss" 1
+        ingredient "Plain Chive" 2
+        ingredient-of "greens" 3
+        in-book "Whey and Wolf-Hair"
+    }
+
+    recipe "make-mantle-tuft-loop-pole" {
+        craft "smithing"
+        station "forge"
+        tier "epic"
+        makes "Mantle-Tuft Loop-Pole" qty=1
+        difficulty 950
+        minutes 480
+        fuel "metal" 1296
+        fuel "bone" 215
+        part "haft" 1
+        part "grip" 1
+        key "Greymantle's Mantle-Tuft" 1
+        key "Pole Fish Barbel" 1
+        in-book "The Wolf in the Court"
     }
 
     recipe "shape-willow-haft" {
@@ -448,7 +783,7 @@ battle {
     modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "quilted-felt-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Felt Jerkin" {
+    equipment "felt-lined-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Felt-Lined Jerkin" {
         armor layer=1 {
             covers "torso" 640
             covers "arm" 300
@@ -499,16 +834,58 @@ battle {
             protection "fire" 1
         }
     }
+
+    equipment "plate-faced-maul" slot="main-hand" integrity=360 encumbrance=8 tags="able-to-parry" mirrors-item="Plate-Faced Maul" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+    modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "fang-set-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Fang-Set Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=230 reach=0 hands=1 block=7
+    modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "saker-fletched-bow" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Saker-Fletched Bow" {
+        weapon family="bow" power=34 channel="pierce" penetration=320 reach=1 hands=2 block=5
+    modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "rider-down-loop-pole" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Rider-Down Loop-Pole" {
+        weapon family="loop-pole" power=34 channel="blunt" penetration=200 reach=1 hands=2 block=5
+    modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "quill-fringed-cloak" slot="torso" integrity=440 encumbrance=8 mirrors-item="Quill-Fringed Cloak" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "mantle-tuft-loop-pole" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Mantle-Tuft Loop-Pole" {
+        weapon family="loop-pole" power=37 channel="blunt" penetration=250 reach=1 hands=2 block=5
+    modifier stat="accuracy" kind="flat" amount=4
+    }
 }
 
 text {
     term "equipment" "rope-eye-loop-pole" "Rope-Eye Loop-Pole"
     term "equipment" "gut-strung-bow" "Gut-Strung Bow"
-    term "equipment" "quilted-felt-jerkin" "Quilted Felt Jerkin"
+    term "equipment" "felt-lined-jerkin" "Felt-Lined Jerkin"
     term "equipment" "felt-plate-cap" "Felt-Plate Cap"
     term "equipment" "stirrup-iron-hatchet" "Stirrup-Iron Hatchet"
     term "equipment" "pin-driver-maul" "Pin-Driver Maul"
     term "equipment" "tent-pole-spear" "Tent-Pole Spear"
     term "equipment" "horsehide-gauntlets" "Horsehide Gauntlets"
     term "equipment" "wolf-hair-hood" "Wolf-Hair Hood"
+    term "equipment" "plate-faced-maul" "Plate-Faced Maul"
+    term "equipment" "fang-set-knife" "Fang-Set Knife"
+    term "equipment" "saker-fletched-bow" "Saker-Fletched Bow"
+    term "equipment" "rider-down-loop-pole" "Rider-Down Loop-Pole"
+    term "equipment" "quill-fringed-cloak" "Quill-Fringed Cloak"
+    term "equipment" "mantle-tuft-loop-pole" "Mantle-Tuft Loop-Pole"
 }

@@ -1,0 +1,450 @@
+world {
+    item "Plain Horse Cut" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1150
+        sell-price 288
+    }
+
+    ingredient "Plain Horse Cut" {
+        group "red-meat"
+        from how="drop" id="Plain Stallion"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Bustard Breast" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1300
+        sell-price 325
+    }
+
+    ingredient "Bustard Breast" {
+        group "fowl"
+        from how="drop" id="Plain Bustard"
+        raw-risk "food-poisoned"
+    }
+
+    item "Dried Mutton Strips" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1500
+        sell-price 375
+    }
+
+    ingredient "Dried Mutton Strips" {
+        group "red-meat"
+        from how="shop" id="quarrel-ford-grocer"
+    }
+
+    item "Hard Curd" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Hard Curd" {
+        group "dairy"
+        from how="shop" id="quarrel-ford-grocer"
+    }
+
+    item "Mare Milk" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 420
+        sell-price 105
+    }
+
+    ingredient "Mare Milk" {
+        group "dairy"
+        from how="shop" id="quarrel-ford-grocer"
+    }
+
+    item "Mutton Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 180
+        sell-price 45
+    }
+
+    ingredient "Mutton Tallow" {
+        group "spice"
+        from how="shop" id="quarrel-ford-grocer"
+    }
+
+    item "Cured Silverside" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 950
+        sell-price 237
+    }
+
+    ingredient "Cured Silverside" {
+        group "fish"
+        from how="quest" id="hides-for-the-salt"
+    }
+
+    item "Curd Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 495
+        sell-price 124
+    }
+
+    ingredient "Curd Paste Bait" {
+        group "bait"
+        from how="shop" id="quarrel-ford-general"
+    }
+
+    item "Grasshopper Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 495
+        sell-price 124
+    }
+
+    ingredient "Grasshopper Bait" {
+        group "bait"
+        from how="forage" id="The Bends"
+        raw-risk "food-poisoned"
+    }
+
+    item "Horse Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 495
+        sell-price 124
+    }
+
+    ingredient "Horse Gut Bait" {
+        group "bait"
+        from how="drop" id="Plain Stallion"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "tether-mutton-and-chive" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tether Mutton and Chive" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Dried Mutton Strips" 2
+        ingredient "Plain Chive" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Long Tent Pot"
+    }
+
+    recipe "well-curd-in-whey" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Well Curd in Whey" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Hard Curd" 2
+        ingredient "Mare Milk" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Long Tent Pot"
+    }
+
+    item "Fried Bar Dough" {
+        rarity "common"
+        kind "food"
+        buy-price 6130
+        sell-price 1532
+    }
+
+    dish "Fried Bar Dough" {
+        savour "grain"
+        price 6130
+    }
+
+    recipe "fried-bar-dough" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Bar Dough" qty=1
+        difficulty 466
+        minutes 30
+        ingredient "Flour" 3
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Horse Strips and Salt" {
+        rarity "common"
+        kind "food"
+        buy-price 6200
+        sell-price 1550
+    }
+
+    dish "Horse Strips and Salt" {
+        savour "red-meat"
+        price 6200
+    }
+
+    recipe "horse-strips-and-salt" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Horse Strips and Salt" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Plain Horse Cut" 2
+        ingredient "Salt" 2
+        ingredient "Black Pepper" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Hare on a Willow Spit" {
+        rarity "common"
+        kind "food"
+        buy-price 6230
+        sell-price 1557
+    }
+
+    dish "Hare on a Willow Spit" {
+        savour "red-meat"
+        price 6230
+    }
+
+    recipe "hare-on-a-willow-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Hare on a Willow Spit" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Field Hare" 2
+        ingredient "Plain Chive" 1
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Crucian in Curd" {
+        rarity "common"
+        kind "food"
+        buy-price 5980
+        sell-price 1495
+    }
+
+    dish "Crucian in Curd" {
+        savour "fish"
+        price 5980
+    }
+
+    recipe "crucian-in-curd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crucian in Curd" qty=1
+        difficulty 459
+        minutes 70
+        ingredient "Spread Crucian" 2
+        ingredient "Hard Curd" 1
+        ingredient "Plain Chive" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Gazelle on a Willow Spit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 19500
+        sell-price 4875
+    }
+
+    dish "Gazelle on a Willow Spit" {
+        savour "red-meat"
+        price 19500
+    }
+
+    recipe "gazelle-on-a-willow-spit" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Gazelle on a Willow Spit" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Black Pepper" 1
+        ingredient "Plain Chive" 1
+        servings 4
+        in-book "The Long Tent Pot"
+    }
+
+    item "Clay-Baked Grouse" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 18300
+        sell-price 4575
+    }
+
+    dish "Clay-Baked Grouse" {
+        savour "red-meat"
+        price 18300
+    }
+
+    recipe "clay-baked-grouse" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Clay-Baked Grouse" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Game Bird" 2
+        ingredient "Hard Curd" 1
+        ingredient "Plain Chive" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Bustard in Tallow" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 19100
+        sell-price 4775
+    }
+
+    dish "Bustard in Tallow" {
+        savour "red-meat"
+        price 19100
+    }
+
+    recipe "bustard-in-tallow" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Bustard in Tallow" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Bustard Breast" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Black Pepper" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Grayling on the Stone" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 18800
+        sell-price 4700
+    }
+
+    dish "Grayling on the Stone" {
+        savour "fish"
+        price 18800
+    }
+
+    recipe "grayling-on-the-stone" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Grayling on the Stone" qty=1
+        difficulty 652
+        minutes 50
+        ingredient "Ford Grayling" 2
+        ingredient "Mutton Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Long Tent Pot"
+    }
+
+    item "Lost Trout in Whey" {
+        rarity "rare"
+        kind "food"
+        buy-price 31000
+        sell-price 7750
+    }
+
+    dish "Lost Trout in Whey" {
+        savour "fish"
+        price 31000
+    }
+
+    recipe "lost-trout-in-whey" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Lost Trout in Whey" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Lost Trout" 2
+        ingredient "Mare Milk" 1
+        ingredient "Plain Chive" 1
+        ingredient "Flour" 1
+        servings 4
+        in-book "The Long Tent Pot"
+    }
+
+    item "The Felting Board" {
+        rarity "epic"
+        kind "food"
+        buy-price 31000
+        sell-price 7750
+    }
+
+    dish "The Felting Board" {
+        savour "fish"
+        price 31000
+    }
+
+    recipe "the-felting-board" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Felting Board" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Pole Fish" 1
+        ingredient "The Felt Carp" 1
+        ingredient "Dried Mutton Strips" 3
+        ingredient "Plain Chive" 2
+        ingredient "Hard Curd" 2
+        ingredient "Flour" 3
+        servings 12
+        in-book "The Long Tent Pot"
+    }
+
+    recipe "soured-mares-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Soured Mare's Milk" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Mare Milk" 3
+        ingredient "Leaven" 1
+        in-book "Whey and Wolf-Hair"
+    }
+
+    recipe "tanners-milk-spirit" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Tanners' Milk Spirit" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Mare Milk" 6
+        ingredient "Leaven" 1
+        batch-days 10
+        ages #true
+        needs-cask #true
+        in-book "Whey and Wolf-Hair"
+    }
+
+}

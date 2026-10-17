@@ -34,6 +34,7 @@ dwelling "The Felt-Roller's Tent" {
     feature "kitchen"
     feature "bench"
     feature "curing-rack"
+    feature "garden"
     furnish-slots 6
     describe "A double tent at the felt-makers' row with a dung hearth under a pot-hook, a rack of poles for rolls of finished felt and a bench along the wall where the switches are bound, laced end to end with its neighbours by a felt cord."
     drawback "The wool dust of the beating hangs in the air all through the weeks of the felting, and the roll-poles knock the walls from dawn."
@@ -49,6 +50,7 @@ dwelling "The Carriers' First Tent" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The tent that stands nearest the sill, pitched on the gravel by the first carriers from below who wished to trade with both banks and be fair to each, with a dug cellar lined in river stone, a hearth under a chimney of felt and a bench at the doorway that looks across the water to either bank."
     drawback "It stands lowest on the Bar, and in the weeks of the rise the river comes up to the cellar steps, and in the felting the whole of the beating can be heard from both banks at once."
