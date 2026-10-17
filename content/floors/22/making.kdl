@@ -1,0 +1,201 @@
+pack "world"
+
+// Imported from content cards.
+// How the remedies, field tools and plain gear that floor 22 gained are made, and the
+// pages that put each recipe in the floor's book of its craft.
+
+recipe "smokehouse-broth" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smokehouse Broth" qty=2
+    difficulty 410
+    minutes 90
+    ingredient-of "fish" 1
+    ingredient-of "greens" 1
+    fuel "wood" 1
+}
+
+recipe "dill-antidote" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Dill Antidote" qty=2
+    difficulty 440
+    minutes 65
+    ingredient "Vinegar" 1
+    ingredient-of "greens" 2
+    fuel "wood" 1
+}
+
+recipe "cranberry-tonic" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Cranberry Tonic" qty=2
+    difficulty 480
+    minutes 70
+    ingredient-of "fruit" 1
+    ingredient-of "spice" 2
+    fuel "wood" 1
+}
+
+recipe "kept-lamp-cordial" {
+    craft "mixing"
+    station "still"
+    tier "common"
+    makes "Kept Lamp Cordial" qty=2
+    difficulty 500
+    minutes 60
+    ingredient-of "fruit" 2
+    ingredient "Sugar" 1
+    fuel "wood" 1
+}
+
+recipe "lostnet-cast-net" {
+    craft "tailoring"
+    station "loom"
+    tier "common"
+    makes "Lostnet Cast Net" qty=1
+    difficulty 400
+    minutes 60
+    fuel "fibre" 10
+}
+
+recipe "smokehouse-smudge-pot" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Smokehouse Smudge Pot" qty=2
+    difficulty 380
+    minutes 40
+    fuel "wood" 5
+    part "pot" 1
+}
+
+recipe "make-jetty-fish-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Jetty Fish Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-carters-boat-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Carter's Boat-Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-haulers-hand-axe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hauler's Hand-Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-smokehouse-bark-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Smokehouse Bark Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+}
+
+recipe "make-rope-team-maul" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Rope-Team Maul" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-juniper-quarterstaff" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Juniper Quarterstaff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-lostnet-twine-needle" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Lostnet Twine-Needle" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+}
+
+recipe "make-raft-pole-cudgel" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Raft-Pole Cudgel" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "wood" 107
+    part "haft" 1
+    part "grip" 1
+}
+
+recipe "make-felt-lined-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Felt-Lined Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+}
+
+recipe "make-birch-bark-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Birch-Bark Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+}
+

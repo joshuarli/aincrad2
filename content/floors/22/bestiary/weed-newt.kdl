@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Weed Newt. A newt as long as a forearm, green-grey above with a pale throat, that hangs in the weed beds of a shallow bay with its jaws open. It poisons not the hand that strikes it but the leg that wades.
+
+world {
+    monster "Weed Newt" {
+        level 24
+        col-min 31250
+        col-max 32300
+        drop "Newt Skin" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "weed-newt-jaws-opening"
+    cue "weed-newt-weed-parting"
+    cue "weed-newt-head-lunging"
+    cue "weed-newt-stem-shivering"
+    cue "weed-newt-throat-showing"
+
+    // The bite does not hurt: the newt takes the wading shin in its open jaws and lets go, and within a few breaths the leg is numb and heavy to the knee, with the newt already back among the stems.
+    ability "weed-newt-numbing-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=112
+                effect "apply-status" "poisoned" ticks=120
+            }
+        }
+        telegraph at=0 cue="weed-newt-jaws-opening" specificity=1
+        telegraph at=10 cue="weed-newt-weed-parting" specificity=2
+        telegraph at=16 cue="weed-newt-head-lunging" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A snap at the nearest ankle and the newt is in the weed again, motionless, as though it had never moved.
+    ability "weed-newt-back-to-the-stems" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="pierce"
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="weed-newt-stem-shivering" specificity=1
+        telegraph at=6 cue="weed-newt-throat-showing" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "weed-newt-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=2 channel="pierce" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "weed-newt-numbing-bite"
+        grants "weed-newt-back-to-the-stems"
+    }
+
+    equipment "weed-newt-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // It does not chase: the bite takes the wading leg and does not hurt, and the leg is numb and heavy within a few breaths while the newt is back in the weed. Wade the sand and not the weed, and strike it from the shore.
+    species "weed-newt" body="amphibian" doctrine="lurk" bulk=150 tags="amphibian ambusher" mirrors-monster="Weed Newt" {
+        attribute "might" 6
+        attribute "agility" 14
+        attribute "endurance" 10
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "weed-newt-jaws"
+        natural "weed-newt-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "weed-newt-jaws-opening" "the pale throat opening among the stems"
+    term "cue" "weed-newt-weed-parting" "the weed parting a hand's breadth above the water"
+    term "cue" "weed-newt-head-lunging" "the head lunging at the shin"
+    term "cue" "weed-newt-stem-shivering" "one stem shivering where no wind moves the rest"
+    term "cue" "weed-newt-throat-showing" "a pale throat showing in the green"
+    term "ability" "weed-newt-numbing-bite" "numbing bite"
+    term "ability" "weed-newt-back-to-the-stems" "back to the stems"
+    term "equipment" "weed-newt-jaws" "jaws"
+    term "species" "weed-newt" "weed newt" plural="weed newts"
+}

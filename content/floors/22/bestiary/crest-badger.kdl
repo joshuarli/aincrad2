@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Crest Badger. A badger as broad as a hearthstone and nearly as low, black and silver, whose sett is a warren of tunnels under the crest of an esker. The crest over the sett is hollow, and the crest is its ground.
+
+world {
+    monster "Crest Badger" {
+        level 25
+        col-min 31400
+        col-max 32700
+        drop "Badger Bristle" chance=600 quantity=1
+        drop "Badger Claw" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "crest-badger-sand-trembling"
+    cue "crest-badger-turf-sinking"
+    cue "crest-badger-claws-reaching-up"
+    cue "crest-badger-sand-hissing"
+    cue "crest-badger-ground-dipping"
+
+    // The sand over a tunnel gives and a fighter goes through to the thigh, and the badger, standing on the crest above him, drives its foreclaws down into the shield arm that is caught there.
+    ability "crest-badger-through-the-crust" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 channel="slash" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=21
+            }
+        }
+        telegraph at=0 cue="crest-badger-sand-trembling" specificity=1
+        telegraph at=12 cue="crest-badger-turf-sinking" specificity=2
+        telegraph at=20 cue="crest-badger-claws-reaching-up" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The crest over the hollow slumps under every boot within reach at once, and the fighters stand knee-deep in sand with the badger above them and no footing to answer from.
+    ability "crest-badger-sand-gives" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="slash" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="crest-badger-sand-hissing" specificity=1
+        telegraph at=10 cue="crest-badger-ground-dipping" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "crest-badger-claws" slot="jaws" natural=#true {
+        weapon family="badger-claws" power=5 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "crest-badger-through-the-crust"
+        grants "crest-badger-sand-gives"
+    }
+
+    equipment "crest-badger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    // It has no sett mouth to brace in; the crest above its tunnels is the ground, and every few steps the sand over one gives and a fighter goes through to the thigh with the badger above him. Keep off the hollow, hold the shield arm in close because the claws open it, and do not follow it onto the sand.
+    species "crest-badger" body="quadruped" doctrine="warden" bulk=900 tags="beast quadruped guardian" mirrors-monster="Crest Badger" {
+        attribute "might" 14
+        attribute "agility" 8
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crest-badger-claws"
+        natural "crest-badger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crest-badger-sand-trembling" "the sand of the crest trembling over a tunnel"
+    term "cue" "crest-badger-turf-sinking" "the turf sinking under a boot"
+    term "cue" "crest-badger-claws-reaching-up" "the long claws reaching up through the hole"
+    term "cue" "crest-badger-sand-hissing" "sand running down into the hollow with a hiss"
+    term "cue" "crest-badger-ground-dipping" "the ground dipping in a ring round the boots"
+    term "ability" "crest-badger-through-the-crust" "through the crust"
+    term "ability" "crest-badger-sand-gives" "sand gives"
+    term "equipment" "crest-badger-claws" "claws"
+    term "species" "crest-badger" "crest badger" plural="crest badgers"
+}

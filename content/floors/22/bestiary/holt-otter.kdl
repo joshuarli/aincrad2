@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Holt Otter. A river otter of the lakes, sleek and dark and a body-length and a half from nose to tail-tip, one of a family of five that holds a bank holt beside a spawning gravel. Four come out of the doors together and the fifth keeps the holt.
+
+world {
+    monster "Holt Otter" {
+        level 24
+        col-min 31200
+        col-max 32400
+        drop "Holt Fur" chance=650 quantity=1
+        drop "Holt Otter Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "holt-otter-whiskers-forward"
+    cue "holt-otter-second-pair-turning"
+    cue "holt-otter-flank-sliding"
+    cue "holt-otter-back-arching"
+    cue "holt-otter-haunches-bunching"
+    cue "holt-otter-shoulder-dropping"
+
+    // Two come out of the near door as two go in at the far one, so that the bite that lands is from an otter that was not there a breath ago, and the one that struck is already gone back.
+    ability "holt-otter-near-door-out" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce"
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        telegraph at=0 cue="holt-otter-whiskers-forward" specificity=1
+        telegraph at=8 cue="holt-otter-second-pair-turning" specificity=2
+        telegraph at=13 cue="holt-otter-flank-sliding" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // A slick shoulder driven low into the legs of whoever stands on the bank, hard enough to throw him down on the gravel of the spawning bed.
+    ability "holt-otter-bank-check" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=56
+            }
+        }
+        telegraph at=0 cue="holt-otter-back-arching" specificity=1
+        telegraph at=10 cue="holt-otter-haunches-bunching" specificity=2
+        telegraph at=14 cue="holt-otter-shoulder-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "holt-otter-teeth" slot="jaws" natural=#true {
+        weapon family="bite" power=3 channel="pierce" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "holt-otter-near-door-out"
+        grants "holt-otter-bank-check"
+    }
+
+    equipment "holt-otter-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // Do not count on the front thinning: two come out of the near door as two go in at the far one, so the otter that bites is always a fresh one. Each bite is small and they are quick, so break the rush with a blow that takes two at once and keep your back off the bank.
+    species "holt-otter" body="tailed-quadruped" doctrine="mob" bulk=500 tags="beast tailed-quadruped swarm" mirrors-monster="Holt Otter" {
+        attribute "might" 9
+        attribute "agility" 17
+        attribute "endurance" 10
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "holt-otter-teeth"
+        natural "holt-otter-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "holt-otter-whiskers-forward" "the whiskers pushed forward in the doorway"
+    term "cue" "holt-otter-second-pair-turning" "a second pair of heads turning in the doorway behind the first"
+    term "cue" "holt-otter-flank-sliding" "a wet flank sliding out along the bank"
+    term "cue" "holt-otter-back-arching" "the back arching low along the bank"
+    term "cue" "holt-otter-haunches-bunching" "the haunches bunching under the body"
+    term "cue" "holt-otter-shoulder-dropping" "the shoulder dropping toward the shins"
+    term "ability" "holt-otter-near-door-out" "near door out"
+    term "ability" "holt-otter-bank-check" "bank check"
+    term "equipment" "holt-otter-teeth" "teeth"
+    term "species" "holt-otter" "holt otter" plural="holt otters"
+}

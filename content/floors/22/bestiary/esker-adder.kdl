@@ -1,0 +1,87 @@
+// Imported from content cards.
+// Esker Adder. A grey adder with a dark zigzag down the back, so near the colour of the gravel it lies on that it is seen only when it moves. Its country gave it one spit of warm stone in a cold place, and it never leaves it.
+
+world {
+    monster "Esker Adder" {
+        level 25
+        col-min 31500
+        col-max 32800
+        drop "Adder Skin" chance=600 quantity=1
+        drop "Esker Fang" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "esker-adder-gravel-shifting"
+    cue "esker-adder-neck-drawing-back"
+    cue "esker-adder-head-sinking"
+
+    // The foot that comes near is bitten once, low, through the boot, and the venom is the fight: it works for a long time after the snake has gone.
+    ability "esker-adder-bite-once" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1800 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=240
+            }
+        }
+        telegraph at=0 cue="esker-adder-gravel-shifting" specificity=1
+        telegraph at=7 cue="esker-adder-neck-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // A flick of the head at the nearest ankle and the adder slides under the nearest stone, out of reach of the answer.
+    ability "esker-adder-under-a-stone" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=3 channel="pierce"
+        effect "apply-status" "dodging" ticks=80 who="actor"
+        telegraph at=0 cue="esker-adder-head-sinking" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "esker-adder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "esker-adder-bite-once"
+        grants "esker-adder-under-a-stone"
+    }
+
+    equipment "esker-adder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Floor 15's stone adder hisses for a long time first; this one gives no warning at all. Watch the gravel and not the air: it bites the foot that comes near, once, and goes under a stone, and the venom is the fight that follows, so carry the cure before you walk the spit.
+    species "esker-adder" body="serpent" doctrine="skilled" bulk=80 tags="serpent ambusher" mirrors-monster="Esker Adder" {
+        attribute "might" 6
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "esker-adder-fangs"
+        natural "esker-adder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "esker-adder-gravel-shifting" "one grey stone of the gravel shifting"
+    term "cue" "esker-adder-neck-drawing-back" "a neck drawing back in an S behind the stone"
+    term "cue" "esker-adder-head-sinking" "the head sinking behind a stone"
+    term "ability" "esker-adder-bite-once" "bite once"
+    term "ability" "esker-adder-under-a-stone" "under a stone"
+    term "equipment" "esker-adder-fangs" "fangs"
+    term "species" "esker-adder" "esker adder" plural="esker adders"
+}

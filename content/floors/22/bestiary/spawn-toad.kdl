@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Spawn Toad. A toad no bigger than a fist, brown and warty and wet, that crosses the road to the marsh in the weeks of spring by the hundred. One is nothing and forty are a road that moves.
+
+world {
+    monster "Spawn Toad" {
+        level 24
+        col-min 31100
+        col-max 32100
+        drop "Toad Skin" chance=650 quantity=1
+    }
+}
+
+battle {
+    cue "spawn-toad-road-heaving"
+    cue "spawn-toad-hops-converging"
+    cue "spawn-toad-wet-backs-rising"
+    cue "spawn-toad-swell-breaking"
+
+    // Forty toads in the road and every one nothing, but they come across a fighter's feet together, and the footing under him is a heap of soft bodies that rolls.
+    ability "spawn-toad-crossing-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=64
+            }
+        }
+        telegraph at=0 cue="spawn-toad-road-heaving" specificity=1
+        telegraph at=9 cue="spawn-toad-hops-converging" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // The roadside empties onto the road at once and the whole crowd is under one stride, so that the fighter is carried back a pace on a tide of toads.
+    ability "spawn-toad-spring-wave" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=32
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="spawn-toad-wet-backs-rising" specificity=1
+        telegraph at=10 cue="spawn-toad-swell-breaking" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "spawn-toad-bodies" slot="jaws" natural=#true {
+        weapon family="toad-bodies" power=2 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "spawn-toad-crossing-crush"
+        grants "spawn-toad-spring-wave"
+    }
+
+    equipment "spawn-toad-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A veteran of floor 17's sink toad, which is as big as a calf, will find one of these nothing; it is the crowd that matters. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.
+    species "spawn-toad" body="amphibian" doctrine="mob" bulk=100 tags="amphibian swarm" mirrors-monster="Spawn Toad" {
+        attribute "might" 5
+        attribute "agility" 9
+        attribute "endurance" 8
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 6
+        gauges "blood" "stamina" "shock" "poise"
+        natural "spawn-toad-bodies"
+        natural "spawn-toad-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "spawn-toad-road-heaving" "the road heaving with small wet backs"
+    term "cue" "spawn-toad-hops-converging" "the hops converging on one pair of boots"
+    term "cue" "spawn-toad-wet-backs-rising" "a wet swell of backs rising at the roadside"
+    term "cue" "spawn-toad-swell-breaking" "the swell breaking toward the ankles"
+    term "ability" "spawn-toad-crossing-crush" "crossing crush"
+    term "ability" "spawn-toad-spring-wave" "spring wave"
+    term "equipment" "spawn-toad-bodies" "bodies"
+    term "species" "spawn-toad" "spawn toad" plural="spawn toads"
+}

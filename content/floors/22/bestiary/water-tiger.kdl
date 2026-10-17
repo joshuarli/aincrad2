@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Water Tiger. The larva of the great diving beetle, as long as a hand, brown and armoured, with a broad head and two hollow sickle jaws. It lives in the weed of the shallow bays, and the beetle it becomes is what flies between the lakes at night.
+
+world {
+    monster "Water Tiger" {
+        level 25
+        col-min 31350
+        col-max 32500
+        drop "Tiger Jaw" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "water-tiger-stem-bending"
+    cue "water-tiger-jaws-parting"
+    cue "water-tiger-jaws-lunging"
+    cue "water-tiger-jaws-tightening"
+    cue "water-tiger-body-flexing"
+
+    // The hollow jaws close on the hand or the wading leg and do not open, sucking the strength out of the arm they hold.
+    ability "water-tiger-hollow-hold" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=38
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=48
+                effect "drain" gauge="stamina" amount=120
+            }
+        }
+        telegraph at=0 cue="water-tiger-stem-bending" specificity=1
+        telegraph at=11 cue="water-tiger-jaws-parting" specificity=2
+        telegraph at=17 cue="water-tiger-jaws-lunging" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Held fast, the arm goes slack by degrees as the jaws drain it, and the tiger holds on through every blow on its body.
+    ability "water-tiger-drain-grip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=160
+            }
+        }
+        telegraph at=0 cue="water-tiger-jaws-tightening" specificity=1
+        telegraph at=7 cue="water-tiger-body-flexing" specificity=2
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    equipment "water-tiger-jaws" slot="jaws" natural=#true {
+        weapon family="tiger-jaws" power=5 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "water-tiger-hollow-hold"
+        grants "water-tiger-drain-grip"
+    }
+
+    equipment "water-tiger-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // It does not chase and it does not take the wading leg, which is the newt's: it takes the hand that reaches into the weed, a netter's or a diver's, and the jaws close and hold and drain the arm. Keep your hands out of the weed bed, and fight it from the bank.
+    species "water-tiger" body="insect" doctrine="lurk" bulk=150 tags="insect ambusher" mirrors-monster="Water Tiger" {
+        attribute "might" 11
+        attribute "agility" 11
+        attribute "endurance" 12
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "water-tiger-jaws"
+        natural "water-tiger-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "water-tiger-stem-bending" "a weed stem bending toward the hand that reaches"
+    term "cue" "water-tiger-jaws-parting" "two sickle jaws parting under the leaves"
+    term "cue" "water-tiger-jaws-lunging" "the jaws lunging at the wrist"
+    term "cue" "water-tiger-jaws-tightening" "the sickle jaws tightening on what they hold"
+    term "cue" "water-tiger-body-flexing" "the body flexing against the weed"
+    term "ability" "water-tiger-hollow-hold" "hollow hold"
+    term "ability" "water-tiger-drain-grip" "drain grip"
+    term "equipment" "water-tiger-jaws" "jaws"
+    term "species" "water-tiger" "water tiger" plural="water tigers"
+}

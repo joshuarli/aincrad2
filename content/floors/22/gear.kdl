@@ -1,0 +1,246 @@
+// Imported from content cards.
+// The weapons and armor of floor 22: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A three-tined head of bloom iron on a pine shaft the length of the jetty rail, with a barb turned back on each tine for a fish that has been lifted; iron is dear on the lakes, and the head has been drawn thin.
+    item "Jetty Fish Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 18900
+        sell-price 6300
+    }
+
+    // A long pole of spruce with an iron hook and a spike at its head, carried by the carters of the Carry to haul a boat in against the rollers, and as good at a hauled boat's rope as at anything that comes at the carter.
+    item "Carter's Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 19300
+        sell-price 6433
+    }
+
+    // A short axe with a juniper helve and a poll flattened for driving the wedge-pegs of a roller, carried at the belt of the rope team and used on the pine of the rollers and on rope that has jammed.
+    item "Hauler's Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 19700
+        sell-price 6567
+    }
+
+    // A knife with a blade like a narrow leaf and a handle of alder, kept for lifting the bark from a pole and for gutting whitefish at the smokehouse bench, ground so many times that it is thin as a finger.
+    item "Smokehouse Bark Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 20100
+        sell-price 6700
+    }
+
+    // A maul with a head of pine root that is as heavy as a ham, made for driving the stakes of the rollers into the sand of the Carry and for knocking in the pegs of a boat's thwart.
+    item "Rope-Team Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 20500
+        sell-price 6833
+    }
+
+    // A staff of juniper cut from the crest of the esker, dark and straight and as long as the man who carries it, that the strainer-makers use for a post and that the haulers lean on at the end of the Carry.
+    item "Juniper Quarterstaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 20900
+        sell-price 6967
+    }
+
+    // A thin blade of bloom iron drawn out like a net-needle and set in a handle of alder, made in Lostnet where the iron is saved for the needles that knot the floor's nets, and nearly the same shape.
+    item "Lostnet Twine-Needle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "rapier"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 21300
+        sell-price 7100
+    }
+
+    // A cudgel cut from the thick end of a raft pole with a knot left at the head, carried by the ore-boat men of Smokefall to settle a quarrel on the slag beach.
+    item "Raft-Pole Cudgel" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 21700
+        sell-price 7233
+    }
+
+    // A curved blade ground from the fang of the serpent of the hall at the top of the Brim, grey-white and faintly green at the root, with a cord grip of spruce root bound on the tang where the fang was set in the head.
+    item "Ledge Fang Falchion" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "curved-sword"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 41000
+    }
+
+    // A mantle cut from the pelt of the otter of the causeway, dark and close and slick as wet stone, that sheds the lake and turns a blow; there is a white patch the shape of a hand on the back where the pelt was worn thin on the stones.
+    item "Causeway Pelt Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 27
+        durability 440
+        buy-price 0
+        sell-price 24500
+    }
+
+    // Bracers of smoked hide lined with pressed felt, laced up the forearm with alder-bark cord, made for the haulers of the Carry whose arms are the ropes' first wear.
+    item "Felt-Lined Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 63000
+        sell-price 21000
+    }
+
+    // Gaiters of hide smoked over alder and bound with strips of birch bark to the knee, made to keep wet from a wader's shins and to turn the teeth of anything that bites at them from the weed.
+    item "Birch-Bark Gaiters" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 69600
+        sell-price 23200
+    }
+
+}
+
+battle {
+    equipment "jetty-fish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Jetty Fish Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=160 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "carters-boat-hook" slot="main-hand" integrity=360 encumbrance=9 tags="able-to-parry" mirrors-item="Carter's Boat-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "haulers-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Hauler's Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "smokehouse-bark-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Smokehouse Bark Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "rope-team-maul" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Rope-Team Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=90 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "juniper-quarterstaff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Juniper Quarterstaff" {
+        weapon family="staff" power=31 channel="blunt" penetration=40 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "lostnet-twine-needle" slot="main-hand" integrity=346 encumbrance=3 tags="able-to-parry" mirrors-item="Lostnet Twine-Needle" {
+        weapon family="rapier" power=29 channel="pierce" penetration=340 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "raft-pole-cudgel" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Raft-Pole Cudgel" {
+        weapon family="mace" power=31 channel="blunt" penetration=110 reach=0 hands=1 block=4
+    }
+
+    equipment "ledge-fang-falchion" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Ledge Fang Falchion" {
+        weapon family="curved-sword" power=32 channel="slash" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "causeway-pelt-mantle" slot="torso" integrity=440 encumbrance=6 mirrors-item="Causeway Pelt Mantle" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "felt-lined-bracers" slot="arms" integrity=400 encumbrance=3 mirrors-item="Felt-Lined Bracers" {
+        armor layer=1 {
+            covers "arm" 760
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "birch-bark-gaiters" slot="legs" integrity=396 encumbrance=4 mirrors-item="Birch-Bark Gaiters" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "jetty-fish-spear" "Jetty Fish Spear"
+    term "equipment" "carters-boat-hook" "Carter's Boat-Hook"
+    term "equipment" "haulers-hand-axe" "Hauler's Hand-Axe"
+    term "equipment" "smokehouse-bark-knife" "Smokehouse Bark Knife"
+    term "equipment" "rope-team-maul" "Rope-Team Maul"
+    term "equipment" "juniper-quarterstaff" "Juniper Quarterstaff"
+    term "equipment" "lostnet-twine-needle" "Lostnet Twine-Needle"
+    term "equipment" "raft-pole-cudgel" "Raft-Pole Cudgel"
+    term "equipment" "ledge-fang-falchion" "Ledge Fang Falchion"
+    term "equipment" "causeway-pelt-mantle" "Causeway Pelt Mantle"
+    term "equipment" "felt-lined-bracers" "Felt-Lined Bracers"
+    term "equipment" "birch-bark-gaiters" "Birch-Bark Gaiters"
+}
