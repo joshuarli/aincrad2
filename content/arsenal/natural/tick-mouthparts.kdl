@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The tick mouthparts, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Barbed mouthparts that anchor in the skin: they hold, and the body swells behind them.
+    family "tick-mouthparts" {
+        ability "tick-bite"
+    }
+
+    // The barbed mouthparts driven into the skin of the neck and anchored there.
+    ability "tick-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=40
+            }
+        }
+    }
+}
+
+text {
+    term "family" "tick-mouthparts" "tick mouthparts"
+    term "ability" "tick-bite" "bite on the neck"
+    verbs "tick-mouthparts" family="tick-mouthparts" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "fastened to" "burrowed into"
+        tier 2 "bit" "fastened to" "burrowed into"
+        tier 3 "bit" "fastened to" "burrowed into"
+        finisher "ran through" "felled"
+    }
+}

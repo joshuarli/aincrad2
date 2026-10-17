@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bog lynx claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Broad furred paws that spread on snow and bog and grip a limb.
+    family "bog-lynx-claws" {
+        ability "limb-drop-claws"
+    }
+
+    // The big tufted paws dropped onto the last in the file from a spruce limb.
+    ability "limb-drop-claws" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "bog-lynx-claws" "bog lynx claws"
+    term "ability" "limb-drop-claws" "claws from the limb"
+    verbs "bog-lynx-claws" family="bog-lynx-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "clawed" "dropped onto" "raked"
+        tier 2 "clawed" "dropped onto" "raked"
+        tier 3 "clawed" "dropped onto" "raked"
+        finisher "cut down" "felled"
+    }
+}

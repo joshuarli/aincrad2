@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The mastiff jaws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The head of a dog bred to hold a wolf by the neck.
+    family "mastiff-jaws" {
+        ability "hearth-ring-bite"
+    }
+
+    // The great jaws closed on an arm or a leg that comes within the ring of the old hearth stones.
+    ability "hearth-ring-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "mastiff-jaws" "mastiff jaws"
+    term "ability" "hearth-ring-bite" "bite at the hearth ring"
+    verbs "mastiff-jaws" family="mastiff-jaws" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "crushed" "bore down on"
+        tier 2 "bit" "crushed" "bore down on"
+        tier 3 "bit" "crushed" "bore down on"
+        finisher "ran through" "felled"
+    }
+}

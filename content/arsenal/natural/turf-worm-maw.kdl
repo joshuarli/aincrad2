@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The turf worm maw, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A mouth ringed with plates that cuts through sod like a spade.
+    family "turf-worm-maw" {
+        ability "turf-maw"
+    }
+
+    // A horny mouth that erupts under a boot or a hoof and goes back down with what it took.
+    ability "turf-maw" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "turf-worm-maw" "turf worm maw"
+    term "ability" "turf-maw" "maw out of the turf"
+    verbs "turf-worm-maw" family="turf-worm-maw" {
+        tier 0 "pricked" "grazed"
+        tier 1 "seized" "erupted under" "dragged under"
+        tier 2 "seized" "erupted under" "dragged under"
+        tier 3 "seized" "erupted under" "dragged under"
+        finisher "ran through" "felled"
+    }
+}

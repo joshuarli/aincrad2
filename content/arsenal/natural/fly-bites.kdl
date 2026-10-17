@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The fly bites, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A thousand small mouths on a thousand small flies: each bite itches, and the sum of them is a fighter who cannot see.
+    family "fly-bites" {
+        ability "cloud-bite"
+    }
+
+    // A cloud of small black flies settling on every part of the skin that is bare.
+    ability "cloud-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "fly-bitten" ticks=80
+            }
+        }
+    }
+}
+
+text {
+    term "family" "fly-bites" "fly bites"
+    term "ability" "cloud-bite" "bite of the cloud"
+    verbs "fly-bites" family="fly-bites" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "swarmed over" "stung"
+        tier 2 "bit" "swarmed over" "stung"
+        tier 3 "bit" "swarmed over" "stung"
+        finisher "ran through" "felled"
+    }
+}

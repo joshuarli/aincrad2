@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bustard wings, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy bird's broad wings and legs: it keeps a circle and strikes at what enters it.
+    family "bustard-wings" {
+        ability "display-buffet"
+    }
+
+    // A kick and a beat of the wing at anything inside the puffed circle of the display.
+    ability "display-buffet" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt"
+    }
+}
+
+text {
+    term "family" "bustard-wings" "bustard wings"
+    term "ability" "display-buffet" "buffet inside the display"
+    verbs "bustard-wings" family="bustard-wings" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "buffeted" "kicked" "beat"
+        tier 2 "buffeted" "kicked" "beat"
+        tier 3 "buffeted" "kicked" "beat"
+        finisher "struck down" "felled"
+    }
+}

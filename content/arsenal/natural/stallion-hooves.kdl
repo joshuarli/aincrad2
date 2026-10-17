@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The stallion hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Hooves hard as iron, thrown out behind at a gallop.
+    family "stallion-hooves" {
+        ability "heel-kick"
+        ability "stallion-hooves-break-off"
+    }
+
+    // The hind hooves thrown out low at the front rank's legs as the stallion wheels.
+    ability "heel-kick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="blunt"
+    }
+
+    // The stallion wheels on his hocks and is gone across the plain at a gallop, coming round wide to return from a different side.
+    ability "stallion-hooves-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "stallion-hooves" "stallion hooves"
+    term "ability" "heel-kick" "kick at the heels"
+    term "ability" "stallion-hooves-break-off" "wheel away across the plain"
+    verbs "stallion-hooves" family="stallion-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "kicked" "struck at the legs of" "lashed out at"
+        tier 2 "kicked" "struck at the legs of" "lashed out at"
+        tier 3 "kicked" "struck at the legs of" "lashed out at"
+        finisher "struck down" "felled"
+    }
+}

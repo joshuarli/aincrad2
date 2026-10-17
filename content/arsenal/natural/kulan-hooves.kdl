@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The kulan hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The hooves of the wild ass: it watches until it is closed on, and kicks once.
+    family "kulan-hooves" {
+        ability "single-kick"
+    }
+
+    // One hard kick from the stand-off, and then a bolt.
+    ability "single-kick" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt"
+    }
+}
+
+text {
+    term "family" "kulan-hooves" "kulan hooves"
+    term "ability" "single-kick" "single hard kick"
+    verbs "kulan-hooves" family="kulan-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "kicked" "kicked hard at" "struck"
+        tier 2 "kicked" "kicked hard at" "struck"
+        tier 3 "kicked" "kicked hard at" "struck"
+        finisher "struck down" "felled"
+    }
+}

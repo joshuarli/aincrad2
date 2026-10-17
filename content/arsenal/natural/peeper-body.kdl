@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The peeper body, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A hind-leg leap with the whole small body behind it.
+    family "peeper-body" {
+        ability "peeper-leap"
+    }
+
+    // A frog the size of a fist thrown against a shin with the full weight of its leap.
+    ability "peeper-leap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="blunt"
+    }
+}
+
+text {
+    term "family" "peeper-body" "peeper body"
+    term "ability" "peeper-leap" "peeper leap"
+    verbs "peeper-body" family="peeper-body" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "leapt at" "bumped" "knocked against"
+        tier 2 "leapt at" "bumped" "knocked against"
+        tier 3 "leapt at" "bumped" "knocked against"
+        finisher "struck down" "felled"
+    }
+}

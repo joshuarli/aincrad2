@@ -1,0 +1,15 @@
+// Imported from content cards.
+// A state a pack of cards brought: stiff and slow with cold.
+
+battle {
+    status "chilled" tags="cold" {
+        duration 200
+        modifier stat="fleet" kind="permille" amount=-250 category="cold"
+        modifier stat="wind" kind="permille" amount=-200 category="cold"
+        modifier stat="rate" kind="permille" amount=-60 category="cold"
+    }
+}
+
+text {
+    term "status" "chilled" "stiff and slow with cold"
+}

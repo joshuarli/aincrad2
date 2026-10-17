@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The skua wings, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Long dark wings and a hooked bill: the skua dives at the head of anyone near a nest, and often strikes.
+    family "skua-wings" {
+        ability "skua-strike"
+        ability "skua-wings-break-off"
+    }
+
+    // A hard dive at the head with the wing's bone and the feet thrown forward together.
+    ability "skua-strike" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="blunt"
+    }
+
+    // The skua pulls up off the dive in a long curve and comes round for the head again from the other side.
+    ability "skua-wings-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "skua-wings" "skua wings"
+    term "ability" "skua-strike" "skua strike"
+    term "ability" "skua-wings-break-off" "swing up and round"
+    verbs "skua-wings" family="skua-wings" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "struck" "dived at" "hit"
+        tier 2 "struck" "dived at" "hit"
+        tier 3 "struck" "dived at" "hit"
+        finisher "struck down" "felled"
+    }
+}

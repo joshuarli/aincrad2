@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The moose hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Broad splayed hooves for a soft lake bottom: struck down in the shallows they throw the water, and the cold with it.
+    family "moose-hooves" {
+        ability "water-stamp"
+    }
+
+    // A forehoof brought down on the shallows so that the water goes up into the faces of the party.
+    ability "water-stamp" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="blunt" {
+            on-hit {
+                effect "apply-status" "soaked" ticks=80
+            }
+        }
+    }
+}
+
+text {
+    term "family" "moose-hooves" "moose hooves"
+    term "ability" "water-stamp" "water stamp"
+    verbs "moose-hooves" family="moose-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "stamped" "drove a wave at" "trampled"
+        tier 2 "stamped" "drove a wave at" "trampled"
+        tier 3 "stamped" "drove a wave at" "trampled"
+        finisher "struck down" "felled"
+    }
+}

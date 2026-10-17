@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The worm maw, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A ringed mouth with a ridge of horn inside it, shut on whatever steps over it.
+    family "worm-maw" {
+        ability "floor-maw-seize"
+    }
+
+    // A soft ringed mouth that comes up through the floor and closes on the leg.
+    ability "floor-maw-seize" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "worm-maw" "worm maw"
+    term "ability" "floor-maw-seize" "maw from under the floor"
+    verbs "worm-maw" family="worm-maw" {
+        tier 0 "pricked" "grazed"
+        tier 1 "seized" "dragged down" "clamped"
+        tier 2 "seized" "dragged down" "clamped"
+        tier 3 "seized" "dragged down" "clamped"
+        finisher "ran through" "felled"
+    }
+}

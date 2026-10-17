@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The plank moose hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Huge splayed hooves for a bog: brought down on a plank way they shake the whole length of it.
+    family "plank-moose-hooves" {
+        ability "plank-stamp"
+    }
+
+    // A hoof the size of a plate brought down on the end of a plank so that the plank, and whoever is on it, are tossed.
+    ability "plank-stamp" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "plank-moose-hooves" "plank moose hooves"
+    term "ability" "plank-stamp" "stamp on the plank"
+    verbs "plank-moose-hooves" family="plank-moose-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "stamped" "trampled" "kicked"
+        tier 2 "stamped" "trampled" "kicked"
+        tier 3 "stamped" "trampled" "kicked"
+        finisher "struck down" "felled"
+    }
+}

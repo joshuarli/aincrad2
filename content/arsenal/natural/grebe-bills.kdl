@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The grebe bills, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A short pointed bill on a neck that springs: eight of them make a raft, and a raft makes a rush.
+    family "grebe-bills" {
+        ability "grebe-stab"
+    }
+
+    // A short sharp bill driven in from the water by one of a raft of eight.
+    ability "grebe-stab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "grebe-bills" "grebe bills"
+    term "ability" "grebe-stab" "grebe stab"
+    verbs "grebe-bills" family="grebe-bills" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stabbed" "pecked" "speared"
+        tier 2 "stabbed" "pecked" "speared"
+        tier 3 "stabbed" "pecked" "speared"
+        finisher "ran through" "felled"
+    }
+}

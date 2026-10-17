@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ram horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Horns grown in a curl and a half, thick at the base: a ram strikes with the crown of them, not the points.
+    family "ram-horns" {
+        ability "ram-butt"
+    }
+
+    // A butt with the whole curl of the horn and the weight of the ram behind it.
+    ability "ram-butt" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "ram-horns" "ram horns"
+    term "ability" "ram-butt" "butt of the curled horns"
+    verbs "ram-horns" family="ram-horns" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "butted" "rammed" "battered"
+        tier 2 "butted" "rammed" "battered"
+        tier 3 "butted" "rammed" "battered"
+        finisher "struck down" "felled"
+    }
+}

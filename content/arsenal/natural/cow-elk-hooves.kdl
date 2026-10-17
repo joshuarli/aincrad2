@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The cow elk hooves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Narrow forehooves like blunt chisels, used by a cow to keep a threat from her calf; she stamps rather than kicks, and she never stamps at anything that backs away.
+    family "cow-elk-hooves" {
+        ability "cow-stamp"
+    }
+
+    // A forehoof brought down on the foot or shin of whoever is nearest the calves.
+    ability "cow-stamp" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="blunt"
+    }
+}
+
+text {
+    term "family" "cow-elk-hooves" "cow elk hooves"
+    term "ability" "cow-stamp" "forehoof stamp"
+    verbs "cow-elk-hooves" family="cow-elk-hooves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "stamped on" "struck with a forehoof" "trampled"
+        tier 2 "stamped on" "struck with a forehoof" "trampled"
+        tier 3 "stamped on" "struck with a forehoof" "trampled"
+        finisher "struck down" "felled"
+    }
+}

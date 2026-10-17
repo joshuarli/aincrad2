@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The scorpion sting, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A curved sting on a jointed tail the colour of the rock.
+    family "scorpion-sting" {
+        ability "tuff-sting"
+    }
+
+    // The tail thrown over the back and the sting driven in; the venom is slow.
+    ability "tuff-sting" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+}
+
+text {
+    term "family" "scorpion-sting" "scorpion sting"
+    term "ability" "tuff-sting" "sting from the dust"
+    verbs "scorpion-sting" family="scorpion-sting" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stung" "jabbed" "pricked"
+        tier 2 "stung" "jabbed" "pricked"
+        tier 3 "stung" "jabbed" "pricked"
+        finisher "ran through" "felled"
+    }
+}

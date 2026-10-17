@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The bell cow horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Short upturned horns, one with a bell strapped to the base: the swing of the head rings the herd together.
+    family "bell-cow-horns" {
+        ability "bell-horn-hook"
+    }
+
+    // The belled head thrown sideways, the horn hooked into the first fighter in reach.
+    ability "bell-horn-hook" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="pierce"
+    }
+}
+
+text {
+    term "family" "bell-cow-horns" "bell cow horns"
+    term "ability" "bell-horn-hook" "hook of the belled head"
+    verbs "bell-cow-horns" family="bell-cow-horns" {
+        tier 0 "pricked" "grazed"
+        tier 1 "hooked" "tossed" "butted"
+        tier 2 "hooked" "tossed" "butted"
+        tier 3 "hooked" "tossed" "butted"
+        finisher "ran through" "felled"
+    }
+}

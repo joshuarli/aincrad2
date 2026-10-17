@@ -1,0 +1,46 @@
+// Imported from content cards.
+// The bull fly mouth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Scissoring mouthparts: a bull fly cuts rather than punctures, and the cut keeps seeping.
+    family "bull-fly-mouth" {
+        ability "bleeding-bite"
+        ability "bull-fly-mouth-break-off"
+    }
+
+    // A horsefly's scissoring jaws, opening a bite that bleeds.
+    ability "bleeding-bite" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+    }
+
+    // The fly swerves wide off the planks on a note that rises, and circles twice before it comes back to the same place.
+    ability "bull-fly-mouth-break-off" tags="melee utility edged natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "bull-fly-mouth" "bull fly mouth"
+    term "ability" "bleeding-bite" "bite that opens the skin"
+    term "ability" "bull-fly-mouth-break-off" "swerve off the planks"
+    verbs "bull-fly-mouth" family="bull-fly-mouth" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "bit" "cut" "tore a bite from"
+        tier 2 "bit" "cut" "tore a bite from"
+        tier 3 "bit" "cut" "tore a bite from"
+        finisher "cut down" "felled"
+    }
+}

@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The goat horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Short horns and cloven hooves that grip a column's edge, used coming down from it.
+    family "goat-horns" {
+        ability "column-drop-gore"
+        ability "goat-horns-break-off"
+    }
+
+    // The goat's whole weight dropped from a column top onto a fighter's shoulders, the short horns and the hooves together.
+    ability "column-drop-gore" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The goat bounds from the shoulder it landed on to the nearest column top and is out of reach in two strides.
+    ability "goat-horns-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "goat-horns" "goat horns"
+    term "ability" "column-drop-gore" "drop from the column"
+    term "ability" "goat-horns-break-off" "back up the columns"
+    verbs "goat-horns" family="goat-horns" {
+        tier 0 "pricked" "grazed"
+        tier 1 "gored" "dropped onto" "kicked down"
+        tier 2 "gored" "dropped onto" "kicked down"
+        tier 3 "gored" "dropped onto" "kicked down"
+        finisher "ran through" "felled"
+    }
+}

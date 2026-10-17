@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The starved bear paws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Heavy paws on an animal that has not eaten since the den: used for the pack on a fighter's back.
+    family "starved-bear-paws" {
+        ability "starved-swat"
+    }
+
+    // A swat from a bear too thin to waste strength, aimed at the pack and not at the person.
+    ability "starved-swat" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 channel="slash"
+    }
+}
+
+text {
+    term "family" "starved-bear-paws" "starved bear paws"
+    term "ability" "starved-swat" "starved swat"
+    verbs "starved-bear-paws" family="starved-bear-paws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "swatted" "clawed" "knocked down"
+        tier 2 "swatted" "clawed" "knocked down"
+        tier 3 "swatted" "clawed" "knocked down"
+        finisher "cut down" "felled"
+    }
+}

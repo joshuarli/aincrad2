@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The raven bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A stout black bill that can open a carcass; it is used on the weak, the wounded and the fallen.
+    family "raven-bill" {
+        ability "bill-stab"
+    }
+
+    // The heavy black bill driven in at the eyes or an open wound.
+    ability "bill-stab" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="pierce"
+    }
+}
+
+text {
+    term "family" "raven-bill" "raven bill"
+    term "ability" "bill-stab" "stab of the heavy bill"
+    verbs "raven-bill" family="raven-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stabbed" "pecked at" "drove its bill into"
+        tier 2 "stabbed" "pecked at" "drove its bill into"
+        tier 3 "stabbed" "pecked at" "drove its bill into"
+        finisher "ran through" "felled"
+    }
+}

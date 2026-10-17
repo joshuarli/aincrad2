@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The pitcher leaves, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Leaves lined with a glue that holds a fly and a foot alike.
+    family "pitcher-leaves" {
+        ability "sticky-leaf-slap"
+    }
+
+    // A sticky leaf folded round a boot that stepped on the mat.
+    ability "sticky-leaf-slap" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="blunt"
+    }
+}
+
+text {
+    term "family" "pitcher-leaves" "pitcher leaves"
+    term "ability" "sticky-leaf-slap" "slap of the sticky leaf"
+    verbs "pitcher-leaves" family="pitcher-leaves" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "held" "slapped onto" "caught"
+        tier 2 "held" "slapped onto" "caught"
+        tier 3 "held" "slapped onto" "caught"
+        finisher "struck down" "felled"
+    }
+}

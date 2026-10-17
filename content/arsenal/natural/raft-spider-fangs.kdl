@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The raft spider fangs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Fangs on a long-legged spider that hunts on the surface film.
+    family "raft-spider-fangs" {
+        ability "water-surface-bite"
+        ability "raft-spider-fangs-break-off"
+    }
+
+    // A fast bite from a spider that runs on the water's surface.
+    ability "water-surface-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The spider skates away across the black water, sits on a leaf, and comes back along another line.
+    ability "raft-spider-fangs-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "raft-spider-fangs" "raft spider fangs"
+    term "ability" "water-surface-bite" "bite off the water"
+    term "ability" "raft-spider-fangs-break-off" "skate across the pool"
+    verbs "raft-spider-fangs" family="raft-spider-fangs" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "darted at" "struck"
+        tier 2 "bit" "darted at" "struck"
+        tier 3 "bit" "darted at" "struck"
+        finisher "ran through" "felled"
+    }
+}

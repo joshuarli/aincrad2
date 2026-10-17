@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The turf stings, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A short barbed sting on a thick-waisted ground wasp.
+    family "turf-stings" {
+        ability "ground-sting"
+    }
+
+    // Forty stings at once from the hole a hoof has just broken, into rider and horse alike.
+    ability "ground-sting" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "turf-stings" "turf stings"
+    term "ability" "ground-sting" "ground sting"
+    verbs "turf-stings" family="turf-stings" {
+        tier 0 "pricked" "grazed"
+        tier 1 "stung" "jabbed" "drove a sting into"
+        tier 2 "stung" "jabbed" "drove a sting into"
+        tier 3 "stung" "jabbed" "drove a sting into"
+        finisher "ran through" "felled"
+    }
+}

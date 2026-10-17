@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The crab pincer, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A big edged pincer that cuts reed root like a pair of shears: it goes through a root and a boot alike.
+    family "crab-pincer" {
+        ability "root-cutting-pincer"
+    }
+
+    // A pincer that cuts reed root thrust up through the island floor and shut on a leg.
+    ability "root-cutting-pincer" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "crab-pincer" "crab pincer"
+    term "ability" "root-cutting-pincer" "root-cutting pincer"
+    verbs "crab-pincer" family="crab-pincer" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "cut" "snipped" "sheared"
+        tier 2 "cut" "snipped" "sheared"
+        tier 3 "cut" "snipped" "sheared"
+        finisher "cut down" "felled"
+    }
+}

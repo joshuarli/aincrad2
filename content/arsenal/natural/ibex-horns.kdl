@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ibex horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Scimitar horns half the length of the buck: swept sideways along a ledge they take a fighter toward the drop.
+    family "ibex-horns" {
+        ability "ledge-rake"
+    }
+
+    // A long scimitar horn swept along the ledge at knee height.
+    ability "ledge-rake" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "ibex-horns" "ibex horns"
+    term "ability" "ledge-rake" "rake along the ledge"
+    verbs "ibex-horns" family="ibex-horns" {
+        tier 0 "pricked" "grazed"
+        tier 1 "raked" "swept" "hooked off the ledge"
+        tier 2 "raked" "swept" "hooked off the ledge"
+        tier 3 "raked" "swept" "hooked off the ledge"
+        finisher "ran through" "felled"
+    }
+}

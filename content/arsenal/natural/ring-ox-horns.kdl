@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The ring ox horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Heavy horns with a broad boss: the ox holds a ring with them and faces out.
+    family "ring-ox-horns" {
+        ability "ring-thrust"
+    }
+
+    // Horns lowered outward from the ring and thrust into the first fighter to come near.
+    ability "ring-thrust" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="pierce"
+    }
+}
+
+text {
+    term "family" "ring-ox-horns" "ring ox horns"
+    term "ability" "ring-thrust" "thrust from the ring"
+    verbs "ring-ox-horns" family="ring-ox-horns" {
+        tier 0 "pricked" "grazed"
+        tier 1 "thrust at" "gored" "butted"
+        tier 2 "thrust at" "gored" "butted"
+        tier 3 "thrust at" "gored" "butted"
+        finisher "ran through" "felled"
+    }
+}

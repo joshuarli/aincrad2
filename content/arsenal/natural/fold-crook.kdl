@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The fold crook, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A crook of ash as tall as a hut with a hook the size of a man's chest: it hauls a sheep out of a ditch and a man off his feet.
+    family "fold-crook" {
+        ability "crook-hook"
+        ability "fold-crook-break-off"
+    }
+
+    // The hooked end of a long crook put round the fighter's ankle or belt and hauled.
+    ability "crook-hook" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="blunt"
+    }
+
+    // The giant steps back behind the low wall of the fold, sets the crook crosswise on it, and does not come out again until he must.
+    ability "fold-crook-break-off" tags="melee utility blunt natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "fold-crook" "fold crook"
+    term "ability" "crook-hook" "hook of the crook"
+    term "ability" "fold-crook-break-off" "back behind the fold wall"
+    verbs "fold-crook" family="fold-crook" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "hooked" "pulled down" "dragged"
+        tier 2 "hooked" "pulled down" "dragged"
+        tier 3 "hooked" "pulled down" "dragged"
+        finisher "struck down" "felled"
+    }
+}

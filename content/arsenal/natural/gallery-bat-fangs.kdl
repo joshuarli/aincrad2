@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The gallery bat fangs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Needle teeth in a face made for a swerve: the bite is a pass.
+    family "gallery-bat-fangs" {
+        ability "swerving-bite"
+        ability "gallery-bat-fangs-break-off"
+    }
+
+    // A bite taken on a swerve and let go of in the same movement.
+    ability "swerving-bite" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The bat wheels out over the drop of the rim face and is a dark shape against the light, no more.
+    ability "gallery-bat-fangs-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "gallery-bat-fangs" "gallery bat fangs"
+    term "ability" "swerving-bite" "swerving bite"
+    term "ability" "gallery-bat-fangs-break-off" "out over the drop"
+    verbs "gallery-bat-fangs" family="gallery-bat-fangs" {
+        tier 0 "pricked" "grazed"
+        tier 1 "bit" "nipped" "fastened on"
+        tier 2 "bit" "nipped" "fastened on"
+        tier 3 "bit" "nipped" "fastened on"
+        finisher "ran through" "felled"
+    }
+}

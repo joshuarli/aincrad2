@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The terrapin head, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A hooked beak on a neck that folds under a domed shell and comes out like a spring.
+    family "terrapin-head" {
+        ability "sill-strike"
+    }
+
+    // The long neck shot out from under the shell at whoever steps onto the sill stone.
+    ability "sill-strike" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=11 resolve=2 recovery=20
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1050 channel="pierce"
+    }
+}
+
+text {
+    term "family" "terrapin-head" "terrapin head"
+    term "ability" "sill-strike" "head from under the shell"
+    verbs "terrapin-head" family="terrapin-head" {
+        tier 0 "pricked" "grazed"
+        tier 1 "struck" "snapped at" "bit"
+        tier 2 "struck" "snapped at" "bit"
+        tier 3 "struck" "snapped at" "bit"
+        finisher "ran through" "felled"
+    }
+}

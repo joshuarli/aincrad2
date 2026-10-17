@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The fold dog teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Teeth used on a flock for turning, and on a person for the same.
+    family "fold-dog-teeth" {
+        ability "turning-nip"
+        ability "fold-dog-teeth-break-off"
+    }
+
+    // A nip at the heel or calf to turn a fighter toward the wall.
+    ability "turning-nip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The dog drops its head, circles out wide of the party and comes round on the other side.
+    ability "fold-dog-teeth-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "fold-dog-teeth" "fold dog teeth"
+    term "ability" "turning-nip" "turning nip"
+    term "ability" "fold-dog-teeth-break-off" "circle out and round"
+    verbs "fold-dog-teeth" family="fold-dog-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "nipped" "snapped at" "bit at the heels of"
+        tier 2 "nipped" "snapped at" "bit at the heels of"
+        tier 3 "nipped" "snapped at" "bit at the heels of"
+        finisher "ran through" "felled"
+    }
+}

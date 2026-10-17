@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The snowbank lynx claws, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Furred feet that carry a lynx on snow, with claws that stay in what they take.
+    family "snowbank-lynx-claws" {
+        ability "drift-pounce-claws"
+    }
+
+    // A pounce out of a drift, the claws sunk in at the shoulder blades and held.
+    ability "drift-pounce-claws" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=3 channel="slash"
+    }
+}
+
+text {
+    term "family" "snowbank-lynx-claws" "snowbank lynx claws"
+    term "ability" "drift-pounce-claws" "claws out of the drift"
+    verbs "snowbank-lynx-claws" family="snowbank-lynx-claws" {
+        tier 0 "nicked" "grazed" "scored"
+        tier 1 "clawed" "pounced on" "dug into"
+        tier 2 "clawed" "pounced on" "dug into"
+        tier 3 "clawed" "pounced on" "dug into"
+        finisher "cut down" "felled"
+    }
+}

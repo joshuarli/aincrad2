@@ -1,0 +1,15 @@
+// Imported from content cards.
+// A state a pack of cards brought: tarred to the knee.
+
+battle {
+    status "tarred" tags="tar" {
+        duration 160
+        modifier stat="fleet" kind="permille" amount=-300 category="tar"
+        modifier stat="footing" kind="permille" amount=-150 category="tar"
+        modifier stat="evasion" kind="permille" amount=-100 category="tar"
+    }
+}
+
+text {
+    term "status" "tarred" "tarred to the knee"
+}

@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The salmon bodies, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy muscled body thrown up a weir on its tail: it wounds nothing and takes the feet from anyone in its way.
+    family "salmon-bodies" {
+        ability "weir-thrash"
+    }
+
+    // A fish the length of a man's leg flung up the weir into a fighter's knees.
+    ability "weir-thrash" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "salmon-bodies" "salmon bodies"
+    term "ability" "weir-thrash" "thrash up the weir"
+    verbs "salmon-bodies" family="salmon-bodies" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "thrashed into" "knocked down" "slammed"
+        tier 2 "thrashed into" "knocked down" "slammed"
+        tier 3 "thrashed into" "knocked down" "slammed"
+        finisher "struck down" "felled"
+    }
+}

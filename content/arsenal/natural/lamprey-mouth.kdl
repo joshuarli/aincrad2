@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The lamprey mouth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A round mouth with no jaws and a tongue like a file, fastened to a leg in the race and worked until the skin gives.
+    family "lamprey-mouth" {
+        ability "round-mouth-rasp"
+    }
+
+    // The ring of teeth fastened on a leg in the race and worked back and forth.
+    ability "round-mouth-rasp" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=7 resolve=2 recovery=12
+        cost stamina=4
+        overdraw
+        selector "enemy"
+        effect "damage" scale=800 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=60
+            }
+        }
+    }
+}
+
+text {
+    term "family" "lamprey-mouth" "lamprey mouth"
+    term "ability" "round-mouth-rasp" "round-mouth rasp"
+    verbs "lamprey-mouth" family="lamprey-mouth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "rasped" "fastened on" "clung to"
+        tier 2 "rasped" "fastened on" "clung to"
+        tier 3 "rasped" "fastened on" "clung to"
+        finisher "ran through" "felled"
+    }
+}

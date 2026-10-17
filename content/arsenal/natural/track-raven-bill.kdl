@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The track raven bill, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A heavy black bill; the voice behind it carries farther than the bill reaches.
+    family "track-raven-bill" {
+        ability "trail-peck"
+        ability "track-raven-bill-break-off"
+    }
+
+    // A dive at the face with the heavy bill, and a croak that tells the wolves.
+    ability "trail-peck" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The raven rises on the cold air to a height where it is a mark on the sky, and croaks at the next turn of the trail.
+    ability "track-raven-bill-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "track-raven-bill" "track raven bill"
+    term "ability" "trail-peck" "peck from above"
+    term "ability" "track-raven-bill-break-off" "up above the trail"
+    verbs "track-raven-bill" family="track-raven-bill" {
+        tier 0 "pricked" "grazed"
+        tier 1 "pecked" "stabbed at" "dived at"
+        tier 2 "pecked" "stabbed at" "dived at"
+        tier 3 "pecked" "stabbed at" "dived at"
+        finisher "ran through" "felled"
+    }
+}
