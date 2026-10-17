@@ -15,8 +15,8 @@ floor 1's and floor 10's codex: a thing's source, look and use, true of that thi
 
 ## Tools
 
-Binaries are prebuilt in `/Users/josh/d/aincrad2/.work/bin` (`a2-cards`, `a2-cardinal`); set
-`A2_BIN=/Users/josh/d/aincrad2/.work/bin` for `scripts/floor-check.sh <n>` from a worktree. A content lane runs no
+Binaries are prebuilt in `/Users/josh/d/aincrad2/.work/bin-new` (`a2-cards`, `a2-cardinal`); set
+`A2_BIN=/Users/josh/d/aincrad2/.work/bin-new` for `scripts/floor-check.sh <n>` from a worktree. A content lane runs no
 cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
 
 ## What the pilot found (apply it)
@@ -24,14 +24,15 @@ cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
 1. **Counts are the ladder's.** The checker asks for exact counts: the stratum's volume of ordinary creatures, six
    open zones and the boss-room zone, four remedies of four kinds, two field tools, three tower levels, the dwellings
    with their beds. `a2-cards pack-prompt --floors <n>-<n>` prints them.
-2. **Encounter groups are at most four.** A card that says more is wrong; crowds are made inside a creature (a swarm
+2. **Encounter groups are at most four,** and the check refuses a creature card whose `group_max` is above 4; a boss's field-boss `raid-min-size` is 1 and the floor boss's 3 (the importer writes both); crowds are made inside a creature (a swarm
    body) or by a boss's adds.
 3. **Doctrines reach only some moves.** A doctrine names the tags basic, skill, heavy and area; moves of kind
    defensive, mobility or utility never fire under them, and a heavy move is unreachable under bold, skilled, cautious,
    wolf-pack, vanguard or captain. Write every signature move as skill, heavy or area matched to the creature's
    doctrine, with rests so the second move comes out, and read `docs/battle/AUTHORING.md`, 'Writing moves a doctrine
    can use'.
-4. **No `resists` or `weak_to` on a card.** The battle pack has no field for them; the check refuses them. A weakness
+4. **No `resists`, `weak_to` or `disables` on a card.** A breakable part's `disables` is refused too: breaking a part takes everything its equipment grants, and the book and codex must say only that.
+   **No `resists` or `weak_to` on a card.** The battle pack has no field for them; the check refuses them. A weakness
    is a `hide` with nothing against that kind of harm.
 5. **A new cue is named for the creature** unless the tree or the shared part defines it.
 6. **Order.** Hand files first (`town.kdl` with a road between settlements, `items.kdl` with the house dish and drink
@@ -56,8 +57,9 @@ cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
 12. **A boss's cadence is its cooldowns.** A heavy that should come after n light moves needs a cooldown of about the
     heavy's total ticks plus (n - 1) light cycles. Work it out for each boss from the move lengths; the book's 'two
     strokes and the third' must be what the numbers do.
-13. **`breakable.disables` is only validated, never written.** Breaking a part removes everything the equipment on that
-    part grants. Say in the book and the codex only what that does, or split the weapon.
+13. **`breakable.disables` is refused** on floors above 10. Breaking a part removes everything the equipment on that
+    part grants; say in the book and the codex only what that does, or split the weapon. The import also notes each
+    creature whose own move a shared family move outranks ("comes out second under the doctrine"): read those notes.
 14. **Review lines for the reviewer:** no sentence shared across codex entries (a five-word-gram duplicate scan is
     fast); do not claim a recipe, use or custom a book does not teach; a hide, not `resists`, carries a weakness; a
     creature's hated taste is not something its own floor is carpeted in.
