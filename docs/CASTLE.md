@@ -375,7 +375,7 @@ People have climbed this castle before, in the world's own telling: a company of
 nine, long enough ago that what they planted is old. They went up floor by floor.
 They did not come back down, and they did not all go to the top.
 
-**One of them stopped in each stratum.** Not killed: stopped. The country suited
+**One of them stopped in each stratum below the Crown.** Not killed: stopped. The country suited
 them, or they were tired, or someone there needed a thing done, and they let the
 others go on. Each spent the rest of a life on one floor doing something ordinary,
 and what they did is still part of how that floor lives.
@@ -390,9 +390,15 @@ and what they did is still part of how that floor lives.
 | Iron and Ice | 60 | the old soldier, who went to the hot springs for bad knees and never left |
 | Old Works | 62 | the mason, who mended one arch; it is the only one still carrying water |
 | Last Charted | 72 | the healer, who stayed with a village under the smoking hill |
-| Islands | 86 | the eighth, who sat down under the oldest trees in the castle |
+| Islands | 86 | the last of them, who went on alone from floor 72 and sat down under the oldest trees in the castle |
 
-The ninth went on alone. Nobody below knows how far.
+The nine are counted as the fountain of floor 1 carves them, front to back, and the
+boatwright is the ninth because he walked last; a place in the line is not the order of
+stopping, and nobody else is numbered. Eight stop by floor 72, which leaves one walker, and
+that one went on alone and stopped on floor 86, where nobody below knows it. Nine stoppers in
+nine strata make a company of nine and no tenth person. From floor 87 the floors tell of a
+single walker who came through, each in the trade of its own household, and no book above
+floor 86 confirms it.
 
 **Every floor has one trace of their passing, and only one.** A statue of however
 many were left by then, with a face or two worn off. A waystone. A bridge they
@@ -419,7 +425,8 @@ castle remembers of a person is what they did after they stopped.
 The elves were here for it. Where a floor has elves, one of them may speak of the
 company as someone who met them, and thinks of it as recent.
 
-What the Crown holds of them is left to the books of the last stratum.
+What the Crown holds of them is those tellings and nothing more: nine places kept and never filled, and a worn step
+([floors/91-100-stratum.md](floors/91-100-stratum.md) section 5).
 
 ## 9. What makes it beautiful
 
@@ -519,9 +526,9 @@ have nothing in the source and are ours.
    floor's own day of the year lives in its book and its moments, and nothing in the world
    marks it.
 3. **Themes marked †** are from memory of the source and unchecked.
-4. **The First Company's count.** Section 8 has one stopper in each of nine strata and says
-   the ninth went on alone, which is ten people for a company of nine; the built books also
-   call the boatwright of floor 7 the ninth. The spine reads the last stopper, on floor 86,
-   as the one who went on alone and sat down where nobody below knows it, so the count is
-   one from floor 73 to floor 86 and the traces on floors 87 to 100 are the floors' own
-   tellings. Settle it before the Crown's books are written.
+4. **The First Company's count** (settled). Nine walk, counted front to back as the fountain of floor 1
+   carves them, so the boatwright is the ninth. One stops in each of the nine strata below the Crown, on floors
+   7, 13, 22, 39, 47, 60, 62, 72 and 86; the last is the one who went on alone from floor 73. The figures that climbed
+   on are nine through floor 6, then eight, seven, six, five, four, three and two as each stops, one from floor 72
+   and none from floor 86. The spine's cell for floor 86 reads 1, the figure its trace shows, and floors 87 to 100
+   are the floors' own tellings of one walker, as told.
