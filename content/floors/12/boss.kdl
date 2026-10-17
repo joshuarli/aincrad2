@@ -189,7 +189,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "the-hall-hob-billhook" slot="main-hand" integrity=100 {
+    equipment "the-hall-hob-billhook" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="billhook" power=6 channel="slash" penetration=160 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-48
         grants "the-hall-hob-door-hook"
