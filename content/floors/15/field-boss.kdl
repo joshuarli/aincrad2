@@ -19,9 +19,9 @@ world {
         xp 2700
         col 58790
         raid-min-level 16
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Live Lines" hp=1485
-        phase 2 below-hp=450 pattern="The Dropped Web" hp=1215
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Live Lines" hp=463
+        phase 2 below-hp=450 pattern="The Dropped Web" hp=379
     }
 }
 
@@ -148,10 +148,10 @@ battle {
         attribute "experience" 16
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3515
-        scale "blood" 2636
-        scale "shock" 1757
-        scale "poise" 1757
+        scale "vitality" 1097
+        scale "blood" 822
+        scale "shock" 548
+        scale "poise" 548
         natural "the-gorse-weaver-thorn-lines"
         natural "the-gorse-weaver-fangs"
         natural "the-gorse-weaver-hide"

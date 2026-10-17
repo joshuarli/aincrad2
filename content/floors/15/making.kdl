@@ -14,6 +14,7 @@ recipe "copper-posset" {
     ingredient-of "sweet" 1
     ingredient-of "grain" 2
     fuel "wood" 1
+    in-book "Bells, Bran and Honey"
 }
 
 recipe "tormentil-sting-salve" {
@@ -26,6 +27,7 @@ recipe "tormentil-sting-salve" {
     ingredient-of "greens" 1
     ingredient-of "sweet" 1
     fuel "wood" 1
+    in-book "Bells, Bran and Honey"
 }
 
 recipe "sphagnum-dressing" {
@@ -37,6 +39,7 @@ recipe "sphagnum-dressing" {
     minutes 50
     ingredient-of "greens" 2
     fuel "fibre" 4
+    in-book "A Hide the Colour of the Pan"
 }
 
 recipe "keepers-eye-wash" {
@@ -48,6 +51,7 @@ recipe "keepers-eye-wash" {
     minutes 40
     ingredient-of "greens" 2
     fuel "wood" 1
+    in-book "Bells, Bran and Honey"
 }
 
 recipe "skep-smoke-pot" {
@@ -60,6 +64,7 @@ recipe "skep-smoke-pot" {
     ingredient-of "greens" 1
     fuel "fibre" 4
     part "pot" 1
+    in-book "Bells, Bran and Honey"
 }
 
 recipe "ling-rope-net" {
@@ -71,5 +76,166 @@ recipe "ling-rope-net" {
     minutes 90
     fuel "fibre" 8
     fuel "metal" 2
+    in-book "A Hide the Colour of the Pan"
+}
+
+recipe "make-juniper-stave" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Juniper Stave" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-skep-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Skep Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-sod-hoe" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Sod Hoe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-furze-hook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Furze Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-hind-spear" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Hind Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-pan-stone-mace" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Pan-Stone Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-ling-sickle" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Ling Sickle" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-stairhead-sword" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Stairhead Sword" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 649
+    fuel "bone" 107
+    part "grip" 1
+    in-book "Thin Steel and Pan-Stone"
+}
+
+recipe "make-tormentil-tanned-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tormentil-Tanned Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "A Hide the Colour of the Pan"
+}
+
+recipe "make-hind-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Hind-Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "A Hide the Colour of the Pan"
+}
+
+pages "A Hide the Colour of the Pan" {
+    teaches "sphagnum-dressing"
+    teaches "ling-rope-net"
+    teaches "make-tormentil-tanned-sleeves"
+    teaches "make-hind-hide-gaiters"
+}
+
+pages "Bells, Bran and Honey" {
+    teaches "copper-posset"
+    teaches "tormentil-sting-salve"
+    teaches "keepers-eye-wash"
+    teaches "skep-smoke-pot"
+}
+
+pages "Thin Steel and Pan-Stone" {
+    teaches "make-juniper-stave"
+    teaches "make-skep-knife"
+    teaches "make-sod-hoe"
+    teaches "make-furze-hook"
+    teaches "make-hind-spear"
+    teaches "make-pan-stone-mace"
+    teaches "make-ling-sickle"
+    teaches "make-stairhead-sword"
 }
 
