@@ -206,6 +206,7 @@ town.kdl dwellings.kdl lodgings.kdl workshop.kdl making.kdl shelf.kdl waters.kdl
 - 2026-10-16: a commit `begin` landed on `ascent-content` before G0 and holds the planning docs; kept, history is not rewritten.
 - 2026-10-16: SPN-1 read CASTLE §8's nine stoppers plus the one who went on as one more than nine; it counts one figure left from floor 73 to 86 and "1, as told" above; CASTLE §12 item 4 records it. The Crown lane settles it (Decisions), the spine stands.
 - 2026-10-16: floor 88 is "the Salar" in the spine because "Salt" is an item name already.
+- 2026-10-17: the Crown lane (book 100) settled the company: nine stoppers and no tenth; "the ninth" of the Decisions is read as the last to stop, the one who went on alone and sat down on 86, since the fountain's ninth is the boatwright of 7. Floor 100 has no household and no teller, so its trace has no telling; floor 100's boss is the Usher, a made keeper that holds no account of anyone, drops only its own iron, and starts or ends no chain. The spine's stale note above 86 was corrected.
 
 ## Campaign log
 
