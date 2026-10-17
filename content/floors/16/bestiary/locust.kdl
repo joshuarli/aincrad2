@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the rest has nothing to settle on.
+    // Whoever it lands on fights half blind until a companion shakes him clear, so keep a second fighter beside anyone at the front. Strike the front of the cloud, the part that leads the way, and with it broken the swarm is blind.
     species "locust" body="swarm" doctrine="lurk" bulk=500 tags="insect swarm swarm" mirrors-monster="Locust" {
         attribute "might" 8
         attribute "agility" 15
