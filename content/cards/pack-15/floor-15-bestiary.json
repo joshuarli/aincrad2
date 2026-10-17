@@ -1,0 +1,3206 @@
+{
+  "part": "floor-15-bestiary",
+  "cards": [
+    {
+      "card": "move",
+      "id": "skep-wasp-door-pour",
+      "name": "door pour",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skep-wasp-door-darkening",
+          "looks_like": "the low door of the skep going dark as the hum drops",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "skep-wasp-column-forming",
+          "looks_like": "the hive drawing itself into a column in the mouth of the door",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "skep-wasp-column-leaning",
+          "looks_like": "the column leaning out of the door toward one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "poured over",
+        "stung through",
+        "swarmed"
+      ],
+      "description": "The low door of the skep goes dark and six wasps pour out of it as a single stroke, a column as wide as the door, and every one of them is on the same fighter before the first has struck."
+    },
+    {
+      "card": "move",
+      "id": "skep-wasp-hive-sting",
+      "name": "hive sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "stung",
+        "jabbed",
+        "ringed"
+      ],
+      "description": "Off its door the hive hangs in a brown skein and stings the nearest fighter from every side at once, so that the blow is the whole hive's and not one wasp's."
+    },
+    {
+      "card": "move",
+      "id": "heath-hornet-wind-up-sting",
+      "name": "wind-up sting",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 2,
+      "startup": 34,
+      "active": 2,
+      "recovery": 38,
+      "stamina": 18,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-hornet-note-dropping",
+          "looks_like": "its note dropping a full tone as it rises over the gorse",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "heath-hornet-abdomen-curling",
+          "looks_like": "the long abdomen curling under it",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "heath-hornet-hanging-over-one-fighter",
+          "looks_like": "it hanging motionless over a single fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove into",
+        "speared",
+        "stabbed down on"
+      ],
+      "description": "It rises over the gorse with its note falling and hangs a long breath above the weakest fighter within reach, then brings the whole barb down in one slow stroke whose length is all in the wind-up."
+    },
+    {
+      "card": "move",
+      "id": "heath-hornet-needle-prick",
+      "name": "needle prick",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 6,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "pricked",
+        "darted at",
+        "needled"
+      ],
+      "description": "Between its slow strokes it darts in and out at whatever the party has left open, an eye-slit, a wrist or a buckle, and is hanging out of reach again before a blade is up."
+    },
+    {
+      "card": "move",
+      "id": "stone-adder-flat-lunge",
+      "name": "flat lunge",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2800,
+      "accuracy": 2,
+      "startup": 32,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-adder-body-flattening",
+          "looks_like": "the body flattening against the stone until it is as broad as a hand",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "stone-adder-hiss-climbing",
+          "looks_like": "a long hiss climbing in its throat",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "stone-adder-head-drawn-back",
+          "looks_like": "the head drawn back in an S above the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "lunged at",
+        "bit deep into"
+      ],
+      "description": "It flattens on the sunward face of its stone and hisses for as long as it is let: whoever stays where he is, short of the stone, is not bitten, and whoever steps inside the S of its neck is struck at full length."
+    },
+    {
+      "card": "move",
+      "id": "stone-adder-follow-bite",
+      "name": "follow bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stone-adder-neck-still-in-its-s",
+          "looks_like": "the neck still standing in its S after the first strike",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit again",
+        "stabbed at"
+      ],
+      "description": "Before the fighter has drawn off it bites again out of the same S, so quick that the two strokes are one pass of the head."
+    },
+    {
+      "card": "move",
+      "id": "heath-coiler-arm-binding-coil",
+      "name": "arm-binding coil",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 2,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "constricted",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 850
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-coiler-ling-bending",
+          "looks_like": "the ling bending in a slow ring round a fighter's feet",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "heath-coiler-body-looping",
+          "looks_like": "a smooth grey body looping up the fighter's side",
+          "specificity": 2
+        },
+        {
+          "at": 26,
+          "cue": "heath-coiler-coil-closing-on-the-arms",
+          "looks_like": "a coil closing across the fighter's upper arms",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "coiled round",
+        "bound",
+        "wrapped"
+      ],
+      "description": "The coil comes up out of the ling slowly enough to be seen the whole way and takes a fighter across the arms, pinning both to his sides before it tightens; it has no use for a fang and has never wanted one."
+    },
+    {
+      "card": "move",
+      "id": "heath-coiler-slow-squeeze",
+      "name": "slow squeeze",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "blunt",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 6,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 140
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "squeezed",
+        "tightened on",
+        "crushed"
+      ],
+      "description": "With the coil home it draws tighter by an inch at each breath the fighter takes, and the breath goes out of him first."
+    },
+    {
+      "card": "move",
+      "id": "burn-hawk-long-stoop",
+      "name": "long stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3600,
+      "accuracy": -2,
+      "startup": 36,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "burn-hawk-climbing-out-of-sight",
+          "looks_like": "the hawk climbing until it is lost against the sooted stripes of the roof",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "burn-hawk-wings-closing",
+          "looks_like": "its wings closing to its sides, far up",
+          "specificity": 2
+        },
+        {
+          "at": 30,
+          "cue": "burn-hawk-shadow-racing",
+          "looks_like": "its shadow racing out across the ground ahead of it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "came down on",
+        "struck from above"
+      ],
+      "description": "Out of the brown light of the roof it comes down in one long fall with its talons together, and what it lands on is struck nearly to the ground; then it is on the heath where it landed, wings half spread, for a long count before it can rise."
+    },
+    {
+      "card": "move",
+      "id": "burn-hawk-ground-rake",
+      "name": "ground rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "slash",
+      "damage": 1000,
+      "accuracy": 0,
+      "startup": 9,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 5,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed",
+        "hopped at"
+      ],
+      "description": "With its stoop spent it fights on foot, raking with one talon and hopping clear, and a hawk on foot is clumsy at everything it does."
+    },
+    {
+      "card": "move",
+      "id": "heath-harrier-feint-dive",
+      "name": "feint dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "drain",
+          "gauge": "poise",
+          "amount": 120
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-harrier-wings-folding",
+          "looks_like": "the long wings folding as it quarters low over the ling",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "heath-harrier-line-dropping-on-one-fighter",
+          "looks_like": "its line of flight dropping onto one fighter",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swooped at",
+        "dived at",
+        "stooped short of"
+      ],
+      "description": "It folds its wings and drops on one fighter in a dive that ends a yard short, and whoever flinched from it has given up his footing for nothing."
+    },
+    {
+      "card": "move",
+      "id": "heath-harrier-next-fighter-strike",
+      "name": "next-fighter strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1600,
+      "accuracy": 4,
+      "startup": 16,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 12,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-harrier-wings-folding",
+          "looks_like": "the long wings folding as it quarters low over the ling",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "heath-harrier-turning-hard-aside",
+          "looks_like": "the dive checked and the body turned hard to the next fighter in the line",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "heath-harrier-feint-dive",
+      "verbs": [
+        "raked",
+        "struck from the side",
+        "clawed"
+      ],
+      "description": "The same fall as the feint, held to the last stride, and then the harrier turns in the air and rakes the fighter who is standing next to the one it dived at."
+    },
+    {
+      "card": "move",
+      "id": "cinder-crow-ember-peck",
+      "name": "ember peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 4,
+      "startup": 10,
+      "active": 1,
+      "recovery": 22,
+      "stamina": 9,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-crow-head-cocking-at-the-hurt",
+          "looks_like": "the black head cocking at a fighter's hurt side",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "pecked",
+        "picked at",
+        "jabbed"
+      ],
+      "description": "It comes in sideways on the fighter who is burning, burned or limping and pecks once at the place the hurt is, then hops back out of reach of the rest."
+    },
+    {
+      "card": "move",
+      "id": "cinder-crow-eye-take",
+      "name": "eye take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "cinder-crow-sidling-in",
+          "looks_like": "the crow sidling in with its wings half open",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "cinder-crow-beak-lined-on-the-face",
+          "looks_like": "its beak lined up on a fighter's face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stabbed at",
+        "speared",
+        "struck at the eyes of"
+      ],
+      "description": "When a fighter is down on one knee it goes for the eyes with its whole weight behind the beak, and has what it can take before the others have turned."
+    },
+    {
+      "card": "move",
+      "id": "funnel-spider-ankle-strike",
+      "name": "ankle strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 22,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "funnel-spider-stems-shivering",
+          "looks_like": "the heather stems shivering in a ring round a silk mouth",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "funnel-spider-silk-mouth-dimpling",
+          "looks_like": "the silk mouth dimpling as something rises under it",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck at the ankle",
+        "fanged",
+        "bit up at"
+      ],
+      "description": "It strikes straight up from the foot of the ling at an ankle that has gone past its funnel, and the fangs go in above the boot."
+    },
+    {
+      "card": "move",
+      "id": "funnel-spider-nip-and-drop",
+      "name": "nip and drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 18,
+      "stamina": 8,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 80,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "nipped",
+        "snapped at",
+        "bit and dropped"
+      ],
+      "description": "It snaps once at the ankle that has stepped past, and is down the silk throat of its funnel again before the foot has come down."
+    },
+    {
+      "card": "move",
+      "id": "heather-spider-round-the-front",
+      "name": "round the front",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heather-spider-legs-lifting-like-petals",
+          "looks_like": "the legs lifting like petals round the body",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "heather-spider-running-sideways",
+          "looks_like": "a run along the front of the rank, sideways and low among the ling",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from behind",
+        "fanged",
+        "bit in the neck"
+      ],
+      "description": "It leaves its bell and runs sideways the whole width of the front rank, so low among the ling that the front rank never sees it pass, and bites the fighter at the back in the neck."
+    },
+    {
+      "card": "move",
+      "id": "heather-spider-bell-bite",
+      "name": "bell bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 6,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": true,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "pounced on",
+        "fanged"
+      ],
+      "description": "A fighter who bends to a bell of heather for a coal or a flower finds the bell has fangs, and the spider is back among the petals with its legs raised before he has pulled away."
+    },
+    {
+      "card": "move",
+      "id": "heath-lurcher-run-down",
+      "name": "run down",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "slash",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heath-lurcher-hocks-bunching",
+          "looks_like": "the hocks bunching under the long flank",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "heath-lurcher-eyes-on-one-back",
+          "looks_like": "its eyes fixed on the back of one fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "took from behind",
+        "bit through"
+      ],
+      "description": "Against a fighter who has broken from the line it is out at full stretch before he has run three strides, and takes him by the back of the thigh and does not let go until it is shaken."
+    },
+    {
+      "card": "move",
+      "id": "heath-lurcher-line-snap",
+      "name": "line snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "slash",
+      "damage": 1000,
+      "accuracy": 2,
+      "startup": 9,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "nipped",
+        "bit at"
+      ],
+      "description": "Against a line that holds, it only snaps at the guard arm of the nearest fighter and falls back; it will not close with what stands, and it saves its run for a back that turns."
+    },
+    {
+      "card": "move",
+      "id": "skep-hob-turn-the-pot",
+      "name": "turn the pot",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": 2,
+      "startup": 18,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "smoke-blind",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skep-hob-pot-swinging-on-its-cord",
+          "looks_like": "the pot swinging out on its cord",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "skep-hob-smoke-rolling",
+          "looks_like": "grey smoke rolling off the pot across the ground",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "smoked",
+        "swung the pot at",
+        "clouded"
+      ],
+      "description": "It swings the pot out on its cord and the smoke of burning ling turf rolls over the front of the party, thick and grey and sweet; whoever breathes it cannot see the next stroke coming."
+    },
+    {
+      "card": "move",
+      "id": "skep-hob-rap-the-boards",
+      "name": "rap the boards",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 10,
+      "cooldown": 420,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "summon",
+          "monster": "skep-wasp",
+          "count": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "skep-hob-pot-lifted-to-a-board",
+          "looks_like": "the pot lifted to the boards of the nearest skep",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rapped",
+        "knocked",
+        "struck the boards beside"
+      ],
+      "description": "It brings the iron foot of its pot down on the nearest fighter and then on the skep boards beside him, one blow and one rap, and a skep wakes at the rap and comes out as one."
+    },
+    {
+      "card": "move",
+      "id": "beacon-rat-faggot-gnaw",
+      "name": "faggot gnaw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beacon-rat-pack-bunching",
+          "looks_like": "the pack bunching on the floor, eight backs to a heap",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "gnawed",
+        "ran up",
+        "tore at"
+      ],
+      "description": "The pack runs up a fighter's legs like water finding a crack and takes a mouthful from each foot of him, gnawing as it goes, and is back down and apart before he can cut at one."
+    },
+    {
+      "card": "move",
+      "id": "beacon-rat-cornered-rush",
+      "name": "cornered rush",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": -2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 200,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beacon-rat-backs-to-the-faggots",
+          "looks_like": "the pack pressed back against the faggots",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "beacon-rat-eight-heads-up",
+          "looks_like": "eight heads coming up together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rushed",
+        "went for the throat of",
+        "overran"
+      ],
+      "description": "A pack with nowhere left to run does not scatter: it goes for the throat in one rush with eight mouths at once."
+    },
+    {
+      "card": "move",
+      "id": "chaff-mouse-nest-burst",
+      "name": "nest burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1100,
+      "accuracy": 0,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 6,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dust-choked",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "chaff-mouse-heap-trembling",
+          "looks_like": "the heap of chaff trembling over something small",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "burst",
+        "choked",
+        "blinded"
+      ],
+      "description": "The mouse bursts the heap it lives in with a kick of its hind feet, and a cloud of husk and old grain-dust goes up into the faces of the nearest fighters and stays in their eyes."
+    },
+    {
+      "card": "move",
+      "id": "chaff-mouse-husk-bite",
+      "name": "husk bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "basic",
+      "channel": "pierce",
+      "damage": 1000,
+      "accuracy": 4,
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 3,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "nibbled at",
+        "darted at"
+      ],
+      "description": "From inside the cloud it goes for the back of a hand with teeth no longer than a barley awn, again and again, too quick to count."
+    },
+    {
+      "card": "move",
+      "id": "the-gorse-weaver-thorn-haul",
+      "name": "thorn haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gorse-weaver-leg-on-a-line",
+          "looks_like": "one foreleg laid along a thorn line at the hub",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-gorse-weaver-line-drawing-taut",
+          "looks_like": "a thin bare line drawing straight a breath before it hauls",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hauled in",
+        "dragged through the thorn",
+        "bit at the hub"
+      ],
+      "description": "She hauls a fighter in along a thorn line, the thorns drawing through his armour as he comes, and bites him at the hub; the line goes taut a breath before it hauls."
+    },
+    {
+      "card": "move",
+      "id": "the-gorse-weaver-hub-bite",
+      "name": "hub bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gorse-weaver-fangs-parting",
+          "looks_like": "the fangs parting over the hub",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "fanged",
+        "struck from the hub"
+      ],
+      "description": "Without hauling she bites whatever is within reach of the hub, quick and short, and her fangs are back on the line before the fighter has drawn off."
+    },
+    {
+      "card": "move",
+      "id": "the-gorse-weaver-stem-run",
+      "name": "stem run",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1800,
+      "accuracy": 4,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 12,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gorse-weaver-body-dropping-to-the-floor",
+          "looks_like": "her body dropping off the lines to the floor of the brake",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bit at the leg of",
+        "struck from below"
+      ],
+      "description": "Down among the dead stems she runs flat along the ground at one fighter after another, too low for a raised blade, and takes each at the leg."
+    },
+    {
+      "card": "move",
+      "id": "the-gorse-weaver-dead-stem-snare",
+      "name": "dead-stem snare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 10,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "hamstrung",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gorse-weaver-silk-paying-out-low",
+          "looks_like": "silk paying out low between the dead stems",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-gorse-weaver-web-across-the-floor",
+          "looks_like": "a web slung across the floor of the brake at the height of a shin",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snared",
+        "drew taut across",
+        "hamstrung"
+      ],
+      "description": "Between the dead stems she has strung a web at shin height, and when the raid is among them she draws it taut across the floor all at once, thorns and all."
+    },
+    {
+      "card": "move",
+      "id": "the-gorse-weaver-beaded-haul",
+      "name": "beaded haul",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
+      "accuracy": -2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-gorse-weaver-leg-on-a-line",
+          "looks_like": "one foreleg laid along a thorn line at the hub",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-gorse-weaver-beaded-line-drawing-taut",
+          "looks_like": "a line hung with dew beads drawing taut",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-gorse-weaver-thorn-haul",
+      "verbs": [
+        "hauled in",
+        "dragged through the thorn",
+        "bit at the hub"
+      ],
+      "description": "The haul the raid has been told of: a line shining with dew, drawn taut, and a haul along it. She has never hauled on a beaded line; the beads hang on slack silk that has been dead since the spring."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-sunward-strike",
+      "name": "sunward strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 2,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-flags-shimmering",
+          "looks_like": "the warm flags shimmering over the sunward hole",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-old-adder-head-rising-from-the-hole",
+          "looks_like": "a flat grey head rising out of the sunward hole",
+          "specificity": 2
+        },
+        {
+          "at": 22,
+          "cue": "the-old-adder-neck-stiffening",
+          "looks_like": "the thick neck stiffening above the stone",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit through",
+        "lunged at"
+      ],
+      "description": "He strikes out of the hole on the sunward side of the first stone at the front rank, the whole length of him behind the bite, and draws back into the hole; the stroke is quick and the recovery is a gap."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-hole-snap",
+      "name": "hole snap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-head-turning-in-the-hole",
+          "looks_like": "the head turning in the mouth of the hole",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "snapped at",
+        "bit",
+        "struck from the hole"
+      ],
+      "description": "Out of the mouth of the hole he snaps at whatever is nearest, short and hard, and is back inside it before a blade has found where he was."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-turn-strike",
+      "name": "turn strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-stone-edge-stirring",
+          "looks_like": "the gravel at the foot of the stone stirring on one side",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "the-old-adder-head-rising-beside-the-stone",
+          "looks_like": "a flat grey head rising beside the stone",
+          "specificity": 2
+        },
+        {
+          "at": 24,
+          "cue": "the-old-adder-neck-set-to-strike",
+          "looks_like": "the neck set to strike",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit through",
+        "lunged at"
+      ],
+      "description": "As the first adder draws back, the second bites from the other side of the stone, and the stroke has no gap behind it, since the one that is drawing in has already given way to the one that is out."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-far-side-bite",
+      "name": "far-side bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 8,
+      "active": 1,
+      "recovery": 16,
+      "stamina": 10,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-far-gravel-stirring",
+          "looks_like": "the gravel stirring on the far side of the stone, behind the raid's backs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit from behind",
+        "snapped at",
+        "struck"
+      ],
+      "description": "From the far hole, the side the raid has its back to, a second head comes up and snaps at the rear rank, and goes down as the first comes out."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-double-strike",
+      "name": "double strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-both-holes-stirring",
+          "looks_like": "the gravel stirring at both holes at once",
+          "specificity": 1
+        },
+        {
+          "at": 16,
+          "cue": "the-old-adder-two-necks-rising",
+          "looks_like": "two necks rising from the stone together",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "struck",
+        "bit through",
+        "struck together at"
+      ],
+      "description": "Both come out onto the flags and strike the same fighter at once, one from each side, so that whatever he did to turn one is no help against the other."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-hot-flag-bite",
+      "name": "hot-flag bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 1,
+      "recovery": 20,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 180,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-heat-shaking-off-the-flags",
+          "looks_like": "the heat shaking off the flags under a long belly",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit",
+        "snapped at",
+        "struck"
+      ],
+      "description": "On the hot flags there is nothing slow about either of them, and a bite follows a bite from whichever head is nearest."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-flags-sweep",
+      "name": "flags sweep",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "pierce",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 18,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-bodies-flat-on-the-flags",
+          "looks_like": "both long bodies laid flat on the flags",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "the-old-adder-heads-sweeping-low",
+          "looks_like": "both heads sweeping low across the ground",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept",
+        "struck across",
+        "raked"
+      ],
+      "description": "Both swing their heads low across the flags together, and every fighter in the front rank is bitten at the ankle before the heads are back."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-hole-withdraw",
+      "name": "hole withdraw",
+      "known_as": null,
+      "user": "natural",
+      "kind": "defensive",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 6,
+      "active": 1,
+      "recovery": 14,
+      "stamina": 4,
+      "cooldown": 0,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dodging",
+          "ticks": 60,
+          "on_self": true,
+          "chance": 1000
+        }
+      ],
+      "tells": [],
+      "lookalike_of": null,
+      "verbs": [
+        "slipped",
+        "withdrew",
+        "drew in"
+      ],
+      "description": "As a blade comes he slides down his hole and it finds only the stone, and he is out of the next hole before the swing is over."
+    },
+    {
+      "card": "move",
+      "id": "the-old-adder-lone-hole-strike",
+      "name": "lone-hole strike",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-adder-stone-edge-stirring",
+          "looks_like": "the gravel at the foot of the stone stirring on one side",
+          "specificity": 1
+        },
+        {
+          "at": 18,
+          "cue": "the-old-adder-sunward-hole-emptying",
+          "looks_like": "the sunward hole emptying and staying empty",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-old-adder-turn-strike",
+      "verbs": [
+        "struck",
+        "bit through",
+        "lunged at"
+      ],
+      "description": "The stroke the raid has been told of: one bite out of one hole and then an empty hole, with nothing behind it. He has never bitten so; the second hole has always been open."
+    },
+    {
+      "card": "monster",
+      "id": "skep-wasp",
+      "name": "Skep Wasp",
+      "plural": "Skep Wasps",
+      "floor": 15,
+      "zones": [
+        "skeppers-rows",
+        "beesleys-garth"
+      ],
+      "level": 16,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 260,
+      "attributes": {
+        "might": 5,
+        "agility": 14,
+        "endurance": 8,
+        "perception": 11,
+        "will": 14,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "skep-wasp-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "skep-wasp-door-pour",
+        "skep-wasp-hive-sting"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 800,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes out of its skep door against whoever has hurt it most and does not go back in. Smoke sends it dull, the way the keepers smoked these hives every autumn, and it stays dull until the smoke lifts."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": [
+            "skep-wasp-door-pour"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "grey-comb",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skep-sting",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22400,
+      "col_max": 23400,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A wasp as long as a thumb-joint and the grey of old paper, which went into the straw skeps the keepers set out for bees and has held them since; six come out of a skep door as one dark thumb. The first sign of a hive is a hum inside the straw dome and a sweetness in the air like burnt honey, and the second is the whole hum at your wrist.",
+      "tell": "Six wasps fight as one body, so a wound to any is a wound to the hive and they fall together; a smoke pot thrown at the door sends the whole hive dull, and the pour comes out of the front cluster, which is the part to break.",
+      "verbs": [
+        "stung",
+        "swarmed",
+        "jabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heath-hornet",
+      "name": "Heath Hornet",
+      "plural": "Heath Hornets",
+      "floor": 15,
+      "zones": [
+        "whinneys-brake",
+        "skeppers-rows",
+        "beesleys-garth",
+        "ansell-beacon"
+      ],
+      "level": 17,
+      "role": "skirmisher",
+      "body": "insect",
+      "bulk": 180,
+      "attributes": {
+        "might": 8,
+        "agility": 13,
+        "endurance": 8,
+        "perception": 12,
+        "will": 12,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "heath-hornet-sting",
+          "name": "sting",
+          "type": "sting",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 200
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "heath-hornet-wind-up-sting",
+        "heath-hornet-needle-prick"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 600,
+        "retreat_below": 250,
+        "focus": "weakest",
+        "notes": "Lives in the gorse and robs the skeps in late summer. With two or more fighters before it, it hangs over the one with the least life left and leaves the others alone until its sting has gone home."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "hornet-wing",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "hornet-barb",
+          "chance": 230,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23000,
+      "col_max": 24000,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "The heath's largest wasp, as long as a finger and rust-banded, which nests in the heart of a gorse clump and comes out to rob the skeps of their grubs and their comb. It is heard before it is seen, and what is heard is a note that drops as the hornet rises.",
+      "tell": "The sting is slow and its whole length is in the wind-up: the drone falling a tone is the sign that it has picked its fighter, and between strokes it pricks at whatever is left open.",
+      "verbs": [
+        "stung",
+        "speared",
+        "pricked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stone-adder",
+      "name": "Stone Adder",
+      "plural": "Stone Adders",
+      "floor": 15,
+      "zones": [
+        "the-stone-row",
+        "fenwicks-rides",
+        "ansell-beacon"
+      ],
+      "level": 16,
+      "role": "ambusher",
+      "body": "serpent",
+      "bulk": 220,
+      "attributes": {
+        "might": 7,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 11,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "stone-adder-fangs",
+          "name": "fangs",
+          "type": "bite",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 250
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stone-adder-flat-lunge",
+        "stone-adder-follow-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "nearest",
+        "notes": "Never leaves its stone and has no rule that advances, so it bites only what comes into its reach. Stiff at first light and hot by noon, it is slowest in the cold of the morning and quickest in the hours the stone is warm."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "adder-slough",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "adder-fang",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22300,
+      "col_max": 23300,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone and is found by day nowhere else. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.",
+      "tell": "It warns for a long time, flattening and hissing, and a party that stops at that is not bitten; one that walks on gets both bites in a single pass, and the second is quicker than the first.",
+      "verbs": [
+        "bit",
+        "struck",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heath-coiler",
+      "name": "Heath Coiler",
+      "plural": "Heath Coilers",
+      "floor": 15,
+      "zones": [
+        "the-stone-row"
+      ],
+      "level": 17,
+      "role": "elite",
+      "body": "serpent",
+      "bulk": 450,
+      "attributes": {
+        "might": 14,
+        "agility": 6,
+        "endurance": 14,
+        "perception": 8,
+        "will": 10,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "heath-coiler-coil",
+          "name": "coil",
+          "type": "tail",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": -2,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 3,
+        "pierce": 2,
+        "blunt": 4,
+        "fire": 0
+      },
+      "moves": [
+        "heath-coiler-arm-binding-coil",
+        "heath-coiler-slow-squeeze"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 400,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Slow in everything and never bites. It leads with the coil while it has the wind for it and squeezes while it holds, and the whole weight of the fight is in what the coil has bound."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "tail",
+          "drop": null,
+          "disables": [
+            "heath-coiler-arm-binding-coil"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "coiler-skin",
+          "chance": 320,
+          "quantity": 1
+        },
+        {
+          "item": "coiler-gut",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 33600,
+      "col_max": 35800,
+      "world": {
+        "hp": 1224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A smooth grey snake as thick as a man's arm and longer than a spear, which lies in the ling beside a warm stone that an adder has left, since adders are what it eats. It is the only snake on the heath that never bites, and a fighter who has found one knows it by the ling moving in a ring about his feet.",
+      "tell": "It is slow and the whole danger is the coil: a fighter with his arms bound to his sides can do nothing against the squeeze that follows, so keep out of the ring, and cut the tail and there is no coil.",
+      "verbs": [
+        "coiled",
+        "squeezed",
+        "bound"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "burn-hawk",
+      "name": "Burn Hawk",
+      "plural": "Burn Hawks",
+      "floor": 15,
+      "zones": [
+        "fenwicks-rides"
+      ],
+      "level": 17,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 140,
+      "attributes": {
+        "might": 8,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 15,
+        "will": 10,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "burn-hawk-talons",
+          "name": "talons",
+          "type": "claw",
+          "power": 8,
+          "channel": "pierce",
+          "accuracy": -2,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "burn-hawk-long-stoop",
+        "burn-hawk-ground-rake"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Follows the fire front when there is one and sits over the newest length when there is not. It stoops once and then fights on the ground until its stoop is ready again."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": [
+            "burn-hawk-long-stoop"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "hawk-quill",
+          "chance": 550,
+          "quantity": 1
+        },
+        {
+          "item": "hawk-talon",
+          "chance": 200,
+          "quantity": 1
+        }
+      ],
+      "col_min": 23400,
+      "col_max": 24300,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A hawk the grey-brown of a burnt stem, with a barred tail and eyes like drops of resin, that hangs over the newest length of the heath and follows the fire front on the day of the burn, taking what the flames drive out. A fighter who sees one knows by its stillness that it has already chosen him.",
+      "tell": "The stoop nearly kills what it lands on and then the hawk is helpless on the ground for a long count: that is when to strike it. Break a wing and it cannot stoop at all.",
+      "verbs": [
+        "stooped",
+        "raked",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heath-harrier",
+      "name": "Heath Harrier",
+      "plural": "Heath Harriers",
+      "floor": 15,
+      "zones": [
+        "lingards-beck",
+        "the-stone-row"
+      ],
+      "level": 16,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 220,
+      "attributes": {
+        "might": 7,
+        "agility": 15,
+        "endurance": 8,
+        "perception": 14,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "heath-harrier-talons",
+          "name": "talons",
+          "type": "claw",
+          "power": 5,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "heath-harrier-feint-dive",
+        "heath-harrier-next-fighter-strike"
+      ],
+      "behavior": {
+        "doctrine": "duelist",
+        "boldness": 700,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Quarters low over the unburnt ling and dives at one fighter, then at another; the dive is thrown first and the stroke after, and with a single fighter before it there is no next fighter to strike."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "harrier-feather",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22200,
+      "col_max": 23300,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-winged hawk, grey on the male and brown on the female, that quarters the unburnt heath a yard above the ling with its wings held in a shallow V. It is the heath's quietest hunter, and by the time its shadow crosses a fighter it is already past.",
+      "tell": "Its first dive is a feint and ends short: wait for the second sign, the body turning hard aside, and the stroke comes at the next fighter along the line, not the one it dived on.",
+      "verbs": [
+        "raked",
+        "swooped at",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "cinder-crow",
+      "name": "Cinder Crow",
+      "plural": "Cinder Crows",
+      "floor": 15,
+      "zones": [
+        "fenwicks-rides",
+        "ansell-beacon"
+      ],
+      "level": 16,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 160,
+      "attributes": {
+        "might": 7,
+        "agility": 12,
+        "endurance": 9,
+        "perception": 13,
+        "will": 11,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "cinder-crow-beak",
+          "name": "beak",
+          "type": "beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 180
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 2
+      },
+      "moves": [
+        "cinder-crow-ember-peck",
+        "cinder-crow-eye-take"
+      ],
+      "behavior": {
+        "doctrine": "carrion",
+        "boldness": 400,
+        "retreat_below": 350,
+        "focus": "weakest",
+        "notes": "Does not attack a party. It waits at the edge of a fight until a fighter is burning, burned or low and then takes that one alone, and it leaves as soon as the rest turn on it."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "cinder-quill",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22200,
+      "col_max": 23000,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crow black to the root of every feather and grey with ash to the knee, which walks the black behind the beaters on the day of the burn and picks over what the fire has cooked and left. It roosts in the pines of the Stone and keeps its distance from anything that is whole.",
+      "tell": "Nothing draws a cinder crow while the party is whole and unburnt, and it goes as soon as the rest turn on it; keep the burning and the low out of its sight and it never comes in.",
+      "verbs": [
+        "pecked",
+        "picked at",
+        "stabbed"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "funnel-spider",
+      "name": "Funnel Spider",
+      "plural": "Funnel Spiders",
+      "floor": 15,
+      "zones": [
+        "lingards-beck",
+        "whinneys-brake"
+      ],
+      "level": 16,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 260,
+      "attributes": {
+        "might": 8,
+        "agility": 12,
+        "endurance": 8,
+        "perception": 12,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "funnel-spider-fangs",
+          "name": "fangs",
+          "type": "mandible",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 220
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "funnel-spider-ankle-strike",
+        "funnel-spider-nip-and-drop"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 700,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Waits at the throat of its funnel with no rule that advances, and strikes only at what passes within a stride of it. On a burnt length its funnel and the webs on the charred gorse go black with ash."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "funnel-silk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "funnel-fang",
+          "chance": 220,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22300,
+      "col_max": 23200,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A brown spider as broad as a fist that spins a silk funnel at the foot of the ling, with its mouth flush with the ground and the throat going down into the sand, and sits at the top of the throat waiting for a step. Its funnel is found by the stems about it shivering, and by the foot that has not yet found it.",
+      "tell": "Look for a ring of heather stems that shiver and a silk mouth in the sand among them; a fighter who goes round it is not struck, and one who steps past it is struck at the ankle and slowed.",
+      "verbs": [
+        "struck",
+        "fanged",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heather-spider",
+      "name": "Heather Spider",
+      "plural": "Heather Spiders",
+      "floor": 15,
+      "zones": [
+        "skeppers-rows",
+        "whinneys-brake",
+        "ansell-beacon"
+      ],
+      "level": 16,
+      "role": "ambusher",
+      "body": "spider",
+      "bulk": 140,
+      "attributes": {
+        "might": 6,
+        "agility": 14,
+        "endurance": 7,
+        "perception": 13,
+        "will": 9,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "heather-spider-fangs",
+          "name": "fangs",
+          "type": "mandible",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "heather-spider-round-the-front",
+        "heather-spider-bell-bite"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 550,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Sits in a flower of the colour of its own back, pink in the flowering weeks and dun the rest of the year. It does nothing until a fighter is within its reach, and then goes round the front rank to the back."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "bell-silk",
+          "chance": 550,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22100,
+      "col_max": 22900,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small spider the exact colour of the bell it sits in, with its legs raised round its body like petals, so that to the eye of anyone walking the heath in the flowering weeks it is one more flower. A fighter finds it by reaching for the bell.",
+      "tell": "It passes for a flower: look for a bell whose petals are legs, and keep the back rank covered, since it runs round the front of a party and bites the last fighter in the line.",
+      "verbs": [
+        "bit",
+        "pounced on",
+        "fanged"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "heath-lurcher",
+      "name": "Heath Lurcher",
+      "plural": "Heath Lurchers",
+      "floor": 15,
+      "zones": [
+        "lingards-beck",
+        "the-stone-row",
+        "fenwicks-rides"
+      ],
+      "level": 16,
+      "role": "pack-hunter",
+      "body": "quadruped",
+      "bulk": 450,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 9,
+        "perception": 13,
+        "will": 7,
+        "experience": 16
+      },
+      "natural_weapons": [
+        {
+          "id": "heath-lurcher-jaws",
+          "name": "jaws",
+          "type": "wolf-jaws",
+          "power": 6,
+          "channel": "slash",
+          "accuracy": 2,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "heath-lurcher-run-down",
+        "heath-lurcher-line-snap"
+      ],
+      "behavior": {
+        "doctrine": "skilled",
+        "boldness": 750,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Courses hare and young grouse and nothing else. A line that holds is left alone, and a fighter who breaks from it is run down. It will not go into the gorse of the Weaver's brake."
+      },
+      "group_min": 2,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "lurcher-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "lurcher-sinew",
+          "chance": 240,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22700,
+      "col_max": 23800,
+      "world": {
+        "hp": 768,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A long-legged coursing dog, ribby and grey and the height of a man's hip, that went wild on the heath when its keepers were gone, and which nobody feeds and nobody owns. It runs with its head low and its tongue out, and by the time it is heard it is already running.",
+      "tell": "It takes only what runs: stand in the line and a lurcher only snaps and falls back, but the fighter who breaks from the line is run down from behind and bitten through the thigh.",
+      "verbs": [
+        "ran down",
+        "bit",
+        "snapped at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "skep-hob",
+      "name": "Skep Hob",
+      "plural": "Skep Hobs",
+      "floor": 15,
+      "zones": [
+        "skeppers-rows",
+        "beesleys-garth"
+      ],
+      "level": 17,
+      "role": "elite",
+      "body": "humanoid",
+      "bulk": 350,
+      "attributes": {
+        "might": 12,
+        "agility": 10,
+        "endurance": 12,
+        "perception": 12,
+        "will": 14,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "skep-hob-pot",
+          "name": "smoke pot",
+          "type": "mace",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 100
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 2,
+        "blunt": 2,
+        "fire": 3
+      },
+      "moves": [
+        "skep-hob-turn-the-pot",
+        "skep-hob-rap-the-boards"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 450,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Strong in the firestead of the row it served and poor outside it, and it has no quarrel with anyone who passes along the ride. In its firestead it turns the pot on the party and raps the boards, and kill it first or the hive comes out a skep at a time."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-hand",
+          "drop": null,
+          "disables": [
+            "skep-hob-turn-the-pot"
+          ]
+        }
+      ],
+      "drops": [
+        {
+          "item": "smoke-turf",
+          "chance": 500,
+          "quantity": 1
+        }
+      ],
+      "col_min": 33500,
+      "col_max": 36000,
+      "world": {
+        "hp": 1224,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the hob has never been seen to eat.",
+      "tell": "The hob is the one to kill first, since each rap of its pot wakes a skep; break the hand that holds the pot and the smoke is gone, and the pot comes away whole from a hob that is killed without it.",
+      "verbs": [
+        "smoked",
+        "rapped",
+        "struck"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "beacon-rat",
+      "name": "Beacon Rat",
+      "plural": "Beacon Rats",
+      "floor": 15,
+      "zones": [
+        "ansell-beacon"
+      ],
+      "level": 17,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 360,
+      "attributes": {
+        "might": 6,
+        "agility": 12,
+        "endurance": 7,
+        "perception": 10,
+        "will": 6,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "beacon-rat-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 120
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "beacon-rat-faggot-gnaw",
+        "beacon-rat-cornered-rush"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Comes in a pack of eight, each of them weak. Two packs together bolt when one has fallen, and a pack that is alone or backed into a corner does not bolt but rushes."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "beacon-pelt",
+          "chance": 600,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22100,
+      "col_max": 22900,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey rat of the grain plain above, fat on stolen wheat and living badly in the furze faggots of the Beacon, which comes at a party in a pack of eight and scatters from a lantern. The Old Adder and his mate live on what comes into the Beacon, and it is mostly these.",
+      "tell": "Each rat is weak and the pack is not: its gnawing makes a fighter bleed, a pack that has no other at its side does not run but rushes, and two packs together bolt when one of them has fallen.",
+      "verbs": [
+        "gnawed",
+        "tore at",
+        "ran up"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "chaff-mouse",
+      "name": "Chaff Mouse",
+      "plural": "Chaff Mice",
+      "floor": 15,
+      "zones": [
+        "ansell-beacon"
+      ],
+      "level": 17,
+      "role": "fodder",
+      "body": "quadruped",
+      "bulk": 60,
+      "attributes": {
+        "might": 3,
+        "agility": 14,
+        "endurance": 5,
+        "perception": 11,
+        "will": 8,
+        "experience": 17
+      },
+      "natural_weapons": [
+        {
+          "id": "chaff-mouse-teeth",
+          "name": "teeth",
+          "type": "bite",
+          "power": 2,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "chaff-mouse-nest-burst",
+        "chaff-mouse-husk-bite"
+      ],
+      "behavior": {
+        "doctrine": "lurk",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Stays on its nest of chaff in the cracks of the floor, which is all it has, and bursts it at whoever comes close; it is the nest and not the mouse that does the harm."
+      },
+      "group_min": 1,
+      "group_max": 3,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [],
+      "drops": [
+        {
+          "item": "nest-chaff",
+          "chance": 650,
+          "quantity": 1
+        }
+      ],
+      "col_min": 22100,
+      "col_max": 22800,
+      "world": {
+        "hp": 816,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A small brown mouse of the grain plain above that nests in the chaff of the cracks in the Warden's Room, in a heap as big as a fist heaped over it; it is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.",
+      "tell": "Its one trick is the nest: the heap trembles before it bursts, and the cloud of dust blinds whoever is nearest, so a fighter with room to step back and a clear face is hurt least.",
+      "verbs": [
+        "bit",
+        "nibbled",
+        "burst"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-gorse-weaver",
+      "title": "The Gorse Weaver",
+      "floor": 15,
+      "room": "whinneys-brake",
+      "creature": {
+        "id": "the-gorse-weaver",
+        "name": "The Gorse Weaver",
+        "plural": "Gorse Weavers",
+        "floor": 15,
+        "zones": [
+          "whinneys-brake"
+        ],
+        "level": 16,
+        "role": "field-boss",
+        "body": "spider",
+        "bulk": 2600,
+        "attributes": {
+          "might": 13,
+          "agility": 13,
+          "endurance": 13,
+          "perception": 15,
+          "will": 14,
+          "experience": 16
+        },
+        "natural_weapons": [
+          {
+            "id": "the-gorse-weaver-fangs",
+            "name": "fangs",
+            "type": "mandible",
+            "power": 8,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 260
+          },
+          {
+            "id": "the-gorse-weaver-thorn-lines",
+            "name": "thorn lines",
+            "type": "lash",
+            "power": 6,
+            "channel": "pierce",
+            "accuracy": -2,
+            "penetration": 200
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "the-gorse-weaver-thorn-haul",
+          "the-gorse-weaver-hub-bite",
+          "the-gorse-weaver-stem-run",
+          "the-gorse-weaver-dead-stem-snare",
+          "the-gorse-weaver-beaded-haul"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Hangs at the hub of the web while her lines are live and hauls from it. When her life is under half she lets go of the lines and hunts along the floor of the brake among the dead stems, with the funnels of the brake opening round her."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "spinnerets",
+            "drop": "weaver-s-thorn-silk",
+            "disables": [
+              "the-gorse-weaver-thorn-haul",
+              "the-gorse-weaver-dead-stem-snare"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 2700,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A spider the size of a hound that has hung in the biggest gorse on the floor since before the Green was raked, with every strand of her web threaded through thorn so that a fighter who cuts one cuts his hand. The roof drips on the brake and the dew beads the old, slack lines, which are all it shows; the live ones she strings after the dew has gone, thin and bare.",
+        "tell": "The dew shows the old lines and she hauls on none of them: the live line is the thin bare one, and it draws taut a breath before it hauls, which is the sign to be out of its path. Break her spinnerets and she cannot haul or snare at all.",
+        "verbs": [
+          "bit",
+          "hauled",
+          "snared"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Live Lines",
+          "moves": [
+            "the-gorse-weaver-thorn-haul",
+            "the-gorse-weaver-hub-bite"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "She waits at the hub with a foreleg on each of her live lines, hauls the fighter in the middle of the raid along a bare one and bites him at the hub, and between hauls bites whatever is in reach of it. Every line she holds is strung through thorn."
+        },
+        {
+          "below": 450,
+          "pattern": "The Dropped Web",
+          "moves": [
+            "the-gorse-weaver-stem-run",
+            "the-gorse-weaver-dead-stem-snare"
+          ],
+          "adds": {
+            "monster": "funnel-spider",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": "hasted",
+          "behavior": "She lets go of the lines and comes down to the floor of the brake among the dead stems, and runs along it at one fighter after another; where she has run she has strung a web low between the stems, and the funnels of the brake open round the raid."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Dew Line",
+        "moves": [
+          "the-gorse-weaver-beaded-haul"
+        ]
+      },
+      "reward": "thornsilk-mantle",
+      "recommended_party": 8,
+      "recommended_level": 17
+    },
+    {
+      "card": "boss",
+      "id": "the-old-adder",
+      "title": "The Old Adder",
+      "floor": 15,
+      "room": "the-cresset",
+      "creature": {
+        "id": "the-old-adder",
+        "name": "The Old Adder",
+        "plural": "Old Adders",
+        "floor": 15,
+        "zones": [
+          "the-cresset"
+        ],
+        "level": 17,
+        "role": "field-boss",
+        "body": "serpent",
+        "bulk": 9000,
+        "attributes": {
+          "might": 17,
+          "agility": 18,
+          "endurance": 16,
+          "perception": 14,
+          "will": 15,
+          "experience": 17
+        },
+        "natural_weapons": [
+          {
+            "id": "the-old-adder-fangs",
+            "name": "fangs",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 300
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-old-adder-sunward-strike",
+          "the-old-adder-hole-snap",
+          "the-old-adder-turn-strike",
+          "the-old-adder-far-side-bite",
+          "the-old-adder-double-strike",
+          "the-old-adder-hot-flag-bite",
+          "the-old-adder-flags-sweep",
+          "the-old-adder-hole-withdraw",
+          "the-old-adder-lone-hole-strike"
+        ],
+        "behavior": {
+          "doctrine": "lurk",
+          "boldness": 900,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Lies in the hole on the sunward side of the first stone and strikes the front rank out of it, then draws back. When his life is two thirds gone a second adder comes up the far side as the first draws back, and when it is a third gone both come out onto the flags."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "old-adder-s-left-fang",
+            "disables": [
+              "the-old-adder-sunward-strike",
+              "the-old-adder-turn-strike",
+              "the-old-adder-double-strike"
+            ]
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 7300,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest adder of the heath, thick as a thigh and as long as the Cresset is wide, grey with a zigzag worn to a smudge, that lies under the first stone of the Row in the holes the sun warms first. He is fast on warm stone and slow on cold, and the flags of the Cresset are warm after a day of the roof's light; he bites and does not coil.",
+        "tell": "Watch both sides of the stone and not only the hole you were told of: in the second half of the fight a second adder takes the first one's turn, and no bite is followed by an opening. Break his long left fang and the heavy bites are gone, and the fang comes away whole.",
+        "verbs": [
+          "bit",
+          "struck",
+          "lunged"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Sunward Hole",
+          "moves": [
+            "the-old-adder-sunward-strike",
+            "the-old-adder-hole-snap"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "He strikes the front rank out of the hole on the sunward side and draws back; each bite is followed by a gap in which he can be struck, and then by the next bite."
+        },
+        {
+          "below": 650,
+          "pattern": "The Turn",
+          "moves": [
+            "the-old-adder-turn-strike",
+            "the-old-adder-far-side-bite"
+          ],
+          "adds": {
+            "monster": "stone-adder",
+            "count": 1,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "A second adder comes up the far side of the stone as the first draws back, and no bite is followed by an opening: one is always biting while the other draws in."
+        },
+        {
+          "below": 300,
+          "pattern": "The Pair on the Flags",
+          "moves": [
+            "the-old-adder-double-strike",
+            "the-old-adder-hot-flag-bite",
+            "the-old-adder-flags-sweep",
+            "the-old-adder-hole-withdraw"
+          ],
+          "adds": null,
+          "status": "berserk",
+          "behavior": "Both come out of their holes onto the flags and strike together in the open; the holes are no refuge now, and the warm flags are all the quickness either of them has."
+        }
+      ],
+      "rumor": {
+        "phase": 2,
+        "believed": "The Single Stone",
+        "moves": [
+          "the-old-adder-lone-hole-strike"
+        ]
+      },
+      "reward": "warden-s-fire-hook",
+      "recommended_party": 20,
+      "recommended_level": 17
+    },
+    {
+      "card": "armor",
+      "id": "thornsilk-mantle",
+      "name": "Thornsilk Mantle",
+      "floor": 15,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "cloth",
+      "protection": {
+        "slash": 8,
+        "pierce": 9,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 820,
+      "encumbrance": 4,
+      "durability": 420,
+      "buy_price": null,
+      "sell_price": 17500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-gorse-weaver"
+        }
+      ],
+      "flavor": "A cloak spun of the Weaver's own silk with a thorn laid in at every hand's breadth, grey and springy and as cold to touch as wet wire; a blade must find the silk between the thorns to cut it, and the wearer learns by the first night where the thorns are."
+    }
+  ]
+}

@@ -1,0 +1,739 @@
+{
+  "part": "floor-15-places",
+  "cards": [
+    {
+      "card": "level",
+      "id": "ansell-beacon",
+      "name": "Ansell Beacon",
+      "floor": 15,
+      "labyrinth": "ansell-beacon",
+      "order": 1,
+      "level_min": 16,
+      "level_max": 17,
+      "stair_difficulty": 520,
+      "barred_by": "the-gorse-weaver",
+      "describe": "The beacon's door opens inside the gorse of the brake by a tunnel the Green cuts and the gorse closes again, and gives on the Faggot Floor, racked from flags to roof with furze faggots laid butt out, grey and brittle from the last time the beacon was kept.",
+      "ground": [
+        "narrow",
+        "dark"
+      ],
+      "encounters": [
+        {
+          "monster": "beacon-rat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 45
+        },
+        {
+          "monster": "chaff-mouse",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 30
+        },
+        {
+          "monster": "heath-hornet",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The way on is behind the one bay stacked tips out, which has a draught on the hand."
+    },
+    {
+      "card": "level",
+      "id": "the-wardens-room",
+      "name": "The Warden's Room",
+      "floor": 15,
+      "labyrinth": "ansell-beacon",
+      "order": 2,
+      "level_min": 16,
+      "level_max": 17,
+      "stair_difficulty": 560,
+      "barred_by": null,
+      "describe": "A round room of narrow windows with a bench running the whole way round the wall; the air is pale with a dust that is not sand, and in the cracks of the floor lie kernels of wheat with the husk whole, split and fouled where the rats have been at them.",
+      "ground": [
+        "overlooked",
+        "narrow"
+      ],
+      "encounters": [
+        {
+          "monster": "chaff-mouse",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "cinder-crow",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "heather-spider",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "One sill is worn smooth and pale where an arm rested, the window that looks along the Row, and the way up is a ladder under it behind a hinged board."
+    },
+    {
+      "card": "level",
+      "id": "the-wardens-ladder",
+      "name": "The Warden's Ladder",
+      "floor": 15,
+      "labyrinth": "ansell-beacon",
+      "order": 3,
+      "level_min": 16,
+      "level_max": 17,
+      "stair_difficulty": 600,
+      "barred_by": null,
+      "describe": "A shaft in the thickness of the wall climbed by a ladder of juniper rungs pegged into the stone, black with old soot above the middle and pale below it where the heat of the last fires did not reach, with the dust lying in drifts in the corners.",
+      "ground": [
+        "narrow",
+        "heights"
+      ],
+      "encounters": [
+        {
+          "monster": "beacon-rat",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "stone-adder",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        },
+        {
+          "monster": "chaff-mouse",
+          "count_min": 2,
+          "count_max": 3,
+          "weight": 25
+        }
+      ],
+      "encounters_per_hour": 2,
+      "chests": [],
+      "holds": "The hatch at the head of the ladder is held by one iron pin worn bright on a single side by the warden's hand, and when it is drawn the Cresset lies above."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "lingards-beck",
+      "ground": [
+        "wooded",
+        "loose-footing"
+      ],
+      "note": "Alder roots hold the bank and tussocks of hair-grass fill the rest, and where the track has worn through the pan the ruts are brown water over white sand, so that a fighter knocked back goes in to the ankle and the tussocks turn the boot."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "skeppers-rows",
+      "ground": [
+        "open",
+        "narrow"
+      ],
+      "note": "Each row is a long shed open on one side to the sun, with a back wall of sod and a shelf of skeps along it, so that between shelf and wall a fighter has a spear's length of aisle and a skep at either shoulder."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "the-stone-row",
+      "ground": [
+        "heights",
+        "open"
+      ],
+      "note": "The gravel is bare for a hundred paces either side of the stones and ends at a lip over the cloud; the stones stand a stride apart, close enough to put a back against, and a fighter knocked past the last of them is knocked off."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "fenwicks-rides",
+      "ground": [
+        "open",
+        "loose-footing"
+      ],
+      "note": "The rides are bare white sand that takes the heel and gives no cover, and the lengths either side are black stubble, green flush or purple ling according to the year they were fired, so nothing can hide on a ride and nothing can be seen past the next length's heather."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "whinneys-brake",
+      "ground": [
+        "wooded",
+        "narrow",
+        "overlooked"
+      ],
+      "note": "The gorse stems stand too close for a swing and the roof of thorn is the web, so that whatever hangs in it hangs above a fighter, and the dead stems underfoot are a floor of hooks."
+    },
+    {
+      "card": "zone-ground",
+      "zone": "beesleys-garth",
+      "ground": [
+        "overlooked",
+        "narrow"
+      ],
+      "note": "The ring is a few paces across inside its chest-high wall, with forty niches in the wall at the height of a fighter's head and an old skep in each, so that whatever stirs in a niche stirs level with a face."
+    },
+    {
+      "card": "creature-kinds",
+      "floor": 15,
+      "of": [
+        {
+          "creature": "skep-wasp",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "heath-hornet",
+          "kinds": [
+            "insect"
+          ]
+        },
+        {
+          "creature": "stone-adder",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "heath-coiler",
+          "kinds": [
+            "serpent"
+          ]
+        },
+        {
+          "creature": "burn-hawk",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "heath-harrier",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "cinder-crow",
+          "kinds": [
+            "bird"
+          ]
+        },
+        {
+          "creature": "funnel-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "heather-spider",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "heath-lurcher",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "skep-hob",
+          "kinds": [
+            "humanoid"
+          ]
+        },
+        {
+          "creature": "beacon-rat",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "chaff-mouse",
+          "kinds": [
+            "beast"
+          ]
+        },
+        {
+          "creature": "the-gorse-weaver",
+          "kinds": [
+            "spider"
+          ]
+        },
+        {
+          "creature": "the-old-adder",
+          "kinds": [
+            "serpent"
+          ]
+        }
+      ]
+    },
+    {
+      "card": "remedy",
+      "id": "copper-posset",
+      "name": "Copper Posset",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "slow-draught",
+      "describe": "Heather ale heated in the copper with a ladle of dark skep honey stirred in, and left to stand until it holds its own heat; it comes back into a worn body slowly over a long while, and does nothing for a sting or an open wound.",
+      "heals": 1230,
+      "over_ticks": 2400,
+      "treats": null,
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 9120,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 430,
+        "minutes": 90,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "grain",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "tormentil-sting-salve",
+      "name": "Tormentil Sting Salve",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "antidote",
+      "describe": "Tormentil root grated into dark honey and bound over the bite, the way the Green treats an adder, a wasp or a hornet alike: it draws the poison and ends the poisoning, and it will not close a wound.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "poisoned",
+      "gives": null,
+      "lasts_ticks": 600,
+      "price": 7660,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "still",
+        "difficulty": 400,
+        "minutes": 60,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          },
+          {
+            "id": null,
+            "group": "sweet",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "sphagnum-dressing",
+      "name": "Sphagnum Dressing",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "bandage",
+      "describe": "Sphagnum from the wet hollows, washed in beck water and pressed flat under a stone to dry, and bound over a cut: it soaks up what comes and holds it, and it stops the bleeding; it cures neither venom nor a break.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "bleeding",
+      "gives": null,
+      "lasts_ticks": null,
+      "price": 4860,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 380,
+        "minutes": 50,
+        "makes_qty": 3,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "remedy",
+      "id": "keepers-eye-wash",
+      "name": "Keeper's Eye-Wash",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "tonic",
+      "describe": "Eyebright steeped in cold beck water, which the keepers who rob the skeps at first light rinse their eyes with after the smoke; it clears smoke from the eyes at once and steadies the feet for a while, and will not heal anything.",
+      "heals": null,
+      "over_ticks": null,
+      "treats": "smoke-blind",
+      "gives": "braced",
+      "lasts_ticks": 600,
+      "price": 8460,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 450,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 2
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "wood",
+            "amount": 1
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "skep-smoke-pot",
+      "name": "Skep Smoke Pot",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "smoke-pot",
+      "describe": "A clay pot packed with damp ling turf round a lit coal, the way the keepers smoke a skep before they rob it; thrown, it fills a space with a thick sweet smoke that dulls whatever stands in it, a hive and a fighter alike.",
+      "puts": "smoke-blind",
+      "lasts_ticks": 480,
+      "price": 4960,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "mixing",
+        "station": "kitchen",
+        "difficulty": 380,
+        "minutes": 40,
+        "makes_qty": 2,
+        "ingredients": [
+          {
+            "id": null,
+            "group": "greens",
+            "qty": 1
+          }
+        ],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 4
+          }
+        ],
+        "parts": [
+          {
+            "id": "pot",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "card": "field-tool",
+      "id": "ling-rope-net",
+      "name": "Ling-Rope Net",
+      "floor": 15,
+      "rarity": "common",
+      "kind": "net",
+      "describe": "A net twisted of ling rope, which does the work of hemp on the heath, with pebbles of iron pan knotted into its edge; thrown, it drops over a fighter or a beast and closes the more it is fought.",
+      "puts": "netted",
+      "lasts_ticks": 240,
+      "price": 6040,
+      "sold_by": [
+        "jessops-green-apothecary"
+      ],
+      "making": {
+        "craft": "tailoring",
+        "station": "loom",
+        "difficulty": 420,
+        "minutes": 90,
+        "makes_qty": 1,
+        "ingredients": [],
+        "fuel": [
+          {
+            "stock": "fibre",
+            "amount": 8
+          },
+          {
+            "stock": "metal",
+            "amount": 2
+          }
+        ],
+        "parts": []
+      }
+    },
+    {
+      "card": "dwelling",
+      "id": "green-sod-wall-room",
+      "name": "Sod Wall Room",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "let-room",
+      "rent_weekly": 14400,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room in the thickness of a wall of heath sods laid grass-side down and mortared with clay, warm in the cold weeks and cool in the hot, with a bench along the inner wall and a window the width of a hand.",
+      "drawback": "The sods settle, and after a wet week the ceiling drops a finger and the door must be planed to shut."
+    },
+    {
+      "card": "dwelling",
+      "id": "green-rise-side-room",
+      "name": "Rise Side Room",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "let-room",
+      "rent_weekly": 19600,
+      "price": null,
+      "beds": 2,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room whose one window looks down into the gravel pit where the stair ends and the Rise comes out of the ground, running faintly white on the days the mill above is grinding, with the smell of bran in the pit.",
+      "drawback": "Everything that comes up the stair comes up past the window at all hours, and whoever sleeps here sleeps to the noise of boots and bad news."
+    },
+    {
+      "card": "dwelling",
+      "id": "green-tormentil-yard-room",
+      "name": "Tormentil Yard Room",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "let-room",
+      "rent_weekly": 17300,
+      "price": null,
+      "beds": 3,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room over the yard where hind and hare hides are cured in vats of tormentil root, with a rack across the beams for the finished leather, and the whole room as red as the pan.",
+      "drawback": "The tormentil is steeped by the week, and the smell of the vats comes up through the boards into the bed and the clothes."
+    },
+    {
+      "card": "dwelling",
+      "id": "green-ling-bell-loft",
+      "name": "Ling Bell Loft",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "let-room",
+      "rent_weekly": 31800,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "bench"
+      ],
+      "furnish_slots": 5,
+      "describe": "A loft where ling bells are dried on cloths before they go into the copper, with the floor drifted brown and the whole room humming faintly of heather; a long bench takes the cloths when the bells are being sorted.",
+      "drawback": "When the first gales of autumn strip the heath of its bells they come in at the shutters and under the door by the bushel, and the loft is knee-deep in them by morning."
+    },
+    {
+      "card": "dwelling",
+      "id": "green-skeppers-hall",
+      "name": "Skepper's Hall",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "lease",
+      "rent_weekly": 168000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "cellar",
+        "bench",
+        "shopfront"
+      ],
+      "furnish_slots": 7,
+      "describe": "The long hall at the head of the Green where the skep-makers and the keepers meet in the week before the robbing, with a counter by the door for selling dark honey in the comb, a bench the length of the room for coiling, and a cellar dug into the cold sand under the kitchen.",
+      "drawback": "The cellar is kept for the whole Green, and on the first morning of a robbing week the keepers come at first light and take it over, with their smoke, whether the tenant is up or not."
+    },
+    {
+      "card": "dwelling",
+      "id": "green-stalkers-lodge",
+      "name": "Stalker's Lodge",
+      "floor": 15,
+      "zone": "jessop-s-green",
+      "rung": "lease",
+      "rent_weekly": 124000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "larder",
+        "curing-rack",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A low lodge on the edge of the Green where the stalkers who take hare, grouse and hind bring their game in, with a rack across the porch for hanging it, a larder cut into the sand, and a bench for skinning.",
+      "drawback": "Game hangs in the porch the year through, and the lurchers come down to the door in the small hours for what hangs there."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-pine-needle-loft",
+      "name": "Pine Needle Loft",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "let-room",
+      "rent_weekly": 13650,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "larder"
+      ],
+      "furnish_slots": 3,
+      "describe": "A loft under the pines of the Stone, floored with sawn pine boards over a bed of needles a foot deep, with a shelf cut into the beam where bread and cheese keep.",
+      "drawback": "Resin sticks to everything that touches the roof or the beam, and cones drop on the thatch through the night."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-vane-room",
+      "name": "Vane Room",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "let-room",
+      "rent_weekly": 22200,
+      "price": null,
+      "beds": 3,
+      "comfort": 3,
+      "features": [
+        "view"
+      ],
+      "furnish_slots": 4,
+      "describe": "A room under the vane of the Brand Shed, with a window that looks out over the six rides and the post of the vane creaking in the wall beside the bed, so that a tenant knows the wind before the keeper does.",
+      "drawback": "The vane shrieks in a gale and the post is never still, and the keeper comes up the ladder in the night on any night the wind is wrong."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-cinder-row-room",
+      "name": "Cinder Row Room",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "let-room",
+      "rent_weekly": 15200,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [],
+      "furnish_slots": 3,
+      "describe": "A room in the last house of the burn-keepers' row, with its walls black on the side the fire is lit from, a ring of bare sand raked round the foot of it, and a bed built into the wall.",
+      "drawback": "The ring has to be raked each spring by the tenant, and the keeper looks at the raking before he looks at the rent."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-beaters-room",
+      "name": "Beater's Room",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "let-room",
+      "rent_weekly": 17900,
+      "price": null,
+      "beds": 2,
+      "comfort": 2,
+      "features": [
+        "curing-rack"
+      ],
+      "furnish_slots": 3,
+      "describe": "The room where the households of the Stone keep their besoms of birch between burns, hung in rows from the rack across the roof with the twigs still pale, and a narrow bed under the lowest row.",
+      "drawback": "Every besom hung here is somebody's, and on the night before the burn they all come to take theirs, and the tenant is woken for each."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-wrights-house",
+      "name": "Wright's House",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "lease",
+      "rent_weekly": 138000,
+      "price": null,
+      "beds": 6,
+      "comfort": 3,
+      "features": [
+        "kitchen",
+        "bench",
+        "curing-rack"
+      ],
+      "furnish_slots": 7,
+      "describe": "The biggest house under the pines, where the wrights who fell and saw the floor's only timber eat at one long table, with a kitchen at the back, a bench along the shed side and a rack of hung hind under the eaves.",
+      "drawback": "The saw starts at first light on any day a house needs timber, and the long table is laid for the wrights whether the tenant has asked them or not."
+    },
+    {
+      "card": "dwelling",
+      "id": "stone-keepers-lodging",
+      "name": "Keeper's Lodging",
+      "floor": 15,
+      "zone": "fenwick-s-stone",
+      "rung": "lease",
+      "rent_weekly": 96000,
+      "price": null,
+      "beds": 5,
+      "comfort": 3,
+      "features": [
+        "larder",
+        "bench"
+      ],
+      "furnish_slots": 6,
+      "describe": "A pine-boarded lodging on the edge of the ring of sand round the Stone, where a keeper of the cup sleeps in the weeks before a burn, with a larder cut into the sand and a bench along the south wall for binding torches.",
+      "drawback": "The vane over the Brand Shed is in sight of every window, and in the weeks before the burn the house keeps the hours of whoever is watching it."
+    }
+  ]
+}
