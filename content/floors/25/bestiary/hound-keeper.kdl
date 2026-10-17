@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Hound-Keeper. A giant who walks the far face of the dyke at dusk with a chain in one fist and a horn in the other, and two hounds on the chain. The hounds do the biting and the keeper decides when.
+
+world {
+    monster "Hound-Keeper" {
+        level 28
+        col-min 36600
+        col-max 38400
+        drop "Hound Leash" chance=600 quantity=1
+        drop "Keeper's Chain Link" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "hound-keeper-chain-paid-out-through-the-fist"
+    cue "hound-keeper-ring-of-iron-at-head-height"
+    cue "hound-keeper-horn-raised-to-the-mouth"
+
+    // The chain that holds his hounds is whirled by its loose end, and the ring of iron comes round at the height of a fighter's head.
+    ability "hound-keeper-chain-whirl" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=34
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=2400 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="hound-keeper-chain-paid-out-through-the-fist" specificity=2
+        telegraph at=14 cue="hound-keeper-ring-of-iron-at-head-height" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // He puts the horn to his mouth and slips the chain, and two hounds come out of the fog on either side of him.
+    ability "hound-keeper-loose-the-hounds" tags="melee skill blunt natural" {
+        intent "defense"
+        phases startup=14 resolve=1 recovery=24
+        cost stamina=8
+        effect "summon" species="keepers-hound" count=2
+        telegraph at=0 cue="hound-keeper-horn-raised-to-the-mouth" specificity=3
+        interrupt by="stagger"
+        cooldown 600
+    }
+
+    equipment "hound-keeper-chain" slot="jaws" natural=#true {
+        weapon family="keeper-chain" power=4 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "hound-keeper-chain-whirl"
+        grants "hound-keeper-loose-the-hounds"
+    }
+
+    equipment "hound-keeper-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // His horn looses two hounds into the fight and does it again whenever it is ready; between horns he whirls the loose end of the chain at head height, and a horn knocked from the left hand comes away whole.
+    species "hound-keeper" body="giant" doctrine="warden" bulk=4600 tags="giant packhunter" mirrors-monster="Hound-Keeper" {
+        attribute "might" 17
+        attribute "agility" 11
+        attribute "endurance" 16
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "hound-keeper-chain"
+        natural "hound-keeper-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "hound-keeper-chain-paid-out-through-the-fist" "the chain paid out through his fist in a ring"
+    term "cue" "hound-keeper-ring-of-iron-at-head-height" "the ring of iron lifting to head height"
+    term "cue" "hound-keeper-horn-raised-to-the-mouth" "a horn raised to his mouth"
+    term "ability" "hound-keeper-chain-whirl" "chain whirl"
+    term "ability" "hound-keeper-loose-the-hounds" "loose the hounds"
+    term "equipment" "hound-keeper-chain" "chain"
+    term "species" "hound-keeper" "hound-keeper" plural="hound-keepers"
+}

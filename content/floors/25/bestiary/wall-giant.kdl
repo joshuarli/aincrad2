@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Wall Giant. The giant who stands in the gap of the dyke behind an upright slab of basalt, as wide as the door it fills. He holds the gap and nothing beyond it.
+
+world {
+    monster "Wall Giant" {
+        level 29
+        col-min 38200
+        col-max 39700
+        drop "Slab Lashing" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "wall-giant-slab-tilting-off-its-footing"
+    cue "wall-giant-shoulder-going-in-behind-the-slab"
+    cue "wall-giant-slab-swinging-out"
+
+    // He drives the upright slab forward out of the gap with the full weight of his shoulder behind it.
+    ability "wall-giant-slab-drive" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2700 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "drain" gauge="poise" amount=100
+            }
+        }
+        telegraph at=0 cue="wall-giant-slab-tilting-off-its-footing" specificity=1
+        telegraph at=16 cue="wall-giant-shoulder-going-in-behind-the-slab" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The slab swings out on its foot like a gate and sweeps everyone standing at the mouth of the gap.
+    ability "wall-giant-gap-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="wall-giant-slab-swinging-out" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "wall-giant-slab" slot="jaws" natural=#true {
+        weapon family="wall-slab" power=5 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wall-giant-slab-drive"
+        grants "wall-giant-gap-sweep"
+    }
+
+    equipment "wall-giant-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 6
+            protection "blunt" 3
+        }
+    }
+
+    // The slab turns an edge or a point and is cracked by a hammer, and it swings out like a door on a sweep that catches everyone at the mouth of the gap.
+    species "wall-giant" body="giant" doctrine="warden" bulk=6200 tags="giant guardian" mirrors-monster="Wall Giant" {
+        attribute "might" 20
+        attribute "agility" 7
+        attribute "endurance" 20
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 14
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wall-giant-slab"
+        natural "wall-giant-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "wall-giant-slab-tilting-off-its-footing" "the slab tilting forward off its footing"
+    term "cue" "wall-giant-shoulder-going-in-behind-the-slab" "the whole shoulder going in behind the slab"
+    term "cue" "wall-giant-slab-swinging-out" "the slab swinging out from the gap like a door"
+    term "ability" "wall-giant-slab-drive" "slab drive"
+    term "ability" "wall-giant-gap-sweep" "gap sweep"
+    term "equipment" "wall-giant-slab" "slab"
+    term "species" "wall-giant" "wall giant" plural="wall giants"
+}

@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 25 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "giltstein-apothecary" {
+    stock "Roseroot Tallow Dressing" price=7890
+    stock "Whey Broth Draught" price=7530
+    stock "Spoonwort Antidote" price=14330
+    stock "Gilt Needle Tonic" price=17610
+    stock "Peat Smoke Pot" price=7684
+    stock "Goat-Hair Net" price=8806
+}
+
+shelf "giltstein-armorer" {
+    stock "Whey-Tawed Bracers" price=78100
+    stock "Salt-Tawed Gaiters" price=87300
+}
+
+shelf "giltstein-smith" {
+    stock "Spliced Cedar Crook" price=21560
+    stock "Dyke-Course Pick" price=22020
+    stock "Basalt-Headed Maul" price=22480
+    stock "Shear-Blade Knife" price=22940
+    stock "Gate-Post Mace" price=23400
+    stock "Hound Spear" price=23860
+    stock "Peat-Cutter's Axe" price=24320
+    stock "Holdweir Sword" price=24780
+}
+

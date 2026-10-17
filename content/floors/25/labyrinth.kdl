@@ -1,0 +1,73 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 25 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Joint Stair" {
+    entrance "floor-25-labyrinth-door"
+    level "The Joint Stair" stair="floor-25-level-1-stair" difficulty=540 barred-by="The Gate Ram" {
+        describe "A cleft between two bundles of columns with a stair of broken tops, the drone loud in its joints, and a tuft of fleece caught in a joint at every turn of the true way as if a ewe had been driven up it; the wrong turns are clean."
+        holds "The way on is the turn with a tuft of fleece caught in its joint."
+    }
+    level "Measure Hall" stair="floor-25-level-2-stair" difficulty=580 {
+        describe "A stand of columns each notched along one edge with a giant child's growth, a notch for each year climbing from the floor, with drifts of blown soil in the angles that are humped where a Hill Mole has worked them."
+        holds "The way on is behind the one column whose notches reach its cut top and stop."
+    }
+    level "The Loose Stair" stair="floor-25-level-3-stair" difficulty=620 {
+        describe "A stair thick with scree that has come in through the roof stone, so that the steps are under it, with pellets of goat dung in the angles and a whistle in the draught that comes down from somewhere above, thin and far off."
+        holds "The way on is up the draught."
+    }
+}
+
+ground "Cleft Steps" {
+    is "heights"
+    is "narrow"
+    note "Each tread is a column top the width of a dinner plate, slick with the green film of the spray, and a fighter knocked back off a riser goes down the cleft; the goats on the tops above have the whole stair under them."
+}
+
+ground "Peat Flat" {
+    is "open"
+    is "loose-footing"
+    note "The turf gives a hand's depth over rock and is wet to the ankle in the hollows, the peat banks are cut in steps that take a boot, and the mole hills run in lines across it, so the footing is good only where it has not been undermined."
+}
+
+ground "Dyke Gap" {
+    is "narrow"
+    is "overlooked"
+    note "The Throat is a lane one body wide between two walls of fitted column-ends, with nothing to step aside into and the whole length of the Dyke above, and a fighter in it fights whatever stands in front of him."
+}
+
+ground "The Folds" {
+    is "open"
+    is "overlooked"
+    note "The rings are wide trodden turf under walls as high as the Dyke, with nothing between the gate and the far wall to put a back against and a giant's head above every rim."
+}
+
+ground "Lamb Cave" {
+    is "dark"
+    is "narrow"
+    note "The ledge is dry and a body wide, the organ-pipe ends of the roof hang to head height, and the drone of the gaps is so loud that a spoken word is lost beside it."
+}
+
+ground "Needle Drift" {
+    is "narrow"
+    is "loose-footing"
+    note "The needles lie a foot deep and dry in the lee of the Last Column, and a boot goes into them to the knee over the mole runs, so that a fighter drops a step lower than the ground he thought he stood on."
+}
+
+ground "The Joint Stair" {
+    is "narrow"
+    is "heights"
+}
+
+ground "Measure Hall" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Loose Stair" {
+    is "loose-footing"
+    is "narrow"
+}
+

@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Fold Ewe. The giants' ewe, the size of a pony, driven in flocks by dogs and giants along the lanes between the stone rings. She is not hostile, and the flock does not stop for anything in its way.
+
+world {
+    monster "Fold Ewe" {
+        level 28
+        col-min 36000
+        col-max 37400
+        drop "Ewe Hoof Horn" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "fold-ewe-every-head-coming-up"
+    cue "fold-ewe-flock-breaking-into-a-run"
+    cue "fold-ewe-back-against-the-wall"
+    cue "fold-ewe-forefeet-lifting"
+
+    // The flock runs down the lane without turning for anything in it, and the fighter in the lane is carried back by the front of it.
+    ability "fold-ewe-lane-run" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1550 channel="blunt" {
+            on-hit {
+                effect "push" bands=2
+            }
+        }
+        telegraph at=0 cue="fold-ewe-every-head-coming-up" specificity=1
+        telegraph at=8 cue="fold-ewe-flock-breaking-into-a-run" specificity=3
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    // A ewe with nowhere to run rears and brings both forefeet down, and she is the size of a pony.
+    ability "fold-ewe-cornered-stamp" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=40
+            }
+        }
+        telegraph at=0 cue="fold-ewe-back-against-the-wall" specificity=1
+        telegraph at=12 cue="fold-ewe-forefeet-lifting" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "fold-ewe-hooves" slot="jaws" natural=#true {
+        weapon family="ewe-hooves" power=3 channel="blunt" penetration=20 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fold-ewe-lane-run"
+        grants "fold-ewe-cornered-stamp"
+    }
+
+    equipment "fold-ewe-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 2
+        }
+    }
+
+    // Every head in the flock comes up together before it runs, and the run carries a fighter back two bands; a ewe with a wall behind her rears and stamps instead.
+    species "fold-ewe" body="quadruped" doctrine="herd" bulk=1300 tags="beast quadruped fodder" mirrors-monster="Fold Ewe" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 14
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fold-ewe-hooves"
+        natural "fold-ewe-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fold-ewe-every-head-coming-up" "every head in the flock coming up together"
+    term "cue" "fold-ewe-flock-breaking-into-a-run" "the flock breaking into a run"
+    term "cue" "fold-ewe-back-against-the-wall" "a ewe with her back against a wall"
+    term "cue" "fold-ewe-forefeet-lifting" "the forefeet lifting off the ground"
+    term "ability" "fold-ewe-lane-run" "lane run"
+    term "ability" "fold-ewe-cornered-stamp" "cornered stamp"
+    term "equipment" "fold-ewe-hooves" "hooves"
+    term "species" "fold-ewe" "fold ewe" plural="fold ewes"
+}

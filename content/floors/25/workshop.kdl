@@ -98,4 +98,155 @@ world {
         stock "bone"
         worth 182
     }
+
+    item "Hurdle Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-hurdle-hook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Hurdle Hook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "wood" 107
+        part "haft" 1
+        part "grip" 1
+    }
+
+    item "Willow Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-willow-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Willow Billhook" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 649
+        fuel "bone" 107
+        part "grip" 1
+    }
+
+    item "Tawed Mutton Jerkin" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-tawed-mutton-jerkin" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Tawed Mutton Jerkin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+    }
+
+    item "Fleece-Lined Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-fleece-lined-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Fleece-Lined Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "fibre" 440
+        fuel "hide" 120
+    }
+
+    recipe "shape-cedar-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+    }
+
+    recipe "fit-shear-iron-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+    }
+}
+
+battle {
+    equipment "hurdle-hook" slot="main-hand" integrity=358 encumbrance=9 tags="able-to-parry" mirrors-item="Hurdle Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-2
+    }
+
+    equipment "willow-billhook" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Willow Billhook" {
+        weapon family="billhook" power=31 channel="slash" penetration=110 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "tawed-mutton-jerkin" slot="torso" integrity=420 encumbrance=6 mirrors-item="Tawed Mutton Jerkin" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "fleece-lined-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Fleece-Lined Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "hurdle-hook" "Hurdle Hook"
+    term "equipment" "willow-billhook" "Willow Billhook"
+    term "equipment" "tawed-mutton-jerkin" "Tawed Mutton Jerkin"
+    term "equipment" "fleece-lined-cap" "Fleece-Lined Cap"
 }
