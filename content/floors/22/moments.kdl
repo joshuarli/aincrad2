@@ -39,14 +39,14 @@ moment "The scales on the needles" {
     keepsake "Silver fish scale"
 }
 
-moment "The rise" {
-    title "The rise"
-    describe "On one evening in autumn the whitefish come into the shallows to spawn and every lake boils, and at Coral the first ring comes up round the last pile of the jetty and the lantern is lit on it. Along the shore the cry is taken up, and the boats put out their light-irons one after another until the lakes look like a field sown with fire."
+moment "Light-irons on the water" {
+    title "Light-irons on the water"
+    describe "After dark a boat puts out from the jetty with an iron basket of burning pine knots on a pole at the bow, and the small whitefish rise to the light until the water round the boat is ringed. From the road the lakes are dotted with fires and the land between is black."
     location "Coral"
     occasion "evening"
     flavour "wonder"
     condition "inspired-wonder"
-    hours 17 22
+    hours 20 23
     days 42 65535
     notice 450
 }
@@ -103,7 +103,7 @@ moment "The pond nothing drinks at" {
 
 moment "The lamp that is never out" {
     title "The lamp that is never out"
-    describe "At the Kept Lamp a lamp burns on a bracket at the door from dusk to light, as it has since the night the jetty lantern blew out with the boats on the water. A boatman coming in late along the shore steers for it, and the keeper has never once let it go dark."
+    describe "A lamp hangs from a bracket at the door of the Kept Lamp from dusk to light, and a boatman coming in late along the shore steers for it. The keeper trims it before the benches are filled and not after."
     location "Coral"
     occasion "evening"
     flavour "delight"
@@ -125,24 +125,23 @@ moment "A cup for the diver" {
     notice 350
 }
 
-moment "The first fish on the rail" {
-    title "The first fish on the rail"
-    describe "At the end of the rise the first fish out is split and salted on the rail of the jetty, and anyone who passes eats a piece of it where they stand. It is cold from the lake and it tastes of nothing but salt and water."
+moment "Beds along her ribs" {
+    title "Beds along her ribs"
+    describe "The Stuck Hull is a barge that stuck on the crest of the Carry one spring and was never got over, and the house was built under her turned bottom. A lodger lies on a bed set between two ribs and looks up at the planking, which is dry, and has the smell of the pitch in it still."
     location "Coral"
-    occasion "walk"
+    occasion "evening"
     flavour "delight"
     condition "inspired-delight"
-    hours 6 10
+    hours 19 23
     days 35 65535
     notice 350
-    keepsake "Salted rail chip"
 }
 
-moment "Lamps on their heads" {
-    title "Lamps on their heads"
-    describe "The town wades the gravel spits that no creature holds with hand-nets on poles and lamps strapped to their heads, and the children are let in to the knee. From the road the line of lamps goes out across the water and the spits are bright for a hundred paces."
-    location "Coral"
-    occasion "walk"
+moment "Under the half roof" {
+    title "Under the half roof"
+    describe "The Half Roof is a smokehouse with its roof left open on one side and the beds set under the other. The draught draws the smoke across the rafters and out through the gap, and the sleepers lie looking up at whitefish hung to the ridge in rows, grey, gold and brown."
+    location "Smokefall"
+    occasion "evening"
     flavour "delight"
     condition "inspired-delight"
     hours 19 23
@@ -150,9 +149,9 @@ moment "Lamps on their heads" {
     notice 350
 }
 
-moment "Smoke lying down" {
-    title "Smoke lying down"
-    describe "By morning after the rise every smokehouse at Smokefall is lit at once, and the smoke stands off the east shore in one grey-blue sheet. At evening it lies down on the water and the beach smells of alder for a mile."
+moment "Alder on the beach" {
+    title "Alder on the beach"
+    describe "Only alder is burned in the smokehouses of Smokefall, split and stacked by every door, because pine and spruce resin makes a fish taste of bitterness. The smoke from it is thin and sweet, it stands between the houses in the early hours, and the beach smells of it a long way along the slag."
     location "Smokefall"
     occasion "walk"
     flavour "appetite"
@@ -298,13 +297,6 @@ moment "The ninth plank" {
 }
 
 item "Silver fish scale" {
-    kind "keepsake"
-    rarity "common"
-    buy-price 0
-    sell-price 0
-}
-
-item "Salted rail chip" {
     kind "keepsake"
     rarity "common"
     buy-price 0

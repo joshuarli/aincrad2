@@ -479,7 +479,7 @@
         "defense": 0
       },
       "lore": "A toad no bigger than a fist, brown and warty and wet, that crosses the road to the marsh in the weeks of spring by the hundred. One is nothing and forty are a road that moves.",
-      "tell": "A veteran of floor 17's sink toad, which is as big as a calf, will find one of these nothing; it is the crowd that matters. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.",
+      "tell": "Floor 17's sink toad is as big as a calf and these are not: one is nothing, and the crowd is the fight. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.",
       "verbs": [
         "swarmed",
         "rolled over",
@@ -973,7 +973,7 @@
         "defense": 0
       },
       "lore": "A grey-backed gull with a yellow bill and a red spot on it, that nests in a colony on the bare skerries of the First Lake and lives on spent salmon and other birds' eggs. There is no sea behind it and it has never seen one.",
-      "tell": "A veteran of floor 18's salt gull, which does nothing to a whole man, finds these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.",
+      "tell": "The salt gulls of floor 18 do nothing to a whole man, and these do nothing unless he lands. Land a boat on the skerry and a dozen come down at once, each a small blow, and the din breaks a company's calls and wears the nerve more than the flesh: do not land among the nests.",
       "verbs": [
         "pecked",
         "mobbed",
@@ -1144,7 +1144,7 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "An otter as long as a lake boat, dark and sleek, whose holt lies in the laid stones of the causeway that Coral raised to the island. She keeps the stones and the water on either side of them, and the stair to the Brim is behind her.",
+        "lore": "An otter as long as a lake boat, dark and sleek, whose holt lies in the laid stones of the causeway that Coral raised to the island. She keeps the stones and the water on either side of them, and the stair to the Mere Tower is behind her.",
         "tell": "Her whiskers laid flat along the muzzle are the tell of the slide, which throws her whole body into the front rank and shoves what it hits back, soaked; the tail flicks the cold water of the lake over whoever stands beside the stones. In the holt door she strikes from the mouth and holds a fighter who crowds it; break the tail and it comes away whole, and the blows of the tail with it.",
         "verbs": [
           "slid into",
@@ -1281,7 +1281,7 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A serpent as thick as a mast, dark green above and pale below, that lies in the round hall at the top of the Brim, a lake held inside stone. It has never been seen to leave the water, and the hall's water has never been seen to rise or fall.",
+        "lore": "A serpent as thick as a mast, dark green above and pale below, that lies in the round hall at the top of the Mere Tower, a lake held inside stone. It has never been seen to leave the water, and the hall's water has never been seen to rise or fall.",
         "tell": "A single ring spreading on the water from under the ledge is the tell of the strike. The stillness is the aim: it feels the ledge through the water, and a quiet crossing is no safer than a loud one. Break the head and the long fang comes away whole, and the blows of the fangs with it.",
         "verbs": [
           "struck",

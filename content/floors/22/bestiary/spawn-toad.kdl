@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // A veteran of floor 17's sink toad, which is as big as a calf, will find one of these nothing; it is the crowd that matters. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.
+    // Floor 17's sink toad is as big as a calf and these are not: one is nothing, and the crowd is the fight. Forty of them shift the footing under a fighter, so do not stand and fight in the crossing: break the tide with a sweeping blow or step off the road and let it pass.
     species "spawn-toad" body="amphibian" doctrine="mob" bulk=100 tags="amphibian swarm" mirrors-monster="Spawn Toad" {
         attribute "might" 5
         attribute "agility" 9

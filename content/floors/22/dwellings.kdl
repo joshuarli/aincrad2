@@ -8,7 +8,7 @@ dwelling "The Rope Team Loft" {
     comfort 3
     feature "bench"
     furnish-slots 4
-    describe "A loft over the shed where the haul-ropes of the Carry hang to dry, with a bench along the gable under a window that looks down the three hundred paces of rollers to the Second Lake."
+    describe "A loft above the shed where haul-ropes hang drying, a bench under the gable window and the three hundred paces of rollers running away below to the Second Lake."
     drawback "The rope team goes out at every boat that comes up, and the shouts of the count carry through the boards at any hour of the night."
 }
 

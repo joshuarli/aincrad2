@@ -186,7 +186,7 @@ boat on a still day as dark gaps in the pale. Scum and drifted needles turn on i
 between one dusk and the next. **The Empty Pond** is a round kettle pond in the forest east of
 Barefoot Spit, white sand and no inlet or outlet, which nothing keeps and nothing drinks at.
 
-**The tower.** The Brim is a round tower of grey stone, windowless, on the island in the First
+**The tower.** The Mere Tower is a round tower of grey stone, windowless, on the island in the First
 Lake, with island pines to its eaves. Dry Crossing ends at its door, a low arch that a tall person
 stoops to, and while the Causeway Otter holds the stones nobody goes in. Each level keeps its way
 on behind a small tell. **Floodline** is a stair of drowned steps, ankle to knee deep and still,
@@ -195,7 +195,7 @@ doorway, and that doorway, which the water never reached, is the way on. **Spawn
 with strings of toad spawn hung from every rail and toads under the treads; the rail of one flight
 has silver scales stuck in its spawn, carried down on a draught, and that flight goes up.
 **Hearing Stair** runs inside the wall, and the roar is first heard there; on one landing it is
-loudest, a hand laid on the wall hums, and the door is beside it. Behind it is the **Brim**, a
+loudest, a hand laid on the wall hums, and the door is beside it. Behind it is **Brimful Hall**, a
 round hall flooded to a thumb below the ledge that runs round three sides of it. The stair to the
 next floor goes up from the ledge's far side. The water has never been seen to rise or fall.
 
@@ -335,7 +335,7 @@ diver's, and holds until the jaws are broken.
 ### The field boss
 
 **The Causeway Otter.** An otter as long as a lake boat, whose holt is in the stones of Dry
-Crossing, so that she keeps the causeway and the water on either side of it; the stair to the Brim
+Crossing, so that she keeps the causeway and the water on either side of it; the stair to the Mere Tower
 is behind her. A party can take her. She is fought in two phases. In **The Causeway Slide** she
 throws her whole body along the wet stones into the front rank, and what she hits goes into the
 lake, soaked and chilled. In **The Holt Door** she backs into the holt's mouth at the island end
@@ -350,7 +350,7 @@ her coming out of it at the half with the weaker line.
 
 ### The floor boss
 
-**Lakecoil The Mere Serpent.** A serpent as thick as a mast that lies in the Brim, the flooded
+**Lakecoil The Mere Serpent.** A serpent as thick as a mast that lies in Brimful Hall, the flooded
 hall at the top of the tower, in a lake inside stone. It needs a real raid. In **Still Water**
 only the head shows, and it strikes at whoever stands at the ledge's edge. In **Coil Round** it
 comes up on the ledge and constricts whoever is nearest. In **Ring and Drown** it pulls what it
@@ -396,7 +396,7 @@ Design reasons the content does not state:
   strainers and posts. A boat is pine plank sewn with spruce root, which flexes and drags over
   sand where a nailed hull would split, and pitched with Pitchfall tar.
 - Leather is smoked: a hide hung in a smokehouse over alder comes out brown and soft and does not
-  stiffen in wet. The fur of the floor is the otter's,  Hard steel from Weirbreak is dear, and the
+  stiffen in wet. The fur of the floor is the otter's. Hard steel from Weirbreak is dear, and the
   shop's weapons are the country: bloom-iron fish spears, boat-hooks, bark knives and hand-axes.
   Swords come up from below.
 - The keys that finish good gear come from fights read rightly: the Causeway Otter's tail,
@@ -487,7 +487,7 @@ round it.
     merged by lake. Stove Boat holds Sunk Cart and Stopped Door, Barefoot Spit holds Black Calf and
     the Empty Pond, Long Look holds Slipped Load, Splint Bay holds Dropped Pike and the Drain, and
     Dry Crossing holds Landed Boat and First Stranger. The Empty Pond, the Drain, First Stranger and
-    Landed Boat are hidden rooms of their zones. The boss room is Brimful Hall, because floor 24's
+    Landed Boat are hidden rooms of their zones. The tower is the Mere Tower and the boss room Brimful Hall, because floor 24's
     sill is the Brim. The Drain is a shelf of gravel above the lake's bed, a hidden room of Splint Bay
     and not a place of the Fifth Lake itself.
   - *Creatures.* The Holt Otter is met in fours, the fifth keeping the holt, because a group is at
