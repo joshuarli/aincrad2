@@ -91,7 +91,7 @@ vista "The Corkers' Rail" {
 
 vista "The Rainbow Fall" {
     location "Yardley's Fall"
-    describe "In the afternoon the thread from the roof comes down into the cleft as spray, and the whole glade is a mile of low mist with a rainbow standing in it, lit from above by the pale grey underside of the birch roof and from the side by the open rim."
+    describe "In the afternoon the thread from the roof comes down into the cleft as spray, and the whole glade is a mile of low mist with a rainbow standing in it, lit from above by the pale grey underside of the roof and from the side by the open rim."
     best-at "rain"
 }
 
