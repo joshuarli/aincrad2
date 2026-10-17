@@ -1,0 +1,92 @@
+// Imported from content cards.
+// The spore, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    cue "pores-darkening"
+    cue "cap-drawing-in"
+    cue "cap-swelling"
+    cue "cap-splitting"
+
+    // What a rooted thing fights with: a puff of spore from a cap or a bracket, a jet of rotting spore driven at one place, and a cloud let go all round it.
+    family "spore" {
+        ability "spore-puff"
+        ability "spore-jet"
+        ability "spore-cloud"
+    }
+
+    // A short cone of dry spore from a cap or a bracket, thrown at the face of whoever stands nearest it.
+    ability "spore-puff" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=30
+            }
+        }
+    }
+
+    // The whole cap squeezed at once into one narrow jet, wet with rot: where it strikes it leaves the armour soft and the wound foul.
+    ability "spore-jet" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=120
+            }
+        }
+        telegraph at=0 cue="pores-darkening" specificity=1
+        telegraph at=12 cue="cap-drawing-in" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // The cap lets go all round at once: everyone within reach breathes the spore, and nobody is badly hurt.
+    ability "spore-cloud" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=16 resolve=3 recovery=26
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1000 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=80
+            }
+        }
+        telegraph at=0 cue="cap-swelling" specificity=2
+        telegraph at=9 cue="cap-splitting" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+}
+
+text {
+    term "family" "spore" "spore"
+    term "ability" "spore-puff" "puff of spore"
+    term "ability" "spore-jet" "jet of rotting spore"
+    term "ability" "spore-cloud" "cloud of spore let go"
+    term "cue" "pores-darkening" "the pores of the cap darkening"
+    term "cue" "cap-drawing-in" "the cap drawing in on itself"
+    term "cue" "cap-swelling" "the cap swelling"
+    term "cue" "cap-splitting" "the skin of the cap splitting along its rim"
+    verbs "spore" family="spore" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "puffed at" "dusted" "fogged"
+        tier 2 "puffed at" "dusted" "fogged"
+        tier 3 "spat at" "drove a jet into" "rotted into"
+        finisher "struck down" "felled"
+    }
+    verbs "spore-jet" ability="spore-jet" {
+        tier 1 "spat at" "drove a jet into" "rotted into"
+        tier 2 "spat at" "drove a jet into" "rotted into"
+        tier 3 "spat at" "drove a jet into" "rotted into"
+    }
+    verbs "spore-cloud" ability="spore-cloud" {
+        tier 1 "clouded" "choked" "smothered"
+        tier 2 "clouded" "choked" "smothered"
+        tier 3 "clouded" "choked" "smothered"
+    }
+}
