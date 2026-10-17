@@ -119,7 +119,7 @@ world {
 
     key "Skep Hob's Smoke Pot" {
         from how="drop" id="Skep Hob"
-        harvest part="left-hand" state="intact"
+        harvest part="right-hand" state="intact"
         chance 400
     }
 }

@@ -2064,7 +2064,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone and is found by day nowhere else. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.",
+      "lore": "A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone, and lines the bare rides on the morning of a burn. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.",
       "tell": "It warns for a long time, flattening and hissing, and a party that stops at that is not bitten; one that walks on gets both bites in a single pass, and the second is quicker than the first.",
       "verbs": [
         "bit",
@@ -2711,7 +2711,7 @@
       "weak_to": [],
       "breakable": [
         {
-          "part": "left-hand",
+          "part": "right-hand",
           "drop": null,
           "disables": [
             "skep-hob-turn-the-pot"
@@ -2732,7 +2732,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the hob has never been seen to eat.",
+      "lore": "A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the bowl of first pressing left at the head of the row at dusk is empty by morning, though nobody has seen the hob take it.",
       "tell": "The hob is the one to kill first, since each rap of its pot wakes a skep; break the hand that holds the pot and the smoke is gone, and the pot comes away whole from a hob that is killed without it.",
       "verbs": [
         "smoked",
@@ -2886,7 +2886,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A small brown mouse of the grain plain above that nests in the chaff of the cracks in the Warden's Room, in a heap as big as a fist heaped over it; it is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.",
+      "lore": "A small brown mouse of the grain plain above that nests under a heap of chaff the size of a man's fist in the cracks of the Warden's Room floor, and is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.",
       "tell": "Its one trick is the nest: the heap trembles before it bursts, and the cloud of dust blinds whoever is nearest, so a fighter with room to step back and a clear face is hurt least.",
       "verbs": [
         "bit",

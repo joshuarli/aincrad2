@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Skep Hob. A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the hob has never been seen to eat.
+// Skep Hob. A small, bent, brown house-folk no taller than a child, bound to the firestead of the row it served and found there at night with a pot of smouldering ling turf on a cord, walking the shelf along the skeps and stopping and walking on. The smoke keeps the hive calm, and the bowl of first pressing left at the head of the row at dusk is empty by morning, though nobody has seen the hob take it.
 
 world {
     monster "Skep Hob" {

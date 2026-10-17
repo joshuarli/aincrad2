@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Stone Adder. A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone and is found by day nowhere else. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.
+// Stone Adder. A grey adder with a dark zigzag down its back, a forearm long and as thick as a wrist, that basks on the sunward face of a standing stone, and lines the bare rides on the morning of a burn. It does not hide: it lies flat and hisses at whatever comes near, for as long as that goes on.
 
 world {
     monster "Stone Adder" {

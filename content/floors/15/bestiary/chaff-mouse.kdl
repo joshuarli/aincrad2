@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Chaff Mouse. A small brown mouse of the grain plain above that nests in the chaff of the cracks in the Warden's Room, in a heap as big as a fist heaped over it; it is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.
+// Chaff Mouse. A small brown mouse of the grain plain above that nests under a heap of chaff the size of a man's fist in the cracks of the Warden's Room floor, and is known by the heap, which trembles. Meeting one is meeting a cloud, and the cloud is in the eyes before the mouse is seen.
 
 world {
     monster "Chaff Mouse" {
