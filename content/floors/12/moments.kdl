@@ -35,7 +35,7 @@ moment "A rook in the open" {
 
 moment "A net of hedge-tops" {
     title "A net of hedge-tops"
-    describe "From the top of the slip the floor lies east in hedge-tops and elm lines, running into the dark of the core with no lane to be seen among them and a smoke standing over the Cross. To the north along the rim a thin brown thread marks where the Fall comes down."
+    describe "Standing on the slip, a person sees the whole floor at once, which no lane person has done at home: hedge-tops and elm lines packed to the edge of the dark, no lane in any of it, and one smoke standing up out of the Cross. Away along the rim the Fall hangs from the roof's edge like a dropped thread."
     location "Corbet's Gap"
     occasion "vista"
     flavour "wonder"
@@ -119,7 +119,7 @@ moment "The black pool" {
 moment "A hob in the lane" {
     title "A hob in the lane"
     describe "A small grey figure sits in the middle of the lane with a billhook across its knees, sulking. It has been drawn out of its bank and does not look up, and every child who passes it walks round with elaborate care."
-    location "Hayward's Closes"
+    location "Leat Lane"
     occasion "walk"
     flavour "delight"
     condition "inspired-delight"
@@ -168,7 +168,7 @@ moment "Hornets at the windfall" {
 
 moment "The gales have been" {
     title "The gales have been"
-    describe "After a night of wind the orchard grass is thick with fruit, apples and small hard pears split and brown and wet. One bitten is as sour as a lemon, and a pocketful smells of cider already."
+    describe "After a night of wind the orchard grass is thick with fruit, apples and small hard pears split and brown and wet. One bitten is sour enough to shut an eye, and a pocketful smells of cider already."
     location "Quarrie's Orchard"
     occasion "forage"
     flavour "appetite"
@@ -194,7 +194,7 @@ moment "Garlic before the leaves" {
 
 moment "Roach at the pomace" {
     title "Roach at the pomace"
-    describe "When the pound-house sluices its trough into the pond the roach come up in a ring, red-finned and quick, and the whole pond dimples. A boy throws in a crust to see how many take it."
+    describe "A boy throws crumbs of pressed pomace in at the lip of the pond and the roach come up in a ring, red-finned and quick, and the whole pond dimples. He throws a crust to see how many take it."
     location "Quarrie's Press"
     occasion "fish"
     flavour "appetite"
@@ -206,7 +206,7 @@ moment "Roach at the pomace" {
 
 moment "Hips along the bank" {
     title "Hips along the bank"
-    describe "Dog-rose hips hang scarlet along the bank over the lane, split by a thumb and packed with seed and fine hair. A picker spits the seeds and wipes the itch off his tongue with a leaf."
+    describe "Dog-rose hips hang scarlet along the bank over the close, split by a thumb and packed with seed and fine hair. A picker spits the seeds and wipes the itch off his tongue with a leaf."
     location "Hayward's Closes"
     occasion "forage"
     flavour "appetite"

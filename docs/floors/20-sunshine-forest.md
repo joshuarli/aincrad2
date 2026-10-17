@@ -486,6 +486,5 @@ The ring is the pot's base. They went on in the morning and left the table behin
   Glade's gauge of ledges is only in the words. A game has one range of hours or none, so the Cork
   Stag has none and the Holm Thrush is a winter animal for all its hours, and stalking needs an unsafe
   field, so the Rockrose Hare is stalked in Pelham's Mast and not on the margins of the Glade's own
-  lawn. The stair into the floor starts from the boss room of floor 16, since floors 17 to 19 do not
-  stand in the tree this floor was built against, and moves to floor 19's boss room when they do.
+  lawn. The stair into the floor starts from the boss room of floor 19.
   Two hidden places are hidden: Orme's Throat is a cave and Quilter's Pound a ruin.

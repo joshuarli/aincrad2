@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Long Tine" {
+    location "Pitchfall"
+    needs "Ashrack's Long Tine"
+    quantity 1
+    reward "Long-Tine Spear"
+}

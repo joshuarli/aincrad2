@@ -1,0 +1,99 @@
+// Imported from content cards.
+// Rut Elk. A bull with a rack as wide as a door, who eats nothing for the weeks of the rut and fights whatever crosses the round he has marked in the stand. By the thaw the rack is shed and he is another animal.
+
+world {
+    monster "Rut Elk" {
+        level 24
+        col-min 31200
+        col-max 34600
+        drop "Bull Elk Hide" chance=600 quantity=1
+        drop "Rack Tine" chance=300 quantity=1
+    }
+}
+
+battle {
+    cue "rut-elk-steam-from-the-nostrils"
+    cue "rut-elk-rack-lowering"
+    cue "rut-elk-forefeet-digging"
+    cue "rut-elk-head-turning-sideways"
+    cue "rut-elk-tines-swinging-up"
+
+    // He runs the fighter back into the trunk behind them and the rack holds them there; a man caught between rack and birch stays caught.
+    ability "rut-elk-trunk-charge" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=0 cue="rut-elk-steam-from-the-nostrils" specificity=1
+        telegraph at=14 cue="rut-elk-rack-lowering" specificity=2
+        telegraph at=22 cue="rut-elk-forefeet-digging" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // He swings the rack up from the ground in a hook and flings the fighter clear of his round.
+    ability "rut-elk-tine-toss" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=70
+            }
+        }
+        telegraph at=0 cue="rut-elk-head-turning-sideways" specificity=1
+        telegraph at=10 cue="rut-elk-tines-swinging-up" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "rut-elk-rack" slot="jaws" natural=#true {
+        weapon family="elk-rack" power=6 channel="pierce" penetration=170 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "rut-elk-trunk-charge"
+        grants "rut-elk-tine-toss"
+    }
+
+    equipment "rut-elk-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
+        }
+    }
+
+    // He makes one charge with the rack down, and a fighter with a trunk at the back is caught between the two; stand clear of the trees. A rack that drives into a trunk and jams comes away whole if it is broken, which is worth more than the bull.
+    species "rut-elk" body="ox" doctrine="mob" bulk=2600 tags="beast ox elite" mirrors-monster="Rut Elk" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 17
+        attribute "perception" 11
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "rut-elk-rack"
+        natural "rut-elk-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "rut-elk-steam-from-the-nostrils" "steam breathed out of both nostrils"
+    term "cue" "rut-elk-rack-lowering" "the rack coming down level with a fighter's belt"
+    term "cue" "rut-elk-forefeet-digging" "the forefeet digging at the moss"
+    term "cue" "rut-elk-head-turning-sideways" "the head turning sideways under the rack"
+    term "cue" "rut-elk-tines-swinging-up" "the tines swinging up from the ground"
+    term "ability" "rut-elk-trunk-charge" "trunk charge"
+    term "ability" "rut-elk-tine-toss" "tine toss"
+    term "equipment" "rut-elk-rack" "rack"
+    term "species" "rut-elk" "rut elk" plural="rut elk"
+}

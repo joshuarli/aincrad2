@@ -108,7 +108,7 @@ hidden-room "pickers-pear-hollow" {
 hidden-room "garth-hedge-ledge" {
     location "Corbet's Garth"
     difficulty 1220
-    describe "A ledge cut in the bank under the yew of the garth hedge, deep enough to sit in, where the yew shuts out the light and a person can hear their own breath."
+    describe "A seat cut into the bank under the yew of the garth hedge, with a root for an arm-rest, where the yew shuts out the light and the moat can be heard but not seen."
     quiet
 }
 

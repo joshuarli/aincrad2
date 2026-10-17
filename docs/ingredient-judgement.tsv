@@ -128,7 +128,7 @@ False Root	greens	2	poisonous-raw	violent-sickness		none	A white umbellifer root
 Fan Nut	grain	10	poisonous-raw	violent-sickness	400	cook-through	The nut of the fan-leaved ginkgo holds a seizure-causing toxin raw, and only a few, well roasted, are safe.
 Fern Crozier	greens	3	dangerous-unless-prepared	food-poisoned		boil	Raw fern croziers cause stomach sickness and are boiled in plenty of water with the water poured off.
 Fern Fiddle	greens	8	dangerous-unless-prepared	food-poisoned		boil	Raw fern fiddleheads cause stomach sickness and are boiled with the first water thrown out.
-Field Hare	game	1,2,5,7,9,11,12,13,15,16,17,19,20,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
+Field Hare	game	1,2,5,7,9,11,12,13,15,16,17,19,20,21,37,38,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66,68,69,70,71,74,75,76,77,84,86,88,89,90,91,92,93,94,95,96,97,98,99	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild hare can carry rabbit fever and must be dressed clean and cooked through.
 Fire Lily Bulb	grain	10	safe-raw				Read as an edible lily bulb, eaten raw as a find meant to be.
 Flag Shoot	greens	4	poisonous-raw	food-poisoned		none	The shoot of the yellow iris is acrid with an irritant sap that turns the stomach raw or fried.
 Flood Carp	fish	8	safe-raw				Safe raw (left so by policy); analogue: carp
@@ -444,7 +444,7 @@ Yellow Cloudberry	fruit	9	safe-raw				Safe raw; analogue: cloudberry
 Yellow Flag Root	greens	4	poisonous-raw	food-poisoned		none	The yellow iris rhizome is taken for sweet flag, and its acrid sap sickens the stomach raw or boiled.
 Young Bamboo Shoots	greens	10	dangerous-unless-prepared	violent-sickness	400	boil	Fresh bamboo shoots hold a cyanide-releasing glucoside that boiling in plenty of water drives out.
 Game Bird	game	all	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild birds carry salmonella and campylobacter in the gut, and the meat must be cooked through.
-Venison	game	1,2,3,4,5,6,9,10,11,12,14,15,18,19,20,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
+Venison	game	1,2,3,4,5,6,9,10,11,12,14,15,18,19,20,21,37,39,41,42,43,44,45,46,47,48,49,51,52,53,54,55,57,60,61,65,67,69,70,71,72,73,74,75,78,81,82,93	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild deer carry liver fluke cysts and toxoplasma, and venison must be cooked through or cured.
 Wild Pork	game	3,7,10,17,38,43,50,68,74	dangerous-unless-prepared	violent-sickness	400	cook-through	Wild pig carries trichinella worms and hepatitis E, and the meat must be cooked through.
 Down Thyme	spice	11	safe-raw				Safe raw; analogue: thyme
 Salad Burnet	greens	11	safe-raw				Safe raw; analogue: salad burnet
@@ -729,6 +729,29 @@ Lead Stickleback	fish	18	safe-raw				Safe raw; no species-specific raw hazard be
 Dried Shrimp Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Drying does not clear the vibrio from a shrimp, and the bait is not eaten uncooked.
 Reed Snail Bait	bait	18	dangerous-unless-prepared	food-poisoned		cook-through	Raw snails carry lungworm and gut germs, and are not eaten uncooked.
 Runner Kernel Bait	bait	18	safe-raw				Safe raw; analogue: crushed beech kernel paste
+Stand Bilberry	fruit	21	safe-raw				Safe raw; analogue: bilberry
+Knoll Cowberry	fruit	21	safe-raw				Safe raw; analogue: cowberry
+Knoll Mezereon	fruit	21	poisonous-raw	violent-sickness		none	Knoll mezereon holds a resin in its bark and berries that blisters the mouth and brings on violent sickness, and neither boiling nor baking takes it out.
+Carr Cherry	fruit	21	safe-raw				Safe raw; analogue: bird cherry (the stone is spat)
+Bast Meal	grain	21	safe-raw				Safe raw; analogue: birch inner-bark meal
+Carr Bast	grain	21	poisonous-raw	food-poisoned		none	Carr bast is the yellow inner bark of the alder buckthorn, which purges, and neither grinding nor cooking takes it out.
+Spout Sap	sweet	21	safe-raw				Safe raw; analogue: birch sap
+Pond Pollen	spice	21	safe-raw				Safe raw; analogue: pine pollen
+Frost Rowan	fruit	21	dangerous-unless-prepared	food-poisoned	350	boil	Raw rowan carries parasorbic acid, which is bitter and sickens, and boiling turns it into the harmless sorbic acid.
+Knoll Red Elder	fruit	21	poisonous-raw	food-poisoned		none	Knoll red elder is the red-berried double of the rowan, and its raw berries hold a glycoside that turns the stomach, which no cooking mends.
+Birch Bolete	mushroom	21	dangerous-unless-prepared	food-poisoned	350	cook-through	A raw birch bolete holds a gut irritant that sickens, which cooking breaks down.
+Rolled Cap	mushroom	21	poisonous-raw	poisoning		none	The rolled cap is the poisonous double of the birch bolete, and its poison breaks down the blood of whoever eats it, which no cooking takes out.
+Sap Sugar	sweet	21	safe-raw				Safe raw; analogue: boiled-down birch sap sugar
+Sap Bait	bait	21	safe-raw				Safe raw; analogue: sap-soaked meal paste
+Lily Root Bait	bait	21	dangerous-unless-prepared	food-poisoned		cook-through	Raw pond-lily root holds an alkaloid that sickens, and it is cooked through before it is eaten.
+Burn Minnow	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Burn Trout	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cut Roach	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cut Crucian	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Held Perch	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Held Pike	fish	21	dangerous-unless-prepared	food-poisoned		cook-through	Raw pike carries the fish tapeworm and has to be cooked through.
+The Thaw Trout	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Slab Bream	fish	21	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Herd Moss	greens	30	dangerous-unless-prepared	food-poisoned		soak	Reindeer lichen is bitter with acids that sicken raw, and it is soaked in changes of water until the water runs clear.
 Fell Rasp	fruit	30	safe-raw				Safe raw; analogue: arctic raspberry
 Rill Chive	greens	30	safe-raw				Safe raw; analogue: wild chive

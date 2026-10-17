@@ -1,0 +1,30 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 21 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "pitchfall-apothecary" {
+    stock "Pitch-Lint Bandage" price=6500
+    stock "Cowberry Sap Cordial" price=6200
+    stock "Pollen Vinegar Antidote" price=11900
+    stock "Pollen Dust Tonic" price=14200
+    stock "Kiln Tar Flask" price=6600
+    stock "Bark Smoke Pot" price=6200
+}
+
+shelf "pitchfall-armorer" {
+    stock "Red Elk Bracers" price=64300
+    stock "Tar-Curried Leggings" price=71800
+}
+
+shelf "pitchfall-smith" {
+    stock "Burner's Felling Axe" price=17730
+    stock "Peeler's Spud" price=18110
+    stock "Burner's Vent Hook" price=18490
+    stock "Spile Knife" price=18870
+    stock "Birch Stave Bow" price=19250
+    stock "Tar Paddle" price=19630
+    stock "Door-Plate Mallet" price=20010
+    stock "Burl Club" price=20390
+}
+

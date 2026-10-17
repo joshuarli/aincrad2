@@ -1,0 +1,3471 @@
+{
+ "part": "floor-21-bestiary",
+ "cards": [
+  {
+   "card": "monster",
+   "id": "dam-beaver",
+   "name": "Dam Beaver",
+   "plural": "Dam Beavers",
+   "floor": 21,
+   "zones": [
+    "flood-meadow",
+    "the-held-water"
+   ],
+   "level": 23,
+   "role": "guardian",
+   "body": "tailed-quadruped",
+   "bulk": 700,
+   "attributes": {
+    "might": 14,
+    "agility": 8,
+    "endurance": 15,
+    "perception": 11,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "dam-beaver-teeth",
+     "name": "chisel teeth",
+     "type": "chisel-teeth",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 2,
+    "fire": 0
+   },
+   "moves": [
+    "dam-beaver-pond-slap",
+    "dam-beaver-guard-cut"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 500,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Holds its pond and the bank within a leap of the water and strikes only what comes within reach; it does not follow a party up the bank."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "dam-beaver-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "chisel-tooth",
+     "chance": 260,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31100,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The beaver of the Chain, as big as a hound, with a tail like a paddle of scaled leather; it fells aspen and willow in autumn and sinks the branches at its lodge door for the winter. Away from its water it is a heavy animal that wants to be elsewhere.",
+   "tell": "The tail lifts clear of the water before the slap, and the slap soaks whoever it lands on and takes the footing from under them; the cut that follows opens a leather guard. Take the beaver that lifts its tail first.",
+   "verbs": [
+    "bit through",
+    "slapped",
+    "gnawed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "girdle-vole",
+   "name": "Girdle Vole",
+   "plural": "Girdle Voles",
+   "floor": 21,
+   "zones": [
+    "flood-meadow",
+    "the-char-floor"
+   ],
+   "level": 23,
+   "role": "swarm",
+   "body": "swarm",
+   "bulk": 300,
+   "attributes": {
+    "might": 7,
+    "agility": 15,
+    "endurance": 8,
+    "perception": 13,
+    "will": 6,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "girdle-vole-teeth",
+     "name": "teeth",
+     "type": "bite",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "girdle-vole-crust-burst",
+    "girdle-vole-ankle-girdle"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Comes up through the snow crust at the walker's ankles in a rank and keeps coming; nothing in it breaks off."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "front",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "vole-down",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The small grey vole that gnaws young birch and rowan round and kills the stem, met a few at a time under the snow in most winters. Every fourth winter or so is a vole year, and then the crust is hollow with their runs and they come up twenty at a time.",
+   "tell": "A swarm is thinned by the flanks, and the front cluster is the one that finds the way: break it and the rest are slow to find a fighter. Keep to ground the crust has not undermined and do not stand still in a run.",
+   "verbs": [
+    "nipped",
+    "girdled",
+    "swarmed"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "rut-elk",
+   "name": "Rut Elk",
+   "plural": "Rut Elk",
+   "floor": 21,
+   "zones": [
+    "peeled-row",
+    "kilnside",
+    "the-char-floor"
+   ],
+   "level": 24,
+   "role": "elite",
+   "body": "ox",
+   "bulk": 2600,
+   "attributes": {
+    "might": 18,
+    "agility": 10,
+    "endurance": 17,
+    "perception": 11,
+    "will": 13,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "rut-elk-rack",
+     "name": "rack",
+     "type": "elk-rack",
+     "power": 7,
+     "channel": "pierce",
+     "accuracy": -2,
+     "penetration": 170
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 3,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "rut-elk-trunk-charge",
+    "rut-elk-tine-toss"
+   ],
+   "behavior": {
+    "doctrine": "mob",
+    "boldness": 900,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "Met in the autumn rut only; fights what crosses the round he has chosen, and charges with the rack down so that the trunk behind the fighter is the other half of the blow."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "horns",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "bull-elk-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "rack-tine",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 31200,
+   "col_max": 34600,
+   "world": {
+    "hp": 1728,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A bull with a rack as wide as a door, who eats nothing for the weeks of the rut and fights whatever crosses the round he has marked in the stand. By the thaw the rack is shed and he is another animal.",
+   "tell": "He makes one charge with the rack down, and a fighter with a trunk at the back is caught between the two; stand clear of the trees. A rack that drives into a trunk and jams comes away whole if it is broken, which is worth more than the bull.",
+   "verbs": [
+    "gored",
+    "tossed",
+    "ran down"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "cow-elk",
+   "name": "Cow Elk",
+   "plural": "Cow Elk",
+   "floor": 21,
+   "zones": [
+    "flood-meadow",
+    "the-held-water"
+   ],
+   "level": 23,
+   "role": "fodder",
+   "body": "ox",
+   "bulk": 1800,
+   "attributes": {
+    "might": 14,
+    "agility": 10,
+    "endurance": 15,
+    "perception": 12,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "cow-elk-hooves",
+     "name": "forehooves",
+     "type": "cow-elk-hooves",
+     "power": 5,
+     "channel": "blunt",
+     "accuracy": 0,
+     "penetration": 40
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 3,
+    "fire": 0
+   },
+   "moves": [
+    "cow-elk-rank-stamp",
+    "cow-elk-calf-guard"
+   ],
+   "behavior": {
+    "doctrine": "herd",
+    "boldness": 400,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "Keeps the shallows of the Cuts in summer with her calf at heel; four cows close ranks with the calves behind them and stamp."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "cow-elk-hide",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "elk-hoof-horn",
+     "chance": 240,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The cow elk that stands belly-deep in the Cuts for lily and pondweed, with her calf at heel. Where a party comes near, four cows close ranks with the calves behind them and stamp, and a cow who is hurt or alone is as hard to turn as a bull.",
+   "tell": "The rank stamps at a shin and the herd bolts as one when a cow falls; a cow that is alone or cornered rears and comes down with her whole weight, so do not corner one.",
+   "verbs": [
+    "stamped",
+    "trampled",
+    "kicked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "pond-mink",
+   "name": "Pond Mink",
+   "plural": "Pond Minks",
+   "floor": 21,
+   "zones": [
+    "the-held-water"
+   ],
+   "level": 23,
+   "role": "skirmisher",
+   "body": "tailed-quadruped",
+   "bulk": 120,
+   "attributes": {
+    "might": 8,
+    "agility": 17,
+    "endurance": 8,
+    "perception": 14,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "pond-mink-teeth",
+     "name": "teeth",
+     "type": "mink-teeth",
+     "power": 4,
+     "channel": "pierce",
+     "accuracy": 4,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "pond-mink-bank-bite",
+    "pond-mink-trap-nip"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Has a hole in the bank of a pond and keeps to the pond's edge; it comes out of the bank, bites once and is under the bank again before the answer lands."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "mink-pelt",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The mink that lives in a hole in the bank of a pond and raids the burners' fish traps for what is in them. It is long, low and quick, and it is under the bank again before a blow comes down where it was.",
+   "tell": "It lands one bite and goes, then comes again when it can: do not chase it down the bank. A blow in the moment it has bitten finds it; a blow in the moment after finds only the bank.",
+   "verbs": [
+    "bit",
+    "nipped",
+    "tore at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "snow-ermine",
+   "name": "Snow Ermine",
+   "plural": "Snow Ermines",
+   "floor": 21,
+   "zones": [
+    "peeled-row",
+    "kilnside",
+    "first-thaw",
+    "the-char-floor"
+   ],
+   "level": 24,
+   "role": "ambusher",
+   "body": "tailed-quadruped",
+   "bulk": 60,
+   "attributes": {
+    "might": 8,
+    "agility": 18,
+    "endurance": 8,
+    "perception": 15,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "snow-ermine-teeth",
+     "name": "teeth",
+     "type": "bite",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 6,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "snow-ermine-throat-grip",
+    "snow-ermine-past-hunger"
+   ],
+   "behavior": {
+    "doctrine": "skilled",
+    "boldness": 750,
+    "retreat_below": 0,
+    "focus": "weakest",
+    "notes": "Brown in the grass and white on the snow, so seen late; it goes for the throat, and goes on biting after it has had its fill."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "ermine-pelt",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31300,
+   "world": {
+    "hp": 1152,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The stoat of the north, brown in summer and white on snow with a black tip to its tail that is the one thing to see on a white ground. It takes voles, young hares and the chicks of the hen.",
+   "tell": "Its bite opens a long bleed, and the second bite lands in the first one's wound; kill the ermine or bind the bite at once. Watch for the black tail tip on the snow, and do not wait for it to have had enough.",
+   "verbs": [
+    "bit",
+    "tore at",
+    "worried"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "kiln-wolf",
+   "name": "Kiln Wolf",
+   "plural": "Kiln Wolves",
+   "floor": 21,
+   "zones": [
+    "seven-pits",
+    "first-thaw",
+    "the-char-floor"
+   ],
+   "level": 24,
+   "role": "pack-hunter",
+   "body": "quadruped",
+   "bulk": 900,
+   "attributes": {
+    "might": 13,
+    "agility": 14,
+    "endurance": 13,
+    "perception": 14,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "kiln-wolf-fangs",
+     "name": "tar-black teeth",
+     "type": "tar-fangs",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 110
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "kiln-wolf-pit-rush",
+    "kiln-wolf-black-hock-bite"
+   ],
+   "behavior": {
+    "doctrine": "wolf-pack",
+    "boldness": 600,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Lies in a cooled kiln pit and comes out in a line, legs black with tar to the hock, straight and one behind another; the tar on a wolf's legs is left on whatever it touches."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "body",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "kiln-wolf-pelt",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "kiln-wolf-fang",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31300,
+   "world": {
+    "hp": 1152,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The wolf of the kiln pits, which stay warm for a week after the fire is out and have tar on their floors. It comes out of the cooled pit in a line with its legs black to the hock, and every bite it lands leaves a smear of tar.",
+   "tell": "Its bite tars a fighter, which slows the feet and takes the footing, and the line comes in numbers. A pelt that was not burned and not cut to ribbons is worth more than three that were, so take them with the steel and not the fire.",
+   "verbs": [
+    "bit",
+    "ran down",
+    "snapped at"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "tar-fox",
+   "name": "Tar Fox",
+   "plural": "Tar Foxes",
+   "floor": 21,
+   "zones": [
+    "seven-pits",
+    "the-char-floor"
+   ],
+   "level": 23,
+   "role": "skirmisher",
+   "body": "tailed-quadruped",
+   "bulk": 200,
+   "attributes": {
+    "might": 7,
+    "agility": 16,
+    "endurance": 9,
+    "perception": 17,
+    "will": 11,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "tar-fox-teeth",
+     "name": "teeth",
+     "type": "bite",
+     "power": 3,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 100
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "tar-fox-kill-bark",
+    "tar-fox-sooty-snap"
+   ],
+   "behavior": {
+    "doctrine": "warden",
+    "boldness": 400,
+    "retreat_below": 350,
+    "focus": "nearest",
+    "notes": "Barks from beyond reach and does not close; it barks because it has found a kill or a foal, and the Kiln Wolves for a night's walk have learned that the bark means meat."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "tail",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "sooty-fox-brush",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A fox sooty from sleeping against warm kilns, the line's alarm. It stands off from a party and barks, and it barks because it has found a kill or a foal.",
+   "tell": "The wolves of the pits come at its bark, so a fox left barking is a line on its way. Its bark unnerves a party and its snap leaves soot, and neither takes much from a fighter who keeps his feet.",
+   "verbs": [
+    "snapped at",
+    "barked at",
+    "bit"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "birch-goshawk",
+   "name": "Birch Goshawk",
+   "plural": "Birch Goshawks",
+   "floor": 21,
+   "zones": [
+    "seven-pits",
+    "peeled-row",
+    "kilnside",
+    "the-char-floor"
+   ],
+   "level": 24,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 160,
+   "attributes": {
+    "might": 9,
+    "agility": 18,
+    "endurance": 8,
+    "perception": 17,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "birch-goshawk-talons",
+     "name": "talons",
+     "type": "goshawk-talons",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 6,
+     "penetration": 160
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "birch-goshawk-torch-stoop",
+    "birch-goshawk-stem-rake"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 650,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Hunts by flying between trunks, and has learned that a burner's torch at first or last light flushes the grouse, so it comes to a light; it stoops, breaks off, and goes round two stems before it stoops again."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "stoop-feather",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "needle-claw",
+     "chance": 220,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31300,
+   "world": {
+    "hp": 1152,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A hawk of the stands, slate above and barred below, that flies between the trunks faster than a man can turn his head. It has learned to follow a torch, and so it is met wherever a light is carried through the stands.",
+   "tell": "The stoop is quick and the gap after it is the whole of the opening: the hawk goes round two stems and comes back, and a blow in that gap is the only blow it can be given. A party that walks the stands by torchlight is met by it at first and last light.",
+   "verbs": [
+    "stooped on",
+    "struck",
+    "raked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "ash-raven",
+   "name": "Ash Raven",
+   "plural": "Ash Ravens",
+   "floor": 21,
+   "zones": [
+    "seven-pits",
+    "first-thaw",
+    "the-char-floor"
+   ],
+   "level": 23,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 110,
+   "attributes": {
+    "might": 8,
+    "agility": 14,
+    "endurance": 8,
+    "perception": 15,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "ash-raven-bill",
+     "name": "heavy bill",
+     "type": "raven-bill",
+     "power": 5,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 130
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "ash-raven-bleeder-stab",
+    "ash-raven-eye-peck"
+   ],
+   "behavior": {
+    "doctrine": "carrion",
+    "boldness": 450,
+    "retreat_below": 350,
+    "focus": "weakest",
+    "notes": "Lives round the heaps of cold ash behind a kiln, working the edge of a pit together; it does nothing to a party that is whole, and comes only for the one who is bleeding or down."
+   },
+   "group_min": 3,
+   "group_max": 4,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [],
+   "drops": [
+    {
+     "item": "ash-raven-quill",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "heavy-raven-bill",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A raven of the ash heaps, where the ash melts the snow and a burner's scraps lie. They sit in a row on the lip of a pit and watch a party go by, and they are not hostile to a party that is whole.",
+   "tell": "Do not bleed in front of them. A wound is the call, and then they come at the one who bears it, in numbers; bind it before you fight and keep the hurt out of the front rank.",
+   "verbs": [
+    "stabbed",
+    "pecked",
+    "struck"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "stump-owl",
+   "name": "Stump Owl",
+   "plural": "Stump Owls",
+   "floor": 21,
+   "zones": [
+    "peeled-row",
+    "first-thaw",
+    "the-char-floor"
+   ],
+   "level": 24,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 100,
+   "attributes": {
+    "might": 8,
+    "agility": 16,
+    "endurance": 8,
+    "perception": 19,
+    "will": 10,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "stump-owl-talons",
+     "name": "talons",
+     "type": "owl-talons",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 5,
+     "penetration": 150
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 0,
+    "blunt": 0,
+    "fire": 0
+   },
+   "moves": [
+    "stump-owl-silent-drop",
+    "stump-owl-hollow-rake"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 500,
+    "retreat_below": 300,
+    "focus": "weakest",
+    "notes": "Sits all day in a hole in the broken top of a peeled stem; strikes once, silently, at the weakest of a party passing, and goes back into the dark of the stump."
+   },
+   "group_min": 1,
+   "group_max": 1,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "owl-down",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31300,
+   "world": {
+    "hp": 1152,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A brown owl that lives in the broken tops of the stems of Peeled Row, in a hole the black woodpecker began. It sits in its hole through the day, and nobody sees it until it has struck.",
+   "tell": "It takes the weakest of a party and then is gone, so keep a wounded fighter out of the stands' open ground. A hole in a dead stem with white droppings under it is a stump owl's.",
+   "verbs": [
+    "struck",
+    "dropped on",
+    "raked"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "wood-grouse",
+   "name": "Wood Grouse",
+   "plural": "Wood Grouse",
+   "floor": 21,
+   "zones": [
+    "kilnside"
+   ],
+   "level": 23,
+   "role": "skirmisher",
+   "body": "bird",
+   "bulk": 180,
+   "attributes": {
+    "might": 9,
+    "agility": 13,
+    "endurance": 11,
+    "perception": 12,
+    "will": 9,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "wood-grouse-wings",
+     "name": "wings",
+     "type": "grouse-wings",
+     "power": 3,
+     "channel": "blunt",
+     "accuracy": 4,
+     "penetration": 20
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 1,
+    "pierce": 1,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "wood-grouse-driving-charge",
+    "wood-grouse-wing-scythe"
+   ],
+   "behavior": {
+    "doctrine": "harry",
+    "boldness": 800,
+    "retreat_below": 250,
+    "focus": "nearest",
+    "notes": "In the weeks of the sap-run the cock holds the moss top of Axe Hill and drives at whatever walks onto it, again and again, with both wings beating."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "left-wing",
+     "drop": null,
+     "disables": []
+    },
+    {
+     "part": "right-wing",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "grouse-wing-feather",
+     "chance": 600,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29700,
+   "col_max": 30900,
+   "world": {
+    "hp": 1104,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "The cock is as big as a goose, black, with a fanned tail, and he holds the ground of a granite back and drives at what walks on it. He hurts nobody much, but the hens nest along the edge of his ground, and a party that has gone onto it has gone onto a nest.",
+   "tell": "He is heard before he is seen, a pop like a cork drawn and then a hiss like a scythe on a stone, and then he comes. The buffet does little harm and a great deal to a fighter's feet in the middle of another fight, so keep him off the front rank.",
+   "verbs": [
+    "buffeted",
+    "drove at",
+    "beat"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "meadow-pike",
+   "name": "Meadow Pike",
+   "plural": "Meadow Pike",
+   "floor": 21,
+   "zones": [
+    "flood-meadow",
+    "the-held-water"
+   ],
+   "level": 24,
+   "role": "ambusher",
+   "body": "fish",
+   "bulk": 300,
+   "attributes": {
+    "might": 13,
+    "agility": 13,
+    "endurance": 12,
+    "perception": 13,
+    "will": 8,
+    "experience": 20
+   },
+   "natural_weapons": [
+    {
+     "id": "meadow-pike-jaws",
+     "name": "jaws",
+     "type": "pike-jaws",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 3,
+     "penetration": 130
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "meadow-pike-ford-hold",
+    "meadow-pike-thrash"
+   ],
+   "behavior": {
+    "doctrine": "lurk",
+    "boldness": 700,
+    "retreat_below": 0,
+    "focus": "nearest",
+    "notes": "The Held Water's pike in the month it spawns, come up the Burn and the Cuts into the flooded sedge; it lies across a ford as still as a sunk board and takes a wading leg in its jaws and holds."
+   },
+   "group_min": 1,
+   "group_max": 2,
+   "resists": [],
+   "weak_to": [],
+   "breakable": [
+    {
+     "part": "head",
+     "drop": null,
+     "disables": []
+    }
+   ],
+   "drops": [
+    {
+     "item": "pike-skin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "pike-tooth",
+     "chance": 230,
+     "quantity": 1
+    }
+   ],
+   "col_min": 29900,
+   "col_max": 31300,
+   "world": {
+    "hp": 1152,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A pike as long as a man's arm and reckless in the month of spawning, lying across a ford in the flooded sedge. The first sign of it is the sedge parting in a line against the current.",
+   "tell": "Its hold is its jaws: a blow that breaks the head leaves it nothing of its own to hold with, so fight the head and not the body. Do not wade Bitten Ford in the thaw if there is a way round.",
+   "verbs": [
+    "bit",
+    "held",
+    "tore at"
+   ]
+  },
+  {
+   "card": "boss",
+   "id": "the-lodge-mother",
+   "title": "The Lodge Mother",
+   "floor": 21,
+   "room": "the-held-water",
+   "creature": {
+    "id": "the-lodge-mother",
+    "name": "The Lodge Mother",
+    "plural": "Lodge Mothers",
+    "floor": 21,
+    "zones": [
+     "the-held-water"
+    ],
+    "level": 23,
+    "role": "field-boss",
+    "body": "tailed-quadruped",
+    "bulk": 5200,
+    "attributes": {
+     "might": 19,
+     "agility": 8,
+     "endurance": 19,
+     "perception": 12,
+     "will": 16,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "the-lodge-mother-tail",
+      "name": "tail",
+      "type": "tail",
+      "power": 8,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 60
+     },
+     {
+      "id": "the-lodge-mother-teeth",
+      "name": "chisel teeth",
+      "type": "chisel-teeth",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 200
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 5,
+     "pierce": 5,
+     "blunt": 6,
+     "fire": 0
+    },
+    "moves": [
+     "the-lodge-mother-tail-drop",
+     "the-lodge-mother-wave-slap",
+     "the-lodge-mother-door-bite",
+     "the-lodge-mother-forepaw-rake",
+     "the-lodge-mother-rise-from-the-wave"
+    ],
+    "behavior": {
+     "doctrine": "warden",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the Held Water and nothing beyond the Third Dam; lies in the water by the lodge, and when hurt backs into the lodge door and strikes from it, where only the head and the forepaws are in reach."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "tail",
+      "drop": "lodge-mother-s-tail-scute",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 3864,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The oldest she-beaver of the Held Water, grown to the size of a cart, whose lodge is the mound against the foot of the Tall Kiln, so that the door of the Kiln opens out of it. She has been slapping the water for longer than the dams have stood and every beaver in the valley comes to her slap.",
+    "tell": "A tail lifting clear of the water is the tell: it lifts before it falls. Break the tail and the slap and every blow she throws of her own go with it, and the flat tail-scute comes off whole; the teeth she has left are a beaver's.",
+    "verbs": [
+     "slapped",
+     "drenched",
+     "bit through"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Pond Edge",
+     "moves": [
+      "the-lodge-mother-tail-drop",
+      "the-lodge-mother-wave-slap"
+     ],
+     "adds": {
+      "monster": "dam-beaver",
+      "count": 2,
+      "per_raiders": 0
+     },
+     "status": null,
+     "behavior": "Lies in the water by the lodge with only her back out of it; every slap throws a wave over the front rank, so a party fights wet and cold, and the tail lifts clear of the water before each one falls."
+    },
+    {
+     "below": 450,
+     "pattern": "Lodge Mouth",
+     "moves": [
+      "the-lodge-mother-door-bite",
+      "the-lodge-mother-forepaw-rake"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Backs into the door of the lodge and strikes from it, so that only her head and forepaws are in reach; the pond is behind the party now and the wet does not matter."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Dive After the Slap",
+    "moves": [
+     "the-lodge-mother-rise-from-the-wave"
+    ]
+   },
+   "reward": "lodge-mantle",
+   "recommended_party": 8,
+   "recommended_level": 24
+  },
+  {
+   "card": "armor",
+   "id": "lodge-mantle",
+   "name": "Lodge Mantle",
+   "floor": 21,
+   "rarity": "rare",
+   "slot": "cloak",
+   "class": "hide",
+   "protection": {
+    "slash": 9,
+    "pierce": 8,
+    "blunt": 10,
+    "fire": 0
+   },
+   "coverage": 840,
+   "encumbrance": 7,
+   "durability": 440,
+   "buy_price": null,
+   "sell_price": 25700,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-lodge-mother"
+    }
+   ],
+   "flavor": "The hide of the Lodge Mother's shoulders, thick with the underfur that no water has ever reached, cut into a mantle and hung from a collar of tarred bark; it sheds a wave, a bite and a cold wind the way her back shed the pond."
+  },
+  {
+   "card": "boss",
+   "id": "ashrack-the-standing-bull",
+   "title": "Ashrack The Standing Bull",
+   "floor": 21,
+   "room": "the-bare-floor",
+   "creature": {
+    "id": "ashrack-the-standing-bull",
+    "name": "Ashrack The Standing Bull",
+    "plural": "Standing Bulls",
+    "floor": 21,
+    "zones": [
+     "the-bare-floor"
+    ],
+    "level": 24,
+    "role": "field-boss",
+    "body": "ox",
+    "bulk": 9000,
+    "attributes": {
+     "might": 19,
+     "agility": 13,
+     "endurance": 18,
+     "perception": 14,
+     "will": 18,
+     "experience": 20
+    },
+    "natural_weapons": [
+     {
+      "id": "ashrack-the-standing-bull-rack",
+      "name": "rack",
+      "type": "horn",
+      "power": 8,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 200
+     },
+     {
+      "id": "ashrack-the-standing-bull-forehooves",
+      "name": "forehooves",
+      "type": "hoof",
+      "power": 7,
+      "channel": "blunt",
+      "accuracy": 0,
+      "penetration": 80
+     }
+    ],
+    "wears": [],
+    "hide": {
+     "slash": 6,
+     "pierce": 6,
+     "blunt": 6,
+     "fire": 0
+    },
+    "moves": [
+     "ashrack-forehoof-drop",
+     "ashrack-turf-scrape",
+     "ashrack-rack-down-charge",
+     "ashrack-trunk-pin",
+     "ashrack-rack-sweep",
+     "ashrack-long-lap",
+     "ashrack-low-rack-hook",
+     "ashrack-lap-end-toss",
+     "ashrack-lowered-rake"
+    ],
+    "behavior": {
+     "doctrine": "lurk",
+     "boldness": 900,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Stands apart on the bare floor of the Mouth among the young birch, and has stood there since before the burners; no cow goes near him and no bull comes up the ramp to him."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [],
+    "weak_to": [],
+    "breakable": [
+     {
+      "part": "horns",
+      "drop": "ashrack-s-long-tine",
+      "disables": []
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 10368,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "The elk of the oldest rack on the floor, who stands in the Mouth of the Tall Kiln among the young birch round the bare floor, and has stood there since before the burners, apart, as the old one does. Nothing hunts him and he hunts nothing.",
+    "tell": "Steam from both nostrils is the tell, in the coldest place on the floor with the roof's draught coming down the stair. Break the rack and he has nothing of his own left to throw at you, and the long tine comes away whole.",
+    "verbs": [
+     "gored",
+     "ran down",
+     "trampled"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Standing Apart",
+     "moves": [
+      "ashrack-forehoof-drop",
+      "ashrack-turf-scrape"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Does not move; only a forehoof strikes, at whoever is within a rack's width, and steam rises from both nostrils before it falls."
+    },
+    {
+     "below": 650,
+     "pattern": "Rack Down",
+     "moves": [
+      "ashrack-rack-down-charge",
+      "ashrack-trunk-pin",
+      "ashrack-rack-sweep"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Charges the length of the Mouth with the rack down and pins whoever is in front of him against a young trunk."
+    },
+    {
+     "below": 300,
+     "pattern": "The Long Run",
+     "moves": [
+      "ashrack-long-lap",
+      "ashrack-low-rack-hook",
+      "ashrack-lap-end-toss"
+     ],
+     "adds": {
+      "monster": "ash-raven",
+      "count": 1,
+      "per_raiders": 8
+     },
+     "status": null,
+     "behavior": "Laps the clearing with the rack low and does not stop, and the ravens of the ash heaps drop in through the roof for whoever he leaves down; there is no place on the bare floor to stand."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "The Lowered Head",
+    "moves": [
+     "ashrack-lowered-rake"
+    ]
+   },
+   "reward": "old-bull-bow",
+   "recommended_party": 20,
+   "recommended_level": 24
+  },
+  {
+   "card": "move",
+   "id": "dam-beaver-pond-slap",
+   "name": "pond slap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2600,
+   "accuracy": 0,
+   "startup": 24,
+   "active": 3,
+   "recovery": 38,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dam-beaver-tail-lifting-clear",
+     "looks_like": "the scaled tail lifting clear of the water behind it",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "dam-beaver-tail-held-up",
+     "looks_like": "the tail held up flat above the surface",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slapped",
+    "drenched",
+    "knocked down"
+   ],
+   "description": "The tail comes down flat on the water at the bank and the wave goes over whoever stands at the edge; what the water does not take off a fighter's feet the crack of it does."
+  },
+  {
+   "card": "move",
+   "id": "dam-beaver-guard-cut",
+   "name": "guard cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 2,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 220,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "dam-beaver-teeth-baring",
+     "looks_like": "the orange chisel teeth bared and the head turning to the fighter's arm",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "gnawed through",
+    "cut",
+    "bit through"
+   ],
+   "description": "The two teeth go through a leather guard as through a green stem, and the arm behind the guard has less of it afterwards."
+  },
+  {
+   "card": "move",
+   "id": "girdle-vole-crust-burst",
+   "name": "rank through the crust",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 18,
+   "active": 3,
+   "recovery": 30,
+   "stamina": 10,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "girdle-vole-crust-sagging",
+     "looks_like": "the snow crust sagging in a ring round the fighter's boots",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "girdle-vole-grey-backs-rising",
+     "looks_like": "grey backs rising in the cracks of the crust",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swarmed",
+    "came up round",
+    "nipped"
+   ],
+   "description": "The crust goes in a ring round a fighter's feet and a rank of voles comes up through it together, each one a nip."
+  },
+  {
+   "card": "move",
+   "id": "girdle-vole-ankle-girdle",
+   "name": "ankle girdle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 8,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "girdle-vole-runs-converging",
+     "looks_like": "the runs in the snow converging on one boot",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "girdled",
+    "ringed",
+    "gnawed at"
+   ],
+   "description": "They go round a leg the way they go round a young stem, ring after ring of small bites, and a stem girdled all the way round does not live."
+  },
+  {
+   "card": "move",
+   "id": "rut-elk-trunk-charge",
+   "name": "trunk charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3200,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rut-elk-steam-from-the-nostrils",
+     "looks_like": "steam breathed out of both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "rut-elk-rack-lowering",
+     "looks_like": "the rack coming down level with a fighter's belt",
+     "specificity": 2
+    },
+    {
+     "at": 22,
+     "cue": "rut-elk-forefeet-digging",
+     "looks_like": "the forefeet digging at the moss",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "pinned",
+    "drove into the trunk"
+   ],
+   "description": "He runs the fighter back into the trunk behind them and the rack holds them there; a man caught between rack and birch stays caught."
+  },
+  {
+   "card": "move",
+   "id": "rut-elk-tine-toss",
+   "name": "tine toss",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": -2,
+   "startup": 20,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 14,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rut-elk-head-turning-sideways",
+     "looks_like": "the head turning sideways under the rack",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "rut-elk-tines-swinging-up",
+     "looks_like": "the tines swinging up from the ground",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tossed",
+    "hooked",
+    "flung"
+   ],
+   "description": "He swings the rack up from the ground in a hook and flings the fighter clear of his round."
+  },
+  {
+   "card": "move",
+   "id": "cow-elk-rank-stamp",
+   "name": "rank stamp",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 9,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cow-elk-ears-flat-back",
+     "looks_like": "the ears laid flat back on the long head",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "cow-elk-forehoof-lifting",
+     "looks_like": "a narrow forehoof lifted to the knee",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped on",
+    "trampled",
+    "pounded"
+   ],
+   "description": "The forehooves come down on a foot or a shin like blunt chisels, one cow after another along the rank."
+  },
+  {
+   "card": "move",
+   "id": "cow-elk-calf-guard",
+   "name": "calf guard",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "cow-elk-head-up-and-round",
+     "looks_like": "the head thrown up and round to the calf",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "cow-elk-forelegs-rearing",
+     "looks_like": "both forelegs rearing off the ground",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "reared over",
+    "drove back",
+    "trampled"
+   ],
+   "description": "Alone or cornered she rears and comes down on whatever stands between her and the calf, and a cow with a calf is as hard to stop as a bull."
+  },
+  {
+   "card": "move",
+   "id": "pond-mink-bank-bite",
+   "name": "bank bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pond-mink-head-out-of-the-bank",
+     "looks_like": "a long dark head coming out of the bank",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "pond-mink-jaws-opening",
+     "looks_like": "the jaws opening along the fighter's calf",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tore",
+    "snapped at"
+   ],
+   "description": "It comes out of the bank at the height of a calf and its teeth go in to the bone, and the bite is out again before the blow that answers it."
+  },
+  {
+   "card": "move",
+   "id": "pond-mink-trap-nip",
+   "name": "trap nip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 4,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 90,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "pond-mink-whiskers-forward",
+     "looks_like": "the whiskers pushed forward over the bank",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "nipped",
+    "snapped at",
+    "tugged at"
+   ],
+   "description": "The small quick bite that has the fish out of a burner's trap, aimed at a hand that is in the way."
+  },
+  {
+   "card": "move",
+   "id": "snow-ermine-throat-grip",
+   "name": "throat grip",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 6,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 9,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "snow-ermine-black-tail-tip",
+     "looks_like": "a black tail tip flicking on the white ground",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "snow-ermine-body-flattening",
+     "looks_like": "the long white body flattening to the snow",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "went for the throat of",
+    "gripped",
+    "tore"
+   ],
+   "description": "It goes at the throat of the one it has chosen and holds there, and the bite opens a long bleed."
+  },
+  {
+   "card": "move",
+   "id": "snow-ermine-past-hunger",
+   "name": "past hunger",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1300,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 8,
+   "cooldown": 160,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "snow-ermine-already-biting",
+     "looks_like": "the ermine hanging on with its teeth already set",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "worried",
+    "bit again",
+    "kept biting"
+   ],
+   "description": "It does not let go when it has bitten enough, and the second bite lands in the first one's wound."
+  },
+  {
+   "card": "move",
+   "id": "kiln-wolf-pit-rush",
+   "name": "pit rush",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "tarred",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 900
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "kiln-wolf-line-rising-out-of-the-pit",
+     "looks_like": "a line of black-legged wolves rising out of a cooled pit",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "kiln-wolf-line-straightening",
+     "looks_like": "the line drawing out straight, one wolf behind the next",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "tarred",
+    "bowled over"
+   ],
+   "description": "The line comes out of the pit at a run, one wolf behind another, and the first wolf's teeth are only the head of it."
+  },
+  {
+   "card": "move",
+   "id": "kiln-wolf-black-hock-bite",
+   "name": "black hock bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 3,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "tarred",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "kiln-wolf-black-hocks-bunching",
+     "looks_like": "the black hocks bunching under the flank",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "tarred",
+    "snapped at"
+   ],
+   "description": "It goes low for the leg, a wolf black to the hock with set tar, and whatever it touches is tarred."
+  },
+  {
+   "card": "move",
+   "id": "tar-fox-kill-bark",
+   "name": "kill bark",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 3,
+   "recovery": 28,
+   "stamina": 8,
+   "cooldown": 220,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "drain",
+     "gauge": "morale",
+     "amount": 220
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tar-fox-head-thrown-back",
+     "looks_like": "the head thrown back and the muzzle pointed at the sky",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "tar-fox-three-short-barks",
+     "looks_like": "three short barks, flat and hard",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "barked at",
+    "unnerved",
+    "shook"
+   ],
+   "description": "The bark carries down the valley, and for a night's walk it is understood: a party within hearing of it feels the pack coming."
+  },
+  {
+   "card": "move",
+   "id": "tar-fox-sooty-snap",
+   "name": "sooty snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1400,
+   "accuracy": 3,
+   "startup": 10,
+   "active": 1,
+   "recovery": 20,
+   "stamina": 7,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "tarred",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tar-fox-ears-forward-and-lip-lifting",
+     "looks_like": "the ears forward and the lip lifting off the teeth",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snapped at",
+    "sooted",
+    "bit"
+   ],
+   "description": "A quick snap from a fox with soot to the shoulders, and the soot comes off on the fighter."
+  },
+  {
+   "card": "move",
+   "id": "birch-goshawk-torch-stoop",
+   "name": "stem stoop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 6,
+   "startup": 16,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "birch-goshawk-wings-folding-between-stems",
+     "looks_like": "the wings folding between two white stems",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "birch-goshawk-yellow-feet-thrown-forward",
+     "looks_like": "the yellow feet thrown forward at a raised arm",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stooped on",
+    "struck",
+    "plunged at"
+   ],
+   "description": "It comes down between the trunks feet first, and the needle hind claw goes in where an arm is raised."
+  },
+  {
+   "card": "move",
+   "id": "birch-goshawk-stem-rake",
+   "name": "stem rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 6,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 90,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "birch-goshawk-body-tilting-round-a-stem",
+     "looks_like": "the body tilting round a stem",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "scored",
+    "slashed"
+   ],
+   "description": "A rake from the side as it goes round the next stem, the talons dragged across an arm or a face."
+  },
+  {
+   "card": "move",
+   "id": "ash-raven-bleeder-stab",
+   "name": "bleeder stab",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 18,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 10,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ash-raven-heads-all-turning-one-way",
+     "looks_like": "every black head turning the same way",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "ash-raven-bill-drawn-back",
+     "looks_like": "the heavy bill drawn back over the shoulder",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stabbed",
+    "drove its bill into",
+    "opened up"
+   ],
+   "description": "The stout bill goes in at a wound that is already open, and a wound that has been pecked bleeds the longer."
+  },
+  {
+   "card": "move",
+   "id": "ash-raven-eye-peck",
+   "name": "eye peck",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 3,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 110,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ash-raven-bill-lowering-to-the-face",
+     "looks_like": "the bill lowering to a fighter's face",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pecked",
+    "struck at",
+    "jabbed"
+   ],
+   "description": "It goes for the eyes of one who is down, and a fighter who has had a peck at the eyes does not see well after."
+  },
+  {
+   "card": "move",
+   "id": "stump-owl-silent-drop",
+   "name": "silent drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2500,
+   "accuracy": 5,
+   "startup": 18,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 12,
+   "cooldown": 220,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "stump-owl-dark-hole-in-the-stump",
+     "looks_like": "the dark of a hole in a dead stem",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "stump-owl-soft-wings-opening",
+     "looks_like": "soft broad wings opening without a sound",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "dropped on",
+    "struck",
+    "took"
+   ],
+   "description": "It comes out of the hole with no sound at all and strikes the weakest fighter, and the first the party knows is the fighter's cry."
+  },
+  {
+   "card": "move",
+   "id": "stump-owl-hollow-rake",
+   "name": "hollow rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1450,
+   "accuracy": 5,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "stump-owl-round-head-turning",
+     "looks_like": "the round head turning all the way round",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "scratched",
+    "slashed"
+   ],
+   "description": "A rake from the hollow's mouth at whoever passes it, the curved black talons dragged back as the owl goes in."
+  },
+  {
+   "card": "move",
+   "id": "wood-grouse-driving-charge",
+   "name": "driving charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2400,
+   "accuracy": 4,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 200,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 600
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "wood-grouse-cork-pop",
+     "looks_like": "a pop like a cork drawn",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "wood-grouse-tail-fanning-and-wings-up",
+     "looks_like": "the tail fanned and both wings raised",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "drove at",
+    "buffeted",
+    "beat"
+   ],
+   "description": "He comes at the fighter with both wings beating and the whole weight of the cock behind them, and drives him off the ground he holds."
+  },
+  {
+   "card": "move",
+   "id": "wood-grouse-wing-scythe",
+   "name": "wing scythe",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1300,
+   "accuracy": 4,
+   "startup": 9,
+   "active": 1,
+   "recovery": 18,
+   "stamina": 7,
+   "cooldown": 90,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 400
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "wood-grouse-hiss-like-a-scythe",
+     "looks_like": "a hiss like a scythe on a stone",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "beat",
+    "buffeted",
+    "cuffed"
+   ],
+   "description": "The wing comes round in a flat beat at a fighter's head, and a fighter hit in the middle of another blow loses it."
+  },
+  {
+   "card": "move",
+   "id": "meadow-pike-ford-hold",
+   "name": "ford hold",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2400,
+   "accuracy": 3,
+   "startup": 20,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 12,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "meadow-pike-sedge-parting-against-the-current",
+     "looks_like": "the sedge parting in a line against the current",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "meadow-pike-long-jaw-rising",
+     "looks_like": "a long flat jaw rising at a wading leg",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "held",
+    "bit",
+    "took"
+   ],
+   "description": "It takes the leg in its jaws, the needle teeth set inward, and what it has taken it holds."
+  },
+  {
+   "card": "move",
+   "id": "meadow-pike-thrash",
+   "name": "thrash",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1450,
+   "accuracy": 3,
+   "startup": 10,
+   "active": 2,
+   "recovery": 22,
+   "stamina": 8,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "meadow-pike-sedge-whipping",
+     "looks_like": "the sedge whipping round the pike's body",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "thrashed at",
+    "tore at",
+    "worried"
+   ],
+   "description": "With a leg in its jaws it thrashes, and the teeth that hold it open the leg as they hold."
+  },
+  {
+   "card": "move",
+   "id": "the-lodge-mother-tail-drop",
+   "name": "tail drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "apply-status",
+     "status": "chilled",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 700
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-lodge-mother-tail-lifting-clear",
+     "looks_like": "the great flat tail lifting clear of the water",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-lodge-mother-tail-held-over-the-front-rank",
+     "looks_like": "the tail held up over the front rank",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-lodge-mother-shoulders-sinking",
+     "looks_like": "the shoulders sinking for the fall",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slapped",
+    "drenched",
+    "threw a wave over"
+   ],
+   "description": "The tail comes down on the pond as flat as a door and the wave goes over the front rank, so that a party fights wet and cold for the rest of it."
+  },
+  {
+   "card": "move",
+   "id": "the-lodge-mother-wave-slap",
+   "name": "wave slap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 240,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 800
+    },
+    {
+     "effect": "drain",
+     "gauge": "poise",
+     "amount": 120
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-lodge-mother-tail-rising-edge-on",
+     "looks_like": "the tail rising edge-on from the water",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "the-lodge-mother-water-heaping-at-the-lodge",
+     "looks_like": "the water heaping up against the lodge",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swamped",
+    "drenched",
+    "rocked"
+   ],
+   "description": "A glancing slap that sets the whole pond moving, and the wave takes the legs from everyone in the shallows."
+  },
+  {
+   "card": "move",
+   "id": "the-lodge-mother-door-bite",
+   "name": "lodge door bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3000,
+   "accuracy": 2,
+   "startup": 24,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "armor-cracked",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-lodge-mother-head-out-of-the-lodge-door",
+     "looks_like": "the broad head coming out of the lodge door",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-lodge-mother-teeth-showing-orange",
+     "looks_like": "the orange chisel teeth showing",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit through",
+    "gnawed through",
+    "took"
+   ],
+   "description": "She backs into the door of the lodge and takes a fighter's guard in her teeth, and a guard bitten through is no guard."
+  },
+  {
+   "card": "move",
+   "id": "the-lodge-mother-forepaw-rake",
+   "name": "forepaw rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1550,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-lodge-mother-forepaw-lifting-from-the-mud",
+     "looks_like": "a black forepaw lifting out of the lodge mud",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "tore",
+    "dragged down"
+   ],
+   "description": "One of the two forepaws that are in reach, dragged down through whoever stands at the door."
+  },
+  {
+   "card": "move",
+   "id": "the-lodge-mother-rise-from-the-wave",
+   "name": "rise from the wave",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3000,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 16,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "soaked",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 1000
+    },
+    {
+     "effect": "apply-status",
+     "status": "chilled",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 700
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "the-lodge-mother-tail-lifting-clear",
+     "looks_like": "the great flat tail lifting clear of the water",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "the-lodge-mother-tail-held-over-the-front-rank",
+     "looks_like": "the tail held up over the front rank",
+     "specificity": 2
+    },
+    {
+     "at": 24,
+     "cue": "the-lodge-mother-head-rising-from-the-wave",
+     "looks_like": "the head and shoulders rising out of the wave among the raid",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "the-lodge-mother-tail-drop",
+   "verbs": [
+    "came up among",
+    "slapped",
+    "threw a wave over"
+   ],
+   "description": "The slap the old story says is her leaving: she throws the wave and comes up out of it among the party that closed, with the tail still coming down."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-forehoof-drop",
+   "name": "forehoof drop",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2900,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 600
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "ashrack-head-dropping-to-the-turf",
+     "looks_like": "the head dropping toward the turf",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "ashrack-forehoof-rising",
+     "looks_like": "a forehoof rising under the lowered brow",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "stamped on",
+    "struck",
+    "drove down"
+   ],
+   "description": "He does not move; a forehoof comes down on whoever stands within a rack's width, and the rack stays where it was."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-turf-scrape",
+   "name": "turf scrape",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 130,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 6,
+     "cue": "ashrack-forehoof-raking-the-turf",
+     "looks_like": "a forehoof raking the turf back",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "raked",
+    "scraped",
+    "kicked up"
+   ],
+   "description": "The forehoof rakes back along the ground and takes the footing from whoever stands at it."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-rack-down-charge",
+   "name": "rack down charge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 2
+    },
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 16,
+     "cue": "ashrack-rack-coming-level-with-the-belt",
+     "looks_like": "the rack coming down level with a fighter's belt",
+     "specificity": 2
+    },
+    {
+     "at": 26,
+     "cue": "ashrack-forefeet-gathering",
+     "looks_like": "the forefeet gathering under the chest",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "ran down",
+    "carried",
+    "drove into the trunk"
+   ],
+   "description": "He goes down the Mouth from end to end with the rack low, and what is in front of him is carried on it until a young trunk stops them both."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-trunk-pin",
+   "name": "trunk pin",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3300,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 18,
+   "cooldown": 260,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 140,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "ashrack-rack-closing-on-the-trunk",
+     "looks_like": "the rack closing in on a young trunk with a fighter before it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "pinned",
+    "held against the trunk",
+    "drove in"
+   ],
+   "description": "The rack comes up under a fighter who stands against a young birch and holds him there, tines either side of him in the bark."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-rack-sweep",
+   "name": "tine sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-head-swinging-low",
+     "looks_like": "the head swinging low and sideways",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept",
+    "hooked",
+    "raked"
+   ],
+   "description": "A sweep of the tines at the knee, from a bull that has charged and turned."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-long-lap",
+   "name": "long lap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "pierce",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 260,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "ashrack-rack-held-low-at-the-run",
+     "looks_like": "the rack held low at the run",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "swept through",
+    "ran through",
+    "bowled over"
+   ],
+   "description": "The round of the clearing is his and the lap takes the whole of it, front rank and back alike, with the tines at the height of a shin."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-low-rack-hook",
+   "name": "low rack hook",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3500,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 280,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "pinned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 700
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 120,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "ashrack-rack-coming-up-from-the-ground",
+     "looks_like": "the rack coming up from the ground at the flank",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hooked",
+    "lifted",
+    "gored"
+   ],
+   "description": "The rack is carried at the height of a shin and comes up at the end of the lap, and whoever was passing the flank is the one it finds."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-lap-end-toss",
+   "name": "lap-end toss",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1700,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 10,
+   "cooldown": 140,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-head-turning-at-the-wall",
+     "looks_like": "the head turning at the wall of birch",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tossed",
+    "flung",
+    "hooked"
+   ],
+   "description": "At the end of the lap he turns on the nearest and tosses once, and goes on."
+  },
+  {
+   "card": "move",
+   "id": "ashrack-lowered-rake",
+   "name": "lowered rake",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2900,
+   "accuracy": 0,
+   "startup": 26,
+   "active": 3,
+   "recovery": 40,
+   "stamina": 16,
+   "cooldown": 240,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 20,
+     "on_self": false,
+     "chance": 600
+    },
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "ashrack-steam-from-both-nostrils",
+     "looks_like": "steam breathed from both nostrils",
+     "specificity": 1
+    },
+    {
+     "at": 10,
+     "cue": "ashrack-head-dropping-to-the-turf",
+     "looks_like": "the head dropping toward the turf",
+     "specificity": 2
+    },
+    {
+     "at": 18,
+     "cue": "ashrack-rack-coming-up-at-the-flank",
+     "looks_like": "the rack coming up from the turf at the flank",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "ashrack-forehoof-drop",
+   "verbs": [
+    "raked",
+    "hooked",
+    "gored"
+   ],
+   "description": "The head goes down to the ground as a bull's does when he feeds, and the flank a hunter passes is where the rack comes up."
+  }
+ ]
+}
