@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "floodline-dry-step-cache"
+      ],
       "holds": "The way on is the doorway where the green line steps up a hand, which the water never reached."
     },
     {
@@ -66,7 +68,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "spawn-stair-spawn-box"
+      ],
       "holds": "The way on is the flight where silver scales are stuck in the spawn on the rail, carried down on a draught from above."
     },
     {
@@ -106,7 +110,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "hearing-stair-wall-cache"
+      ],
       "holds": "The way on is the landing where a hand laid on the wall hums, and the door beside it."
     },
     {

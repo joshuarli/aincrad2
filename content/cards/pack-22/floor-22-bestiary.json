@@ -137,7 +137,13 @@
       "group_max": 4,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "holt-fur",
@@ -617,7 +623,13 @@
       "group_max": 1,
       "resists": [],
       "weak_to": [],
-      "breakable": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
       "drops": [
         {
           "item": "osprey-feather",

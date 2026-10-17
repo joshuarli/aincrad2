@@ -14,6 +14,7 @@ recipe "smokehouse-broth" {
     ingredient-of "fish" 1
     ingredient-of "greens" 1
     fuel "wood" 1
+    in-book "Spruce and Cranberry"
 }
 
 recipe "dill-antidote" {
@@ -26,6 +27,7 @@ recipe "dill-antidote" {
     ingredient "Vinegar" 1
     ingredient-of "greens" 2
     fuel "wood" 1
+    in-book "Spruce and Cranberry"
 }
 
 recipe "cranberry-tonic" {
@@ -38,6 +40,7 @@ recipe "cranberry-tonic" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 2
     fuel "wood" 1
+    in-book "Spruce and Cranberry"
 }
 
 recipe "kept-lamp-cordial" {
@@ -50,6 +53,7 @@ recipe "kept-lamp-cordial" {
     ingredient-of "fruit" 2
     ingredient "Sugar" 1
     fuel "wood" 1
+    in-book "Spruce and Cranberry"
 }
 
 recipe "lostnet-cast-net" {
@@ -60,6 +64,7 @@ recipe "lostnet-cast-net" {
     difficulty 400
     minutes 60
     fuel "fibre" 10
+    in-book "Smoked Leather"
 }
 
 recipe "smokehouse-smudge-pot" {
@@ -71,6 +76,7 @@ recipe "smokehouse-smudge-pot" {
     minutes 40
     fuel "wood" 5
     part "pot" 1
+    in-book "Spruce and Cranberry"
 }
 
 recipe "make-jetty-fish-spear" {
@@ -84,6 +90,7 @@ recipe "make-jetty-fish-spear" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-carters-boat-hook" {
@@ -97,6 +104,7 @@ recipe "make-carters-boat-hook" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-haulers-hand-axe" {
@@ -110,6 +118,7 @@ recipe "make-haulers-hand-axe" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-smokehouse-bark-knife" {
@@ -122,6 +131,7 @@ recipe "make-smokehouse-bark-knife" {
     fuel "metal" 649
     fuel "bone" 107
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-rope-team-maul" {
@@ -135,6 +145,7 @@ recipe "make-rope-team-maul" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-juniper-quarterstaff" {
@@ -148,6 +159,7 @@ recipe "make-juniper-quarterstaff" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-lostnet-twine-needle" {
@@ -160,6 +172,7 @@ recipe "make-lostnet-twine-needle" {
     fuel "metal" 649
     fuel "bone" 107
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-raft-pole-cudgel" {
@@ -173,6 +186,7 @@ recipe "make-raft-pole-cudgel" {
     fuel "wood" 107
     part "haft" 1
     part "grip" 1
+    in-book "A Needle from the Bloom"
 }
 
 recipe "make-felt-lined-bracers" {
@@ -185,6 +199,7 @@ recipe "make-felt-lined-bracers" {
     fuel "hide" 740
     fuel "fibre" 120
     part "fittings" 1
+    in-book "Smoked Leather"
 }
 
 recipe "make-birch-bark-gaiters" {
@@ -197,5 +212,31 @@ recipe "make-birch-bark-gaiters" {
     fuel "hide" 740
     fuel "fibre" 120
     part "fittings" 1
+    in-book "Smoked Leather"
+}
+
+pages "A Needle from the Bloom" {
+    teaches "make-jetty-fish-spear"
+    teaches "make-carters-boat-hook"
+    teaches "make-haulers-hand-axe"
+    teaches "make-smokehouse-bark-knife"
+    teaches "make-rope-team-maul"
+    teaches "make-juniper-quarterstaff"
+    teaches "make-lostnet-twine-needle"
+    teaches "make-raft-pole-cudgel"
+}
+
+pages "Smoked Leather" {
+    teaches "lostnet-cast-net"
+    teaches "make-felt-lined-bracers"
+    teaches "make-birch-bark-gaiters"
+}
+
+pages "Spruce and Cranberry" {
+    teaches "smokehouse-broth"
+    teaches "dill-antidote"
+    teaches "cranberry-tonic"
+    teaches "kept-lamp-cordial"
+    teaches "smokehouse-smudge-pot"
 }
 

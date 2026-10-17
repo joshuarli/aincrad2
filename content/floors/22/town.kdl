@@ -9,6 +9,9 @@ floor-life "22" {
     weather "heat" 30
     weather-note "The roof weeps over the lakes all day, so that slow rings fall on every sheet of water and the shore air is damp and cool; mist lies on the Fifth Lake until noon, the wind off the First Lake comes over the Carry with the spray of the falls in it, and in the long evening the light lies flat across the water and the boats' shadows reach the far shore."
     scarce "metal"
+    tempering-key "Causeway Otter's Tail"
+    tempering-key "Lakecoil's Long Fang"
+    tempering-key "Holt Otter Door Pelt"
 }
 
 location "Coral" {
@@ -132,6 +135,10 @@ vendor "coral-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=17
+    stock "Sand Turnip Seed" price=4
+    stock "Shore Bean Seed" price=4
+    stock "Door Dill Seed" price=4
+    stock "Horseradish Root Sets" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -181,6 +188,11 @@ vendor "smokefall-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=18
+    stock "Smoked Whitefish" price=1010
+    stock "Sand Turnip Seed" price=4
+    stock "Shore Bean Seed" price=4
+    stock "Door Dill Seed" price=4
+    stock "Horseradish Root Sets" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -207,10 +219,66 @@ vendor "lostnet-grocer" {
     stock "Vinegar" price=8
     stock "Leaven" price=6
     stock "Black Pepper" price=18
+    stock "Perch Gut Bait" price=335
+    stock "Sand Turnip Seed" price=4
+    stock "Shore Bean Seed" price=4
+    stock "Door Dill Seed" price=4
+    stock "Horseradish Root Sets" price=6
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+shelf "coral-general" {
+    stock "Lake Shrimp Bait" price=335
+    stock "A Needle from the Bloom" price=12338
+    stock "Smoked Leather" price=8645
+    stock "The Kept Lamp Supper" price=7404
+    stock "Spruce and Cranberry" price=8640
+    stock "The Lake Chain" price=4938
+}
+
+vista "The Last Plank" {
+    location "Lostnet"
+    describe "Nine planks on stakes run out from the last house across the shallows of the Last Bay to a sill of grey stone that the water brims to and does not pass, a hand below its lip, and the ninth plank is standing room with water on three sides and sky on the fourth. At the long evening the light lies flat on all of it, the bay and the cloud below the sill go the same gold, and the sill is a line across the boots and nothing more; in the weeks the pines shed, the wind takes the pollen off the bay and over the sill in yellow streaks that sink into the cloud."
+    best-at "sunset"
+}
+
+vista "The Sliding Net" {
+    location "Dry Crossing"
+    describe "From the stones of the causeway the roof a hundred metres over the water is hung with a net of light thrown up from the lakes, its meshes sliding and crossing like the bed of a shallow stream, and the same net lies barred across the trunks of the ridge pines behind; the lake below is pocked all over with slow rings falling from above."
+    best-at "clear"
+}
+
+errand "hands-from-the-weed" {
+    title "Hands from the Weed"
+    giver "Lostnet"
+    summary "The netters and divers of Lostnet work in the weed of the bay, and the water tigers take their hands to the wrist and hold them until a knife has been found for the jaws. The Net Loft pays a bounty on the jaws of five tigers and on the skins of three newts as proof, and pays it in the one thing it keeps back, a hank of the loft's best twine."
+    needs "Tiger Jaw" 5
+    needs "Newt Skin" 3
+    reward-key "Loft Twine Hank"
+    reward-col 4800
+}
+
+errand "a-draw-knife-for-the-carry" {
+    title "A Draw-Knife for the Carry"
+    giver "Coral"
+    summary "The pine rollers of the Carry wear flat and are trimmed round again with a draw-knife each spring, and the last good one has lost its handle. The smith of Coral will forge a new blade if the town brings bone for the handles, three claws of the crest badgers, which are the right length, and two of the adders' fangs for the pegs, and he writes out the pattern for whoever brings them."
+    needs "Badger Claw" 3
+    needs "Esker Fang" 2
+    reward-book "A Draw-Knife for the Carry"
+    reward-col 5700
+}
+
+errand "pelts-for-the-racks" {
+    title "Pelts for the Racks"
+    giver "Smokefall"
+    summary "When the wind turns, the musk of the polecat in the ruin beyond the beach gets into every fish on the racks of Smokefall. The keepers pay a bounty on the polecats, with five pelts as the proof, and two moose hides to be hung in the smoke and cured, and pay it in a whitefish smoked hard enough to keep a poor family through the winter."
+    needs "Polecat Pelt" 5
+    needs "Cow Moose Hide" 2
+    reward-ingredient "Hard-Smoked Stranger"
+    reward-col 5100
 }

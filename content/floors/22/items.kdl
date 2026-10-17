@@ -196,6 +196,7 @@ world {
     dish "Closed Loaf" {
         savour "grain"
         price 4900
+        keeps #true
     }
 
     item "Smoked Whitefish on Rye" {
@@ -208,6 +209,7 @@ world {
     dish "Smoked Whitefish on Rye" {
         savour "fish"
         price 4810
+        keeps #true
     }
 
     item "Whitefish Soup" {

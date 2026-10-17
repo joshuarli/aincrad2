@@ -1,0 +1,188 @@
+pack "world"
+
+item "A Needle from the Bloom" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 12338
+    sell-price 3084
+}
+
+book "A Needle from the Bloom" {
+    craft "smithing"
+    teaches "make-boat-hook"
+    teaches "make-net-needle-rapier"
+    teaches "make-bloom-iron-fish-spear"
+    teaches "make-bark-hatchet"
+    teaches "make-peeling-knife"
+    teaches "make-light-iron-lamp"
+    teaches "fit-needle-iron-fittings"
+    min-proficiency 0
+    from how="shop" id="coral-general"
+    price 12338
+}
+
+item "Smoked Leather" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8645
+    sell-price 2161
+}
+
+book "Smoked Leather" {
+    craft "tailoring"
+    teaches "make-alder-smoked-jerkin"
+    teaches "make-pine-bark-cap"
+    teaches "make-smokehouse-mitts"
+    teaches "make-felt-hood"
+    min-proficiency 0
+    from how="shop" id="coral-general"
+    price 8645
+}
+
+item "The Kept Lamp Supper" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 7404
+    sell-price 1851
+}
+
+book "The Kept Lamp Supper" {
+    craft "cooking"
+    teaches "closed-loaf"
+    teaches "smoked-whitefish-on-rye"
+    teaches "whitefish-soup"
+    teaches "fried-lamp-whitefish"
+    teaches "esker-hare-stew"
+    teaches "perch-in-dill"
+    teaches "burbot-chowder"
+    teaches "alder-hen-roast"
+    teaches "stranger-salmon-on-alder"
+    teaches "smokefall-whitefish-board"
+    teaches "the-rise-table"
+    min-proficiency 0
+    from how="shop" id="coral-general"
+    price 7404
+}
+
+item "Spruce and Cranberry" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 8640
+    sell-price 2160
+}
+
+book "Spruce and Cranberry" {
+    craft "mixing"
+    teaches "strained-ale"
+    teaches "spruce-beer"
+    teaches "cranberry-cup"
+    teaches "make-stranger-scale-salve"
+    min-proficiency 0
+    from how="shop" id="coral-general"
+    price 8640
+}
+
+item "The Lake Chain" {
+    rarity "common"
+    kind "book"
+    buy-price 4938
+    sell-price 1234
+}
+
+book "The Lake Chain" {
+    fact "The First Lake is in Coral and begins a fresh day with one hundred catches."
+    fact "Jetty perch lies under the piles of the jetty, and deep whitefish in the cold water off the island."
+    fact "Night burbot comes to the line between hours 20 and 23, and stranger salmon between hours 4 and 8."
+    fact "The Old Stranger takes lake shrimp bait in overcast weather between hours 17 and 19."
+    fact "The Second Lake is in Smokefall and begins a fresh day with ninety catches."
+    fact "Ore perch takes any bait at any hour, rise whitefish bites between hours 17 and 22, and lamp whitefish comes to the line between hours 19 and 23."
+    fact "Lostnet Bay is in Lostnet and begins a fresh day with eighty catches."
+    fact "Bay pike bites between hours 5 and 10, and weed roach takes any bait at any hour."
+    fact "The Seine Pike takes perch gut bait in the fog between hours 6 and 9."
+    fact "Neither The Old Stranger nor The Seine Pike can be held on any rod but the Jetty Rod."
+    fact "Esker hare lies out in Stove Boat all year, alder hen keeps to Spoilt Catch all year, and lake teal comes to Splint Bay in autumn."
+    min-proficiency 0
+    from how="shop" id="coral-general"
+    price 4938
+}
+
+item "Sewn with Spruce Root" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Sewn with Spruce Root" {
+    craft "carpentry"
+    teaches "shape-pine-haft"
+    teaches "make-roller-maul"
+    teaches "make-hull-rib-table"
+    teaches "make-spruce-root-rod"
+    teaches "make-drowned-pine-mantel"
+    teaches "make-net-loft-shelf"
+    teaches "make-jetty-rod"
+    min-proficiency 760
+    from how="chest" id="stove-boat-sunk-hull-box"
+    copies 1
+}
+
+item "The Rudder and the Gaff" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Rudder and the Gaff" {
+    craft "smithing"
+    teaches "make-rudder-gaff"
+    min-proficiency 760
+    from how="chest" id="spawn-stair-spawn-box"
+    copies 2
+}
+
+item "Door Pelt and Pinion" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Door Pelt and Pinion" {
+    craft "tailoring"
+    teaches "make-door-pelt-jerkin"
+    teaches "make-hanging-pinion-hood"
+    min-proficiency 760
+    from how="chest" id="splint-bay-islet-nest-box"
+    copies 1
+}
+
+item "A Draw-Knife for the Carry" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "A Draw-Knife for the Carry" {
+    craft "smithing"
+    teaches "make-carry-draw-knife"
+    min-proficiency 760
+    from how="quest" id="a-draw-knife-for-the-carry"
+}
+
+item "The Serpent in the Brimful Hall" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Serpent in the Brimful Hall" {
+    craft "smithing"
+    teaches "make-long-fang-leister"
+    min-proficiency 890
+    from how="find" id="Brimful Hall"
+    copies 1
+}
