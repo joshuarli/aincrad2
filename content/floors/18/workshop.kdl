@@ -1,0 +1,111 @@
+world {
+    material "Pan Crab Shell" {
+        stock "bone"
+        worth 58
+    }
+
+    material "Fiddler Shell" {
+        stock "bone"
+        worth 60
+    }
+
+    material "Terrapin Scute" {
+        stock "bone"
+        worth 61
+    }
+
+    material "Salt-Pot Sherd" {
+        stock "bone"
+        worth 62
+    }
+
+    material "Beetle Wing-Case" {
+        stock "bone"
+        worth 64
+    }
+
+    material "Scorpion Husk" {
+        stock "bone"
+        worth 66
+    }
+
+    material "Centipede Plate" {
+        stock "bone"
+        worth 67
+    }
+
+    material "Glare Lizard Hide" {
+        stock "hide"
+        worth 68
+    }
+
+    material "Skink Scale-Hide" {
+        stock "hide"
+        worth 70
+    }
+
+    material "Gull Feather" {
+        stock "fibre"
+        worth 72
+    }
+
+    material "Raven Quill" {
+        stock "fibre"
+        worth 73
+    }
+
+    material "Pallid Wing-Skin" {
+        stock "hide"
+        worth 74
+    }
+
+    material "Litter Spider Silk" {
+        stock "fibre"
+        worth 76
+    }
+
+    material "Salt Pincer" {
+        stock "bone"
+        worth 114
+    }
+
+    material "Fiddler's Pick" {
+        stock "bone"
+        worth 116
+    }
+
+    material "Terrapin Plastron" {
+        stock "bone"
+        worth 118
+    }
+
+    material "Red Pot Rim" {
+        stock "bone"
+        worth 120
+    }
+
+    material "Brine Gland" {
+        stock "hide"
+        worth 122
+    }
+
+    material "Dyke Sting" {
+        stock "bone"
+        worth 124
+    }
+
+    material "Centipede Forcipule" {
+        stock "bone"
+        worth 126
+    }
+
+    material "Gull Bill" {
+        stock "bone"
+        worth 128
+    }
+
+    material "Raven's Iron Scrap" {
+        stock "metal"
+        worth 165
+    }
+}
