@@ -1,0 +1,60 @@
+# Floor data lane brief
+
+What a lane that builds a floor's data is told once, here. It follows the recipe in
+[content-cardinal.md](../content-cardinal.md#a-new-floor-above-the-tenth), written from the pilot (floor 11), and
+builds the floor from its book. Two lanes per floor, in order: FLA (hand files that must build first, the cards,
+the import) and FLB (words, whimsy, larder, waters, game, gardens, library, quests, dungeon, and the re-import). A
+lane owns only `content/floors/<n>/` and `content/cards/pack-<n>/` and, for FLB, the floor's rows of
+`docs/ingredient-judgement.tsv`.
+
+## Standard
+
+The best of floors 1 to 10 is the floor, not the ceiling; the fortieth entry as good as the fourth; no filler,
+nothing generic, nothing that contradicts the floor's book, `SPINE.md` or its sketch. Words are to the standard of
+floor 1's and floor 10's codex: a thing's source, look and use, true of that thing alone.
+
+## Tools
+
+Binaries are prebuilt in `/Users/josh/d/aincrad2/.work/bin` (`a2-cards`, `a2-cardinal`); set
+`A2_BIN=/Users/josh/d/aincrad2/.work/bin` for `scripts/floor-check.sh <n>` from a worktree. A content lane runs no
+cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
+
+## What the pilot found (apply it)
+
+1. **Counts are the ladder's.** The checker asks for exact counts: the stratum's volume of ordinary creatures, six
+   open zones and the boss-room zone, four remedies of four kinds, two field tools, three tower levels, the dwellings
+   with their beds. `a2-cards pack-prompt --floors <n>-<n>` prints them.
+2. **Encounter groups are at most four.** A card that says more is wrong; crowds are made inside a creature (a swarm
+   body) or by a boss's adds.
+3. **Doctrines reach only some moves.** A doctrine names the tags basic, skill, heavy and area; moves of kind
+   defensive, mobility or utility never fire under them, and a heavy move is unreachable under bold, skilled, cautious,
+   wolf-pack, vanguard or captain. Write every signature move as skill, heavy or area matched to the creature's
+   doctrine, with rests so the second move comes out, and read `docs/battle/AUTHORING.md`, 'Writing moves a doctrine
+   can use'.
+4. **No `resists` or `weak_to` on a card.** The battle pack has no field for them; the check refuses them. A weakness
+   is a `hide` with nothing against that kind of harm.
+5. **A new cue is named for the creature** unless the tree or the shared part defines it.
+6. **Order.** Hand files first (`town.kdl` with a road between settlements, `items.kdl` with the house dish and drink
+   items, `workshop.kdl`), build with the floor held, then cards, then import every pack together, then the files that
+   name what the import made (keys, tempering keys, dungeon chests, library, errands that need creatures), then
+   re-import so `making.kdl` gains `in-book`. A garden feature and its plot are written together, never on a card's
+   dwelling. The import is `a2-cards import-cards content/cards/pack-01 content/cards/pack-04/corrected
+   content/cards/pack-05/corrected <every shared directory> <every content/cards/pack-<n>> --into <tree>`: a pack left
+   out is removed from the tree.
+7. **Shared stalking lists.** Game animals go into `content/rules/battle/work-stalking.kdl` (the `game` line of the
+   bout that takes them) as well as the floor's `game.kdl`; the bridge check fails without them. The integrator
+   merges those lines; add yours at the end of the line.
+8. **Named fish bouts** go in a `battle { }` block of the floor's `waters.kdl`, not the shared bouts file.
+9. **The compiler cannot say** a water's dry months, a game's two hours of day, or a find's frost; use the nearest
+   thing it can say and note it in the report.
+10. **Judgement rows.** Each new ingredient and fish gets a row in `docs/ingredient-judgement.tsv` (floors column
+    included); a double harms certainly, raw or cooked. A thing a book calls safe and hides a harm in must say so in
+    its codex line.
+
+## Deliver
+
+FLA: the tree builds with the floor held and `scripts/floor-check.sh <n>` reports only FLB's files. FLB:
+`scripts/floor-check.sh <n>` exits 0 (`0 unsaid`). Commit in steps as Conventional Commits (`feat(content): …`) on
+your own branch, bodies say why, never pushing. Report the commits, what each check said, defects found in the
+recipe or tooling (exact command and output), every departure from the book, what the reviewer should look at
+hardest, and what is unverified.
