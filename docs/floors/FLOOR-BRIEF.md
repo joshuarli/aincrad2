@@ -50,6 +50,18 @@ cargo. Scratch lives under `.work/tmp` in the worktree, never `/tmp`.
 10. **Judgement rows.** Each new ingredient and fish gets a row in `docs/ingredient-judgement.tsv` (floors column
     included); a double harms certainly, raw or cooked. A thing a book calls safe and hides a harm in must say so in
     its codex line.
+11. **A natural weapon's family also grants its own heavy and area moves**, and under a tag rule the lowest ability id
+    wins, so a shared family's heavy comes out before a creature's own signature move. Give a creature its own family
+    name, or expect the shared heavy first.
+12. **A boss's cadence is its cooldowns.** A heavy that should come after n light moves needs a cooldown of about the
+    heavy's total ticks plus (n - 1) light cycles. Work it out for each boss from the move lengths; the book's 'two
+    strokes and the third' must be what the numbers do.
+13. **`breakable.disables` is only validated, never written.** Breaking a part removes everything the equipment on that
+    part grants. Say in the book and the codex only what that does, or split the weapon.
+14. **Review lines for the reviewer:** no sentence shared across codex entries (a five-word-gram duplicate scan is
+    fast); do not claim a recipe, use or custom a book does not teach; a hide, not `resists`, carries a weakness; a
+    creature's hated taste is not something its own floor is carpeted in.
+
 
 ## Deliver
 
