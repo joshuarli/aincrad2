@@ -199,7 +199,7 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "the-collier-rake" slot="main-hand" integrity=100 {
+    equipment "the-collier-rake" slot="main-hand" integrity=100 tags="able-to-parry" {
         weapon family="billhook" power=6 channel="pierce" penetration=160 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "the-collier-ankle-hook"
