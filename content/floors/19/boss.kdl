@@ -229,7 +229,7 @@ battle {
         }
     }
 
-    // Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the hook goes with the drag, and the wrought-iron head comes away whole.
+    // Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the wrought-iron head comes away whole.
     species "the-collier" body="skeletal-humanoid" doctrine="captain" bulk=9500 tags="humanoid skeletal-humanoid boss fieldboss" {
         attribute "might" 18
         attribute "agility" 12

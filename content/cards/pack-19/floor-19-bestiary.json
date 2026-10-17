@@ -106,7 +106,7 @@
           "defense": 0
         },
         "lore": "A wolf the colour of old ash, as tall as a man at the shoulder, that leads the Beech Wolves in Hobday's Ring at the foot of the Corpse Way, the only way up Wardle Hill. He has never howled in this wood, where a keener would answer, and the pack runs to the silence.",
-        "tell": "Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the drag goes out of his bite, and the long right canine comes away whole.",
+        "tell": "Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the long right canine comes away whole.",
         "verbs": [
           "bit",
           "tore",
@@ -248,7 +248,7 @@
           "defense": 0
         },
         "lore": "The burner who made the owners' beds, a thin dead man in a stiff apron and a cap of beaten fungus, his face black to the eyes, in the nave of Wardle Chapel with a rake in one hand and a brand in the other. His office was the bed, and nobody has asked him for one since.",
-        "tell": "Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the hook goes with the drag, and the wrought-iron head comes away whole.",
+        "tell": "Learn the rake's three starts before the brand's, and do not drop flat when it goes overhead: the sweep is the one stroke he never makes, and the drive that follows it throws coals low across the floor; break the rake hand and the wrought-iron head comes away whole.",
         "verbs": [
           "hooked",
           "branded",

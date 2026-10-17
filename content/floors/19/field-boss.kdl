@@ -136,7 +136,7 @@ battle {
         }
     }
 
-    // Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the drag goes out of his bite, and the long right canine comes away whole.
+    // Do not wait for a howl, for the silence is the signal: keep the rearmost fighter close to the file, watch the ticks of the leaves, and when they stop where the pack stops the take is coming; break the lower jaw and the long right canine comes away whole.
     species "the-dusk-wolf" body="quadruped" doctrine="wolf-pack" bulk=2400 tags="beast quadruped boss fieldboss" {
         attribute "might" 17
         attribute "agility" 18

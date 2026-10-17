@@ -114,7 +114,7 @@ errand "limbs-for-the-fence" {
 errand "cloth-for-the-watch" {
     title "Cloth for the Watch"
     giver "Thorne's Clamp"
-    summary "The watchers of the clamps sleep by turns in bunks that are never cold, and the blankets are gone black with the dust and stiff with tar. The burners pay for four lengths of soot-grey cloth and three of the rags of the sexton's trade, and give a lump of the grub cake they bait the brook with to whoever brings them in."
+    summary "The watchers of the clamps sleep by turns in bunks that are never cold, and the blankets are gone black with the dust and stiff with tar. The burners pay for four lengths of soot-grey cloth and three of the rags of the sexton's trade, and give a lump of the grub cake they keep for bait to whoever brings them in."
     needs "Soot Cloth" 4
     needs "Sexton Rag" 3
     reward-ingredient "Grub Cake Bait"
