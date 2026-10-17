@@ -61,27 +61,6 @@ item "Dyke Kale Seed" {
     sell-price 1
 }
 
-item "Hawkbit Seed" {
-    rarity "common"
-    kind "seed"
-    buy-price 5
-    sell-price 1
-}
-
-item "Silverweed Roots" {
-    rarity "common"
-    kind "seed"
-    buy-price 6
-    sell-price 1
-}
-
-item "Spoonwort Seed" {
-    rarity "common"
-    kind "seed"
-    buy-price 5
-    sell-price 1
-}
-
 item "Dyke Kale" {
     rarity "common"
     kind "ingredient"
@@ -105,40 +84,4 @@ crop "Dyke Kale" {
     hardy #true
     thirst 5
     blight 6
-}
-
-crop "Dyke Hawkbit" {
-    seed "Hawkbit Seed"
-    days 50
-    yield 2
-    season "spring" yield=800
-    season "summer" yield=1000
-    season "autumn" yield=800
-    hardy #true
-    thirst 4
-    blight 6
-    stray "Dyke Ragwort" chance=120
-}
-
-crop "Dyke Silverweed Root" {
-    seed "Silverweed Roots"
-    days 70
-    yield 3
-    season "spring" yield=1000
-    season "summer" yield=800
-    season "autumn" yield=1000
-    hardy #true
-    thirst 3
-    blight 5
-}
-
-crop "Fold Spoonwort" {
-    seed "Spoonwort Seed"
-    days 45
-    yield 2
-    season "spring" yield=1000
-    season "summer" yield=700
-    season "autumn" yield=900
-    thirst 6
-    blight 7
 }

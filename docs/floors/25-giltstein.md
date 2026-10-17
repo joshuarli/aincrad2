@@ -387,7 +387,7 @@ Design reasons the content does not state:
   blewit fried. The salve is mutton tallow and roseroot, the drink gilt-needle tea and Turnback's
   whey, and the wine is hawkbit.
 - The keys that finish good gear come from fights read rightly: the Gate Ram's horn curl, the worn
-  cairn-stone of Dunrach's hand, a Hound-Keeper's horn taken at the first note, a Shearer's
+  cairn-stone of Dunrach's hand, a Hound-Keeper's horn come away with his left arm, a Shearer's
   shear-blade, and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town: the

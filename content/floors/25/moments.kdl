@@ -40,7 +40,7 @@ moment "Small grey skies" {
 
 moment "Falls torn white" {
     title "Falls torn white"
-    describe "In a strong wind the Burn and the Fold Burn go over the lip of the Shelf a stone's throw apart, and are gone before they have fallen the height of a house, the water torn to a white smoke that the wind lays flat along the face of the cliff. The cloud below takes the smoke without a mark."
+    describe "In a strong wind both falls of the Shelf leave the lip and are gone before they have fallen the height of a house, the water torn to a white smoke that the wind lays flat along the face of the cliff. The cloud below takes the smoke without a mark."
     location "Giltstein"
     occasion "vista"
     flavour "wonder"
@@ -262,7 +262,7 @@ moment "Six black boulders" {
 
 moment "Dusk at the foot of the Steps" {
     title "Dusk at the foot of the Steps"
-    describe "At dusk a porter at the foot of the Steps looks up at the goats standing on their tops against the last light, sets down his sack at the bottom riser, and goes back to the lamp. Nobody else starts up."
+    describe "A porter with a sack for the Steps stops at the bottom riser at dusk, looks up the cleft at the goats standing on their tops against the last light, and sets the sack down against the wall. He takes the lamp from its hook instead. The goats have not moved since he came."
     location "Giltstein"
     occasion "walk"
     flavour "resolve"
@@ -288,8 +288,8 @@ moment "Waiting on the bank" {
 
 moment "Stooped to" {
     title "Stooped to"
-    describe "At the stalls a giant bends from his height until his face is level with a porter's, looks, and straightens. The porter does not move or speak until the giant has gone on to the next face."
-    location "Stooping Ground"
+    describe "A Yearling Giant at his boundary stone bends from his height until his face is level with a porter's, looks, and straightens. The porter does not move or speak until the giant has turned back to his heap."
+    location "Peat Flat"
     occasion "walk"
     flavour "resolve"
     condition "inspired-resolve"
