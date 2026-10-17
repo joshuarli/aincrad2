@@ -195,7 +195,7 @@ world {
         in-book "Tawed in Whey"
     }
 
-    recipe "shape-cedar-haft" {
+    recipe "splice-cedar-haft" {
         craft "carpentry"
         station "bench"
         tier "uncommon"

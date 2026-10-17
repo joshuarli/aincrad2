@@ -85,7 +85,7 @@ text {
     term "cue" "fold-dog-head-low-and-circling" "the head held low and the dog circling wide"
     term "cue" "fold-dog-shoulder-dropping-to-the-flank" "the shoulder dropping toward a fighter's flank"
     term "cue" "fold-dog-jaws-at-the-heel" "the jaws going to a fighter's heel"
-    term "ability" "fold-dog-wall-rush" "wall rush"
+    term "ability" "fold-dog-wall-rush" "shoulder rush"
     term "ability" "fold-dog-heel-snap" "heel snap"
     term "equipment" "fold-dog-teeth" "teeth"
     term "species" "fold-dog" "fold dog" plural="fold dogs"

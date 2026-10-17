@@ -461,6 +461,5 @@ Why the giants keep the cairn clean the book does not say.
   Gate Pool at Dyke Gap; both game are stalked on Peat Flat, and the Moor Plover is a summer animal
   for all its hours. The one house of Stooping Ground is its tavern, since the compiler asks every
   settlement for one. The marmot at the top of the tower is a whistle in the words and not a
-  creature, since the Whistle Marmot is floor 26's. The stair into the floor starts from Reed Hall,
-  floor 24's boss room by its book, since floors 21 to 24 do not stand in the tree this floor was
-  built against.
+  creature, since the Whistle Marmot is floor 26's. The stair into the floor starts from The Reed Hall,
+  floor 24's boss room, since floors 21 to 24 do not stand in the tree this floor was built against.

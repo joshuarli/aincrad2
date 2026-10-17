@@ -42,7 +42,7 @@ location "Stooping Ground" {
 }
 
 edge "floor-25-stair" {
-    from "Reed Hall"
+    from "The Reed Hall"
     to "Giltstein"
     minutes 10
     hidden #false
@@ -103,7 +103,7 @@ vendor "giltstein-grocer" {
     stock "Sugar" price=30
     stock "Wind Mutton" price=1290
     stock "Mutton Tallow" price=150
-    stock "Hard Cheese" price=820
+    stock "Turnback Cheese" price=820
     stock "Turnip Seed" price=3
     stock "Dyke Kale Seed" price=4
     stock "Hawkbit Seed" price=5

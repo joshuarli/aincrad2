@@ -9,7 +9,7 @@ shelf "giltstein-apothecary" {
     stock "Spoonwort Antidote" price=14330
     stock "Gilt Needle Tonic" price=17610
     stock "Peat Smoke Pot" price=7684
-    stock "Goat-Hair Net" price=8806
+    stock "Column-Weighted Net" price=8806
 }
 
 shelf "giltstein-armorer" {

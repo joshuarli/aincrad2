@@ -30,7 +30,7 @@ creature "Yearling Giant" {
 creature "Fold Giant" {
     says "The shepherd of the fold, whose crook is a bar of iron as thick as a man's arm bent to a hook on a shaft of spliced poles. He holds the ring of the fold and nothing past its wall."
     sign "A ewe hauled by the hind leg to the gate of a fold, and the turf scored in a long line behind her where she was drawn."
-    eats "Mutton and Cheese" "Hard Cheese"
+    eats "Mutton and Cheese" "Turnback Cheese"
 }
 
 creature "Cairn Thrower" {
@@ -153,7 +153,7 @@ item "Ewe Mutton" "The dark, close mutton of the giants' ewe, with a thick strip
 item "Wind Mutton" "A side of old wether hung through the cold months in the slatted wind-houses at the lip of the Shelf until it is hard and black, and shaved with a knife. It keeps for years, and the grocer cuts it from the side by weight."
 item "Turned Mutton" "A joint of old wether turned in a crock of its own brine, half dried and half fermented, so that it is soft in the middle and sharp at the edge. It is sold by the Ground House's grocer and boiled before it is eaten."
 item "Mutton Tallow" "White tallow rendered from the fat of a wether in an iron pot, hard as candle-wax in the cold and used for frying, for lamps and for the salve. There is no butter on the floor, and nothing is churned."
-item "Hard Cheese" "A round of hard sheep's cheese pressed in the dairies of Turnback, a stair down, and sent up in sacks; the most of Turnback's cheese comes here. It grates like chalk and is eaten with the hard bread and the wind mutton."
+item "Turnback Cheese" "A round of hard sheep's cheese pressed in the dairies of Turnback, a stair down, and sent up in sacks; the most of Turnback's cheese comes here. It grates like chalk and is eaten with the hard bread and the wind mutton."
 item "Peat-Cured Mutton" "A leg of mutton laid in salt and hung over a peat fire in the Ground House until it is brown through, with the smell of the peat in the fat. The household pays it for fleece, and it is not sold."
 item "Fleece Grub Bait" "The grubs of the sheep fly that breed in the matted wool of the flock, gathered at the shearing and kept in a pot of damp fleece, which the bullhead of the Gate Pool will take and no other bait. The general store keeps it."
 item "Leatherjacket Bait" "The fat grey grubs of the crane fly dug out of the wet turf of the Flat, as long as a finger, kept in damp moss in a pot. Raw crane-fly grubs carry gut germs and are not eaten uncooked."
@@ -183,7 +183,7 @@ item "Whey Broth Draught" "Whey from Turnback boiled down on a cut of old wether
 item "Spoonwort Antidote" "Bitter cress from where the folds' dung enriches the verge, bruised in vinegar and swallowed with a bound leaf over the bite, for a mistaken mouthful or a dog's tooth. The poison goes out of the blood; the wound stays open."
 item "Gilt Needle Tonic" "Gilt needles stewed black and bitter with a pinch of the sharp spice from below, swallowed by the porters before a climb. A dazed head clears and the feet plant themselves; no wound is touched."
 item "Peat Smoke Pot" "Cut peat packed round a live coal in a pot of fired clay, the cutters' way of driving midges off a bank; thrown, it breaks and sends up a brown smoke that smoulders on for hours and blinds whatever breathes it."
-item "Goat-Hair Net" "Goat-hair rope knotted into a mesh and weighted with chips of column-end, the kind that roofs every house of the Shelf, cut small enough to throw; thrown at a fighter or a beast it ties up both legs and does not let go quickly."
+item "Column-Weighted Net" "Goat-hair rope knotted into a mesh and weighted with chips of column-end, the kind that roofs every house of the Shelf, cut small enough to throw; thrown at a fighter or a beast it ties up both legs and does not let go quickly."
 item "Shelf Minnow" "A finger-length minnow of the slack water along the stones of the Burn, grey-green with a dark stripe, that feeds on the small life of the grit. It is netted by the handful and fried whole."
 item "Gate Loach" "A mottled loach no longer than a hand that works the grit of the Gate Pool with its barbels, a creature of the bottom that is eaten whole, bones and all, fried in tallow."
 item "Shelf Trout" "A small brown trout of the pools under the Burn's falls, quick and cold-fleshed, that takes the mayflies of the warm weeks. It is the fish of the Shelf's frying pans, and a hand and a half in the length."

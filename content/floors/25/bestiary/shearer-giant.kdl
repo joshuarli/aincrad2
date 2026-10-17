@@ -88,7 +88,7 @@ text {
     term "cue" "shearer-giant-blades-dropping-behind-the-knee" "the blades dropping behind a fighter's knee"
     term "cue" "shearer-giant-blades-closing-across-the-flank" "the blades closing across a fighter's flank"
     term "ability" "shearer-giant-hock-snip" "hock snip"
-    term "ability" "shearer-giant-flank-cut" "flank cut"
+    term "ability" "shearer-giant-flank-cut" "flank clip"
     term "equipment" "shearer-giant-shears" "shears"
     term "species" "shearer-giant" "shearer giant" plural="shearer giants"
 }

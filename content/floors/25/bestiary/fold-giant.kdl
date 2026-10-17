@@ -89,7 +89,7 @@ text {
     term "cue" "fold-giant-crook-low-along-the-turf" "the crook swinging low along the turf"
     term "cue" "fold-giant-hook-turning-in-at-the-ankle" "the hook turning in at a fighter's ankle"
     term "cue" "fold-giant-hook-rising-to-the-belt" "the hook rising to a fighter's belt"
-    term "ability" "fold-giant-ankle-haul" "ankle haul"
+    term "ability" "fold-giant-ankle-haul" "ankle hook"
     term "ability" "fold-giant-belt-hook" "belt hook"
     term "equipment" "fold-giant-crook" "crook"
     term "species" "fold-giant" "fold giant" plural="fold giants"

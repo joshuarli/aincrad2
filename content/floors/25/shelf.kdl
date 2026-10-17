@@ -60,14 +60,14 @@ world {
         kind "smoke-pot"
     }
 
-    item "Goat-Hair Net" {
+    item "Column-Weighted Net" {
         rarity "common"
         kind "consumable"
         buy-price 8806
         sell-price 2201
     }
 
-    remedy "Goat-Hair Net" {
+    remedy "Column-Weighted Net" {
         kind "net"
     }
 
@@ -79,5 +79,5 @@ battle {
     item "spoonwort-antidote" ability="drink-antidote" mirrors-item="Spoonwort Antidote"
     item "gilt-needle-tonic" ability="drink-tonic" mirrors-item="Gilt Needle Tonic"
     item "peat-smoke-pot" ability="throw-smoke" mirrors-item="Peat Smoke Pot"
-    item "goat-hair-net" ability="throw-net" mirrors-item="Goat-Hair Net"
+    item "column-weighted-net" ability="throw-net" mirrors-item="Column-Weighted Net"
 }

@@ -488,8 +488,8 @@
     },
     {
       "card": "field-tool",
-      "id": "goat-hair-net",
-      "name": "Goat-Hair Net",
+      "id": "column-weighted-net",
+      "name": "Column-Weighted Net",
       "floor": 25,
       "rarity": "common",
       "kind": "net",

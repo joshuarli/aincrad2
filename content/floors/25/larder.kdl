@@ -48,14 +48,14 @@ world {
         from how="shop" id="giltstein-grocer"
     }
 
-    item "Hard Cheese" {
+    item "Turnback Cheese" {
         rarity "uncommon"
         kind "ingredient"
         buy-price 820
         sell-price 205
     }
 
-    ingredient "Hard Cheese" {
+    ingredient "Turnback Cheese" {
         group "dairy"
         from how="shop" id="giltstein-grocer"
     }
@@ -332,7 +332,7 @@ world {
         minutes 50
         ingredient "Moor Plover Egg" 3
         ingredient "Flour" 2
-        ingredient "Hard Cheese" 1
+        ingredient "Turnback Cheese" 1
         ingredient "Mutton Tallow" 1
         servings 3
         in-book "The Wheel Supper"
@@ -389,7 +389,7 @@ world {
         ingredient "Wind Mutton" 3
         ingredient "Turned Mutton" 2
         ingredient "Dyke Kale" 2
-        ingredient "Hard Cheese" 2
+        ingredient "Turnback Cheese" 2
         servings 12
         in-book "The Wheel Supper"
     }

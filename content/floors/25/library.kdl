@@ -125,7 +125,7 @@ item "Cedar Where It Counts" {
 
 book "Cedar Where It Counts" {
     craft "carpentry"
-    teaches "shape-cedar-haft"
+    teaches "splice-cedar-haft"
     teaches "make-fold-gate-maul"
     teaches "make-peat-hearth-table"
     teaches "make-burn-pool-rod"

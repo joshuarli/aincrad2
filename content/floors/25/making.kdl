@@ -68,11 +68,11 @@ recipe "peat-smoke-pot" {
     in-book "Needle and Hawkbit"
 }
 
-recipe "goat-hair-net" {
+recipe "column-weighted-net" {
     craft "tailoring"
     station "loom"
     tier "common"
-    makes "Goat-Hair Net" qty=1
+    makes "Column-Weighted Net" qty=1
     difficulty 400
     minutes 60
     fuel "fibre" 10
@@ -235,7 +235,7 @@ pages "Steel Ground Thin" {
 
 pages "Tawed in Whey" {
     teaches "roseroot-tallow-dressing"
-    teaches "goat-hair-net"
+    teaches "column-weighted-net"
     teaches "make-whey-tawed-bracers"
     teaches "make-salt-tawed-gaiters"
 }

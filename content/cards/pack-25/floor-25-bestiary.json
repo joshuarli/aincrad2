@@ -1479,7 +1479,7 @@
     {
       "card": "move",
       "id": "fold-giant-ankle-haul",
-      "name": "ankle haul",
+      "name": "ankle hook",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1920,7 +1920,7 @@
     {
       "card": "move",
       "id": "shearer-giant-flank-cut",
-      "name": "flank cut",
+      "name": "flank clip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2163,7 +2163,7 @@
     {
       "card": "move",
       "id": "fold-ewe-lane-run",
-      "name": "lane run",
+      "name": "flock run",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2260,7 +2260,7 @@
     {
       "card": "move",
       "id": "fold-dog-wall-rush",
-      "name": "wall rush",
+      "name": "shoulder rush",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2500,7 +2500,7 @@
     {
       "card": "move",
       "id": "moor-skua-second-pass",
-      "name": "second pass",
+      "name": "return pass",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",

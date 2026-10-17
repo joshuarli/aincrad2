@@ -87,7 +87,7 @@ text {
     term "cue" "fold-ewe-flock-breaking-into-a-run" "the flock breaking into a run"
     term "cue" "fold-ewe-back-against-the-wall" "a ewe with her back against a wall"
     term "cue" "fold-ewe-forefeet-lifting" "the forefeet lifting off the ground"
-    term "ability" "fold-ewe-lane-run" "lane run"
+    term "ability" "fold-ewe-lane-run" "flock run"
     term "ability" "fold-ewe-cornered-stamp" "cornered stamp"
     term "equipment" "fold-ewe-hooves" "hooves"
     term "species" "fold-ewe" "fold ewe" plural="fold ewes"

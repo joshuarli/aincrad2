@@ -81,7 +81,7 @@ text {
     term "cue" "moor-skua-wings-folding-into-the-dive" "the wings folding into the dive"
     term "cue" "moor-skua-feet-thrown-forward-at-the-same-head" "the feet thrown forward at the same head"
     term "ability" "moor-skua-head-dive" "head dive"
-    term "ability" "moor-skua-second-pass" "second pass"
+    term "ability" "moor-skua-second-pass" "return pass"
     term "equipment" "moor-skua-wings" "wings"
     term "species" "moor-skua" "moor skua" plural="moor skuas"
 }
