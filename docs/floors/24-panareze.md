@@ -487,5 +487,5 @@ laid the first floor of the island nobody tells.
     sheet, so that stays in the words.
   - *Additions.* The book's judgement list names six ingredients; the content adds Thread Weed, Reed
     Shoot and Sedge Nut, the thread weed, reed base and flat sedge of the food web, with the dishes and
-    finds they give. Floor 22's book names its tower the Brim, so this lake's sill is the Hem and
+    finds they give. Floor 22's tower is the Mere Tower, with Brimful Hall for its boss room, so this lake's sill is the Hem and
     the vista the Hem Fold.
