@@ -325,7 +325,7 @@ names which branch it holds and what the country did to it.
 | Bees | 44, 47, 95 | the hive as one body, the sting and the swarm | where it hangs and what it is fed |
 | Stone-eaters | 51 to 56, 89, 96 | slow and heavy; they eat the floor itself and leave grit | which rock or ore, and what colour or metal their bodies keep |
 | Seals and sea-lions | 58, 80, 83, 99 | bulk on land, speed in water | cold or warm water, and what they guard |
-| Statues and keepers | 61 to 70, 75, 97 | made for one post and still at it; they do not eat; kin of the carved keepers of floors 5 and 10 | what they guard, and what they are made of: marble, glass, hedge, wood, bronze |
+| Statues and keepers | 61 to 70, 75, 97, 100 | made for one post and still at it; they do not eat; kin of the carved keepers of floors 5 and 10 | what they guard, and what they are made of: marble, glass, hedge, wood, bronze |
 | Great birds | 79, 98, 99 | the size of a deer, and a bird's habits: nest, call, run; flightless, so the dragon stays the only large flier | what they took the place of |
 | Seabirds | 81, 83, 85, 89, 99 | crowds on a ledge, the sky above and the sea below | what they nest on, and how small the ground is |
 

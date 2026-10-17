@@ -638,12 +638,11 @@ the floors below will buy, in a hamlet bigger than an island floor should hold. 
 are country to be crossed.
 
 **The company, above floor 86.** CASTLE.md §8 puts a stopper in each of nine strata, on floors
-7, 13, 22, 39, 47, 60, 62, 72 and 86, and also says the ninth went on alone: ten people for a
-company of nine. The spine takes the reading that keeps every built floor and every word of §8
-that can stay: the last to stop, on floor 86, is the one who went on alone, and sat down
-where nobody below knows it. So the count is one on floors 73 to 86, and the traces on floors
-87 to 100 are those floors' own tellings of a single walker who passed through, which no
-book above floor 86 may confirm. CASTLE.md §12 records the arithmetic as open.
+7, 13, 22, 39, 47, 60, 62, 72 and 86, and the last of them is the one who went on alone from
+floor 72 and sat down on floor 86, where nobody below knows it: nine stoppers and no tenth
+person. So the count is one on floors 73 to 86, and the traces on floors 87 to 100 are those
+floors' own tellings of a single walker who passed through, which no book above floor 86 may
+confirm. CASTLE.md §12 item 4 records the arithmetic as settled.
 
 | Floor | Name and country | Water in, from the floor above | Water goes | Over its rim, from above | Tower of this floor shows of the floor above |
 |---|---|---|---|---|---|
@@ -786,7 +785,7 @@ the country did to it; "begins" is the first floor with a branch, then some of t
 | Bees | 44, 47, 95 | the hive as one body, the sting and the swarm | where it hangs and what it is fed |
 | Stone-eaters | 51 to 56, 89, 96 | slow and heavy; they eat the floor itself and leave grit | which rock or ore, and what colour or metal their bodies keep |
 | Seals and sea-lions | 58, 80, 83, 99 | bulk on land, speed in water | cold or warm water, and what they guard |
-| Statues and keepers | 61 to 70, 75, 97 | made for one post and still at it; they do not eat; kin of the carved keepers of floors 5 and 10 | what they guard, and what they are made of: marble, glass, hedge, wood, bronze |
+| Statues and keepers | 61 to 70, 75, 97, 100 | made for one post and still at it; they do not eat; kin of the carved keepers of floors 5 and 10 | what they guard, and what they are made of: marble, glass, hedge, wood, bronze |
 | Great birds | 79, 98, 99 | the size of a deer, and a bird's habits: nest, call, run; flightless, so the dragon stays the only large flier | what they took the place of |
 | Seabirds | 81, 83, 85, 89, 99 | crowds on a ledge, the sky above and the sea below | what they nest on, and how small the ground is |
 
@@ -796,7 +795,8 @@ the country did to it; "begins" is the first floor with a branch, then some of t
   country gives them no name (CASTLE.md §9). The spine names none.
 - **Both bosses and the false stories.** Each floor's field boss and floor boss, except where
   CASTLE.md says otherwise, are the book's.
-- **The ninth, and floor 100's boss.** Left to the Crown's books inside CASTLE.md §8. The count
-  note under the Islands says what the spine assumes and no more.
+- **The last of the First Company, and floor 100's boss.** Settled by the Crown's books inside
+  CASTLE.md §8: the last to stop is the one who sat down on floor 86, and the boss of floor 100 is
+  the Usher, a made keeper that holds no account of anyone ([100-ruby-palace.md](100-ruby-palace.md)).
 - **Where a floor departs.** A book that departs from this page, from CASTLE.md or from its
   real country says so at its end, as floor 10's does.
