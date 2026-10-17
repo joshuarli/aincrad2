@@ -385,10 +385,10 @@ Design reasons the content does not state:
   keeps is dear. The bloom goes up one stair to Weirbreak, whose weirs quench it to hard steel.
   Lostnet's nets and net-twine are sold on every shore of the chain, and nobody else makes them.
 - What the lakes buy they buy from somewhere named. Charcoal for the stacks and tar for the hulls
-  come down one stair from the kilns and pits of floor 21, with birch bark for the net floats.
-  Salt comes down four stairs from Garrard's Wich on floor 18 and is spent by the handful on a
-  fish. Rye flour comes down six from Kemble on floor 16, which also sells hemp twine, from the
-  lane ditches of floor 12. Wool comes down eleven stairs from the fold on floor 11. Salt and iron
+  come up one stair from the kilns and pits of floor 21, with birch bark for the net floats.
+  Salt comes up four stairs from Garrard's Wich on floor 18 and is spent by the handful on a
+  fish. Rye flour comes up six from Kemble on floor 16, which also sells hemp twine, from the
+  lane ditches of floor 12. Wool comes up eleven stairs from the fold on floor 11. Salt and iron
   are the dear things: a net-needle is bloom iron drawn to a thread.
 - Wood is not scarce, and standing pine is not cut. The ridge pines hold the esker's sand, and a
   slope of felled pines slides into the lake. Building timber is windfall, shore drift and spruce

@@ -375,8 +375,8 @@ Design reasons the content does not state:
   and ling thatch, which the heath has more of than it can use, goes down the stairs by the
   load to whoever has none.
 - What the heath buys it buys from somewhere named. Flour, malt and iron come down one stair
-  from Kemble on floor 16, salt three stairs up from Garrard's Wich on floor 18, dried figs
-  and almonds two stairs down from Venn's Yard on floor 13, and wool four stairs down from
+  from Kemble on floor 16, salt three stairs down from Garrard's Wich on floor 18, dried figs
+  and almonds two stairs up from Venn's Yard on floor 13, and wool four stairs up from
   Ferrar's Fold on floor 11. Iron and wool are the dear things: a skep-knife is Kemble steel
   ground to a sliver, and ling rope does the work of hemp.
 - Wood is scarce. The pines at Fenwick's Stone are the only timber, and the heath burns gorse,
