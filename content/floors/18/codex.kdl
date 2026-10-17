@@ -84,7 +84,7 @@ creature "Lake Raven" {
     eats "What the Lake Kills" "Skin Perch"
 }
 creature "Pallid Bat" {
-    says "The pale bat of the dusk floor above, come down into the Brine Cellars. It strikes only from the unlit side of a landing and is helpless in the glare of an open shutter, so a party that carries its light to the dark side hangs it up."
+    says "The pale bat of the dusk floor above, come down into the Brine Cellars. It strikes only from the unlit side of a landing and is helpless in the glare of an open shutter, so a party that opens a shutter on its dark side hangs it up."
     sign "Pale droppings in a line along the foot of a vault wall, white on white, and a smell of old fur."
     eats "Tank-Room Flies" "Pan Beetle"
 }

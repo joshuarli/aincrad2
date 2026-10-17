@@ -1340,7 +1340,7 @@
         "defense": 0
       },
       "lore": "The pale bat of the Brine Cellars, come down from the dusk floor above, hanging in white-furred rows from the vaults. It takes the flies of the cellars and the pan beetles that stray in.",
-      "tell": "It strikes from the unlit side of a landing only: open a shutter or carry a lamp to the dark side and it hangs there helpless. Fight it in the glare and it is only a bat.",
+      "tell": "It strikes from the unlit side of a landing only: open a shutter and let the glare onto the dark side and it hangs there helpless. Fight it in the glare and it is only a bat.",
       "verbs": [
         "dropped on",
         "bit",

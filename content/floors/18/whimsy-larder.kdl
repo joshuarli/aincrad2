@@ -419,6 +419,12 @@ creature-taste "Marsh Terrapin" {
     note "A terrapin of the Skin takes a reed snail held down to the water and stays where it is while it eats it. Sage on the air sends it under the reed."
 }
 
+creature-taste "Pot Crab" {
+    loves "Hard Bread" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A pot crab will stop on the heap for a crust of hard bread thrown at its pot, being a crab that lives on whatever the households threw after the pots. Pepper on the wind drives it back under the pot."
+}
+
 creature-taste "Pan Beetle" {
     loves "Crust Nut" does="stops-to-eat"
     hates "Garden Sage" does="driven-off"

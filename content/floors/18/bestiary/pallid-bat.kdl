@@ -53,7 +53,7 @@ battle {
         grants "pallid-bat-wing-buffet"
     }
 
-    // It strikes from the unlit side of a landing only: open a shutter or carry a lamp to the dark side and it hangs there helpless. Fight it in the glare and it is only a bat.
+    // It strikes from the unlit side of a landing only: open a shutter and let the glare onto the dark side and it hangs there helpless. Fight it in the glare and it is only a bat.
     species "pallid-bat" body="bat" doctrine="lurk" bulk=90 tags="bat ambusher" mirrors-monster="Pallid Bat" {
         attribute "might" 5
         attribute "agility" 15
