@@ -20,6 +20,8 @@ battle {
     cue "bramble-sweep-level"
     cue "billhook-shoulders-squaring"
     cue "quickset-fell-drop"
+    cue "hedge-line-sighted"
+    cue "hedge-laid-first-stem"
 
     // A hedger's hooked blade: it draws a leg or a shield arm off its line and cuts low through whatever stands in the way, at the cost of reach and of any blow that ends a fight at once.
     family "billhook" {
@@ -31,6 +33,7 @@ battle {
         ability "shield-hook"
         ability "bramble-sweep"
         ability "quickset-fell"
+        ability "hedge-laid"
     }
 
     // The hedger's plain stroke: the belly of the blade brought down from the wrist, short and quick.
@@ -162,6 +165,26 @@ battle {
         proficiency 860
     }
 
+    // A whole hedge laid in one stroke: the hook goes down the front rank at the ankle, each leg cut most of the way through and bent over, and the line of them is down together and tangled where it fell. It is not a blow that ends a fight, but nothing it passes through is standing on its own legs after.
+    ability "hedge-laid" tags="melee skill edged area ultimate" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=48
+        cost stamina=28 momentum=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=2000 accuracy=30 {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=90
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="billhook-low-carry" specificity=1
+        telegraph at=20 cue="hedge-line-sighted" specificity=2
+        telegraph at=24 cue="hedge-laid-first-stem" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain billhook: numbers derived from the timing of its basic attack.
     equipment "billhook" slot="main-hand" integrity=120 encumbrance=5 {
         weapon family="billhook" power=13 channel="slash" penetration=0 reach=0 hands=1 block=4
@@ -179,6 +202,7 @@ text {
     term "ability" "shield-hook" "hook over the rim" known="Shield Hook"
     term "ability" "bramble-sweep" "clearing sweep" known="Bramble Sweep"
     term "ability" "quickset-fell" "felling stroke" known="Quickset Fell"
+    term "ability" "hedge-laid" "long low laying stroke" known="Hedge Laid"
     term "cue" "billhook-low-carry" "the hook carried low beside the knee"
     term "cue" "billhook-hook-dipping" "the hook dipping toward the ankle"
     term "cue" "hedge-draw-roll" "the wrist rolling the hook in behind the leg"
@@ -191,6 +215,8 @@ text {
     term "cue" "bramble-sweep-level" "the hook levelling at knee height for a flat sweep"
     term "cue" "billhook-shoulders-squaring" "the shoulders squaring to the line of the stroke"
     term "cue" "quickset-fell-drop" "the hook dropping straight down its line"
+    term "cue" "hedge-line-sighted" "the eyes running along the whole rank from its near end to its far"
+    term "cue" "hedge-laid-first-stem" "the hook sinking to the ankle of the nearest and the shoulders turning along the line"
     verbs "billhook" family="billhook" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "chopped" "cut" "hacked"
@@ -232,5 +258,10 @@ text {
         tier 1 "felled" "hewed through" "brought down"
         tier 2 "felled" "hewed through" "brought down"
         tier 3 "felled" "hewed through" "brought down"
+    }
+    verbs "hedge-laid" ability="hedge-laid" {
+        tier 1 "laid flat" "pleached" "cut down in a row"
+        tier 2 "laid flat" "pleached" "cut down in a row"
+        tier 3 "laid flat" "pleached" "cut down in a row"
     }
 }

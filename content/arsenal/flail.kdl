@@ -18,6 +18,8 @@ battle {
     cue "chain-looping-wide"
     cue "threshing-round-whirl"
     cue "beater-fall-standing"
+    cue "flail-chain-running"
+    cue "harvest-home-overhead"
 
     // A weighted head on a chain: it comes over a raised guard and hits hard on poise, but it starts slowly, drinks stamina and does little to anything already inside its swing.
     family "flail" {
@@ -29,6 +31,7 @@ battle {
         ability "wrap-and-haul"
         ability "threshing-round"
         ability "beater-fall"
+        ability "harvest-home"
     }
 
     // The plain swing: the head let out on its chain and brought round in a flat arc.
@@ -160,6 +163,26 @@ battle {
         proficiency 880
     }
 
+    // The grip choked short as for a winnow, then the chain let run to its whole length and the head whirled twice about the user's own head, and brought down on one place with both turns behind it: the whole season's work in one blow, which takes the footing from whatever it lands on.
+    ability "harvest-home" tags="melee skill blunt ultimate" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=54
+        cost stamina=30 momentum=12
+        selector "enemy"
+        effect "damage" scale=2800 accuracy=28 {
+            on-hit {
+                effect "drain" gauge="poise" amount=360
+                effect "apply-status" "staggered" ticks=20
+            }
+        }
+        telegraph at=0 cue="flail-haft-choked" specificity=1
+        telegraph at=24 cue="flail-chain-running" specificity=2
+        telegraph at=28 cue="harvest-home-overhead" specificity=3
+        interrupt by="stagger"
+        proficiency 900
+        charges 1
+    }
+
     // The plain flail: numbers derived from the timing of its basic attack.
     equipment "flail" slot="main-hand" integrity=140 encumbrance=15 {
         weapon family="flail" power=16 channel="blunt" penetration=100 reach=1 hands=2 block=5
@@ -177,6 +200,7 @@ text {
     term "ability" "wrap-and-haul" "chain wound round the arm" known="Wrap and Haul"
     term "ability" "threshing-round" "whirling round" known="Threshing Round"
     term "ability" "beater-fall" "straight downstroke" known="Beater Fall"
+    term "ability" "harvest-home" "head whirled twice and let fly" known="Harvest Home"
     term "cue" "flail-head-circling" "the iron head circling slowly on its chain"
     term "cue" "chain-arching-over" "the iron head arching high on its chain"
     term "cue" "flail-haft-choked" "the grip choked short on the haft"
@@ -187,6 +211,8 @@ text {
     term "cue" "chain-looping-wide" "the chain looping out wide of the body"
     term "cue" "threshing-round-whirl" "the iron head whirling level at the height of a chest"
     term "cue" "beater-fall-standing" "the iron head standing straight up above the haft"
+    term "cue" "flail-chain-running" "the chain running out through the hands to its whole length"
+    term "cue" "harvest-home-overhead" "the iron head going round overhead until it sings"
     verbs "flail" family="flail" {
         tier 0 "clipped" "glanced off"
         tier 1 "clubbed" "swung into" "thrashed"
@@ -228,5 +254,10 @@ text {
         tier 1 "beat down" "hammered" "crushed"
         tier 2 "beat down" "hammered" "crushed"
         tier 3 "beat down" "hammered" "crushed"
+    }
+    verbs "harvest-home" ability="harvest-home" {
+        tier 1 "threshed" "brought down upon" "beat flat"
+        tier 2 "threshed" "brought down upon" "beat flat"
+        tier 3 "threshed" "brought down upon" "beat flat"
     }
 }

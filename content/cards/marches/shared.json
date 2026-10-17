@@ -6,7 +6,7 @@
       "channels": ["slash", "pierce"],
       "identity": "A hedger's hooked blade: it draws a leg or a shield arm off its line and cuts low through whatever stands in the way, at the cost of reach and of any blow that ends a fight at once.",
       "basic_move": "billhook-chop",
-      "moves": ["billhook-chop", "billhook-placed-cut", "billhook-parting-pull", "hedge-draw", "laying-cut", "shield-hook", "bramble-sweep", "quickset-fell"],
+      "moves": ["billhook-chop", "billhook-placed-cut", "billhook-parting-pull", "hedge-draw", "laying-cut", "shield-hook", "bramble-sweep", "quickset-fell", "hedge-laid"],
       "first_floor": 12
     },
     {
@@ -108,11 +108,24 @@
       "description": "The whole arm and the hips behind one downward stroke, the one that fells a quickset stem at the root. Once the shoulders have squared it cannot be called back."
     },
     {
+      "card": "move", "id": "hedge-laid", "name": "long low laying stroke", "known_as": "Hedge Laid", "user": "billhook", "kind": "ultimate",
+      "channel": "slash", "damage": 2000, "accuracy": 30, "startup": 28, "active": 3, "recovery": 48, "stamina": 28, "cooldown": 0,
+      "aimable": false, "area": true, "min_proficiency": 900, "interruptible": true,
+      "effects": [{ "effect": "apply-status", "status": "hamstrung", "ticks": 90, "on_self": false, "chance": 1000 }, { "effect": "drain", "gauge": "poise", "amount": 150 }],
+      "tells": [
+        { "at": 0, "cue": "billhook-low-carry", "looks_like": "the hook carried low beside the knee", "specificity": 1 },
+        { "at": 20, "cue": "hedge-line-sighted", "looks_like": "the eyes running along the whole rank from its near end to its far", "specificity": 2 },
+        { "at": 24, "cue": "hedge-laid-first-stem", "looks_like": "the hook sinking to the ankle of the nearest and the shoulders turning along the line", "specificity": 3 }
+      ],
+      "lookalike_of": "laying-cut", "verbs": ["laid flat", "pleached", "cut down in a row"],
+      "description": "A whole hedge laid in one stroke: the hook goes down the front rank at the ankle, each leg cut most of the way through and bent over, and the line of them is down together and tangled where it fell. It is not a blow that ends a fight, but nothing it passes through is standing on its own legs after."
+    },
+    {
       "card": "weapon-type", "id": "flail", "name": "flail", "plural": "flails", "hands": 2, "reach": "long",
       "channels": ["blunt"],
       "identity": "A weighted head on a chain: it comes over a raised guard and hits hard on poise, but it starts slowly, drinks stamina and does little to anything already inside its swing.",
       "basic_move": "flail-swing",
-      "moves": ["flail-swing", "flail-placed-swing", "flail-haft-check", "chain-over", "winnow", "wrap-and-haul", "threshing-round", "beater-fall"],
+      "moves": ["flail-swing", "flail-placed-swing", "flail-haft-check", "chain-over", "winnow", "wrap-and-haul", "threshing-round", "beater-fall", "harvest-home"],
       "first_floor": 16
     },
     {
@@ -212,6 +225,19 @@
       ],
       "lookalike_of": "winnow", "verbs": ["beat down", "hammered", "crushed"],
       "description": "The head stands straight up on its chain and falls the length of the haft onto one place: seen from the first lift, and what it lands on is cracked."
+    },
+    {
+      "card": "move", "id": "harvest-home", "name": "head whirled twice and let fly", "known_as": "Harvest Home", "user": "flail", "kind": "ultimate",
+      "channel": "blunt", "damage": 2800, "accuracy": 28, "startup": 32, "active": 3, "recovery": 54, "stamina": 30, "cooldown": 0,
+      "aimable": false, "area": false, "min_proficiency": 900, "interruptible": true,
+      "effects": [{ "effect": "drain", "gauge": "poise", "amount": 360 }, { "effect": "apply-status", "status": "staggered", "ticks": 20, "on_self": false, "chance": 1000 }],
+      "tells": [
+        { "at": 0, "cue": "flail-haft-choked", "looks_like": "the grip choked short on the haft", "specificity": 1 },
+        { "at": 24, "cue": "flail-chain-running", "looks_like": "the chain running out through the hands to its whole length", "specificity": 2 },
+        { "at": 28, "cue": "harvest-home-overhead", "looks_like": "the iron head going round overhead until it sings", "specificity": 3 }
+      ],
+      "lookalike_of": "beater-fall", "verbs": ["threshed", "brought down upon", "beat flat"],
+      "description": "The grip choked short as for a winnow, then the chain let run to its whole length and the head whirled twice about the user's own head, and brought down on one place with both turns behind it: the whole season's work in one blow, which takes the footing from whatever it lands on."
     },
     {
       "card": "weapon-type", "id": "tongue", "name": "tongue", "plural": "tongues", "hands": 1, "reach": "long",
