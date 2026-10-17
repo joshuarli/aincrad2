@@ -52,7 +52,7 @@
         "boldness": 500,
         "retreat_below": 350,
         "focus": "threat",
-        "notes": "Hangs in the dome of a cave head until the party makes a noise, then comes down on whoever made the last one, dazing first and biting after; the flock bolts when one of them falls, and the last bat in the air stoops hard."
+        "notes": "Hangs in the dome of a cave head until the party comes in, then comes down on the fighter it is angriest with, dazing first and biting after; the flock bolts when one of them falls, and the last bat in the air stoops hard."
       },
       "group_min": 2,
       "group_max": 4,
@@ -89,8 +89,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. It leaves the roof at the last noise a party made, and a colony in the air is a roof coming down.",
-      "tell": "It hunts by sound, so keep the staves quiet, the hoops unclinking and every voice low: the flock comes at whoever spoke or struck last, and a party with a lamp and no noise is let alone.",
+      "lore": "A bat the size of a hawk that roosts by the hundred in the domes of the cave heads and hunts by sound. A colony in the air is a roof coming down.",
+      "tell": "It is thin in the wing, so cut at the wings; the flock bolts when one falls, and the last bat left in the air stoops hard, so do not turn your back on it.",
       "verbs": [
         "buffeted",
         "stooped on",
@@ -134,8 +134,8 @@
         },
         {
           "at": 6,
-          "cue": "cave-bat-wings-turned-to-the-last-sound",
-          "looks_like": "a dozen wings turning toward whoever spoke last",
+          "cue": "cave-bat-wings-turned-on-one-fighter",
+          "looks_like": "a dozen wings turning toward one fighter",
           "specificity": 2
         }
       ],
@@ -145,7 +145,7 @@
         "beat about",
         "came down on"
       ],
-      "description": "A flock lets go of the roof at the last noise the party made and comes down in a ragged press of wings on whoever made it, buffeting at the head until he cannot tell which way is up."
+      "description": "A flock lets go of the roof and comes down in a ragged press of wings on the fighter it is angriest with, buffeting at the head until he cannot tell which way is up."
     },
     {
       "card": "move",
@@ -284,7 +284,7 @@
         "defense": 0
       },
       "lore": "A blind white newt as long as a man's leg, with gills like red feathers either side of the head, that lies in the sink pools where the skins settle. It keeps no decoy and leaves no tail in the hand: what is cut from it grows back in a short count.",
-      "tell": "Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it stops mending.",
+      "tell": "Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it can neither bite nor mend.",
       "verbs": [
         "lunged at",
         "nipped",
@@ -431,7 +431,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "threat",
-        "notes": "Sits in the cold draught at the mouth of a sink and lets the light come to it, then leaps onto the one who carries it; after the leap it fights flat and heavy like any toad."
+        "notes": "Sits in the cold draught at the mouth of a sink and lets the party come to it, then leaps onto the fighter it is angriest with; after the leap it fights flat and heavy like any toad."
       },
       "group_min": 1,
       "group_max": 1,
@@ -468,8 +468,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for a lamp, and nothing else is its mark.",
-      "tell": "Carry the lamp on a pole held out from the body and the leap goes to the lamp and not to you; the leap is its one trick, and after it the toad is slow.",
+      "lore": "A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for the light and comes out onto whoever carries it.",
+      "tell": "The leap is its one trick and it comes at the one with the light; once it has landed the toad is slow, so stand off and cut at the hindlegs.",
       "verbs": [
         "leapt on",
         "slapped",
@@ -653,7 +653,7 @@
         "defense": 0
       },
       "lore": "A spider very long in the leg that hangs from the roof of a cave head by four legs, at the height of a raised lamp. It takes crickets and any moth that blunders to the wall.",
-      "tell": "The lamp shows its legs before its body, and it strikes from beyond sword reach: hold the light low and the blade short, and cut at a leg when it comes down.",
+      "tell": "It strikes from beyond sword reach, and the lamp shows its legs before its body: cut at a leg when it comes down.",
       "verbs": [
         "reached down on",
         "stabbed",
@@ -1966,7 +1966,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it, and sets a cup on the lid for it.",
+      "lore": "A small bent figure the colour of a stave with one office, which is the casks. Every cellar-keeper at Stannard's knows it and sets a cup on the lid, and a cellar that does has its casks kept.",
       "tell": "Watch the hob's shoulder and not the cask: the cask comes a breath after it drops, and the chock of the next is knocked out on the stroke after, so stand off the line of the slope and let them go by.",
       "verbs": [
         "rolled a cask onto",
@@ -2311,7 +2311,7 @@
         "boldness": 400,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Lies in the salt crust and does not move for a lamp until the lamp has warmed the stone beneath it; once awake in the glow it is quick, and in the dark it is slow."
+        "notes": "Lies in the salt crust, sluggish in the cold; once it has snapped it puts a quickness on itself, and the tail comes round heavy and slow."
       },
       "group_min": 1,
       "group_max": 2,
@@ -2348,8 +2348,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A grey lizard of the salt floor that lies in the crust of the top stair and does not move for a lamp until the lamp has warmed the stone beneath it. It wakes only inside the glow of a light.",
-      "tell": "Come with a light and the glow wakes it, quick; leave the lamp at the stair foot and fight it in the dark, where it is where it lies and slow.",
+      "lore": "A grey lizard of the salt floor that lies in the crust of the top stair, sluggish in the cold of the tower, and warms to a snap once it is roused.",
+      "tell": "It is slow to start and quick once it has snapped, so spend the first blows before it warms and keep clear of the tail.",
       "verbs": [
         "lashed",
         "snapped at",
@@ -2437,8 +2437,8 @@
       "tells": [
         {
           "at": 0,
-          "cue": "crust-lizard-eyes-opening-in-the-glow",
-          "looks_like": "the lidded eyes opening in the glow of the lamp",
+          "cue": "crust-lizard-eyes-opening-in-the-crust",
+          "looks_like": "the lidded eyes opening in the crust",
           "specificity": 2
         }
       ],
@@ -2448,7 +2448,7 @@
         "bit",
         "darted at"
       ],
-      "description": "Once the lamp has warmed the stone beneath it the lizard wakes, and snaps and darts at the light at the speed of a lizard on a hot wall."
+      "description": "Once the cold has gone out of it the lizard snaps and darts at the nearest hand at the speed of a lizard on a hot wall."
     },
     {
       "card": "boss",

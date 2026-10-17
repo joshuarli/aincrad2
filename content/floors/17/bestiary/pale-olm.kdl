@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it stops mending.
+    // Do not waste blows on the legs or the tail, which grow back while you watch; break the head, where the gills are, and it can neither bite nor mend.
     species "pale-olm" body="amphibian" doctrine="lurk" bulk=300 tags="amphibian ambusher" mirrors-monster="Pale Olm" {
         attribute "might" 8
         attribute "agility" 11

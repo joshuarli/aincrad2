@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Sink Toad. A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for a lamp, and nothing else is its mark.
+// Sink Toad. A toad the size of a calf that sits in the mouth of a sink where the cold draught comes up with crickets and beetles on it. It waits in the dark for the light and comes out onto whoever carries it.
 
 world {
     monster "Sink Toad" {
@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // Carry the lamp on a pole held out from the body and the leap goes to the lamp and not to you; the leap is its one trick, and after it the toad is slow.
+    // The leap is its one trick and it comes at the one with the light; once it has landed the toad is slow, so stand off and cut at the hindlegs.
     species "sink-toad" body="amphibian" doctrine="lurk" bulk=800 tags="amphibian bruiser" mirrors-monster="Sink Toad" {
         attribute "might" 13
         attribute "agility" 6

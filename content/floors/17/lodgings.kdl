@@ -127,7 +127,7 @@ dwelling "The Sink Garden Cot" {
     feature "larder"
     furnish-slots 5
     describe "A stone cot at the foot of the ledge path on the sink floor, walled in among the garden plots and goat pens, with the only deep damp soil in the core running up to its door and a larder sunk in the floor."
-    drawback "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every month but one."
+    drawback "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every season."
 }
 
 dwelling "The Lip House" {

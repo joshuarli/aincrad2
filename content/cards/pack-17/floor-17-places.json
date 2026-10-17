@@ -328,7 +328,7 @@
       "floor": 17,
       "rarity": "common",
       "kind": "slow-draught",
-      "describe": "The iron-sharp dark wine warmed with salt and a handful of crushed red fruit and sipped through an evening, which is what Stannard's gives a man who has bled. It comes back slowly into a body that has been beaten about and does nothing for venom or for an open wound.",
+      "describe": "The iron-sharp dark wine warmed with salt and a handful of crushed red fruit and sipped through an evening. It comes back slowly into a body that has been beaten about and does nothing for venom or for an open wound.",
       "heals": 1370,
       "over_ticks": 2400,
       "treats": null,
@@ -416,7 +416,7 @@
       "floor": 17,
       "rarity": "uncommon",
       "kind": "nerve-draught",
-      "describe": "Cornel fruit boiled down with a pinch of pepper into a thick red syrup and drunk by the spoonful, a remedy of Voss's for the shaking that comes of a flock coming down on a shout. It calms a fighter who has been shaken and does nothing else.",
+      "describe": "Cornel fruit boiled down with a pinch of bought spice into a thick red syrup and drunk by the spoonful, a remedy of Voss's for the shaking that comes of a flock coming down in the dark. It calms a fighter who has been shaken and does nothing else.",
       "heals": null,
       "over_ticks": null,
       "treats": "shaken",
@@ -501,7 +501,7 @@
       "floor": 17,
       "rarity": "common",
       "kind": "smoke-pot",
-      "describe": "A pot of damp vine prunings lit and sealed with a clay lid pierced twice, which throws a thick white smoke for as long as the clay holds; the cellar hands smoke a stack of casks with it before they move them.",
+      "describe": "A pot of damp vine prunings lit and sealed with a clay lid pierced twice, which throws a thick white smoke for as long as the clay holds and blinds whatever stands in it.",
       "puts": "smoke-blind",
       "lasts_ticks": 420,
       "price": 6300,
@@ -712,7 +712,7 @@
       ],
       "furnish_slots": 5,
       "describe": "A stone cot at the foot of the ledge path on the sink floor, walled in among the garden plots and goat pens, with the only deep damp soil in the core running up to its door and a larder sunk in the floor.",
-      "drawback": "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every month but one."
+      "drawback": "The cold of the sink lies in the cot like water in a bowl, and the walls sweat in every season."
     },
     {
       "card": "dwelling",

@@ -105,7 +105,6 @@ vendor "stannards-grocer" {
     stock "Cabbage Seed" price=4
     stock "Turnip Seed" price=3
     stock "Seed Beans" price=5
-    stock "Sage Seed" price=5
     stock "Cave Ham" price=870
     stock "Cave Cheese" price=780
     stock "Garlic Cloves" price=5

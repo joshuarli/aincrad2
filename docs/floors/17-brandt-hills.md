@@ -270,9 +270,9 @@ where it has grown pale, long-legged or slow.
 goes out, and a veteran of the lanes who has learned to douse his lamp will douse it in a cave
 and be hit anyway. The **Cave Bat** is the size of a hawk and roosts in hundreds, and it hunts
 by sound: the crack of a stave, the clink of a hoop, a shout, anything that might be a cricket
-on a wall. A flock leaves the roof at the last noise the party made, and whoever spoke or
-struck last takes it and is dazed by the wings. A party with a lamp and no noise is safe. A
-bell, a drum or a frightened voice gets the whole colony.
+on a wall. The flock leaves the roof and comes down on the fighter it is angriest with, who is
+dazed by the wings, and a cricket held out in the hand will draw a bat out of a fight. The
+last bat of a flock, alone in the air, stoops hard.
 
 **Frogs and newts: the pools of the dark.** The black newt of floor 14 leaves its tail in the
 hand, and the tail thrashes on at whoever held it. The **Pale Olm** keeps no decoy; it mends.
@@ -282,16 +282,15 @@ it grows back in a short count and a tail in less, so a party that fights the ne
 going for the tail, goes on fighting an animal that has not been hurt. The head is what to
 break. The **Sink Toad** is a toad the size of a calf in the mouth of a sink, in the cold
 draught. The bog frog of floor 14 waits at its pool lip with its tongue out; this one has no
-tongue worth fearing and waits in the dark for a lamp. Out of the dark onto whoever carries
-the light comes one leap and a heavy blow that knocks him down, and then it is a plain toad.
-The lamp is its mark and nothing else is: a lamp on a pole, held away from the body, takes the
-leap alone.
+tongue worth fearing and waits in the dark for the light. Out of the dark onto the fighter it
+is angriest with comes one leap and a heavy blow that knocks him down, and then it is a plain
+toad.
 
 **Spiders: the roof and the web.** The spiders of floors 12 to 15 strung webs on hedge,
 charred posts and heather. The **Karst Spider** strings nothing. It hangs from the roof of a
 cave head by four legs at the height of a raised lamp and reaches down with the other four
 from beyond sword reach, strikes and withdraws. The lamp shows its legs before its body, and a
-party that holds its light low and its blades short is struck without striking back. The
+party that waits for the body is struck first. The
 **Cellar Spider** is a small body on legs like thread, hung in a web in a cellar corner that
 it shakes into a blur when anything comes near, so that it cannot be seen to be hit. Its bite
 is slight and it cannot hold the blur long, and only the patient blow, aimed at the moment the
@@ -331,9 +330,9 @@ and sets one on the lid.
 **The tower strays.** The **Salt Beetle** is a white-crusted beetle of the floor above, living
 badly on the top stair: its crust is cracking off in plates, and its bite packs salt into the
 wound, which keeps it bleeding. Slashes slide off the crust that is left. The **Crust Lizard**
-is a lizard of the salt floor, grey and sluggish in the cold of the tower, which wakes only
-inside the glow of a lamp. A party that comes with a light wakes it and fights it fast; one
-that comes in the dark finds it where it lies, and slow.
+is a lizard of the salt floor, grey and sluggish in the cold of the tower and slow to start.
+Once it has snapped it puts a quickness on itself, and its tail comes round heavy across the
+knees.
 
 ### The field boss
 
@@ -344,7 +343,7 @@ it. It is fought in two phases. In **The Edge** it lies in the shallows with its
 stone, and takes whoever stands at the water's edge by the leg and draws him under; every blow
 that cuts it mends in a short count, so the fight is the head. In **The Shore** it comes
 ashore: the frills flare, it climbs the shelf and lunges along the stone at whoever stands
-nearest, and it is slow on land. The frills are the part to break, and the one part that does
+nearest, and it is slow on land. The head is the part to break, frills and all, and the one part that does
 not mend in the air. A frill cut ashore dries and the lunge is over for the phase; it comes
 away whole.
 
@@ -419,8 +418,8 @@ Design reasons the content does not state:
   wine takes the mould and mud. The best is between, and the count on the arch, painted by the
   keeper and checked by anyone with a minute glass, is the ladder of prices.
 - The keys that finish good gear come from fights read rightly: the Great Olm's cut frill, the
-  Flowstone Beetle's thin plate, a Cave Bat's wing-bone from a colony the party kept quiet in,
-  a Cellar Hob's cup, the Karst Spider's long leg taken with the lamp held low, and the two
+  Flowstone Beetle's thin plate, a Cave Bat's wing-bone from a wing broken in the fight,
+  a Cellar Hob's cup, the Karst Spider's long leg from a leg broken in the fight, and the two
   fish of legend.
 
 ## What the content is committed to
@@ -512,7 +511,8 @@ a company that has left two behind counts what is left.
   rain; the Pomace Boar keeps to autumn. A dish cannot take wine, so the stews take the dark grape and
   vinegar, and the Bled Man's Cup is the wine itself. A cup of anything drinkable becomes the new wine:
   the Cellar Hob leaves the fight for Stannard Red-Earth Wine thrown to it. The bats' noise and the
-  toad's lamp are not coded: both fall on the fighter the creature is angriest with. Whether a colony
-  was kept quiet, or a spider's leg taken with the lamp held low, is a chance the key's drop carries, and
+  toad's lamp are not coded: both fall on the fighter the creature is angriest with, and the bat's
+  cricket and the hob's cup are tastes the creature leaves a fight for. The keys of the bat's wing-bone and
+  the spider's leg are chances on a broken wing or leg, not on a quiet colony or a low lamp, and
   a crust lizard's quickness is a status it puts on itself.
 - **Against the spine.** None.
