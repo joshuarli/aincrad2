@@ -48,7 +48,7 @@ moment "White to the rim" {
 
 moment "A hand flat on a stack floor" {
     title "A hand flat on a stack floor"
-    describe "Where an old stack sagged and rotted to a ring of crumbled peat, one small cream flower lies flat to the black ground like an open hand, no higher than a thumb. A cutter says a few petals dropped in a cup of hot bogbean leave it sweet."
+    describe "Where an old stack sagged and rotted to a ring of crumbled peat, one small cream flower lies flat to the black ground like an open hand, a thumb-joint high. A cutter says a few petals dropped in hot bogbean leave the cup sweet."
     location "Carew's Rows"
     occasion "forage"
     flavour "wonder"
@@ -120,7 +120,7 @@ moment "The curlew on the cutting floor" {
 
 moment "Teal on the cuttings" {
     title "Teal on the cuttings"
-    describe "Teal drop onto the flooded cuttings in a file, dabble for seed and caddis with their tails in the air, and go up all together with a noise like a wet sheet shaken out. The water is still rocking when the last of them is over the stacks."
+    describe "Teal drop onto the flooded cuttings in a file, dabble for seed and caddis with their tails in the air, and go up all together with the sound of a wet sheet shaken out. The water goes on rocking after the last of them is over the stacks."
     location "Holcroft's Cuttings"
     occasion "walk"
     flavour "delight"
@@ -184,7 +184,7 @@ moment "Moss berries on the red" {
 
 moment "Eel hung to smoke" {
     title "Eel hung to smoke"
-    describe "Eels hang in rows from the rafters of the stackers' houses over smouldering turf, split and pegged open, going from grey to the colour of old oak. A house with a full rack smells of it three doors down."
+    describe "Eels hang in rows from the rafters of the stackers' houses over smouldering turf, split and pegged open, going from grey to the brown of a bog-deal board. A house with a full rack smells of it three doors down."
     location "Carew's Stack"
     occasion "walk"
     flavour "appetite"
@@ -196,7 +196,7 @@ moment "Eel hung to smoke" {
 
 moment "A keg opened" {
     title "A keg opened"
-    describe "A keg brought up from five spits down is knocked open on the baulk. The butter is cut out with a wooden spoon and tasted off the knife, and the pale wax that has formed in the hollows of the staves is scraped out and left where it falls."
+    describe "A keg brought up from five spits down is knocked open on the baulk. The butter is cut out with a spoon of bog deal and tasted off the knife, and the pale wax that has formed in the hollows of the staves is scraped out and left where it falls."
     location "Holcroft's Cuttings"
     occasion "forage"
     flavour "appetite"
@@ -220,7 +220,7 @@ moment "Bannock at the Lee" {
 
 moment "A chit cut for the shelf" {
     title "A chit cut for the shelf"
-    describe "In the loft over the Long Shelf a clerk planes a slip of bog deal to the thickness of a nail, cuts the count of spits across it in one stroke of a knife, and bores the string hole. The shavings curl onto the floor smelling of pitch."
+    describe "In the loft over the Long Shelf a clerk measures a find against his spade-handle, calls the spits, and draws the knife once across a slip of deal to cut the count. The shavings curl onto the floor smelling of pitch, and the string is threaded before they stop."
     location "Wyke's Landing"
     occasion "walk"
     flavour "craft"
@@ -240,7 +240,7 @@ item "Bog-deal chit" {
 
 moment "Deal split for candles" {
     title "Deal split for candles"
-    describe "A stacker splits a billet of dug bog deal down the grain into splints no thicker than a finger and sets one in a clamp. It burns with a steady yellow flame, throwing off a smell of pitch, until it is a black thread."
+    describe "A stacker splits a billet of dug bog deal down the grain into splints no thicker than a finger and sets one in a clamp. It burns down slowly with a yellow flame, smelling of pitch, to a black thread."
     location "Carew's Stack"
     occasion "walk"
     flavour "craft"
@@ -280,7 +280,7 @@ item "Plank shaving" {
 
 moment "Wool dressed with eel oil" {
     title "Wool dressed with eel oil"
-    describe "In a shed at the Landing a dresser works eel oil into a fleece by hand, kneading it until the wool stops soaking and beads water on its face. Her forearms are shiny to the elbow, and the shed smells of smoke and fish."
+    describe "In a shed at the Landing a dresser works eel oil into a fleece by hand, kneading it until the wool stops soaking. Her forearms are shiny to the elbow, and the shed smells of smoke and fish."
     location "Wyke's Landing"
     occasion "walk"
     flavour "craft"

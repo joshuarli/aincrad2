@@ -399,9 +399,9 @@ recipe "birch-sap-cup" {
 }
 
 creature-taste "Bog Frog" {
-    loves "Red Worms" does="stops-to-eat"
+    loves "Garth Snail Bait" does="stops-to-eat"
     hates "Vinegar" does="driven-off"
-    note "A bog frog takes worms that fall into the water at a pool's lip, and will snap at one held out on a line. The reek of vinegar on the air sends it under."
+    note "A bog frog takes the snails along a pool's lip, and will snap at one held out on a line. The reek of vinegar on the air sends it under."
 }
 
 creature-taste "Peat Adder" {
