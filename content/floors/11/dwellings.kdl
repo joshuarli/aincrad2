@@ -1,0 +1,126 @@
+pack "world"
+
+dwelling "The Bourne Head Room" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 13700
+    beds 2
+    comfort 3
+    feature "view"
+    feature "bench"
+    furnish-slots 4
+    describe "A room in the last house of Taft, at the head of the winterbourne, with a bench under the window from which the whole valley bed can be seen and the line of posts along it."
+    drawback "When the water breaks out in the wet months it does so below the window and at night, and the house wakes to the noise of it."
+}
+
+dwelling "The Dung-Stack Loft" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 16900
+    beds 1
+    comfort 2
+    feature "curing-rack"
+    furnish-slots 3
+    describe "A loft over the dung-cake store, dry and warm through the winter from the stack below, with a curing rack across the rafters where mutton and hare hang beside the bed."
+    drawback "The smell of the store comes up through the boards and into everything that hangs from the rack."
+}
+
+dwelling "The Smith's Back Room" {
+    location "Taft"
+    rung "let-room"
+    rent-weekly 21700
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "The room behind Taft's smithy, with a bench along the chimney wall that is warm in every weather and a window on the yard where worn shear blades are ground down to slivers."
+    drawback "The grindstone starts at first light and the wall carries every turn of it."
+}
+
+dwelling "The Hurdle Yard Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 12100
+    beds 1
+    comfort 2
+    furnish-slots 3
+    describe "A low room at the end of the hurdle yard at the Fold, where hazel from the Holt is stacked to season in the open, with the smell of cut green wood in the walls."
+    drawback "The hurdles are stacked and restacked all day, and the stacks shift against the wall with a noise like falling timber."
+}
+
+dwelling "The Carder's Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 18300
+    beds 2
+    comfort 3
+    feature "loom"
+    furnish-slots 4
+    describe "A room over the carder's shed at the Fold, with a loom in the corner and a drift of loose wool in the angle of the walls that no sweeping has ever cleared."
+    drawback "Fibre gets into the bed and into every breath, and the carding starts with the light."
+}
+
+dwelling "The Pond End Room" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 24800
+    beds 2
+    comfort 4
+    feature "view"
+    furnish-slots 4
+    describe "The end house of the pen wall, looking over Ferrar's Pond, where the tench lie in the mud when the water is low and the rudd come up to the petals when it is full."
+    drawback "The pond is the Fold's water and the stock come down to it all day, so the window is never quiet."
+}
+
+dwelling "The Shearers' Cot" {
+    location "Ferrar's Fold"
+    rung "let-room"
+    rent-weekly 11200
+    beds 1
+    comfort 1
+    furnish-slots 2
+    describe "A long low room under the wool barn eaves where the shearers sleep in the shearing week, let by the bed the rest of the year, with straw ticks on a plank floor and one hook for each tenant."
+    drawback "By custom the beds go to the shearers when they come, and whoever has been paying for one sleeps in the barn."
+}
+
+dwelling "The Turnip Garth" {
+    location "Taft"
+    rung "lease"
+    rent-weekly 96200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    furnish-slots 6
+    describe "A house at the foot of Taft with a walled garth behind it where turnips, broad beans, cabbage and sage are grown, and thyme and burnet sown in beds by the door."
+    drawback "The garth wall is flint and flint keeps the frost, so the garth is the last in Taft to thaw and the first to freeze."
+}
+
+dwelling "The Whiting House" {
+    location "Ferrar's Fold"
+    rung "lease"
+    rent-weekly 112800
+    beds 4
+    comfort 3
+    feature "bench"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house at the Fold with a chalk-grinding stone in the yard, where hides are rubbed white with whiting and horn is polished with it, and a rack under the eaves for the hides to hang on."
+    drawback "Whiting dust lies on every sill and every sleeve, and nobody comes out of the yard the colour they went into it."
+}
+
+dwelling "The Chalk Pit House" {
+    location "Taft"
+    rung "deed"
+    price 8509000
+    beds 5
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    furnish-slots 8
+    describe "The house at the lip of Taft's chalk pit, built of the first blocks cut from it, with a walled garth, a cellar dug down into the chalk, a kitchen, a bench, and a window over the whole town."
+    drawback "The pit is the town's quarry and the cutters work the face below the house, so it shakes whenever they take out a block."
+}
