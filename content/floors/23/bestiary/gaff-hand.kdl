@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next. On the weir tops the race is a step away; fight him from the bank with the water behind him, not behind you.
+    // The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.
     species "gaff-hand" body="humanoid" doctrine="harry" bulk=1000 tags="humanoid skirmisher" mirrors-monster="Gaff Hand" {
         attribute "might" 14
         attribute "agility" 14

@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes, and the pair has nothing the third time.
+    // Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes.
     species "creel-otter" body="tailed-quadruped" doctrine="harry" bulk=380 tags="beast tailed-quadruped skirmisher" mirrors-monster="Creel Otter" {
         attribute "might" 9
         attribute "agility" 17

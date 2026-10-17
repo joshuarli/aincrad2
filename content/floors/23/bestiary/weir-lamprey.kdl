@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. The hide is slick against everything but a flask of burning oil, and a fighter fastened on should kill it before the cold takes his legs.
+    // The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. Its slick hide stops a blade and has nothing against fire.
     species "weir-lamprey" body="serpent" doctrine="skilled" bulk=300 tags="serpent ambusher" mirrors-monster="Weir Lamprey" {
         attribute "might" 10
         attribute "agility" 13

@@ -125,20 +125,20 @@ find "Gorge Nettle" {
     rule "wakes" amount=180 condition="alert"
 }
 
-item "Spruce Tip" {
+item "Cedar Tip" {
     rarity "common"
     kind "ingredient"
     buy-price 18
     sell-price 3
 }
 
-ingredient "Spruce Tip" {
+ingredient "Cedar Tip" {
     group "spice"
     from how="forage" id="Cracked Helve"
     season "spring"
 }
 
-find "Spruce Tip" {
+find "Cedar Tip" {
     location "Cracked Helve"
     hours 6 18
     rule "sharpens-notice" amount=200 condition="keen-notice"
@@ -320,30 +320,30 @@ recipe "nettle-tea" {
     servings 2
 }
 
-item "Spruce Tip Tea" {
+item "Cedar Tip Tea" {
     rarity "uncommon"
     kind "drink"
     buy-price 18
     sell-price 3
 }
 
-drink "Spruce Tip Tea" {
+drink "Cedar Tip Tea" {
     kind "soft"
     strength 0
 }
 
-fare-rule "Spruce Tip Tea" {
+fare-rule "Cedar Tip Tea" {
     rule "sharpens-notice" amount=200 condition="keen-notice"
 }
 
-recipe "spruce-tip-tea" {
+recipe "cedar-tip-tea" {
     craft "cooking"
     station "kitchen"
     tier "common"
-    makes "Spruce Tip Tea" qty=1
+    makes "Cedar Tip Tea" qty=1
     difficulty 200
     minutes 60
-    ingredient "Spruce Tip" 1
+    ingredient "Cedar Tip" 1
     servings 2
 }
 

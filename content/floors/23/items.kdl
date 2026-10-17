@@ -139,7 +139,7 @@ world {
         sell-price 7060
     }
 
-    item "Eagle Talon" {
+    item "Gorge Eagle Talon" {
         rarity "uncommon"
         kind "material"
         buy-price 0

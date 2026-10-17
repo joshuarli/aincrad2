@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot held by two shells is held until the bed is killed, and killing it from the bank with a pole costs nothing.
+    // The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot that comes down between two shells is held by both for a time.
     species "pearl-mussel" body="turtle" doctrine="lurk" bulk=200 tags="turtle ambusher" mirrors-monster="Pearl Mussel" {
         attribute "might" 8
         attribute "agility" 3

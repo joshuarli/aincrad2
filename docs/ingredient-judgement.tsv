@@ -746,7 +746,7 @@ Veil Cap	mushroom	23	poisonous-raw	poisoning		none	Veil cap is a look-alike of t
 Run Berry	fruit	23	safe-raw				Safe raw; analogue: salmonberry
 Seep Cabbage	greens	23	dangerous-unless-prepared	food-poisoned		cook-through	Seep cabbage holds acrid crystals in leaf and root that burn the mouth raw, and only a long bake breaks them down.
 Gorge Nettle	greens	23	dangerous-unless-prepared	food-poisoned		boil	Raw nettle stings the mouth and gut, and it is boiled until the sting is gone.
-Spruce Tip	spice	23	safe-raw				Safe raw; analogue: spruce tip
+Cedar Tip	spice	23	safe-raw				Safe raw; analogue: red cedar tip
 Maple Leaf	greens	23	safe-raw				Safe raw; analogue: bigleaf maple leaf
 Sedge Root	sweet	23	safe-raw				Safe raw; analogue: sedge rhizome
 Dried Salmon	fish	23	safe-raw				Safe raw; analogue: air-dried salmon

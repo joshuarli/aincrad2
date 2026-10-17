@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // The coil in his off hand lifts before the throw. The line is pegged to the bank and the coil is in his hand: strike the hand that holds the coil and the cut line comes away whole. Stand a little off the line from the bank and the barb finds the rock.
+    // The coil in his off hand lifts before the throw, so raise the shield on that beat. The off hand that holds the coil is the part to break, and the cut line comes away whole.
     species "race-harpooner" body="humanoid" doctrine="thrower" bulk=1050 tags="humanoid skirmisher" mirrors-monster="Race Harpooner" {
         attribute "might" 15
         attribute "agility" 13

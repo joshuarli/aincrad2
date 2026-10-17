@@ -7,7 +7,7 @@ world {
         col-min 34000
         col-max 35400
         drop "Eagle Pinion" chance=550 quantity=1
-        drop "Eagle Talon" chance=220 quantity=1
+        drop "Gorge Eagle Talon" chance=220 quantity=1
     }
 }
 
@@ -61,7 +61,7 @@ battle {
         }
     }
 
-    // Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to cross: take the fight under a roof, where the stoop has no air to come down on, or keep the basket off your back while you cross a weir.
+    // Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to show it; the stoop is the first beat and the snatch at the pack the second, so a fighter who has taken the stoop on his shield should look for the snatch.
     species "gorge-eagle" body="bird" doctrine="harry" bulk=300 tags="bird skirmisher" mirrors-monster="Gorge Eagle" {
         attribute "might" 12
         attribute "agility" 18

@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // When he lifts the board, the water above it goes dark; a rush follows a breath later. Stand on the bank beside the lane and it passes you; stand in the lane and you are soaked and swept. The arm that holds the board is the one to break, and the board comes away whole.
+    // When he lifts the board, the water above it goes dark, and the rush follows a breath later: it soaks and drives back everyone in reach of it, so be braced when the water darkens. The arm that holds the board is the one to break, and the board comes away whole.
     species "sluice-warden" body="humanoid" doctrine="warden" bulk=1500 tags="humanoid guardian" mirrors-monster="Sluice Warden" {
         attribute "might" 17
         attribute "agility" 9

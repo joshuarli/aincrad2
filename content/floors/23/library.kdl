@@ -142,7 +142,7 @@ item "The Sluice Board" {
 
 book "The Sluice Board" {
     craft "carpentry"
-    teaches "shape-cedar-haft"
+    teaches "shape-weir-haft"
     teaches "make-weir-pin-mallet"
     teaches "make-cedar-table"
     teaches "make-race-rod"

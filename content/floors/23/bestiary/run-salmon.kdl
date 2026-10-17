@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // The water at a sill goes dark in a line before they come. Stand on the stone above the line and let the run go under; a fighter who goes down among them is on his feet again in a moment, since not one of the fish is a wound.
+    // The water at a sill goes dark in a line before they come. Each fish is a knock that puts a fighter on the stones, and one that is down should be on his feet before the next arrives.
     species "run-salmon" body="fish" doctrine="mob" bulk=450 tags="fish swarm" mirrors-monster="Run Salmon" {
         attribute "might" 13
         attribute "agility" 12

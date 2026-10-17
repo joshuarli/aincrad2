@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. Once the claw has closed on a foot it holds until it is broken; strike the claw and not the shell.
+    // The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. The claw is the part that breaks; a fighter held by it strikes it and not the shell.
     species "weir-crayfish" body="turtle" doctrine="lurk" bulk=500 tags="turtle ambusher" mirrors-monster="Weir Crayfish" {
         attribute "might" 15
         attribute "agility" 8

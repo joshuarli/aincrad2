@@ -41,7 +41,7 @@ location "Lastfish" {
 }
 
 edge "floor-23-stair" {
-    from "The Brim"
+    from "Brimful Hall"
     to "Holdweir"
     minutes 10
     hidden #false

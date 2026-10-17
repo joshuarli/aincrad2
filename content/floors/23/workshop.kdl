@@ -99,7 +99,7 @@ world {
         worth 159
     }
 
-    material "Eagle Talon" {
+    material "Gorge Eagle Talon" {
         stock "bone"
         worth 165
     }
@@ -802,7 +802,7 @@ world {
         in-book "Smoke and Hide"
     }
 
-    recipe "shape-cedar-haft" {
+    recipe "shape-weir-haft" {
         craft "carpentry"
         station "bench"
         tier "uncommon"

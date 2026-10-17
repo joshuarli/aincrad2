@@ -176,7 +176,7 @@
     "defense": 0
    },
    "lore": "A sow of the gorge bears with two cubs in the crown of a cedar above her, who sit there and do nothing else. She gives a long warning of huffs and jaw-snaps first, and her blows are the hardest on the floor.",
-   "tell": "She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning and stand outside the reach of the swing, which sends a fighter back and does not wound him; she does not follow, and the cubs in the tree do not come down.",
+   "tell": "She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning; the guarding blow is the hardest on the floor and drives a fighter back, and she does not follow, and the cubs in the tree do not come down.",
    "verbs": [
     "struck",
     "swept off",
@@ -260,7 +260,7 @@
     "defense": 0
    },
    "lore": "An otter of the weirs, dark and slick, that works the creels hung on the sill stones and has found the keepers' creels as good as a stream. They come as a pair, and meeting them is meeting the same bite twice.",
-   "tell": "Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes, and the pair has nothing the third time.",
+   "tell": "Watch the lip of the sill, not the otter in front: the first bites and rolls off, and the second comes in on the side the first left. Put the shield on that side as the first goes.",
    "verbs": [
     "bit",
     "nipped",
@@ -428,7 +428,7 @@
     "defense": 0
    },
    "lore": "One of the river people: grey-green and flecked along the flank like a trout, long in the arm and webbed to the first knuckle, leaning into a current rather than standing in it. He keeps the weir tops for a stone fence older than any weir, and he hooks anyone who stands on them with a belt to hold.",
-   "tell": "The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next. On the weir tops the race is a step away; fight him from the bank with the water behind him, not behind you.",
+   "tell": "The butt of the pole goes down on the stone before the pull, so brace on that beat and not the next; a fighter taken by the belt comes out of the race soaked and slow, and the Gaff Hand is already hooking the next.",
    "verbs": [
     "hooked",
     "hauled",
@@ -517,7 +517,7 @@
     "defense": 0
    },
    "lore": "A river man who works the far bank by torchlight with a barbed harpoon on a cedar-root line, a line of small red lights going along under the cliff, stopping, going on. Meeting one is a harpoon out of the dark from a bank a party cannot reach.",
-   "tell": "The coil in his off hand lifts before the throw. The line is pegged to the bank and the coil is in his hand: strike the hand that holds the coil and the cut line comes away whole. Stand a little off the line from the bank and the barb finds the rock.",
+   "tell": "The coil in his off hand lifts before the throw, so raise the shield on that beat. The off hand that holds the coil is the part to break, and the cut line comes away whole.",
    "verbs": [
     "speared",
     "pinned",
@@ -606,7 +606,7 @@
     "defense": 0
    },
    "lore": "One of the river people who keeps a sluice, standing behind a cedar board in a slot as a man stands behind a shield, in a lane of rock so narrow that the water he lets through takes all of it. Blows go into his board, and meeting him is meeting a wall that lets the river through.",
-   "tell": "When he lifts the board, the water above it goes dark; a rush follows a breath later. Stand on the bank beside the lane and it passes you; stand in the lane and you are soaked and swept. The arm that holds the board is the one to break, and the board comes away whole.",
+   "tell": "When he lifts the board, the water above it goes dark, and the rush follows a breath later: it soaks and drives back everyone in reach of it, so be braced when the water darkens. The arm that holds the board is the one to break, and the board comes away whole.",
    "verbs": [
     "rammed",
     "swept",
@@ -687,7 +687,7 @@
      "quantity": 1
     },
     {
-     "item": "eagle-talon",
+     "item": "gorge-eagle-talon",
      "chance": 220,
      "quantity": 1
     }
@@ -700,7 +700,7 @@
     "defense": 0
    },
    "lore": "A brown eagle that lives on the broken fish below the fall and has learned to stoop at a person with a basket. It rides the warm air that comes up the gorge wall by day.",
-   "tell": "Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to cross: take the fight under a roof, where the stoop has no air to come down on, or keep the basket off your back while you cross a weir.",
+   "tell": "Its shadow crosses the water a breath before it comes, and under a rack roof there is no water to show it; the stoop is the first beat and the snatch at the pack the second, so a fighter who has taken the stoop on his shield should look for the snatch.",
    "verbs": [
     "stooped on",
     "struck",
@@ -790,7 +790,7 @@
     "defense": 0
    },
    "lore": "A crayfish the length of a forearm that lives under the sill stones and eats weed, nymphs and what has died. One claw lies out in the race, and a stone with its weed rubbed off is the stone it lives under.",
-   "tell": "The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. Once the claw has closed on a foot it holds until it is broken; strike the claw and not the shell.",
+   "tell": "The stone over it has had its weed rubbed off by the claw, so a stone rubbed bare is a stone to go round. The claw is the part that breaks; a fighter held by it strikes it and not the shell.",
    "verbs": [
     "clamped",
     "closed on",
@@ -963,7 +963,7 @@
     "defense": 0
    },
    "lore": "A long grey eel-shaped fish with a round mouth full of teeth in rings, that lives on the salmon of the Pool and on a leg when it can get one. It climbs the wet face of a sill by night and hangs there like rope.",
-   "tell": "The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. The hide is slick against everything but a flask of burning oil, and a fighter fastened on should kill it before the cold takes his legs.",
+   "tell": "The one that sways toward a lamp is about to let go and take the leg; step out of the line under it. Its slick hide stops a blade and has nothing against fire.",
    "verbs": [
     "rasped",
     "fastened on",
@@ -1046,7 +1046,7 @@
     "defense": 0
    },
    "lore": "A cock salmon of the Pool with the hooked jaw of the season, a few at the foot of every sill in the year and a river of them in the run. It eats nothing in the run and has no quarrel with anyone, and a fighter who stands in its way is moved.",
-   "tell": "The water at a sill goes dark in a line before they come. Stand on the stone above the line and let the run go under; a fighter who goes down among them is on his feet again in a moment, since not one of the fish is a wound.",
+   "tell": "The water at a sill goes dark in a line before they come. Each fish is a knock that puts a fighter on the stones, and one that is down should be on his feet before the next arrives.",
    "verbs": [
     "knocked down",
     "slammed into",
@@ -1130,7 +1130,7 @@
     "defense": 0
    },
    "lore": "A freshwater mussel as long as a hand, in beds on the race floor like slates set on end, that filters the river and carries its young on the gills of the salmon and the trout. A bed does not let go of a boot.",
-   "tell": "The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot held by two shells is held until the bed is killed, and killing it from the bank with a pole costs nothing.",
+   "tell": "The water runs smooth over a bed and ripples over bare cobble, and that is the whole warning: wade the rippling water. A foot that comes down between two shells is held by both for a time.",
    "verbs": [
     "clapped on",
     "gripped",
@@ -1599,7 +1599,7 @@
     "swept off",
     "drove back"
    ],
-   "description": "One blow swung as hard as a bear can swing it, to put the party back from the cedar where her cubs sit, and the blow wants distance and not blood."
+   "description": "One blow swung as hard as a bear can swing it, to drive the party back from the cedar where her cubs sit."
   },
   {
    "card": "move",

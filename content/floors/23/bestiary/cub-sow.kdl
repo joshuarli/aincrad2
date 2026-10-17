@@ -17,7 +17,7 @@ battle {
     cue "cub-sow-forepaw-over-her-head"
     cue "cub-sow-head-dropping-to-snap"
 
-    // One blow swung as hard as a bear can swing it, to put the party back from the cedar where her cubs sit, and the blow wants distance and not blood.
+    // One blow swung as hard as a bear can swing it, to drive the party back from the cedar where her cubs sit.
     ability "cub-sow-guarding-blow" tags="melee heavy edged natural" {
         intent "damage" "single"
         phases startup=30 resolve=3 recovery=44
@@ -73,7 +73,7 @@ battle {
         }
     }
 
-    // She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning and stand outside the reach of the swing, which sends a fighter back and does not wound him; she does not follow, and the cubs in the tree do not come down.
+    // She means to be in front of the cedar and nothing more, so the fight is over the moment a party stops walking toward it. If it must be fought, take the huffing as the whole of the warning; the guarding blow is the hardest on the floor and drives a fighter back, and she does not follow, and the cubs in the tree do not come down.
     species "cub-sow" body="quadruped" doctrine="warden" bulk=2800 tags="beast quadruped guardian" mirrors-monster="Cub Sow" {
         attribute "might" 19
         attribute "agility" 8
