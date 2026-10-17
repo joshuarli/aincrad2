@@ -311,11 +311,13 @@ Design reasons the content does not state:
 
 - The floor's trade is clay. Ridge clay is cut at the Clay Beds in the dry weeks and sold as plaster by the sack, or
   cast into brick on the Brick Floor in the run; pots are thrown from the grey band tempered with grit from the valley
-  of 89, bought at Streamfoot, and fired on the Kiln Flat. Claypit's jars are made for the stairs: tall and narrow, flat
-  on the back, with a loop at the shoulder, so that a porter carries one above another. What Claypit sells goes down and
-  up: jars, bowls and bricks to Streamfoot on 89, which buys everything and makes nothing; jars for the resin and
-  charcoal that Drywood on 86 packs, four down; and, up one when the stair is open, pans and crocks, plaster and brick
-  to Byre End on 91, which must buy from below what it keeps and cannot make.
+  of 89, bought at Streamfoot, and fired on the Kiln Flat. Claypit's jars are made for the stairs: tall and narrow,
+  flat on the back, with a loop at the shoulder, so that a porter carries one above another. What Claypit sells goes
+  down and up: jars, bowls and bricks to Streamfoot on 89, which buys everything and makes nothing; jars for the resin
+  and charcoal that Drywood on 86 packs, four down; clay lamps three down to Lampmouth on 87, jars and bricks two down
+  to Lipside on 88, whatever Streamfoot does not buy, and the pots of the slaking beds five down to Limeburn on 85;
+  and, up one when the stair is open, pans and crocks, plaster and brick to Byre End on 91, which must buy from below
+  what it keeps and cannot make.
 - What Claypit buys it buys from somewhere named. Flour comes up ten from Kamapar on 80, the last market below the
   Islands, and the last two flights of it from Lipside on 88, where the caravans stop; iron for spade edges, wire-saw
   wire, knife blades and rings comes up the same road, steel from Dukhmalt on 72 by Kamapar. Door planks and charcoal

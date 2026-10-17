@@ -337,22 +337,24 @@ tail out of the water, like the beetles. Nobody has landed either.
 
 Design reasons the content does not state:
 
-- The floor's trade is water, dye and the resale of lime. Water is sold by the cup at the Cup Board to every carrier who
-  crosses, since everything bound for the floors above comes up through the Hatch Shed and out by the Net House, and by
-  the skin to those bound up the Fog Stair, who will not drink the Reef's pits. The lichen dye is the one thing the
-  floor makes that anyone below wants: Dye Crust is scraped with a shell, pounded with kelp ash, fermented a month in
-  stale urine in a covered bowl and dried in cakes, a deep red-violet. A cake goes down twenty-four stairs to the Dyers'
-  Steps on 60, which buy their colour and have no violet of their own. Lime comes down one from Limeburn on 85, and
-  Netline keeps a share for its vats and sends the rest on down, two to Haulout on 83 and three to Drinkwater on 82, for
-  the skins and hides. Dye and water are light, and neither is dear.
+- The floor's trade is water, dye and the resale of lime. Water is sold by the cup at the Cup Board to every carrier
+  who crosses, since everything bound for the floors above comes up through the Hatch Shed and out by the Net House, by
+  the skin to those bound up the Fog Stair, who will not drink the Reef's pits, and sealed in a Claypit flask up six to
+  Claypit on 90, which keeps it for its sick, its newborn and a stranger who arrives cut. The lichen dye is the one
+  thing the floor makes that anyone below wants: Dye Crust is scraped with a shell, pounded with kelp ash, fermented a
+  month in stale urine in a covered bowl and dried in cakes, a deep red-violet. A cake goes down twenty-four stairs to
+  the Dyers' Steps on 60, which buy their colour and have no violet of their own. Lime comes down one from Limeburn on
+  85, and Netline keeps a share for its vats and sends the rest on down, two to Haulout on 83 and three to Drinkwater
+  on 82, for the skins and hides. Dye and water are light, and neither is dear.
 - What Netline buys it buys from somewhere named. Flour comes up thirty-six from the mills of Lindarth on 48, steel for
-  hooks, awls and net-hooks twelve from Dukhmalt on 72, and flax cloth five from Ruhtara on 79. Fulmar oil for the lamps
-  comes up three from Ropehead on 81, seal oil with it one from Haulout on 83, which has more and sells it cheaper, and
-  fur-seal skin for gutters and gaiters and kelp ash for the vats come up one from Haulout. Palm fibre for the cord and
-  monitor hide for the gaiters come up two from Drinkwater on 82. Tortoise-shell bowls and cups and the half-shells that
-  roof the houses come down one from Limeburn on 85; poles of dead bristlecone for the nets two from Drywood on 86, and
-  resin with them for the cord-tar; felt for the netters' coats four from Lipside on 88. Flour, poles and shells are the
-  dear things.
+  hooks, awls and net-hooks twelve from Dukhmalt on 72, and flax cloth five from Ruhtara on 79. Fulmar oil for the
+  lamps comes up three from Ropehead on 81, with plaited hair rope for the stays of the great nets, seal oil one from
+  Haulout on 83, which has more and sells it cheaper, and fur-seal skin for gutters and gaiters and kelp ash for the
+  vats come up one from Haulout. Palm fibre for the cord and monitor hide for the gaiters come up two from Drinkwater
+  on 82. Tortoise-shell bowls and cups and the half-shells that roof the houses come down one from Limeburn on 85;
+  poles of dead bristlecone for the nets two from Drywood on 86, and resin with them for the cord-tar; felt for the
+  netters' coats four from Lipside on 88; and the empty Claypit flasks come down six from Claypit on 90 to go back up
+  full. Flour, poles and shells are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 83 and 84 that is the Beachmaster before the sea cave on the sand below the Bluff: until a raid has
   taken him nothing comes up the stair and nothing goes down it, and Netline lives on a year's flour kept in the Tank's
