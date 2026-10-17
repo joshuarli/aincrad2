@@ -46,8 +46,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "sundew-mat-leaves" slot="vines" natural=#true {
-        weapon family="lash" power=4 channel="blunt" hands=0
+    equipment "sundew-mat-leaves" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=4 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "sundew-mat-glue-grip"
         grants "sundew-mat-slow-juice"

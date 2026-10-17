@@ -29,13 +29,12 @@ battle {
     }
 
     // Touched, it burns: the jelly leans against the hand that touches it and the flame goes into the sleeve, pale as a candle end and as hot.
-    ability "bog-light-flame-touch" tags="melee basic fire natural" {
+    ability "bog-light-flame-touch" tags="melee skill fire natural" {
         intent "damage" "single"
-        phases startup=8 resolve=1 recovery=16
-        cost stamina=5
-        overdraw
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=8
         selector "enemy"
-        effect "damage" scale=1000 accuracy=4 channel="fire" {
+        effect "damage" scale=1300 accuracy=4 channel="fire" {
             on-hit {
                 effect "apply-status" "burning" ticks=54
             }

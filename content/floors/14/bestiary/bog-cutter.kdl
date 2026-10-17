@@ -29,16 +29,16 @@ battle {
         telegraph at=0 cue="bog-cutter-spade-rising" specificity=1
         telegraph at=6 cue="bog-cutter-row-bending" specificity=2
         interrupt by="stagger"
+        cooldown 90
     }
 
     // A short stroke straight down with the blade, the next cutter's, so that with three in a row a stroke lands every beat and the one before has hardly lifted.
-    ability "bog-cutter-spit-stroke" tags="melee basic edged natural" {
+    ability "bog-cutter-spit-stroke" tags="melee skill edged natural" {
         intent "damage" "single"
         phases startup=9 resolve=1 recovery=16
         cost stamina=6
-        overdraw
         selector "enemy"
-        effect "damage" scale=1000 accuracy=2 channel="slash" {
+        effect "damage" scale=1300 accuracy=2 channel="slash" {
             on-hit {
                 effect "apply-status" "bleeding" ticks=36
             }
@@ -47,8 +47,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "bog-cutter-spade" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="war-pick" power=5 channel="slash" penetration=100 hands=1 block=6
+    equipment "bog-cutter-spade" slot="natural" natural=#true {
+        weapon family="slam" power=5 channel="slash" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "bog-cutter-slane-cut"
         grants "bog-cutter-spit-stroke"
@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // They cut one after another and the row keeps its beat when one falls, so fell the end man first and keep moving along the row; every stroke opens a bleeding wound, and the spade hand is the part to break.
+    // They cut one after another and the row keeps its beat when one falls, so fell the end man first and keep moving along the row; every stroke opens a bleeding wound, and a spade hand struck off yields the spade.
     species "bog-cutter" body="humanoid" doctrine="skilled" bulk=850 tags="humanoid bruiser" mirrors-monster="Bog Cutter" {
         attribute "might" 12
         attribute "agility" 8
@@ -73,8 +73,9 @@ battle {
         attribute "experience" 14
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
+        natural "bog-cutter-spade"
         natural "bog-cutter-hide"
-        carries "bog-cutter-spade"
+        natural "fists"
         ability "advance"
         ability "guard"
     }

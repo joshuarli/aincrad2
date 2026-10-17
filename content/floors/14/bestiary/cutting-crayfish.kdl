@@ -15,19 +15,19 @@ battle {
     cue "cutting-crayfish-tail-tucking"
 
     // The big claw comes up open at the fighter's sword hand and shuts on the hilt or the wrist, and a fighter who pulls back without letting go finds the weapon is the one thing the crayfish wants.
-    ability "cutting-crayfish-weapon-claw" tags="melee aimed edged natural" {
+    ability "cutting-crayfish-weapon-claw" tags="melee skill edged natural" {
         intent "damage" "control" "single"
-        phases startup=9 resolve=1 recovery=18
-        cost stamina=6
+        phases startup=10 resolve=2 recovery=22
+        cost stamina=9
         selector "enemy"
-        effect "damage" scale=1000 accuracy=4 channel="slash" {
+        effect "damage" scale=1400 accuracy=4 channel="slash" {
             on-hit {
                 effect "apply-status" "pinned" ticks=31
             }
         }
         telegraph at=0 cue="cutting-crayfish-claw-rising" specificity=2
         interrupt by="stagger"
-        aimable
+        cooldown 100
     }
 
     // The tail snaps under it and the crayfish shoots forward claws first, a short drive into the joint of an arm or a knee where the armor is thinnest.
@@ -65,7 +65,7 @@ battle {
     }
 
     // The big claw goes for the weapon hand and the shell turns a slash, so hold a second weapon in the other hand and break the claw's foreleg to end the grip.
-    species "cutting-crayfish" body="turtle" doctrine="bold" bulk=200 tags="turtle skirmisher" mirrors-monster="Cutting Crayfish" {
+    species "cutting-crayfish" body="turtle" doctrine="skilled" bulk=200 tags="turtle skirmisher" mirrors-monster="Cutting Crayfish" {
         attribute "might" 8
         attribute "agility" 9
         attribute "endurance" 9

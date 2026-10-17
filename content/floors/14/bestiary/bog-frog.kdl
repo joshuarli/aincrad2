@@ -51,7 +51,7 @@ battle {
     }
 
     equipment "bog-frog-tongue" slot="jaws" natural=#true {
-        weapon family="tongue" power=5 channel="blunt" penetration=60 hands=0
+        weapon family="pseudopod" power=5 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "bog-frog-bank-haul"
         grants "bog-frog-tongue-lash"
@@ -67,7 +67,7 @@ battle {
         }
     }
 
-    // Stay out of the tongue's reach or cut its root, for a fighter it catches is hauled a pace nearer the pool at every throw, and it does not let go until the tongue is cut or the frog is badly hurt.
+    // Stay out of the tongue's reach or break the frog's head, for a fighter it catches is hauled a pace nearer the pool at every throw, and it does not let go until the head is broken or the frog badly hurt.
     species "bog-frog" body="amphibian" doctrine="lurk" bulk=450 tags="amphibian ambusher" mirrors-monster="Bog Frog" {
         attribute "might" 11
         attribute "agility" 8

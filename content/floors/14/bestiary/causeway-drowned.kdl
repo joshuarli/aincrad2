@@ -57,8 +57,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "causeway-drowned-hands" slot="natural" natural=#true {
-        weapon family="claw" power=6 channel="blunt" penetration=100 hands=0
+    equipment "causeway-drowned-hands" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=6 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "causeway-drowned-draw-under"
         grants "causeway-drowned-plank-shove"
@@ -74,7 +74,7 @@ battle {
         }
     }
 
-    // Step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged; he cannot be gone round, but a broken hand cannot draw.
+    // Step off the span when a plank creaks under nobody, because a fighter taken by the legs is drawn down to the knee and fights the rest of it bogged; he cannot be gone round, and what breaks his head takes the draw with it.
     species "causeway-drowned" body="humanoid" doctrine="lurk" bulk=1000 tags="humanoid elite" mirrors-monster="Causeway Drowned" {
         attribute "might" 15
         attribute "agility" 6

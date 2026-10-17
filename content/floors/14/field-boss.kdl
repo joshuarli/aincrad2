@@ -49,7 +49,7 @@ battle {
         }
         telegraph at=0 cue="the-great-snapper-water-sheeting" specificity=2
         telegraph at=16 cue="the-great-snapper-beak-gaping" specificity=3
-        cooldown 320
+        cooldown 240
     }
 
     // Between the long bites the neck shoots out flat along the edge of the planks at the fighter nearest the water, a quick snap that opens a wound and is back under before he can reply.
@@ -116,7 +116,7 @@ battle {
         }
         telegraph at=0 cue="the-great-snapper-water-sheeting" specificity=2
         telegraph at=16 cue="the-great-snapper-bubble-under-plank" specificity=3
-        cooldown 320
+        cooldown 240
     }
 
     equipment "the-great-snapper-beak" slot="jaws" natural=#true {

@@ -34,19 +34,18 @@ battle {
     }
 
     // The bite of a snake that has lain on smouldering ash for years, a hot jab that leaves a burn round the fang marks as well as the venom.
-    ability "cinder-adder-ember-bite" tags="melee aimed pointed natural" {
+    ability "cinder-adder-ember-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=7 resolve=1 recovery=14
-        cost stamina=5
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=7
         selector "enemy"
-        effect "damage" scale=1000 accuracy=3 channel="pierce" {
+        effect "damage" scale=1300 accuracy=3 channel="pierce" {
             on-hit {
                 effect "apply-status" "burning" ticks=28
             }
         }
         telegraph at=0 cue="cinder-adder-ash-stirring" specificity=1
         interrupt by="stagger"
-        aimable
     }
 
     equipment "cinder-adder-fangs" slot="jaws" natural=#true {

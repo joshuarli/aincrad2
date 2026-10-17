@@ -84,7 +84,7 @@ battle {
         telegraph at=0 cue="the-great-sundew-hairs-swinging-in" specificity=2
         telegraph at=16 cue="the-great-sundew-red-curl" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
     // The juice that follows the glue is slow work: the limb the leaf is holding grows heavy and the fighter drags it through whatever is left of the fight.
@@ -178,11 +178,11 @@ battle {
         telegraph at=0 cue="the-great-sundew-hairs-swinging-in" specificity=2
         telegraph at=16 cue="the-great-sundew-curl-darkening" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        cooldown 260
     }
 
-    equipment "the-great-sundew-leaves" slot="vines" natural=#true {
-        weapon family="lash" power=6 channel="blunt" hands=0
+    equipment "the-great-sundew-leaves" slot="jaws" natural=#true {
+        weapon family="pseudopod" power=6 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "the-great-sundew-dew-glaze"
         grants "the-great-sundew-leaf-slap"
