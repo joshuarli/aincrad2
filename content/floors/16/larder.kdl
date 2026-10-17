@@ -1,0 +1,371 @@
+pack "world"
+
+item "Rat Haunch Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 276
+    sell-price 69
+}
+
+ingredient "Rat Haunch Bait" {
+    group "bait"
+    from how="drop" id="Granary Rat"
+    raw-risk "food-poisoned"
+}
+
+item "Roach Strip Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 276
+    sell-price 69
+}
+
+ingredient "Roach Strip Bait" {
+    group "bait"
+    from how="shop" id="kemble-general"
+    raw-risk "food-poisoned"
+}
+
+item "Bittering Heather" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 4
+}
+
+ingredient "Bittering Heather" {
+    group "spice"
+    from how="shop" id="kemble-grocer"
+}
+
+recipe "kemble-fried-crumbs" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kemble Fried Crumbs" qty=1
+    difficulty 464
+    minutes 50
+    ingredient "Flour" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Onions" 1
+    ingredient "Field Garlic" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+recipe "steelyard-hare-and-bread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steelyard Hare and Bread" qty=1
+    difficulty 468
+    minutes 80
+    ingredient "Field Hare" 2
+    ingredient "Onions" 1
+    ingredient "Flour" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "Crumbs and the Crust"
+}
+
+item "Ring Loaf" {
+    rarity "common"
+    kind "food"
+    buy-price 480
+    sell-price 120
+}
+
+dish "Ring Loaf" {
+    savour "grain"
+    price 480
+    keeps #true
+}
+
+recipe "ring-loaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ring Loaf" qty=1
+    difficulty 452
+    minutes 90
+    ingredient "Flour" 3
+    ingredient "Salt" 1
+    ingredient "Leaven" 1
+    servings 6
+    in-book "Crumbs and the Crust"
+}
+
+item "Grayling on Rise Cress" {
+    rarity "common"
+    kind "food"
+    buy-price 3510
+    sell-price 877
+}
+
+dish "Grayling on Rise Cress" {
+    savour "fish"
+    price 3510
+}
+
+recipe "grayling-on-rise-cress" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Grayling on Rise Cress" qty=1
+    difficulty 462
+    minutes 40
+    ingredient "Rise Grayling" 2
+    ingredient "Rise Cress" 2
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "Crumbs and the Crust"
+}
+
+item "Perch in Garlic Oil" {
+    rarity "common"
+    kind "food"
+    buy-price 3318
+    sell-price 829
+}
+
+dish "Perch in Garlic Oil" {
+    savour "fish"
+    price 3318
+}
+
+recipe "perch-in-garlic-oil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Perch in Garlic Oil" qty=1
+    difficulty 459
+    minutes 60
+    ingredient "Reach Perch" 2
+    ingredient "Field Garlic" 1
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+item "Chub in Malt Batter" {
+    rarity "common"
+    kind "food"
+    buy-price 3400
+    sell-price 850
+}
+
+dish "Chub in Malt Batter" {
+    savour "fish"
+    price 3400
+}
+
+recipe "chub-in-malt-batter" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chub in Malt Batter" qty=1
+    difficulty 460
+    minutes 70
+    ingredient "Race Chub" 2
+    ingredient "Flour" 2
+    ingredient "Barley Malt" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+item "Bean and Onion Pottage" {
+    rarity "common"
+    kind "food"
+    buy-price 664
+    sell-price 166
+}
+
+dish "Bean and Onion Pottage" {
+    savour "greens"
+    price 664
+}
+
+recipe "bean-and-onion-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bean and Onion Pottage" qty=1
+    difficulty 454
+    minutes 60
+    ingredient "Broad Beans" 3
+    ingredient "Onions" 2
+    ingredient "Field Garlic" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+item "Partridge in Garlic Crumbs" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 10849
+    sell-price 2712
+}
+
+dish "Partridge in Garlic Crumbs" {
+    savour "red-meat"
+    price 10849
+}
+
+recipe "partridge-in-garlic-crumbs" {
+    craft "cooking"
+    station "campfire"
+    tier "uncommon"
+    makes "Partridge in Garlic Crumbs" qty=1
+    difficulty 648
+    minutes 50
+    ingredient "Game Bird" 2
+    ingredient "Field Garlic" 1
+    ingredient "Flour" 1
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 3
+    in-book "Crumbs and the Crust"
+}
+
+item "Quail Pie" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 11614
+    sell-price 2903
+}
+
+dish "Quail Pie" {
+    savour "red-meat"
+    price 11614
+}
+
+recipe "quail-pie" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Quail Pie" qty=1
+    difficulty 652
+    minutes 90
+    ingredient "Game Bird" 2
+    ingredient "Flour" 2
+    ingredient "Onions" 1
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+item "Pike Baked in Barley" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 11200
+    sell-price 2800
+}
+
+dish "Pike Baked in Barley" {
+    savour "fish"
+    price 11200
+}
+
+recipe "pike-baked-in-barley" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Pike Baked in Barley" qty=1
+    difficulty 655
+    minutes 100
+    ingredient "Reach Pike" 1
+    ingredient "Barley" 2
+    ingredient "Lavender" 1
+    ingredient "Cooking Oil" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "Crumbs and the Crust"
+}
+
+item "Eel in a Loaf Crust" {
+    rarity "rare"
+    kind "food"
+    buy-price 18379
+    sell-price 4594
+}
+
+dish "Eel in a Loaf Crust" {
+    savour "fish"
+    price 18379
+}
+
+recipe "eel-in-a-loaf-crust" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Eel in a Loaf Crust" qty=1
+    difficulty 838
+    minutes 100
+    ingredient "Race Eel" 2
+    ingredient "Flour" 3
+    ingredient "Field Garlic" 1
+    ingredient "Salt" 1
+    servings 6
+    in-book "Crumbs and the Crust"
+}
+
+item "The Toll Room Table" {
+    rarity "epic"
+    kind "food"
+    buy-price 18379
+    sell-price 4594
+}
+
+dish "The Toll Room Table" {
+    savour "fish"
+    price 18379
+}
+
+recipe "the-toll-room-table" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Toll Room Table" qty=1
+    difficulty 950
+    minutes 90
+    ingredient "Wheel Pike" 1
+    ingredient "Field Eel" 1
+    ingredient "Flour" 3
+    ingredient "Onions" 2
+    ingredient "Field Garlic" 2
+    ingredient "Cooking Oil" 1
+    servings 12
+    in-book "Crumbs and the Crust"
+}
+
+recipe "maltbys-heather-beer" {
+    craft "mixing"
+    station "cellar"
+    tier "common"
+    makes "Maltby's Heather Beer" qty=1
+    difficulty 440
+    minutes 60
+    ingredient "Barley Malt" 4
+    ingredient "Bittering Heather" 1
+    ingredient "Leaven" 1
+    batch-days 4
+    needs-cask #true
+    in-book "Garlic and Lavender"
+}
+
+recipe "steelyard-barley-water" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Steelyard Barley Water" qty=1
+    difficulty 420
+    minutes 15
+    ingredient "Barley" 2
+    ingredient "Sugar" 1
+    in-book "Garlic and Lavender"
+}

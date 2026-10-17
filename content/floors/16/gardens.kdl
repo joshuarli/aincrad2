@@ -1,0 +1,153 @@
+pack "world"
+
+plot "The Maltster's House" {
+    dwelling "The Maltster's House"
+    area 5
+    soil "clay"
+}
+
+plot "The Keeper's House at the Beam" {
+    dwelling "The Keeper's House at the Beam"
+    area 4
+    soil "clay"
+}
+
+plot "Kemble allotment 1" {
+    location "Kemble"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Kemble allotment 2" {
+    location "Kemble"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Kemble allotment 3" {
+    location "Kemble"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Nesbit's Granary allotment 1" {
+    location "Nesbit's Granary"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Nesbit's Granary allotment 2" {
+    location "Nesbit's Granary"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Nesbit's Granary allotment 3" {
+    location "Nesbit's Granary"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+item "Onion Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Garlic Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Lavender Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Grey Pea Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Onions" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Onions" {
+    group "greens"
+    from how="garden"
+}
+
+item "Garden Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7
+    sell-price 1
+}
+
+ingredient "Garden Garlic" {
+    group "spice"
+    from how="garden"
+}
+
+crop "Onions" {
+    seed "Onion Sets"
+    days 80
+    yield 4
+    season "spring" yield=1000
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 5
+    blight 10
+}
+
+crop "Garden Garlic" {
+    seed "Garlic Sets"
+    days 100
+    yield 3
+    season "spring" yield=700
+    season "autumn" yield=1000
+    season "winter" yield=900
+    hardy #true
+    thirst 4
+    blight 6
+    stray "Corn Star" chance=120
+}
+
+crop "Lavender" {
+    seed "Lavender Cuttings"
+    days 60
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=700
+    season "autumn" yield=800
+    thirst 3
+    blight 5
+}
+
+crop "Grey Peas" {
+    seed "Grey Pea Seed"
+    days 70
+    yield 4
+    season "spring" yield=1000
+    season "autumn" yield=600
+    thirst 6
+    blight 12
+}

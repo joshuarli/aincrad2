@@ -19,9 +19,9 @@ world {
         xp 3100
         col 61740
         raid-min-level 17
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Flood" hp=1595
-        phase 2 below-hp=450 pattern="The Climb" hp=1305
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Flood" hp=498
+        phase 2 below-hp=450 pattern="The Climb" hp=407
     }
 }
 
@@ -148,10 +148,10 @@ battle {
         attribute "experience" 17
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3553
-        scale "blood" 2664
-        scale "shock" 1776
-        scale "poise" 1776
+        scale "vitality" 1110
+        scale "blood" 832
+        scale "shock" 555
+        scale "poise" 555
         natural "the-rat-year-teeth"
         natural "the-rat-year-hide"
         ability "advance"

@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; cut the strands, or break the spinnerets, and she has no net. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.
+    // The web is the fight. Whoever walks into it is netted and bitten from the edge without the weaver coming off it; whatever is clear of the web is clear of her. A veteran of floor 3's glass spider looks up for a dragline, but a weaver is met face on.
     species "hedge-weaver" body="spider" doctrine="lurk" bulk=300 tags="spider ambusher" mirrors-monster="Hedge Weaver" {
         attribute "might" 9
         attribute "agility" 10

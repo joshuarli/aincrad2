@@ -4,7 +4,7 @@ The grain plain and its mills: wheat from rim to rim, one river, and a hundred s
 on it. The rich floor of the Marches, the granary of the castle, and a town larger than a
 plain should hold.
 
-Not yet built: the floor has no directory in the tree and is not listed in `content/pack.kdl`.
+Built in `content/floors/16/` and `content/cards/pack-16/`, and not yet listed in `content/pack.kdl`.
 Its words, cards and KDL follow this book, which keeps the design the content will not state.
 The interfaces are in [SPINE.md](SPINE.md) and the roster in
 [11-20-stratum.md](11-20-stratum.md).
@@ -472,6 +472,13 @@ stair-yard because they broke it there.
   and so is the river's slackening on the day floor 17's sinkholes run backwards, which floor
   17's book should agree with. The roster is the sketch's.
 - **Against the spine.** None.
+- **In the content, where the compiler cannot say what the book says.** A water has one place, so the
+  Rise is fished at Kemble, the Cut at Rudge Mill, where the Wheel Pike's pit is, and Garner's Reach at
+  Bushell's Reach, which is below Kemble only in the sense that the river runs down to it. A game has one
+  range of hours, so the Stubble Partridge is out from five to eight and not at last light too; a water
+  has no autumn, so the Field Eel comes to the line on rainy nights between nine and three, and
+  spring and summer stand for the Wheat Quail's warm months. The Under-Race is a hidden room at
+  Rudge Mill.
 
 ## What the content takes from this book
 

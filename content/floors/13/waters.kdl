@@ -1,0 +1,338 @@
+pack "world"
+
+item "Spout Stickleback" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 79
+    sell-price 79
+}
+
+fish "Spout Stickleback" {
+}
+
+item "Peat Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 637
+    sell-price 637
+}
+
+fish "Peat Roach" {
+}
+
+item "Weep Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 2703
+    sell-price 2703
+}
+
+fish "Weep Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Tank Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 637
+    sell-price 637
+}
+
+fish "Tank Gudgeon" {
+}
+
+item "Tank Crucian" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 706
+    sell-price 706
+}
+
+fish "Tank Crucian" {
+}
+
+item "Tank Carp" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3182
+    sell-price 3182
+}
+
+fish "Tank Carp" {
+}
+
+item "Old Ledger" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 75862
+    sell-price 75862
+}
+
+fish "Old Ledger" {
+    named #true
+    strength 950
+    lore "The Yard says every scale is a year."
+}
+
+item "Spill Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 796
+    sell-price 796
+}
+
+fish "Spill Perch" {
+}
+
+item "Spill Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 706
+    sell-price 706
+}
+
+fish "Spill Bream" {
+}
+
+item "Spill Pike" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 12729
+    sell-price 12729
+}
+
+fish "Spill Pike" {
+}
+
+item "Wall Walker" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 75862
+    sell-price 75862
+}
+
+fish "Wall Walker" {
+    named #true
+    strength 950
+    lore "The Yard's children say it climbs the lowest wall on wet nights to drink at the last spout."
+    raw-risk "violent-sickness" chance=400
+}
+
+water "The First Channel" {
+    location "The First Terrace"
+    describe "The first channel runs brown and slow along the oldest strip and the one below it, from stone bowl to stone bowl. Sticklebacks hold in the bowls under the falling water, eels live in the weep-holes of the walls and cross the strip at night, and the roach lie in the slack between the bowls."
+    stock-per-day 120
+    catch "Spout Stickleback" weight=380 min-proficiency=0
+    catch "Peat Roach" weight=420 min-proficiency=330
+    catch "Weep Eel" weight=200 min-proficiency=620 from-hour=20 to-hour=23
+}
+
+water "Yeo's Tank" {
+    location "Marden's Olives"
+    describe "A stone tank as big as a threshing floor behind the olives, fed by the weep and walled with slabs bedded in puddled clay, the only clear still water on the floor. The Yeos stocked it with carp and crucian, and the gudgeon came in with the weed."
+    stock-per-day 90
+    named-fish "Old Ledger"
+    catch "Tank Gudgeon" weight=360 min-proficiency=0
+    catch "Tank Crucian" weight=420 min-proficiency=350
+    catch "Tank Carp" weight=219 min-proficiency=560 from-hour=5 to-hour=10
+    catch "Old Ledger" weight=1 min-proficiency=950 from-hour=11 to-hour=16 weather="heat" bait="Fig Paste Bait"
+}
+
+water "Sherrard's Spill" {
+    location "Venn's Yard"
+    describe "The pool above the lowest wall where all the brown water stands before the rim: deep, slow, the colour of tea, with a stone lip at its far side over which a thin brown thread goes out into the cloud."
+    stock-per-day 110
+    named-fish "Wall Walker"
+    catch "Spill Perch" weight=420 min-proficiency=0
+    catch "Spill Bream" weight=380 min-proficiency=380
+    catch "Spill Pike" weight=199 min-proficiency=710 from-hour=5 to-hour=9
+    catch "Wall Walker" weight=1 min-proficiency=950 from-hour=21 to-hour=23 weather="rain" bait="Olive Cake Bait"
+}
+
+battle {
+    cue "old-ledger-lifts-its-scales"
+
+    status "work-old-ledger-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-old-ledger-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-ledger-lifts-its-scales" specificity=1
+        telegraph at=12 cue="old-ledger-lifts-its-scales" specificity=2
+        telegraph at=24 cue="old-ledger-lifts-its-scales" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-ledger-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-ledger-sinks-into-the-weed"
+
+    status "work-old-ledger-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-old-ledger-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-ledger-sinks-into-the-weed" specificity=1
+        telegraph at=12 cue="old-ledger-sinks-into-the-weed" specificity=2
+        telegraph at=24 cue="old-ledger-sinks-into-the-weed" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-ledger-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "old-ledger-rolls-on-its-side"
+
+    status "work-old-ledger-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-old-ledger-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-ledger-rolls-on-its-side" specificity=1
+        telegraph at=12 cue="old-ledger-rolls-on-its-side" specificity=2
+        telegraph at=24 cue="old-ledger-rolls-on-its-side" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-ledger-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-old-ledger" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-ledger-phase-1"
+        ability "work-old-ledger-phase-2"
+        ability "work-old-ledger-phase-3"
+    }
+
+    work-bout "work-old-ledger" kind="line" title="Old Ledger" worker="work-worker" challenge="work-old-ledger" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Ledger" {
+        grades 30 50 70 90
+
+        phase "the carp lifting its scales to the light" ability="work-old-ledger-phase-1" response="work-give-line" cue="old-ledger-lifts-its-scales" mishap="work-old-ledger-line-fouled"
+
+        phase "the carp down into the weed" ability="work-old-ledger-phase-2" response="work-turn-the-fish" cue="old-ledger-sinks-into-the-weed" mishap="work-old-ledger-line-snagged"
+
+        phase "the carp rolling in the shallows" ability="work-old-ledger-phase-3" response="work-strike" cue="old-ledger-rolls-on-its-side" mishap="work-old-ledger-hook-slipped"
+    }
+
+    cue "wall-walker-slides-out-of-the-wall"
+
+    status "work-wall-walker-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wall-walker-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wall-walker-slides-out-of-the-wall" specificity=1
+        telegraph at=12 cue="wall-walker-slides-out-of-the-wall" specificity=2
+        telegraph at=24 cue="wall-walker-slides-out-of-the-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wall-walker-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "wall-walker-drags-over-the-stone"
+
+    status "work-wall-walker-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wall-walker-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wall-walker-drags-over-the-stone" specificity=1
+        telegraph at=12 cue="wall-walker-drags-over-the-stone" specificity=2
+        telegraph at=24 cue="wall-walker-drags-over-the-stone" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wall-walker-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "wall-walker-climbs-to-the-spout"
+
+    status "work-wall-walker-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wall-walker-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wall-walker-climbs-to-the-spout" specificity=1
+        telegraph at=12 cue="wall-walker-climbs-to-the-spout" specificity=2
+        telegraph at=24 cue="wall-walker-climbs-to-the-spout" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wall-walker-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-wall-walker" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-wall-walker-phase-1"
+        ability "work-wall-walker-phase-2"
+        ability "work-wall-walker-phase-3"
+    }
+
+    work-bout "work-wall-walker" kind="line" title="Wall Walker" worker="work-worker" challenge="work-wall-walker" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Wall Walker" {
+        grades 30 50 70 90
+
+        phase "the eel drawing out of a weep-hole" ability="work-wall-walker-phase-1" response="work-give-line" cue="wall-walker-slides-out-of-the-wall" mishap="work-wall-walker-line-fouled"
+
+        phase "the eel over the wet stone" ability="work-wall-walker-phase-2" response="work-turn-the-fish" cue="wall-walker-drags-over-the-stone" mishap="work-wall-walker-line-snagged"
+
+        phase "the eel at the last spout" ability="work-wall-walker-phase-3" response="work-strike" cue="wall-walker-climbs-to-the-spout" mishap="work-wall-walker-hook-slipped"
+    }
+}

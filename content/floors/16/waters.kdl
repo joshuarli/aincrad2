@@ -1,0 +1,373 @@
+pack "world"
+
+item "Rise Minnow" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 92
+    sell-price 92
+}
+
+fish "Rise Minnow" {
+}
+
+item "Rise Bullhead" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 92
+    sell-price 92
+}
+
+fish "Rise Bullhead" {
+}
+
+item "Race Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 738
+    sell-price 738
+}
+
+fish "Race Roach" {
+}
+
+item "Race Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 817
+    sell-price 817
+}
+
+fish "Race Chub" {
+}
+
+item "Reach Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 870
+    sell-price 870
+}
+
+fish "Reach Carp" {
+}
+
+item "Reach Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 921
+    sell-price 921
+}
+
+fish "Reach Tench" {
+}
+
+item "Rise Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3130
+    sell-price 3130
+}
+
+fish "Rise Grayling" {
+}
+
+item "Race Barbel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3400
+    sell-price 3400
+}
+
+fish "Race Barbel" {
+}
+
+item "Reach Perch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3250
+    sell-price 3250
+}
+
+fish "Reach Perch" {
+}
+
+item "Rise Trout" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 3683
+    sell-price 3683
+}
+
+fish "Rise Trout" {
+}
+
+item "Race Eel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 14734
+    sell-price 14734
+}
+
+fish "Race Eel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Reach Pike" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 15600
+    sell-price 15600
+}
+
+fish "Reach Pike" {
+}
+
+item "Wheel Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 87810
+    sell-price 87810
+}
+
+fish "Wheel Pike" {
+    named #true
+    strength 950
+    lore "Rudge says the wheel turns true while it lies under it, and nobody at the mill has ever held it clear of the water."
+}
+
+item "Field Eel" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 87810
+    sell-price 87810
+}
+
+fish "Field Eel" {
+    named #true
+    strength 950
+    lore "The keepers of the ponds show the bare wet groove it leaves across a strip on an autumn morning, and none of them has held the eel that made it."
+    raw-risk "violent-sickness" chance=400
+}
+
+water "The Rise" {
+    location "Kemble"
+    describe "The springs where the river leaves the scarp and the first reach below them, glass-clear and cold enough to numb a hand, running over flints under the foot of the stair-yard wall. Minnows and bullheads lie under the stones, grayling hold the glides, and the trout keep to the pool under the first wheel."
+    stock-per-day 130
+    catch "Rise Minnow" weight=300 min-proficiency=0
+    catch "Rise Bullhead" weight=250 min-proficiency=300
+    catch "Rise Grayling" weight=170 min-proficiency=470 from-hour=6 to-hour=11
+    catch "Rise Trout" weight=100 min-proficiency=600 from-hour=5 to-hour=10
+    catch "Crayfish" weight=180 min-proficiency=250 from-hour=20 to-hour=3 bait="Red Worms"
+}
+
+water "The Cut" {
+    location "Rudge Mill"
+    describe "The stone channel that carries the river the length of the plain, warm from the wheel-races and white with flour at the tails of the weirs, ending in the pit under the last wheel at Rudge Mill before it drops into the Swallow."
+    stock-per-day 110
+    named-fish "Wheel Pike"
+    catch "Race Roach" weight=380 min-proficiency=0
+    catch "Race Chub" weight=340 min-proficiency=300
+    catch "Race Barbel" weight=200 min-proficiency=500 from-hour=5 to-hour=9
+    catch "Race Eel" weight=79 min-proficiency=700 from-hour=19 to-hour=23 bait="Rat Haunch Bait"
+    catch "Wheel Pike" weight=1 min-proficiency=950 from-hour=17 to-hour=19 weather="overcast" bait="Roach Strip Bait"
+}
+
+water "Garner's Reach" {
+    location "Bushell's Reach"
+    describe "The ponds the Cut silts into behind a run of weirs, still and brown, with a sluice-board at the head of each and a keeper's stake in every deep corner. Carp and tench root the mud, perch hang under the boards, and a pike lies where the water is deepest."
+    stock-per-day 90
+    named-fish "Field Eel"
+    catch "Reach Carp" weight=360 min-proficiency=0
+    catch "Reach Tench" weight=320 min-proficiency=330
+    catch "Reach Perch" weight=200 min-proficiency=440 from-hour=10 to-hour=15
+    catch "Reach Pike" weight=119 min-proficiency=700 from-hour=5 to-hour=9 bait="Roach Strip Bait"
+    catch "Field Eel" weight=1 min-proficiency=950 from-hour=21 to-hour=3 weather="rain" bait="Rat Haunch Bait"
+}
+
+battle {
+    cue "wheel-pike-breaks-the-surface"
+
+    status "work-wheel-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wheel-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wheel-pike-breaks-the-surface" specificity=1
+        telegraph at=12 cue="wheel-pike-breaks-the-surface" specificity=2
+        telegraph at=24 cue="wheel-pike-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wheel-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "wheel-pike-rolls-deep"
+
+    status "work-wheel-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wheel-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wheel-pike-rolls-deep" specificity=1
+        telegraph at=12 cue="wheel-pike-rolls-deep" specificity=2
+        telegraph at=24 cue="wheel-pike-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wheel-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "wheel-pike-turns-its-flank"
+
+    status "work-wheel-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-wheel-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="wheel-pike-turns-its-flank" specificity=1
+        telegraph at=12 cue="wheel-pike-turns-its-flank" specificity=2
+        telegraph at=24 cue="wheel-pike-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-wheel-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-wheel-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-wheel-pike-phase-1"
+        ability "work-wheel-pike-phase-2"
+        ability "work-wheel-pike-phase-3"
+    }
+
+    work-bout "work-wheel-pike" kind="line" title="Wheel Pike" worker="work-worker" challenge="work-wheel-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Wheel Pike" {
+        grades 30 50 70 90
+
+        phase "the pike leaving the pit" ability="work-wheel-pike-phase-1" response="work-give-line" cue="wheel-pike-breaks-the-surface" mishap="work-wheel-pike-line-fouled"
+
+        phase "the pike under the wheel" ability="work-wheel-pike-phase-2" response="work-turn-the-fish" cue="wheel-pike-rolls-deep" mishap="work-wheel-pike-line-snagged"
+
+        phase "the pike in the tail-race" ability="work-wheel-pike-phase-3" response="work-strike" cue="wheel-pike-turns-its-flank" mishap="work-wheel-pike-hook-slipped"
+
+    }
+
+    cue "field-eel-breaks-the-surface"
+
+    status "work-field-eel-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-field-eel-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="field-eel-breaks-the-surface" specificity=1
+        telegraph at=12 cue="field-eel-breaks-the-surface" specificity=2
+        telegraph at=24 cue="field-eel-breaks-the-surface" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-field-eel-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "field-eel-rolls-deep"
+
+    status "work-field-eel-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-field-eel-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="field-eel-rolls-deep" specificity=1
+        telegraph at=12 cue="field-eel-rolls-deep" specificity=2
+        telegraph at=24 cue="field-eel-rolls-deep" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-field-eel-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "field-eel-turns-its-flank"
+
+    status "work-field-eel-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+    ability "work-field-eel-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="field-eel-turns-its-flank" specificity=1
+        telegraph at=12 cue="field-eel-turns-its-flank" specificity=2
+        telegraph at=24 cue="field-eel-turns-its-flank" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-field-eel-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-field-eel" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-field-eel-phase-1"
+        ability "work-field-eel-phase-2"
+        ability "work-field-eel-phase-3"
+    }
+
+    work-bout "work-field-eel" kind="line" title="Field Eel" worker="work-worker" challenge="work-field-eel" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Field Eel" {
+        grades 30 50 70 90
+
+        phase "the eel turning in the mud" ability="work-field-eel-phase-1" response="work-give-line" cue="field-eel-breaks-the-surface" mishap="work-field-eel-line-fouled"
+
+        phase "the eel into the weed" ability="work-field-eel-phase-2" response="work-turn-the-fish" cue="field-eel-rolls-deep" mishap="work-field-eel-line-snagged"
+
+        phase "the eel on the bank" ability="work-field-eel-phase-3" response="work-strike" cue="field-eel-turns-its-flank" mishap="work-field-eel-hook-slipped"
+    }
+}

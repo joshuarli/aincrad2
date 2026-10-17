@@ -23,9 +23,9 @@ world {
         col 133300
         raid-min-level 14
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Hang" hp=2100
-        phase 2 below-hp=650 pattern="The Round" hp=2100
-        phase 3 below-hp=300 pattern="The Low Roost" hp=1800
+        phase 1 below-hp=1000 pattern="The Hang" hp=1050
+        phase 2 below-hp=650 pattern="The Round" hp=1050
+        phase 3 below-hp=300 pattern="The Low Roost" hp=900
     }
 }
 
@@ -221,10 +221,10 @@ battle {
         attribute "experience" 14
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8928
-        scale "blood" 6696
-        scale "shock" 4464
-        scale "poise" 4464
+        scale "vitality" 4464
+        scale "blood" 3348
+        scale "shock" 2232
+        scale "poise" 2232
         natural "the-roost-mother-wings"
         natural "the-roost-mother-thumb-claw"
         natural "the-roost-mother-hide"

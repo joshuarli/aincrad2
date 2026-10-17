@@ -1,0 +1,129 @@
+pack "world"
+
+plot "The Parting Pool House" {
+    dwelling "The Parting Pool House"
+    area 5
+    soil "clay"
+}
+
+plot "The Cooper's Yard" {
+    dwelling "The Cooper's Yard"
+    area 3
+    soil "loam"
+}
+
+plot "Sedley's Cross allotment 1" {
+    location "Sedley's Cross"
+    rent 6
+    area 2
+    soil "clay"
+}
+
+plot "Sedley's Cross allotment 2" {
+    location "Sedley's Cross"
+    rent 9
+    area 2
+    soil "clay"
+}
+
+plot "Sedley's Cross allotment 3" {
+    location "Sedley's Cross"
+    rent 9
+    area 3
+    soil "clay"
+}
+
+plot "Quarrie's Press allotment 1" {
+    location "Quarrie's Press"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Quarrie's Press allotment 2" {
+    location "Quarrie's Press"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Quarrie's Press allotment 3" {
+    location "Quarrie's Press"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+item "Ramson Bulbs" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Orache Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Dog Rose Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Primrose Roots" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+crop "Bank Garlic" {
+    seed "Ramson Bulbs"
+    days 35
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=500
+    season "autumn" yield=700
+    thirst 5
+    blight 9
+    stray "May Lily" chance=120
+}
+
+crop "Lane Orache" {
+    seed "Orache Seed"
+    days 28
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=800
+    thirst 5
+    blight 8
+    stray "Dog's Mercury" chance=120
+}
+
+crop "Hedge Hip" {
+    seed "Dog Rose Cuttings"
+    days 70
+    yield 2
+    season "summer" yield=500
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 6
+}
+
+crop "Primrose" {
+    seed "Primrose Roots"
+    days 40
+    yield 3
+    season "spring" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 5
+    blight 10
+}

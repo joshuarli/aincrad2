@@ -110,6 +110,12 @@ vendor "kemble-grocer" {
     stock "Seed Barley" price=4
     stock "Turnip Seed" price=3
     stock "Sage Seed" price=5
+    stock "Onion Sets" price=4
+    stock "Garlic Sets" price=5
+    stock "Lavender Cuttings" price=7
+    stock "Grey Pea Seed" price=4
+    stock "Barley Malt" price=9
+    stock "Bittering Heather" price=11
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -165,6 +171,11 @@ vendor "nesbits-granary-grocer" {
     stock "Seed Beans" price=5
     stock "Seed Barley" price=4
     stock "Turnip Seed" price=3
+    stock "Onion Sets" price=4
+    stock "Garlic Sets" price=5
+    stock "Lavender Cuttings" price=7
+    stock "Grey Pea Seed" price=4
+    stock "Barley Malt" price=10
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -191,6 +202,7 @@ errand "sacking-for-the-weigh-house" {
     summary "The sack-sewers of Sieve Street have lost their stock of sound sacking to a locust year and the weigh-house will not seal a load that is not in sacks of its own cloth. The wardens pay for four patches cut from the scarecrows that stand in the strips, and for three lengths of the grey cloth the hobs of the mills wear, which is the only hemp on the plain that has not been eaten."
     needs "Sacking Patch" 4
     needs "Hob Sackcloth" 3
+    reward-key "Weigh-House Matrix"
     reward-col 3450
 }
 
@@ -200,6 +212,7 @@ errand "iron-for-the-tilt-hammer" {
     summary "The bloomery at the first fall of the river has worn its hammer's pins to wire, and bog ore and charcoal come up and down the stairs too slowly to make more. The smith pays for three links of the chain the oxen drag behind them on the threshing floors and three lengths of flail chain taken from the hobs of the ring, which are the only wrought iron on the plain that nobody has had to carry in."
     needs "Ox Chain Link" 3
     needs "Hob Flail Chain" 3
+    reward-book "The Hammer and the Seal"
     reward-col 5000
 }
 
@@ -210,4 +223,13 @@ errand "garlic-for-the-doors" {
     needs "Grey Rat Pelt" 6
     needs "Rat Incisor" 3
     reward-col 4600
+}
+
+shelf "kemble-general" {
+    stock "Roach Strip Bait" price=276
+    stock "The Bloom and the Bill" price=9205
+    stock "Hemp over Chaff" price=6445
+    stock "Crumbs and the Crust" price=5523
+    stock "Garlic and Lavender" price=6444
+    stock "The Cut and Its Weirs" price=3682
 }

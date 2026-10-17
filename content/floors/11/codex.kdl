@@ -28,7 +28,7 @@ creature "Down Ewe" {
     eats "Down Turf" "Salad Burnet"
 }
 creature "Bell Wether" {
-    says "The wether that leads a flock, horned, with the iron bell of the floor on a leather strap at his neck. He does nothing but stand and ring, and every ewe within hearing of the bell comes into the fight, so the fight is as large as the bell is loud; cut the strap before he falls and they stop coming. Taft straps a new one on the leading wether each year."
+    says "The wether that leads a flock, horned, with the iron bell of the floor on a leather strap at his neck. He does nothing but stand and ring, and every ewe within hearing of the bell comes into the fight, so the fight is as large as the bell is loud; break his horns before he falls and the strap behind them may come away whole. Taft straps a new one on the leading wether each year."
     sign "A bell ringing fast along a ridge, which is a flock running behind it."
     eats "Down Turf" "Salad Burnet"
 }
@@ -53,7 +53,7 @@ creature "Barrow Wasp" {
     eats "Dung Flies and Carrion"
 }
 creature "Down Kestrel" {
-    says "A small russet hawk that hangs in the updraught of the scarp for as long as it likes, beyond sword reach over the front rank of a party. It stoops on the lowest of them, strikes and climbs again, and a wing that has been struck grounds it. It takes voles, lark chicks and young wheatears, and the shepherds cut their wheatear traps where it hunts."
+    says "A small russet hawk that hangs in the updraught of the scarp for as long as it likes, beyond sword reach over the front rank of a party. It stoops on the lowest of them, strikes and climbs again, and a kestrel whose feet are broken has no stoop and no rake. It takes voles, lark chicks and young wheatears, and the shepherds cut their wheatear traps where it hunts."
     sign "Pellets of fur and small bone under every post of the hurdle gate."
     eats "Barrow Voles and Larks"
 }
@@ -120,7 +120,7 @@ item "Crook Iron" "The iron ferrule and hook-band of a barrow shepherd's crook, 
 item "Shear Blade" "One blade of a barrow shearer's shears, thin, pitted and nearly black. The shearers were buried with their blades and these come out of the dead; the smith grinds them down for knives and, in the end, for slivers."
 
 item "Old Tup's Right Horn" "The right horn of the Old Tup, as thick at the root as a man's wrist and as long as an arm, ridged in rings like a tree and dark with age. It comes away whole only if it is broken at the root in the fight, and the horn-rake goes with it."
-item "Reeve's Tally Stick" "The stick Gorley's Reeve counts with, hazel gone black and polished by his hand, cut along its whole length with the account of the estate. It comes away whole only if it is broken while he counts, and the count goes with it."
+item "Reeve's Tally Stick" "The stick Gorley's Reeve counts with, hazel gone black and polished by his hand, cut along its whole length with the account of the estate. It comes away whole only if the hand that holds it is broken while he counts."
 item "Wether's Bell Strap" "The strap that hangs a wether's bell, cut before he falls: leather as stiff as bark, with the bell's rivet-holes along it and a year's cut at the end. A strap that comes down with the wether is torn and no use."
 item "Jammed Ram Horn" "A ram's horn taken beside a standing stone, where the horns went in and jammed: the tip is split, and a groove runs down the curve where the stone scraped. The horn comes away whole only from a ram that has been made to run at a stone."
 

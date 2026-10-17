@@ -1,0 +1,337 @@
+pack "world"
+
+moment "A bow in the Fall's spray" {
+    title "A bow in the Fall's spray"
+    describe "Where the Fall comes out of the edge of the roof in its brown rope, the sun crosses the spray and a small bow stands in it a man's height off the ground. It stays as long as the sun stays on the water."
+    location "Tarrant's Flights"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 14
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The hill ruled in pale lines" {
+    title "The hill ruled in pale lines"
+    describe "At noon, from the coping of the Top Wall, the light is square on every wall below, and the whole hill is ruled in pale lines, one wall under another down to the lowest and past the lowest the white of the cloud. The green between the lines is the shade that lets them show."
+    location "Tarrant's Flights"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Seven stones on the coping" {
+    title "Seven stones on the coping"
+    describe "Seven rough stones sit in a row on the coping above the first bowl, a pace apart, each the size of a loaf: a flint, a black basalt, a red sandstone, a lump of red ironstone, a quartz cobble worn round by water, a grey slate, and a seventh gone too smooth for anything to be said of it. None of them is the terrace's limestone, and no two are alike."
+    location "The First Terrace"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 28 65535
+    notice 450
+    temperament "curiosity" at=350
+}
+
+moment "A pale shape in the well" {
+    title "A pale shape in the well"
+    describe "Something pale turns over deep in the well, long and slow, and the black water closes over it before the eye can say what it was."
+    location "Harcourt's Cistern"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 42 65535
+    notice 600
+    temperament "curiosity" at=450
+}
+
+moment "The first bowl answers" {
+    title "The first bowl answers"
+    describe "The first channel falls a hand's depth from its pitted spout into the bowl cut in a block, and the bowl answers with a short hollow note like a hen's throat. Rain drums on the leaves overhead, and between one note and the next there is nothing at all."
+    location "The First Terrace"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 0 65535
+    notice 350
+    weather "rain"
+}
+
+moment "A hen-house across a valley" {
+    title "A hen-house across a valley"
+    describe "From the middle of the floor the bowls clucking in their stone channels make the noise of a hen-house heard across a valley: no two notes alike, none sounding with another, going on at every hour. After a time it is only the way the floor sounds."
+    location "Ashby's Figs"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 16
+    days 14 65535
+    notice 350
+}
+
+moment "Grey light under the olives" {
+    title "Grey light under the olives"
+    describe "A wind turns the leaf-backs of the olives over together, and the light under them goes from grey to silver and back, flickering across the walls and the red earth. The hollow trunks stand still in it."
+    location "Marden's Olives"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 28 65535
+    notice 350
+    weather "wind"
+}
+
+moment "Water at a wall foot" {
+    title "Water at a wall foot"
+    describe "At the foot of the wall below the village a thin clear flow comes out of a chink low down, cold and hard and tasting of the stone, and fills a cupped hand and runs over. It is what the floor drinks, and the brown water goes by overhead in its channels."
+    location "Lisle's Wall"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 9
+    days 42 65535
+    notice 350
+}
+
+moment "Light in coins" {
+    title "Light in coins"
+    describe "The sun comes through the leaves of the fig, as broad as a hand, and lies on the red earth in coins that shift with the wind. A person going through on all fours has them on his back."
+    location "Ashby's Figs"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Elbows on the trays" {
+    title "Elbows on the trays"
+    describe "The tables of the Tray Room are drying trays laid on trestles, cane with a raised lip, scrubbed pale, and the lip is worn smooth at the places where a hundred elbows have leaned. Whoever sits down takes a worn place without looking for it."
+    location "Venn's Yard"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 22
+    days 14 65535
+    notice 350
+}
+
+moment "Light from both ways" {
+    title "Light from both ways"
+    describe "The Throughstone goes from face to face of the wall, a stone passage with a lamp in a niche and a bench down each side, and in the evening the last of the daylight comes in at one end while the lamp burns at the other. It is the only room in the village with light from both ways."
+    location "Lisle's Wall"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 28 65535
+    notice 350
+}
+
+moment "A moth at the trumpets" {
+    title "A moth at the trumpets"
+    describe "At dusk the bindweed on a wall of the Foot opens its white trumpets, and a hawk moth hangs in the air in front of them with its wings blurred, unrolling its tongue into each in turn. It goes on to the next without a pause."
+    location "Cobbold's Almonds"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 21
+    days 42 65535
+    notice 450
+}
+
+moment "A fig split at the eye" {
+    title "A fig split at the eye"
+    describe "A fig hangs black on the wood and has split, and a bead of syrup stands in the split and catches the light. It is eaten where it hangs."
+    location "Ashby's Figs"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "Snails after rain" {
+    title "Snails after rain"
+    describe "After rain the snails of the walls come out onto the flat stones of the steps to feed on the lichen and the wall penny, and the pickers go along the steps with a basket, turning each stone. Cracked shells lying on the stones show where a thrush has been."
+    location "Tarrant's Flights"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 15
+    days 14 65535
+    notice 350
+    weather "rain"
+    keepsake "Cracked snail shell"
+}
+
+item "Cracked snail shell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Bay between dried figs" {
+    title "Bay between dried figs"
+    describe "On a cane tray in the Yard a cook lays a leaf of bay between each layer of dried figs before the box is closed. The smell of spice rises as the lid goes down."
+    location "Venn's Yard"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Pressed bay leaf"
+}
+
+item "Pressed bay leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Olives out of the lye" {
+    title "Olives out of the lye"
+    describe "A basket of olives is lifted out of the lye of burnt fallen fig-wood, black and glistening, and put down in a thin brine. The first is tried from the basket before the rest are covered."
+    location "Venn's Yard"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 42 65535
+    notice 350
+}
+
+moment "Salt in a fig leaf" {
+    title "Salt in a fig leaf"
+    describe "At the grocer's the salt is weighed by the pinch into a fig leaf twisted to a cone, and the point is folded shut with a turn of the thumb. Salt is dear on the floor, and nobody is given a spoonful."
+    location "Venn's Yard"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 17
+    days 0 65535
+    notice 350
+    keepsake "Fig-leaf cone"
+}
+
+item "Fig-leaf cone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Sweeping the kiln-dust" {
+    title "Sweeping the kiln-dust"
+    describe "Before the trays go out, a sweeper goes over the drying floors with a besom of cane tops, drawing the night's fine brown kiln-dust into a heap at the wall foot. The cane tips wear down to stubs."
+    location "Venn's Yard"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 9
+    days 14 65535
+    notice 350
+    keepsake "Cane besom top"
+}
+
+item "Cane besom top" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Copying a rod of the wall" {
+    title "Copying a rod of the wall"
+    describe "In the yard of the village a mender who is not yet trusted with a coping builds a rod of wall stone for stone to the pattern of the first terrace's, unsquared, each stone fitted by eye, while an older mender walks the length of it with a hand on the top and says nothing until it is done. Chips of limestone lie where the stones were struck."
+    location "Lisle's Wall"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Hearting chip"
+}
+
+item "Hearting chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Figs split and stuffed" {
+    title "Figs split and stuffed"
+    describe "A hand on the drying floor splits a fig down its side, pushes an almond into the split with a thumb and lays it on the tray, and a row is done before the wind has changed. Pressed and dried over turf they make the bar that keeps."
+    location "Venn's Yard"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 350
+}
+
+moment "Tapping a coping" {
+    title "Tapping a coping"
+    describe "A mender goes along a wall tapping every coping with a cane before a hand goes near it. Adders lie in the chinks at head height, and nobody lays a palm on a stone that has not been tapped."
+    location "Tarrant's Flights"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 0 65535
+    notice 350
+}
+
+moment "The cane hook" {
+    title "The cane hook"
+    describe "A picker stops short under a fig that is still grey-green among the dark ones and unslings the cane hook. The fruit round it she takes with the hook, a stalk at a time, and not once with a hand."
+    location "Ashby's Figs"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 14 65535
+    notice 350
+}
+
+moment "The trays come in at the first bat" {
+    title "The trays come in at the first bat"
+    describe "The Yard puts its trays out when the shadow of the wall leaves the yard, and at the first bat over the rim every hand on the drying floor takes a tray in and goes indoors with it. Nobody is told; the first bat is enough."
+    location "Venn's Yard"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 28 65535
+    notice 350
+}
+
+moment "The silent spout" {
+    title "The silent spout"
+    describe "A mender goes up a flight of the wall listening, and stops: one spout has gone quiet among the clucking of the rest. A spout that is silent has a wall down behind it or a channel choked, and the mender puts a hand up to the coping above it."
+    location "Lisle's Wall"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 12
+    days 42 65535
+    notice 350
+}

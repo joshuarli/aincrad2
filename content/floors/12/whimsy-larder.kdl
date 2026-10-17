@@ -1,0 +1,709 @@
+pack "world"
+
+item "Cider Apple" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Cider Apple" {
+    group "fruit"
+    from how="forage" id="Quarrie's Orchard"
+}
+
+find "Cider Apple" {
+    location "Quarrie's Orchard"
+    hours 0 23
+    weather "wind"
+    rule "fills-more" amount=2
+}
+
+item "Perry Pear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Perry Pear" {
+    group "fruit"
+    from how="forage" id="Quarrie's Orchard"
+}
+
+find "Perry Pear" {
+    location "Quarrie's Orchard"
+    hours 5 11
+    after "storm"
+    rule "ends-hangover"
+}
+
+item "Hedge Haw" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hedge Haw" {
+    group "fruit"
+    from how="forage" id="Leat Lane"
+}
+
+item "Guelder Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Guelder Berry" {
+    group "fruit"
+    from how="forage" id="Leat Lane"
+}
+
+find "Hedge Haw" {
+    location "Leat Lane"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Guelder Berry" cooked-as="Guelder Jelly" difficulty=580 chance=350 harm="food-poisoned" trained="Hedge Haw hangs in tight clusters on a thorned branch, each berry with one hard stone; Guelder Berry hangs in a loose flat head on a thornless stem and smells sour when it is crushed."
+}
+
+item "Hedge Sloe" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hedge Sloe" {
+    group "fruit"
+    from how="forage" id="Hayward's Closes"
+}
+
+find "Hedge Sloe" {
+    location "Hayward's Closes"
+    hours 5 9
+    weather "clear"
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+item "Hedge Hip" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hedge Hip" {
+    group "fruit"
+    from how="forage" id="Hayward's Closes"
+}
+
+find "Hedge Hip" {
+    location "Hayward's Closes"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Hedge Cobnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hedge Cobnut" {
+    group "grain"
+    from how="forage" id="The Blind Lane"
+}
+
+find "Hedge Cobnut" {
+    location "The Blind Lane"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Hedge Chestnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hedge Chestnut" {
+    group "grain"
+    from how="forage" id="Corbet's Garth"
+}
+
+find "Hedge Chestnut" {
+    location "Corbet's Garth"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Hemp Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Hemp Seed" {
+    group "grain"
+    from how="forage" id="Leat Lane"
+}
+
+find "Hemp Seed" {
+    location "Leat Lane"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Bank Garlic" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Bank Garlic" {
+    group "greens"
+    from how="forage" id="Corbet's Gap"
+}
+
+item "May Lily" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "May Lily" {
+    group "greens"
+    from how="forage" id="Corbet's Gap"
+}
+
+find "Bank Garlic" {
+    location "Corbet's Gap"
+    hours 0 23
+    after "rain"
+    rule "wakes" amount=180 condition="alert"
+    look-alike "May Lily" cooked-as="May Lily Broth" difficulty=560 chance=350 harm="poisoning" trained="Bank Garlic smells of garlic from a torn leaf and carries a flower of white stars on a three-cornered stalk; May Lily has no smell, and a spike of white bells on a round stalk."
+}
+
+item "Lane Orache" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Lane Orache" {
+    group "greens"
+    from how="forage" id="Hayward's Closes"
+}
+
+item "Dog's Mercury" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Dog's Mercury" {
+    group "greens"
+    from how="forage" id="Hayward's Closes"
+}
+
+find "Lane Orache" {
+    location "Hayward's Closes"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Dog's Mercury" cooked-as="Dog's Mercury Greens" difficulty=540 chance=350 harm="violent-sickness" trained="Lane Orache has a mealy grey underside to arrow-shaped leaves set alternately up a branching stem; Dog's Mercury has dark toothed leaves in pairs on an unbranched stalk, green on both faces."
+}
+
+item "Blossom Mushroom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Blossom Mushroom" {
+    group "mushroom"
+    from how="forage" id="Corbet's Gap"
+    raw-risk "food-poisoned"
+}
+
+item "Fibrecap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Fibrecap" {
+    group "mushroom"
+    from how="forage" id="Corbet's Gap"
+}
+
+find "Blossom Mushroom" {
+    location "Corbet's Gap"
+    hours 6 14
+    after "rain"
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Fibrecap" cooked-as="Fibrecap Fry" difficulty=590 chance=350 harm="violent-sickness" trained="Blossom Mushroom has a smooth cream-white cap and smells of fresh meal; Fibrecap is straw-brown, splits in fibres at the edge of the cap and smells of earth and old sweat."
+}
+
+item "Primrose" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 19
+    sell-price 3
+}
+
+ingredient "Primrose" {
+    group "sweet"
+    from how="forage" id="Corbet's Garth"
+}
+
+find "Primrose" {
+    location "Corbet's Garth"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Cider Apple Rings" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Cider Apple Rings" {
+    savour "sweet"
+    price 19
+}
+
+fare-rule "Cider Apple Rings" {
+    rule "fills-more" amount=2
+}
+
+recipe "cider-apple-rings" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cider Apple Rings" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cider Apple" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Perry Pear Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 19
+    sell-price 3
+}
+
+drink "Perry Pear Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Perry Pear Cup" {
+    rule "ends-hangover"
+}
+
+recipe "perry-pear-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Perry Pear Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Perry Pear" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Haw Jelly on Crust" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Haw Jelly on Crust" {
+    savour "sweet"
+    price 19
+}
+
+fare-rule "Haw Jelly on Crust" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "haw-jelly-on-crust" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Haw Jelly on Crust" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hedge Haw" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Hip Syrup Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 19
+    sell-price 3
+}
+
+drink "Hip Syrup Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Hip Syrup Cup" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "hip-syrup-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hip Syrup Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hedge Hip" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Roast Hedge Chestnuts" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Roast Hedge Chestnuts" {
+    savour "grain"
+    price 19
+}
+
+fare-rule "Roast Hedge Chestnuts" {
+    rule "fills-more" amount=3
+}
+
+recipe "roast-hedge-chestnuts" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Hedge Chestnuts" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hedge Chestnut" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Hemp Seed Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Hemp Seed Cakes" {
+    savour "grain"
+    price 19
+}
+
+fare-rule "Hemp Seed Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "hemp-seed-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hemp Seed Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hemp Seed" 1
+    ingredient "Barley" 1
+    servings 2
+}
+
+item "Bank Garlic Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Bank Garlic Broth" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Bank Garlic Broth" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "bank-garlic-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bank Garlic Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bank Garlic" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Wilted Orache" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Wilted Orache" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Wilted Orache" {
+    rule "settles-stomach"
+}
+
+recipe "wilted-orache" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wilted Orache" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lane Orache" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Blossom Mushrooms in Butter" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 19
+    sell-price 3
+}
+
+dish "Blossom Mushrooms in Butter" {
+    savour "greens"
+    price 19
+}
+
+fare-rule "Blossom Mushrooms in Butter" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "blossom-mushrooms-in-butter" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blossom Mushrooms in Butter" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Blossom Mushroom" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Primrose Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 19
+    sell-price 3
+}
+
+drink "Primrose Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Primrose Tea" {
+    rule "eases-homesick"
+}
+
+recipe "primrose-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Primrose Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Primrose" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Hedge Sow" {
+    loves "Cider Apple" does="stops-to-eat"
+    hates "Spring Horseradish" does="enraged"
+    note "A sow comes to the windfall in the grass and will stop where she is for an apple thrown at her feet. Horseradish on the air gets into her snout, and she goes for whatever is nearest."
+}
+
+creature-taste "Bank Badger" {
+    loves "Red Worms" does="stops-to-eat"
+    hates "Sharp Mint" does="driven-off"
+    note "A badger lives on the worms of the bank and stops at the mouth of its sett for a held one as for one it would dig. Mint drives it back down the hole."
+}
+
+creature-taste "Ditch Otter" {
+    loves "Leat Loach" does="stops-to-eat"
+    hates "Ledge Garlic" does="driven-off"
+    note "An otter takes loach from the silt of the ditch and stops in the water for a held one. Garlic in the stream sends it under and away."
+}
+
+creature-taste "Elm Marten" {
+    loves "Eggs" does="leaves-fight"
+    hates "Garden Sage" does="driven-off"
+    note "A marten robs the rookery of eggs and will leave a fight for a held one. Sage on the wind confuses its nose and it goes up the trunk."
+}
+
+creature-taste "Lane Hornet" {
+    loves "Perry Pear" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A hornet drinks the juice of windfall and stops on a pear thrown under its tree. Vinegar is the smell of its own cure, and it goes home."
+}
+
+creature-taste "Elm Cur" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A cur that lives on rabbit will leave a lane for a hare held out to it. Pepper in its nose makes it savage."
+}
+
+creature-taste "Hedger Hob" {
+    loves "Cross Small Cider" does="leaves-fight"
+    hates "Bank Garlic" does="enraged"
+    note "A bowl of cider set at the foot of a hob's length buys a walk past him. The smell of bank garlic drives him to hook at whatever walks the lane."
+}
+
+creature-taste "Carter Hob" {
+    loves "Rough Cider" does="stops-to-eat"
+    hates "Bank Garlic" does="driven-off"
+    note "A carter hob stops his cart for a bowl of cider and does not start it again until he has had it. He will not push the cart through the smell of garlic."
+}
+
+creature-taste "Rubble Boar" {
+    loves "Olive Root" does="stops-to-eat"
+    hates "Juniper Berries" does="driven-off"
+    note "A boar of the stair roots at the olive the wall has grown and stops for a length of it thrown down. The resin of juniper sends it back up the flight."
+}
+
+gift-rule "Primrose" {
+    welcome "sociability" 0
+}
+
+gift-rule "May Lily" {
+    slight "sociability" 0
+}
+
+item "Guelder Jelly" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Guelder Jelly" {
+    savour "sweet"
+}
+
+recipe "guelder-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Guelder Jelly" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Guelder Berry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "May Lily Broth" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "May Lily Broth" {
+    savour "greens"
+}
+
+recipe "may-lily-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "May Lily Broth" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "May Lily" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dog's Mercury Greens" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Dog's Mercury Greens" {
+    savour "greens"
+}
+
+recipe "dog-s-mercury-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dog's Mercury Greens" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dog's Mercury" 1
+    ingredient "Cooking Oil" 1
+    servings 2
+}
+
+item "Fibrecap Fry" {
+    rarity "common"
+    kind "food"
+    buy-price 11
+    sell-price 1
+}
+
+dish "Fibrecap Fry" {
+    savour "greens"
+}
+
+recipe "fibrecap-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fibrecap Fry" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Fibrecap" 1
+    ingredient "Butter" 1
+    servings 2
+}
