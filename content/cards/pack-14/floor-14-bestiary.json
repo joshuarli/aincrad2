@@ -61,10 +61,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "bog-frog-bank-haul",
-            "bog-frog-tongue-lash"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -153,10 +150,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "black-pool-newt-shed-tail",
-            "black-pool-newt-return-bite"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -242,10 +236,7 @@
         {
           "part": "bulb",
           "drop": null,
-          "disables": [
-            "sundew-mat-glue-grip",
-            "sundew-mat-slow-juice"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -329,10 +320,7 @@
         {
           "part": "bulb",
           "drop": null,
-          "disables": [
-            "bladder-weed-bladders-open",
-            "bladder-weed-thread-wrap"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -418,10 +406,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "peat-adder-cold-strike",
-            "peat-adder-slow-snap"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -509,10 +494,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "black-snapper-pool-bite",
-            "black-snapper-shell-ram"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -595,10 +577,7 @@
         {
           "part": "forelegs",
           "drop": null,
-          "disables": [
-            "cutting-crayfish-weapon-claw",
-            "cutting-crayfish-pincer-drive"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -771,10 +750,7 @@
         {
           "part": "torso",
           "drop": null,
-          "disables": [
-            "creel-bearer-creel-swing",
-            "creel-bearer-turf-strike"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -857,10 +833,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "causeway-drowned-draw-under",
-            "causeway-drowned-plank-shove"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1026,10 +999,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "cinder-adder-ash-strike",
-            "cinder-adder-ember-bite"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1117,10 +1087,7 @@
         {
           "part": "head",
           "drop": null,
-          "disables": [
-            "ash-spider-numbing-bite",
-            "ash-spider-web-line"
-          ]
+          "disables": []
         }
       ],
       "drops": [
@@ -1211,13 +1178,7 @@
           {
             "part": "head",
             "drop": "great-snapper-s-beak-hook",
-            "disables": [
-              "the-great-snapper-lip-bite",
-              "the-great-snapper-lip-snap",
-              "the-great-snapper-plank-heave",
-              "the-great-snapper-span-sweep",
-              "the-great-snapper-breathing-rise"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
@@ -1345,17 +1306,7 @@
           {
             "part": "bulb",
             "drop": "great-sundew-s-rosette",
-            "disables": [
-              "the-great-sundew-dew-glaze",
-              "the-great-sundew-leaf-slap",
-              "the-great-sundew-leaf-curl-in",
-              "the-great-sundew-glue-squeeze",
-              "the-great-sundew-mat-sink",
-              "the-great-sundew-floor-pull",
-              "the-great-sundew-glue-sheet",
-              "the-great-sundew-rosette-curl",
-              "the-great-sundew-spent-curl"
-            ]
+            "disables": []
           }
         ],
         "drops": [],
