@@ -200,8 +200,8 @@ Found on one floor only: the Plough Team, the Goad Drover and the Granary Keeper
 Mouse (92); the Bay Hound and the Ride Giant (93); the Label Conk, the Lawn Ring and the Walk Spider (94); the
 Pane Bee and the Putty Termite (95); the Rack Kobold (96); the Roughed Keeper and the Heir Dead (97); the Cage
 Leopard, the Lamp Handler and the Basket Cobra (98); the Lure Falcon (99); and the Door Guard, the Stair Guard and
-the Hall Guard (100). The lineage table of CASTLE.md section 5 should take the floors these hooks stand on, and
-section 7 lists the three rows that change.
+the Hall Guard (100). The lineage table of CASTLE.md section 5 takes the floors these hooks stand on, and
+section 7 lists what the spine's kin column drops.
 
 ## 4. The creatures
 
@@ -608,10 +608,11 @@ plan with severable parts, and the card lane adds the block as a part that is sh
 read by the ox plan as a part on a pair; if the engine's group cannot share a part, the pair is one creature of the
 `ox` plan with a yoke slot and two horn slots, as the Bloom's crowds are one cluster body.
 
-**CASTLE.md section 5 rows to extend** (a request; this lane does not edit section 5): Hobs, add 92; Kobolds, add 91 and 96;
-Giants already read 93; the Crown's other floors are already in the rows they hold. The spine's kin column should add hobs
-to 92 and kobolds to 91 and 96, and should drop the mantis, weasel and frog from 92, the cat and bear of 93, the stone-eaters of 96 and the seal of 99, which
-this page does not write.
+**CASTLE.md section 5 and the spine's kin column** take the lineages of section 3: each floor of 91 to 99 stands in the rows its hooks
+belong to, hobs read 92 and kobolds 91 and 96, and the bull-men and snake-folk rows read 91 where they had waited for the Crown. The
+kin column drops what this page does not write: the mantis, weasel and frog of 92, the cat and bear of 93, the bats and wasps of 95, the
+stone-eaters of 96, the spiders and passers of 97, the crocodile and great bird of 98 and the seal of 99. The statues and keepers row
+takes 100 with the book of floor 100.
 
 ## 8. What the towers show
 
