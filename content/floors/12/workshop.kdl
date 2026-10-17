@@ -98,4 +98,28 @@ world {
         stock "wood"
         worth 108
     }
+
+    key "Deepsett Badger's Right Foreclaw" {
+        from how="boss-part" id="The Deepsett Badger"
+        harvest part="right-digger" state="broken"
+        chance 1000
+    }
+
+    key "Hall Hob's Billhook" {
+        from how="boss-part" id="The Hall Hob"
+        harvest part="right-hand" state="broken"
+        chance 1000
+    }
+
+    key "Hedger Hob's Laying Hook" {
+        from how="drop" id="Hedger Hob"
+        harvest part="right-hand" state="broken"
+        chance 300
+    }
+
+    key "Winter Otter Pelt" {
+        from how="drop" id="Ditch Otter"
+        harvest part="head" state="intact"
+        chance 120
+    }
 }
