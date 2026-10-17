@@ -705,8 +705,8 @@ The Bier Pike	fish	19	safe-raw				Safe raw; no species-specific raw hazard beyon
 Pan Grey Salt	spice	18	safe-raw				Safe raw; analogue: grey sea salt (raked from the foot of the crust with its clay)
 Pan White Salt	spice	18	safe-raw				Safe raw; analogue: white rock salt (the top of the crust)
 Pan Flower Salt	spice	18	safe-raw				Safe raw; analogue: fleur de sel (the film lifted from a calm pan)
-Pan Bitter Crust	spice	18	poisonous-raw	violent-sickness		none	The bitter crust is the white-salt look-alike, the bitter salts of a table that went wrong, and it purges violently however it is cooked.
-Pan Bitter Bloom	spice	18	poisonous-raw	violent-sickness		none	The bitter bloom is the flower-salt look-alike that feathers on the bitter heaps, the same purging salts, and the pot leaves them as they were.
+Pan Bitter Crust	spice	18	poisonous-raw	violent-sickness		none	The bitter salts of a table that went wrong purge violently however they are cooked.
+Pan Bitter Bloom	spice	18	poisonous-raw	violent-sickness		none	The same purging salts as the bitter crust, and the pot leaves them as they were.
 Pan Glasswort	greens	18	safe-raw				Safe raw; analogue: glasswort (marsh samphire)
 Pan Plantain	greens	18	safe-raw				Safe raw; analogue: sea plantain
 Pan Arrow-Grass	greens	18	poisonous-raw	poisoning		none	Arrow-grass holds cyanogenic glycosides that yield cyanide, passes for the plantain until the leaf is crushed, and no cooking drives the poison off.
@@ -714,7 +714,7 @@ Dyke Beet	greens	18	safe-raw				Safe raw; analogue: wild sea beet
 Wich Reed Shoot	greens	18	safe-raw				Safe raw; analogue: young reed shoots
 Crust Nut	grain	18	safe-raw				Safe raw in small amounts; analogue: beechnut
 Horse Cap	mushroom	18	safe-raw				Safe raw; analogue: field mushroom
-Dung Cap	mushroom	18	poisonous-raw	food-poisoned		none	The dung cap is the small brown double of the young horse cap, and heat does not mend what turns the stomach.
+Dung Cap	mushroom	18	poisonous-raw	food-poisoned		none	Heat does not mend what turns the stomach.
 Pan Shrimp	fish	18	dangerous-unless-prepared	food-poisoned		cook-through	Raw brine shrimp carry vibrio and have to be cooked through.
 Dyke Salt Eel	fish	18	safe-raw				Safe raw; analogue: salted eel (the cure has drawn the blood out)
 Notch Minnow	fish	18	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

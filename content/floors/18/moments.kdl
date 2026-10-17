@@ -121,7 +121,7 @@ moment "The draught turns" {
 
 moment "The egg afloat" {
     title "The egg afloat"
-    describe "The jar on the counter of the Egg Room holds one egg riding in brine, trued each morning against the standard of the Tryhouse across the cistern, and a stranger is shown how it rides, a little lower or a little higher with the day's boiling."
+    describe "The jar on the counter of the Egg Room holds one egg riding in brine, trued each morning against the standard of the Tryhouse across the cistern, and a stranger is shown how it rides, a little lower or a little higher with the day's heat."
     location "Garrard's Wich"
     occasion "evening"
     flavour "delight"
@@ -169,7 +169,7 @@ moment "Minnows over the lip" {
 
 moment "Bread dipped on every step" {
     title "Bread dipped on every step"
-    describe "Before light the grocer's hard bread is dipped in a cup on every step along the street, and the whole Wich smells of wet crumb and salt, with a sourness behind it from the floor above."
+    describe "Before light the grocer's hard bread is dipped in a cup on every step along the street, and the whole Wich smells of wet crumb and salt, with the sharp breath of the vinegar crocks behind it."
     location "Garrard's Wich"
     occasion "walk"
     flavour "appetite"
@@ -257,9 +257,9 @@ item "Pitch bead" {
     sell-price 0
 }
 
-moment "A tyre driven on" {
-    title "A tyre driven on"
-    describe "In the lee of the Wall a wheelwright drives an iron tyre onto a wheel with a mallet, going round it four times, and the felloes close with a sound like a door shutting on a house."
+moment "A trace-end re-stitched" {
+    title "A trace-end re-stitched"
+    describe "At the head of the ox fold a carter takes a worn trace-end off the yoke, cuts the frayed leather back to sound, and sews a new loop through it with waxed withy, drawing each stitch tight with a turn round his fist before the team is led out."
     location "Ingram's Dyke"
     occasion "walk"
     flavour "craft"
@@ -267,10 +267,10 @@ moment "A tyre driven on" {
     hours 8 16
     days 42 65535
     notice 350
-    keepsake "Tyre nail"
+    keepsake "Waxed withy end"
 }
 
-item "Tyre nail" {
+item "Waxed withy end" {
     kind "keepsake"
     rarity "common"
     buy-price 0
