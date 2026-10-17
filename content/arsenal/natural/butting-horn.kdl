@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The butting horns, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Short horns carried on a lowered head: a plain butt and no charge.
+    family "butting-horn" {
+        ability "horn-butt"
+    }
+
+    // The head is lowered and brought up under the fighter's ribs.
+    ability "horn-butt" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=16
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt"
+    }
+}
+
+text {
+    term "family" "butting-horn" "butting horns"
+    term "ability" "horn-butt" "butt of the horns"
+    verbs "butting-horn" family="butting-horn" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "butted" "knocked" "nudged"
+        tier 2 "butted" "knocked" "nudged"
+        tier 3 "butted" "knocked" "nudged"
+        finisher "struck down" "felled"
+    }
+}

@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "crust-beetle-mandibles" slot="jaws" natural=#true {
-        weapon family="mandible" power=4 channel="pierce" penetration=140 hands=0
+        weapon family="mandible-grind" power=4 channel="pierce" penetration=140 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "crust-beetle-lime-clamp"
         grants "crust-beetle-shell-ram"

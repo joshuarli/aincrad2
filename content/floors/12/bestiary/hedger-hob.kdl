@@ -47,8 +47,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "hedger-hob-billhook" slot="main-hand" integrity=100 {
-        weapon family="billhook" power=5 channel="slash" penetration=100 hands=1 block=6
+    equipment "hedger-hob-billhook" slot="jaws" natural=#true {
+        weapon family="hedger-billhook" power=5 channel="slash" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
         grants "hedger-hob-bank-hook"
         grants "hedger-hob-stem-cut"
@@ -73,8 +73,9 @@ battle {
         attribute "experience" 13
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
+        natural "hedger-hob-billhook"
         natural "hedger-hob-hide"
-        carries "hedger-hob-billhook"
+        natural "fists"
         ability "advance"
         ability "guard"
     }

@@ -43,8 +43,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "barrow-tallyman-tally" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="mace" power=5 channel="blunt" penetration=80 hands=1 block=6
+    equipment "barrow-tallyman-tally" slot="jaws" natural=#true {
+        weapon family="tallyman-mace" power=5 channel="blunt" penetration=80 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "barrow-tallyman-third-stroke"
         grants "barrow-tallyman-notch-stroke"
@@ -69,8 +69,8 @@ battle {
         attribute "experience" 12
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
+        natural "barrow-tallyman-tally"
         natural "barrow-tallyman-hide"
-        carries "barrow-tallyman-tally"
         ability "advance"
     }
 }

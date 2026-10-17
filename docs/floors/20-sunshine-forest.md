@@ -330,9 +330,8 @@ two phases. In **The Drove Run** he charges at the head of four pigs down the ro
 trunks, the pigs closing his flanks, so that the line is the width of a row and the one place
 out of it is behind a trunk. In **The Wallow**, when he has taken half his hurt, the drove bolts and he backs into the black
 mud pit below the oak, where the footing is gone, and fights standing with the tusks tossing. His
-ears are the tell: they lie flat on the charge and come up on the toss. Breaking the head, where
-the tusks are set, takes everything he fights with out of him and brings the left tusk away
-whole.
+ears are the tell: they lie flat on the charge and come up on the toss. Breaking the left tusk
+brings it away whole; he fights on with the right.
 
 *The false story.* **The Drove First**: that the raid should clear the pigs first so that he
 stands alone. The swineherds take a lone boar so, breaking the drove and leaving him nothing to
@@ -476,10 +475,8 @@ The ring is the pot's base. They went on in the morning and left the table behin
   down the twig mantises of the crown. The Leaf, Bark and Twig Mantises fight on the bite family
   of the Lowlands and only the Cork Mantis on the raptorial one, whose pierce clasp would cut
   where the Bark Mantis only holds.
-- **What the battle pack cannot say.** The tusker body has no tusk to break, so the Black Boar's
-  tusk comes away with his head; the bird body has no tail, so the Goshawk's key is a wing
-  pinion; no status for a swollen limb exists, so the Gall Wasp's egg slows; a hold is a status
-  of fixed length, so cutting a Bark Mantis's elbow does not loosen it. The Black Boar's rage at
+- **What the battle pack cannot say.** The bird body has no tail, so the Goshawk's key is a wing
+  pinion; a hold is a status of fixed length, so cutting a Bark Mantis's elbow does not loosen it. The Black Boar's rage at
   the fall of a pig cannot be tied to a pig, and the false story is read the other way: clearing
   the pigs first costs the raid its strength and buys it nothing.
 - **Against the spine.** None.

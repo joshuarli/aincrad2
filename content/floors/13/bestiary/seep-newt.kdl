@@ -34,8 +34,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "seep-newt-tail" slot="natural" natural=#true {
-        weapon family="tail" power=2 channel="blunt" hands=0
+    equipment "seep-newt-tail" slot="jaws" natural=#true {
+        weapon family="newt-tail" power=2 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "seep-newt-skin-weep"
         grants "seep-newt-hunch"

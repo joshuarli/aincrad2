@@ -11,6 +11,13 @@ world {
 }
 
 battle {
+    status "galled" tags="gall" {
+        duration 240
+        modifier stat="rate" kind="permille" amount=-150 category="gall"
+        modifier stat="accuracy" kind="permille" amount=-100 category="gall"
+        modifier stat="evasion" kind="permille" amount=-100 category="gall"
+    }
+
     cue "gall-wasp-abdomen-curling"
     cue "gall-wasp-spike-sliding-out"
     cue "gall-wasp-bud-trembling"
@@ -24,7 +31,7 @@ battle {
         selector "enemy"
         effect "damage" scale=1350 accuracy=6 channel="pierce" {
             on-hit {
-                effect "apply-status" "slowed" ticks=240
+                effect "apply-status" "galled" ticks=240
             }
         }
         telegraph at=0 cue="gall-wasp-abdomen-curling" specificity=2
@@ -82,6 +89,7 @@ battle {
 }
 
 text {
+    term "status" "galled" "favouring a limb swollen hot and hard"
     term "cue" "gall-wasp-abdomen-curling" "the abdomen curling forward under the body"
     term "cue" "gall-wasp-spike-sliding-out" "a thin spike sliding out of the abdomen"
     term "cue" "gall-wasp-bud-trembling" "a bud on the underside of a bough trembling with no wind"

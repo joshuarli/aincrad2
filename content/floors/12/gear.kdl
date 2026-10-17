@@ -180,7 +180,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "cross-billhook" slot="main-hand" integrity=366 encumbrance=4 mirrors-item="Cross Billhook" {
+    equipment "cross-billhook" slot="main-hand" integrity=366 encumbrance=4 tags="able-to-parry" mirrors-item="Cross Billhook" {
         weapon family="billhook" power=30 channel="slash" penetration=140 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=3
     }

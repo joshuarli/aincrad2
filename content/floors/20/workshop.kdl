@@ -101,7 +101,7 @@ world {
 
     key "Black Boar's Left Tusk" {
         from how="boss-part" id="The Black Boar"
-        harvest part="head" state="broken"
+        harvest part="left-tusk" state="broken"
         chance 1000
     }
 

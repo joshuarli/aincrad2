@@ -1112,7 +1112,7 @@
     ],
     "level": 22,
     "role": "field-boss",
-    "body": "tusker",
+    "body": "boar",
     "bulk": 4800,
     "attributes": {
      "might": 19,
@@ -1160,7 +1160,7 @@
     "weak_to": [],
     "breakable": [
      {
-      "part": "head",
+      "part": "left-tusk",
       "drop": "black-boar-s-left-tusk",
       "disables": []
      }
@@ -1174,7 +1174,7 @@
      "defense": 0
     },
     "lore": "The oldest acorn boar on the floor, black and as long as a cart, who leads the drove that holds Tunstall's Grove at the foot of the Hollow Oak and has stripped the cork there to his own shoulder. He runs with the drove and the drove runs with him.",
-    "tell": "His ears are the tell: they lie flat on the charge and come up on the toss. Break the head and he has nothing left to fight with, and the left tusk comes away whole.",
+    "tell": "His ears are the tell: they lie flat on the charge and come up on the toss. Break the left tusk and it comes away whole; the right is still on him.",
     "verbs": [
      "gored",
      "tossed",
@@ -1896,7 +1896,7 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "slowed",
+     "status": "galled",
      "ticks": 240,
      "on_self": false,
      "chance": 1000

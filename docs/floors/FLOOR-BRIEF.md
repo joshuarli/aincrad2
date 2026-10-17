@@ -63,7 +63,9 @@ Checking `pack-12` alone fails with `unknown location Gorley's Counting Room`, a
 11. **A natural weapon's family also grants its own heavy and area moves**, and under a tag rule the lowest ability id
     wins, so a shared family's heavy comes out before a creature's own signature move. Give a creature its own family
     name, or expect the shared heavy first. The import prints a note for each ordinary creature of a ladder floor
-    whose own move is outranked this way (item 13).
+    whose own move is outranked this way (item 13). The Marches' shared part already holds plain families of one
+    basic move and nothing else (`boar-tusk`, `wing-buffet` and the rest, listed on the stratum page); a creature
+    with a signature move takes one of them, or a family of its own added to the shared part.
 12. **A boss's cadence is its cooldowns.** A heavy that should come after n light moves needs a cooldown of about the
     heavy's total ticks plus (n - 1) light cycles. Work it out for each boss from the move lengths; the book's 'two
     strokes and the third' must be what the numbers do.
@@ -77,7 +79,23 @@ Checking `pack-12` alone fails with `unknown location Gorley's Counting Room`, a
 14. **Review lines for the reviewer:** no sentence shared across codex entries (a five-word-gram duplicate scan is
     fast); do not claim a recipe, use or custom a book does not teach; a hide, not `resists`, carries a weakness; a
     creature's hated taste is not something its own floor is carpeted in.
-
+15. **The workshop's plain-gear models belong to FLA.** Write them in `workshop.kdl` with the other hand files that
+    must build first; FLB adds the keys, recipes and books the words and quests name.
+16. **The sim's judgement test reads the codex.** Each reason an ingredient or fish is not safe must appear verbatim
+    in a codex line of the thing, and an ingredient whose `prepare` is `soak` or `boil` needs that step in every
+    recipe that uses it.
+17. **A dish ingredient cannot be a drink.** A dish that wants wine or cider takes the grape, the apple or the
+    vinegar; the drink itself is its own item.
+18. **A fish key's `from how=fish id=` takes the water's name,** not the fish's.
+19. **The stair chain makes `check-cards` need every pack from 11 up to the floor,** because the stair of each floor
+    starts from the boss room of the one below: `content/cards/marches content/cards/pack-11 ... pack-<n>`.
+20. **Six open zones is the rule.** A place the book names beyond the six zones and the boss room is a hidden room
+    of a zone or a water fished from a nearby town, never a seventh zone; say which in the report.
+21. **Shared lines conflict at merge.** The rows of `docs/ingredient-judgement.tsv` and the lines of
+    `content/rules/battle/work-stalking.kdl` are edited by every floor: append at the end of the line, keep both
+    sides at a conflict, and do not reorder.
+22. **Do not edit `.git/info/exclude`.** It is shared by every worktree; scratch lives under `.work/tmp`, which is
+    already ignored.
 
 ## Deliver
 

@@ -131,7 +131,7 @@
         {
           "id": "hedge-sow-tusks",
           "name": "tusks",
-          "type": "tusk",
+          "type": "boar-tusk",
           "power": 6,
           "channel": "pierce",
           "accuracy": 0,
@@ -330,7 +330,7 @@
         {
           "id": "bank-badger-claws",
           "name": "claws",
-          "type": "claw",
+          "type": "badger-claw",
           "power": 5,
           "channel": "slash",
           "accuracy": 0,
@@ -889,7 +889,7 @@
         {
           "id": "lane-hornet-sting",
           "name": "sting",
-          "type": "sting",
+          "type": "hornet-sting",
           "power": 5,
           "channel": "pierce",
           "accuracy": 4,
@@ -1778,7 +1778,7 @@
         {
           "id": "hedger-hob-billhook",
           "name": "billhook",
-          "type": "billhook",
+          "type": "hedger-billhook",
           "power": 6,
           "channel": "slash",
           "accuracy": 2,
@@ -1969,7 +1969,7 @@
         {
           "id": "carter-hob-handcart",
           "name": "handcart",
-          "type": "slam",
+          "type": "carter-shove",
           "power": 7,
           "channel": "blunt",
           "accuracy": -2,

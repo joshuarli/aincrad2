@@ -1926,7 +1926,7 @@
         {
           "id": "down-ewe-head",
           "name": "head",
-          "type": "slam",
+          "type": "ewe-poll",
           "power": 4,
           "channel": "blunt",
           "accuracy": 0,
@@ -2096,7 +2096,7 @@
         {
           "id": "chalk-ram-horns",
           "name": "horns",
-          "type": "horn",
+          "type": "butting-horn",
           "power": 7,
           "channel": "blunt",
           "accuracy": -4,
@@ -2616,7 +2616,7 @@
         {
           "id": "barrow-shepherd-crook",
           "name": "crook",
-          "type": "staff",
+          "type": "shepherd-crook",
           "power": 6,
           "channel": "blunt",
           "accuracy": 0,
@@ -2701,7 +2701,7 @@
         {
           "id": "barrow-shearer-blades",
           "name": "shear blades",
-          "type": "knife",
+          "type": "shearer-knife",
           "power": 6,
           "channel": "slash",
           "accuracy": 0,
@@ -2785,7 +2785,7 @@
         {
           "id": "barrow-tallyman-tally",
           "name": "tally stick",
-          "type": "mace",
+          "type": "tallyman-mace",
           "power": 6,
           "channel": "blunt",
           "accuracy": 0,

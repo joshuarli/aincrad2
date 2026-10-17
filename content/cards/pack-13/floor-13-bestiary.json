@@ -2151,7 +2151,7 @@
         {
           "id": "fruit-bat-wing",
           "name": "wing",
-          "type": "slam",
+          "type": "wing-buffet",
           "power": 5,
           "channel": "blunt",
           "accuracy": 2,
@@ -2246,7 +2246,7 @@
         {
           "id": "fig-moth-wings",
           "name": "wings",
-          "type": "slam",
+          "type": "wing-buffet",
           "power": 1,
           "channel": "blunt",
           "accuracy": 0,
@@ -2323,7 +2323,7 @@
         {
           "id": "hawk-moth-tongue",
           "name": "tongue",
-          "type": "tongue",
+          "type": "proboscis",
           "power": 5,
           "channel": "blunt",
           "accuracy": 4,
@@ -2406,7 +2406,7 @@
         {
           "id": "windfall-boar-tusks",
           "name": "tusks",
-          "type": "tusk",
+          "type": "boar-tusk",
           "power": 7,
           "channel": "pierce",
           "accuracy": -3,
@@ -2494,7 +2494,7 @@
         {
           "id": "wall-boar-tusks",
           "name": "tusks",
-          "type": "tusk",
+          "type": "boar-tusk",
           "power": 8,
           "channel": "pierce",
           "accuracy": 0,
@@ -2674,7 +2674,7 @@
         {
           "id": "channel-snake-coils",
           "name": "coils",
-          "type": "tail",
+          "type": "snake-coil",
           "power": 6,
           "channel": "blunt",
           "accuracy": 2,
@@ -2924,7 +2924,7 @@
         {
           "id": "seep-newt-tail",
           "name": "tail",
-          "type": "tail",
+          "type": "newt-tail",
           "power": 2,
           "channel": "blunt",
           "accuracy": 0,
