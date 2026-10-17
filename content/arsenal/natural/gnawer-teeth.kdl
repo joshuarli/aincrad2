@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The gnawer teeth, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Chisel teeth of a gnawer that lives in a wall: it pops from a burrow at a fighter's side and is back in it before the answer.
+    family "gnawer-teeth" {
+        ability "burrow-nip"
+        ability "gnawer-teeth-break-off"
+    }
+
+    // A nip at the leg from a hole in the stair wall, and the gnawer already going back in.
+    ability "burrow-nip" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The gnawer pops back into its burrow in the mortar, and the hole is empty.
+    ability "gnawer-teeth-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "gnawer-teeth" "gnawer teeth"
+    term "ability" "burrow-nip" "nip from the burrow"
+    term "ability" "gnawer-teeth-break-off" "back into the burrow"
+    verbs "gnawer-teeth" family="gnawer-teeth" {
+        tier 0 "pricked" "grazed"
+        tier 1 "nipped" "popped up and bit" "snapped at"
+        tier 2 "nipped" "popped up and bit" "snapped at"
+        tier 3 "nipped" "popped up and bit" "snapped at"
+        finisher "ran through" "felled"
+    }
+}

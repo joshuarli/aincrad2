@@ -1,0 +1,42 @@
+// Imported from content cards.
+// The trail wolf fangs, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // Long fangs of a wolf that hunts the edge of a party: one snap at the heel or the flank, and the wolf is back where it came from.
+    family "trail-wolf-fangs" {
+        ability "edge-snap"
+        ability "trail-wolf-fangs-break-off"
+    }
+
+    // A leap from a trunk, a stair or the trail behind onto a fighter at the party's edge, the bite made on the way down.
+    ability "edge-snap" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=2 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=950 accuracy=4 channel="pierce"
+    }
+
+    // The wolf slips back to the trunk top, the turn or the trail it came from and stands there.
+    ability "trail-wolf-fangs-break-off" tags="melee utility pointed natural" {
+        intent "defense"
+        phases startup=3 resolve=1 recovery=12
+        cost stamina=4
+        effect "apply-status" "dodging" ticks=60 who="actor"
+        cooldown 90
+    }
+}
+
+text {
+    term "family" "trail-wolf-fangs" "trail wolf fangs"
+    term "ability" "edge-snap" "snap at the edge of the party"
+    term "ability" "trail-wolf-fangs-break-off" "back to its place"
+    verbs "trail-wolf-fangs" family="trail-wolf-fangs" {
+        tier 0 "pricked" "grazed"
+        tier 1 "snapped at" "took by the heel" "bit"
+        tier 2 "snapped at" "took by the heel" "bit"
+        tier 3 "snapped at" "took by the heel" "bit"
+        finisher "ran through" "felled"
+    }
+}

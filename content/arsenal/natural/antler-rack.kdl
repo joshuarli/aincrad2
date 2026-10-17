@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The antler rack, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A rack of many tines carried low over the water or the lawn: it hooks and nudges, and the sweep or the charge that makes it dangerous is the animal's own.
+    family "antler-rack" {
+        ability "tine-nudge"
+    }
+
+    // The rack turned a hand's breadth so that the outer tines catch whoever is within the reach of the head.
+    ability "tine-nudge" tags="melee basic pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="pierce"
+    }
+}
+
+text {
+    term "family" "antler-rack" "antler rack"
+    term "ability" "tine-nudge" "nudge of the tines"
+    verbs "antler-rack" family="antler-rack" {
+        tier 0 "pricked" "grazed"
+        tier 1 "nudged" "hooked" "swept aside"
+        tier 2 "nudged" "hooked" "swept aside"
+        tier 3 "nudged" "hooked" "swept aside"
+        finisher "ran through" "felled"
+    }
+}

@@ -5,8 +5,8 @@ what is on it, which creature fills which role, and what the stratum asks of the
 arsenal and rules before any floor is written. [SPINE.md](SPINE.md) is law for the water,
 what falls, the sound, the edge, the day of the year, the traces and the tower rows; this
 page repeats them only where a roster or a trade depends on them. A floor book that departs
-from either says so at its end. Nothing here is built, and floors 31 to 40 stay out of
-`content/pack.kdl`. Levels and money are those of [LADDER.md](../LADDER.md): new levels 35 to
+from either says so at its end. The shared pieces of section 7 are built and imported; no floor is, and
+floors 31 to 40 stay out of `content/pack.kdl`. Levels and money are those of [LADDER.md](../LADDER.md): new levels 35 to
 36 on floor 31, rising to 46 to 47 on floor 40.
 
 ## 1. The stratum in one view
@@ -625,65 +625,357 @@ metal here.
 
 ## 7. Shared pieces the stratum needs
 
-The Marches sketch (floors 11 to 20) and the Lakes and North sketch (21 to 30) have already
-asked for pieces this stratum needs, so reuse comes first, and what this page adds is short.
-Items marked † are asked there and are not yet built; if either sketch changes, ask the
-integrator.
+The cards for these pieces are written and imported. `content/cards/deep-woods/shared.json` holds the spore
+weapon, the held-under status and the fungus body plan, and `shared-families-31.json` to `-40.json` hold the
+plain weapon families the 120 creatures share, in the file of the floor where each first appears (floors 37
+and 38 add none). A floor's cards name them by id, and check with `a2-cards check-cards content/cards/marches
+content/cards/lakes content/cards/deep-woods content/cards/pack-<n> --world content --battle content`: the
+Deep Woods' cards name statuses the Marches and the Lakes define, so their shared directories go in too, as
+for any floor pack. Reuse comes first: everything not listed here is met by an id that exists, in
+`content/arsenal/` (held weapon types), `content/arsenal/natural/` (natural weapons), the statuses of
+`content/rules/statuses/` and `content/rules/battle/statuses.kdl`, the doctrines of
+`content/rules/battle/doctrines.kdl` and the body plans of `body-plans.kdl`, `bodies.kdl` and
+`body-plans/`. The pieces the Marches and the Lakes sketches asked for are all built, so nothing in the
+reuse list below is a dagger any more.
 
-**Reuse first**, by id as found in `content/` or asked in those sketches:
+### Player weapon types (none)
 
-- Weapon types: nothing new. The parkers of 39 hunt with the **bow** † (Lakes, 21); the pole of
-  the ferrymen of 31 and the boat-builders of 38 is the **harpoon** † (Lakes, 23) or the
-  **loop-pole** † (Lakes, 28), one taking a limb and the other a rider; the **sling** † (26) is
-  a porter's weapon on 32. Met by an existing type: curved-sword (the splitters' machete, sold at
-  Underfern), hand-axe and greataxe (the splitting axes), spear, staff (the guide's pole),
-  knife, hammer (the splitters' maul), war-pick (the pit climbers' pick). The **billhook** † (Marches, 12) is
-  the path-keepers' hook on 36 and the splitters' brush hook on 33.
-- Natural families: horn (the rack, antler and ram: a rack is the `horns` slot of the `ox`
-  plan), bite, claw, tusk, sting, tail, lash, slam, beak, mandible, wolf-jaws; **hoof** † (the
-  kick of moose, hinds and goats), **wing** † (the buffet of the rooks, swifts and crows),
-  **sucker** † (the leeches, and the Tie Worm), **thrown stone** † (the apes' cones and limbs,
-  the Dart Snail's tooth at range and the Stone Dropper's stones), **tongue** † (the frogs).
-- Statuses: pinned, constricted, netted, hamstrung, armor-cracked, off-balance, dazed, stunned,
-  poisoned, bleeding, slowed, taunted, berserk, winded, disarmed, shaken, smoke-blind;
-  **bogged** † (the silt and channels of 31, the Quake Mat, the Hull Gator; the Marches' sketch
-  already names the swamp of 38), **dust-choked** † (the Veil Moth, the Giant Puffball, the
-  Shelf Conk), **soaked** † (the braids of 31 and the swamp), **fly-bitten** † (the Fern Fly and
-  the Marsh Fly).
-- Body plans: quadruped (wolves, deer, goats, bears and cats as the Lakes sketch reuses it),
-  **tailed-quadruped** † (Glutton, Bar Otter), ox (moose, racks as horns), tusker, giant (apes),
-  bird, bat, insect (moths, beetles, centipedes), spider, serpent (leeches, vipers, pythons),
-  turtle (crabs, snails, turtles), lizard (gators), plant (treants and the hunting plants),
-  flowering-plant, **amphibian** † (frogs and newts) and **swarm** † (the flies, swifts, roosts).
-- Doctrines: wolf-pack (Channel Wolf, Herd Wolf), mob (Pit Ape, Pannage Pig), captain and
-  support (the Lookout Ape rallies), opportunist, cautious, bold, vanguard; **lurk** † (Willow
-  Bear, Moss Frog, Gully Viper, Frond Scorpion, Sump Crab, Sunpatch Viper, Wall Viper, Moss
-  Gator, Quake Mat, False Rope, Cliff Pitcher); **warden** † (Pool Bear, Moose Dam, Path
-  Spider, Thicket Coil, Pillar Goat); **harry** † (Bar Otter, Fan Eagle, Torrent Frog, Glass Frog,
-  Cushion Spider, Tail Wolf, Windfall Wolf, Edge Eagle); **thrower** † (Cedar Ape, Cone Ape,
-  Shaft Weaver, Dart Snail, Stone Dropper); **herd** † (Braid Moose, Hind, Park Stag);
-  **carrion** † (Wrack Raven).
+The sketch asked for none and none is written. The parkers of 39 hunt with the bow, the ferrymen of 31 and
+the boat-builders of 38 with the harpoon or the loop-pole, the porters of 32 with the sling, the splitters
+with the curved-sword, hand-axe, greataxe, hammer and billhook, the guides with the staff and the pit
+climbers with the war-pick; all are held types that exist. No aptitude trait is added, for the reason the
+Lakes gave: a new aptitude changes who is dealt what on floors 1 to 10. `traits.kdl` is untouched.
 
-**New**, each with the floor it first appears on:
+### Natural weapons (1 shared, 18 plain)
 
-| Kind | Id | First | What it does | Why the stratum needs it |
+| Family | First | Moves, by the kind a doctrine asks for |
+|---|---|---|
+| spore | 34 | `spore-puff` basic (dust-choked, 500 permille); `spore-jet` heavy (armor-cracked); `spore-cloud` area (dust-choked) |
+
+`spore` is for the boss of 34 and the fungus bosses of later strata, whose phase doctrines name their moves by
+id. It carries a heavy and an area move, so under a tag rule it would outrank a creature's own, and no
+ordinary creature uses it: the six fungi of 33 and 34 use `fungus-puff`, which is its basic blow alone.
+The stock horn, hoof, wing, sucker, thrown-stone, tongue, beak, slam, tail and mandible families stay available to
+this stratum's bosses as they were to the Lakes': their phase doctrines name their moves by id, so a heavy or
+area move in the family outranks nothing there. The 18 plain families are below, in the section on creature
+families.
+
+### Statuses (1, written)
+
+| Status | Modifiers | Ticks | Tags | Applied by |
 |---|---|---|---|---|
-| Natural weapon | spore | 34 | A short cone of spore from a bracket or a cap, which fogs a fighter's breath (dust-choked) and, on a hard hit, leaves rot in the wound (armor-cracked) | The five fungi of 34, and the fungus of floor 94 later. Nothing else attacks by releasing something that is rooted; `breath` is fire |
-| Status | held-under | 38 | Dragged beneath and kept there: stamina drains each tick and the bearer cannot act until the holder is staggered, hurt past a share of its vitality or killed | Drowner Python, Old Stump and Orrigan; again in the drowned city of 63 and the tidal jungle of 73. Pinned does not drain and ends by time, and a fighter held under is freed by a friend's blow and not by a clock |
-| Body plan | fungus | 34 | Cap, stem and root-cord parts with no blood, a severable bracket or stalk and a spore slot | Five fungi and the boss of 34, and the arboretum of 94. A plant has leaves and roots and nothing that releases; the flowering-plant's vines reach |
+| held-under | wind -700, evasion -500, guard -400, fleet -600; a drain of 12 every 20 ticks; control, immunity 120 | 100 | restraint, wet, drowning | Drowner Python, Old Stump, Orrigan, by the floor lanes' own moves |
 
-Three things the card step should check before it relies on this list. First, the two earlier
-sketches ask for the same piece under two ids three times: the doctrine **lurk** (Marches) and
-**lurker** (Lakes), the tongue as a new natural family (Marches) and as `lash` (Lakes), and
-the body plan **amphibian** (Marches) and **frog** (Lakes). This page writes the first id of
-each and does not choose. Second, the Lakes sketch reuses `quadruped` for bears and cats, whose
-weapon is the claw; the plan has no `claws` slot (the turtle's forelegs have one), so a bear or
-cat plan is the fix if the claw cannot mount on the quadruped's `legs`, and that fix is shared
-with floors 23, 26, 29 and 31 to 32. Third, the Lakes' `warden` fits a Pool Bear because it
-"fights only inside its ground": the pool is the ground.
+The importer writes a status file only when a move applies it, so `rules/statuses/held-under.kdl` appears with the
+first move of floor 38 that names it; until then the card sits in `shared.json` and `check-cards` accepts it.
+Everything else the sketch names is met by a status that exists: `bogged`, `dust-choked`, `soaked`,
+`fly-bitten`, `pinned`, `constricted`, `netted`, `hamstrung`, `armor-cracked`, `off-balance`, `dazed`,
+`stunned`, `poisoned`, `bleeding`, `slowed`, `taunted`, `berserk`, `winded`, `disarmed`, `shaken`,
+`smoke-blind`.
 
-No ranged weapon type is asked here that the Lakes sketch has not asked, and a bark-cloth
-shield is not a weapon type.
+### Body plans (1, written)
+
+| Plan | First | What it does and why |
+|---|---|---|
+| fungus | 34 | `stem` (vital, torso), a severable `cap` (vital, head, sense: it carries every weapon the import mounts on a head, so a cap knocked off stops the spore) and two severable `left-cord` and `right-cord` (legs: they carry a `claw` weapon, so the bootlace's grip) |
+
+Reused as the sketch listed them: `quadruped` (bears, cats, wolves, hounds, deer, goats), `tailed-quadruped`
+(Glutton, Bar Otter), `ox` (moose, stag, hinds, rams), `tusker` and the Marches' `boar` (boars), `giant`
+(apes), `bird`, `bat`, `insect` (moths, beetles, centipedes), `spider`, `serpent` (leeches, vipers, pythons),
+`turtle` (crabs, snails, turtles), `lizard` (gators), `plant` (treants and the hunting plants),
+`flowering-plant`, the Marches' `amphibian` (frogs) and `swarm` (the flies, swifts, roosts). The three
+sketch ambiguities are settled by what exists: the doctrine is `lurk`, the tongue is the Marches' `tongue`
+and the plan is `amphibian`.
+
+### Doctrines (none new)
+
+`lurk`, `herd`, `carrion`, `warden`, `harry` and `thrower` are all built. No doctrine word is missing. Which
+doctrine fights which role here, and the kinds of move it can reach (a creature's own moves are written to be
+reached):
+
+| Role | Doctrine | Fires |
+|---|---|---|
+| ambusher, lurker, trap, snare, bait, grappler, coiler | `lurk` | heavy, area, skill, basic |
+| warden, guardian, holder, caller, wall, regrower | `warden` | heavy, area (two or more in reach), skill, basic |
+| harrier, slipper, stooper, dropper, flanker | `harry` | utility (the family's break-off), heavy, skill; basic after a quiet spell |
+| thrower, turret, shooter | `thrower` | heavy, skill, basic; closes only when the tide is 25 or more |
+| herd animal | `herd` | skill, basic; heavy only alone or cornered |
+| pack | `wolf-pack` | basic only |
+| swarm, bruiser, holdout | `mob` | heavy, basic |
+| finisher | `carrion` | heavy, skill, basic once the tide is up |
+| drainer, heat reader | `skilled` | skill above 60% stamina, basic |
+| opener | `bold` | basic; skill below 40% vitality |
+
+The sketch named a doctrine for only some of the roster; the table settles the rest. It departs from the sketch
+in one place, so that a creature's signature move is reached: the Lookout Ape is a `warden`, not a `captain`,
+because `captain` fires basic only and the ape's call, a skill that brings the troop in, would never come out. Two
+choices are the table's own: the Heat Viper is `skilled` and not `lurk` because it hunts the dark and advances,
+and the Ridge Cat is `bold` because once it has rushed it comes on until it is dead. A creature of `wolf-pack`
+fires only its basic blow, so the Channel Wolf's snap, which puts a fighter in the water, carries `soaked`, and
+the packs of 35 and 39 (the Glade Wolf, the Kennel Hound, the Herd Wolf) do their work in numbers.
+
+### What a card cannot say yet
+
+Each is a change to the card importer (`crates/cards/src/`) or the engine, not to content, and none is made here.
+The first two are the Lakes' and are not repeated in full.
+
+- **A creature's reach and `far`.** The thrown and long-reached blows of this stratum (the Cedar and Cone
+  Apes' limbs, the Dart Snail's tooth, the Shaft Weaver's bead, the Gap Weaver's thread, the Stone Dropper's
+  stones, the Edge Eagle's strike from the air) cannot select at `close` until the importer writes a
+  creature weapon's `reach`. `thrower` waits for the party to come to its band until it does.
+- **A step back.** No species holds `withdraw`, so a harrier's break-off is a dodging stance; the Fan Eagle's
+  "out of reach for a long count" is that stance and its cooldown.
+- **A hold that ends on a blow to the holder.** The Drowner Python, Old Stump and Orrigan hold a bearer under
+  until the holder is staggered or hurt past a share of its vitality. A status ends by time. `held-under` is a
+  control status of 100 ticks with a drain and a long immunity, so a friend who cannot free the bearer in time
+  loses him to the clock; a floor that wants the release must make the holder's stagger part of its fight and
+  say so in the book. There is also no stamina drain per tick, only vitality (12 every 20 ticks) and the wind
+  penalty.
+- **A status that changes whom an enemy picks.** Glowrot's glow, the Carrion Horn's smell and the Stake
+  Hound's tow cannot be written; the nearest is `taunted` on the bearer, which a floor lane must test.
+- **A condition on the bearer's act.** The Pale Frog striking only at the last sound, the Glass Frog being
+  unaimed until it strikes, and the Standing Cedar freezing while watched have no card condition; they are
+  the shape of a move's tells and cooldown, and the book says what each looks like.
+- **Terrain.** Bogged in running water only, the Hull Gator not following onto dry ground, and the ledge
+  edge that the Ledge Ram's butt carries a fighter off are places and not conditions; a floor lane writes
+  each as the status a move applies and says the rest in the book.
+
+### Blockers
+
+1. **The battle pack numbers weapon families with a `u8`** (`define_id!(FamilyId(u8))`,
+   `crates/battle/src/ids.rs`). The tree had 179 after the Lakes. A family of its own for each of the 120
+   creatures would be 300, and the import fails: `arsenal/natural/track-raven-bill.kdl:32: duplicate term`,
+   at `crates/cardinal/src/battle/text.rs:383`, where the id wraps and repeats. The 120 creatures therefore
+   share 18 new plain families and 16 that exist (below), which leaves **58** of 256 for floors 41 to 100
+   (about 720 creatures). The stratums after this one cannot give each creature a family either, and will
+   share as this one does or need `FamilyId` widened to `u16` first (in `ids.rs` and the places that build
+   it from a `u8`; `text.rs` already widens it). That is an engine change and is not made here. A shared plain
+   family loses a creature's own verbs for its basic blow and keeps everything that matters for the fight:
+   it carries no heavy, area or skill move, so it outranks nothing under any doctrine.
+2. **A creature's reach**, as above: five throwers wait for the party until the importer writes it.
+
+### Creature weapon families
+
+A family that carries a heavy, area or skill move outranks a creature's own move of that kind under any
+doctrine that asks for the kind, so every ordinary creature has a family whose only moves are one basic blow
+and, for a harrier, a break-off (a `utility` technique that puts a dodging stance on its user for 60 ticks, with
+a cooldown of 90), or the stock `bite`, whose other move is a parting snap no doctrine asks for. A creature's own
+moves are therefore never of kind basic, and a creature of a basic-only doctrine (`wolf-pack`) has its signature in
+the family's blow or accepts that it is seen only in the codex. The break-off is on every family used by a
+`harry` creature; a creature of another doctrine that shares such a family never throws it.
+
+The 18 new families, in the file of the floor where each first appears:
+
+| Family | First | Channel | Basic blow | Break-off | Used by |
+|---|---|---|---|---|---|
+| `antler-rack` | 31 | pierce | nudge of the tines | no | Braid Moose, Park Stag |
+| `bar-otter-teeth` | 31 | pierce | nip from the channel | yes | Bar Otter |
+| `bat-fangs` | 31 | pierce | bite from the dark | yes | Roof Bat, Cloud Bat, Hollow Bat, Tunnel Bat, Draught Bat, Pit Bat, Ravine Bat |
+| `bear-paws` | 31 | slash | swat of the forepaw | no | Willow Bear, Pool Bear |
+| `channel-wolf-fangs` | 31 | pierce | snap at the channel's edge (soaked) | no | Channel Wolf |
+| `deer-hooves` | 31 | blunt | kick of the forehoof | no | Moose Dam, Mud Roe, Hind |
+| `frog-strike` | 31 | blunt | strike from the perch | yes | Wallmoss Frog, Moss Frog, Cup Frog, Glass Frog, Torrent Frog, Pale Frog, Puddle Bullfrog, Black Bullfrog |
+| `harrier-talons` | 31 | pierce | stooping grip | yes | Fan Eagle, Edge Eagle, Smoke Hawk |
+| `ape-fists` | 32 | blunt | grab and cuff | no | Pack Walker, Lookout Ape, Elder Ape, Pit Ape, Rope Ape |
+| `spider-fangs` | 32 | pierce | bite from the web | yes | Dew Spider, Cushion Spider, Catch Spider, Glade Weaver, Lane Spider, Sheet Spider, Path Spider, Shaft Weaver, Gap Weaver, Rope Spider |
+| `fungus-puff` | 33 | blunt | puff of spore from the cap (dust-choked) | no | Beam Conk, Shelf Conk, Giant Puffball, Carrion Horn, Black Bootlace, Glowrot |
+| `thrown-limb` | 34 | blunt | limb thrown from the bough | no | Cone Ape, Cedar Ape |
+| `trail-wolf-fangs` | 34 | pierce | snap at the edge of the party | yes | Windfall Wolf, Stair Wolf, Tail Wolf |
+| `treant-limbs` | 35 | blunt | swing of the limb | no | Standing Cedar, Nurse Log, Sapling Pollard, Hollow Pollard, Knuckle Oak |
+| `plant-lash` | 36 | blunt | lash of the stem | no | Leaf Roller, False Rope, Cliff Pitcher, Quake Mat, Mallet Reed |
+| `snail-foot` | 36 | blunt | rasp of the foot | no | Landing Snail, Pavement Snail, Dart Snail |
+| `crow-bill` | 39 | pierce | peck and snatch | yes | Basket Crow, Rope Crow |
+| `gnawer-teeth` | 40 | pierce | nip from the burrow | yes | Wall Gnawer |
+
+Reused as they are: `bite`, `boar-tusk`, `wing-buffet`, `snake-coil`, `pecking-beak`, `mandible-grind` and
+`butting-horn` (the Marches), and `leech-sucker`, `fly-bites`, `moth-wing-dust`, `cat-claws`, `scorpion-sting`,
+`centipede-jaws`, `crayfish-claws`, `terrapin-head` and `owl-talons` (the Lakes).
+
+**Floor 31: Farbank**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Willow Bear | ambusher | lurk | `bear-paws` | swat of the forepaw |
+| Pool Bear | warden | warden | `bear-paws` | swat of the forepaw |
+| Braid Moose | sweeper | herd | `antler-rack` | nudge of the tines |
+| Moose Dam | guardian | warden | `deer-hooves` | kick of the forehoof |
+| Channel Wolf | splitter | wolf-pack | `channel-wolf-fangs` | snap at the channel's edge (soaked) |
+| Stake Hound | dragger | warden | `bite` | bite |
+| Glutton | holdout | mob | `bite` | bite |
+| Bar Otter | slipper | harry | `bar-otter-teeth` | nip from the channel; break-off |
+| Fan Eagle | stooper | harry | `harrier-talons` | stooping grip; break-off |
+| Wrack Raven | finisher | carrion | `pecking-beak` | peck of the beak |
+| Wallmoss Frog | stray pinner | lurk | `frog-strike` | strike from the perch; break-off |
+| Roof Bat | stray dropper | harry | `bat-fangs` | bite from the dark; break-off |
+
+**Floor 32: Skyless**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Moss Frog | lurker | lurk | `frog-strike` | strike from the perch; break-off |
+| Cup Frog | poisoner | warden | `frog-strike` | strike from the perch; break-off |
+| Glass Frog | unseen striker | harry | `frog-strike` | strike from the perch; break-off |
+| Cloud Bat | dropper | harry | `bat-fangs` | bite from the dark; break-off |
+| Veil Moth | blinder | mob | `moth-wing-dust` | dust beat (smoke-blind) |
+| Dew Spider | screen | harry | `spider-fangs` | bite from the web; break-off |
+| Cushion Spider | feinter | harry | `spider-fangs` | bite from the web; break-off |
+| Mossback Cat | pouncer | lurk | `cat-claws` | claw from the ledge |
+| Ridge Cat | rusher | bold | `cat-claws` | claw from the ledge |
+| Pack Walker | false guide | warden | `ape-fists` | grab and cuff |
+| Step Leech | stray latcher | lurk | `leech-sucker` | leech cling (bleeding) |
+| Clay Centipede | stray flanker | harry | `centipede-jaws` | bite from the hole; break-off |
+
+**Floor 33: Underfern**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Drop Leech | drainer | skilled | `leech-sucker` | leech cling (bleeding) |
+| Stream Leech | bank | mob | `leech-sucker` | leech cling (bleeding) |
+| Fern Fly | wearer | mob | `fly-bites` | bite of the cloud (fly-bitten) |
+| Gully Viper | biter | lurk | `bite` | bite |
+| Frond Constrictor | coiler | lurk | `snake-coil` | slap of the coil |
+| Torrent Frog | leaper | harry | `frog-strike` | strike from the perch; break-off |
+| Splinter Centipede | flanker | harry | `centipede-jaws` | bite from the hole; break-off |
+| Frond Scorpion | stinger | lurk | `scorpion-sting` | sting from the dust |
+| Timber Beetle | plate | mob | `mandible-grind` | nip of the mandibles |
+| Catch Spider | trapper | lurk | `spider-fangs` | bite from the web; break-off |
+| Beam Conk | stray jetter | lurk | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Beam Borer | stray breaker | lurk | `mandible-grind` | nip of the mandibles |
+
+**Floor 34: Sunless**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Shelf Conk | turret | thrower | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Giant Puffball | trap | lurk | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Carrion Horn | lure | warden | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Black Bootlace | snare | lurk | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Glowrot | marker | lurk | `fungus-puff` | puff of spore from the cap (dust-choked) |
+| Log Borer | burster | lurk | `mandible-grind` | nip of the mandibles |
+| Dead-Wood Tusker | charger | mob | `boar-tusk` | gore with the tusks |
+| Truffle Boar | rooter | mob | `boar-tusk` | gore with the tusks |
+| Windfall Wolf | high ground | harry | `trail-wolf-fangs` | snap at the edge of the party; break-off |
+| Hollow Bat | circler | harry | `bat-fangs` | bite from the dark; break-off |
+| Cone Ape | stray thrower | thrower | `thrown-limb` | limb thrown from the bough |
+| Stair Wolf | stray straggler-taker | harry | `trail-wolf-fangs` | snap at the edge of the party; break-off |
+
+**Floor 35: Forest of Wandering**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Cedar Ape | thrower | thrower | `thrown-limb` | limb thrown from the bough |
+| Lookout Ape | caller | warden | `ape-fists` | grab and cuff |
+| Elder Ape | club | warden | `ape-fists` | grab and cuff |
+| Glade Wolf | ring | wolf-pack | `bite` | bite |
+| Tail Wolf | follower | harry | `trail-wolf-fangs` | snap at the edge of the party; break-off |
+| Glade Weaver | netter | lurk | `spider-fangs` | bite from the web; break-off |
+| Standing Cedar | freezer | warden | `treant-limbs` | swing of the limb |
+| Nurse Log | pinner | warden | `treant-limbs` | swing of the limb |
+| Crier | lure | warden | `pecking-beak` | peck of the beak |
+| Tie Worm | gripper | lurk | `bite` | bite |
+| Lane Spider | stray netter | lurk | `spider-fangs` | bite from the web; break-off |
+| Leaf Adder | stray striker | lurk | `bite` | bite |
+
+**Floor 36: Blindpath**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Thicket Moth | nuisance | mob | `wing-buffet` | flap of the wings |
+| Leaf Roller | thorn | warden | `plant-lash` | lash of the stem |
+| Tunnel Bat | liner | harry | `bat-fangs` | bite from the dark; break-off |
+| Shriek Moth | shrieker | lurk | `wing-buffet` | flap of the wings |
+| Sheet Spider | blocker | lurk | `spider-fangs` | bite from the web; break-off |
+| Path Spider | runner | warden | `spider-fangs` | bite from the web; break-off |
+| Sunpatch Viper | sentry | lurk | `bite` | bite |
+| Wall Viper | wall striker | lurk | `bite` | bite |
+| Heat Viper | heat reader | skilled | `bite` | bite |
+| Thicket Coil | plug | warden | `snake-coil` | slap of the coil |
+| Landing Snail | stray wall | warden | `snail-foot` | rasp of the foot |
+| Draught Bat | stray rider | harry | `bat-fangs` | bite from the dark; break-off |
+
+**Floor 37: Farrim**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pit Bat | column | mob | `bat-fangs` | bite from the dark; break-off |
+| Pit Ape | mob | mob | `ape-fists` | grab and cuff |
+| Rope Ape | ladder taker | warden | `ape-fists` | grab and cuff |
+| Sump Crab | crusher | lurk | `crayfish-claws` | closing pincer |
+| Pavement Snail | wall | warden | `snail-foot` | rasp of the foot |
+| Dart Snail | shooter | thrower | `snail-foot` | rasp of the foot |
+| Shaft Weaver | bead thrower | thrower | `spider-fangs` | bite from the web; break-off |
+| Pale Frog | listener | lurk | `frog-strike` | strike from the perch; break-off |
+| False Rope | rope bait | lurk | `plant-lash` | lash of the stem |
+| Cliff Pitcher | water bait | lurk | `plant-lash` | lash of the stem |
+| Puddle Leech | stray latcher | lurk | `leech-sucker` | leech cling (bleeding) |
+| Puddle Bullfrog | stray bellower | bold | `frog-strike` | strike from the perch; break-off |
+
+**Floor 38: Bottomless**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Moss Gator | lunger | lurk | `bite` | bite |
+| Hull Gator | capsizer | warden | `bite` | bite |
+| Whitemouth | warner | lurk | `bite` | bite |
+| Drowner Python | drowner | lurk | `snake-coil` | slap of the coil |
+| Stump Turtle | snapper | warden | `terrapin-head` | head from under the shell |
+| Hull Leech | waiter | lurk | `leech-sucker` | leech cling (bleeding) |
+| Marsh Fly | fever cloud | mob | `fly-bites` | bite of the cloud (fly-bitten) |
+| Black Bullfrog | bellower | warden | `frog-strike` | strike from the perch; break-off |
+| Quake Mat | ground bait | lurk | `plant-lash` | lash of the stem |
+| Mallet Reed | sound bait | lurk | `plant-lash` | lash of the stem |
+| Mud Roe | stray bolter | herd | `deer-hooves` | kick of the forehoof |
+| Sapling Pollard | stray regrower | warden | `treant-limbs` | swing of the limb |
+
+**Floor 39: Nolfret**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Park Stag | rutter | herd | `antler-rack` | nudge of the tines |
+| Hind | stampede | herd | `deer-hooves` | kick of the forehoof |
+| Kennel Hound | bayer | wolf-pack | `bite` | bite |
+| Herd Wolf | weakest-taker | wolf-pack | `bite` | bite |
+| Bracken Boar | absorber | mob | `boar-tusk` | gore with the tusks |
+| Pannage Pig | line charger | mob | `boar-tusk` | gore with the tusks |
+| Hollow Pollard | swallower | lurk | `treant-limbs` | swing of the limb |
+| Knuckle Oak | regrower | warden | `treant-limbs` | swing of the limb |
+| Park Rook | mobber | mob | `pecking-beak` | peck of the beak |
+| Tawny Owl | silent striker | lurk | `owl-talons` | silent strike; break-off |
+| Stair Goat | stray holder | warden | `butting-horn` | butt of the horns |
+| Basket Crow | stray thief | harry | `crow-bill` | peck and snatch; break-off |
+
+**Floor 40: Jaileum**
+
+| Creature | Role | Doctrine | Family | Basic blow |
+|---|---|---|---|---|
+| Pillar Goat | holder | warden | `butting-horn` | butt of the horns |
+| Ledge Ram | shover | mob | `butting-horn` | butt of the horns |
+| Salt Goat | salt follower | herd | `butting-horn` | butt of the horns |
+| Edge Eagle | eye striker | harry | `harrier-talons` | stooping grip; break-off |
+| Keep Swift | cloud | mob | `wing-buffet` | flap of the wings |
+| Rope Crow | thief | harry | `crow-bill` | peck and snatch; break-off |
+| Ravine Bat | under striker | harry | `bat-fangs` | bite from the dark; break-off |
+| Bast Moth | unpicker | mob | `mandible-grind` | nip of the mandibles |
+| Gap Weaver | hauler | lurk | `spider-fangs` | bite from the web; break-off |
+| Rope Spider | rope runner | harry | `spider-fangs` | bite from the web; break-off |
+| Wall Gnawer | stray popper | harry | `gnawer-teeth` | nip from the burrow; break-off |
+| Smoke Hawk | stray diver | harry | `harrier-talons` | stooping grip; break-off |
+
+### Bosses and the part a weapon rides
+
+The import grants all of a creature's own moves through its first natural weapon, so breaking the part that
+weapon rides removes every one of them and breaking any other part removes none. Field boss and floor boss ride
+stock families, because their phase doctrines name their moves by id and nothing outranks them; where a
+natural weapon of each type rides, by body plan, is the Lakes' table, with this stratum's one addition:
+
+| Body plan | `horn` | `tail` | `claw` | `slam` | any other |
+|---|---|---|---|---|---|
+| fungus | none | none | left-cord | stem | cap |
+
+A bear's, a cat's and a moose's plain family is an "any other" weapon and rides the head of a `quadruped` and
+the head of an `ox`; the `bear-paws` of the Willow Bear and the Pool Bear do not ride a forepaw, so the books say
+only what breaking the head does to a creature that fights with paws. Hurrod's and Old Mossback's forepaws carry a
+weapon only on a `tailed-quadruped` (the left foreleg), as the Lakes' table says.
 
 ## 8. What the towers show
 
@@ -730,6 +1022,11 @@ For the floor-book lanes.
   one flower, the light at the edge, the night, the unnamed things, the departures in its own
   words and where each tower stands.
 - **Checks.** `mdtool check --untracked docs/floors/31-40-stratum.md`; no `cargo`.
+- **Weapon families.** A floor lane names its creatures' weapon families from the tables of section 7 and adds
+  none: the battle pack holds 256 weapon families and 198 are used, so a floor that needs a blow the shared
+  families lack writes it as the creature's own move, of the kind its doctrine fires. Pass
+  `content/cards/marches`, `content/cards/lakes` and `content/cards/deep-woods` to `check-cards` before the
+  floor's own pack.
 - **Beyond the spine's kin list.** Each floor's kin column lists the spine's lineages for its
   ten own creatures; the two strays belong to the floor above's lineages and are marked t.
   The land snails of floor 37 have no lineage in the spine or in CASTLE.md section 5, and are

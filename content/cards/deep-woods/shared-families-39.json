@@ -1,0 +1,8 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "crow-bill", "name": "crow bill", "plural": "crow bill", "hands": 1, "reach": "short", "channels": ["pierce"], "identity": "A crow's heavy bill, quick at a hand, a rope end or a laid-down weapon: it pecks, snatches and takes to the air.", "basic_move": "snatching-peck", "moves": ["snatching-peck", "crow-bill-break-off"], "first_floor": 39},
+    {"card": "move", "id": "snatching-peck", "name": "peck and snatch", "known_as": null, "user": "crow-bill", "kind": "basic", "channel": "pierce", "damage": 950, "accuracy": 4, "startup": 8, "active": 2, "recovery": 14, "stamina": 5, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["pecked", "snatched at", "tore at"], "description": "A peck at the knuckles and a grab at whatever lies beside the hand."},
+    {"card": "move", "id": "crow-bill-break-off", "name": "up out of reach", "known_as": null, "user": "crow-bill", "kind": "utility", "channel": null, "damage": 0, "accuracy": 0, "startup": 3, "active": 1, "recovery": 12, "stamina": 4, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "dodging", "ticks": 60, "on_self": true, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": [], "description": "The crow flaps up to a rope or a rail out of reach of any blow."}
+  ]
+}

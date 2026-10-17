@@ -1,0 +1,8 @@
+{
+  "part": "shared",
+  "cards": [
+    {"card": "weapon-type", "id": "gnawer-teeth", "name": "gnawer teeth", "plural": "gnawer teeth", "hands": 1, "reach": "short", "channels": ["pierce"], "identity": "Chisel teeth of a gnawer that lives in a wall: it pops from a burrow at a fighter's side and is back in it before the answer.", "basic_move": "burrow-nip", "moves": ["burrow-nip", "gnawer-teeth-break-off"], "first_floor": 40},
+    {"card": "move", "id": "burrow-nip", "name": "nip from the burrow", "known_as": null, "user": "gnawer-teeth", "kind": "basic", "channel": "pierce", "damage": 950, "accuracy": 4, "startup": 8, "active": 2, "recovery": 14, "stamina": 5, "cooldown": 0, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [], "tells": [], "lookalike_of": null, "verbs": ["nipped", "popped up and bit", "snapped at"], "description": "A nip at the leg from a hole in the stair wall, and the gnawer already going back in."},
+    {"card": "move", "id": "gnawer-teeth-break-off", "name": "back into the burrow", "known_as": null, "user": "gnawer-teeth", "kind": "utility", "channel": null, "damage": 0, "accuracy": 0, "startup": 3, "active": 1, "recovery": 12, "stamina": 4, "cooldown": 90, "aimable": false, "area": false, "min_proficiency": 0, "interruptible": false, "effects": [{"effect": "apply-status", "status": "dodging", "ticks": 60, "on_self": true, "chance": 1000}], "tells": [], "lookalike_of": null, "verbs": [], "description": "The gnawer pops back into its burrow in the mortar, and the hole is empty."}
+  ]
+}

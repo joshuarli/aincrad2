@@ -1,0 +1,35 @@
+// Imported from content cards.
+// The fungus puff, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // A puff of dry spore from a rooted thing: it fogs the breath and does little else, so what a fungus does beyond it is its own.
+    family "fungus-puff" {
+        ability "cap-puff"
+    }
+
+    // A small cloud of spore thrown at the face of whoever stands nearest, from a cap, a bracket or a cord.
+    ability "cap-puff" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=2 recovery=15
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=900 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dust-choked" ticks=30
+            }
+        }
+    }
+}
+
+text {
+    term "family" "fungus-puff" "fungus puff"
+    term "ability" "cap-puff" "puff of spore from the cap"
+    verbs "fungus-puff" family="fungus-puff" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "puffed at" "dusted" "fogged"
+        tier 2 "puffed at" "dusted" "fogged"
+        tier 3 "puffed at" "dusted" "fogged"
+        finisher "struck down" "felled"
+    }
+}

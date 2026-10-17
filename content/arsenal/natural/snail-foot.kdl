@@ -1,0 +1,31 @@
+// Imported from content cards.
+// The snail foot, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
+
+battle {
+    // The wet muscular foot of a snail, slow to move and slower to be moved: it rasps across what it meets and leaves its slime behind.
+    family "snail-foot" {
+        ability "foot-rasp"
+    }
+
+    // The foot drawn out from under the shell and dragged across the boots of the fighter in front of it.
+    ability "foot-rasp" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=8
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=-2 channel="blunt"
+    }
+}
+
+text {
+    term "family" "snail-foot" "snail foot"
+    term "ability" "foot-rasp" "rasp of the foot"
+    verbs "snail-foot" family="snail-foot" {
+        tier 0 "clipped" "glanced off"
+        tier 1 "rasped" "scraped" "ground against"
+        tier 2 "rasped" "scraped" "ground against"
+        tier 3 "rasped" "scraped" "ground against"
+        finisher "struck down" "felled"
+    }
+}
