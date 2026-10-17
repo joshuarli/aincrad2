@@ -19,9 +19,9 @@ world {
         xp 1800
         col 53320
         raid-min-level 13
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The First Wave" hp=1210
-        phase 2 below-hp=450 pattern="The Queen's Turn" hp=990
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The First Wave" hp=377
+        phase 2 below-hp=450 pattern="The Queen's Turn" hp=309
     }
 }
 
@@ -144,10 +144,10 @@ battle {
         attribute "experience" 13
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3525
-        scale "blood" 2643
-        scale "shock" 1762
-        scale "poise" 1762
+        scale "vitality" 1100
+        scale "blood" 825
+        scale "shock" 550
+        scale "poise" 550
         natural "the-paper-queen-sting"
         natural "the-paper-queen-mandibles"
         natural "the-paper-queen-hide"
