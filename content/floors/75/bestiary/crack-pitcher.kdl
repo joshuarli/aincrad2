@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Crack Pitcher. A pitcher no bigger than a boot, red-veined, grown in a crack of the Beast Stair where the cloud-water drips, with a waxed lip that curls like a cup. It is the tower's stray, a plant of the floor above that came down in the torn cups.
+
+world {
+    monster "Crack Pitcher" {
+        level 88
+        col-min 414000
+        col-max 426000
+        drop "Pitcher Wax Scale" chance=600 quantity=1
+        drop "Pitcher Stem-Fibre" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "crack-pitcher-wax-shining-on-the-lip"
+    cue "crack-pitcher-mouth-gaping-under-the-boot"
+    cue "crack-pitcher-red-veins-flushing"
+
+    // A foot set on the waxed lip slips, and the mouth of the pitcher closes on it and holds.
+    ability "crack-pitcher-waxed-lip" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=100
+                effect "apply-status" "pinned" ticks=112
+            }
+        }
+        telegraph at=0 cue="crack-pitcher-wax-shining-on-the-lip" specificity=1
+        telegraph at=12 cue="crack-pitcher-mouth-gaping-under-the-boot" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // A leaf of the plant folds over the boot and clings, and the fighter drags it a stride.
+    ability "crack-pitcher-sticky-fold" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "slowed" ticks=50
+            }
+        }
+        telegraph at=0 cue="crack-pitcher-red-veins-flushing" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "crack-pitcher-lip" slot="jaws" natural=#true {
+        weapon family="pitcher-leaves" power=5 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "crack-pitcher-waxed-lip"
+        grants "crack-pitcher-sticky-fold"
+    }
+
+    equipment "crack-pitcher-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 3
+            protection "blunt" 1
+        }
+    }
+
+    // The wax shines before a foot goes on it, and a foot that slips is held. The cup is the part to break, and a pitcher without it has nothing to hold with; it stays in its crack, and a party that goes round it is not touched.
+    species "crack-pitcher" body="plant" doctrine="lurk" bulk=250 tags="plant ambusher" mirrors-monster="Crack Pitcher" {
+        attribute "might" 9
+        attribute "agility" 5
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "crack-pitcher-lip"
+        natural "crack-pitcher-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "crack-pitcher-wax-shining-on-the-lip" "wax shining on the curled lip of the pitcher"
+    term "cue" "crack-pitcher-mouth-gaping-under-the-boot" "the pitcher's mouth gaping under a boot"
+    term "cue" "crack-pitcher-red-veins-flushing" "the red veins of the pitcher flushing darker"
+    term "ability" "crack-pitcher-waxed-lip" "waxed lip"
+    term "ability" "crack-pitcher-sticky-fold" "sticky fold"
+    term "equipment" "crack-pitcher-lip" "lip"
+    term "species" "crack-pitcher" "crack pitcher" plural="crack pitchers"
+}

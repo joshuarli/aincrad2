@@ -1,0 +1,245 @@
+world {
+    material "Ruff Scar-Hide" {
+        stock "hide"
+        worth 150
+    }
+
+    material "Collar Strap Leather" {
+        stock "hide"
+        worth 152
+    }
+
+    material "Rake Bronze Flake" {
+        stock "metal"
+        worth 154
+    }
+
+    material "Wet Marble Chip" {
+        stock "bone"
+        worth 156
+    }
+
+    material "Niche Dust" {
+        stock "bone"
+        worth 158
+    }
+
+    material "Pale Scorpion Husk" {
+        stock "hide"
+        worth 160
+    }
+
+    material "Cast Husk Plate" {
+        stock "hide"
+        worth 162
+    }
+
+    material "Pitcher Wax Scale" {
+        stock "fibre"
+        worth 164
+    }
+
+    material "Lion Dewclaw" {
+        stock "bone"
+        worth 240
+    }
+
+    material "Iron Collar Link" {
+        stock "metal"
+        worth 256
+    }
+
+    material "Rake Tine Stub" {
+        stock "metal"
+        worth 272
+    }
+
+    material "Jar Rim Sherd" {
+        stock "bone"
+        worth 288
+    }
+
+    material "Sting Barb" {
+        stock "bone"
+        worth 304
+    }
+
+    material "Husk Leg-Hook" {
+        stock "bone"
+        worth 320
+    }
+
+    material "Pitcher Stem-Fibre" {
+        stock "fibre"
+        worth 336
+    }
+
+    item "Juniper Rod" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 358
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Lime-Scraper Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 6
+        durability 352
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Ring Sling" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "sling"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Wedge Mallet" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Kennel Hook" {
+        rarity "uncommon"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 106
+        per-plus 4
+        max-plus 9
+        durability 372
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Quilted Esparto Coat" {
+        rarity "common"
+        kind "armor"
+        armor-slot "torso"
+        defense 22
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Brow-Cap" {
+        rarity "common"
+        kind "armor"
+        armor-slot "head"
+        defense 12
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Sheepskin Cuffs" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "arms"
+        defense 20
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    item "Esparto Round Shield" {
+        rarity "uncommon"
+        kind "armor"
+        armor-slot "shield"
+        defense 24
+        durability 400
+        buy-price 0
+        sell-price 0
+    }
+}
+
+battle {
+    equipment "juniper-rod" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Juniper Rod" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+    equipment "lime-scraper-knife" slot="main-hand" integrity=352 encumbrance=2 tags="able-to-parry" mirrors-item="Lime-Scraper Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+    equipment "esparto-ring-sling" slot="main-hand" integrity=372 encumbrance=2 tags="able-to-parry" mirrors-item="Esparto Ring Sling" {
+        weapon family="sling" power=31 channel="blunt" penetration=110 reach=1 hands=1 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+    equipment "wedge-mallet" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Wedge Mallet" {
+        weapon family="hammer" power=32 channel="blunt" penetration=120 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
+    }
+    equipment "kennel-hook" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Kennel Hook" {
+        weapon family="billhook" power=33 channel="slash" penetration=150 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+    equipment "quilted-esparto-coat" slot="torso" integrity=420 encumbrance=6 mirrors-item="Quilted Esparto Coat" {
+        armor layer=1 {
+            covers "torso" 640
+            covers "arm" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+    equipment "esparto-brow-cap" slot="head" integrity=380 encumbrance=3 mirrors-item="Esparto Brow-Cap" {
+        armor layer=1 {
+            covers "head" 800
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 5
+        }
+    }
+    equipment "sheepskin-cuffs" slot="arms" integrity=410 encumbrance=4 mirrors-item="Sheepskin Cuffs" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+    equipment "esparto-round-shield" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Esparto Round Shield" {
+        armor layer=2 {
+            covers "arm" 400
+            covers "torso" 300
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
+        }
+    }
+}
+
+text {
+    term "equipment" "juniper-rod" "Juniper Rod"
+    term "equipment" "lime-scraper-knife" "Lime-Scraper Knife"
+    term "equipment" "esparto-ring-sling" "Esparto Ring Sling"
+    term "equipment" "wedge-mallet" "Wedge Mallet"
+    term "equipment" "kennel-hook" "Kennel Hook"
+    term "equipment" "quilted-esparto-coat" "Quilted Esparto Coat"
+    term "equipment" "esparto-brow-cap" "Esparto Brow-Cap"
+    term "equipment" "sheepskin-cuffs" "Sheepskin Cuffs"
+    term "equipment" "esparto-round-shield" "Esparto Round Shield"
+}

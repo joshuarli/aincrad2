@@ -1,0 +1,147 @@
+pack "world"
+
+floor-life "75" {
+    weather "clear" 400
+    weather "wind" 300
+    weather "heat" 200
+    weather "overcast" 60
+    weather "rain" 40
+    weather-note "The light is white and doubled, for the bare plateau throws the rim's glare up under the roof, so the middle of the floor is bright where a dark floor would be dim and the noon off the rim is more than an eye will take. The wind never stops: it comes in by the arches and the Great Gate and the tiers pitch it, a low roar like a crowd that has not decided to cheer, and the night is bitterly cold after a day the white stone has held. What wets the floor comes over the north rim in the wet weeks, four white threads from the cliff, and the roof weeps over the north wall."
+    scarce "wood"
+}
+
+location "Collinia" {
+    kind "town"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 40956
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1140 1260
+    tavern-session 1260 1380
+}
+
+location "Barkam" {
+    kind "village"
+    safe #true
+    level-min 88
+    level-max 88
+    inn-price 40956
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+edge "floor-75-stair" {
+    from "Hall Floor"
+    to "Barkam"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-75-quarry-road" {
+    from "Barkam"
+    to "Collinia"
+    minutes 180
+    hidden #false
+    encounter-rate 0
+}
+
+town "Collinia" {
+    tavern "The Sash House"
+    describe "A wide room under the east tiers whose beams carry the sash of every champion since the sashes were kept, each faded to the same grey and pinned with its year, and whose talk is of bouts. It serves fig wine in cups, barley bread and pigeon pie, and the cup it serves in is the city's smallest measure."
+    house-dish "Arch Pigeon Pie"
+    house-drink "Tier Fig Wine"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+town "Barkam" {
+    tavern "The Wedge Table"
+    describe "The long table in the shed beside the cutters' yard, scored all over with wedge-marks and washed down every dusk with lime-water, at which the quarrymen and lime-burners eat in the order of the work they have done and the carters last. Bean stew comes out of the same pot as the lime-burners' porridge."
+    house-dish "Bean and Onion Stew"
+    house-drink "Savory Tea"
+    kitchen-fee 8
+    market-day 6
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Eggs"
+}
+
+vendor "collinia-tavern" {
+    location "Collinia"
+    smith #false
+    stock "Small Beer" price=32
+    stock "Table Wine" price=332
+    stock "Tier Fig Wine" price=6950
+}
+
+vendor "collinia-grocer" {
+    location "Collinia"
+    smith #false
+    stock "Flour" price=180
+    stock "Salt" price=110
+    stock "Pocket Barley Seed" price=5
+    stock "Pocket Bean Seed" price=5
+    stock "Pocket Onion Sets" price=5
+    stock "Tier Fig Cuttings" price=22
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "collinia-smith" {
+    location "Collinia"
+    smith #true
+}
+
+vendor "collinia-armorer" {
+    location "Collinia"
+    smith #false
+}
+
+vendor "collinia-general" {
+    location "Collinia"
+    smith #false
+    stock "Cold Cup Draught" price=122868
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "collinia-apothecary" {
+    location "Collinia"
+    smith #false
+}
+
+vendor "barkam-tavern" {
+    location "Barkam"
+    smith #false
+    stock "Savory Tea" price=1250
+    stock "Small Beer" price=34
+}
+
+vendor "barkam-grocer" {
+    location "Barkam"
+    smith #false
+    stock "Flour" price=190
+    stock "Salt" price=70
+    stock "Pocket Barley Seed" price=5
+    stock "Pocket Bean Seed" price=5
+    stock "Pocket Onion Sets" price=5
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}

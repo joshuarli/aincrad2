@@ -1,0 +1,185 @@
+pack "world"
+
+plot "The Cistern Arch House" {
+    dwelling "The Cistern Arch House"
+    area 3
+    soil "loam"
+}
+
+plot "The Oldest Arch House" {
+    dwelling "The Oldest Arch House"
+    area 3
+    soil "loam"
+}
+
+plot "The Lime Yard House" {
+    dwelling "The Lime Yard House"
+    area 3
+    soil "loam"
+}
+
+plot "Collinia allotment 1" {
+    location "Collinia"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Collinia allotment 2" {
+    location "Collinia"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Collinia allotment 3" {
+    location "Collinia"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Barkam allotment 1" {
+    location "Barkam"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Barkam allotment 2" {
+    location "Barkam"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Barkam allotment 3" {
+    location "Barkam"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Pocket Barley Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Pocket Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Pocket Onion Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Tier Fig Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 22
+    sell-price 4
+}
+
+item "Pocket Barley" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Pocket Barley" {
+    group "grain"
+    from how="garden"
+}
+
+item "Pocket Bean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Pocket Bean" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Pocket Onion" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Pocket Onion" {
+    group "greens"
+    from how="garden"
+}
+
+item "Tier Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12
+    sell-price 3
+}
+
+ingredient "Tier Fig" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Pocket Barley" {
+    seed "Pocket Barley Seed"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 3
+    blight 5
+}
+
+crop "Pocket Bean" {
+    seed "Pocket Bean Seed"
+    days 75
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 4
+    blight 5
+}
+
+crop "Pocket Onion" {
+    seed "Pocket Onion Sets"
+    days 60
+    yield 3
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=700
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Tier Fig" {
+    seed "Tier Fig Cuttings"
+    days 150
+    yield 3
+    season "summer" yield=600
+    season "autumn" yield=1000
+    hardy #true
+    thirst 3
+    blight 8
+}

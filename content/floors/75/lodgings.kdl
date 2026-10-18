@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 75 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Gallery Lamp Room" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 262000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A narrow arch-room on the second storey of the south side with a lamp-shelf by the door and a draught under it from the Great Gate, whose bed is a plank on stone with a sheepskin over it."
+    drawback "The Great Gate's draught comes under the door at every hour, and the lamp must be trimmed before the wind in the passage puts it out."
+}
+
+dwelling "Tier-Top Room" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 301000
+    beds 2
+    comfort 2
+    feature "view"
+    furnish-slots 4
+    describe "A room with a door to the gallery and a window to the tier and a stair behind it to the tier-top, where a ward sleeps in the hot weeks under an awning of esparto, and the whole oval lies below the window."
+    drawback "The tier-top is sleeping ground for the ward whose wedge it is, and the lodger who goes up the stair in the hot weeks goes up among households."
+}
+
+dwelling "Jar Court Back Room" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 410000
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A back room behind the north arches where empties are stacked for the Jar Court, with a stone bench along the wall on which the jars are sorted by size, and the smell of old water in the stone."
+    drawback "The empties come up from the stair at all hours and are counted aloud, and the counting carries through the wall."
+}
+
+dwelling "Ward Colour Room" {
+    location "Collinia"
+    rung "let-room"
+    rent-weekly 560000
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room with a bench under a window onto the wedge of a coloured ward, whose sash hangs on a peg by the door as it hung before the lodger came, and whose awning is let down over the window on the morning of the games."
+    drawback "The sash on the peg is not the lodger's to move, and the ward's colour comes in through the window on every day the awning is up."
+}
+
+dwelling "Blue Arch House" {
+    location "Collinia"
+    rung "lease"
+    rent-weekly 2950000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A whole arch of the Blue Ward's wedge, with two rooms behind it, a kitchen cut back into the wall and a cellar under the floor where the stone stays cold, and a bench in the arch itself looking down on the tiers."
+    drawback "The household before has left its jars in the cellar, and the standpost's hour for the ward is announced under the window by the knock of jars on stone."
+}
+
+dwelling "Grey Arch House" {
+    location "Collinia"
+    rung "lease"
+    rent-weekly 2310000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "bench"
+    furnish-slots 6
+    describe "An arch of the Grey Ward with a kitchen under a stone hood at the back, a bench along the front where the fleece of the ward is carded, and a lamp-niche at the head of every bed."
+    drawback "The carding is done in the arch at all hours of the day and the lodger lies in a house full of grey fluff."
+}
+
+dwelling "Cut Face Room" {
+    location "Barkam"
+    rung "let-room"
+    rent-weekly 247000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room cut into the white face of the quarry itself, with a doorway of dressed stone and a floor of offcuts laid flat, whose walls ring with the picks all through the morning."
+    drawback "The picks begin with the light, and white dust lies on the bed by noon."
+}
+
+dwelling "Kiln Mouth Loft" {
+    location "Barkam"
+    rung "let-room"
+    rent-weekly 287000
+    beds 2
+    comfort 2
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the lime-burners' store, warm through the floor from the kilns, with a hatch that looks down on the kiln yard and the charcoal stacked along its wall."
+    drawback "The kilns are drawn at night, and the lodger wakes to the clatter of lime-burners' barrows under the hatch."
+}
+
+dwelling "Cutters' Bench Room" {
+    location "Barkam"
+    rung "let-room"
+    rent-weekly 340000
+    beds 2
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A room behind the cutters' shed with a stone bench along the back wall on which the wedges are laid out in sets, and a window onto the Quarry Road where it leaves the village."
+    drawback "The cart-drivers bargain at the bench's other side of the wall, and the stone passes every sound through."
+}
+
+dwelling "Offcut Cart Room" {
+    location "Barkam"
+    rung "let-room"
+    rent-weekly 395000
+    beds 3
+    comfort 3
+    furnish-slots 5
+    describe "A long room at the end of the cut-stone row where the offcut carts are kept for the Quarry Road's ruts, with three beds along one wall and the harness hung along the other."
+    drawback "The carts go out before light and the harness is lifted down with a clatter, whether the lodger is up or not."
+}
+
+dwelling "Lime-Burner's House" {
+    location "Barkam"
+    rung "lease"
+    rent-weekly 2230000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "forge"
+    feature "bench"
+    furnish-slots 6
+    describe "A cut-stone house at the edge of the kiln yard with a kitchen on one side and a forge on the other, fed from the same charcoal as the kilns, and a bench in the yard where the lime is slaked."
+    drawback "The charcoal is carted to the door at dawn and the whole house is white to the sill with the dust of the slaking."
+}
+
+dwelling "Foot Cut House" {
+    location "Barkam"
+    rung "lease"
+    rent-weekly 2870000
+    beds 6
+    comfort 4
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house at the head of the Foot Cut, where the stair comes up in the quarry floor, with a kitchen, a cellar cut down into the white stone and a bench by the door for whoever has just come up."
+    drawback "Everything that arrives from below passes the door, and the household has the stair's arrivals to feed."
+}
+

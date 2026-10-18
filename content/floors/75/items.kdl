@@ -1,0 +1,180 @@
+world {
+    item "Ruff Scar-Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 49147
+    }
+
+    item "Collar Strap Leather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 50862
+    }
+
+    item "Rake Bronze Flake" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 52577
+    }
+
+    item "Wet Marble Chip" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 54292
+    }
+
+    item "Niche Dust" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 56007
+    }
+
+    item "Pale Scorpion Husk" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 57722
+    }
+
+    item "Cast Husk Plate" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 59437
+    }
+
+    item "Pitcher Wax Scale" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 61152
+    }
+
+    item "Lion Dewclaw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 75011
+    }
+
+    item "Iron Collar Link" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 77868
+    }
+
+    item "Rake Tine Stub" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 80725
+    }
+
+    item "Jar Rim Sherd" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 83582
+    }
+
+    item "Sting Barb" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 86439
+    }
+
+    item "Husk Leg-Hook" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 89296
+    }
+
+    item "Pitcher Stem-Fibre" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 92153
+    }
+
+    item "The Marshal's Staff" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 329204
+    }
+
+    item "The Skull Reaper's Scythe" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 614340
+    }
+
+    item "Cold Cup Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 122868
+        sell-price 40956
+    }
+    remedy "Cold Cup Draught" {
+        kind "quick-draught"
+        heals 2715
+    }
+
+    item "Arch Pigeon Pie" {
+        rarity "common"
+        kind "food"
+        buy-price 55700
+        sell-price 13925
+    }
+    dish "Arch Pigeon Pie" {
+        savour "red-meat"
+        price 55700
+    }
+
+    item "Bean and Onion Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 52000
+        sell-price 13000
+    }
+    dish "Bean and Onion Stew" {
+        savour "greens"
+        price 52000
+    }
+
+    item "Tier Fig Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 6950
+        sell-price 1737
+    }
+    drink "Tier Fig Wine" {
+        kind "wine"
+        strength 240
+    }
+
+    item "Savory Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 1250
+        sell-price 312
+    }
+    drink "Savory Tea" {
+        kind "soft"
+        strength 0
+    }
+
+}
+
+battle {
+    item "cold-cup-draught" ability="drink-draught" mirrors-item="Cold Cup Draught"
+}
