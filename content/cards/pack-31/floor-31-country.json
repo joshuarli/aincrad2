@@ -242,9 +242,9 @@
           "weight": 40
         },
         {
-          "monster": "moose-dam",
+          "monster": "bar-otter",
           "count_min": 1,
-          "count_max": 1,
+          "count_max": 2,
           "weight": 30
         },
         {

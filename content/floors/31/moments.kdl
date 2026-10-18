@@ -154,10 +154,10 @@ moment "The stake set in its hole" {
     hours 5 9
     days 14 65535
     notice 400
-    keepsake "Stake chip"
+    keepsake "Groove shaving"
 }
 
-item "Stake chip" {
+item "Groove shaving" {
     kind "keepsake"
     rarity "common"
     buy-price 0

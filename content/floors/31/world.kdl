@@ -274,7 +274,8 @@ encounter-table "The Flats" {
 encounter-table "Old Willows" {
     group "Wrack Raven" count=1 weight=26
     group "Wrack Raven" count=2 weight=13
-    group "Moose Dam" count=1 weight=30
+    group "Bar Otter" count=1 weight=20
+    group "Bar Otter" count=2 weight=10
     group "Glutton" count=1 weight=30
 }
 

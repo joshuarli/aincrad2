@@ -261,8 +261,7 @@
       "plural": "Moose Dams",
       "floor": 31,
       "zones": [
-        "the-thicket",
-        "old-willows"
+        "the-thicket"
       ],
       "level": 35,
       "role": "guardian",
@@ -593,6 +592,7 @@
       "zones": [
         "the-braids",
         "the-flats",
+        "old-willows",
         "back-channel",
         "drift-flights"
       ],
