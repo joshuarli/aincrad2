@@ -8,6 +8,9 @@ floor-life "67" {
     weather "wind" 90
     weather-note "The Swallow throws its spray out over the crowns as a drip, so that under the figs it rains on a clear morning and not at all in the courts that have no tree over them; the sun reaches the paving only down the long axis in the first hours, and the Great Fig's own shade at the core is the grey of dusk at any hour."
     scarce "wood"
+    tempering-key "Roll Reader's Pointer"
+    tempering-key "Troop King's Chain Disc"
+    tempering-key "Fig Steward's Chair Knot"
 }
 
 location "Bailiff's Hall" {
@@ -89,6 +92,18 @@ vendor "bailiffs-hall-grocer" {
     smith #false
     stock "Flour" price=190
     stock "Salt" price=420
+    stock "Pork" price=4800
+    stock "Hall Bean Seed" price=5
+    stock "Court Yam Sets" price=6
+    stock "Gallery Spinach Seed" price=5
+    stock "Vinegar" price=48
+    stock "Leaven" price=33
+    stock "Hoops and Hinges" price=270
+    stock "Straight Seams" price=270
+    stock "The Joiner's Rule" price=330
+    stock "The Common Pot" price=225
+    stock "Small Beer and Better" price=300
+    stock "On Keeping House" price=90
 }
 
 vendor "bailiffs-hall-smith" {
@@ -107,6 +122,14 @@ vendor "bailiffs-hall-general" {
     stock "Hall Fig Draught" price=83163
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Moat Snail Bait" price=2900
+    stock "Pool Paste Bait" price=2900
+    stock "Teak Offcuts" price=87900
+    stock "Hook and Hinge" price=125300
+    stock "Floss and Gum" price=87900
+    stock "The Hatch Table" price=75200
+    stock "Fig and Laurel" price=87900
+    stock "Moat, Pool and Well" price=50300
 }
 
 vendor "bailiffs-hall-apothecary" {
@@ -126,4 +149,52 @@ vendor "pantlers-court-grocer" {
     smith #false
     stock "Flour" price=198
     stock "Salt" price=436
+    stock "Fig Paste" price=1300
+    stock "Hall Bean Seed" price=5
+    stock "Court Yam Sets" price=6
+    stock "Gallery Spinach Seed" price=5
+    stock "Vinegar" price=50
+    stock "Leaven" price=34
+}
+
+vista "The Morning Along the Axis" {
+    location "The Open Hall"
+    describe "When the sun comes up out of the cloud level with the paving, it runs the whole length of the nave and every column on the way turns gold along its rim side, and the parakeets go up from their roosts in one green sheet. Beyond the broken lip the flank of the castle goes down grey, and a hundred metres below a wall's coping shows a red smear along its foot."
+    best-at "dawn"
+}
+
+vista "The Rope of the Swallow" {
+    location "The Remembrancer's Gallery"
+    describe "In the garth, where the leaf is deep under the gallery trees, the crown of the Great Fig stands dark at the core of the floor with a white rope of water going down into it out of the roof, breaking to rain before it reaches the leaves. The drumming of it on the crown comes across the garth, and nothing else on the floor is wet."
+    best-at "overcast"
+}
+
+errand "ropes-for-the-reach" {
+    title "Rope for the Reach"
+    giver "Pantler's Court"
+    summary "The Reach on 63 buys fig-bast rope for rigging, and the twisters in the Court strip the hanging roots by the hank for it. They want the root-bark of the pillars and the thread of the curtains to lay up with the bast, and pay in galangal from the wet ground under the gallery trees."
+    needs "Curtain Thread" 8
+    needs "Pillar Root-Bark" 6
+    reward-ingredient "Court Galangal"
+    reward-col 63800
+}
+
+errand "pelts-for-the-sawyers-stint" {
+    title "Pelts for the Sawyers' Stint"
+    giver "Bailiff's Hall"
+    summary "The sawyers who pit-saw the fallen beams by stint want hide for the grips of their saws, which the wet takes in a season. They ask for the pelts of the Store Ape and the hide of the Root Python, and give the joiners' book that lies under the saw-pit floor."
+    needs "Store Ape Pelt" 5
+    needs "Python Hide" 3
+    reward-book "Pointer and Pole"
+    reward-col 66200
+}
+
+errand "chips-for-the-stele" {
+    title "Chips for the Stele"
+    giver "Bailiff's Hall"
+    summary "The clerks of Bailiff's Hall want a rubbing of the stele's numbers for the children who stand at the front of the morning row. The Reader's palm-leaf is the sheet that takes it and the Rail Naga's sandstone is ground to colour it, and the clerks give the finished rubbing in return."
+    needs "Reader Palm-Leaf" 4
+    needs "Naga Sandstone Chip" 3
+    reward-key "Stele Rubbing"
+    reward-col 60400
 }

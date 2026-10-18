@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // A flag darkens a breath before a jet. A soaked fighter cannot be burnt, and one who has crossed the court by the lawn's edge, outside the ring, has not been fought. Break the urn and the ring goes dead with it; the urn, if the arm is broken, comes away whole.
+    // A flag darkens a breath before a jet, and the jets come up under the front rank so that it goes off its feet and is left soaked, which costs a fighter his footing and his evasion. A broken arm gives up the urn whole.
     species "fountain-nymph" body="statue" doctrine="warden" bulk=1200 tags="effigy statue guardian" mirrors-monster="Fountain Nymph" {
         attribute "might" 14
         attribute "agility" 10

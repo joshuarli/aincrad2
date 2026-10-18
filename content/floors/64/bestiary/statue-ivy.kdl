@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // A party that does not clear a green figure is not touched. The blade that clears it is caught: the arm goes in to the elbow and the weapon is taken, though the ivy reaches no further than the plinth. Cut the stem at the plinth's foot and the whole mass drops with the weapon in it, whole; the stem, if the stalk is broken, comes away whole.
+    // The arm that goes in to clear the figure is closed on and pinned, and the stems at the plinth then pull the fighter off balance. Break the stalk and a stem may come away whole.
     species "statue-ivy" body="plant" doctrine="lurk" bulk=1100 tags="plant ambusher" mirrors-monster="Statue Ivy" {
         attribute "might" 14
         attribute "agility" 8

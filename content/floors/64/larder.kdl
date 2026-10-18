@@ -1,0 +1,227 @@
+world {
+    recipe "hare-with-quince" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Quince" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Wall Quince" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Seed Loft Board"
+    }
+
+    recipe "pheasant-with-hyssop" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pheasant with Hyssop" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Knot Hyssop" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Seed Loft Board"
+    }
+
+    item "Gudgeon and Bullhead Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 31240
+        sell-price 7810
+    }
+    dish "Gudgeon and Bullhead Fry" {
+        savour "fish"
+        price 31240
+    }
+    recipe "gudgeon-and-bullhead-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Gudgeon and Bullhead Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Rill Gudgeon" 1
+        ingredient "Rill Bullhead" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Seed Loft Board"
+    }
+
+    item "Tench and Rudd Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 31660
+        sell-price 7915
+    }
+    dish "Tench and Rudd Pot" {
+        savour "fish"
+        price 31660
+    }
+    recipe "tench-and-rudd-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tench and Rudd Pot" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Mirror Tench" 1
+        ingredient "Mirror Rudd" 2
+        ingredient "Parterre Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Seed Loft Board"
+    }
+
+    item "Trout in Box Ash" {
+        rarity "common"
+        kind "food"
+        buy-price 31890
+        sell-price 7972
+    }
+    dish "Trout in Box Ash" {
+        savour "fish"
+        price 31890
+    }
+    recipe "trout-in-box-ash" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Trout in Box Ash" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Cascade Trout" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Seed Loft Board"
+    }
+
+    item "Carp Stewed in Sorrel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 94610
+        sell-price 23652
+    }
+    dish "Carp Stewed in Sorrel" {
+        savour "fish"
+        price 94610
+    }
+    recipe "carp-stewed-in-sorrel" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Carp Stewed in Sorrel" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Mirror Carp" 2
+        ingredient "Parterre Sorrel" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Seed Loft Board"
+    }
+
+    item "Crayfish Boil" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 95940
+        sell-price 23985
+    }
+    dish "Crayfish Boil" {
+        savour "fish"
+        price 95940
+    }
+    recipe "crayfish-boil" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Crayfish Boil" qty=1
+        difficulty 652
+        minutes 70
+        ingredient "Rill Crayfish" 3
+        ingredient "Knot Hyssop" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Seed Loft Board"
+    }
+
+    item "Pear Must" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 90150
+        sell-price 22537
+    }
+    dish "Pear Must" {
+        savour "sweet"
+        price 90150
+        keeps #true
+    }
+    recipe "pear-must" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pear Must" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Wall Pear" 4
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Seed Loft Board"
+    }
+
+    item "The Walks Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 159960
+        sell-price 39990
+    }
+    dish "The Walks Table" {
+        savour "fish"
+        price 159960
+    }
+    recipe "the-walks-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Walks Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Old Mirror" 1
+        ingredient "The Blind Head" 1
+        ingredient "Field Hare" 3
+        ingredient "Wall Pear" 2
+        ingredient "Parterre Sorrel" 2
+        ingredient "Knot Hyssop" 2
+        servings 12
+        in-book "The Seed Loft Board"
+    }
+
+    recipe "avenue-lime-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Avenue Lime Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Avenue Lime Flower" 1
+        in-book "Hip and Hyssop"
+    }
+    recipe "perry" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Perry" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Wall Pear" 5
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Hip and Hyssop"
+    }
+
+}

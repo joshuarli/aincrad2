@@ -1,0 +1,269 @@
+pack "world"
+
+item "Cut Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6100
+    sell-price 6100
+}
+
+fish "Cut Dace" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Spill Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7400
+    sell-price 7400
+}
+
+fish "Spill Char" {
+}
+
+item "Pool Pupfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6100
+    sell-price 6100
+}
+
+fish "Pool Pupfish" {
+}
+
+item "Terrace Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6900
+    sell-price 6900
+}
+
+fish "Terrace Rudd" {
+    raw-risk "food-poisoned" chance=600
+}
+
+item "Dye Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7300
+    sell-price 7300
+}
+
+fish "Dye Tench" {
+    raw-risk "food-poisoned" chance=600
+    prepare "soak"
+}
+
+item "The Kettle Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 750300
+    sell-price 750300
+}
+
+fish "The Kettle Carp" {
+    named #true
+    strength 950
+    lore "Said on the Plain to lie in the hottest pool, where an egg cooks, and to have been seen once as a shadow turning in the blue; nobody has brought one up."
+}
+
+item "The Downgoer" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 750300
+    sell-price 750300
+}
+
+fish "The Downgoer" {
+    named #true
+    strength 950
+    lore "Said to be a white fish that goes down with the water at the Swallow into the stone and comes up in the warm springs of Danac, and to be blind; nobody has landed one."
+}
+
+water "The Tempering Cut" {
+    location "Bathers' Basin"
+    describe "The stone channel that carries cold water along the rim to the town, fished from the bank with a line. The water is clear and tastes of nothing, and what lives in it came over the Lakefall: the dace on the drowned flies and the bracts of the Whitefall, and the char on the dace."
+    stock-per-day 110
+    catch "Cut Dace" weight=520 min-proficiency=0
+    catch "Spill Char" weight=480 min-proficiency=350
+}
+
+water "The Lip Pools" {
+    location "The Sinter Terraces"
+    describe "The warm shallows low on the Sinter Hill, where the film of water runs over the lips into pools a hand deep and a bath's warmth, thick with mat, fished with scoop nets. The pupfish crowd the mat in the shallows and the rudd lie under the lips of the deeper pools."
+    stock-per-day 90
+    named-fish "The Kettle Carp"
+    catch "Pool Pupfish" weight=560 min-proficiency=0
+    catch "Terrace Rudd" weight=439 min-proficiency=450
+    catch "The Kettle Carp" weight=1 min-proficiency=950 from-hour=17 to-hour=20 weather="clear" bait="Mat Larva Bait"
+}
+
+water "The Dye Run" {
+    location "Dyers' Steps"
+    describe "The stained water below the Steps, the colour of the week and warm, fished from the walls of the two settling pans. The tench feed on the scourings of the wool, and the run goes on from the pans along the Green Runs toward the Swallow."
+    stock-per-day 70
+    named-fish "The Downgoer"
+    catch "Dye Tench" weight=999 min-proficiency=480
+    catch "The Downgoer" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="fog" bait="Scourings Bait"
+}
+
+battle {
+    cue "kettle-carp-turns-in-the-blue"
+    status "work-the-kettle-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-kettle-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-carp-turns-in-the-blue" specificity=1
+        telegraph at=12 cue="kettle-carp-turns-in-the-blue" specificity=2
+        telegraph at=24 cue="kettle-carp-turns-in-the-blue" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "kettle-carp-runs-the-hot-lip"
+    status "work-the-kettle-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-kettle-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-carp-runs-the-hot-lip" specificity=1
+        telegraph at=12 cue="kettle-carp-runs-the-hot-lip" specificity=2
+        telegraph at=24 cue="kettle-carp-runs-the-hot-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "kettle-carp-flashes-out-of-the-steam"
+    status "work-the-kettle-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-kettle-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="kettle-carp-flashes-out-of-the-steam" specificity=1
+        telegraph at=12 cue="kettle-carp-flashes-out-of-the-steam" specificity=2
+        telegraph at=24 cue="kettle-carp-flashes-out-of-the-steam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-kettle-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-kettle-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-kettle-carp-phase-1"
+        ability "work-the-kettle-carp-phase-2"
+        ability "work-the-kettle-carp-phase-3"
+    }
+    work-bout "work-the-kettle-carp" kind="line" title="The Kettle Carp" worker="work-worker" challenge="work-the-kettle-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Kettle Carp" {
+        grades 30 50 70 90
+        phase "a shadow turning in the blue of the deep pool" ability="work-the-kettle-carp-phase-1" response="work-give-line" cue="kettle-carp-turns-in-the-blue" mishap="work-the-kettle-carp-line-fouled"
+        phase "the broad back running along the lip of the hot water" ability="work-the-kettle-carp-phase-2" response="work-turn-the-fish" cue="kettle-carp-runs-the-hot-lip" mishap="work-the-kettle-carp-line-snagged"
+        phase "the flank flashing out of the steam" ability="work-the-kettle-carp-phase-3" response="work-strike" cue="kettle-carp-flashes-out-of-the-steam" mishap="work-the-kettle-carp-hook-slipped"
+    }
+    cue "downgoer-drifts-toward-the-throat"
+    status "work-the-downgoer-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-downgoer-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="downgoer-drifts-toward-the-throat" specificity=1
+        telegraph at=12 cue="downgoer-drifts-toward-the-throat" specificity=2
+        telegraph at=24 cue="downgoer-drifts-toward-the-throat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downgoer-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "downgoer-goes-down-with-the-water"
+    status "work-the-downgoer-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-downgoer-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="downgoer-goes-down-with-the-water" specificity=1
+        telegraph at=12 cue="downgoer-goes-down-with-the-water" specificity=2
+        telegraph at=24 cue="downgoer-goes-down-with-the-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downgoer-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "downgoer-turns-at-the-stone"
+    status "work-the-downgoer-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-downgoer-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="downgoer-turns-at-the-stone" specificity=1
+        telegraph at=12 cue="downgoer-turns-at-the-stone" specificity=2
+        telegraph at=24 cue="downgoer-turns-at-the-stone" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-downgoer-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-downgoer" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-downgoer-phase-1"
+        ability "work-the-downgoer-phase-2"
+        ability "work-the-downgoer-phase-3"
+    }
+    work-bout "work-the-downgoer" kind="line" title="The Downgoer" worker="work-worker" challenge="work-the-downgoer" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Downgoer" {
+        grades 30 50 70 90
+        phase "the pale fish drifting down the run toward the Swallow" ability="work-the-downgoer-phase-1" response="work-give-line" cue="downgoer-drifts-toward-the-throat" mishap="work-the-downgoer-line-fouled"
+        phase "the fish going down with the water into the stone" ability="work-the-downgoer-phase-2" response="work-turn-the-fish" cue="downgoer-goes-down-with-the-water" mishap="work-the-downgoer-line-snagged"
+        phase "the white flank turning at the foot of the pan wall" ability="work-the-downgoer-phase-3" response="work-strike" cue="downgoer-turns-at-the-stone" mishap="work-the-downgoer-hook-slipped"
+    }
+}

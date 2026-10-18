@@ -1,0 +1,295 @@
+pack "world"
+
+item "Moat Catfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10200
+    sell-price 10200
+}
+
+fish "Moat Catfish" {
+}
+
+item "Moat Snakehead" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 44000
+    sell-price 44000
+}
+
+fish "Moat Snakehead" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Pool Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10600
+    sell-price 10600
+}
+
+fish "Pool Carp" {
+}
+
+item "Pool Gourami" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11200
+    sell-price 11200
+}
+
+fish "Pool Gourami" {
+}
+
+item "Pool Prawn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11800
+    sell-price 11800
+}
+
+fish "Pool Prawn" {
+}
+
+item "Well Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 10900
+    sell-price 10900
+}
+
+fish "Well Minnow" {
+}
+
+item "Well Prawn" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12400
+    sell-price 12400
+}
+
+fish "Well Prawn" {
+}
+
+item "The Bridgeward's Catfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1200000
+    sell-price 1200000
+}
+
+fish "The Bridgeward's Catfish" {
+    named #true
+    strength 950
+    lore "Said at the Moat to lie under the second post of the Causeway, as long as the road is wide, and to have been fed by the Bridgeward's own hand; the old pickers say they have seen its whiskers on the apron after a wet night, and nobody has landed it."
+}
+
+item "The Steward's Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 1200000
+    sell-price 1200000
+}
+
+fish "The Steward's Carp" {
+    named #true
+    strength 950
+    lore "Said in the Fishwarden's Pool to lie under the lotus, pale and as big as a pig, the one fish the Steward fed himself, and nobody has landed it."
+}
+
+water "The Moat" {
+    location "The Bridgeward's Causeway"
+    describe "The stone-lined moat that rings the inner halls, thirty paces wide, waist deep and green, fished from the apron at the causeway's foot with a line and a bast net. The catfish works the mud at the margin and the snakehead lies in the green water beyond it, taking whatever comes to the edge."
+    stock-per-day 100
+    named-fish "The Bridgeward's Catfish"
+    catch "Moat Catfish" weight=520 min-proficiency=0
+    catch "Moat Snakehead" weight=479 min-proficiency=480
+    catch "The Bridgeward's Catfish" weight=1 min-proficiency=950 from-hour=4 to-hour=7 weather="rain" bait="Moat Snail Bait"
+}
+
+water "The Fishwarden's Pool" {
+    location "The Store Courts"
+    describe "The stepped basin sixty paces square where the household stocked its table, sandstone steps going down to a floor of silt, fished with a line from the steps and a basket for the prawns. The carp roots the silt, the gourami takes the midges at the surface, and the lotus spreads over the whole of it."
+    stock-per-day 90
+    named-fish "The Steward's Carp"
+    catch "Pool Carp" weight=400 min-proficiency=0
+    catch "Pool Gourami" weight=330 min-proficiency=350
+    catch "Pool Prawn" weight=269 min-proficiency=0
+    catch "The Steward's Carp" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="overcast" bait="Pool Paste Bait"
+}
+
+water "The Pantler's Well" {
+    location "Pantler's Court"
+    describe "The shaft sunk through the court's paving, its wall grown over with the roots of the Great Fig until it is a bowl of them, with the water standing in the gaps, cold and brown with root-tea. The children fish it from the lip with a bent pin, and the minnow and the prawn are all it gives."
+    stock-per-day 60
+    catch "Well Minnow" weight=560 min-proficiency=0
+    catch "Well Prawn" weight=440 min-proficiency=0
+}
+
+battle {
+    cue "bridgewards-catfish-noses-the-snail-under-the-apron"
+    status "work-bridgewards-catfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-bridgewards-catfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bridgewards-catfish-noses-the-snail-under-the-apron" specificity=1
+        telegraph at=12 cue="bridgewards-catfish-noses-the-snail-under-the-apron" specificity=2
+        telegraph at=24 cue="bridgewards-catfish-noses-the-snail-under-the-apron" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bridgewards-catfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bridgewards-catfish-turns-under-the-second-post"
+    status "work-bridgewards-catfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-bridgewards-catfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bridgewards-catfish-turns-under-the-second-post" specificity=1
+        telegraph at=12 cue="bridgewards-catfish-turns-under-the-second-post" specificity=2
+        telegraph at=24 cue="bridgewards-catfish-turns-under-the-second-post" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bridgewards-catfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "bridgewards-catfish-rolls-in-the-green-water"
+    status "work-bridgewards-catfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-bridgewards-catfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bridgewards-catfish-rolls-in-the-green-water" specificity=1
+        telegraph at=12 cue="bridgewards-catfish-rolls-in-the-green-water" specificity=2
+        telegraph at=24 cue="bridgewards-catfish-rolls-in-the-green-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bridgewards-catfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-bridgewards-catfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-bridgewards-catfish-phase-1"
+        ability "work-bridgewards-catfish-phase-2"
+        ability "work-bridgewards-catfish-phase-3"
+    }
+    work-bout "work-bridgewards-catfish" kind="line" title="The Bridgeward's Catfish" worker="work-worker" challenge="work-bridgewards-catfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bridgeward's Catfish" {
+        grades 30 50 70 90
+        phase "the catfish nosing the snail along the foot of the apron" ability="work-bridgewards-catfish-phase-1" response="work-give-line" cue="bridgewards-catfish-noses-the-snail-under-the-apron" mishap="work-bridgewards-catfish-line-fouled"
+        phase "the catfish turning under the second post of the Causeway" ability="work-bridgewards-catfish-phase-2" response="work-turn-the-fish" cue="bridgewards-catfish-turns-under-the-second-post" mishap="work-bridgewards-catfish-line-snagged"
+        phase "the long back rolling in the green water of the Moat" ability="work-bridgewards-catfish-phase-3" response="work-strike" cue="bridgewards-catfish-rolls-in-the-green-water" mishap="work-bridgewards-catfish-hook-slipped"
+    }
+
+    cue "stewards-carp-lifts-to-the-paste-under-the-lotus"
+    status "work-stewards-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-stewards-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stewards-carp-lifts-to-the-paste-under-the-lotus" specificity=1
+        telegraph at=12 cue="stewards-carp-lifts-to-the-paste-under-the-lotus" specificity=2
+        telegraph at=24 cue="stewards-carp-lifts-to-the-paste-under-the-lotus" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-stewards-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "stewards-carp-sounds-for-the-silt-of-the-steps"
+    status "work-stewards-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-stewards-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stewards-carp-sounds-for-the-silt-of-the-steps" specificity=1
+        telegraph at=12 cue="stewards-carp-sounds-for-the-silt-of-the-steps" specificity=2
+        telegraph at=24 cue="stewards-carp-sounds-for-the-silt-of-the-steps" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-stewards-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "stewards-carp-shows-pale-between-the-pads"
+    status "work-stewards-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-stewards-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="stewards-carp-shows-pale-between-the-pads" specificity=1
+        telegraph at=12 cue="stewards-carp-shows-pale-between-the-pads" specificity=2
+        telegraph at=24 cue="stewards-carp-shows-pale-between-the-pads" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-stewards-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-stewards-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-stewards-carp-phase-1"
+        ability "work-stewards-carp-phase-2"
+        ability "work-stewards-carp-phase-3"
+    }
+    work-bout "work-stewards-carp" kind="line" title="The Steward's Carp" worker="work-worker" challenge="work-stewards-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Steward's Carp" {
+        grades 30 50 70 90
+        phase "the carp lifting to the paste under the lotus" ability="work-stewards-carp-phase-1" response="work-give-line" cue="stewards-carp-lifts-to-the-paste-under-the-lotus" mishap="work-stewards-carp-line-fouled"
+        phase "the carp sounding for the silt below the steps" ability="work-stewards-carp-phase-2" response="work-turn-the-fish" cue="stewards-carp-sounds-for-the-silt-of-the-steps" mishap="work-stewards-carp-line-snagged"
+        phase "the pale back showing between the lotus pads" ability="work-stewards-carp-phase-3" response="work-strike" cue="stewards-carp-shows-pale-between-the-pads" mishap="work-stewards-carp-hook-slipped"
+    }
+}

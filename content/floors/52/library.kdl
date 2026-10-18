@@ -1,0 +1,184 @@
+pack "world"
+
+item "Gum and Prop" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Gum and Prop" {
+    craft "carpentry"
+    teaches "shape-gum-haft"
+    teaches "make-needle-gum-spear"
+    teaches "make-tally-board-table"
+    teaches "make-gum-pole-rod"
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 35640
+}
+
+item "Pit Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 50900
+    sell-price 12725
+}
+
+book "Pit Iron" {
+    craft "smithing"
+    teaches "fit-hammerpond-iron-fittings"
+    teaches "make-iron-digging-bar"
+    teaches "make-washers-awl"
+    teaches "make-gum-hafted-pit-pick"
+    teaches "make-stamp-shoe-maul"
+    teaches "make-pit-head-lamp"
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 50900
+}
+
+item "Hide and Ochre" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Hide and Ochre" {
+    craft "tailoring"
+    teaches "make-red-hopper-jerkin"
+    teaches "make-hopper-hide-cap"
+    teaches "make-hummock-sleeves"
+    teaches "make-banded-plate-cap"
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 35640
+}
+
+item "The Turn Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 30500
+    sell-price 7625
+}
+
+book "The Turn Board" {
+    craft "cooking"
+    teaches "slab-bread"
+    teaches "pigeon-on-the-slab"
+    teaches "salt-cured-milk-char"
+    teaches "grunter-and-gorge-onion"
+    teaches "minnow-and-dace-fry"
+    teaches "hare-on-the-slab"
+    teaches "cold-loach-pot"
+    teaches "catfish-with-sorrel"
+    teaches "perch-and-fig"
+    teaches "dried-hopper-strips"
+    teaches "pans-pot"
+    teaches "the-wash-table"
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 30500
+}
+
+item "Jar and Slab" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 35640
+    sell-price 8910
+}
+
+book "Jar and Slab" {
+    craft "mixing"
+    teaches "jar-tea"
+    teaches "slab-beer"
+    teaches "make-slab-barbel-salve"
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 35640
+}
+
+item "Milk, Red and Pool" {
+    rarity "common"
+    kind "book"
+    buy-price 20400
+    sell-price 5100
+}
+
+book "Milk, Red and Pool" {
+    fact "The Milk is in Ochre Row and begins a fresh day with ninety catches."
+    fact "Milk char is taken from the first cast, and flour dace is taken by a practised hand."
+    fact "The Red is in Ochre Row and begins a fresh day with one hundred and ten catches."
+    fact "Rust grunter and red minnow keep to the slab edges, and slab catfish is taken only by an angler who knows the water."
+    fact "Old Slab takes gum grub in the heat between hours 13 and 16."
+    fact "The Gorge Pools are in Washers' Pool and begin a fresh day with one hundred catches."
+    fact "Pale goby keeps to the shallows below the sill, shade perch is taken by a practised hand, and cold loach is taken only by an angler who knows the water."
+    fact "The Flood Char takes beetle pemmican bait in rain."
+    fact "Neither Old Slab nor The Flood Char can be held on any rod but the Quill Float Rod."
+    fact "Hummock hare lies out on the Diggings all day and all year, and band pigeon keeps to the scree of the Gorge Pools between hours 17 and 20."
+    fact "Ridge hopper drinks at the Gorge Pools and is taken only between hours 4 and 8."
+    min-proficiency 0
+    from how="shop" id="ochre-row-general"
+    price 20400
+}
+
+item "Under the Noon Rock" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Noon Rock" {
+    craft "smithing"
+    teaches "make-chiefs-ford-spear"
+    min-proficiency 760
+    from how="chest" id="the-diggings-bar-cache"
+    copies 2
+}
+
+item "Seam and Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Seam and Plate" {
+    craft "tailoring"
+    teaches "make-seam-plate-jerkin"
+    min-proficiency 760
+    from how="chest" id="the-headpool-stone-bar-box"
+    copies 1
+}
+
+item "The Quill Float" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Quill Float" {
+    craft "carpentry"
+    teaches "make-quill-float-rod"
+    min-proficiency 760
+    from how="quest" id="feathers-for-the-quill-floats"
+}
+
+item "The Last Stamping" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Last Stamping" {
+    craft "smithing"
+    teaches "make-hundred-stamp-pincer-pick"
+    min-proficiency 890
+    from how="find" id="Court of the Stamps"
+    copies 1
+}
+

@@ -1,0 +1,299 @@
+world {
+
+    item "Pork" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 4800
+        sell-price 1200
+    }
+
+    ingredient "Pork" {
+        group "red-meat"
+        from how="shop" id="bailiffs-hall-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Fig Paste" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1300
+        sell-price 325
+    }
+
+    ingredient "Fig Paste" {
+        group "fruit"
+        from how="shop" id="pantlers-court-grocer"
+    }
+
+    item "Moat Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2900
+        sell-price 725
+    }
+
+    ingredient "Moat Snail Bait" {
+        group "bait"
+        from how="shop" id="bailiffs-hall-general"
+    }
+
+    item "Pool Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2900
+        sell-price 725
+    }
+
+    ingredient "Pool Paste Bait" {
+        group "bait"
+        from how="shop" id="bailiffs-hall-general"
+    }
+
+    recipe "pork-in-fig-and-laurel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pork in Fig and Laurel" qty=1
+        difficulty 470
+        minutes 120
+        ingredient "Pork" 2
+        ingredient "Fig Paste" 1
+        ingredient "Laurel Leaf" 1
+        servings 4
+        in-book "The Hatch Table"
+    }
+
+    recipe "fig-paste-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fig-Paste Flatbread" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Flour" 2
+        ingredient "Fig Paste" 1
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    item "Fowl on Coals" {
+        rarity "common"
+        kind "food"
+        buy-price 38400
+        sell-price 9600
+    }
+
+    dish "Fowl on Coals" {
+        savour "red-meat"
+        price 38400
+    }
+
+    recipe "fowl-on-coals" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Fowl on Coals" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Laurel Leaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    item "Oven Flatbread" {
+        rarity "common"
+        kind "food"
+        buy-price 36900
+        sell-price 9225
+    }
+
+    dish "Oven Flatbread" {
+        savour "grain"
+        price 36900
+        keeps #true
+    }
+
+    recipe "oven-flatbread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Oven Flatbread" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Flour" 3
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Hatch Table"
+    }
+
+    item "Yam Mash" {
+        rarity "common"
+        kind "food"
+        buy-price 38800
+        sell-price 9700
+    }
+
+    dish "Yam Mash" {
+        savour "grain"
+        price 38800
+    }
+
+    recipe "yam-mash" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Yam Mash" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Court Yam" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    item "Fig Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 124500
+        sell-price 31125
+    }
+
+    dish "Fig Cake" {
+        savour "sweet"
+        price 124500
+        keeps #true
+    }
+
+    recipe "fig-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Fig Cake" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Hall Fig" 2
+        ingredient "Fig Paste" 2
+        ingredient "Flour" 2
+        servings 4
+        in-book "The Hatch Table"
+    }
+
+    item "Carp Steamed in a Leaf" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 122500
+        sell-price 30625
+    }
+
+    dish "Carp Steamed in a Leaf" {
+        savour "fish"
+        price 122500
+    }
+
+    recipe "carp-steamed-in-a-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Carp Steamed in a Leaf" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Pool Carp" 2
+        ingredient "Court Galangal" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    item "Lotus and Pork Soup" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 126800
+        sell-price 31700
+    }
+
+    dish "Lotus and Pork Soup" {
+        savour "red-meat"
+        price 126800
+    }
+
+    recipe "lotus-and-pork-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Lotus and Pork Soup" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Pool Lotus Root" 2
+        ingredient "Pork" 1
+        ingredient "Court Galangal" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    item "Fried Snakehead" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 128800
+        sell-price 32200
+    }
+
+    dish "Fried Snakehead" {
+        savour "fish"
+        price 128800
+    }
+
+    recipe "fried-snakehead" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Fried Snakehead" qty=1
+        difficulty 660
+        minutes 80
+        ingredient "Moat Snakehead" 2
+        ingredient "Court Galangal" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Hatch Table"
+    }
+
+    recipe "fig-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "common"
+        makes "Fig Wine" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Hall Fig" 5
+        batch-days 8
+        ages #true
+        needs-cask #true
+        in-book "Fig and Laurel"
+    }
+
+    recipe "laurel-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Laurel Water" qty=1
+        difficulty 440
+        minutes 30
+        ingredient "Laurel Leaf" 2
+        in-book "Fig and Laurel"
+    }
+
+    recipe "hall-fig-draught" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Hall Fig Draught" qty=1
+        difficulty 440
+        minutes 30
+        ingredient "Hall Fig" 3
+        in-book "Fig and Laurel"
+    }
+
+}

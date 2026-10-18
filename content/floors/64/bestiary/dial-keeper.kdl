@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // The shadow of the rod lies on the line it will strike, and the lines are cut in the stone, so a fighter between two lines is not struck; after each blow it steps to the next line. The gnomon is the part, and without it the keeper pushes and does no more. The gnomon, if the arm is broken, comes away whole.
+    // The shadow of the rod lies on the line it will strike, and after each blow the keeper steps to the next line. With the arm broken, the gnomon drops whole.
     species "dial-keeper" body="statue" doctrine="warden" bulk=1300 tags="effigy statue guardian" mirrors-monster="Dial Keeper" {
         attribute "might" 16
         attribute "agility" 13

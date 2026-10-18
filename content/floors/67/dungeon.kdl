@@ -1,0 +1,152 @@
+pack "world"
+
+trap "laurel-mat-lip" {
+    location "The Open Hall"
+    kind "pit"
+    difficulty 450
+    describe "The crackling mat of laurel leaves that lies against the broken lip, a hand deep and dry on top, laid over slabs the roots have heaved and left hollow underneath. A boot goes through the mat into the gap between two tilted lids, and the ankle goes with it."
+}
+
+trap "awash-apron" {
+    location "The Bridgeward's Causeway"
+    kind "pit"
+    difficulty 500
+    describe "The stone apron at the foot of the bank, a pace wide and green with wet where the Moat has lain over it, with no rail on the water side. The paving looks the same dry and awash, and a foot set on the green takes a fighter sideways into waist-deep water."
+}
+
+trap "jar-row-cord" {
+    location "The Store Courts"
+    kind "snare"
+    difficulty 550
+    describe "A row of the tall glazed jars stoppered with clay and cord, the cords of two neighbours knotted to each other across the aisle at the height of a shin. A boot that catches the cord pulls the stopper of one jar and tips the next against the legs."
+}
+
+trap "tilted-lid-slab" {
+    location "The Remembrancer's Gallery"
+    kind "snare"
+    difficulty 600
+    describe "A sandstone slab of the gallery floor heaved up by a root and left tilted like a lid on one edge, covered with a skin of leaf. A boot on the high edge drops it with a crack, and a rope of fig-root that was lying under it comes up round the leg."
+}
+
+trap "heap-spill" {
+    location "The Cornice Heap"
+    kind "dart"
+    difficulty 650
+    describe "A carved block of the fallen cornice resting on a chip of its own stone at the edge of the rubble, with a scatter of small leaf-cut stones banked behind it. A boot against the chip sends the block over and the small stones off the bank at the height of a knee."
+}
+
+trap "grey-root-hollow" {
+    location "The Root Stair"
+    kind "pit"
+    difficulty 700
+    describe "One of the grey roots of the stair that has died and been hollowed by the borers, ridged and bark-skinned like its neighbours, and strong enough to look it. A weight on it breaks the skin into the hollow, and the leg goes down the length of the root."
+}
+
+trap "chest-room-dust" {
+    location "The Muniment Rooms"
+    kind "gas"
+    difficulty 750
+    describe "The dry grey dust that lies on the stone chests of the four rooms, as fine as meal and kept down by the stillness. A lid lifted or a boot dragged raises it in a cloud that fills the nose and the eyes of whoever is bending over the chest."
+}
+
+trap "wrong-flight-tread" {
+    location "The Waiting Stair"
+    kind "pit"
+    difficulty 800
+    describe "The top tread of one of the flights the roots have lifted and put back wrong, which stops a hand short of the landing it was cut to meet. A climber going up in the dim puts a foot on the gap and falls back down the whole flight."
+}
+
+hidden-room "roof-walk" {
+    location "The Remembrancer's Gallery"
+    difficulty 1250
+    describe "The flat top of Wardrober's Hall, reached by a spiral stair cut in the hollow of the last pillar on the south side, whose doorway the root-skin has closed to a slit. The roof slabs lie in a long grey field between the roof trees, with the parakeets' nests at arm's length and the crown of the Great Fig heaped dark higher than anything."
+    rest
+}
+
+hidden-room "stone-library" {
+    location "The Remembrancer's Gallery"
+    difficulty 1300
+    describe "A stone house in the north angle of the Gallery between two silk-cotton buttresses grown together across its door, entered by a window slot at the height of a seated man. Laterite shelves run floor to roof, each numbered with a number from the stele, with a hand's depth of palm-leaf dust on every one and the clean outline of a roll in it."
+    quiet
+}
+
+chance-at "The Open Hall" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Bridgeward's Causeway" {
+    happens "met-in-the-dark" odds=30
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Store Courts" {
+    happens "cache" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "The Remembrancer's Gallery" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Cornice Heap" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Root Stair" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Muniment Rooms" {
+    happens "met-in-the-dark" odds=60
+    happens "spring" odds=30
+}
+
+chance-at "The Waiting Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "open-hall-column-foot-box" {
+    location "The Open Hall"
+    describe "A box of teak with a bast lashing, pushed into the angle between a column's foot and the paving, under a drift of laurel tallies that a picker laid over it, so that the box looks like another heap of the mat."
+    searching-min 700
+    book "Bark and Thread"
+    col 15800
+}
+
+chest "store-courts-lowest-jar" {
+    location "The Store Courts"
+    describe "The lowest jar in the last row of Cellarer's Court, a glazed jar with its shoulder broken away, stoppered from inside with a roll of palm-leaf and a plug of clay, standing where an ape's thrown shards have buried its foot."
+    searching-min 820
+    book "Pins and Pivots"
+    col 30100
+}
+
+chest "root-stair-bare-root-box" {
+    location "The Root Stair"
+    describe "A small box of teak wedged in the fork where the bare root meets its neighbour, the colour of the polished wood and shut with a wedge, so that a climber's hand going up the root passes within a finger of the lid."
+    searching-min 920
+    key "Saddle-Root Splinter"
+    col 44500
+}
+
+chest "muniment-rooms-fifth-door-box" {
+    location "The Muniment Rooms"
+    describe "In the corner of the fourth room, behind the lid of a chest that has been lifted and set back crooked, a box of iron with a pivot-pin through its hasp, put where a person looking for the way on would knock on the wall and not look down."
+    searching-min 1020
+    key "Stone Pivot Pin"
+    col 56800
+}
+
+chest "waiting-stair-seat-box" {
+    location "The Waiting Stair"
+    describe "Behind the front of one cut seat in the bank under the slot, where a slab of the seat has come away from its bed, a flat sandstone tablet with an office's sign on it, put into the gap by someone who had sat on that seat and did not wish the sign found."
+    searching-min 1120
+    key "Seat-Sign Slab"
+    col 69100
+}

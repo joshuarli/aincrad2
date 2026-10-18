@@ -45,13 +45,13 @@ battle {
     cue "the-long-coat-floor-going-grey-from-wall-to-wall"
     cue "the-long-coat-empty-sleeve-swinging-up"
 
-    // The coat holds a coin out over the counter in a sleeve, and the fighter who looks at it fixes on the coin and on the coat that holds it.
+    // The coat holds a coin out over the counter in a sleeve, and the fighter who looks at it is drawn on toward the coin, slower and open, with his guard and evasion down.
     ability "the-long-coat-coin-held-out" tags="melee skill pointed natural the-counter" {
         intent "control" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=8
         selector "enemy"
-        effect "apply-status" "taunted" ticks=60
+        effect "apply-status" "drawn" ticks=60
         telegraph at=0 cue="the-long-coat-mynah-voice-calling-a-price" specificity=1
         telegraph at=8 cue="the-long-coat-coin-held-over-the-counter" specificity=2
         interrupt by="stagger"

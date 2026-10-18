@@ -1,0 +1,153 @@
+pack "world"
+
+trap "hayfall-hay-over-thin-crust" {
+    location "The Hayfall"
+    kind "pit"
+    difficulty 450
+    describe "A pale line of the alp's hay lying across the moss, sweet-smelling and level with the rest, over a crust no thicker than a floor with a drain of the old flow under it, that carries the first step and gives under the second."
+}
+
+trap "wet-roof-swollen-moss" {
+    location "The Wet Roof"
+    kind "pit"
+    difficulty 500
+    describe "A hummock of moss swollen green with the drip, springy under the palm and holding the wet like a sponge, over a crust the water has eaten thin, that lets a leg down to the hip into the cold dark below."
+}
+
+trap "skylight-overhung-lip" {
+    location "The Skylights"
+    kind "pit"
+    difficulty 550
+    describe "The rim of a fallen roof grown over with moss, looking as sound as the ground behind it, that hangs out above the open hole on its own roots and nothing else, and parts from the edge under a heavy step."
+}
+
+trap "table-swallowed-cairn" {
+    location "The Hunters' Table"
+    kind "pit"
+    difficulty 600
+    describe "A cairn the moss has swallowed to the top stone, with the old crust round it eaten hollow, so that the ground beside it is springy and green like the road and rings like a drum under the heel."
+}
+
+trap "core-black-moss-lid" {
+    location "The Core"
+    kind "pit"
+    difficulty 650
+    describe "A skin of nearly black moss laid over the channel of the Run, wet and still like the ground round it, over a crack that the water has widened, that drops the one who crosses it into the stream."
+}
+
+trap "maw-gnawed-floor" {
+    location "The Maw"
+    kind "pit"
+    difficulty 680
+    describe "A stretch of the hall floor where the stone-eater has eaten below the grit and left a skin of glaze a finger thick over the hollow, scored and bright like the rest, that breaks under a boot into the gnawed pit."
+}
+
+trap "benches-false-ledge" {
+    location "The Benches"
+    kind "pit"
+    difficulty 720
+    describe "A ledge along the wall that looks like the others, crust laid over a void, that rings like a drum when a prod is struck on it and drops a boot into the dead tube below."
+}
+
+trap "weeping-hall-roost-chamber" {
+    location "The Weeping Hall"
+    kind "alarm"
+    difficulty 760
+    describe "A side chamber of the Hall hung black and furred from wall to wall with a roost, quiet in the dark and stinking of dung, that lets go all at once down the passage at the first lamp brought in at its door."
+}
+
+hidden-room "the-glass-room" {
+    location "The Skylights"
+    difficulty 1300
+    describe "A chamber off a side tube, glazed from end to end and hung with drops of black glass from the roof, so that one lamp in it is a thousand lamps and the walls give the light back from every side. It is found by the slug trails, a fan of silver lines across the glaze at the lip of a skylight that all run to one crack."
+    quiet
+}
+
+hidden-room "the-meadow-skylight" {
+    location "The Hayfall"
+    difficulty 1250
+    describe "A fallen roof on the far side of the ridge with grass on its floor, the only grass on Pani, seeded from fifty years of the alp's hay in a soil of ash and a breath of warmth. It smells of cut hay in the middle of a field of moss, and an old ewe leaves the flock to it each spring, and six can lie there out of the wind."
+    rest
+}
+
+chance-at "The Hayfall" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Wet Roof" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Skylights" {
+    happens "cache" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Hunters' Table" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Core" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Maw" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Benches" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "The Weeping Hall" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=30
+}
+
+chest "the-hayfall-hay-stack-box" {
+    location "The Hayfall"
+    describe "A box of birch plank pushed into the base of a hay stack raked up for the ewes, the lid tied down with a twist of fleece, left by a shepherd who wanted it where no one would think to look."
+    searching-min 700
+    gear "Sheepskin Cap"
+    col 32000
+}
+
+chest "the-skylights-grove-box" {
+    location "The Skylights"
+    describe "A pouch of oiled sheepskin wedged between two birch roots at the foot of a grove, the family mark cut in the bark above it and half grown over."
+    searching-min 820
+    gear "Moss-Quilted Mitts"
+    col 61400
+}
+
+chest "the-maw-plumb-lead-box" {
+    location "The Maw"
+    describe "In a niche of the wall just inside the mouth of the hall, a tin box with a lead plummet lying on the lid and a cord of grey wool rotted through at its end, left by a shepherd who set it down to sound a crack and did not come out."
+    searching-min 900
+    key "Shepherd's Plumb-Lead"
+    col 90200
+}
+
+chest "the-benches-tally-box" {
+    location "The Benches"
+    describe "On a solid ledge, the one that rang true, a flat iron box with its hasp wired shut and a row of scratches counted in fives on the lid, the tally of a picker who kept his count of the rings he struck."
+    searching-min 1000
+    book "Glass and Tooth"
+    col 115600
+}
+
+chest "the-weeping-hall-clapper-cache" {
+    location "The Weeping Hall"
+    describe "Under a fall of dry bat dung in a side chamber where the roost has thinned, a leather satchel with a bright iron clapper lying on top of it, worn smooth by the water that brought it down from above."
+    searching-min 1100
+    gear "Glass-Chip Cap"
+    col 141000
+}

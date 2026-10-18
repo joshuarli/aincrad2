@@ -1,0 +1,271 @@
+world {
+    recipe "rabbit-stew-with-sorrel" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rabbit Stew with Sorrel" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Ward Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    recipe "cold-bean-pottage" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cold Bean Pottage" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Row Bean" 3
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Dove in a Crust" {
+        rarity "common"
+        kind "food"
+        buy-price 33900
+        sell-price 8475
+    }
+    dish "Dove in a Crust" {
+        savour "red-meat"
+        price 33900
+    }
+    recipe "dove-in-a-crust" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Dove in a Crust" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Game Bird" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Roe with Aril Glaze" {
+        rarity "common"
+        kind "food"
+        buy-price 34400
+        sell-price 8600
+    }
+    dish "Roe with Aril Glaze" {
+        savour "red-meat"
+        price 34400
+    }
+    recipe "roe-with-aril-glaze" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roe with Aril Glaze" qty=1
+        difficulty 472
+        minutes 90
+        ingredient "Venison" 2
+        ingredient "Yew Aril" 2
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Gate Gudgeon Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 32400
+        sell-price 8100
+    }
+    dish "Gate Gudgeon Fry" {
+        savour "fish"
+        price 32400
+    }
+    recipe "gate-gudgeon-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Gate Gudgeon Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Gate Gudgeon" 2
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Roach and Chub Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 32800
+        sell-price 8200
+    }
+    dish "Roach and Chub Pot" {
+        savour "fish"
+        price 32800
+    }
+    recipe "roach-and-chub-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Roach and Chub Pot" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Yew Roach" 1
+        ingredient "Gate Chub" 2
+        ingredient "Ward Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Cistern Tench Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 33000
+        sell-price 8250
+    }
+    dish "Cistern Tench Pot" {
+        savour "fish"
+        price 33000
+    }
+    recipe "cistern-tench-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cistern Tench Pot" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Cistern Tench" 2
+        ingredient "Ward Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Carp in Ash" {
+        rarity "common"
+        kind "food"
+        buy-price 33400
+        sell-price 8350
+    }
+    dish "Carp in Ash" {
+        savour "fish"
+        price 33400
+    }
+    recipe "carp-in-ash" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Carp in Ash" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Yew Carp" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Pike in Basin Clay" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 98800
+        sell-price 24700
+    }
+    dish "Pike in Basin Clay" {
+        savour "fish"
+        price 98800
+    }
+    recipe "pike-in-basin-clay" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pike in Basin Clay" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Yew Pike" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Dole Hatch Board"
+    }
+
+    item "Eel Dressed in Its Fat" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 99900
+        sell-price 24975
+    }
+    dish "Eel Dressed in Its Fat" {
+        savour "fish"
+        price 99900
+    }
+    recipe "eel-dressed-in-its-fat" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Eel Dressed in Its Fat" qty=1
+        difficulty 652
+        minutes 70
+        ingredient "Cistern Eel" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Dole Hatch Board"
+    }
+
+    item "The Household Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 168400
+        sell-price 42100
+    }
+    dish "The Household Table" {
+        savour "fish"
+        price 168400
+    }
+    recipe "the-household-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Household Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Vigil Carp" 1
+        ingredient "The Lime Eel" 1
+        ingredient "Field Hare" 3
+        ingredient "Row Bean" 2
+        ingredient "Ward Sorrel" 2
+        ingredient "Wall Sloe" 2
+        step "boil"
+        servings 12
+        in-book "The Dole Hatch Board"
+    }
+
+    recipe "ward-sorrel-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Ward Sorrel Water" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Ward Sorrel" 2
+        in-book "Sorrel and Aril"
+    }
+
+    recipe "aril-cordial" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Aril Cordial" qty=1
+        difficulty 640
+        minutes 60
+        ingredient "Yew Aril" 4
+        step "dress"
+        in-book "Sorrel and Aril"
+    }
+}

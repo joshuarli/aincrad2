@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // The ends of the file are the weakest, having a neighbour on one side only, and a party that opens an end has opened the rank. Fire runs the length of it. When the rank breaks each yew stands where it is, as yew again, and the fight is over. The heartwood of an end yew, if its arm is broken, comes away whole.
+    // The front two thrust together while the back three cover them, then the file turns to a rank and sweeps across the lawn. When the rank breaks each yew stands where it is, as yew again, and the fight is over. An end yew whose arm is broken may give up its heartwood whole.
     species "yew-guard" body="effigy" doctrine="lurk" bulk=2600 tags="plant effigy guardian" mirrors-monster="Yew Guard" {
         attribute "might" 17
         attribute "agility" 8

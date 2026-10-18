@@ -1,0 +1,83 @@
+// Imported from content cards.
+// The shelf of floor 71: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Ash-Water Dressing" {
+        rarity "common"
+        kind "consumable"
+        buy-price 81250
+        sell-price 20312
+    }
+
+    remedy "Ash-Water Dressing" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Jackfruit Seed Gruel" {
+        rarity "common"
+        kind "consumable"
+        buy-price 93480
+        sell-price 23370
+    }
+
+    remedy "Jackfruit Seed Gruel" {
+        kind "slow-draught"
+        heals 5150
+    }
+
+    item "Cinnamon Bark Decoction" {
+        rarity "common"
+        kind "consumable"
+        buy-price 118300
+        sell-price 29575
+    }
+
+    remedy "Cinnamon Bark Decoction" {
+        kind "antidote"
+    }
+
+    item "Hot Pepper Water" {
+        rarity "common"
+        kind "consumable"
+        buy-price 104700
+        sell-price 26175
+    }
+
+    remedy "Hot Pepper Water" {
+        kind "tonic"
+    }
+
+    item "Bow Coal Pot" {
+        rarity "common"
+        kind "consumable"
+        buy-price 98300
+        sell-price 24575
+    }
+
+    remedy "Bow Coal Pot" {
+        kind "fire-flask"
+    }
+
+    item "Rattan Throw Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 112600
+        sell-price 28150
+    }
+
+    remedy "Rattan Throw Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "ash-water-dressing" ability="bind-wound" mirrors-item="Ash-Water Dressing"
+    item "jackfruit-seed-gruel" ability="drink-slow-draught" mirrors-item="Jackfruit Seed Gruel"
+    item "cinnamon-bark-decoction" ability="drink-antidote" mirrors-item="Cinnamon Bark Decoction"
+    item "hot-pepper-water" ability="drink-tonic" mirrors-item="Hot Pepper Water"
+    item "bow-coal-pot" ability="throw-flask" mirrors-item="Bow Coal Pot"
+    item "rattan-throw-net" ability="throw-net" mirrors-item="Rattan Throw Net"
+}

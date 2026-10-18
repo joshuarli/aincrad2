@@ -32,10 +32,12 @@ creature "Horn Worm" {
 creature "Week Moth" {
     says "The male of the wild strain, creamy white with a dark comma on each wing and no mouth to eat with. It beats at one fighter with everything it has, a heavy rush and then a shorter flurry, and the dust shaken from the wings in each chokes whoever it falls on. The cream wings opening wide, with the commas turned square to the fighter, come before the rush. A veteran of the mist moth or the leaf moth shuts his eyes."
     sign "Cream-white scale on the leaf undersides, and a dead moth on the dyke path at morning with its wings folded."
+    eats-nothing
 }
 creature "Egg Moth" {
     says "The female of the wild strain, too heavy with eggs to fly, who sits on the underside of a leaf and holds it. She lifts her wings off the clutch and shakes out a cloud of scale that chokes everyone near the leaf at once, and between clouds a broad beat of one wing clears the leaf of whoever is on it. A haze of scale shaking loose from her wings comes before the cloud. Pickers mark an egg leaf with a rag and go round it, since the cards that seed the town's trays come off leaves like it."
     sign "A rag tied to the stem of a leaf, and a pale haze of scale under it."
+    eats-nothing
 }
 creature "Chain Worm" {
     says "The wild brood the town bred its silkworm from: caterpillars nose to tail along a bough, the front worm heaving the whole length against one fighter in a shove that unbalances him. Between shoves the bristles stand along the back and a drift of fine hair comes off and chokes whoever it lands on. The bristles lifting along the back come before the hair."
@@ -70,6 +72,7 @@ creature "Dyke Toad" {
 creature "Stair Bearer" {
     says "A leaf-cutter ant's worker out of its country, crossing the tower stair in file with a round green disc held over its back. The file fights only when the line is broken: the ant in front drives its disc into the fighter and unbalances him, and the whole file wheels together on the place and sweeps whoever stands in it, braced behind the discs. The disc tilting forward over the back comes before the shove."
     sign "A path of bare red earth worn through the white dust of the treads, and a trail of green crescents cut from the edge of a leaf."
+    eats "Hoarbank Leaf"
 }
 creature "Column Spider" {
     says "An ant-mimic spider of the floor above that walks in the column of stair bearers on six legs, with the front pair held up like feelers. It leaves the file once for the fighter who broke the line, with a poisoned bite, and a quicker bite that draws blood follows as it goes back in among the ants. One ant stepping out of the file's gait, and a leg too many lifting from among them, come before the strike."

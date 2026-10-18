@@ -7,6 +7,9 @@ floor-life "65" {
     weather "fog" 140
     weather "wind" 100
     weather-note "The sun comes in level under the roof and lays the wall white from the Postern to the Cote, and the yews take it a hundred paces in; under the trees the day is the grey-green of a pond's bottom with one coin of sun on the needles at noon, and nobody on the floor keeps a clock by it. Rain is gathered off the Court's roofs and is the only water that does not come down the chase, and in the dry weeks the wall lets fall its mortar over the Ledge and the Outer Ward in a grit a finger can write in."
+    tempering-key "Seneschal's Ring"
+    tempering-key "Lychgate Grim's Collar"
+    tempering-key "Tomb Knight's Nape Pin"
 }
 
 location "Porter's Lodge" {
@@ -89,6 +92,7 @@ vendor "porters-lodge-grocer" {
     smith #false
     stock "Flour" price=49
     stock "Salt" price=90
+    stock "Row Bean Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -113,9 +117,14 @@ vendor "porters-lodge-general" {
     stock "Sorrel Draught" price=75432
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Tallow Crumb Bait" price=2400
+    stock "Eel Strip Bait" price=2400
     stock "Yew Work" price=70400
     stock "Iron and Lead" price=100576
     stock "Wool and Sheepskin" price=70400
+    stock "The Dole Hatch Board" price=60300
+    stock "Sorrel and Aril" price=70400
+    stock "Stew, Basin and Cistern" price=40300
 }
 
 vendor "porters-lodge-apothecary" {
@@ -136,10 +145,52 @@ vendor "vergers-row-grocer" {
     smith #false
     stock "Flour" price=51
     stock "Salt" price=94
+    stock "Row Bean Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Ring of the Bowl" {
+    location "The Outer Ward"
+    describe "At dusk the sun comes in level under the roof and across the cloud, and the near flank of the castle goes orange tier by tier as the light drops down it. Far below and out lies the lip of a gravel walk with a black hedge along it, and at the end of the Ledge a copper bowl sinks in its stone jar and rings once on the floor of it, one bright note and a long silence after."
+    best-at "dusk"
+}
+
+vista "The Yard Like a Plan" {
+    location "The Wall Stair"
+    describe "From the highest of the arrow slits, splayed inward and deep enough to stand in, the whole chapel yard lies below like a plan drawn on the flags: the path running straight between the graves to the chapel door, the six cowls set along it in a row, the Lychgate roof at the far end, and the yews standing round the whole of it in a black-green wall. A thin cold stream of air comes down the stair behind and sings in the slit."
+    best-at "late afternoon"
+}
+
+errand "wedges-for-the-leaf" {
+    title "Wedges for the Leaf"
+    giver "Porter's Lodge"
+    summary "The Lodge cuts wedges of yew to the gap of a leaf and sells them by the pair to anyone going through the Lower Gate, and the stock runs thin whenever the Lodge-keepers have no billets to cut. It pays by the piece for the pole-ends of the biers and the hinge pins the Porter's arch lets fall, and gives a pair of the best-cut wedges, wrapped in a twist of sheepskin, with the coin."
+    needs "Bier Pole Yew" 6
+    needs "Hinge Pin Iron" 3
+    reward-key "Lodge Wedge Pair"
+    reward-col 46200
+}
+
+errand "iron-for-the-yew-wrights" {
+    title "Iron for the Yew-Wrights"
+    giver "Verger's Row"
+    summary "Worked iron comes up four stairs from Selmburg and is dear, and the Yew-wrights shoe their staves and set their bow-edges with what they are sent. They buy the old iron of the household when it is found, the links of the Turnkey's chain and the bars of the cell grates, to be drawn out again, and give the smith's book they keep for it with the coin."
+    needs "Turnkey Chain Link" 6
+    needs "Grate Bar Iron" 3
+    reward-book "Shoe, Key and Pin"
+    reward-col 44800
+}
+
+errand "rags-for-the-lamp-rack" {
+    title "Rags for the Lamp Rack"
+    giver "Porter's Lodge"
+    summary "The Lodge lends a lamp by the head against a token and hangs each on its own hook, and the wicks of the rack are twisted from rag and burn down between one dusk and the next. The Lodge-keepers pay in coin for the rotted rags that come down from the banners of the Wall Stair and for the silk that comes out of the skulls of the Long Charnel, which they twist into the fine wicks."
+    needs "Rotted Banner Rag" 6
+    needs "Niche Spider Silk" 4
+    reward-col 51600
 }

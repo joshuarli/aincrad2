@@ -1,0 +1,29 @@
+pack "world"
+
+game "Steam Hare" {
+    location "The Green Runs"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Basin Roe" {
+    location "The Cold Ring"
+    meat "Venison"
+    stock 7
+    regrow 1
+    wariness 380
+    hide 3
+    bone 2
+}
+
+game "Rim Grouse" {
+    location "The Green Runs"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "winter"
+}

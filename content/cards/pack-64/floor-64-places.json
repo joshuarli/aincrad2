@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-valve-hall-nailed-key-box"
+      ],
       "holds": "The way on is the door behind the pillar of the one cock that stands turned a quarter in its seat with a thread of water at the spout, where every other key hangs on its nail."
     },
     {
@@ -72,7 +74,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-gardeners-stair-sill-box"
+      ],
       "holds": "The way on is behind the one niche whose knife lies pointing at the wall, where every other knife lies with its blade up the stair."
     },
     {
@@ -112,7 +116,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-reservoir-gallery-beam-strip-box"
+      ],
       "holds": "The way on is the strip laid on a stone beam, where no root hangs, and it runs to the stair door."
     },
     {
@@ -334,7 +340,7 @@
       "floor": 64,
       "rarity": "common",
       "kind": "antidote",
-      "describe": "Lime flower steeped long and strong, with a sprig of hyssop, and given cold to a child of the Lodge who has bitten a cup and cracked the stone, or eaten the wrong pod. It draws a poison out of the blood, and does nothing for a wound.",
+      "describe": "Lime flower steeped long and strong, with a sprig of hyssop, and given cold to a child of the Lodge who has bitten a cup and cracked the stone, or eaten the wrong pod. It clears a poison from the blood; a wound it leaves alone.",
       "heals": null,
       "over_ticks": null,
       "treats": "poisoned",

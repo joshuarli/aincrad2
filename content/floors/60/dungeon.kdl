@@ -1,0 +1,153 @@
+pack "world"
+
+trap "undercut-terrace-lip" {
+    location "The Sinter Terraces"
+    kind "pit"
+    difficulty 450
+    describe "A lip of white sinter that the water has undercut from below, dry on top and the same dull white as the lips either side, that holds a boot until the heel comes down and then breaks away into the pool beneath."
+}
+
+trap "last-step-wet-slope" {
+    location "The Rim Basin"
+    kind "pit"
+    difficulty 500
+    describe "The top step of the bath, worn smooth and wet and sloping a finger's depth toward the open side, that takes a bare foot off it and slides the bather to the edge where there is cloud below."
+}
+
+trap "snow-skimmed-crack" {
+    location "The Cold Ring"
+    kind "pit"
+    difficulty 550
+    describe "A crack in the turf too small to hear breathe, bridged by a skin of snow that has not settled over it, that gives under a boot and lets the foot down into ground that scalds."
+}
+
+trap "sedge-knotted-bank" {
+    location "The Green Runs"
+    kind "snare"
+    difficulty 600
+    describe "A bank where the run sedge has been pulled over the water's edge and tangled into a mat, green and dry-looking, that closes round a boot and holds it while the warm run laps at the ankle."
+}
+
+trap "drum-crust-over-the-pot" {
+    location "The Pot Flat"
+    kind "pit"
+    difficulty 650
+    describe "A patch of brown-grey crust, damp at its edge, that sounds like a drum underfoot and sags under a heel, over a pot of boiling mud that a boot goes through into before the foot is out."
+}
+
+trap "mat-floored-passage" {
+    location "The Lower Flue"
+    kind "gas"
+    difficulty 700
+    describe "A passage floored with orange mat, because steam stands still there, that looks like a way on and ends a few turns in at a bank of air too wet and heavy to breathe."
+}
+
+trap "unniched-flue-stair" {
+    location "The Refuge Stair"
+    kind "gas"
+    difficulty 720
+    describe "A spiral of narrow flue with no niche cut in its wall at any turn, up which the small play of the Boiler comes with a hiss, and nothing to stand in while the steam goes by."
+}
+
+trap "blossom-drift-gap" {
+    location "The Court Stair"
+    kind "pit"
+    difficulty 760
+    describe "A drift of lime blossom laid thick across a stretch of stair, pale and level, over a tread that has broken away, so that a step into the drift goes through it to the runnel below."
+}
+
+hidden-room "snag-ring" {
+    location "The Pot Flat"
+    difficulty 1300
+    describe "A pool the colour of the sky, so clear that a body on its bottom could be counted, with dead pines standing white round it to the lip; nothing lives in it, and a digger who went in after his pick left it among the pines on the bank."
+    cache col=21000
+}
+
+hidden-room "wintering-hollow" {
+    location "The Cold Ring"
+    difficulty 1400
+    describe "A bowl in the Ring out of the wind, ringed with pines scored by claws, whose floor stays bare under snow because a vent too small to hear breathes under it; every set of elk tracks in a hard winter ends at its one crack, and starved bears lie up here."
+    lair "Lean Bear" count=2
+}
+
+chance-at "The Sinter Terraces" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "The Rim Basin" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Cold Ring" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Green Runs" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Pot Flat" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Lower Flue" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Refuge Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=40
+}
+
+chance-at "The Court Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-cold-ring-pine-plank-box" {
+    location "The Cold Ring"
+    describe "A box of rim pine plank, which is dear wood here, wedged into the fork of a stand's biggest pine at the height of a man's reach and tied shut with a cord of undyed wool."
+    searching-min 700
+    book "Wedge and Claw"
+    col 38700
+}
+
+chest "the-green-runs-sedge-bundle" {
+    location "The Green Runs"
+    describe "A bundle of felt wrapped round a flat parcel and laid under the overhang of a bank above the reach of the warm water, with run sedge stuffed in round it to keep the steam off."
+    searching-min 820
+    book "Coil and Crust"
+    col 73800
+}
+
+chest "the-lower-flue-bare-tread-box" {
+    location "The Lower Flue"
+    describe "A box of pale stone set into the foot of the true passage, where the tread is scalded white by moving steam, with a lid that has been let down on a chip of the same white stone."
+    searching-min 900
+    key "Bare Tread Chip"
+    col 108500
+}
+
+chest "the-refuge-stair-niche-box" {
+    location "The Refuge Stair"
+    describe "In the deepest niche of the spiral, behind a flat stone laid against its back wall, a bundle of felt tied up with a thong of elk hide, left where nothing in the surge reaches."
+    searching-min 960
+    gear "Coil-Scaled Pool-Felt Coat"
+    col 139300
+}
+
+chest "the-court-stair-drift-box" {
+    location "The Court Stair"
+    describe "At the turn below the Court, under the deepest drift of blossom on the stair, a box of white stone with a tag of tawed wool tied to its lid, which the drift has lain over for as long as the draught has come down."
+    searching-min 1000
+    key "Court Drift Tag"
+    col 169000
+}

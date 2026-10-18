@@ -53,3 +53,62 @@ plot "Pantler's Court allotment 3" {
     area 3
     soil "clay"
 }
+
+item "Hall Bean Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Court Yam Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 6
+    sell-price 1
+}
+
+item "Gallery Spinach Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Hall Bean" {
+    seed "Hall Bean Seed"
+    days 60
+    yield 4
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Wall Rosary" chance=120
+}
+
+crop "Court Yam" {
+    seed "Court Yam Sets"
+    days 90
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 3
+    blight 5
+    stray "Wall Lily" chance=120
+}
+
+crop "Gallery Spinach" {
+    seed "Gallery Spinach Seed"
+    days 45
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    season "winter" yield=500
+    thirst 2
+    blight 4
+}
