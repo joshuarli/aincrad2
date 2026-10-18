@@ -183,6 +183,590 @@ world {
         buy-price 0
         sell-price 0
     }
+
+    item "Stage Buck's Scraped Horn" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Stage Buck's Scraped Horn" {
+        from how="drop" id="Stage Buck"
+        harvest part="horns" state="broken"
+        chance 300
+    }
+
+    item "Crag Eagle's Pinion" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Crag Eagle's Pinion" {
+        from how="drop" id="Crag Eagles"
+        harvest part="left-wing" state="broken"
+        chance 300
+    }
+
+    item "Cleft Viper's Fang" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Cleft Viper's Fang" {
+        from how="drop" id="Cleft Viper"
+        harvest part="head" state="broken"
+        chance 300
+    }
+
+    item "Prompter's Scroll-Rod" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Prompter's Scroll-Rod" {
+        from how="drop" id="Prompter"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Mask Bearer's Weeping Mask" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Mask Bearer's Weeping Mask" {
+        from how="drop" id="Mask Bearer"
+        harvest part="left-arm" state="broken"
+        chance 300
+    }
+
+    item "Charioteer's Rein-Ring" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Charioteer's Rein-Ring" {
+        from how="drop" id="Bronze Charioteer"
+        harvest part="right-arm" state="broken"
+        chance 300
+    }
+
+    item "Chorus Dancer's Sandal" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Chorus Dancer's Sandal" {
+        from how="drop" id="Chorus Dancers"
+        harvest part="left-leg" state="broken"
+        chance 300
+    }
+
+    key "Cleft Billy's Horn" {
+        from how="boss-part" id="Cleft Billy"
+        harvest part="horns" state="broken"
+        chance 1000
+    }
+
+    key "Choragus's Staff-Head" {
+        from how="boss-part" id="The Choragus"
+        harvest part="left-arm" state="broken"
+        chance 1000
+    }
+
+    item "Gutter Sluice Peg" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 0
+    }
+
+    key "Gutter Sluice Peg" {
+        from how="chest" id="footing-cells-gutter-peg-box"
+        chance 1000
+    }
+
+    recipe "shape-laurel-haft" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes-part "haft" qty=1
+        difficulty 640
+        minutes 50
+        fuel "wood" 189
+        part "fittings" 1
+        in-book "Laurel Pole Work"
+    }
+
+    recipe "fit-bronze-fittings" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes-part "fittings" qty=1
+        difficulty 640
+        minutes 60
+        fuel "metal" 283
+        in-book "Bronze and Horn"
+    }
+
+    recipe "make-laurel-herding-pole" {
+        craft "carpentry"
+        station "bench"
+        tier "common"
+        makes "Laurel Herding Pole" qty=1
+        difficulty 460
+        minutes 110
+        fuel "wood" 649
+        fuel "hide" 107
+        part "haft" 1
+        part "grip" 1
+        in-book "Laurel Pole Work"
+    }
+
+    recipe "make-cast-bronze-javelin" {
+        craft "smithing"
+        station "forge"
+        tier "common"
+        makes "Cast-Bronze Javelin" qty=1
+        difficulty 460
+        minutes 110
+        fuel "metal" 640
+        fuel "fibre" 107
+        part "grip" 1
+        in-book "Bronze and Horn"
+    }
+
+    recipe "make-scrub-cutters-billhook" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Scrub-Cutter's Billhook" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Bronze and Horn"
+    }
+
+    recipe "make-bell-pit-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Bell-Pit Mallet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Bronze and Horn"
+    }
+
+    recipe "make-stint-cutters-hatchet" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Stint-Cutter's Hatchet" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 760
+        fuel "bone" 214
+        part "grip" 1
+        in-book "Bronze and Horn"
+    }
+
+    recipe "make-whey-glued-hide-coat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "common"
+        makes "Whey-Glued Hide Coat" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 740
+        fuel "fibre" 120
+        part "fittings" 1
+        in-book "Hide and Whey"
+    }
+
+    recipe "make-painted-hide-cap" {
+        craft "tailoring"
+        station "loom"
+        tier "common"
+        makes "Painted Hide Cap" qty=1
+        difficulty 460
+        minutes 110
+        fuel "hide" 440
+        fuel "fibre" 120
+        in-book "Hide and Whey"
+    }
+
+    recipe "make-layered-hide-sleeves" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Layered Hide Sleeves" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "hide" 260
+        part "fittings" 1
+        in-book "Hide and Whey"
+    }
+
+    recipe "make-bronze-capped-hide-hood" {
+        craft "tailoring"
+        station "loom"
+        tier "uncommon"
+        makes "Bronze-Capped Hide Hood" qty=1
+        difficulty 640
+        minutes 160
+        fuel "fibre" 700
+        fuel "metal" 260
+        part "fittings" 1
+        in-book "Hide and Whey"
+    }
+
+    item "Rowed Seat Table" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Rowed Seat Table" {
+        kind "table"
+        comfort 2
+    }
+
+    recipe "make-rowed-seat-table" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Rowed Seat Table" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 823
+        fuel "fibre" 118
+        part "fittings" 1
+        in-book "Laurel Pole Work"
+    }
+
+    item "Shuttered Bronze Lamp" {
+        rarity "uncommon"
+        kind "furnishing"
+        buy-price 0
+        sell-price 0
+    }
+
+    furnishing "Shuttered Bronze Lamp" {
+        kind "lamp"
+        comfort 1
+    }
+
+    recipe "make-shuttered-bronze-lamp" {
+        craft "smithing"
+        station "forge"
+        tier "uncommon"
+        makes "Shuttered Bronze Lamp" qty=1
+        difficulty 640
+        minutes 160
+        fuel "metal" 823
+        fuel "bone" 118
+        part "fittings" 1
+        in-book "Bronze and Horn"
+    }
+
+    item "Spray-Line Rod" {
+        rarity "uncommon"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Spray-Line Rod" {
+        kind "rod"
+        grade-shift 0
+    }
+
+    recipe "make-spray-line-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "uncommon"
+        makes "Spray-Line Rod" qty=1
+        difficulty 640
+        minutes 160
+        fuel "wood" 614
+        fuel "fibre" 142
+        part "fittings" 1
+        in-book "Laurel Pole Work"
+    }
+
+    item "Scraped-Horn Mallet" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scraped-horn-mallet" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Scraped-Horn Mallet" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Stage Buck's Scraped Horn" 1
+        in-book "Horn and Fang"
+    }
+
+    item "Billy-Horn Javelin" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-billy-horn-javelin" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Billy-Horn Javelin" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cleft Billy's Horn" 1
+        in-book "Horn and Fang"
+    }
+
+    item "Viper-Fang Mask Knife" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "knife"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-viper-fang-mask-knife" {
+        craft "smithing"
+        station "forge"
+        tier "rare"
+        makes "Viper-Fang Mask Knife" qty=1
+        difficulty 840
+        minutes 270
+        fuel "metal" 919
+        fuel "bone" 215
+        part "grip" 1
+        key "Cleft Viper's Fang" 1
+        in-book "Horn and Fang"
+    }
+
+    item "Scroll-Rod Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 26
+        durability 360
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-scroll-rod-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Scroll-Rod Staff" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Prompter's Scroll-Rod" 1
+        in-book "The Sluice Peg"
+    }
+
+    item "Weeping Mask Cap" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "head"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-weeping-mask-cap" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Weeping Mask Cap" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Mask Bearer's Weeping Mask" 1
+        in-book "Mask and Hide"
+    }
+
+    item "Rein-Ring Bracers" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 28
+        durability 410
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-rein-ring-bracers" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Rein-Ring Bracers" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Charioteer's Rein-Ring" 1
+        in-book "Mask and Hide"
+    }
+
+    item "Dancer's Sandal Greaves" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "legs"
+        defense 30
+        durability 420
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-dancer-s-sandal-greaves" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Dancer's Sandal Greaves" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Chorus Dancer's Sandal" 1
+        in-book "Mask and Hide"
+    }
+
+    item "Pinion Surcoat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 34
+        durability 440
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-pinion-surcoat" {
+        craft "tailoring"
+        station "curing-rack"
+        tier "rare"
+        makes "Pinion Surcoat" qty=1
+        difficulty 840
+        minutes 270
+        fuel "hide" 1411
+        fuel "fibre" 353
+        part "fittings" 1
+        key "Crag Eagle's Pinion" 1
+        in-book "Mask and Hide"
+    }
+
+    item "Choragic Staff" {
+        rarity "epic"
+        kind "weapon"
+        weapon-type "staff"
+        attack 118
+        per-plus 4
+        max-plus 28
+        durability 380
+        buy-price 0
+        sell-price 0
+    }
+
+    recipe "make-choragic-staff" {
+        craft "carpentry"
+        station "bench"
+        tier "epic"
+        makes "Choragic Staff" qty=1
+        difficulty 950
+        minutes 480
+        fuel "wood" 1296
+        fuel "bone" 215
+        part "fittings" 1
+        key "Choragus's Staff-Head" 1
+        in-book "The Staff-Head"
+    }
+
+    item "Sluice Reel Rod" {
+        rarity "rare"
+        kind "tool"
+        buy-price 0
+        sell-price 0
+    }
+
+    tool "Sluice Reel Rod" {
+        kind "rod"
+        grade-shift 2
+        opens "The Crowner's Trout"
+        opens "The Doorkeeper's Eel"
+    }
+
+    recipe "make-sluice-reel-rod" {
+        craft "carpentry"
+        station "bench"
+        tier "rare"
+        makes "Sluice Reel Rod" qty=1
+        difficulty 840
+        minutes 270
+        fuel "wood" 992
+        fuel "fibre" 142
+        part "fittings" 1
+        key "Gutter Sluice Peg" 1
+        in-book "The Sluice Peg"
+    }
 }
 
 battle {
@@ -240,6 +824,71 @@ battle {
             protection "fire" 1
         }
     }
+    equipment "scraped-horn-mallet" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Scraped-Horn Mallet" {
+        weapon family="hammer" power=34 channel="blunt" penetration=180 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "billy-horn-javelin" slot="main-hand" integrity=360 encumbrance=5 tags="able-to-parry" mirrors-item="Billy-Horn Javelin" {
+        weapon family="spear" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "viper-fang-mask-knife" slot="main-hand" integrity=360 encumbrance=2 tags="able-to-parry" mirrors-item="Viper-Fang Mask Knife" {
+        weapon family="knife" power=34 channel="pierce" penetration=250 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "scroll-rod-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Scroll-Rod Staff" {
+        weapon family="staff" power=34 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "choragic-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Choragic Staff" {
+        weapon family="staff" power=37 channel="blunt" penetration=90 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "weeping-mask-cap" slot="head" integrity=420 encumbrance=5 mirrors-item="Weeping Mask Cap" {
+        armor layer=2 {
+            covers "head" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "rein-ring-bracers" slot="arms" integrity=410 encumbrance=5 mirrors-item="Rein-Ring Bracers" {
+        armor layer=2 {
+            covers "arm" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "dancer-s-sandal-greaves" slot="legs" integrity=420 encumbrance=6 mirrors-item="Dancer's Sandal Greaves" {
+        armor layer=2 {
+            covers "leg" 840
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 9
+            protection "fire" 1
+        }
+    }
+
+    equipment "pinion-surcoat" slot="torso" integrity=440 encumbrance=8 mirrors-item="Pinion Surcoat" {
+        armor layer=1 {
+            covers "torso" 574
+            covers "arm" 328
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
 }
 
 text {
@@ -252,4 +901,13 @@ text {
     term "equipment" "painted-hide-cap" "Painted Hide Cap"
     term "equipment" "layered-hide-sleeves" "Layered Hide Sleeves"
     term "equipment" "bronze-capped-hide-hood" "Bronze-Capped Hide Hood"
+    term "equipment" "scraped-horn-mallet" "Scraped-Horn Mallet"
+    term "equipment" "billy-horn-javelin" "Billy-Horn Javelin"
+    term "equipment" "viper-fang-mask-knife" "Viper-Fang Mask Knife"
+    term "equipment" "scroll-rod-staff" "Scroll-Rod Staff"
+    term "equipment" "choragic-staff" "Choragic Staff"
+    term "equipment" "weeping-mask-cap" "Weeping Mask Cap"
+    term "equipment" "rein-ring-bracers" "Rein-Ring Bracers"
+    term "equipment" "dancer-s-sandal-greaves" "Dancer's Sandal Greaves"
+    term "equipment" "pinion-surcoat" "Pinion Surcoat"
 }

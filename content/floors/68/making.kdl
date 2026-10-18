@@ -13,6 +13,7 @@ recipe "asphodel-paste-dressing" {
     minutes 45
     ingredient-of "greens" 1
     fuel "fibre" 5
+    in-book "Whey and Tea"
 }
 
 recipe "laurel-poultice" {
@@ -25,6 +26,7 @@ recipe "laurel-poultice" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Whey and Tea"
 }
 
 recipe "gut-whey" {
@@ -37,6 +39,7 @@ recipe "gut-whey" {
     ingredient-of "dairy" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Whey and Tea"
 }
 
 recipe "oregano-steep" {
@@ -48,6 +51,7 @@ recipe "oregano-steep" {
     minutes 70
     ingredient-of "spice" 2
     fuel "bone" 1
+    in-book "Whey and Tea"
 }
 
 recipe "charcoal-clamp-smoke-jar" {
@@ -59,6 +63,7 @@ recipe "charcoal-clamp-smoke-jar" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Whey and Tea"
 }
 
 recipe "bell-pit-fire-flask" {
@@ -70,5 +75,140 @@ recipe "bell-pit-fire-flask" {
     minutes 45
     fuel "bone" 2
     part "pot" 1
+    in-book "Whey and Tea"
+}
+
+recipe "make-iron-shod-crook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Iron-Shod Crook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Laurel Pole Work"
+}
+
+recipe "make-goatherds-javelin" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Goatherd's Javelin" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Laurel Pole Work"
+}
+
+recipe "make-harness-iron-billhook" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Harness-Iron Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Bronze and Horn"
+}
+
+recipe "make-bell-founders-mallet" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bell-Founder's Mallet" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Laurel Pole Work"
+}
+
+recipe "make-dressers-mask-knife" {
+    craft "smithing"
+    station "forge"
+    tier "common"
+    makes "Dresser's Mask Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "metal" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Bronze and Horn"
+}
+
+recipe "make-salvagers-cutting-axe" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Salvager's Cutting Axe" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Laurel Pole Work"
+}
+
+recipe "make-three-layer-hide-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Three-Layer Hide Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hide and Whey"
+}
+
+recipe "make-painted-hide-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Painted Hide Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Hide and Whey"
+}
+
+pages "Bronze and Horn" {
+    teaches "make-harness-iron-billhook"
+    teaches "make-dressers-mask-knife"
+}
+
+pages "Hide and Whey" {
+    teaches "make-three-layer-hide-bracers"
+    teaches "make-painted-hide-gaiters"
+}
+
+pages "Laurel Pole Work" {
+    teaches "make-iron-shod-crook"
+    teaches "make-goatherds-javelin"
+    teaches "make-bell-founders-mallet"
+    teaches "make-salvagers-cutting-axe"
+}
+
+pages "Whey and Tea" {
+    teaches "asphodel-paste-dressing"
+    teaches "laurel-poultice"
+    teaches "gut-whey"
+    teaches "oregano-steep"
+    teaches "charcoal-clamp-smoke-jar"
+    teaches "bell-pit-fire-flask"
 }
 

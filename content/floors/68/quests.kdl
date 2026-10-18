@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Horn Javelin" {
+    location "Prompter's Hollow"
+    needs "Cleft Billy's Horn"
+    quantity 1
+    reward "Billy-Horn Javelin"
+}

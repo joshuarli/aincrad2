@@ -1,0 +1,177 @@
+pack "world"
+
+item "Laurel Pole Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 81500
+    sell-price 20375
+}
+book "Laurel Pole Work" {
+    craft "carpentry"
+    teaches "shape-laurel-haft"
+    teaches "make-laurel-herding-pole"
+    teaches "make-rowed-seat-table"
+    teaches "make-spray-line-rod"
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 81500
+}
+
+item "Bronze and Horn" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 116400
+    sell-price 29100
+}
+book "Bronze and Horn" {
+    craft "smithing"
+    teaches "fit-bronze-fittings"
+    teaches "make-cast-bronze-javelin"
+    teaches "make-scrub-cutters-billhook"
+    teaches "make-bell-pit-mallet"
+    teaches "make-stint-cutters-hatchet"
+    teaches "make-shuttered-bronze-lamp"
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 116400
+}
+
+item "Hide and Whey" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 81500
+    sell-price 20375
+}
+book "Hide and Whey" {
+    craft "tailoring"
+    teaches "make-whey-glued-hide-coat"
+    teaches "make-painted-hide-cap"
+    teaches "make-layered-hide-sleeves"
+    teaches "make-bronze-capped-hide-hood"
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 81500
+}
+
+item "The Cue-Pipe Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 69800
+    sell-price 17450
+}
+book "The Cue-Pipe Board" {
+    craft "cooking"
+    teaches "bronze-pot-lentils"
+    teaches "laurel-spit-hare"
+    teaches "flat-bread-on-bronze"
+    teaches "fried-leat-trout"
+    teaches "basin-pot"
+    teaches "boiled-swallow-crab"
+    teaches "swallow-eel-in-ash"
+    teaches "quail-on-a-laurel-spit"
+    teaches "boar-in-acorn"
+    teaches "kid-with-laurel"
+    teaches "cleft-water-pot"
+    teaches "the-chorus-table"
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 69800
+}
+
+item "Whey and Tea" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 81500
+    sell-price 20375
+}
+book "Whey and Tea" {
+    craft "mixing"
+    teaches "hollow-tea"
+    teaches "row-whey"
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 81500
+}
+
+item "Basin, Leat and Swallow" {
+    rarity "common"
+    kind "book"
+    buy-price 46700
+    sell-price 11675
+}
+book "Basin, Leat and Swallow" {
+    fact "The Basin is in The Top Row and begins a fresh day with one hundred and ten catches."
+    fact "Basin chub come to the line in the first hour, and basin loach is taken only by an angler who knows the water."
+    fact "Cleft Leat is in Stage Cleft and begins a fresh day with ninety catches."
+    fact "Leat trout take at the first throw, and The Crowner's Trout is taken only between hours 5 and 10 under an overcast sky."
+    fact "Swallow Pit is in The Foldmaster's Steps and begins a fresh day with seventy catches."
+    fact "Swallow crab comes to the lamp at the lip, and swallow eel is taken only by an angler who knows the water."
+    fact "The Doorkeeper's Eel is taken only between hours 21 and 3 under a fog."
+    fact "Neither The Crowner's Trout nor The Doorkeeper's Eel can be held on any rod but the Sluice Reel Rod."
+    fact "Step hare lies out on The Foldmaster's Steps all year, and step quail keeps to the same slope in spring, between hours 5 and 10."
+    fact "Kermes boar keeps to the scrub of The Sacred Way in autumn."
+    min-proficiency 0
+    from how="shop" id="hollow-general"
+    price 46700
+}
+
+item "Horn and Fang" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Horn and Fang" {
+    craft "smithing"
+    teaches "make-scraped-horn-mallet"
+    teaches "make-billy-horn-javelin"
+    teaches "make-viper-fang-mask-knife"
+    min-proficiency 760
+    from how="chest" id="the-top-row-laurel-shelf-case"
+    copies 2
+}
+
+item "Mask and Hide" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "Mask and Hide" {
+    craft "tailoring"
+    teaches "make-weeping-mask-cap"
+    teaches "make-rein-ring-bracers"
+    teaches "make-dancer-s-sandal-greaves"
+    teaches "make-pinion-surcoat"
+    min-proficiency 760
+    from how="chest" id="the-sacred-way-plinth-case"
+    copies 1
+}
+
+item "The Sluice Peg" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Sluice Peg" {
+    craft "carpentry"
+    teaches "make-scroll-rod-staff"
+    teaches "make-sluice-reel-rod"
+    min-proficiency 760
+    from how="quest" id="hair-for-the-mask-blocks"
+}
+
+item "The Staff-Head" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+book "The Staff-Head" {
+    craft "carpentry"
+    teaches "make-choragic-staff"
+    min-proficiency 890
+    from how="find" id="Tripod Platform"
+    copies 1
+}

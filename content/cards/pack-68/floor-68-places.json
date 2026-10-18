@@ -32,7 +32,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "footing-cells-gutter-peg-box"
+      ],
       "holds": "The way on is the cell where a clap comes back from the shaft above doubled and long; in the other three it falls flat."
     },
     {
@@ -72,7 +74,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "frieze-stair-sandal-box"
+      ],
       "holds": "The way on is the flight that is climbed with the faces of the frieze; a flight climbed against them ends on a landing and a bricked door."
     },
     {

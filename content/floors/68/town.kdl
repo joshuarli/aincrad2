@@ -8,6 +8,9 @@ floor-life "68" {
     weather "rain" 100
     weather-note "The west wind brings the weather and most days it brings the spray of the Basin down over the crest with it; it blows the paint off the ledges in the dry spells and the laurel leaves off the shelves in every month. The low sun is behind the crags from midday, so that the rows lie in shadow while the terraces below are still lit, and a haze lies in the Cleft on the cool days and does not move when the wind does."
     scarce "wood"
+    tempering-key "Cleft Billy's Horn"
+    tempering-key "Choragus's Staff-Head"
+    tempering-key "Charioteer's Rein-Ring"
 }
 
 location "Prompter's Hollow" {
@@ -90,6 +93,12 @@ vendor "hollow-grocer" {
     smith #false
     stock "Flour" price=180
     stock "Salt" price=380
+    stock "Jar Whey" price=1020
+    stock "Jar Cheese" price=7700
+    stock "Kid Haunch" price=5960
+    stock "Kid Fat" price=900
+    stock "Step Lentil Seed" price=5
+    stock "Step Onion Sets" price=4
 }
 
 vendor "hollow-smith" {
@@ -105,6 +114,12 @@ vendor "hollow-armorer" {
 vendor "hollow-general" {
     location "Prompter's Hollow"
     smith #false
+    stock "Laurel Pole Work" price=81500
+    stock "Bronze and Horn" price=116400
+    stock "Hide and Whey" price=81500
+    stock "Whey and Tea" price=81500
+    stock "The Cue-Pipe Board" price=69800
+    stock "Basin, Leat and Swallow" price=46700
 }
 
 vendor "hollow-apothecary" {
@@ -112,7 +127,7 @@ vendor "hollow-apothecary" {
     smith #false
 }
 
-vendor "row-tavern" {
+vendor "dresser-tavern" {
     location "Dresser's Row"
     smith #false
     stock "Small Beer" price=44
@@ -120,9 +135,55 @@ vendor "row-tavern" {
     stock "Row Whey" price=900
 }
 
-vendor "row-grocer" {
+vendor "dresser-grocer" {
     location "Dresser's Row"
     smith #false
     stock "Flour" price=188
     stock "Salt" price=396
+    stock "Jar Whey" price=1060
+    stock "Jar Cheese" price=8000
+    stock "Kid Fat" price=940
+    stock "Step Lentil Seed" price=5
+    stock "Step Onion Sets" price=4
+}
+
+vista "The Orchestra in the Last Light" {
+    location "The Orchestra"
+    describe "In the last quarter hour of the day the sun comes level along the length of the Cleft from the open rim and runs down the gorge to the stage, and the white flags of the orchestra go gold with the rows black round them. The paint that lies on every ledge lights as if it were wet, and for the length of the light the stone gives back every sound."
+    best-at "dusk"
+}
+
+vista "The Cloud from the Top Row" {
+    location "The Top Row"
+    describe "From the last row at dusk the cloud lies level a long way below the rim, and the castle's own flank goes down into it, dark rock with the rim lines of the floors beneath stepping away. The light comes level along the cloud and the cliffs behind go gold, and the cloud takes the colour of the paint and stirs slowly under it, as a cloth does when someone walks beneath."
+    best-at "dusk"
+}
+
+errand "bronze-for-the-stoa-yard" {
+    title "Bronze for the Stoa Yard"
+    giver "Prompter's Hollow"
+    summary "The founders' yard at the east end of the Stoa has two clay furnaces and a pit to cast bells in, and its bronze is the flakes the Prompter and the Ring shed and the links the salvagers prise off a fallen dedication. The founder pays for sound metal by the weight, and adds a round of cheese from the brine jars."
+    needs "Cue Bronze Flake" 8
+    needs "Hand-Link Bronze" 3
+    reward-ingredient "Brine-Washed Cheese"
+    reward-col 50000
+}
+
+errand "hair-for-the-mask-blocks" {
+    title "Hair for the Mask Blocks"
+    giver "Dresser's Row"
+    summary "A mask is goat hide pressed over a laurel block and lined behind with felt, and the dressers of the Row have run short of the felt that stops the hide from cracking at the brow. The eldest of them pays in coin and in a book on the making of a rod for the narrow waters of the floor."
+    needs "Fold Goat Hair" 8
+    needs "Buck Musk Felt" 3
+    reward-book "The Sluice Peg"
+    reward-col 58000
+}
+
+errand "felt-for-the-seat-pads" {
+    title "Felt for the Seat Pads"
+    giver "Prompter's Hollow"
+    summary "Each household keeps a pad of goat-hair felt painted with the number cut in the riser of its place, and the pads wear through at the seat in a generation. The seat-keepers pay for the combings of the crag herds and for the down the eagles moult on the ledges."
+    needs "Fold Goat Hair" 10
+    needs "Crag Eagle Down" 4
+    reward-col 52000
 }

@@ -1238,3 +1238,28 @@ Plumb Bullhead	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyo
 Underrun Burbot	fish	40	dangerous-unless-prepared	food-poisoned	400	dress	Burbot liver gripes the gut and is cut out and thrown away before the fish is cooked.
 The Bucket Trout	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The White Burbot	fish	40	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Crag Laurel	spice	68	safe-raw				Safe raw; analogue: bay leaf
+Cleft Oleander	greens	68	poisonous-raw	poisoning		none	Cleft oleander is a look-alike of the laurel whose narrow leaf holds glycosides that stop the heart, and no cooking spoils them.
+Kermes Acorn	grain	68	dangerous-unless-prepared	food-poisoned	400	soak	A raw kermes acorn is bitter with tannin that sickens the gut, and it is soaked in running water before it is eaten.
+Scrub Cap	mushroom	68	dangerous-unless-prepared	food-poisoned		cook-through	A raw scrub cap carries a gut irritant that only cooking right through drives out.
+Scrub Death Cap	mushroom	68	poisonous-raw	poisoning		none	Scrub death cap is a look-alike of the scrub cap that poisons whoever eats it, raw or cooked, and no cooking spoils it.
+Step Lentil	grain	68	dangerous-unless-prepared	food-poisoned		cook-through	A raw step lentil carries a lectin that sickens the gut and is cooked right through.
+Step Onion	greens	68	safe-raw				Safe raw; analogue: shallot
+Step Chicory	greens	68	safe-raw				Safe raw; analogue: wild chicory
+Step Oregano	spice	68	safe-raw				Safe raw; analogue: oregano
+Crag Tea	greens	68	safe-raw				Safe raw; analogue: mountain tea
+Crag Asphodel	greens	68	dangerous-unless-prepared	food-poisoned		cook-through	The root of crag asphodel sickens the gut raw and is roasted right through.
+Step Cherry	fruit	68	safe-raw				Safe raw; analogue: wild cherry
+Step Nightshade	fruit	68	poisonous-raw	poisoning		none	Step nightshade is a look-alike of the cherry whose shiny black berry poisons whoever eats it, raw or cooked, and no cooking spoils it.
+Swallow Eel	fish	68	dangerous-unless-prepared	food-poisoned	400	cook-through	Eel blood holds a toxin that cooking destroys, so the eel is cooked right through.
+Swallow Crab	fish	68	dangerous-unless-prepared	food-poisoned	600	cook-through	The pit crab carries gut germs raw and is cooked right through.
+Basin Chub	fish	68	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Basin Loach	fish	68	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Leat Trout	fish	68	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Crowner's Trout	fish	68	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Doorkeeper's Eel	fish	68	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Jar Whey	dairy	68	safe-raw				Safe raw; analogue: whey
+Jar Cheese	dairy	68	safe-raw				Safe raw; analogue: hard cheese
+Kid Haunch	red-meat	68	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw kid carries gut germs from the folds and must be cooked through.
+Kid Fat	spice	68	safe-raw				Safe raw; analogue: rendered fat
+Brine-Washed Cheese	dairy	68	safe-raw				Safe raw; analogue: washed-rind cheese
