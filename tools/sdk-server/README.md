@@ -18,7 +18,7 @@ Place these three unchanged checkouts beside `aincrad2`:
 
 The setup requires Linux x86_64 and the pinned `x86_64-unknown-linux-musl` Rust host because
 Harbor task images need Linux executables. Install the pinned Rust toolchain, `kache`, `mold`,
-Python 3.12 or newer, `uv`, `jaq`, `curl`, `unzip`, and Docker Engine first. Run setup on a
+Python 3.12 or newer, `uv`, `jaq`, GNU coreutils, `curl`, `unzip`, and Docker Engine first. Run setup on a
 matching Linux host when working from macOS. The `opencode2` CLI is optional; deterministic tasks
 do not need it. Set `AINCRAD_OPENCODE2` to an explicit Linux x86_64 musl binary to stage one, or
 set it to an empty string to skip it.
@@ -45,8 +45,8 @@ For setup from a separate clean clone while the main fixture is running, set
 `AINCRAD_PG_CONTAINER=sdk-server-baseline-clean`. This uses an independent
 `.work/tmp/sdk-server/baseline-clean` data directory and avoids reusing the main fixture.
 
-Run setup once and save its shell exports under `.work/`. Source that file in each terminal that
-uses the staged tools:
+Run setup once and save its shell exports under `.work/`. Source that file in each shell that runs
+Harbor commands:
 
 ```sh
 set -euo pipefail
@@ -97,103 +97,21 @@ identity reported by the session if it differs. Its agent execution limit is fiv
 OpenCode state stays under
 `/solution/.work/opencode`; its native JSONL session is captured in Harbor's agent log.
 
-To run a two-profile local demo, prepare a fresh realm in the isolated demo database. The fixture
-preparer claims Alice and Bob and advances the realm to 15 seconds before their shared decision
-cutoff. The following command starts the server and gateway as soon as preparation finishes, then
-runs the SDK example inside the decision window. This is laboratory setup; the server still uses
-normal 1:1 simulation pacing.
+To run a two-profile local demo, run the prepared realm script:
 
 ```sh
-set -euo pipefail
-source "$PWD/.work/tmp/sdk-server/aincradbench/setup.env"
-demo_realm="aincradbench-demo-$(date +%s%N)"
-demo_prepared="$PWD/.work/tmp/sdk-server/aincradbench/demo-prepared.json"
-rm -f "$demo_prepared"
-read -r demo_seed alice_profile alice_actor bob_profile bob_actor < <(
-  python3 - "$PWD/benchmarks/aincrad/tasks/forced-disconnect/task.toml" <<'PY'
-import sys
-import tomllib
-
-with open(sys.argv[1], "rb") as task_file:
-    scenario = tomllib.load(task_file)["metadata"]["aincrad"]
-print(scenario["seed"], scenario["alice_profile"], scenario["actor"], scenario["bob_profile"], scenario["bob_actor"])
-PY
-)
-"$AINCRADBENCH_TARGET/iteration/aincrad-fixture-prepare" \
-  --server-binary "$AINCRADBENCH_TARGET/iteration/a2-server" \
-  --database-url "$AINCRADBENCH_DEMO_DATABASE" \
-  --release "$AINCRADBENCH_RELEASE" \
-  --realm "$demo_realm" \
-  --seed "$demo_seed" \
-  --alice-profile "$alice_profile" \
-  --alice-actor "$alice_actor" \
-  --bob-profile "$bob_profile" \
-  --bob-actor "$bob_actor" \
-  --prepared-state "$demo_prepared"
-target="$AINCRADBENCH_TARGET/iteration"
-alice_profile="$(jaq -r '.alice.profile' "$demo_prepared")"
-expiry_minute="$(jaq -r '.alice_opportunity.cutoff.minute + 1' "$demo_prepared")"
-socket="$PWD/.work/tmp/sdk-server/aincradbench/$demo_realm.sock"
-logs="$PWD/.work/tmp/sdk-server/aincradbench/$demo_realm"
-mkdir -p "$logs"
-server_pid=
-gateway_pid=
-cleanup_done=0
-cleanup_demo() {
-  [[ "$cleanup_done" == 0 ]] || return 0
-  cleanup_done=1
-  for pid in "$gateway_pid" "$server_pid"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      kill -TERM "$pid" 2>/dev/null || true
-    fi
-  done
-  for pid in "$gateway_pid" "$server_pid"; do
-    if [[ -n "$pid" ]]; then
-      wait "$pid" 2>/dev/null || true
-    fi
-  done
-}
-stop_on_signal() {
-  local status=$1
-  cleanup_demo
-  exit "$status"
-}
-trap cleanup_demo EXIT
-trap 'stop_on_signal 130' INT
-trap 'stop_on_signal 143' TERM
-"$target/a2-server" serve "$AINCRADBENCH_DEMO_DATABASE" "$demo_realm" 5000 "$socket" >"$logs/server.log" 2>&1 &
-server_pid=$!
-for attempt in $(seq 1 100); do
-  [[ -S "$socket" ]] && break
-  kill -0 "$server_pid" 2>/dev/null || { cat "$logs/server.log"; exit 1; }
-  sleep 0.1
-done
-[[ -S "$socket" ]] || { cat "$logs/server.log"; exit 1; }
-"$target/a2-gateway" "$socket" 127.0.0.1:8080 >"$logs/gateway.log" 2>&1 &
-gateway_pid=$!
-for attempt in $(seq 1 100); do
-  if python3 -c 'import socket; socket.create_connection(("127.0.0.1", 8080), timeout=1).close()' 2>/dev/null; then
-    break
-  fi
-  kill -0 "$gateway_pid" 2>/dev/null || { cat "$logs/gateway.log"; exit 1; }
-  sleep 0.1
-done
-if ! python3 -c 'import socket; socket.create_connection(("127.0.0.1", 8080), timeout=1).close()' 2>/dev/null; then
-  cat "$logs/gateway.log"
-  exit 1
-fi
-(
-  cd "$PWD/.work/tmp/sdk-server/aincradbench/sdk"
-  A2_GATEWAY_URL=http://127.0.0.1:8080 \
-    "$AINCRADBENCH_BUN" --bun run examples/agent-journey.ts \
-    "$demo_realm" "$alice_profile" "$expiry_minute"
-)
+tools/sdk-server/aincradbench-demo.sh 1
 ```
 
-The runner stops at its simulation expiry and may report an accepted activity as pending. Raise
-the expiry minute if you want to wait longer for Travel to finish. Ctrl-C or `SIGTERM` aborts the
-runner and closes the SDK; both background services stop when the shell exits. Use a new realm
-name for every demo because realm initialization never overwrites existing state.
+The script reads identities from `forced-disconnect/task.toml`, prepares a fresh realm in the
+isolated demo database, and starts both profiles with the staged SDK example. The fixture preparer
+stops 15 seconds before the shared decision cutoff. The script starts the gateway and clients
+immediately, while the server keeps normal 1:1 pacing. The argument sets the expiry in simulation
+minutes after the cutoff. Choose 1 through 4; the default is 1. The script bounds each client to
+five minutes and stops its child processes on exit or signal.
+
+Travel may remain pending at expiry. The example prints pending request IDs; it does not claim that
+Travel has completed. Press Ctrl-C to abort both runs and stop the local services.
 
 `tools/sdk-server/pg-baseline.sh status` reports the owned PostgreSQL container and test
 URL. `stop` removes the container but retains its database files. `destroy` removes that
