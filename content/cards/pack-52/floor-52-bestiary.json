@@ -98,7 +98,8 @@
       "floor": 52,
       "zones": [
         "the-diggings",
-        "the-red-lip"
+        "the-red-lip",
+        "the-bins"
       ],
       "level": 61,
       "role": "ambusher",
@@ -360,7 +361,8 @@
       "floor": 52,
       "zones": [
         "the-headpool",
-        "the-diggings"
+        "the-diggings",
+        "the-bins"
       ],
       "level": 60,
       "role": "ambusher",
@@ -444,7 +446,8 @@
       "floor": 52,
       "zones": [
         "the-red-lip",
-        "the-diggings"
+        "the-diggings",
+        "the-bins"
       ],
       "level": 61,
       "role": "ambusher",
@@ -533,7 +536,7 @@
       "floor": 52,
       "zones": [
         "the-diggings",
-        "the-gorge-pools"
+        "the-bins"
       ],
       "level": 60,
       "role": "guardian",
@@ -574,7 +577,7 @@
         "boldness": 600,
         "retreat_below": 0,
         "focus": "nearest",
-        "notes": "Holds the bank it is rolling ochre on and rams whatever comes within reach; it does not follow a party off the bank."
+        "notes": "Sits at the wet edge of the Red working ochre onto its back and answers the first blow with its shell, then fights on soft and slow once the plate has flaked away; it stays on its bank."
       },
       "group_min": 1,
       "group_max": 3,
@@ -617,7 +620,7 @@
       "floor": 52,
       "zones": [
         "the-headpool",
-        "the-diggings"
+        "the-bins"
       ],
       "level": 61,
       "role": "ambusher",
@@ -982,7 +985,7 @@
         "level": 60,
         "role": "field-boss",
         "body": "humanoid",
-        "bulk": 1500,
+        "bulk": 1800,
         "attributes": {
           "might": 18,
           "agility": 12,
@@ -1069,9 +1072,13 @@
             "ochre-chief-rock-thrust",
             "ochre-chief-noon-cut"
           ],
-          "adds": null,
+          "adds": {
+            "monster": "ochre-smearer",
+            "count": 1,
+            "per_raiders": 0
+          },
           "status": null,
-          "behavior": "Steps back onto the noon rock on the far bank, where the sun has been all day, and fights quick and low with the spear shortened to a cutting hold, the coat of purple warm and cracking where he is struck."
+          "behavior": "Steps back onto the noon rock on the far bank, where the sun has been all day, and fights quick and low with the spear shortened to a cutting hold, the coat of purple warm and cracking where he is struck. A smearer of his people comes down off the gallery ledge with a bag of fresh paste to daub his flank."
         }
       ],
       "rumor": {
@@ -1249,7 +1256,7 @@
         {
           "effect": "apply-status",
           "status": "armor-cracked",
-          "ticks": 300,
+          "ticks": 240,
           "on_self": false,
           "chance": 800
         }
@@ -1563,7 +1570,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1000,
+      "damage": 1300,
       "accuracy": 0,
       "startup": 12,
       "active": 2,
@@ -1613,7 +1620,7 @@
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
-      "damage": 2300,
+      "damage": 2400,
       "accuracy": 2,
       "startup": 20,
       "active": 3,
@@ -1663,7 +1670,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "slash",
-      "damage": 1200,
+      "damage": 1300,
       "accuracy": 2,
       "startup": 10,
       "active": 2,
@@ -1916,7 +1923,7 @@
         {
           "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 300,
+          "ticks": 240,
           "on_self": false,
           "chance": 800
         }
@@ -1951,7 +1958,7 @@
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1100,
+      "damage": 1300,
       "accuracy": 0,
       "startup": 10,
       "active": 2,
@@ -2193,7 +2200,7 @@
       "active": 3,
       "recovery": 36,
       "stamina": 16,
-      "cooldown": 600,
+      "cooldown": 400,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2285,7 +2292,7 @@
       "accuracy": 0,
       "startup": 32,
       "active": 3,
-      "recovery": 46,
+      "recovery": 44,
       "stamina": 18,
       "cooldown": 360,
       "aimable": false,
@@ -2407,7 +2414,7 @@
         {
           "effect": "apply-status",
           "status": "armor-cracked",
-          "ticks": 300,
+          "ticks": 240,
           "on_self": false,
           "chance": 400
         }
@@ -2486,9 +2493,9 @@
       "user": "natural",
       "kind": "skill",
       "channel": "pierce",
-      "damage": 900,
+      "damage": 1300,
       "accuracy": 0,
-      "startup": 40,
+      "startup": 36,
       "active": 2,
       "recovery": 30,
       "stamina": 8,
@@ -2799,7 +2806,7 @@
       "accuracy": 0,
       "startup": 30,
       "active": 3,
-      "recovery": 46,
+      "recovery": 44,
       "stamina": 18,
       "cooldown": 400,
       "aimable": false,
@@ -3012,8 +3019,8 @@
         "blunt": 9,
         "fire": 2
       },
-      "coverage": 880,
-      "encumbrance": 8,
+      "coverage": 850,
+      "encumbrance": 7,
       "durability": 440,
       "buy_price": null,
       "sell_price": 107200,

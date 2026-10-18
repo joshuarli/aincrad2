@@ -1,0 +1,294 @@
+pack "world"
+
+// Imported from content cards.
+
+// The pool the Overfall has dug on the north side of the outer ring, milk-white and cold enough to ache the teeth, with a gravel bar at its edge heaped with round grey stones that came over the rim from the floor above. Wind works the bare bands round it all day, and every hummock on the bar has something sitting in its hollow.
+location "The Headpool" {
+    kind "field"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Headpool"
+}
+
+// The east rim, where the Bands run out and are cut off clean and the stripes go on down the face of the drop into the cloud. Flakes of banded stone as long as a thumb lie on the inner ledge, chipped off by the first sun, and a slab here is white with frost at dawn and too hot to touch by two.
+location "The Red Lip" {
+    kind "field"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Red Lip"
+}
+
+// The pitted ground behind the Row where the old pits were sunk and let go, the shafts capped with slabs or left open, the spoil heaped red and yellow on their lips. A clean round hole in a wall is a Borer's, and the slabs between the pits tilt under a boot.
+location "The Diggings" {
+    kind "field"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Diggings"
+}
+
+// The chain of pools below the sill of Washers' Pool, each held by a step of blue band and floored with settled red mud, brown as strong tea by the last. The walls cut the day to a strip, and on the shelves above the water the nests of the Eagle Ledges show as white streaks on the stone.
+location "The Gorge Pools" {
+    kind "field"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Gorge Pools"
+}
+
+// A line of flat ironstone slabs across the Red a mile down the gorge, where the walls stand back for a hundred paces and the Ore Road leaves for the Cold Floor. The headman of the gorge holds the stepping-stones, and the galleries of his people are bored into the soft bands above.
+location "The Ford" {
+    kind "field"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Ford"
+}
+
+// The floor of pounded ore at the bottom of the Pit, ringed by the wall the ramp runs down, with the dust of the stamps lying in drifts against it and the marks of a great body worn into the floor in a circle. The flight up begins on the far side of the court.
+location "Court of the Stamps" {
+    kind "boss"
+    safe #false
+    level-min 61
+    level-max 61
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The ore hoppers of the lowest terrace of the Stamp Works, stone chutes funnelling into the drum of the stair, with red dust drifted at the foot of every chute. The drifts all lean one way, drawn by the draught that comes down from the stair.
+location "The Bins" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bins"
+}
+
+// The middle terrace, a hall of stamp boxes in rows with an iron plate cast with dots on the face of each, from one to twenty. Five stamps to a box and twenty boxes make the hundred the Row talks about, and the dust on the plates lies undisturbed except at one place.
+location "The Battery" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Battery"
+}
+
+// The top terrace under the overhang of the Cold Floor, with the drive shafts and cams still in their dry bearings and rust on everything. The stone of the upper landing is wet where all the rest is dry as bone, and a thin milky seep runs down the last flight.
+location "The Cam Loft" {
+    kind "labyrinth"
+    safe #false
+    level-min 60
+    level-max 61
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Cam Loft"
+}
+
+edge "floor-52-route-0" {
+    from "Ochre Row"
+    to "The Headpool"
+    minutes 80
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-1" {
+    from "The Diggings"
+    to "The Headpool"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-2" {
+    from "The Headpool"
+    to "The Red Lip"
+    minutes 100
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-3" {
+    from "The Diggings"
+    to "The Red Lip"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-4" {
+    from "Ochre Row"
+    to "The Diggings"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-5" {
+    from "The Gorge Pools"
+    to "Washers' Pool"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-route-6" {
+    from "The Ford"
+    to "The Gorge Pools"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-labyrinth-door" {
+    from "The Bins"
+    to "The Ford"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-52-level-1-stair" {
+    from "The Battery"
+    to "The Bins"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-52-level-2-stair" {
+    from "The Battery"
+    to "The Cam Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-52-level-3-stair" {
+    from "Court of the Stamps"
+    to "The Cam Loft"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Headpool" {
+    group "Banded Chiton" count=1 weight=16
+    group "Banded Chiton" count=2 weight=8
+    group "Hummock Skink" count=1 weight=20
+    group "Hummock Skink" count=2 weight=10
+    group "Ironstone Scorpion" count=1 weight=13
+    group "Ironstone Scorpion" count=2 weight=6
+    group "Sun Falcon" count=1 weight=25
+}
+
+encounter-table "The Red Lip" {
+    group "Banded Chiton" count=1 weight=20
+    group "Banded Chiton" count=2 weight=10
+    group "Pit Borer" count=1 weight=16
+    group "Pit Borer" count=2 weight=8
+    group "Iron Centipede" count=1 weight=13
+    group "Iron Centipede" count=2 weight=6
+    group "Sun Falcon" count=1 weight=25
+}
+
+encounter-table "The Diggings" {
+    group "Pit Borer" count=1 weight=16
+    group "Pit Borer" count=2 weight=8
+    group "Hummock Skink" count=1 weight=16
+    group "Hummock Skink" count=2 weight=8
+    group "Iron Centipede" count=1 weight=16
+    group "Iron Centipede" count=2 weight=8
+    group "Ochre Beetle" count=1 weight=12
+    group "Ochre Beetle" count=2 weight=8
+    group "Ochre Beetle" count=3 weight=4
+}
+
+encounter-table "The Gorge Pools" {
+    group "Ochre Lizardman" count=2 weight=20
+    group "Ochre Lizardman" count=3 weight=10
+    group "Ochre Smearer" count=1 weight=20
+    group "Wash Worm" count=1 weight=16
+    group "Wash Worm" count=2 weight=8
+    group "Pit Eagle" count=1 weight=25
+}
+
+encounter-table "The Ford" {
+    group "Ochre Lizardman" count=2 weight=17
+    group "Ochre Lizardman" count=3 weight=11
+    group "Ochre Lizardman" count=4 weight=5
+    group "Ochre Smearer" count=1 weight=13
+    group "Ochre Smearer" count=2 weight=6
+    group "Pit Eagle" count=1 weight=20
+    group "Sun Falcon" count=1 weight=25
+}
+
+encounter-table "The Bins" {
+    group "Ochre Beetle" count=1 weight=15
+    group "Ochre Beetle" count=2 weight=10
+    group "Ochre Beetle" count=3 weight=5
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Iron Centipede" count=1 weight=16
+    group "Iron Centipede" count=2 weight=8
+    group "Pit Borer" count=1 weight=13
+    group "Pit Borer" count=2 weight=6
+}
+
+encounter-table "The Battery" {
+    group "Iron Centipede" count=1 weight=20
+    group "Iron Centipede" count=2 weight=10
+    group "Hummock Skink" count=1 weight=13
+    group "Hummock Skink" count=2 weight=6
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Ochre Beetle" count=1 weight=12
+    group "Ochre Beetle" count=2 weight=8
+    group "Ochre Beetle" count=3 weight=4
+}
+
+encounter-table "The Cam Loft" {
+    group "Iron Centipede" count=1 weight=20
+    group "Iron Centipede" count=2 weight=10
+    group "Ironstone Scorpion" count=1 weight=16
+    group "Ironstone Scorpion" count=2 weight=8
+    group "Hummock Skink" count=1 weight=13
+    group "Hummock Skink" count=2 weight=6
+    group "Pit Borer" count=1 weight=16
+    group "Pit Borer" count=2 weight=8
+}
+

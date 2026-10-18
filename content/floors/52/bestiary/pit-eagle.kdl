@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Pit Eagle. Dark brown with a pale bar across each wing, it nests on the shelves of the gorge wall and carries what it takes out over the pool. Where nothing has fallen it sees to it.
+
+world {
+    monster "Pit Eagle" {
+        level 61
+        col-min 143500
+        col-max 146000
+        drop "Pit Eagle Feather" chance=600 quantity=1
+        drop "Pit Eagle Talon" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "pit-eagle-every-pigeon-going-up-off-the-shelf"
+    cue "pit-eagle-dark-shape-dropping-behind-the-last-man"
+    cue "pit-eagle-wings-folding-off-the-wall"
+
+    // It comes down behind the last of the file, shuts both feet in his belt and shoulders, lifts him off the stone and lets him go from the height of a roof out over the drop.
+    ability "pit-eagle-last-man-lift" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "push" bands=2
+                effect "apply-status" "staggered" ticks=98
+            }
+        }
+        telegraph at=0 cue="pit-eagle-every-pigeon-going-up-off-the-shelf" specificity=3
+        telegraph at=12 cue="pit-eagle-dark-shape-dropping-behind-the-last-man" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // A pass along the file with the feet let down, which rakes the one nearest the wall and is out over the pool before the cut has begun to bleed.
+    ability "pit-eagle-talon-rake" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=1 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="pit-eagle-wings-folding-off-the-wall" specificity=2
+        interrupt by="stagger"
+        cooldown 130
+    }
+
+    equipment "pit-eagle-talons" slot="jaws" natural=#true {
+        weapon family="gorge-eagle-talons" power=6 channel="pierce" penetration=170 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pit-eagle-last-man-lift"
+        grants "pit-eagle-talon-rake"
+    }
+
+    equipment "pit-eagle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // Every Band Pigeon on the shelf goes up at once, and the eagle is behind them. It goes for the fighter with the least life in him, lifts him and throws him two bands out of the line; it does not hold, and it does not come twice in one breath. A broken wing brings off the flight feather.
+    species "pit-eagle" body="bird" doctrine="harry" bulk=120 tags="bird skirmisher" mirrors-monster="Pit Eagle" {
+        attribute "might" 15
+        attribute "agility" 16
+        attribute "endurance" 13
+        attribute "perception" 19
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-eagle-talons"
+        natural "pit-eagle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pit-eagle-every-pigeon-going-up-off-the-shelf" "every pigeon on the shelf going up at once"
+    term "cue" "pit-eagle-dark-shape-dropping-behind-the-last-man" "a dark shape dropping behind the last fighter"
+    term "cue" "pit-eagle-wings-folding-off-the-wall" "the wings folding off the wall"
+    term "ability" "pit-eagle-last-man-lift" "last-man lift"
+    term "ability" "pit-eagle-talon-rake" "talon rake"
+    term "equipment" "pit-eagle-talons" "talons"
+    term "species" "pit-eagle" "pit eagle" plural="pit eagles"
+}

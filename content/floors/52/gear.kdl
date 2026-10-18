@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 52: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A pick of Hammerpond iron on a haft of gorge gum, one point and one flat for the soft beds, that the diggers of the Row carry down every shaft and keep on the belt in the street, since a pick laid down in a pit is a pick lost to the flood.
+    item "Pit-Head Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 80400
+        sell-price 26800
+    }
+
+    // A spear whose head is a flake of banded ironstone bound on with sinew and needle gum, that the lizard-men sell at the shingle bar of the Pool beside the beams, and that the Row has never learned to knap for itself.
+    item "Ironstone-Headed Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 82500
+        sell-price 27500
+    }
+
+    // A bar of Hammerpond iron as long as a tall man, flattened at one end, that levers a slab out of its bed and props a pit wall that has begun to slump, and is carried by a digger who has never in his life swung it at a thing that moved.
+    item "Pit Prop Bar" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 84600
+        sell-price 28200
+    }
+
+    // A maul of Hammerpond iron on a gum haft, sold up the stair at a mark stamped on its cheek, that breaks the ironstone off a face in plates and has a way of coming back off the stone into the hands that swing it.
+    item "Mark Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 86700
+        sell-price 28900
+    }
+
+    // A plain forged sword that came up the stair from the foundries below and found no use on a floor with nothing to cut but needle grass, so that the few the Row has are kept oiled in a niche over the door and sold dear.
+    item "Up-Stair Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 88800
+        sell-price 29600
+    }
+
+    // A hook of iron on a short haft that opens a clump of needle grass from the side, the way a skink is let out of it, and whose edge is rubbed with ochre against the rust that the dew of the Cold Floor brings.
+    item "Hummock Cutter's Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 90900
+        sell-price 30300
+    }
+
+    // A hatchet with a haft of gum, bought a limb at a time from the lizard-men who cut one in ten, whose edge is the one thing the diggers pay for in beams, since the beam it trims is the one that holds up a roof.
+    item "Limb Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 93000
+        sell-price 31000
+    }
+
+    // A stamp head of cast iron on the stem that broke off at the hundredth box, still ringed with the red dust of the Court, that falls like the old battery on whatever stands under it and is swung in the rhythm of the stamps.
+    item "Hundredth Stamp" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 200000
+    }
+
+    // A coat of hopper hide dressed red and plastered over with the Row's fired purple in a layer for each year of the Chief's rule, the purple cracked in a net by the heat of a hundred noons, that turns a thrust or a cut on the plaster and gives off the day's warmth to the wearer for an hour after the sun is down.
+    item "Fired-Purple Coat" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 107200
+    }
+
+    // Sleeves of hopper hide dressed with the Row's red ochre until they are the colour of the Bands, stiff with it at the cuff, that turn a claw and a needle and keep the scrape of the slabs off the forearm of a digger working a face.
+    item "Ochre-Dressed Sleeves" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 402
+        buy-price 306000
+        sell-price 102000
+    }
+
+    // Boots of red-dressed leather soled in a double thickness for the slabs that tilt, hobnailed with Hammerpond nails, and cut high to the knee against the needles of the hummocks, which draw blood through a sleeve and a boot-top alike.
+    item "Slab Boots" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 398
+        buy-price 327000
+        sell-price 109000
+    }
+
+}
+
+battle {
+    equipment "pit-head-pick" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Pit-Head Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "ironstone-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Ironstone-Headed Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "pit-prop-bar" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Pit Prop Bar" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "mark-maul" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Mark Maul" {
+        weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "up-stair-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Up-Stair Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "hummock-cutters-hook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Hummock Cutter's Hook" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "limb-hatchet" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Limb Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "hundredth-stamp" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Hundredth Stamp" {
+        weapon family="hammer" power=33 channel="blunt" penetration=140 reach=0 hands=1 block=7
+    }
+
+    equipment "fired-purple-coat" slot="torso" integrity=440 encumbrance=7 mirrors-item="Fired-Purple Coat" {
+        armor layer=2 {
+            covers "torso" 850
+            protection "slash" 10
+            protection "pierce" 9
+            protection "blunt" 9
+            protection "fire" 2
+        }
+    }
+
+    equipment "ochre-dressed-sleeves" slot="arms" integrity=402 encumbrance=4 mirrors-item="Ochre-Dressed Sleeves" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+
+    equipment "slab-boots" slot="legs" integrity=398 encumbrance=5 mirrors-item="Slab Boots" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+}
+
+text {
+    term "equipment" "pit-head-pick" "Pit-Head Pick"
+    term "equipment" "ironstone-spear" "Ironstone-Headed Spear"
+    term "equipment" "pit-prop-bar" "Pit Prop Bar"
+    term "equipment" "mark-maul" "Mark Maul"
+    term "equipment" "up-stair-sword" "Up-Stair Sword"
+    term "equipment" "hummock-cutters-hook" "Hummock Cutter's Hook"
+    term "equipment" "limb-hatchet" "Limb Hatchet"
+    term "equipment" "hundredth-stamp" "Hundredth Stamp"
+    term "equipment" "fired-purple-coat" "Fired-Purple Coat"
+    term "equipment" "ochre-dressed-sleeves" "Ochre-Dressed Sleeves"
+    term "equipment" "slab-boots" "Slab Boots"
+}
