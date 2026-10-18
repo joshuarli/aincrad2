@@ -1,0 +1,198 @@
+pack "world"
+
+moment "Blue ice on the rim grass" {
+    title "Blue ice on the rim grass"
+    describe "At first light the rim grass is spotted with lumps of blue ice the size of a fist, each in its own dent in the sod, clear as glass and cold enough to burn a bare hand. A child is already running between them with a basket. Nobody cuts the pieces or weighs them."
+    location "The Moraine Crest"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The patter over the lip" {
+    title "The patter over the lip"
+    describe "Frost has worked a handful of egg-sized cobbles out of the Crest, grey and speckled, and they go over the lip one after another in a patter that goes on a long time, each stone a little later than the last. The shallow channel of the Overfall runs after them and the cloud takes them both."
+    location "The Moraine Crest"
+    occasion "forage"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 0 65535
+    notice 400
+    keepsake "Crest cobble"
+}
+
+item "Crest cobble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Gold grass and grey water" {
+    title "Gold grass and grey water"
+    describe "The sun comes in low across the cloud and lights the rim grass and the face of the Crest before it clears the ridge, so that for a quarter of an hour the slope is gold and Crest Lake behind it is grey, and the shadow of the ridge lies back across the whole valley. A goose stands on the topmost stones with her neck up."
+    location "The Moraine Crest"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 7
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Four men on the path" {
+    title "Four men on the path"
+    describe "Four men built of flat stones stand along the path to the edge of one another's sight, a wide stone for the shoulders and a round one for the head on each. Three are upright. The fourth lies in its own heap beside the path, and nobody has put it up. Past the last one the path goes into the water."
+    location "The Outflow Fan"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 18
+    days 0 65535
+    notice 500
+}
+
+moment "A creak that stops" {
+    title "A creak that stops"
+    describe "The glacier groans as it always does, a long low note like a ship's timber taking weight, and in the middle of it the sound stops. Every cutter on the face steps back from the edge without looking round, and for a count of ten nobody at the apron says a word. Then the groan begins again somewhere farther off."
+    location "Tong Landing"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 17
+    days 14 65535
+    notice 400
+}
+
+moment "The board at the door" {
+    title "The board at the door"
+    describe "A man with a notched rod comes in off the lake at first light and puts a board out at the door of the Bearing House, white face out. He has bored a line of holes across the ice and read the thickness off the rod at every one, and the cutters on the shore have been waiting on the board since the sledges were loaded."
+    location "Iceharvest"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 9
+    days 28 65535
+    notice 350
+}
+
+moment "Smoke straight up" {
+    title "Smoke straight up"
+    describe "In the bowl behind the ridge the air does not move, and the smoke of every cake fire goes straight up in a grey thread and stands. Over the ridge the wind roars along the flats and fills the sky, and nothing of it comes down. A dog crosses the lane and its steps are the loudest thing in the town."
+    location "Iceharvest"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 0 65535
+    notice 350
+}
+
+moment "Breath over the middens" {
+    title "Breath over the middens"
+    describe "On the high flats the breath of the herd streams off the ground in a white plume, rising from a hundred hinds at once, and the heaps stand out dark and square in the plume. A caker's rake leans against one. Beside it, dropped from a basket, lies a cake of dung so dry that it weighs nothing in the hand."
+    location "The Middens"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Dry cake"
+}
+
+item "Dry cake" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The calves inside" {
+    title "The calves inside"
+    describe "The herd closes up on the high flats as the light goes, the calves pushed into the middle and the hinds standing round them facing out, each with a forefoot a little forward. They do not move when a walker comes up the slope. The hinds only turn their heads, all together, and the ring stays closed."
+    location "The Middens"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Perch under the light" {
+    title "Perch under the light"
+    describe "A hole has been cut in the ice of Cutters' Lake and a boy is lying on his belly beside it with his hand over the edge, watching. Perch have gathered under the hole in a barred crowd, drawn by the light coming down it, and every one of them turns when his shadow crosses the water."
+    location "The Flour Flats"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A blue flower in the silt" {
+    title "A blue flower in the silt"
+    describe "At the edge of a lake, where the flour is wet and the ground does not thaw, a flower no taller than a thumb lies flat against the silt, blue, five-petalled, open to the sun. The wind goes over it without moving it. There is another a pace away, and another, and then a gap of silt with none."
+    location "The Flour Flats"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 450
+    weather "clear"
+    keepsake "Petal quill"
+}
+
+item "Petal quill" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Feathers leaning" {
+    title "Feathers leaning"
+    describe "Frost has grown on the walls of the chambers in feathers as long as a finger, and every feather leans the same way, all down the ring of lidded pits, like grass in a wind. A hand held near the wall feels no draught at all. Then the lamp flame bends toward the lean."
+    location "Ice Pits"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 0 65535
+    notice 450
+}
+
+moment "The bare lintel" {
+    title "The bare lintel"
+    describe "A stone door stands open at every turn of the gallery and over each of them the count of its blocks is cut in fives, rows and rows of strokes, grey with rime. One lintel has nothing on it. The stone is smooth and the dust on the sill has been trodden by something that did not need a count."
+    location "Capstan Gallery"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 0 23
+    days 14 65535
+    notice 450
+}
+
+moment "A note through the stone" {
+    title "A note through the stone"
+    describe "At long intervals a single low note comes through the walls, nothing like the creak of the glacier, a sound a long way above and slow. The chains on the hoist ring sway together when it comes and are still before it ends. In the corners of the gallery the blue ice that nobody cut has a little more dirt in its bands than it had."
+    location "Capstan Gallery"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 0 23
+    days 42 65535
+    notice 500
+}

@@ -1,0 +1,371 @@
+world {
+
+    item "Fall Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 460
+        sell-price 115
+    }
+
+    ingredient "Fall Tallow" {
+        group "spice"
+        from how="shop" id="cutters-fall-grocer"
+    }
+
+    item "Rind Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 3900
+        sell-price 975
+    }
+
+    ingredient "Rind Cheese" {
+        group "dairy"
+        from how="shop" id="cutters-fall-grocer"
+    }
+
+    item "Stockfish Bar" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3400
+        sell-price 850
+    }
+
+    ingredient "Stockfish Bar" {
+        group "fish"
+        from how="shop" id="cutters-fall-grocer"
+    }
+
+    item "Vent Bread" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1200
+        sell-price 300
+    }
+
+    ingredient "Vent Bread" {
+        group "grain"
+        from how="shop" id="cutters-fall-grocer"
+    }
+
+    item "Clear Hand-Block" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1900
+        sell-price 475
+    }
+
+    ingredient "Clear Hand-Block" {
+        group "spice"
+        from how="shop" id="cutters-fall-grocer"
+    }
+
+    item "Grit Larva Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1320
+        sell-price 330
+    }
+
+    ingredient "Grit Larva Bait" {
+        group "bait"
+        from how="shop" id="cutters-fall-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Moth Wing Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1320
+        sell-price 330
+    }
+
+    ingredient "Moth Wing Bait" {
+        group "bait"
+        from how="shop" id="cutters-fall-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Ice-Cellar Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5890
+        sell-price 1472
+    }
+
+    ingredient "Ice-Cellar Cheese" {
+        group "dairy"
+        from how="quest" id="proof-for-the-wardens-bounty"
+    }
+
+    recipe "stockfish-and-rind-pan" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stockfish and Rind Pan" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Stockfish Bar" 2
+        ingredient "Rind Cheese" 1
+        ingredient "Vent Bread" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    recipe "tallow-fried-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Tallow-Fried Hare" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Field Hare" 2
+        ingredient "Fall Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Rinse Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 17900
+        sell-price 4475
+    }
+
+    dish "Rinse Fry" {
+        savour "fish"
+        price 17900
+    }
+
+    recipe "rinse-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rinse Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Rinse Bullhead" 1
+        ingredient "Rinse Trout" 1
+        ingredient "Fall Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Stickleback Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 17700
+        sell-price 4425
+    }
+
+    dish "Stickleback Fry" {
+        savour "fish"
+        price 17700
+    }
+
+    recipe "stickleback-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stickleback Fry" qty=1
+        difficulty 462
+        minutes 30
+        ingredient "Haul Stickleback" 3
+        ingredient "Fall Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Rind on Vent Bread" {
+        rarity "common"
+        kind "food"
+        buy-price 17200
+        sell-price 4300
+    }
+
+    dish "Rind on Vent Bread" {
+        savour "dairy"
+        price 17200
+        keeps #true
+    }
+
+    recipe "rind-on-vent-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rind on Vent Bread" qty=1
+        difficulty 460
+        minutes 20
+        ingredient "Rind Cheese" 2
+        ingredient "Vent Bread" 2
+        servings 2
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Duck and Bistort Stew" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 58900
+        sell-price 14725
+    }
+
+    dish "Duck and Bistort Stew" {
+        savour "red-meat"
+        price 58900
+    }
+
+    recipe "duck-and-bistort-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Duck and Bistort Stew" qty=1
+        difficulty 650
+        minutes 100
+        ingredient "Game Bird" 2
+        ingredient "Bank Bistort" 2
+        ingredient "Fall Tallow" 1
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Dried Ibex Strips" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 56200
+        sell-price 14050
+    }
+
+    dish "Dried Ibex Strips" {
+        savour "red-meat"
+        price 56200
+        keeps #true
+    }
+
+    recipe "dried-ibex-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Dried Ibex Strips" qty=1
+        difficulty 645
+        minutes 60
+        ingredient "Venison" 2
+        ingredient "Salt" 2
+        servings 4
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Poached Haul Char" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 55600
+        sell-price 13900
+    }
+
+    dish "Poached Haul Char" {
+        savour "fish"
+        price 55600
+    }
+
+    recipe "poached-haul-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Poached Haul Char" qty=1
+        difficulty 648
+        minutes 70
+        ingredient "Haul Char" 2
+        ingredient "Clear Hand-Block" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "Loach and Burbot Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 59500
+        sell-price 14875
+    }
+
+    dish "Loach and Burbot Pot" {
+        savour "fish"
+        price 59500
+    }
+
+    recipe "loach-and-burbot-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Loach and Burbot Pot" qty=1
+        difficulty 655
+        minutes 90
+        ingredient "Blue Loach" 1
+        ingredient "Window Burbot" 1
+        ingredient "Fall Tallow" 1
+        ingredient "Salt" 1
+        step "soak"
+        step "dress"
+        servings 3
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    item "The Clear Block Pot" {
+        rarity "epic"
+        kind "food"
+        buy-price 93600
+        sell-price 23400
+    }
+
+    dish "The Clear Block Pot" {
+        savour "fish"
+        price 93600
+    }
+
+    recipe "the-clear-block-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Clear Block Pot" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Block Char" 1
+        ingredient "The Throat Pike" 1
+        ingredient "Field Hare" 3
+        ingredient "Bank Bistort" 2
+        ingredient "Level Goosefoot" 2
+        ingredient "Rind Cheese" 2
+        step "boil"
+        servings 12
+        in-book "The Pan-Lamp Ladle"
+    }
+
+    recipe "buckthorn-cordial" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Buckthorn Cordial" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Boulder Buckthorn" 3
+        ingredient "Clear Hand-Block" 1
+        in-book "Buckthorn and Melt"
+    }
+
+    recipe "clear-melt" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Clear Melt" qty=1
+        difficulty 420
+        minutes 15
+        ingredient "Clear Hand-Block" 1
+        in-book "Buckthorn and Melt"
+    }
+
+}

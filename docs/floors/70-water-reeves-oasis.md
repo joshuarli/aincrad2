@@ -466,3 +466,17 @@ which and call them the bearer and the cutter, and say twins only to children.
   phase of reinforcements: two Wall Hornets come for the weeping gum in the Old Porcupine's second phase and two
   Channel Keepers lift their boards in the Water-Reeve's second, and the book names neither. The stair into the floor
   starts from the Counting Court, the boss room of floor 69's Treasury.
+- **In the words, the larder and the rest.** The Gallery water is named **The Gallery Shafts**, because floor 42 already has a pattern
+  called The Gallery; it is fished from the Sinker's Line, the Channel from The Channel and the Tanks from the Boardkeeper's Garden
+  (the Tail Pool is not a water of its own). The game is stalked in zones, so the Lucerne Hare and the Sand Partridge are taken in
+  The Garden Walls (the thorn of the plain by the Row is part of that zone) and the Sand Gazelle at The Orchard Wall; the compiler
+  cannot say two hours of day, so the gazelle's dawn and dusk are one window from hour 4 to hour 9, its dry months are autumn and
+  winter, and the partridge's cold weeks are winter. Bed Melon and Channel Mint are both finds and crops, as floor 40's chive is,
+  and the Gravel Gourd is both the Bed Melon's look-alike on the find and the crop's stray. Garden Pomegranate and Garden Date are
+  crops only; Rim Date is a find at The Orchard Wall. The Plain Thorn, the Windbreak Tamarisk and Bed Lucerne are not ingredients:
+  the tamarisk is the floor's wood. No card can forbid eating the Channel Toothcarp, so the codex says only that the gardeners do
+  not. The Under-Palm House and the Kiln Yard House gained a garden, with a plot each, for the oasis's three storeys. The Reeve's
+  Garden and the Dry Gallery are the two hidden rooms. The Old Porcupine's Rattle, the Water-Reeve's Rod, the Channel Keeper's
+  Pole-Shoe and the eight creature keys finish gear; the two fish of legend need the Gate-Sill Rod, whose key is the Louver
+  Gallery's chest, and the Sill Carp's scale and the Mother Blindfish's lens go into a jerkin and the Reeve's staff. No moment
+  names the opening of the channels.

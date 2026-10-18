@@ -501,3 +501,11 @@ came to the stakes after the rope had gone, having learned that a rope hung ther
   through the stone and out of the roof of 53 in a curtain, because this floor's rim lies inside that
   one's and cannot spill onto it (53's book says the same). The crystal is swept over the rim of 55 weekly, and the tower's glints, iron and thin snow are
   55's.
+- **In the data.** Bank Bistort is in the `grain` group, since `starch` is not a food group. Bank Tripe is soaked in its
+  recipe and not also boiled as a step, because an ingredient names one preparation. The Level's goosefoot and henbane are
+  found on the Gleanings, because a find needs a field and the Level is the town. The Under Pool is a hidden room of the
+  Blue Wall and the Glint Field a hidden room of the Bank. The Rinse is fished from Cutters' Fall, the Under Pool from the
+  Blue Wall and Haul Tarn from the Terrace Way, where the tarn duck and the ibex are also stalked. The Throat Pike is the
+  Rinse's legend, since the Rinse's overflow goes into the Drain. A water's dry months and the duck's weeks cannot be said,
+  so the duck is taken in summer only. Moments are two of each flavour. The Window Rod holds both legends; the Rifts' chest
+  holds its wand, the Worm Halls' chest the glint for the lamp, and the Wardens' errand the peg for the shelf.

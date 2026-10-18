@@ -3,9 +3,10 @@
 A grey mountain with a coal seam in its flank, a vein of ore and crystal through its heart and a dragon in the top of
 it that eats the crystal. One iron city on a shelf, larger than the floor can feed. Rich country.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in `content/pack.kdl`. Its
-interfaces are in [SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md). Words, cards and KDL
-follow this book, which keeps the design they will not state.
+Built in `content/floors/55/` and `content/cards/pack-55/`, and not yet listed in `content/pack.kdl`. Words, cards and
+KDL follow this book, and the section "Where the content departs" says where they could not. The floor's interfaces are
+in [SPINE.md](SPINE.md) and its roster in [51-60-stratum.md](51-60-stratum.md); this book keeps the design the content
+will not state.
 
 ## The country
 
@@ -462,3 +463,43 @@ his door for its first gate.
   floor 56, the Glass Slug and the Lava Bat, are creatures of that floor and are not met in this one. The stair
   comes from the Court of Towers, which is the name floor 54's book gives its boss room and which floor 56 reads
   from this floor as Vein Mouth.
+
+## Where the content departs
+
+What the card format, the compiler and the engine could not say, floor 55's content says the nearest thing it can:
+
+- **Waters are fished from towns.** The Adit Pond and the Melt Cut are fished from Granzam and the Intake Tarn from
+  Shaftfoot; the plank bridges, the iron stakes and the pole road are in their descriptions, not in places of their own.
+- **The game keeps no hours or frost.** The Foot Hare and the Dome Ptarmigan are stalked on the Foot and the Shelf
+  Reindeer on the Lode Cuttings, whose Snowfield is the upper rock above the Shelf. The compiler cannot say that the
+  ptarmigan comes down with the first snow, so it keeps to autumn and winter.
+- **Where things are gathered.** The Drain Adit's mouth and the Frames are no zones, so Shaft Cress is gathered on
+  Tip Ground, where the warm water has run, and sold as seed; Adit Sorrel and Seep Marigold grow in the scree of the
+  Black Measures, and Seep Marigold also strays into a sorrel bed. Shelf Rowan Berry, Frame Turnip and the carted
+  goods are the grocer's, since the rowan stands in the lee of the Furnace Tier and the Frames are inside the city.
+- **Goods from other floors have names of their own.** The tree built to floor 55 holds no lamb, cheese, stockfish or
+  onion, so the grocer sells Carted Lamb, Cold Drift Cheese, Drift Stockfish and Carted Onion, each with its row in
+  the judgement table, and the crimp pie and the stockfish pot are made from them. Coal-Cured Reindeer, the errand's
+  ingredient, is a row too.
+- **The float weight.** The book names the lining, the crest, the wing-shard, the claw, the jaw, the geode and the two
+  legends as the keys. Pumpman's Float Weight is a ninth, in a box on the Pump Level, because the two legends are held
+  only on a rod that a key makes; the Tarn Pole Rod opens both. The Silver Char's gill-thread and the dragon's crest
+  make the one epic piece, a sledge; The Pale Bream's wax scale makes a salve.
+- **The crafts of the rare pieces.** A hood from the Old Vug's lining (tailoring), a knife from the wing-shard, a pick
+  from the claw and a lamp from the geode (smithing), a staff from the jaw and the rod from the weight (carpentry).
+  The six common books are sold at Granzam's general store; The Assayer's Margins is in a
+  box in the Old Stopes, Lens and Lining and The Tarn Rod are errands' rewards, and Crest and Thread lies on the Vein
+  Mouth.
+- **What the codex leaves out of the creatures.** The engine has no portal that holds a bear, no probe that wastes a
+  blow, no lamp that a flash waits for, no cart that stops a hound and no nail that a louse chews, so the codex says
+  the moves, the statuses and what the food web gives and leaves those tricks to the book. The Spar Wyvern's shards are
+  a shake of its own coat, the Rust Louse's grip a slowing hold and its chewing a bite that cracks armour.
+- **The grit and the flower.** The Grit Fan is no zone, so the flower that opens on the grit, which nobody names, is a
+  moment of the Whelp Ledges and is not in the codex as a thing.
+- **Moments.** Twelve, not twenty-four. The four crystal bars across the sill of the Old Gate are the trace of the
+  First Company, said as they lie; the black glass on the new snow of the Foot is what falls over the rim. None names
+  or foretells the first pour.
+- **Names.** The tarn bait is Water Louse Bait and the pond's Pond Midge Bait, since floor 24 keeps a Midge Larva
+  Bait; the feast is The Shelf Supper, since floor 31 keeps The Shift Supper; the fittings recipe is
+  `fit-ore-steel-fittings`; the sorrel soup is Sorrel and Cress Broth and the baneberry dish Baneberry Preserve, since
+  floors 39 and 22 have a Sorrel Broth and a Baneberry Compote.

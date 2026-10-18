@@ -1,0 +1,160 @@
+pack "world"
+
+trap "gleanings-melt-runnel" {
+    location "The Gleanings"
+    kind "pit"
+    difficulty 450
+    describe "A runnel of melt under a skin of sieved grit, level with the ground on either side, that bears a cobble and gives under a boot to the thigh, with the water coming up cold round the leg."
+}
+
+trap "wall-skin-glaze" {
+    location "The Blue Wall"
+    kind "alarm"
+    difficulty 500
+    describe "A sheet of clear ice no thicker than a plate laid over the grit of a tunnel floor, that rings under a boot like a struck pot and carries down the bore to whatever hangs in the roof of it."
+}
+
+trap "slack-line-on-the-tread" {
+    location "The Terrace Way"
+    kind "snare"
+    difficulty 550
+    describe "A fixed line gone slack along the ledge, with a scrap of red wool still on it from some earlier flag, lying across the tread where a boot would go and taking the foot to the knee when the slack comes out of it."
+}
+
+trap "lichen-skinned-cleft" {
+    location "The Bank"
+    kind "pit"
+    difficulty 600
+    describe "A cleft between two black boulders roofed over with the grey plates of the lichen, that look like the rest of the rock and give under a heel, letting the leg down to the hip with the plates closing over it."
+}
+
+trap "slot-side-crust" {
+    location "The Great Slot"
+    kind "pit"
+    difficulty 650
+    describe "A crust of snow lying out from the lip of the slot beside the bridge, that bears a boot in the night cold and does not bear it in the heat of the day, and drops the walker onto the ledge a stride below with the ice booming."
+}
+
+trap "doubled-stair-lid" {
+    location "The Rifts"
+    kind "pit"
+    difficulty 680
+    describe "A slot at a turn of the stair roofed in snow to the level of the tread on either hand, with the worn hollow of the steps running straight on over it as if the stair did not turn."
+}
+
+trap "worm-meal-pocket" {
+    location "The Worm Halls"
+    kind "gas"
+    difficulty 720
+    describe "A dead end of a bore where a worm turned back, packed with the fine grit it ground, that falls out in a pale cloud when the plug of it is trodden and hangs in the round tunnel a long breath, drying the throat."
+}
+
+trap "glint-hung-tower" {
+    location "Tower Lanes"
+    kind "alarm"
+    difficulty 760
+    describe "A tower of dead ice hung with glints on the side that faces the lane, that shivers when a shoulder brushes it and sets every needle in it ringing, so that the sound goes down the lanes between the towers to the shaft."
+}
+
+hidden-room "the-under-pool" {
+    location "The Blue Wall"
+    difficulty 1300
+    describe "A cave off a worm tunnel under the Wall, with a roof of ice thin enough to see the sky through, a ring of daylight the cutters call the Window, and black still water below it with a shelf of bat guano along one edge. The cutters who follow the worms know it and do not name it to strangers."
+    quiet
+}
+
+hidden-room "the-glint-field" {
+    location "The Bank"
+    difficulty 1250
+    describe "A mile of the field below the rim on the Nose side where the glints lie thick in the surface, found only at a low sun, when it spangles as far as the eye can see like stars on the ground. A pouch lies in the ice at the edge of it, where a block was cut around a fault and left."
+    cache col=10400
+}
+
+hidden-room "the-plugged-bore" {
+    location "The Worm Halls"
+    difficulty 1400
+    describe "A round bore off the second flight where a worm has stopped in a narrow and gone quiet, its pale length filling the tunnel from wall to wall and the grit lying under it in a small heap; it does not give the place up."
+    lair "Grit Worm" count=1
+}
+
+chance-at "The Gleanings" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Blue Wall" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Terrace Way" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Bank" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=30
+}
+
+chance-at "The Great Slot" {
+    happens "met-in-the-dark" odds=50
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Rifts" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "The Worm Halls" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Tower Lanes" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-bank-last-stake-bundle" {
+    location "The Bank"
+    describe "A roll of ibex hide wedged under the largest boulder of the Bank with a stone, tied round with red wool, left by a walker who went out on the Nose and hitched a rope before lying down to look."
+    searching-min 700
+    book "Sheet and Shell"
+    col 30200
+}
+
+chest "the-terrace-way-slot-cairn-cache" {
+    location "The Terrace Way"
+    describe "A flat box of Fall Timber pushed between two stones of the cairn at the foot of the Way, where the lines that took are left, with a coil of uncut line laid on its lid and a flag of red wool tied to the coil."
+    searching-min 820
+    book "Cut the Sucker"
+    col 58000
+}
+
+chest "the-rifts-red-wand-box" {
+    location "The Rifts"
+    describe "In the slot where the dirt bands run level, set into a niche at the height of a hand, a box of hazel rods lashed with red wool, with the wand it was made round still lying in the middle of it."
+    searching-min 900
+    key "Red-Wool Wand"
+    col 85000
+}
+
+chest "the-worm-halls-hooded-glint-box" {
+    location "The Worm Halls"
+    describe "On the last flight, among the glints set in the wall, a box of horn shut with gut and sunk in the ice to its lid, with one needle of quartz standing in the middle of the lid under a small cap of horn."
+    searching-min 1000
+    key "Hooded Glint"
+    col 109000
+}
+
+chest "the-gleanings-returned-pack" {
+    location "The Gleanings"
+    describe "A pack of some other year's pattern, come out of the foot of the cliff among the cobbles and left by the sieves on a boulder, with its straps tarred and its flap tied in a knot that nobody on the Level ties."
+    searching-min 1100
+    gear "Horn-Plate Cap"
+    col 133000
+}

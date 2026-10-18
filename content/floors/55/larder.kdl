@@ -1,0 +1,483 @@
+pack "world"
+
+world {
+
+    item "Carted Lamb" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3270
+        sell-price 817
+    }
+
+    ingredient "Carted Lamb" {
+        group "red-meat"
+        from how="shop" id="granzam-grocer"
+        raw-risk "food-poisoned" chance=400
+    }
+
+    item "Cold Drift Cheese" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 4230
+        sell-price 1057
+    }
+
+    ingredient "Cold Drift Cheese" {
+        group "dairy"
+        from how="shop" id="granzam-grocer"
+    }
+
+    item "Drift Stockfish" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 3900
+        sell-price 975
+    }
+
+    ingredient "Drift Stockfish" {
+        group "fish"
+        from how="shop" id="granzam-grocer"
+        raw-risk "food-poisoned"
+        prepare "soak"
+    }
+
+    item "Carted Onion" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 650
+        sell-price 162
+    }
+
+    ingredient "Carted Onion" {
+        group "greens"
+        from how="shop" id="granzam-grocer"
+    }
+
+    item "Shelf Rowan Berry" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 900
+        sell-price 225
+    }
+
+    ingredient "Shelf Rowan Berry" {
+        group "fruit"
+        from how="shop" id="granzam-grocer"
+        raw-risk "food-poisoned"
+        prepare "boil"
+    }
+
+    item "Frame Turnip" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Frame Turnip" {
+        group "greens"
+        from how="shop" id="granzam-grocer"
+    }
+
+    item "Pond Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1460
+        sell-price 365
+    }
+
+    ingredient "Pond Midge Bait" {
+        group "bait"
+        from how="shop" id="granzam-general"
+    }
+
+    item "Water Louse Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1460
+        sell-price 365
+    }
+
+    ingredient "Water Louse Bait" {
+        group "bait"
+        from how="shop" id="granzam-general"
+    }
+
+    item "Coal-Cured Reindeer" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5300
+        sell-price 1325
+    }
+
+    ingredient "Coal-Cured Reindeer" {
+        group "red-meat"
+        from how="quest" id="fur-for-the-bear-doors"
+    }
+
+    item "Hare and Bulbil Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 21500
+        sell-price 5375
+    }
+
+    dish "Hare and Bulbil Pot" {
+        savour "red-meat"
+        price 21500
+    }
+
+    recipe "hare-and-bulbil-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare and Bulbil Pot" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Foot Bistort Bulbil" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Bream and Gudgeon Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 21000
+        sell-price 5250
+    }
+
+    dish "Bream and Gudgeon Fry" {
+        savour "fish"
+        price 21000
+    }
+
+    recipe "bream-and-gudgeon-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bream and Gudgeon Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Race Bream" 1
+        ingredient "Adit Gudgeon" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Grayling in Cress" {
+        rarity "common"
+        kind "food"
+        buy-price 21800
+        sell-price 5450
+    }
+
+    dish "Grayling in Cress" {
+        savour "fish"
+        price 21800
+    }
+
+    recipe "grayling-in-cress" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Grayling in Cress" qty=1
+        difficulty 466
+        minutes 50
+        ingredient "Cut Grayling" 2
+        ingredient "Shaft Cress" 1
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Stockfish and Turnip" {
+        rarity "common"
+        kind "food"
+        buy-price 21200
+        sell-price 5300
+    }
+
+    dish "Stockfish and Turnip" {
+        savour "fish"
+        price 21200
+    }
+
+    recipe "stockfish-and-turnip" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Stockfish and Turnip" qty=1
+        difficulty 464
+        minutes 90
+        ingredient "Drift Stockfish" 2
+        ingredient "Frame Turnip" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Sorrel and Cheese Bake" {
+        rarity "common"
+        kind "food"
+        buy-price 20800
+        sell-price 5200
+    }
+
+    dish "Sorrel and Cheese Bake" {
+        savour "greens"
+        price 20800
+    }
+
+    recipe "sorrel-and-cheese-bake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sorrel and Cheese Bake" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Adit Sorrel" 2
+        ingredient "Cold Drift Cheese" 1
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Burbot and Cheese Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 21900
+        sell-price 5475
+    }
+
+    dish "Burbot and Cheese Pot" {
+        savour "fish"
+        price 21900
+    }
+
+    recipe "burbot-and-cheese-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Burbot and Cheese Pot" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Intake Burbot" 2
+        ingredient "Cold Drift Cheese" 1
+        ingredient "Frame Turnip" 1
+        ingredient "Salt" 1
+        step "dress"
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Reindeer and Cranberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 64400
+        sell-price 16100
+    }
+
+    dish "Reindeer and Cranberry" {
+        savour "red-meat"
+        price 64400
+    }
+
+    recipe "reindeer-and-cranberry" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Reindeer and Cranberry" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Tip Cranberry" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Buffer Board"
+    }
+
+    item "Ptarmigan in Rowan Jelly" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 66500
+        sell-price 16625
+    }
+
+    dish "Ptarmigan in Rowan Jelly" {
+        savour "red-meat"
+        price 66500
+    }
+
+    recipe "ptarmigan-in-rowan-jelly" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Ptarmigan in Rowan Jelly" qty=1
+        difficulty 650
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Shelf Rowan Berry" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    item "Cranberry Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 60300
+        sell-price 15075
+    }
+
+    dish "Cranberry Cake" {
+        savour "sweet"
+        price 60300
+        keeps #true
+    }
+
+    recipe "cranberry-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Cranberry Cake" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Flour" 2
+        ingredient "Tip Cranberry" 2
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Buffer Board"
+    }
+
+    item "Frame Greens Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 62500
+        sell-price 15625
+    }
+
+    dish "Frame Greens Pot" {
+        savour "greens"
+        price 62500
+    }
+
+    recipe "frame-greens-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Frame Greens Pot" qty=1
+        difficulty 652
+        minutes 70
+        ingredient "Shaft Cress" 2
+        ingredient "Adit Sorrel" 1
+        ingredient "Frame Turnip" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Buffer Board"
+    }
+
+    item "Bear Watch Char Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 109000
+        sell-price 27250
+    }
+
+    dish "Bear Watch Char Pot" {
+        savour "fish"
+        price 109000
+    }
+
+    recipe "bear-watch-char-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Bear Watch Char Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Intake Char" 2
+        ingredient "Cut Grayling" 1
+        ingredient "Frame Turnip" 1
+        ingredient "Shaft Cress" 1
+        servings 4
+        in-book "The Buffer Board"
+    }
+
+    item "The Shelf Supper" {
+        rarity "epic"
+        kind "food"
+        buy-price 109100
+        sell-price 27275
+    }
+
+    dish "The Shelf Supper" {
+        savour "red-meat"
+        price 109100
+    }
+
+    recipe "the-shelf-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Shelf Supper" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Pale Bream" 1
+        ingredient "The Silver Char" 1
+        ingredient "Venison" 3
+        ingredient "Frame Turnip" 2
+        ingredient "Tip Cranberry" 2
+        ingredient "Shaft Cress" 2
+        servings 12
+        in-book "The Buffer Board"
+    }
+
+    recipe "crimp-pie" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crimp Pie" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Carted Lamb" 2
+        ingredient "Carted Onion" 1
+        ingredient "Frame Turnip" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    recipe "coal-smoked-char" {
+        craft "cooking"
+        station "campfire"
+        tier "common"
+        makes "Coal-Smoked Char" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Intake Char" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Buffer Board"
+    }
+
+    recipe "rowan-clear" {
+        craft "mixing"
+        station "kitchen"
+        tier "uncommon"
+        makes "Rowan Clear" qty=1
+        difficulty 640
+        minutes 90
+        ingredient "Shelf Rowan Berry" 4
+        step "boil"
+        in-book "Cress and Rowan"
+    }
+}

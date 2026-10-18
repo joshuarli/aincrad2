@@ -1,0 +1,473 @@
+pack "world"
+
+world {
+
+    item "Walnut Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 700
+        sell-price 175
+    }
+
+    ingredient "Walnut Oil" {
+        group "spice"
+        from how="shop" id="selmburg-grocer"
+    }
+
+    item "Goat Cheese" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 5400
+        sell-price 1350
+    }
+
+    ingredient "Goat Cheese" {
+        group "dairy"
+        from how="shop" id="almoners-landing-grocer"
+    }
+
+    item "Marl Snail Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1890
+        sell-price 472
+    }
+
+    ingredient "Marl Snail Bait" {
+        group "bait"
+        from how="shop" id="almoners-landing-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Lamp Midge Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1890
+        sell-price 472
+    }
+
+    ingredient "Lamp Midge Bait" {
+        group "bait"
+        from how="shop" id="selmburg-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Grey Potting Salt" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1730
+        sell-price 432
+    }
+
+    ingredient "Grey Potting Salt" {
+        group "spice"
+        from how="quest" id="cord-and-skin-for-the-salt-boats"
+    }
+
+    item "Whitefish Poached in Lake Water" {
+        rarity "common"
+        kind "food"
+        buy-price 24800
+        sell-price 6200
+    }
+
+    dish "Whitefish Poached in Lake Water" {
+        savour "fish"
+        price 24800
+    }
+
+    recipe "whitefish-poached-in-lake-water" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Whitefish Poached in Lake Water" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Marl Whitefish" 2
+        ingredient "Terrace Onion" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Perch Fried in Walnut Oil" {
+        rarity "common"
+        kind "food"
+        buy-price 25400
+        sell-price 6350
+    }
+
+    dish "Perch Fried in Walnut Oil" {
+        savour "fish"
+        price 25400
+    }
+
+    recipe "perch-fried-in-walnut-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Perch Fried in Walnut Oil" qty=1
+        difficulty 466
+        minutes 40
+        ingredient "Canal Perch" 2
+        ingredient "Flour" 1
+        ingredient "Walnut Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Crayfish with Onion" {
+        rarity "common"
+        kind "food"
+        buy-price 24900
+        sell-price 6225
+    }
+
+    dish "Crayfish with Onion" {
+        savour "fish"
+        price 24900
+    }
+
+    recipe "crayfish-with-onion" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crayfish with Onion" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Canal Crayfish" 3
+        ingredient "Terrace Onion" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Onion and Pea Stew" {
+        rarity "common"
+        kind "food"
+        buy-price 23700
+        sell-price 5925
+    }
+
+    dish "Onion and Pea Stew" {
+        savour "greens"
+        price 23700
+    }
+
+    recipe "onion-and-pea-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Onion and Pea Stew" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Terrace Onion" 1
+        ingredient "Terrace Pea" 2
+        ingredient "Terrace Cardoon" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Hare with Walnuts" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 79500
+        sell-price 19875
+    }
+
+    dish "Hare with Walnuts" {
+        savour "red-meat"
+        price 79500
+    }
+
+    recipe "hare-with-walnuts" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hare with Walnuts" qty=1
+        difficulty 652
+        minutes 90
+        ingredient "Field Hare" 2
+        ingredient "Hill Walnut" 2
+        ingredient "Walnut Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Teal with Pears" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 83200
+        sell-price 20800
+    }
+
+    dish "Teal with Pears" {
+        savour "red-meat"
+        price 83200
+    }
+
+    recipe "teal-with-pears" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Teal with Pears" qty=1
+        difficulty 655
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Hill Pear" 2
+        ingredient "Butter" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Roe with Pears" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 82400
+        sell-price 20600
+    }
+
+    dish "Roe with Pears" {
+        savour "red-meat"
+        price 82400
+    }
+
+    recipe "roe-with-pears" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Roe with Pears" qty=1
+        difficulty 654
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Hill Pear" 2
+        ingredient "Walnut Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Walnut Bread" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 74200
+        sell-price 18550
+    }
+
+    dish "Walnut Bread" {
+        savour "grain"
+        price 74200
+        keeps #true
+    }
+
+    recipe "walnut-bread" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Walnut Bread" qty=1
+        difficulty 648
+        minutes 110
+        ingredient "Flour" 2
+        ingredient "Hill Walnut" 2
+        ingredient "Butter" 1
+        ingredient "Leaven" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Potted Char" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 85200
+        sell-price 21300
+    }
+
+    dish "Potted Char" {
+        savour "fish"
+        price 85200
+        keeps #true
+    }
+
+    recipe "potted-char" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Potted Char" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Deep Char" 3
+        ingredient "Butter" 2
+        ingredient "Grey Potting Salt" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Pears with Goat Cheese" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 77800
+        sell-price 19450
+    }
+
+    dish "Pears with Goat Cheese" {
+        savour "sweet"
+        price 77800
+    }
+
+    recipe "pears-with-goat-cheese" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Pears with Goat Cheese" qty=1
+        difficulty 650
+        minutes 30
+        ingredient "Hill Pear" 2
+        ingredient "Goat Cheese" 1
+        ingredient "Hill Walnut" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Tench and Trout Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 137000
+        sell-price 34250
+    }
+
+    dish "Tench and Trout Pot" {
+        savour "fish"
+        price 137000
+    }
+
+    recipe "tench-and-trout-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Tench and Trout Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Reed Tench" 2
+        ingredient "Race Trout" 1
+        ingredient "Terrace Cardoon" 1
+        ingredient "Terrace Onion" 1
+        ingredient "Butter" 1
+        servings 4
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "The Cofferer's Spread" {
+        rarity "epic"
+        kind "food"
+        buy-price 137900
+        sell-price 34475
+    }
+
+    dish "The Cofferer's Spread" {
+        savour "fish"
+        price 137900
+    }
+
+    recipe "the-cofferers-spread" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Cofferer's Spread" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Marble Pike" 1
+        ingredient "The Night Char" 1
+        ingredient "Deep Char" 2
+        ingredient "Terrace Onion" 2
+        ingredient "Terrace Pea" 2
+        ingredient "Hill Walnut" 2
+        servings 12
+        in-book "The Cofferer's Board"
+    }
+
+
+    recipe "char-baked-in-butter-and-walnut-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char Baked in Butter and Walnut Oil" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Deep Char" 2
+        ingredient "Butter" 1
+        ingredient "Walnut Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Cofferer's Board"
+    }
+
+
+    recipe "char-head-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Char-Head Stew" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Deep Char" 1
+        ingredient "Terrace Onion" 1
+        ingredient "Flour" 1
+        ingredient "Salt" 1
+        servings 6
+        in-book "The Cofferer's Board"
+    }
+
+
+    item "Terrace Perry" {
+        rarity "common"
+        kind "drink"
+        buy-price 4180
+        sell-price 1045
+    }
+
+    drink "Terrace Perry" {
+        kind "wine"
+        strength 110
+    }
+
+    recipe "lime-flower-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Lime-Flower Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Walk Lime Flower" 1
+        in-book "Lime and Marl"
+    }
+
+
+    recipe "terrace-perry" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Terrace Perry" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Hill Pear" 4
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Lime and Marl"
+    }
+}

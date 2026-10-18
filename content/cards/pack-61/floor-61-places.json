@@ -72,7 +72,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-ledgers-float-chain-box"
+      ],
       "holds": "The way on is where the bar of light goes, along the floor to the stair door, and not into the lanes of ledgers on either side of it."
     },
     {
@@ -112,7 +114,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-writs-sluice-pin-box"
+      ],
       "holds": "The way on is the stair with red wax on its steps and rail, where clerks carried sealed rolls up under tapers, and not the flights that are bare."
     },
     {

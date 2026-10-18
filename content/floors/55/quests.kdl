@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Shard Knife" {
+    location "Granzam"
+    needs "Spar Wyvern's Wing-Shard"
+    quantity 1
+    reward "Shard-Bladed Knife"
+}

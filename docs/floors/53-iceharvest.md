@@ -477,3 +477,27 @@ about the direction and always lie about the place.
   - Tong Landing's grocer and Iceharvest's carry no dairy and no eggs; the shop's weapons are the Cutters' Ice-Axe, the
     Float Pole, the Ice-Shaving Hand-Adze, the Antler Club, the Beech-Staved Hunting Bow, the Cradle Pole and the Block
     Tongs, and its armour the Quilted Felt Sleeves and the Hobnailed Felt Boots.
+- **Against the book, in the second lane's data.**
+  - The judgement table has no `eggs` or `starch` group: the Rim Goose Egg is `fowl` as Eggs is, and the Outwash Tuber,
+    the Silt Bulb and the Stream Rhubarb are `greens`. The tuber is dangerous unless boiled, so no dish bakes it; the
+    cooks' baked tuber is a boiled one, and every recipe that takes it carries the boil step.
+  - The snout lake is left without a name, so its water is The Bored Line, after the Gauger's holes. Underglass is the
+    legend of the Black Pane, but a water is a place a line is cast from and the Pane is a hidden room of The Flour
+    Flats, so Underglass is fished in Cutters' Lake and its lore says where the apprentices put it. Milkmouth is fished in
+    Crest Lake, the Gale Perch and the Crest Trout beside it.
+  - The Black Pane (quiet) is a hidden room of The Flour Flats and the Kennel Ring (a lair of four Harness Hounds) of Store
+    Ramp. Two more rooms are the data's own: a rest in the lee of a midden and a cache on the bar behind the last stone man.
+  - The compiler cannot say a game's two hours of day, a find's frost or a water's dry months. The Scrub Roe is taken at
+    dawn only, the Flour Partridge in autumn and winter on Store Ramp, and the Moraine Hare all year at The Middens.
+  - The book names eight keys. The data adds three more: the Lid-Plank Pin and the Packer's Tally Stick from the chests of
+    the Ice Pits and the Straw Lofts, and the Tong Rack Hook from an errand. They make the Long Hole Rod, which opens the
+    two fish of legend, a tally board and a hook shelf. The rare gear is the Holding-Claw Ice-Axe, the Spine-Tipped Float
+    Pole, the Hinge-Jawed Tongs, the Velvet-Lined Mantle and the Quill-Fletched Hunting Bow; the epic is the Jaw-Capped
+    Cradle Pole, from the Lead Dog's trace and the Milkmouth's jaw. The Grey-Scale Salve is made of the Underglass scale.
+  - Where the book does not tell the look-alikes apart, the finds say how: the Midden Pearl grows on the dung at the foot
+    of the tree and the Scrub Pearl on the twig, the Silt Bulb is smooth and pale with one green shoot, the Spur Seed is
+    black and curved.
+  - The three errands (cats off the midden, hide for the packing boxes, antler for the handle bench) and the baits (Weed
+    Larva Bait, Smelt Gut Bait) are the data's own. The Settled Lake Water has no recipe, since it has no ingredient.
+  - The Press Shed House and the Apron House take a garden, and each town lets three allotments for the Outwash Tuber and
+    the Stream Rhubarb, the two crops.

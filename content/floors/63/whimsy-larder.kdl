@@ -1,0 +1,311 @@
+pack "world"
+
+item "Soda Wort" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pan Horsetail" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Roof Beet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Quay Pokeweed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pan Lettuce" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pile Mussel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Soda Wort" {
+    group "greens"
+    from how="forage" id="The Long Bridge"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Pan Horsetail" {
+    group "greens"
+    from how="forage" id="The Long Bridge"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Roof Beet" {
+    group "greens"
+    from how="forage" id="The Drowned Streets"
+}
+
+ingredient "Quay Pokeweed" {
+    group "greens"
+    from how="forage" id="The Drowned Streets"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Pan Lettuce" {
+    group "greens"
+    from how="forage" id="The Long Bridge"
+}
+
+ingredient "Pile Mussel" {
+    group "fish"
+    from how="forage" id="The Long Bridge"
+    raw-risk "food-poisoned" chance=500
+    prepare "boil"
+}
+
+find "Soda Wort" {
+    location "The Long Bridge"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Pan Horsetail" cooked-as="Horsetail Greens" difficulty=540 chance=350 harm="food-poisoned" trained="Soda Wort is a fleshy grey-green shoot jointed at every node, soft to the nail and salt on the tongue; Pan Horsetail is grey-green and jointed too, but stiffer, and ribbed along its length, and it snaps instead of bending."
+}
+
+find "Roof Beet" {
+    location "The Drowned Streets"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Quay Pokeweed" cooked-as="Pokeweed Greens" difficulty=580 chance=350 harm="violent-sickness" trained="Roof Beet has one thick unbranched red rib in a broad glossy leaf and seeds itself in a gutter or on a sill; Quay Pokeweed has a red stem as well, but the stem branches, and it comes up in the cracks of a landing and carries drooping clusters of dark berries."
+}
+
+find "Pan Lettuce" {
+    location "The Long Bridge"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Pile Mussel" {
+    location "The Long Bridge"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Wort Shoots in Brine" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wort Shoots in Brine" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wort Shoots in Brine" {
+    rule "settles-stomach"
+}
+
+recipe "wort-shoots-in-brine" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wort Shoots in Brine" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Soda Wort" 3
+    ingredient "Boiling House Salt" 1
+    servings 2
+}
+
+item "Wilted Beet Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wilted Beet Leaf" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wilted Beet Leaf" {
+    rule "fills-more" amount=2
+}
+
+recipe "wilted-beet-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wilted Beet Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Roof Beet" 2
+    ingredient "Eel Fat" 1
+    servings 2
+}
+
+item "Lettuce and Salt" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lettuce and Salt" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Lettuce and Salt" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "lettuce-and-salt" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lettuce and Salt" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Lettuce" 3
+    ingredient "Boiling House Salt" 1
+    servings 2
+}
+
+item "Mussels Over the Flue" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Mussels Over the Flue" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Mussels Over the Flue" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "mussels-over-the-flue" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mussels Over the Flue" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pile Mussel" 3
+    step "boil"
+    servings 2
+}
+
+item "Horsetail Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Horsetail Greens" {
+    savour "greens"
+    price 18
+}
+
+recipe "horsetail-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Horsetail Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pan Horsetail" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pokeweed Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pokeweed Greens" {
+    savour "greens"
+    price 18
+}
+
+recipe "pokeweed-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pokeweed Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Quay Pokeweed" 2
+    ingredient "Eel Fat" 1
+    servings 2
+}
+
+creature-taste "Chainhand" {
+    loves "Pan Bass" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A Chainhand on his post will stop for a bass held out to him on a boathook and eat it with the chain still over his shoulder. Vinegar splashed on the cap of the post sends him down into the water."
+}
+
+creature-taste "Bead Diver" {
+    loves "Silt Flounder" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A diver at the foot of a bridge will let his bag lie for a flounder thrown into the lane and eat it in the water. Pepper blown across the planking turns him back under the bridge."
+}
+
+creature-taste "Wrack Crab" {
+    loves "Pile Mussel" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The heap on a roof will open for a mussel laid at its edge and take it into the wrack. Vinegar poured on the tiles sends it back to the far side of the ridge."
+}
+
+creature-taste "Bridge Turtle" {
+    loves "Step Crab Meat" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A turtle under a span will take step crab dropped through the planks and stay under the span to eat it. Pepper sprinkled on the water above it sends it down the channel."
+}
+
+creature-taste "Ropewalk Rat" {
+    loves "Door Eel" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "The swarm will leave a climb for an eel thrown down the walk and fight over it in the dust. Vinegar sprinkled on the planks turns the whole swarm back along the shed."
+}
+
+creature-taste "Doorway Snake" {
+    loves "Step Roach" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A snake over a lintel will drop to the water for a roach thrown under the door and swallow it where it lies. Pepper in the doorway sends it up into the beam."
+}
+
+gift-rule "Roof Beet" {
+    welcome "longing" 0
+}
+
+gift-rule "Step Crab Meat" {
+    slight "sociability" 0
+}

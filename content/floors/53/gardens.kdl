@@ -1,0 +1,94 @@
+pack "world"
+
+plot "The Press Shed House" {
+    dwelling "The Press Shed House"
+    area 3
+    soil "stony"
+}
+
+plot "The Apron House" {
+    dwelling "The Apron House"
+    area 3
+    soil "stony"
+}
+
+plot "Iceharvest allotment 1" {
+    location "Iceharvest"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Iceharvest allotment 2" {
+    location "Iceharvest"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Iceharvest allotment 3" {
+    location "Iceharvest"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Tong Landing allotment 1" {
+    location "Tong Landing"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Tong Landing allotment 2" {
+    location "Tong Landing"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Tong Landing allotment 3" {
+    location "Tong Landing"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Tuber Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Rhubarb Crowns" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Outwash Tuber" {
+    seed "Tuber Sets"
+    days 65
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Silt Bulb" chance=120
+}
+
+crop "Stream Rhubarb" {
+    seed "Rhubarb Crowns"
+    days 50
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=900
+    season "autumn" yield=700
+    hardy #true
+    thirst 3
+    blight 5
+}

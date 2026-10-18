@@ -1,0 +1,367 @@
+world {
+    item "Squab" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 2400
+        sell-price 600
+    }
+    ingredient "Squab" {
+        group "fowl"
+        from how="shop" id="algade-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Lotus Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1060
+        sell-price 265
+    }
+    ingredient "Lotus Paste Bait" {
+        group "bait"
+        from how="shop" id="algade-general"
+    }
+
+    item "Rat Offal Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1060
+        sell-price 265
+    }
+    ingredient "Rat Offal Bait" {
+        group "bait"
+        from how="drop" id="Drain Tide"
+        raw-risk "food-poisoned"
+    }
+
+    item "Lotus Seed Milk" {
+        rarity "common"
+        kind "drink"
+        buy-price 380
+        sell-price 95
+    }
+    drink "Lotus Seed Milk" {
+        kind "soft"
+        strength 0
+    }
+
+    recipe "pepper-fried-squab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pepper-Fried Squab" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Squab" 2
+        ingredient "Wall Pepper" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    recipe "gourd-and-lotus-stew" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Gourd and Lotus Stew" qty=1
+        difficulty 464
+        minutes 80
+        ingredient "Lane Gourd" 2
+        ingredient "Canal Lotus Root" 1
+        ingredient "Mud Ginger" 1
+        ingredient "Wall Pepper" 1
+        step "boil"
+        servings 4
+        in-book "The Slip House Board"
+    }
+
+    item "Clay-Roast Squab" {
+        rarity "common"
+        kind "food"
+        buy-price 16300
+        sell-price 4075
+    }
+    dish "Clay-Roast Squab" {
+        savour "red-meat"
+        price 16300
+    }
+
+    recipe "clay-roast-squab" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Clay-Roast Squab" qty=1
+        difficulty 468
+        minutes 90
+        ingredient "Squab" 2
+        ingredient "Neem Leaf" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Chilli Garden Hare" {
+        rarity "common"
+        kind "food"
+        buy-price 16400
+        sell-price 4100
+    }
+    dish "Chilli Garden Hare" {
+        savour "red-meat"
+        price 16400
+    }
+
+    recipe "chilli-garden-hare" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chilli Garden Hare" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Field Hare" 2
+        ingredient "Roof Chilli" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Lime Wall Partridge" {
+        rarity "common"
+        kind "food"
+        buy-price 16100
+        sell-price 4025
+    }
+    dish "Lime Wall Partridge" {
+        savour "red-meat"
+        price 16100
+    }
+
+    recipe "lime-wall-partridge" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Lime Wall Partridge" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Canal Lime" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Pepper Sluice Pork" {
+        rarity "common"
+        kind "food"
+        buy-price 16900
+        sell-price 4225
+    }
+    dish "Pepper Sluice Pork" {
+        savour "red-meat"
+        price 16900
+    }
+
+    recipe "pepper-sluice-pork" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pepper Sluice Pork" qty=1
+        difficulty 470
+        minutes 70
+        ingredient "Wild Pork" 2
+        ingredient "Wall Pepper" 1
+        ingredient "Mud Ginger" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Chilli-Fried Loach" {
+        rarity "common"
+        kind "food"
+        buy-price 15200
+        sell-price 3800
+    }
+    dish "Chilli-Fried Loach" {
+        savour "fish"
+        price 15200
+    }
+
+    recipe "chilli-fried-loach" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chilli-Fried Loach" qty=1
+        difficulty 462
+        minutes 50
+        ingredient "Lane Loach" 2
+        ingredient "Roof Chilli" 1
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Chilli-Fried Catfish" {
+        rarity "common"
+        kind "food"
+        buy-price 15400
+        sell-price 3850
+    }
+    dish "Chilli-Fried Catfish" {
+        savour "fish"
+        price 15400
+    }
+
+    recipe "chilli-fried-catfish" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Chilli-Fried Catfish" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Dye Catfish" 2
+        ingredient "Roof Chilli" 1
+        ingredient "Flour" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Basin Barb in Lime" {
+        rarity "common"
+        kind "food"
+        buy-price 15500
+        sell-price 3875
+    }
+    dish "Basin Barb in Lime" {
+        savour "fish"
+        price 15500
+    }
+
+    recipe "basin-barb-in-lime" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Basin Barb in Lime" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Basin Barb" 2
+        ingredient "Canal Lime" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Slip House Board"
+    }
+
+    item "Sluice Mullet Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 16000
+        sell-price 4000
+    }
+    dish "Sluice Mullet Pot" {
+        savour "fish"
+        price 16000
+    }
+
+    recipe "sluice-mullet-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sluice Mullet Pot" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Grate Mullet" 2
+        ingredient "Sluice Murrel" 1
+        ingredient "Lane Gourd" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Slip House Board"
+    }
+
+    item "Fig and Lotus Cake" {
+        rarity "common"
+        kind "food"
+        buy-price 16200
+        sell-price 4050
+    }
+    dish "Fig and Lotus Cake" {
+        savour "sweet"
+        price 16200
+    }
+
+    recipe "fig-and-lotus-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fig and Lotus Cake" qty=1
+        difficulty 468
+        minutes 80
+        ingredient "Wall Fig" 2
+        ingredient "Canal Lotus Seed" 2
+        ingredient "Flour" 1
+        ingredient "Sugar" 1
+        servings 4
+        in-book "The Slip House Board"
+    }
+
+    item "Rich Man's Table" {
+        rarity "common"
+        kind "food"
+        buy-price 36800
+        sell-price 9200
+    }
+    dish "Rich Man's Table" {
+        savour "fish"
+        price 36800
+    }
+
+    recipe "rich-mans-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Rich Man's Table" qty=1
+        difficulty 520
+        minutes 150
+        ingredient "The Basin Mother" 1
+        ingredient "Longdrain" 1
+        ingredient "Rice" 3
+        ingredient "Canal Lime" 2
+        ingredient "Roof Chilli" 1
+        servings 12
+        in-book "The Slip House Board"
+    }
+
+    recipe "pepper-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Pepper Tea" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Rose Tea" 1
+        ingredient "Mud Ginger" 1
+        in-book "Cups of the Rows"
+    }
+
+    recipe "lime-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Lime Water" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Canal Lime" 2
+        in-book "Cups of the Rows"
+    }
+
+    recipe "lotus-seed-milk" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Lotus Seed Milk" qty=1
+        difficulty 440
+        minutes 40
+        ingredient "Canal Lotus Seed" 2
+        ingredient "Sugar" 1
+        in-book "Cups of the Rows"
+    }
+
+}

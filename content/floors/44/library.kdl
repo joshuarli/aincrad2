@@ -1,0 +1,190 @@
+pack "world"
+
+item "Cane and Rung" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25300
+    sell-price 6325
+}
+
+book "Cane and Rung" {
+    craft "carpentry"
+    teaches "shape-cane-haft"
+    teaches "make-cane-stave"
+    teaches "make-comb-knife"
+    teaches "make-cane-lattice-table"
+    teaches "make-run-handline-rod"
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 25300
+}
+
+item "Fork and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 36100
+    sell-price 9025
+}
+
+book "Fork and Hook" {
+    craft "smithing"
+    teaches "fit-ladder-fittings"
+    teaches "make-hooked-cutting-knife"
+    teaches "make-iron-forked-bear-pole"
+    teaches "make-ladder-maul"
+    teaches "make-tea-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 36100
+}
+
+item "Wax and Gauze" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25300
+    sell-price 6325
+}
+
+book "Wax and Gauze" {
+    craft "tailoring"
+    teaches "make-waxed-goral-jerkin"
+    teaches "make-gauze-veiled-hood"
+    teaches "make-smokewort-tanned-mitts"
+    teaches "make-cane-ribbed-cap"
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 25300
+}
+
+item "The Red Spoon Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 21600
+    sell-price 5400
+}
+
+book "The Red Spoon Board" {
+    craft "cooking"
+    teaches "honey-flatbread"
+    teaches "goral-on-the-cane-spit"
+    teaches "fried-drone-brood"
+    teaches "snowcock-and-thistle-stem"
+    teaches "pika-and-radish-pot"
+    teaches "run-dace-in-cane-leaf"
+    teaches "milk-chub-with-currants"
+    teaches "run-loach-fry"
+    teaches "slack-tench-and-buckwheat"
+    teaches "dressed-pool-snowfish"
+    teaches "thinned-red-honey"
+    teaches "feast-day-hornet-grubs"
+    teaches "run-and-slack-pot"
+    teaches "the-comb-and-candle-table"
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 21600
+}
+
+item "Aster and Propolis" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 25300
+    sell-price 6325
+}
+
+book "Aster and Propolis" {
+    craft "mixing"
+    teaches "gold-aster-tea"
+    teaches "cliff-mead"
+    teaches "make-wick-tallow-salve"
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 25300
+}
+
+item "Hive, Run and Slack" {
+    rarity "common"
+    kind "book"
+    buy-price 14500
+    sell-price 3625
+}
+
+book "Hive, Run and Slack" {
+    fact "Milkpool is in Gold Slopes and begins a fresh day with one hundred catches."
+    fact "Milk chub feeds on drowned bees and the mud life under the Curtain, and pool snowfish is taken only by an angler who knows the water."
+    fact "The White Wick takes comb worm in a fog between hours 4 and 8."
+    fact "The Cane Run is in Brightwax and begins a fresh day with ninety catches."
+    fact "Run dace is taken by any angler, and run loach and cobble clinger only by one who knows the water."
+    fact "Old Holdfast takes comb worm in the rain between hours 17 and 21."
+    fact "Neither Old Holdfast nor The White Wick can be held on any rod but the Deep-Line Cane Rod."
+    fact "The Cane Slack is in Brightwax and begins a fresh day with seventy catches."
+    fact "Slack tench roots in the weed, and slack roach is taken only by an angler who knows the water."
+    fact "Rubble pika keeps to The Tumble all year, and slope snowcock keeps to Gold Slopes in autumn."
+    fact "Reach goral is taken only between hours 17 and 8."
+    min-proficiency 0
+    from how="shop" id="brightwax-general"
+    price 14500
+}
+
+item "Under the Marshal's Cowl" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Marshal's Cowl" {
+    craft "smithing"
+    teaches "make-marshal-capped-ladder-maul"
+    teaches "make-barb-tipped-bear-spear"
+    min-proficiency 760
+    from how="chest" id="bare-courses-goral-hide-pouch"
+    copies 2
+}
+
+item "Veil and Crescent" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Veil and Crescent" {
+    craft "tailoring"
+    teaches "make-hornet-wing-veil-hood"
+    teaches "make-pale-crescent-climbing-jerkin"
+    teaches "make-scale-feather-sleeves"
+    min-proficiency 760
+    from how="chest" id="redbell-thicket-cane-box"
+    copies 1
+}
+
+item "The Silk Line" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Silk Line" {
+    craft "carpentry"
+    teaches "make-deep-line-cane-rod"
+    teaches "make-honey-glass-window-panel"
+    teaches "make-tally-notch-shelf"
+    min-proficiency 760
+    from how="quest" id="thread-for-the-veils"
+}
+
+item "The Left Paw" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Left Paw" {
+    craft "smithing"
+    teaches "make-left-paw-ledge-halberd"
+    min-proficiency 890
+    from how="find" id="Garnet Hall"
+    copies 1
+}

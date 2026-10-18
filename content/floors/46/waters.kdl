@@ -1,0 +1,301 @@
+pack "world"
+
+item "Pollen Tetra" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3000
+    sell-price 3000
+}
+
+fish "Pollen Tetra" {
+}
+
+item "Fall Cichlid" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3200
+    sell-price 3200
+}
+
+fish "Fall Cichlid" {
+}
+
+item "Sour Killifish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3100
+    sell-price 3100
+}
+
+fish "Sour Killifish" {
+}
+
+item "Tank Darter" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3300
+    sell-price 3300
+}
+
+fish "Tank Darter" {
+}
+
+item "Ditch Knife" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3500
+    sell-price 3500
+}
+
+fish "Ditch Knife" {
+    raw-risk "food-poisoned"
+}
+
+item "Clay Plate" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3250
+    sell-price 3250
+}
+
+fish "Clay Plate" {
+}
+
+item "Mud Lungfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3700
+    sell-price 3700
+}
+
+fish "Mud Lungfish" {
+    raw-risk "food-poisoned"
+}
+
+item "Pool Bream" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3400
+    sell-price 3400
+}
+
+fish "Pool Bream" {
+}
+
+item "The Gold Cichlid" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 381700
+    sell-price 381700
+}
+
+fish "The Gold Cichlid" {
+    named #true
+    strength 950
+    lore "Said at Redwalk to be gilded with the pollen it feeds on and so fat on it that it shows through the fall, a fish that rises where the fine rain is thickest and has never been seen to take the same line twice. Nobody has landed it."
+}
+
+item "Old Sleeper" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 381700
+    sell-price 381700
+}
+
+fish "Old Sleeper" {
+    named #true
+    strength 950
+    lore "Said at Redwalk to lie buried in the clay under the Sill Pool's sill, as it has lain through every dry year since the sill was laid, and to come up once in a long while for a breath and go down again. Nobody has landed it."
+}
+
+water "The Yellow Basin" {
+    location "Yellowfall"
+    describe "The basin the ants cut at the foot of the fall, fished from the clay gates with a short line and a pinch of paste, warm and sweet and clouded with pollen so that the surface is a skin of yellow dust. The tetra rise to the pollen where it lies, the cichlid follow them up, and the fine rain falling on the water never lets it settle."
+    stock-per-day 90
+    named-fish "The Gold Cichlid"
+    catch "Pollen Tetra" weight=540 min-proficiency=0
+    catch "Fall Cichlid" weight=459 min-proficiency=450
+    catch "The Gold Cichlid" weight=1 min-proficiency=950 from-hour=11 to-hour=15 weather="clear" bait="Pollen Paste Bait"
+}
+
+water "The Sour Tank" {
+    location "Sourpost"
+    describe "The tank cut in the ironstone at the end of the Head Ditch, fished from its rim in the yard of the post-house with a thread and a crumb, cold and so clear that every fish in it can be counted and sour enough to sting a cut. What lives in it lives on the ants that drown in it, and the darters hold below the killifish that rise to them."
+    stock-per-day 70
+    catch "Sour Killifish" weight=560 min-proficiency=0
+    catch "Tank Darter" weight=440 min-proficiency=450
+}
+
+water "The Long Ditch" {
+    location "The Spouts"
+    describe "The outfall that runs from the Hill to the ledge, fished at the pools the ants have dammed for a causeway and at the Sill Pool at its foot, slow, rust-red and shaded by its palms. The knives hunt the shoals of the dams by night, the plates work the mud, the lungfish lies in the clay of the Sill Pool and the bream browses the stone of the sill."
+    stock-per-day 110
+    named-fish "Old Sleeper"
+    catch "Ditch Knife" weight=360 min-proficiency=0
+    catch "Clay Plate" weight=300 min-proficiency=200
+    catch "Pool Bream" weight=190 min-proficiency=350
+    catch "Mud Lungfish" weight=149 min-proficiency=450
+    catch "Old Sleeper" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Guest Grub Bait"
+}
+
+battle {
+    cue "gold-cichlid-rises-gold-through-the-fall"
+    status "work-gold-cichlid-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-gold-cichlid-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-cichlid-rises-gold-through-the-fall" specificity=1
+        telegraph at=12 cue="gold-cichlid-rises-gold-through-the-fall" specificity=2
+        telegraph at=24 cue="gold-cichlid-rises-gold-through-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-gold-cichlid-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gold-cichlid-turns-in-the-clouded-water"
+    status "work-gold-cichlid-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-gold-cichlid-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-cichlid-turns-in-the-clouded-water" specificity=1
+        telegraph at=12 cue="gold-cichlid-turns-in-the-clouded-water" specificity=2
+        telegraph at=24 cue="gold-cichlid-turns-in-the-clouded-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-gold-cichlid-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "gold-cichlid-breaks-for-the-clay-gates"
+    status "work-gold-cichlid-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-gold-cichlid-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="gold-cichlid-breaks-for-the-clay-gates" specificity=1
+        telegraph at=12 cue="gold-cichlid-breaks-for-the-clay-gates" specificity=2
+        telegraph at=24 cue="gold-cichlid-breaks-for-the-clay-gates" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-gold-cichlid-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-gold-cichlid" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-gold-cichlid-phase-1"
+        ability "work-gold-cichlid-phase-2"
+        ability "work-gold-cichlid-phase-3"
+    }
+    work-bout "work-gold-cichlid" kind="line" title="The Gold Cichlid" worker="work-worker" challenge="work-gold-cichlid" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Gold Cichlid" {
+        grades 30 50 70 90
+        phase "the cichlid rising gold through the fall" ability="work-gold-cichlid-phase-1" response="work-give-line" cue="gold-cichlid-rises-gold-through-the-fall" mishap="work-gold-cichlid-line-fouled"
+        phase "the cichlid turning in the pollen" ability="work-gold-cichlid-phase-2" response="work-turn-the-fish" cue="gold-cichlid-turns-in-the-clouded-water" mishap="work-gold-cichlid-line-snagged"
+        phase "the cichlid breaking for the clay gates" ability="work-gold-cichlid-phase-3" response="work-strike" cue="gold-cichlid-breaks-for-the-clay-gates" mishap="work-gold-cichlid-hook-slipped"
+    }
+
+    cue "old-sleeper-stirs-in-the-clay-bottom"
+    status "work-old-sleeper-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-sleeper-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-sleeper-stirs-in-the-clay-bottom" specificity=1
+        telegraph at=12 cue="old-sleeper-stirs-in-the-clay-bottom" specificity=2
+        telegraph at=24 cue="old-sleeper-stirs-in-the-clay-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-sleeper-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-sleeper-rolls-under-the-ironstone-sill"
+    status "work-old-sleeper-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-sleeper-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-sleeper-rolls-under-the-ironstone-sill" specificity=1
+        telegraph at=12 cue="old-sleeper-rolls-under-the-ironstone-sill" specificity=2
+        telegraph at=24 cue="old-sleeper-rolls-under-the-ironstone-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-sleeper-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-sleeper-gulps-at-the-surface-of-the-pool"
+    status "work-old-sleeper-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-sleeper-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-sleeper-gulps-at-the-surface-of-the-pool" specificity=1
+        telegraph at=12 cue="old-sleeper-gulps-at-the-surface-of-the-pool" specificity=2
+        telegraph at=24 cue="old-sleeper-gulps-at-the-surface-of-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-sleeper-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-sleeper" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-sleeper-phase-1"
+        ability "work-old-sleeper-phase-2"
+        ability "work-old-sleeper-phase-3"
+    }
+    work-bout "work-old-sleeper" kind="line" title="Old Sleeper" worker="work-worker" challenge="work-old-sleeper" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Sleeper" {
+        grades 30 50 70 90
+        phase "the lungfish stirring in the clay" ability="work-old-sleeper-phase-1" response="work-give-line" cue="old-sleeper-stirs-in-the-clay-bottom" mishap="work-old-sleeper-line-fouled"
+        phase "the lungfish rolling under the sill" ability="work-old-sleeper-phase-2" response="work-turn-the-fish" cue="old-sleeper-rolls-under-the-ironstone-sill" mishap="work-old-sleeper-line-snagged"
+        phase "the lungfish gulping at the surface" ability="work-old-sleeper-phase-3" response="work-strike" cue="old-sleeper-gulps-at-the-surface-of-the-pool" mishap="work-old-sleeper-hook-slipped"
+    }
+}

@@ -1,0 +1,160 @@
+pack "world"
+
+trap "stair-gone-under-the-silt" {
+    location "The Drowned Streets"
+    kind "pit"
+    difficulty 450
+    describe "A lane step that has gone from under the ash-coloured silt, where the old bank ends and a pan opens beside it. The sweet water over it is as clear as over the bank, and the foot that goes down it goes through the warm layer into the cold of the brine as through a floor."
+}
+
+trap "proud-peg-on-the-span" {
+    location "The Long Bridge"
+    kind "snare"
+    difficulty 500
+    describe "A plank in the middle of a span whose peg has worked up out of the oak and stands a thumb proud, black with wet like the plank, set where a boot comes down in file. It takes the toe, and the span rocks on its hull under the stumbling weight."
+}
+
+trap "cullet-drift-over-the-drain" {
+    location "Examiner's Row"
+    kind "pit"
+    difficulty 550
+    describe "A drift of cullet banked against the wall of a cold furnace-house, white and blue and knee-deep, lying over a drain whose grating has rusted through. The shards roll and cut, and the drift slides a climber down into the dark with the glass after him."
+}
+
+trap "walk-bar-sand-pocket" {
+    location "The Reed Flats"
+    kind "pit"
+    difficulty 600
+    describe "A soft place in the white sand of the Walk Bar where the Fall's gravel has not settled, level with the rest and a little paler, that gives under a boot to the thigh and runs in after the leg. The reed stands too high round it for anything to be seen across the Flats."
+}
+
+trap "hemp-dust-in-the-ties" {
+    location "The Ropewalk"
+    kind "gas"
+    difficulty 650
+    describe "A heap of hemp dust and stripped fibre drifted into the angle of two tie-beams under the tiles, that rises in a grey fog when a boot on the walk shakes the plank. It fills the nose and the eyes and hangs over the planks for a count before it settles."
+}
+
+trap "dragged-flag-over-the-hatch" {
+    location "Tidewaiters' Gallery"
+    kind "pit"
+    difficulty 700
+    describe "A flagstone beside the bright line across the gallery floor, scored by the dragging chain until it has come loose over the hatch to the flooded Long Room, so that it tips under a boot and drops whoever stands on it into the black water below."
+}
+
+trap "bead-powder-over-the-lattice" {
+    location "Bond Loft"
+    kind "pit"
+    difficulty 750
+    describe "A drift of blue-white powder, walked fine from split sacks of seed beads, lying across a place in the loft where the boards of a cage floor have rotted through. It glitters in a lamp like the rest of the lane, and gives under the boot all at once."
+}
+
+trap "thread-across-the-turn" {
+    location "Searchers' Stair"
+    kind "alarm"
+    difficulty 800
+    describe "A single grey thread drawn across the second turn of the stair at the height of an ankle, that runs up into the dark of the web, so that a foot that touches it sets the whole web trembling and the tremor carries up the stair."
+}
+
+hidden-room "the-bead-cellar" {
+    location "Examiner's Row"
+    difficulty 1300
+    describe "The vault of the oldest beadworks at the drowned end of the Row, whose roof is whole, reached by a stair that goes down through the brine. Beads lie in it in drifts to the knee, white and blue and a green nobody makes now, and the divers keep it for the gang's coin."
+    cache col=11800
+}
+
+hidden-room "the-last-dry-pan" {
+    location "The Ropewalk"
+    difficulty 1250
+    describe "One basin north of the Ropewalk whose sluice stuck shut when the others were opened, so that it never took water: forty paces of white salt crust inside a brick wall, a floor a person can walk. The slap of the lagoon does not come over its bund, and a lilac flower grows on the crust."
+    quiet
+}
+
+hidden-room "the-reed-stack-hollow" {
+    location "The Reed Flats"
+    difficulty 1200
+    describe "A hollow inside a stack of cut reed set to dry at the edge of the Flats, with a flat stone for a seat and bundles for a wall, where the cutters sit out the wind between boats. The reed is dry and green-smelling, and six can lie in it."
+    rest
+}
+
+chance-at "The Drowned Streets" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=25
+}
+
+chance-at "The Long Bridge" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Examiner's Row" {
+    happens "cache" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Reed Flats" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "The Ropewalk" {
+    happens "met-in-the-dark" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Tidewaiters' Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Bond Loft" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Searchers' Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "spring" odds=30
+}
+
+chest "the-drowned-streets-sill-box" {
+    location "The Drowned Streets"
+    describe "A box of oak pegged to the sill of a window above the water, sealed with pitch and tied round with a fid-spliced cord, left where a roof-walker would pass it going to the next plank."
+    searching-min 700
+    book "Under the Pipe"
+    col 34000
+}
+
+chest "examiners-row-cullet-bin" {
+    location "Examiner's Row"
+    describe "A bin of fired clay in the yard of a cold furnace-house, heaped to the brim with cullet and closed over with a slab, with a pontil rod laid across the slab and a bundle of stamped sheets tied under it."
+    searching-min 820
+    book "Splinter and Scute"
+    col 64000
+}
+
+chest "tidewaiters-gallery-lead-seal-box" {
+    location "Tidewaiters' Gallery"
+    describe "A lead-sealed box set under the sill of the window the chain comes in by, where the dragging has worn a trough in the stone and the seal has been broken and pressed shut again, the weight it was sealed with still hanging from the cord."
+    searching-min 900
+    key "Lead Seal Weight"
+    col 94000
+}
+
+chest "bond-loft-stamp-die-box" {
+    location "Bond Loft"
+    describe "At the back of a lattice cage in the lowest tier, under a hanging of lead seals gone green, a flat tin box with the lid pressed down by a stamp die lying on top of it, left by whoever last closed the cage."
+    searching-min 1000
+    key "Examiner's Stamp Die"
+    col 120000
+}
+
+chest "the-reed-flats-bead-cap-roll" {
+    location "The Reed Flats"
+    describe "A roll of oiled canvas wedged in the fork of a stack of reed above the water-line, tied with a hemp cord, with a bead-sewn cap wrapped in it and the beads rattling when it is lifted."
+    searching-min 1100
+    gear "Bead-Studded Cap"
+    col 148000
+}

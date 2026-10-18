@@ -450,7 +450,8 @@ and hung cod, and the cod dried better. The bars were added later.
   and makes the hulk the sound's lost boats. The sketch has the Rack Bull hold the shingle below the racks; the book
   puts both at the Stair Foot, so the field boss stands between a party and the tower and the racks can be reached
   only in the week of the run. The fish-men raid on the nights of the Lift, not every night.
-- **Against the spine.** None.- **Against the cards.** The card tooling asks for five open zones and one boss room, so the Bull Shingle is the
+- **Against the spine.** None.
+- **Against the cards.** The card tooling asks for five open zones and one boss room, so the Bull Shingle is the
   inner end of the Dark Arm (one zone, where the Rack Bull stands and from which the Stair Foot opens the Vat
   Cellars), and the Cliff Heath and the Gull Ledges are zones reached from the Strand. The Winter Pocket and the
   Warm Thread are hidden rooms, not zones. Boss room: the Ways, whose stair rises to Danac; the stair of this floor
@@ -467,3 +468,34 @@ and hung cod, and the cod dried better. The bars were added later.
   Climbers of his crew are met on the way up, in the Float Loft.
 - **Strays of the tower.** The Hill Ram and the Burrow Buck are creatures of floor 59, and no encounter of this floor
   can name them, so the Spray Gallery is met by gulls and crabs and the strays are in the words of the place only.
+- **What the words and the files could not say (FLB).**
+  - Foraged things are found in the six open zones, since a village has no ground to forage: Shingle Kale, Strand
+    Orache (with Strand Henbane), Strand Scurvygrass and Wall Dulse on the Rack Shore, Line Kelp on the Skerries,
+    Ledge Cowberry (with Ledge Daphne) and the Gull Egg on the Gull Ledges, the Sweethead on the Cliff Heath, and
+    Skerry Mussel (with Slack Mussel) in the Dark Arm. A double must grow where what it passes for grows, so the
+    Slack Mussel is found with the skerry mussel in the Arm and not in the still water of the skerries. The
+    garden crops are the kale, the orache (with the henbane as its stray) and the scurvygrass.
+  - The first water is named The Sweet Skin, since floor 18 already has a water called The Skin. The Sweet Skin
+    and the Line are fished from Stockfish and the Deep from Salters' Strand. The two legends take herring strip
+    bait at the Line under an overcast sky between hours 5 and 9 and blubber bait over the Deep in a fog between
+    hours 20 and 23; the cod-run is not a day the compiler can say.
+  - The Cliff Ptarmigan is taken in the winter weeks with no hours; the Cliff Hare all year. The compiler cannot
+    say a game's two hours of day.
+  - The Watch Ledge is not a zone, so the vista of the Foss is set on the Cliff Heath; the Gold Quarter Hour is
+    set on the Rack Shore. The Winter Pocket is a hidden room of the Skerries and the Warm Thread a hidden room
+    of the Rack Shore, as the book has them.
+  - The dishes the cooks of the book name are all written (stockfish in cod liver, salt cod and kale, cod tongues
+    in seal oil, dried smelt, barrel herring, mussel and crab, dulse in a broth, hare and ptarmigan with cowberry,
+    barley bread); five more are made from the fish of the waters and are the content's own: Char and Trout Fry,
+    Pollack with Kale, Soaked Skate and Kale, Ling Boiled in Its Liver and The Run Supper, which takes both
+    legends. Hard-boiled gull eggs are the whimsy larder's.
+  - Seal Meat, whose judgement row names floors 58 and 83, is defined here as a drop of the Skerry Seal; floor 83
+    reuses the item. Crab Meat is a drop of the Redshell Crab and Blubber Bait a drop of the Haul-Out Bull.
+  - The keys: the Rack Bull's foreflipper claw, the Skipper's chain link, a climber's hook, a lamp fishman's
+    lantern, a gut knife's cleaver and a Black-Back's flight feather, as the book has them, and the ring of the
+    Ringed Cod and the lure of the Deep Lamp from the legends. Three more come from chests and an errand and make
+    the Deep Line Rod, the Pole Yard Brand Board and the Tally Peg Shelf; the rod is what holds the two legends.
+  - Errands: hides for the leatherworker (a tally of poles at the Pole Yard), hooks for the smith (the book of the
+    long line) and shells for the Strand (dried cod cheeks). The reasons the book does not give are the content's.
+  - The moment of the First Company is the patch of worn wood under the lowest bar of the first of the Four Racks;
+    the moment of what falls over the rim is the clover heads on the heath.

@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Rank-Horn Fork" {
+    location "Marten"
+    needs "Queen Cow's Horn"
+    quantity 1
+    reward "Rank-Horn Fork"
+}

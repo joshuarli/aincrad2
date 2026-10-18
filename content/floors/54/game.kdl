@@ -1,0 +1,29 @@
+pack "world"
+
+game "Boulder Hare" {
+    location "The Gleanings"
+    meat "Field Hare"
+    stock 12
+    regrow 3
+    wariness 150
+    hide 1
+}
+
+game "Tarn Duck" {
+    location "The Terrace Way"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+    season "summer"
+}
+
+game "Buttress Ibex" {
+    location "The Terrace Way"
+    meat "Venison"
+    stock 6
+    regrow 1
+    wariness 420
+    hide 3
+    bone 2
+}

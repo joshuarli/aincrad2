@@ -1,0 +1,190 @@
+pack "world"
+
+item "Fig Whip Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Fig Whip Work" {
+    craft "carpentry"
+    teaches "shape-fig-whip-haft"
+    teaches "make-merlon-fig-staff"
+    teaches "make-weft-cord-sling"
+    teaches "make-fig-wood-trestle-table"
+    teaches "make-stank-line-rod"
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 85600
+}
+
+item "Rivet and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 122200
+    sell-price 30550
+}
+
+book "Rivet and Hook" {
+    craft "smithing"
+    teaches "fit-rivet-fittings"
+    teaches "make-rivet-lifters-knife"
+    teaches "make-joint-rakers-maul"
+    teaches "make-parapet-hook"
+    teaches "make-brass-riveted-helm"
+    teaches "make-tower-lamp"
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 122200
+}
+
+item "Quilt and Brocade" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Quilt and Brocade" {
+    craft "tailoring"
+    teaches "make-quilted-brocade-jerkin"
+    teaches "make-banner-lined-helm"
+    teaches "make-rewoven-cloth-mitts"
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 85600
+}
+
+item "The Ewery Table" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 73300
+    sell-price 18325
+}
+
+book "The Ewery Table" {
+    craft "cooking"
+    teaches "hare-with-leek-and-lentil"
+    teaches "pigeon-in-a-pie"
+    teaches "partridge-with-rocket-and-houseleek"
+    teaches "carp-baked-in-fosse-clay"
+    teaches "well-eel-in-its-fat"
+    teaches "fig-jam-on-flat-bread"
+    teaches "fried-beam-oyster"
+    teaches "lentil-and-leek-pottage"
+    teaches "hard-wall-biscuit"
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 73300
+}
+
+item "Fig and Cress" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 85600
+    sell-price 21400
+}
+
+book "Fig and Cress" {
+    craft "mixing"
+    teaches "walk-fig-water"
+    teaches "trough-cress-draught"
+    teaches "make-horn-carp-scale-salve"
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 85600
+}
+
+item "Pin and Plate" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Pin and Plate" {
+    craft "smithing"
+    teaches "make-notch-seat-pike"
+    teaches "make-hauling-maul"
+    teaches "make-two-tine-pick"
+    teaches "make-pike-rack-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="armoury-court-nape-pin-cache"
+    copies 2
+}
+
+item "Rag and Ring" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rag and Ring" {
+    craft "tailoring"
+    teaches "make-ewer-lip-cap"
+    teaches "make-drumskin-bracers"
+    teaches "make-cloak-wing-leggings"
+    teaches "make-girth-quilted-coat"
+    min-proficiency 760
+    from how="chest" id="hall-court-kitchen-way-box"
+    copies 1
+}
+
+item "Rod and Rope" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rod and Rope" {
+    craft "carpentry"
+    teaches "make-horn-line-rod"
+    teaches "make-ferrule-standard"
+    teaches "make-pinion-sling"
+    teaches "make-latch-hung-shelf"
+    teaches "make-tally-stand"
+    min-proficiency 760
+    from how="quest" id="pelts-for-the-stall-doors"
+}
+
+item "The Castellan's Keyring" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Castellan's Keyring" {
+    craft "smithing"
+    teaches "make-unbuckled-halberd"
+    min-proficiency 890
+    from how="find" id="The Banner Room"
+    copies 1
+}
+
+item "Stank, Pond and Well" {
+    rarity "common"
+    kind "book"
+    buy-price 49000
+    sell-price 12250
+}
+
+book "Stank, Pond and Well" {
+    fact "The Stank is in Chamberlain's Hall and begins a fresh day with one hundred and ten catches."
+    fact "Stank rudd is taken at the bank on a short line, and stank carp by an angler who knows the water."
+    fact "The Horn Carp takes stank midge bait in clear weather between hours 11 and 13."
+    fact "The Horse Pond is in Ostler's Yard and begins a fresh day with ninety catches."
+    fact "Yard loach lies on the bottom of the pond, and yard minnow rises to the kerb."
+    fact "The Solar Well is in Chamberlain's Hall and begins a fresh day with seventy catches."
+    fact "Well shrimp and well eel are both taken from the Solar well with a bucket on a rope, and the eel must be cooked through."
+    fact "The Well Pike takes well shrimp bait under an overcast sky between hours 3 and 6."
+    fact "Neither The Horn Carp nor The Well Pike can be held on any rod but the Horn-Line Rod."
+    fact "Tilt hare lies out in the Tilt-yard of the Armoury Court all day and all year, and mews pigeon is taken at the Mews between hours 4 and 9."
+    fact "Rampart partridge keeps to the merlons of The Walk in winter, and is taken between hours 5 and 9."
+    min-proficiency 0
+    from how="shop" id="chamberlains-hall-general"
+    price 49000
+}

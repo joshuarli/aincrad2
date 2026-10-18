@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/josh/d/aincrad2
+cd "$(git rev-parse --show-toplevel)" || exit 1
 N=$1
 mkdir -p .work/tmp/held
 for n in $(seq $((N+1)) 70); do [ -d content/floors/$n ] && mv content/floors/$n .work/tmp/held/; done

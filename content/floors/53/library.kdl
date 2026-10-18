@@ -1,0 +1,189 @@
+pack "world"
+
+item "Midden Beech Work" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 39300
+    sell-price 9825
+}
+
+book "Midden Beech Work" {
+    craft "carpentry"
+    teaches "shape-midden-beech-haft"
+    teaches "make-midden-beech-pole"
+    teaches "make-urchin-spine-awl"
+    teaches "make-pole-top-table"
+    teaches "make-short-ice-rod"
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 39300
+}
+
+item "Tongs and Iron" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 56100
+    sell-price 14025
+}
+
+book "Tongs and Iron" {
+    craft "smithing"
+    teaches "fit-tong-iron-fittings"
+    teaches "make-press-shed-maul"
+    teaches "make-cairn-hook"
+    teaches "make-char-oil-lamp"
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 56100
+}
+
+item "Felt and Bated Hide" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 39300
+    sell-price 9825
+}
+
+book "Felt and Bated Hide" {
+    craft "tailoring"
+    teaches "make-quilted-felt-jerkin"
+    teaches "make-hide-peaked-felt-cap"
+    teaches "make-bark-tanned-hide-mitts"
+    teaches "make-double-quilted-felt-cap"
+    teaches "make-horsehair-cord-sling"
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 39300
+}
+
+item "The Clear Block Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 33600
+    sell-price 8400
+}
+
+book "The Clear Block Board" {
+    craft "cooking"
+    teaches "berg-char-on-the-block"
+    teaches "dried-flour-smelt"
+    teaches "perch-in-rhubarb"
+    teaches "channel-trout-pot"
+    teaches "buried-hare"
+    teaches "buried-partridge"
+    teaches "goose-egg-boil"
+    teaches "tussock-bread"
+    teaches "roe-in-its-fat"
+    teaches "smelt-and-tuber-pot"
+    teaches "berry-glazed-char"
+    teaches "hare-and-berry-pot"
+    teaches "crest-trout-in-syrup"
+    teaches "the-lake-table"
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 33600
+}
+
+item "Berry and Honeydew" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 39300
+    sell-price 9825
+}
+
+book "Berry and Honeydew" {
+    craft "mixing"
+    teaches "hot-berry-water"
+    teaches "make-grey-scale-salve"
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 39300
+}
+
+item "Holes, Lakes and Lee" {
+    rarity "common"
+    kind "book"
+    buy-price 22500
+    sell-price 5625
+}
+
+book "Holes, Lakes and Lee" {
+    fact "The Bored Line is in Iceharvest and begins a fresh day with one hundred and ten catches."
+    fact "Flour smelt shoal at the stream mouths, and berg char is taken only by an angler who knows the water."
+    fact "Cutters' Lake is in The Flour Flats and begins a fresh day with ninety catches."
+    fact "Hole perch gather under every hole, and channel trout is taken only by an angler who knows the water."
+    fact "Underglass takes weed larva bait under a clear sky between hours 9 and 15."
+    fact "Crest Lake is in The Moraine Crest and begins a fresh day with seventy catches."
+    fact "Crest trout come into the shallows, and gale perch is taken only by an angler who knows the water."
+    fact "Milkmouth takes smelt gut bait in the rain between hours 5 and 9."
+    fact "Neither Underglass nor Milkmouth can be held on any rod but the Long Hole Rod."
+    fact "Moraine hare lies out on The Middens all year, and flour partridge keeps to Store Ramp in the autumn and the winter."
+    fact "Scrub roe is taken only between hours 5 and 8, and flour partridge is a bird of the cold months."
+    min-proficiency 0
+    from how="shop" id="iceharvest-general"
+    price 22500
+}
+
+item "Under the Claw" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Under the Claw" {
+    craft "smithing"
+    teaches "make-holding-claw-ice-axe"
+    teaches "make-spine-tipped-float-pole"
+    teaches "make-hinge-jawed-tongs"
+    min-proficiency 760
+    from how="chest" id="moraine-crest-goose-ledge-cache"
+    copies 2
+}
+
+item "Velvet and Quilt" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Velvet and Quilt" {
+    craft "tailoring"
+    teaches "make-velvet-lined-mantle"
+    min-proficiency 760
+    from how="chest" id="middens-rake-basket-cache"
+    copies 1
+}
+
+item "The Long Hole" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Long Hole" {
+    craft "carpentry"
+    teaches "make-long-hole-rod"
+    teaches "make-quill-fletched-hunting-bow"
+    teaches "make-tally-stick-board"
+    teaches "make-tong-hook-shelf"
+    min-proficiency 760
+    from how="quest" id="cats-off-the-midden"
+}
+
+item "The Last Team" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Last Team" {
+    craft "carpentry"
+    teaches "make-jaw-capped-cradle-pole"
+    min-proficiency 890
+    from how="find" id="Capstan Gallery"
+    copies 1
+}

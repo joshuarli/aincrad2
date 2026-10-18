@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Claw Maul" {
+    location "Stockfish"
+    needs "Rack Bull's Foreflipper Claw"
+    quantity 1
+    reward "Foreflipper-Claw Maul"
+}

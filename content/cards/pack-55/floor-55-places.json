@@ -38,7 +38,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-pump-level-float-box"
+      ],
       "holds": "The way on is the drift where the water is warm and runs toward you; in every dead drift it stands still and cold."
     },
     {
@@ -78,7 +80,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-old-stopes-assay-box"
+      ],
       "holds": "The way on is marked with a crossed hammer and pick, square-cut, on the way to the cage, and a single bar on the way to dead ground; the Vug Bear has scored ragged bars across the true marks in the lower stopes, so read the square cut and not the new."
     },
     {
@@ -124,7 +128,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-upper-vein-grit-cache"
+      ],
       "holds": "The way on is the gallery floored with white grit that crunches underfoot, since the dragon goes in and out by it; the false galleries are swept clean by the damp."
     },
     {

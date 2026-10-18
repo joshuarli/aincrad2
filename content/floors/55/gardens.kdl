@@ -11,3 +11,99 @@ plot "The Old Gate House" {
     area 3
     soil "stony"
 }
+
+plot "Granzam Frames bed 1" {
+    location "Granzam"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Granzam Frames bed 2" {
+    location "Granzam"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Granzam Frames bed 3" {
+    location "Granzam"
+    rent 9
+    area 3
+    soil "loam"
+}
+
+plot "Shaftfoot scree bed 1" {
+    location "Shaftfoot"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Shaftfoot scree bed 2" {
+    location "Shaftfoot"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Shaft Cress Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 2
+}
+
+item "Adit Sorrel Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 2
+}
+
+item "Frame Turnip Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 8
+    sell-price 2
+}
+
+crop "Shaft Cress" {
+    seed "Shaft Cress Seed"
+    days 40
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=700
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 3
+    blight 3
+}
+
+crop "Adit Sorrel" {
+    seed "Adit Sorrel Seed"
+    days 50
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=300
+    hardy #true
+    thirst 3
+    blight 4
+    stray "Seep Marigold" chance=120
+}
+
+crop "Frame Turnip" {
+    seed "Frame Turnip Seed"
+    days 60
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=500
+    hardy #true
+    thirst 2
+    blight 4
+}

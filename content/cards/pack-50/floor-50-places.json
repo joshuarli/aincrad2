@@ -38,7 +38,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["vault-banded-cell-box"],
       "holds": "The way on is the one door that does not ring when it is rapped, since it is plank behind its iron."
     },
     {
@@ -78,7 +78,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["ledger-floor-whole-bay-box"],
       "holds": "The way on is the one bay that is whole, since the rats do not go near the stair behind it, which breathes the smell of a furnace."
     },
     {

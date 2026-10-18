@@ -1,0 +1,167 @@
+pack "world"
+
+trap "midden-edge-crust" {
+    location "The Middens"
+    kind "pit"
+    difficulty 450
+    describe "The raked edge of an old heap where the dung has dried to a crust over wet ground, firm enough to bear a hare and no more, that gives under a boot to the knee and lets the cold up round the leg."
+}
+
+trap "flour-skin-over-the-paste" {
+    location "The Flour Flats"
+    kind "snare"
+    difficulty 500
+    describe "A grey skin of dry flour over a hollow of paste, level with the ground round it, that takes a foot to the ankle and then to the knee, and sets round the leg as the paste dries."
+}
+
+trap "undercut-gravel-shelf" {
+    location "The Outflow Fan"
+    kind "pit"
+    difficulty 550
+    describe "A shelf of washed gravel at the edge of a braided channel that the water has cut away from underneath, firm on top and gone below, that lets a boot down into the channel and holds the leg against the current."
+}
+
+trap "ringing-cobble-run" {
+    location "The Moraine Crest"
+    kind "alarm"
+    difficulty 600
+    describe "A stretch of loose cobble laid so that every step sets a hundred stones ringing against their neighbours, and the sound goes out over the rim grass and back along the whole length of the ridge."
+}
+
+trap "gravel-over-the-guide-cord" {
+    location "Store Ramp"
+    kind "snare"
+    difficulty 650
+    describe "A cord left across the turn of the ramp from some winter when it held the line in snow, gone taut under a skin of gravel at the height of an ankle, that takes the foot of whoever climbs and does not let go."
+}
+
+trap "grey-plank-lid" {
+    location "Ice Pits"
+    kind "pit"
+    difficulty 700
+    describe "A lid of planks gone grey over a chamber of ice, with a spill of straw across it to match the floor, that bears a bundle and gives under a body into straw and blue glass."
+}
+
+trap "chute-mouth-in-the-straw" {
+    location "Straw Lofts"
+    kind "pit"
+    difficulty 750
+    describe "The head of a packing chute under a drift of black straw, sloped to the pits and polished by blocks, that carries whoever steps on it down to the chambers below with the drift after him."
+}
+
+trap "frost-skinned-hoist-well" {
+    location "Capstan Gallery"
+    kind "pit"
+    difficulty 800
+    describe "The lip of the shaft where the hoist rope ran, covered with a skin of blown straw and frost to the level of the gallery floor, over a drop that has no bottom a lamp can find."
+}
+
+hidden-room "the-black-pane" {
+    location "The Flour Flats"
+    difficulty 1250
+    describe "A kettle pond in a fold of the ridge above Cutters' Lake, fed by a seep from below so that no flour reaches it, black glass to the bottom, where a person kneeling at the edge sees every stone on its floor at twice a man's height and the ice, when there is ice, is clearer than anywhere else on the floor."
+    quiet
+}
+
+hidden-room "beech-lee-bed" {
+    location "The Middens"
+    difficulty 1200
+    describe "A bed trodden by hinds in the lee of an old heap, ringed on the windward side by wind beech grown flat as a hedge so that the hollow is dead still, with the warmth of old dung coming up through the sod; six can lie in it side by side."
+    rest
+}
+
+hidden-room "ford-bar-pouch" {
+    location "The Outflow Fan"
+    difficulty 1300
+    describe "A bar of washed gravel behind the last stone man, dry when the channels run low, with a pouch of oiled hide wedged under a flat stone at its head and the stone white with the droppings of the geese."
+    cache col=99500
+}
+
+hidden-room "the-kennel-ring" {
+    location "Store Ramp"
+    difficulty 1400
+    describe "A ring of forty beehive kennels of fitted cobble, each the size of a dog, set round a post in a fold of the highest moraine, their roofs fallen in and their floors worn smooth, with an iron ring on the post at the height of a hound's neck, bright where the traces ran."
+    lair "Harness Hound" count=4
+}
+
+chance-at "The Middens" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Flour Flats" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=25
+}
+
+chance-at "The Outflow Fan" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=30
+}
+
+chance-at "The Moraine Crest" {
+    happens "cache" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "Store Ramp" {
+    happens "met-in-the-dark" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "Ice Pits" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Straw Lofts" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Capstan Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}
+
+chest "middens-rake-basket-cache" {
+    location "The Middens"
+    describe "A flat basket of split beech turned upside down in the lee of the oldest heap, a rag of felt knotted round its handle, with a book wrapped in oiled hide pressed flat beneath it."
+    searching-min 700
+    book "Velvet and Quilt"
+    col 28800
+}
+
+chest "moraine-crest-goose-ledge-cache" {
+    location "The Moraine Crest"
+    describe "A pouch of hide tied with a horsehair cord, wedged in a gap between two loaded stones of the Crest where the geese nest, with the stones round it whitened by the birds and the cord worn pale where a hand has drawn it out and put it back."
+    searching-min 820
+    book "Under the Claw"
+    col 55300
+}
+
+chest "ice-pits-lid-plank-box" {
+    location "Ice Pits"
+    describe "Under a lid-plank of the third chamber, frozen to the straw, a box of beech with an iron hasp and a pin of seasoned wood through the hasp, rimed white on every face."
+    searching-min 900
+    key "Lid-Plank Pin"
+    col 81200
+}
+
+chest "straw-lofts-tally-box" {
+    location "Straw Lofts"
+    describe "At the foot of a chute under a drift of black straw, a box of sawn board with a notched stick pushed through its hasp, the notches cut in fives to the end of the stick."
+    searching-min 1000
+    key "Packer's Tally Stick"
+    col 104000
+}
+
+chest "store-ramp-cairn-hollow-cache" {
+    location "Store Ramp"
+    describe "A flat stone set over a hollow in the footing of the third cairn, with a rag of felt knotted through a hole bored in it, and under it a cap folded small and wrapped against the damp."
+    searching-min 1100
+    gear "Double-Quilted Felt Cap"
+    col 126900
+}

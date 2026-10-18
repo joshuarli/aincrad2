@@ -1,0 +1,387 @@
+world {
+    item "Sour Ant" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 380
+        sell-price 95
+    }
+
+    ingredient "Sour Ant" {
+        group "spice"
+        from how="shop" id="redwalk-grocer"
+    }
+
+    item "Ant Queen" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1860
+        sell-price 465
+    }
+
+    ingredient "Ant Queen" {
+        group "red-meat"
+        from how="shop" id="redwalk-grocer"
+        raw-risk "food-poisoned"
+    }
+
+    item "Rendered Tallow" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 260
+        sell-price 65
+    }
+
+    ingredient "Rendered Tallow" {
+        group "spice"
+        from how="shop" id="redwalk-grocer"
+    }
+
+    item "Jarred Sour Ant" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1480
+        sell-price 370
+    }
+
+    ingredient "Jarred Sour Ant" {
+        group "spice"
+        from how="quest" id="discs-for-the-sour-relish"
+    }
+
+    item "Pollen Paste Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1050
+        sell-price 262
+    }
+
+    ingredient "Pollen Paste Bait" {
+        group "bait"
+        from how="shop" id="redwalk-general"
+    }
+
+    item "Guest Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 1050
+        sell-price 262
+    }
+
+    ingredient "Guest Grub Bait" {
+        group "bait"
+        from how="drop" id="Ant Guest"
+        raw-risk "food-poisoned"
+    }
+
+    recipe "fried-queens" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Queens" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Ant Queen" 3
+        ingredient "Rendered Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    recipe "hen-with-sour-ant" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hen with Sour Ant" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Game Bird" 2
+        ingredient "Sour Ant" 1
+        ingredient "Ditch Palm Fruit" 1
+        servings 3
+        in-book "The Sour Cup Board"
+    }
+
+    item "Cavy in Gourd" {
+        rarity "common"
+        kind "food"
+        buy-price 13400
+        sell-price 3350
+    }
+
+    dish "Cavy in Gourd" {
+        savour "red-meat"
+        price 13400
+    }
+
+    recipe "cavy-in-gourd" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Cavy in Gourd" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Field Hare" 2
+        ingredient "Heap Gourd" 1
+        ingredient "Sour Ant" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Sour Cup Board"
+    }
+
+    item "Basin Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 12900
+        sell-price 3225
+    }
+
+    dish "Basin Fry" {
+        savour "fish"
+        price 12900
+    }
+
+    recipe "basin-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Basin Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Pollen Tetra" 1
+        ingredient "Fall Cichlid" 1
+        ingredient "Rendered Tallow" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Sour Cup Board"
+    }
+
+    item "Pickled Killifish" {
+        rarity "common"
+        kind "food"
+        buy-price 13100
+        sell-price 3275
+    }
+
+    dish "Pickled Killifish" {
+        savour "fish"
+        price 13100
+    }
+
+    recipe "pickled-killifish" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pickled Killifish" qty=1
+        difficulty 464
+        minutes 50
+        ingredient "Sour Killifish" 2
+        ingredient "Sour Ant" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Sour Cup Board"
+    }
+
+    item "Darter Broth" {
+        rarity "common"
+        kind "food"
+        buy-price 13300
+        sell-price 3325
+    }
+
+    dish "Darter Broth" {
+        savour "fish"
+        price 13300
+    }
+
+    recipe "darter-broth" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Darter Broth" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Tank Darter" 2
+        ingredient "Heap Gourd" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    item "Ditch Knife Steaks" {
+        rarity "common"
+        kind "food"
+        buy-price 13700
+        sell-price 3425
+    }
+
+    dish "Ditch Knife Steaks" {
+        savour "fish"
+        price 13700
+    }
+
+    recipe "ditch-knife-steaks" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ditch Knife Steaks" qty=1
+        difficulty 468
+        minutes 60
+        ingredient "Ditch Knife" 2
+        ingredient "Rendered Tallow" 1
+        ingredient "Sour Ant" 1
+        servings 3
+        in-book "The Sour Cup Board"
+    }
+
+    item "Clay Plate and Bean" {
+        rarity "common"
+        kind "food"
+        buy-price 13500
+        sell-price 3375
+    }
+
+    dish "Clay Plate and Bean" {
+        savour "fish"
+        price 13500
+    }
+
+    recipe "clay-plate-and-bean" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Clay Plate and Bean" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Clay Plate" 2
+        ingredient "Heap Bean" 2
+        ingredient "Salt" 1
+        step "boil"
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    item "Deer in Palm Fruit" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28800
+        sell-price 7200
+    }
+
+    dish "Deer in Palm Fruit" {
+        savour "red-meat"
+        price 28800
+    }
+
+    recipe "deer-in-palm-fruit" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Deer in Palm Fruit" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Ditch Palm Fruit" 2
+        ingredient "Rendered Tallow" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    item "Sill Pot" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 28400
+        sell-price 7100
+    }
+
+    dish "Sill Pot" {
+        savour "fish"
+        price 28400
+    }
+
+    recipe "sill-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Sill Pot" qty=1
+        difficulty 652
+        minutes 90
+        ingredient "Mud Lungfish" 1
+        ingredient "Pool Bream" 2
+        ingredient "Heap Gourd" 1
+        ingredient "Sour Ant" 1
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    item "Salted Cavy Strips" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 26600
+        sell-price 6650
+    }
+
+    dish "Salted Cavy Strips" {
+        savour "red-meat"
+        price 26600
+        keeps #true
+    }
+
+    recipe "salted-cavy-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Salted Cavy Strips" qty=1
+        difficulty 650
+        minutes 80
+        ingredient "Field Hare" 3
+        ingredient "Salt" 2
+        ingredient "Jarred Sour Ant" 1
+        servings 4
+        in-book "The Sour Cup Board"
+    }
+
+    item "The Redwalk Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 46400
+        sell-price 11600
+    }
+
+    dish "The Redwalk Table" {
+        savour "fish"
+        price 46400
+    }
+
+    recipe "the-redwalk-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Redwalk Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Gold Cichlid" 1
+        ingredient "Old Sleeper" 1
+        ingredient "Ant Queen" 3
+        ingredient "Heap Gourd" 2
+        ingredient "Ditch Palm Fruit" 2
+        ingredient "Rendered Tallow" 1
+        servings 12
+        in-book "The Sour Cup Board"
+    }
+
+    recipe "ditch-palm-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Ditch Palm Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Ditch Palm Fruit" 5
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Sour Water and Palm"
+    }
+
+}

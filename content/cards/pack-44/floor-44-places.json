@@ -38,7 +38,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["cold-comb-bright-passage-box"],
       "holds": "The way on is the passage whose wax is worn bright and greasy at shoulder height on both sides, because the bears use it."
     },
     {
@@ -84,7 +84,7 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": ["amber-hall-cocoon-shaft-box"],
       "holds": "The way on is the ladder shaft with white cocoons caught on its rungs."
     },
     {

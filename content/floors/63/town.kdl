@@ -8,6 +8,9 @@ floor-life "63" {
     weather "rain" 110
     weather-note "Mist stands over the east rim from the Fall until the middle of the morning, and the lagoon lies silver and still until the sun has been up an hour, when the first ripple crosses it and the wind comes with the ripple. The Reach tells wind from rise by the slap of the water in the lanes, and in the wet weeks a swell can be heard under a span a street before it arrives."
     scarce "wood"
+    tempering-key "Roof Serpent's Shed Skin"
+    tempering-key "Chain-Master's Anchor Link"
+    tempering-key "Bridge Turtle's Scute"
 }
 
 location "Tidewaiter's Stair" {
@@ -80,11 +83,27 @@ town "Pilot's Roost" {
 vendor "tidewaiter-s-tavern" {
     location "Tidewaiter's Stair"
     smith #false
+    stock "Small Beer" price=35
+    stock "Row Ale" price=4560
+    stock "Sweet Water" price=740
 }
 
 vendor "tidewaiter-s-grocer" {
     location "Tidewaiter's Stair"
     smith #false
+    stock "Flour" price=145
+    stock "Salt" price=150
+    stock "Boiling House Salt" price=260
+    stock "Eel Fat" price=520
+    stock "Step Crab Meat" price=3900
+    stock "Roof Beet Seed" price=5
+    stock "Soda Wort Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
 vendor "tidewaiter-s-smith" {
@@ -100,6 +119,16 @@ vendor "tidewaiter-s-armorer" {
 vendor "tidewaiter-s-general" {
     location "Tidewaiter's Stair"
     smith #false
+    stock "Wort Ash Draught" price=68418
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Mussel Bait" price=2100
+    stock "Alder and Gutter Box" price=62000
+    stock "Iron at the Boathook" price=88000
+    stock "Sailcloth and Bead" price=62000
+    stock "The Hatch Board" price=53000
+    stock "Wort Ash and Eel Oil" price=62000
+    stock "Lane, Pan and Fall" price=35000
 }
 
 vendor "tidewaiter-s-apothecary" {
@@ -110,10 +139,67 @@ vendor "tidewaiter-s-apothecary" {
 vendor "pilot-s-roost-tavern" {
     location "Pilot's Roost"
     smith #false
+    stock "Small Beer" price=36
+    stock "Row Ale" price=4640
+    stock "Sweet Water" price=740
 }
 
 vendor "pilot-s-roost-grocer" {
     location "Pilot's Roost"
     smith #false
+    stock "Flour" price=150
+    stock "Salt" price=156
+    stock "Boiling House Salt" price=270
+    stock "Eel Fat" price=540
+    stock "Step Crab Meat" price=4100
+    stock "Reed Grub Bait" price=2100
+    stock "Roof Beet Seed" price=5
+    stock "Soda Wort Seed" price=4
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
 }
 
+vista "The Lagoon Before the First Ripple" {
+    location "The Drowned Streets"
+    describe "From the lantern gallery of the Harbour Tower at dawn the lagoon lies silver and still beneath the rail, the whole city standing in it twice, roofs and reflected roofs, and far across on the east rim the Fall hangs as one white thread. The glass of Examiner's Row takes the first sun and glitters as if lit from inside, and straight below the rail the Spill slides over its sill as smooth as glass with a sparkle of seed beads in it."
+    best-at "dawn"
+}
+
+vista "The Furnaces Banked" {
+    location "Examiner's Row"
+    describe "When the Roost has rung the dusk bell and every household has drawn in its plank, the five living furnaces of the Row are banked to a line of red slits in a dark island, and the Harbour Lanterns show one to a water-stair as a string of small flames at the edge of the lagoon. The water takes both and holds them, and the only sound is the slap of the lanes."
+    best-at "dusk"
+}
+
+errand "rope-ends-for-the-laying-shed" {
+    title "Rope-Ends for the Laying Shed"
+    giver "Tidewaiter's Stair"
+    summary "The Ropewalk was built straight so that a rope could be laid out and twisted without a bend, and the rats of the long shed now strip what is laid in it. The households of the Stair that lay rope pay in a length of the walk's own cord for the pelts of the rats and the skins of the snakes that hunt them."
+    needs "Ropewalk Rat Pelt" 6
+    needs "Doorway Snake Skin" 4
+    reward-key "Ropewalk Tally Cord"
+    reward-col 41200
+}
+
+errand "links-for-the-pan-lines" {
+    title "Links for the Pan Lines"
+    giver "Pilot's Roost"
+    summary "The pilots fish the black water of the Pans from a boat, and a line that is to reach the clay under the brine wants a weight that does not roll. The Roost pays in coin and in the book of the weighted rod for the links the Chainhands wear, which the pilots hang on their lines as weights, and for the seed beads the divers carry, which they sew into the weights of a net."
+    needs "Chainhand Chain Link" 4
+    needs "Bead Diver Seed Beads" 4
+    reward-book "The Weighted Rod"
+    reward-col 39800
+}
+
+errand "cullet-for-the-row" {
+    title "Cullet for the Row"
+    giver "Tidewaiter's Stair"
+    summary "A Gaffer broken in his yard leaves the clearest cullet in the Reach, and the Row pays more for it than for anything else. The master of the Examiners' Hall buys it by the lot, with the chips of the Lanterns' glass, and pays in coin."
+    needs "Gaffer Cullet" 6
+    needs "Lantern Glass Chip" 4
+    reward-col 52400
+}

@@ -62,7 +62,7 @@ battle {
         }
     }
 
-    // Strike one and the file halts and tilts its discs together toward the blow. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.
+    // Strike one and it answers with the disc, a heavy blunt blow that brings the leaf edge round into the one who struck and leaves him off balance. The leaf turns the cut and the thrust and does little against a weight, so the hammer and the mace go in first and the light blades behind; the disc stands on the thorax, and a struck thorax is where it comes off.
     species "leaf-bearer" body="crawler" doctrine="warden" bulk=25 tags="insect crawler fodder" mirrors-monster="Leaf Bearer" {
         attribute "might" 8
         attribute "agility" 10

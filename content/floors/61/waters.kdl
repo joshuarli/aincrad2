@@ -1,0 +1,313 @@
+pack "world"
+
+item "Marl Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6500
+    sell-price 6500
+}
+
+fish "Marl Whitefish" {
+}
+
+item "Deep Char" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 28300
+    sell-price 28300
+}
+
+fish "Deep Char" {
+}
+
+item "Reed Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7100
+    sell-price 7100
+}
+
+fish "Reed Tench" {
+}
+
+item "Canal Roach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6400
+    sell-price 6400
+}
+
+fish "Canal Roach" {
+}
+
+item "Canal Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7000
+    sell-price 7000
+}
+
+fish "Canal Perch" {
+}
+
+item "Canal Crayfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7600
+    sell-price 7600
+}
+
+fish "Canal Crayfish" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Race Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7300
+    sell-price 7300
+}
+
+fish "Race Trout" {
+}
+
+item "Race Bleak" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6600
+    sell-price 6600
+}
+
+fish "Race Bleak" {
+}
+
+item "Sluice Barbel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 7700
+    sell-price 7700
+}
+
+fish "Sluice Barbel" {
+}
+
+item "The Marble Pike" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 787000
+    sell-price 787000
+}
+
+fish "The Marble Pike" {
+    named #true
+    strength 950
+    lore "Said at the Landing to lie in the stonewort over the Sunk Mole, pale as the quay and as long as a ferry pole, and to take any lure and carry it away; the ferrymen steer round the place."
+}
+
+item "The Night Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 787000
+    sell-price 787000
+}
+
+fish "The Night Char" {
+    named #true
+    strength 950
+    lore "Said in Selmburg to rise as a dark shape under every boat on the water at the hour the lamps are lit, and to be gone again when the lights go in."
+}
+
+water "The Lake" {
+    location "Almoner's Landing"
+    describe "The clear lake of the basin, fished from a boat off the Landing with a spoon trolled on a lead line for the char at the depth the light allows, and with bag nets laid on the marl shelves in the cold weeks for the whitefish. The whitefish lie on the milk-green shelves among the stonewort, the tench root in the reed shallows, and a hand held under the surface shows its lines at ten fathoms."
+    stock-per-day 110
+    named-fish "The Marble Pike"
+    catch "Marl Whitefish" weight=520 min-proficiency=0
+    catch "Deep Char" weight=379 min-proficiency=450
+    catch "Reed Tench" weight=100 min-proficiency=300
+    catch "The Marble Pike" weight=1 min-proficiency=950 from-hour=5 to-hour=8 weather="clear" bait="Marl Snail Bait"
+}
+
+water "The Canals" {
+    location "Selmburg"
+    describe "The mill canals of the quarter between the Gate and the lip, fished from the bridges with a bent pin and bread for the roach and the perch, and with a baited trap for the crayfish. The water is still and green under the wheels, and the lamps of the quay draw the small fish to the surface after dark."
+    stock-per-day 90
+    named-fish "The Night Char"
+    catch "Canal Roach" weight=520 min-proficiency=0
+    catch "Canal Perch" weight=300 min-proficiency=350
+    catch "Canal Crayfish" weight=179 min-proficiency=480
+    catch "The Night Char" weight=1 min-proficiency=950 from-hour=20 to-hour=23 weather="clear" bait="Lamp Midge Bait"
+}
+
+water "The Gate Race" {
+    location "Selmburg"
+    describe "The stair of weirs under the Gate wing, fished from the wall of the wing with a fly or a worm in the fast water under the boards, where the Tollmen take the first fish of any rod. The trout hold in the white water at the foot of each weir, the bleak flicker at the surface in the slack, and the barbel work the stones below the boards."
+    stock-per-day 70
+    catch "Race Trout" weight=460 min-proficiency=0
+    catch "Race Bleak" weight=330 min-proficiency=250
+    catch "Sluice Barbel" weight=210 min-proficiency=450
+}
+
+battle {
+
+    cue "marble-pike-follows-the-spoon-over-the-stonewort"
+    status "work-the-marble-pike-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-marble-pike-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="marble-pike-follows-the-spoon-over-the-stonewort" specificity=1
+        telegraph at=12 cue="marble-pike-follows-the-spoon-over-the-stonewort" specificity=2
+        telegraph at=24 cue="marble-pike-follows-the-spoon-over-the-stonewort" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-marble-pike-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "marble-pike-runs-for-the-sunk-mole"
+    status "work-the-marble-pike-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-marble-pike-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="marble-pike-runs-for-the-sunk-mole" specificity=1
+        telegraph at=12 cue="marble-pike-runs-for-the-sunk-mole" specificity=2
+        telegraph at=24 cue="marble-pike-runs-for-the-sunk-mole" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-marble-pike-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "marble-pike-rises-pale-with-the-spoon-in-its-jaw"
+    status "work-the-marble-pike-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-marble-pike-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="marble-pike-rises-pale-with-the-spoon-in-its-jaw" specificity=1
+        telegraph at=12 cue="marble-pike-rises-pale-with-the-spoon-in-its-jaw" specificity=2
+        telegraph at=24 cue="marble-pike-rises-pale-with-the-spoon-in-its-jaw" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-marble-pike-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-marble-pike" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-marble-pike-phase-1"
+        ability "work-the-marble-pike-phase-2"
+        ability "work-the-marble-pike-phase-3"
+    }
+    work-bout "work-the-marble-pike" kind="line" title="The Marble Pike" worker="work-worker" challenge="work-the-marble-pike" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Marble Pike" {
+        grades 30 50 70 90
+        phase "the pike following the spoon over the stonewort" ability="work-the-marble-pike-phase-1" response="work-give-line" cue="marble-pike-follows-the-spoon-over-the-stonewort" mishap="work-the-marble-pike-line-fouled"
+        phase "the pike running for the Sunk Mole" ability="work-the-marble-pike-phase-2" response="work-turn-the-fish" cue="marble-pike-runs-for-the-sunk-mole" mishap="work-the-marble-pike-line-snagged"
+        phase "the pike rising pale with the spoon in its jaw" ability="work-the-marble-pike-phase-3" response="work-strike" cue="marble-pike-rises-pale-with-the-spoon-in-its-jaw" mishap="work-the-marble-pike-hook-slipped"
+    }
+
+    cue "night-char-rises-dark-under-the-boat"
+    status "work-the-night-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-night-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="night-char-rises-dark-under-the-boat" specificity=1
+        telegraph at=12 cue="night-char-rises-dark-under-the-boat" specificity=2
+        telegraph at=24 cue="night-char-rises-dark-under-the-boat" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-night-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "night-char-turns-under-the-quay-lamps"
+    status "work-the-night-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-night-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="night-char-turns-under-the-quay-lamps" specificity=1
+        telegraph at=12 cue="night-char-turns-under-the-quay-lamps" specificity=2
+        telegraph at=24 cue="night-char-turns-under-the-quay-lamps" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-night-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "night-char-breaks-the-black-water"
+    status "work-the-night-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-night-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="night-char-breaks-the-black-water" specificity=1
+        telegraph at=12 cue="night-char-breaks-the-black-water" specificity=2
+        telegraph at=24 cue="night-char-breaks-the-black-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-night-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-night-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-night-char-phase-1"
+        ability "work-the-night-char-phase-2"
+        ability "work-the-night-char-phase-3"
+    }
+    work-bout "work-the-night-char" kind="line" title="The Night Char" worker="work-worker" challenge="work-the-night-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Night Char" {
+        grades 30 50 70 90
+        phase "the dark shape rising under the boat" ability="work-the-night-char-phase-1" response="work-give-line" cue="night-char-rises-dark-under-the-boat" mishap="work-the-night-char-line-fouled"
+        phase "the char turning under the quay lamps" ability="work-the-night-char-phase-2" response="work-turn-the-fish" cue="night-char-turns-under-the-quay-lamps" mishap="work-the-night-char-line-snagged"
+        phase "the char breaking the black water" ability="work-the-night-char-phase-3" response="work-strike" cue="night-char-breaks-the-black-water" mishap="work-the-night-char-hook-slipped"
+    }
+
+}
