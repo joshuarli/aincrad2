@@ -1002,3 +1002,30 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Soured Milk	dairy	43	safe-raw				Safe raw; analogue: soured milk
+Ewe Curd	dairy	43	safe-raw				Safe raw; analogue: fresh curd
+Red Sheep Mutton	red-meat	43	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw mutton carries gut germs from the pens and must be cooked through.
+Sheep Tail Fat	spice	43	safe-raw				Safe raw; analogue: rendered tail fat
+Stair Honey	sweet	43	safe-raw				Safe raw; analogue: honey
+Waxfall Comb	sweet	43	safe-raw				Safe raw; analogue: honeycomb
+Gum Crumb Bait	bait	43	safe-raw				Safe raw; analogue: gum paste
+Lamp Tallow Bait	bait	43	safe-raw				Safe raw; analogue: rendered tallow
+Wasp Grub Bait	bait	43	dangerous-unless-prepared	food-poisoned		cook-through	Raw wasp grubs carry gut germs and gall rot and are not eaten uncooked.
+Coil Pod	grain	43	safe-raw				Safe raw; analogue: acacia pod
+Bead Pod	grain	43	poisonous-raw	poisoning		none	Bead pod is a look-alike of the coil pod whose beads hold a poison that no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Rain Melon	fruit	43	safe-raw				Safe raw; analogue: tsamma melon
+Rain Gourd	fruit	43	poisonous-raw	violent-sickness		none	Rain gourd is a look-alike of the rain melon whose flesh sickens violently, whatever fire is put to it.
+Dung Nightshade	greens	43	dangerous-unless-prepared	food-poisoned		boil	Raw nightshade leaf holds a bitter alkaloid that upsets the gut, and it is boiled until the water is thrown off.
+Dung Apple	fruit	43	poisonous-raw	poisoning		none	Dung apple is a look-alike of the nightshade that holds a poison no cooking spoils, and it poisons whoever eats it, raw or cooked.
+Boma Cap	mushroom	43	dangerous-unless-prepared	food-poisoned		cook-through	A raw boma cap carries a gut irritant that only cooking right through drives out.
+Boma Ink	mushroom	43	poisonous-raw	violent-sickness		none	Boma ink is a look-alike of the boma cap whose poison sickens violently, whatever fire is put to it.
+Thorn Date	fruit	43	safe-raw				Safe raw; analogue: date
+Hookthorn Gum	sweet	43	safe-raw				Safe raw; analogue: acacia gum
+Foot Olive	fruit	43	dangerous-unless-prepared	food-poisoned		soak	The raw foot olive is bitter with a resin that sours the gut, and it is soaked in lye until the bitterness is gone.
+Grove Tilapia	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Grove Pike	fish	43	dangerous-unless-prepared	food-poisoned	400	cook-through	Pike from the fever pool carry gut germs in the flesh and must be cooked through.
+Well Barb	fish	43	dangerous-unless-prepared	food-poisoned	400	soak	The tan of the well water sits in the flesh of the barb and sours the gut, so it is soaked a night in clean water before it is cooked.
+Rain Killifish	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rain Barb	fish	43	dangerous-unless-prepared	food-poisoned	600	cook-through	Rain barb stranded in the last water spoil in the heat and are cooked through the day they are taken.
+The Dusk Tilapia	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Lamp Barb	fish	43	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
