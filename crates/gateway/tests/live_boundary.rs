@@ -873,7 +873,7 @@ fn live_battle_uses_current_offered_move_through_http_gateway() {
     let identity = profile_identity(profile_response);
     assert_eq!(identity.actor, actor);
     assert_eq!(identity.generation.0, generation.0);
-    assert_eq!(identity.release, release.id().hex());
+    assert_eq!(identity.release, release.id());
     let (observation_status, observation_response) =
         get_json(gateway_process.address, &format!("{profile_path}/observation"));
     assert_eq!(observation_status, 200);
