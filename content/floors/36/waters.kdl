@@ -189,7 +189,7 @@ battle {
         grades 30 50 70 90
         phase "the pale back lifting under the fall" ability="work-the-roof-fish-phase-1" response="work-give-line" cue="roof-fish-lifts-its-back-under-the-fall" mishap="work-the-roof-fish-line-fouled"
         phase "the fish sounding into the heavy water" ability="work-the-roof-fish-phase-2" response="work-turn-the-fish" cue="roof-fish-sounds-into-the-heavy-water" mishap="work-the-roof-fish-line-snagged"
-        phase "the trout turning white at the lip of the basin" ability="work-the-roof-fish-phase-3" response="work-strike" cue="roof-fish-turns-white-at-the-lip" mishap="work-the-roof-fish-hook-slipped"
+        phase "the Roof Fish turning white at the lip of the fall" ability="work-the-roof-fish-phase-3" response="work-strike" cue="roof-fish-turns-white-at-the-lip" mishap="work-the-roof-fish-hook-slipped"
     }
     cue "shell-barbel-mouths-the-roller-in-the-dark"
     status "work-the-shell-barbel-line-fouled" tags="work-mishap" { duration 180; lasting }
@@ -268,6 +268,6 @@ battle {
         grades 30 50 70 90
         phase "the barbel mouthing the roller in the dark" ability="work-the-shell-barbel-phase-1" response="work-give-line" cue="shell-barbel-mouths-the-roller-in-the-dark" mishap="work-the-shell-barbel-line-fouled"
         phase "the barbel running for the stone of the arch" ability="work-the-shell-barbel-phase-2" response="work-turn-the-fish" cue="shell-barbel-runs-for-the-stone-of-the-arch" mishap="work-the-shell-barbel-line-snagged"
-        phase "the dace rolling to show a shell at the lip" ability="work-the-shell-barbel-phase-3" response="work-strike" cue="shell-barbel-rolls-and-shows-a-shell" mishap="work-the-shell-barbel-hook-slipped"
+        phase "the barbel rolling to show a shell at the lip" ability="work-the-shell-barbel-phase-3" response="work-strike" cue="shell-barbel-rolls-and-shows-a-shell" mishap="work-the-shell-barbel-hook-slipped"
     }
 }

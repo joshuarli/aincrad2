@@ -172,7 +172,7 @@
         "defense": 0
       },
       "lore": "The old male of the pillar herds, brown-fleeced and heavy in the neck, who fights the other rams across the gaps between the pillars on every dawn of the rut, so that the knock of horn on horn runs down the ravine like a mallet on a post.",
-      "tell": "He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so a pace to the side of the line he backs along is where to stand. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.",
+      "tell": "He paws the rock once, always once, and backs three paces before he runs. The run is the blow: it drives the fighter in front of it back and can leave him stunned, so the heavy hit is the one to read. Between runs he knocks his head at the nearest man instead. The horn boss, if the horns are broken, comes away whole.",
       "verbs": [
         "ran down",
         "knocked",
@@ -348,7 +348,7 @@
         "defense": 0
       },
       "lore": "A golden eagle that hangs on set wings in the updraught beside a pillar, level with the ledge, so that it is the one place in the castle where a person looks an eagle in the eye. It does not land on the pillars; the hare and the partridge it eats are taken on the Cobbles above.",
-      "tell": "The head turns, one eye and then the other, twice, and then it comes once at the face. The stoop is heavy and leaves a fighter dazed, and the eagle is out of reach before an answer can be made, so the answer is made to the second pass. A wing broken on it brings off the pinion whole.",
+      "tell": "The head turns, one eye and then the other, twice, and then it comes once at the face. The stoop is heavy and leaves a fighter dazed, and between stoops it rakes in passing. A wing broken on it brings off the pinion whole.",
       "verbs": [
         "stooped on",
         "struck at the face of",
@@ -957,7 +957,7 @@
         "defense": 0
       },
       "lore": "A prairie gnawer of the floor above, the size of a loaf and tawny, that came down the stair and burrows in the mortar of the Grass Flights, where its holes run at the height of a knee. It comes out of a hole at a fighter's side in a family of three.",
-      "tell": "One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out where the party has just passed, bites and goes in, and each is weak, so they are killed as they come rather than followed back into the wall.",
+      "tell": "One high yip in the wall and a lip of fresh mortar under a hole: it is in that hole, and so are the other two. Each comes out at the party's side and nips, and each is weak, so they are killed as they come.",
       "verbs": [
         "nipped",
         "popped out and bit",
@@ -1130,7 +1130,7 @@
           "defense": 0
         },
         "lore": "A bearded vulture as wide across the wings as a doorway, nesting on the cliff over the Door Ledge, that carries the bones of the herds' dead up from the heaps and drops them on the stone to split them, and when the bones are done, the cliff's own pebbles. The door of the tower is below her ledge.",
-        "tell": "She never lands. Her shadow slides along the cliff before each drop, and she is lowest at the moment she lets go, a spear's length over the shelf, which is the moment to strike back. The bone bursts in a fan and cuts everyone on the stone, and the pebble finds the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.",
+        "tell": "She never lands. Her shadow slides along the cliff before each drop. The bone bursts in a fan and cuts everyone on the stone, and the pebble stuns the fighter she has picked whether he runs or stands, so there is no safe way to wait for it. Break the talons and she has nothing to drop, and the talon comes away whole.",
         "verbs": [
           "dropped a stone on",
           "raked",
@@ -1258,7 +1258,7 @@
           "defense": 0
         },
         "lore": "The old ram that stands apart on the crown of the Great Pillar, in the Footless Hall, where the floor is the top of the pillar and the edge is all round. He fought the rams of the pillars across the gaps on the dawns of the rut until none of them would cross to him, and he has stood alone on the crown since.",
-        "tell": "The second knock is the tell: a horn knocked once on the stone is the butt, and the horn knocked twice is the run, end to end of the hall, which carries whoever is in the line to the far side unless he is out of it. His shoves push outward toward the rim, so a raid that stands with its back to the edge has nowhere left to be pushed to. Break the horn he leads with and the horn comes away whole.",
+        "tell": "The second knock is the tell: a horn knocked once on the stone is the gore or the turn, and the horn knocked twice is the run, end to end of the hall, which drives its target back two bands and leaves him stunned. His shove pushes one band and leaves a fighter off balance. Break the horn he leads with and the horn comes away whole.",
         "verbs": [
           "shoved",
           "ran down",
@@ -1690,7 +1690,7 @@
         "stooped on",
         "hit the face of"
       ],
-      "description": "The eagle comes in once and hard at the face of a fighter at the lip, and is already falling away out of reach when the blow lands."
+      "description": "The eagle comes in once and hard at the face of a fighter at the lip, and breaks away after the blow."
     },
     {
       "card": "move",
@@ -1878,7 +1878,7 @@
         "struck the hand of",
         "stooped on"
       ],
-      "description": "The crow drops from its rope onto the hand that holds the weapon and takes the hilt in its bill, and the fighter feels the weapon go and fumbles for it."
+      "description": "The crow drops from its rope onto the hand that holds the weapon and strikes at the hilt, and the fighter's grip is jarred and his swing goes wide for some breaths."
     },
     {
       "card": "move",
