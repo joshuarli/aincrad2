@@ -503,6 +503,17 @@ checking. Full observation, import alias, HTTP, and lifecycle parity remain open
 is `.work/wt/sdk-server-verify`, detached at each checked revision, with its own scratch target.
 2026-10-18: gateway uses local h12tiny and futures-lite sources; the normal dependency graph contains
 no Tokio. Its five focused unit tests passed in the lane. Real TCP-to-writer restart tests are next.
+2026-10-18: integrated gateway unit tests passed (5 tests). The lane's real PostgreSQL/TCP test
+passed with two profiles, gateway SIGTERM/restart, identical terminal receipt retries, and one durable
+request row. This test uses a rejected action. Successful effects, writer restart, disconnected
+controller progress, and cursor recovery remain open S1/R1 coverage.
+2026-10-18: integrated raw SDK, HTTP transport, and bounded runner passed 21 Bun tests with 118
+assertions and TypeScript checking. Import resolution now distinguishes runtime opportunities from
+storylet opportunities. HTTP deadline enforcement, Rust consumers of new bridge fixtures, full
+observation parity, offline transport, lifecycle outcomes, and admission remain open.
+2026-10-18: Harbor 0.24.0 and its development environment are pinned in the benchmark's normal
+Python manifests. The former gateway lane now owns subjective helpers while the benchmark lane
+authors real session fixtures. No evaluation-provider calls have been made.
 
 ## For the owner afterwards
 
