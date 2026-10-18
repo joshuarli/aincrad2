@@ -41,7 +41,7 @@ location "Dresser's Row" {
 }
 
 edge "floor-68-stair" {
-    from "Hall of Offices"
+    from "The Hall of Offices"
     to "Prompter's Hollow"
     minutes 10
     hidden #false

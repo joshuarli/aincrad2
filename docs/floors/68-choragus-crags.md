@@ -455,5 +455,5 @@ those two seats, because the front row is nearest the stage; the children's weig
 - **Keys.** Nine from the fights (seven creatures and the two bosses) and one from a chest, the Gutter Sluice Peg, that rigs the
   rod for the two fish of legend; the tempering keys are Cleft Billy's Horn, the Choragus's Staff-Head and the Charioteer's
   Rein-Ring.
-- **The stair.** `floor-68-stair` starts from `Hall of Offices`, the name floor 67's book gives its boss room; if floor 67 spells
+- **The stair.** `floor-68-stair` starts from `The Hall of Offices`, the name floor 67's cards give its boss room; if floor 67 spells
   it otherwise this line changes with it. Floor 79's book also names a **Dresser's Row**, which this floor holds.
