@@ -1,0 +1,70 @@
+# SDK API reference
+
+The package root exports the generated Rust wire types, `RawSdk`, both transports, `runCharacter`, and the subjective helpers.
+
+## RawSdk
+
+Construct `RawSdk` with a transport and profile name. Every operation uses that profile.
+
+| Method | Result | Purpose |
+|---|---|---|
+| `getProfile()` | `ProfileView` | Read the active profile and its current actor identity. |
+| `observe()` | `ObservationView` | Read the actor's current subjective observation. |
+| `opportunities()` | `OpportunityView` | Read the actor's currently available decision opportunities. |
+| `submitTurn({ requestId, command })` | `ReceiptView` | Submit a command whose intent is an `act` turn. |
+| `setStandingPlan({ requestId, command })` | `ReceiptView` | Submit a command whose intent is a standing plan. |
+| `getReceipt(requestId)` | `ReceiptView` | Read the receipt for a submitted command. |
+| `events({ cursor, limit })` | `EventView` | Read actor-scoped events after a cursor. |
+| `close()` | `void` | Close the underlying transport. |
+
+`submitTurn` and `setStandingPlan` return admission receipts. A receipt state of `applied` means the runtime accepted and applied the command. It does not mean a longer activity has finished. Query events for later outcomes.
+
+Every method that reads or writes the realm accepts an optional `AbortSignal` through its options or input object. `RawSdk` tracks release, actor, and authority generation. A changed generation requires a new observation before the next command.
+
+## HttpTransport
+
+Construct `HttpTransport` with `baseUrl`, `realm`, and `profile`. The transport maps the raw client operations to the gateway's HTTP endpoints.
+
+Command submissions carry the request ID as the idempotency key. The transport retries retryable command failures up to three attempts within ten seconds. Every attempt uses the same encoded command and idempotency key. `close()` aborts active HTTP requests.
+
+Optional `fetch` and `retryClock` fields let tests provide deterministic network behavior and retry timing.
+
+## OfflineTransport
+
+Construct `OfflineTransport` with a `worldlab` binary, release path, actor, and profile. Choose exactly one startup source:
+
+- `seed` starts a new deterministic session.
+- `checkpoint` restores an existing session.
+
+Set `archive` to record a replayable session archive. The transport applies an operator control grant to the configured actor during startup. Player methods do not expose control, pause, or restore operations.
+
+Offline methods include `advance({ through, budget })`, `currentInstant()`, and `checkpoint()`. Advance the simulation explicitly. `close()` closes the framed worldlab process and waits for it to exit.
+
+## runCharacter
+
+`runCharacter` accepts a `RawSdk`, a `decide` callback, an optional simulation expiry, and an optional step limit. The callback receives the current observation, matching decision opportunity, and optional abort signal.
+
+The runner returns a `CharacterRunResult` containing its status, settled command steps, and event cursor. It closes the SDK in a `finally` path. The optional step limit cannot exceed the runner's built-in maximum.
+
+## Subjective helpers
+
+Helpers inspect only their `Observation` argument. They do not read world state or make requests.
+
+| Module | Exported functions | Decisions |
+|---|---|---|
+| `bot/combat` | `chooseBattleMove` | Select an offered option, source, target, and aim. |
+| `bot/crafting` | `craftKnownRecipe` | Craft a known recipe at a visible station. |
+| `bot/economy` | `buyFromVisibleVendor`, `sellToVisibleVendor` | Trade against visible quotes and current inventory. |
+| `bot/knowledge` | `lookupBelief`, `lookupIncident` | Read facts and incidents held in the observation. |
+| `bot/navigation` | `navigateKnownMap`, `chooseUncertainRoute` | Follow known routes or explicitly accept or decline a held belief lead. |
+| `bot/raid` | `acceptRaidInvitation` | Accept an offered raid signup. |
+| `bot/social` | `answerProposal`, `tellHeldFact` | Reply to visible proposals or share a held fact with a visible person. |
+| `bot/survival` | `chooseSurvivalAction` | Recover when the current health and fatigue state calls for it. |
+
+Each decision returns `status: "ready"` with a `Turn` and evidence, or `status: "refused"` with a typed failure. Evidence records the observation time and the facts used by the helper.
+
+## Wire types and errors
+
+The public wire types and `validate*Wire` decoders are in [`src/raw/generated.ts`](../src/raw/generated.ts). The protocol exporter generates this file from the Rust serde contract. Run `bun run protocol:check` to detect stale output.
+
+SDK failures use `SdkError`. Its `category` identifies the failure, `retryable` says whether the transport may retry the command, and `status` holds an HTTP status when available.
