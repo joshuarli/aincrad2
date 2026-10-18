@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-rifts-red-wand-box"
+      ],
       "holds": "The way on is the slot where the dirt bands run level, the only level lines on the floor."
     },
     {
@@ -84,7 +86,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-worm-halls-hooded-glint-box"
+      ],
       "holds": "Take the tunnel with square walls: a worm bores round, and the castle did not."
     },
     {

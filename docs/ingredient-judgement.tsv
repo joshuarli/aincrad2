@@ -1414,3 +1414,25 @@ Conduit Dace	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond
 Well Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Weighed Carp	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Heavy Catfish	fish	69	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Level Goosefoot	greens	54	safe-raw				Safe raw; analogue: goosefoot (lamb's-quarters)
+Level Henbane	greens	54	poisonous-raw	violent-sickness		none	Level henbane is the sticky grey double of the goosefoot on the same midden, and cooking does not take the poison out of it.
+Bank Tripe	greens	54	dangerous-unless-prepared	food-poisoned		soak	Raw bank tripe is a leathery lichen that sickens the gut, so it is soaked first and boiled after.
+Bank Blackskin	greens	54	poisonous-raw	poisoning		none	Bank blackskin is the black plate that passes for the tripe on the same boulder, and it poisons whoever eats it, raw or cooked.
+Bank Bistort	grain	54	dangerous-unless-prepared	food-poisoned		boil	The raw rootstock of the bistort upsets the gut and has to be boiled.
+Boulder Buckthorn	fruit	54	safe-raw				Safe raw; analogue: sea buckthorn berry
+Rinse Bullhead	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rinse Trout	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Blue Loach	fish	54	dangerous-unless-prepared	food-poisoned	600	soak	Loach that feed on bat guano carry its gut germs and are soaked clean before they are cooked.
+Window Burbot	fish	54	dangerous-unless-prepared	food-poisoned	600	dress	The liver of the burbot gripes the gut, so the fish is dressed and the liver thrown out before it is cooked.
+Haul Stickleback	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Haul Char	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Block Char	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Throat Pike	fish	54	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Fall Tallow	spice	54	safe-raw				Safe raw; analogue: rendered tallow
+Rind Cheese	dairy	54	safe-raw				Safe raw; analogue: hard cheese
+Ice-Cellar Cheese	dairy	54	safe-raw				Safe raw; analogue: hard cheese
+Stockfish Bar	fish	54	safe-raw				Safe raw; analogue: stockfish (air-dried cod)
+Vent Bread	grain	54	safe-raw				Safe raw; analogue: flat bread
+Clear Hand-Block	spice	54	safe-raw				Safe raw; analogue: clear block ice
+Grit Larva Bait	bait	54	dangerous-unless-prepared	food-poisoned		cook-through	Raw grit larvae carry the gut germs of the Rinse's bed and are not eaten uncooked.
+Moth Wing Bait	bait	54	dangerous-unless-prepared	food-poisoned		cook-through	Raw moth wings carry the dust and gut germs of the cave roost, so they are cooked or left alone.

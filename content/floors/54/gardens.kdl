@@ -1,0 +1,113 @@
+pack "world"
+
+plot "The Ridge-Pole Hut" {
+    dwelling "The Ridge-Pole Hut"
+    area 3
+    soil "loam"
+}
+
+plot "The Handed-Down Hut" {
+    dwelling "The Handed-Down Hut"
+    area 4
+    soil "loam"
+}
+
+plot "Cutters' Fall allotment 1" {
+    location "Cutters' Fall"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Cutters' Fall allotment 2" {
+    location "Cutters' Fall"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Cutters' Fall allotment 3" {
+    location "Cutters' Fall"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Rope House allotment 1" {
+    location "Rope House"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Rope House allotment 2" {
+    location "Rope House"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+plot "Rope House allotment 3" {
+    location "Rope House"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Goosefoot Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 4
+    sell-price 1
+}
+
+item "Bistort Sets" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Buckthorn Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+crop "Level Goosefoot" {
+    seed "Goosefoot Seed"
+    days 45
+    yield 3
+    season "spring" yield=700
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=300
+    hardy #true
+    thirst 2
+    blight 4
+    stray "Level Henbane" chance=120
+}
+
+crop "Bank Bistort" {
+    seed "Bistort Sets"
+    days 70
+    yield 3
+    season "spring" yield=800
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=200
+    hardy #true
+    thirst 2
+    blight 4
+}
+
+crop "Boulder Buckthorn" {
+    seed "Buckthorn Cuttings"
+    days 90
+    yield 3
+    season "summer" yield=900
+    season "autumn" yield=1000
+    thirst 3
+    blight 5
+}

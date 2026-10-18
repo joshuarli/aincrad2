@@ -8,6 +8,9 @@ floor-life "54" {
     weather "fog" 80
     weather-note "The sun comes in level over the open rim and the ice gives it back from below as a blue that seems to come out of the ground, so that the field is white on the tops of the towers and blue in every slot. Snow falls most days and bears a boot at dusk and not at noon; the wind never stops on the rim and drops to nothing under the shadow line; and the ice booms through all of it, a slot opening with a ring and a slot shutting with a thud, loudest in the night frost."
     scarce "wood"
+    tempering-key "The Long Lid's Blue Sheet"
+    tempering-key "The Standing Ice's Dark Foot"
+    tempering-key "Helm Dropper's Long Quill"
 }
 
 location "Cutters' Fall" {
@@ -89,6 +92,14 @@ vendor "cutters-fall-grocer" {
     smith #false
     stock "Flour" price=91
     stock "Salt" price=190
+    stock "Fall Tallow" price=460
+    stock "Rind Cheese" price=3900
+    stock "Stockfish Bar" price=3400
+    stock "Vent Bread" price=1200
+    stock "Clear Hand-Block" price=1900
+    stock "Goosefoot Seed" price=4
+    stock "Bistort Sets" price=5
+    stock "Buckthorn Cuttings" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -113,6 +124,14 @@ vendor "cutters-fall-general" {
     stock "Buckthorn Draught" price=44103
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Grit Larva Bait" price=1320
+    stock "Moth Wing Bait" price=1320
+    stock "Fall Timber and Hazel" price=41190
+    stock "Ore Steel and Horn" price=58850
+    stock "Quilt and Horn Plate" price=41190
+    stock "The Pan-Lamp Ladle" price=35270
+    stock "Buckthorn and Melt" price=41190
+    stock "Rinse, Window and Tarn" price=23590
 }
 
 vendor "cutters-fall-apothecary" {
@@ -132,10 +151,58 @@ vendor "rope-house-grocer" {
     smith #false
     stock "Flour" price=95
     stock "Salt" price=198
+    stock "Fall Tallow" price=480
+    stock "Stockfish Bar" price=3550
+    stock "Vent Bread" price=1260
+    stock "Goosefoot Seed" price=4
+    stock "Bistort Sets" price=5
+    stock "Buckthorn Cuttings" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Last Crevasse at Midday" {
+    location "The Bank"
+    describe "Lying on the Nose on a rope hitched to a stake, a person looks down into a crack that runs sixty paces and out through the lip into cloud, and at midday the sun stands over it and the whole crevasse lights from top to bottom at once. The blue comes up the walls onto the face, and the rim wind that never stops on the Bank is not felt at the bottom of it."
+    best-at "noon"
+}
+
+vista "The Wall Lit from Within" {
+    location "The Blue Wall"
+    describe "By midday the Level is in shade and the Wall at its east edge is a cliff of pale glass with the worm caves dark in it, lit from within as though a lamp stood behind every foot of it. The grit on the floor takes the blue, and a cutter's grease line across the face shows as a grey thread in the glass."
+    best-at "clear"
+}
+
+errand "wicks-and-cords-for-the-lamp-house" {
+    title "Wicks and Cords for the Lamp House"
+    giver "Cutters' Fall"
+    summary "The Lampmen know every lantern by its crack and lend it on a cord, and the jays that take a pan lamp in their feet and the moths that come to its flame are the Lamp House's two losses of the year. It pays by the count for jay feathers laid on its bench and for moth scales swept from the lantern sills, and gives the carpenter's book of the rod that reaches the Window to whoever brings both."
+    needs "Camp Jay Feather" 6
+    needs "Rime Moth Scale" 5
+    reward-book "The Window Rod"
+    reward-col 24100
+}
+
+errand "hulls-for-the-terrace-cairn" {
+    title "Hulls for the Terrace Cairn"
+    giver "Rope House"
+    summary "The cairn at the foot of the Terrace Way holds every line that took and was cut, and it is built up with the shells of the Buttress scree, since nothing else on the ledge is loose and heavy enough to stay put on it. The guides pay for the hulls of a Pebble Drove by the six and for Rest Stone chips by the four, and give a peg off the wand rack to whoever carries them down."
+    needs "Drove Cobble Hull" 6
+    needs "Rest Stone Chip" 4
+    reward-key "Wand Rack Peg"
+    reward-col 23400
+}
+
+errand "proof-for-the-wardens-bounty" {
+    title "Proof for the Wardens' Bounty"
+    giver "Rope House"
+    summary "The Rope Wardens pay by the piece for the sucker of a Fixed Rope cut free of its stake and for the tooth of a Caller that will not call again, as proof that a line on their ground can be hitched to. They pay in coin and in a cheese from the cellar cut down into the rock beside the clear blocks."
+    needs "Fixed Rope Sucker" 3
+    needs "Lip Caller Tooth" 4
+    reward-ingredient "Ice-Cellar Cheese"
+    reward-col 22500
 }

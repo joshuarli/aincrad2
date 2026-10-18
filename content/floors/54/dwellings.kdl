@@ -33,6 +33,7 @@ dwelling "The Ridge-Pole Hut" {
     feature "kitchen"
     feature "bench"
     feature "cellar"
+    feature "garden"
     furnish-slots 6
     describe "One of the forty huts of the Level, of squared Level stone with its door turned from the fall and its roof of sedge turf laid over a ridge-pole of Fall Timber, with a shelf of lamps under a stone hood in place of a hearth, a cellar cut down into the rock for the ice, a bench along the wall and a strip at the foot of the wall where the goosefoot comes up."
     drawback "The pole is the dearest thing in the hut, and the household that holds it asks a lodger to leave it unscratched and hung with nothing."
@@ -48,6 +49,7 @@ dwelling "The Handed-Down Hut" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The hut at the east edge of the Level, hard against the Blue Wall, whose ridge-pole of grey Fall Timber has gone from hand to hand through more households than the camp has ever held at once; it has a hooded shelf of lamps, a deep cellar in the Level's rock for the clear blocks, a bench in the window that looks onto the pale glass of the Wall, and a bed of goosefoot at the foot of the north wall."
     drawback "The Wall is lit from within by midday, and the hut is told the hour by the blue on its floor and the rasp of any worm at work behind the ice."
