@@ -1662,12 +1662,8 @@ fn select_o1_actors(release_path: &Path) -> (Vec<u32>, u32) {
     for actor_index in 0..session.world.players.len() {
         let actor = serde_json::from_value(json!(actor_index as u32)).unwrap();
         let player = &session.world.players[actor_index];
-        let resting = player.activity.as_ref().is_some_and(|activity| matches!(
-            &activity.action,
-            a2_protocol::Action::Rest { .. } | a2_protocol::Action::RestToHeal { .. }
-        ));
         let safe = content.locations.get(player.body.location.index()).is_some_and(|location| location.safe);
-        if !resting || !safe {
+        if !safe {
             continue;
         }
         let now = session.now();
@@ -1683,15 +1679,16 @@ fn select_o1_actors(release_path: &Path) -> (Vec<u32>, u32) {
         }).unwrap();
         advance_o1_session(&mut session, now);
         let opportunity = session.opportunities().into_iter().find(|opportunity| opportunity.actor == actor)
-            .expect("taking control of a safe resting actor opens its ordinary decision slot");
+            .expect("taking control of a safe actor opens its ordinary decision slot");
         assert!(opportunity.encounter.is_none());
         assert!(opportunity.cutoff > now);
         cohorts.entry(opportunity.cutoff).or_default().push(actor.0);
     }
+    let cohort_sizes = cohorts.iter().map(|(cutoff, actors)| (cutoff.minute.0, actors.len())).collect::<Vec<_>>();
     let (cutoff, actors) = cohorts.into_iter()
         .filter(|(cutoff, actors)| cutoff.minute.0 >= 15 && actors.len() >= O1_ACTORS)
         .min_by_key(|(cutoff, _)| *cutoff)
-        .expect("seeded release has sixteen safe resting actors sharing a future cutoff");
+        .unwrap_or_else(|| panic!("seeded release has sixteen safe actors sharing a future cutoff; cohorts: {cohort_sizes:?}"));
     let actors = actors.into_iter().take(O1_ACTORS).collect::<Vec<_>>();
     (actors, cutoff.minute.0)
 }
