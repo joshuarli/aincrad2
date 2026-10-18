@@ -41,18 +41,6 @@ item "Peat Berry Cuttings" {
     sell-price 4
 }
 
-item "Bank Cabbage" {
-    rarity "common"
-    kind "ingredient"
-    buy-price 7
-    sell-price 1
-}
-
-ingredient "Bank Cabbage" {
-    group "greens"
-    from how="garden"
-}
-
 item "Peat Berry" {
     rarity "common"
     kind "ingredient"
@@ -76,6 +64,7 @@ crop "Bank Cabbage" {
     hardy #true
     thirst 3
     blight 4
+    stray "Wallow Cabbage" chance=120
 }
 
 crop "Peat Berry" {
