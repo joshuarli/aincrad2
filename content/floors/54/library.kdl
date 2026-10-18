@@ -12,7 +12,7 @@ book "Fall Timber and Hazel" {
     teaches "make-fall-timber-pole-spear"
     teaches "make-twisted-gut-bow"
     teaches "make-saw-bench-table"
-    teaches "make-hazel-pole-rod"
+    teaches "make-ledge-hazel-rod"
     min-proficiency 0
     from how="shop" id="cutters-fall-general"
     price 41190
@@ -26,7 +26,7 @@ item "Ore Steel and Horn" {
 }
 book "Ore Steel and Horn" {
     craft "smithing"
-    teaches "fit-ore-steel-fittings"
+    teaches "fit-pipe-shed-fittings"
     teaches "make-cutters-knife"
     teaches "make-chip-adze"
     teaches "make-gleaning-hook"

@@ -286,7 +286,7 @@ world {
         in-book "Fall Timber and Hazel"
     }
 
-    recipe "fit-ore-steel-fittings" {
+    recipe "fit-pipe-shed-fittings" {
         craft "smithing"
         station "forge"
         tier "uncommon"
@@ -464,23 +464,23 @@ world {
         in-book "Ore Steel and Horn"
     }
 
-    item "Hazel Pole Rod" {
+    item "Ledge Hazel Rod" {
         rarity "uncommon"
         kind "tool"
         buy-price 0
         sell-price 0
     }
 
-    tool "Hazel Pole Rod" {
+    tool "Ledge Hazel Rod" {
         kind "rod"
         grade-shift 0
     }
 
-    recipe "make-hazel-pole-rod" {
+    recipe "make-ledge-hazel-rod" {
         craft "carpentry"
         station "bench"
         tier "uncommon"
-        makes "Hazel Pole Rod" qty=1
+        makes "Ledge Hazel Rod" qty=1
         difficulty 640
         minutes 160
         fuel "wood" 614
