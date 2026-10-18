@@ -167,6 +167,20 @@ world {
         sell-price 0
     }
 
+    item "Hangmoss" {
+        rarity "common"
+        kind "material"
+        buy-price 40
+        sell-price 10
+    }
+
+    item "Shell Lime" {
+        rarity "common"
+        kind "material"
+        buy-price 60
+        sell-price 15
+    }
+
     item "Pomelo Draught" {
         rarity "common"
         kind "consumable"
@@ -198,6 +212,7 @@ world {
     dish "Limed Egg" {
         savour "dairy"
         price 9150
+        keeps #true
     }
 
     item "Loquat Wine" {
@@ -211,13 +226,13 @@ world {
         strength 220
     }
 
-    item "Cistern Water" {
+    item "Pomelo Water" {
         rarity "common"
         kind "drink"
         buy-price 820
         sell-price 205
     }
-    drink "Cistern Water" {
+    drink "Pomelo Water" {
         kind "soft"
         strength 0
     }

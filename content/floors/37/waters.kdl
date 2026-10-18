@@ -1,0 +1,267 @@
+pack "world"
+
+item "Floor Loach" {
+    rarity "poor"
+    kind "ingredient"
+    buy-price 256
+    sell-price 256
+}
+
+fish "Floor Loach" {
+}
+
+item "Floor Carp" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2063
+    sell-price 2063
+}
+
+fish "Floor Carp" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Tufa Sucker" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2280
+    sell-price 2280
+}
+
+fish "Tufa Sucker" {
+}
+
+item "Tufa Gudgeon" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2566
+    sell-price 2566
+}
+
+fish "Tufa Gudgeon" {
+}
+
+item "Sump Barbel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 8710
+    sell-price 8710
+}
+
+fish "Sump Barbel" {
+    raw-risk "violent-sickness" chance=400
+}
+
+item "The Shaft Carp" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 244300
+    sell-price 244300
+}
+
+fish "The Shaft Carp" {
+    named #true
+    strength 950
+    lore "Farrim says it rises only in the light of the one noon of the year, white and as long as a man, and that it is gone from the pool before the light is."
+}
+
+item "The Lime Sucker" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 244300
+    sell-price 244300
+}
+
+fish "The Lime Sucker" {
+    named #true
+    strength 950
+    lore "The lime-gatherers say it has lain under the South Fall so long that it is crusted with lime and looks like a stone, and that they have walked across it."
+}
+
+water "The Floor Pool" {
+    location "Farrim"
+    describe "The pool at the bottom of the Great Pit where the three falls land, black and still between runs, with lotus on its shallows and the ducks on its north shore. It is fished from the shore in a rest, when the water has stopped rising, and a throat that starts while a person stands on the flat of it brings the pool up a man's height."
+    stock-per-day 90
+    named-fish "The Shaft Carp"
+    catch "Floor Carp" weight=520 min-proficiency=0
+    catch "Floor Loach" weight=479 min-proficiency=350
+    catch "The Shaft Carp" weight=1 min-proficiency=950 from-hour=11 to-hour=13 weather="clear" bait="Bed Slug Bait"
+}
+
+water "The Tufa" {
+    location "Farrim"
+    describe "The white crust that the lime-water of the cliff foot and the spray of the South Fall have laid down in terraces and shelves under the fall, holding clear pools in steps. The sucker clings to the crust where the water runs and the gudgeon lies in the pools between, and the footing is slick with film."
+    stock-per-day 80
+    named-fish "The Lime Sucker"
+    catch "Tufa Sucker" weight=560 min-proficiency=0
+    catch "Tufa Gudgeon" weight=439 min-proficiency=400
+    catch "The Lime Sucker" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Tufa Film Bait"
+}
+
+water "The Sump" {
+    location "Sump Mouth"
+    describe "The black water under the arch in the foot of the south wall, where the Floor Pool goes under the rock, fished with a line let down through the mouth of the cave. The barbel is blind and white with feelers as long as its body, and the line is tended by touch."
+    stock-per-day 70
+    catch "Sump Barbel" weight=1000 min-proficiency=0
+}
+
+battle {
+    cue "shaft-carp-rises-pale-into-the-light"
+    status "work-the-shaft-carp-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shaft-carp-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shaft-carp-rises-pale-into-the-light" specificity=1
+        telegraph at=12 cue="shaft-carp-rises-pale-into-the-light" specificity=2
+        telegraph at=24 cue="shaft-carp-rises-pale-into-the-light" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shaft-carp-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shaft-carp-sounds-for-the-dark-of-the-pool"
+    status "work-the-shaft-carp-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shaft-carp-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shaft-carp-sounds-for-the-dark-of-the-pool" specificity=1
+        telegraph at=12 cue="shaft-carp-sounds-for-the-dark-of-the-pool" specificity=2
+        telegraph at=24 cue="shaft-carp-sounds-for-the-dark-of-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shaft-carp-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "shaft-carp-rolls-over-in-the-light"
+    status "work-the-shaft-carp-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-shaft-carp-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="shaft-carp-rolls-over-in-the-light" specificity=1
+        telegraph at=12 cue="shaft-carp-rolls-over-in-the-light" specificity=2
+        telegraph at=24 cue="shaft-carp-rolls-over-in-the-light" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-shaft-carp-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-shaft-carp" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-shaft-carp-phase-1"
+        ability "work-the-shaft-carp-phase-2"
+        ability "work-the-shaft-carp-phase-3"
+    }
+    work-bout "work-the-shaft-carp" kind="line" title="The Shaft Carp" worker="work-worker" challenge="work-the-shaft-carp" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Shaft Carp" {
+        grades 30 50 70 90
+        phase "the carp rising pale into the light" ability="work-the-shaft-carp-phase-1" response="work-give-line" cue="shaft-carp-rises-pale-into-the-light" mishap="work-the-shaft-carp-line-fouled"
+        phase "the carp sounding for the dark of the pool" ability="work-the-shaft-carp-phase-2" response="work-turn-the-fish" cue="shaft-carp-sounds-for-the-dark-of-the-pool" mishap="work-the-shaft-carp-line-snagged"
+        phase "the carp rolling over in the shaft" ability="work-the-shaft-carp-phase-3" response="work-strike" cue="shaft-carp-rolls-over-in-the-light" mishap="work-the-shaft-carp-hook-slipped"
+    }
+    cue "lime-sucker-shifts-the-crust-under-the-fall"
+    status "work-the-lime-sucker-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-sucker-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-sucker-shifts-the-crust-under-the-fall" specificity=1
+        telegraph at=12 cue="lime-sucker-shifts-the-crust-under-the-fall" specificity=2
+        telegraph at=24 cue="lime-sucker-shifts-the-crust-under-the-fall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-sucker-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lime-sucker-clamps-the-terrace"
+    status "work-the-lime-sucker-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-sucker-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-sucker-clamps-the-terrace" specificity=1
+        telegraph at=12 cue="lime-sucker-clamps-the-terrace" specificity=2
+        telegraph at=24 cue="lime-sucker-clamps-the-terrace" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-sucker-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "lime-sucker-lets-the-crust-go"
+    status "work-the-lime-sucker-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-lime-sucker-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="lime-sucker-lets-the-crust-go" specificity=1
+        telegraph at=12 cue="lime-sucker-lets-the-crust-go" specificity=2
+        telegraph at=24 cue="lime-sucker-lets-the-crust-go" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-lime-sucker-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-lime-sucker" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-lime-sucker-phase-1"
+        ability "work-the-lime-sucker-phase-2"
+        ability "work-the-lime-sucker-phase-3"
+    }
+    work-bout "work-the-lime-sucker" kind="line" title="The Lime Sucker" worker="work-worker" challenge="work-the-lime-sucker" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Lime Sucker" {
+        grades 30 50 70 90
+        phase "the crust shifting under the fall" ability="work-the-lime-sucker-phase-1" response="work-give-line" cue="lime-sucker-shifts-the-crust-under-the-fall" mishap="work-the-lime-sucker-line-fouled"
+        phase "the sucker clamping to the terrace" ability="work-the-lime-sucker-phase-2" response="work-turn-the-fish" cue="lime-sucker-clamps-the-terrace" mishap="work-the-lime-sucker-line-snagged"
+        phase "the crust letting go with a crack" ability="work-the-lime-sucker-phase-3" response="work-strike" cue="lime-sucker-lets-the-crust-go" mishap="work-the-lime-sucker-hook-slipped"
+    }
+}

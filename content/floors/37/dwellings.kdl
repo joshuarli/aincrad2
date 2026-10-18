@@ -32,6 +32,7 @@ dwelling "The Terrace House" {
     feature "kitchen"
     feature "bench"
     feature "curing-rack"
+    feature "garden"
     furnish-slots 6
     describe "A house of laid limestone washed with lime on the third terrace of the Breakdown, roofed with split bamboo laid hollow up and hollow down, with a kitchen against the dry wall that holds the terrace and a bench along the front where the taro beds below can be watched for apes; a rack of whitened stakes for drying fruit leans against the gable."
     drawback "The ducks go down the terraces in a line each morning and the line goes round the house, past every window, with a good deal of noise."
@@ -47,6 +48,7 @@ dwelling "The Shelf Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The longest house on the Dry Bench, built against the foot of the Roost Wall where the rock overhangs and the air stays warm and still, with a cellar cut into the clay under the hearth, a kitchen paved with white slab, a bench in the window that looks up the Shelves to the roost, and a yard walled in dry stone at the gable."
     drawback "The rain of dung that falls from the gallery when the roost stirs is swept off the roof by a boy paid by the house, and the sweeping begins before light."
