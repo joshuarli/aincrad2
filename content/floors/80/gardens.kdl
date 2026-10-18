@@ -1,0 +1,102 @@
+pack "world"
+
+plot "The Dung Bed House" {
+    dwelling "The Dung Bed House"
+    area 3
+    soil "sand"
+}
+
+plot "The Warm Sand Tube" {
+    dwelling "The Warm Sand Tube"
+    area 4
+    soil "sand"
+}
+
+plot "Kamapar allotment 1" {
+    location "Kamapar"
+    rent 6
+    area 2
+    soil "sand"
+}
+
+plot "Kamapar allotment 2" {
+    location "Kamapar"
+    rent 9
+    area 2
+    soil "sand"
+}
+
+plot "Kamapar allotment 3" {
+    location "Kamapar"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+plot "Paruka allotment 1" {
+    location "Paruka"
+    rent 6
+    area 2
+    soil "stony"
+}
+
+plot "Paruka allotment 2" {
+    location "Paruka"
+    rent 9
+    area 2
+    soil "stony"
+}
+
+item "Cone Tomato Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 7
+    sell-price 1
+}
+
+item "Pad Cutting" {
+    rarity "common"
+    kind "seed"
+    buy-price 9
+    sell-price 1
+}
+
+item "Young Pad" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Young Pad" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "dress"
+}
+
+crop "Cone Tomato" {
+    seed "Cone Tomato Seed"
+    days 70
+    yield 4
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=900
+    season "winter" yield=600
+    thirst 6
+    blight 5
+    stray "Beach Apple" chance=120
+}
+
+crop "Young Pad" {
+    seed "Pad Cutting"
+    days 90
+    yield 3
+    season "spring" yield=900
+    season "summer" yield=1000
+    season "autumn" yield=800
+    season "winter" yield=700
+    hardy #true
+    thirst 10
+    blight 3
+}

@@ -1,0 +1,177 @@
+world {
+    item "Runner Feather-Down" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 59745
+    }
+
+    item "Boom Bird Plume" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 61835
+    }
+
+    item "Strider Foot-Leather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 63925
+    }
+
+    item "Falcon Wing-Feather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 66015
+    }
+
+    item "Bat Knuckle-Leather" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 68105
+    }
+
+    item "Spider Thread-Hank" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 70195
+    }
+
+    item "Tuatara Crest-Skin" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 72285
+    }
+
+    item "Iguana Black Hide" {
+        rarity "common"
+        kind "material"
+        buy-price 0
+        sell-price 74375
+    }
+
+    item "Runner Shin-Bone" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 94680
+    }
+
+    item "Boom Bird Throat-Sinew" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 98156
+    }
+
+    item "Strider Beak-Horn" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 101632
+    }
+
+    item "Falcon Talon-Sheath" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 105108
+    }
+
+    item "Bat Walking-Claw" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 108584
+    }
+
+    item "Spider Leg-Joint" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 112060
+    }
+
+    item "Tuatara Tooth-Row" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 115536
+    }
+
+    item "Iguana Dewlap-Sinew" {
+        rarity "uncommon"
+        kind "material"
+        buy-price 0
+        sell-price 119012
+    }
+
+    item "Old Boomer's Sac" {
+        rarity "rare"
+        kind "key"
+        buy-price 0
+        sell-price 400050
+    }
+
+    item "The Lamp Mother's Spool" {
+        rarity "epic"
+        kind "key"
+        buy-price 0
+        sell-price 746739
+    }
+
+
+    item "Flax Gel Draught" {
+        rarity "common"
+        kind "consumable"
+        buy-price 147100
+        sell-price 49033
+    }
+    remedy "Flax Gel Draught" {
+        kind "quick-draught"
+        heals 2855
+    }
+
+    item "Potted Hen" {
+        rarity "common"
+        kind "food"
+        buy-price 63400
+        sell-price 15850
+    }
+    dish "Potted Hen" {
+        savour "fish"
+        price 63400
+        keeps #true
+    }
+
+    item "Pine-Tip Tea" {
+        rarity "common"
+        kind "drink"
+        buy-price 1500
+        sell-price 375
+    }
+    drink "Pine-Tip Tea" {
+        kind "soft"
+        strength 0
+    }
+
+    item "Currant Wine" {
+        rarity "common"
+        kind "drink"
+        buy-price 7900
+        sell-price 1975
+    }
+    drink "Currant Wine" {
+        kind "wine"
+        strength 140
+    }
+}
+
+battle {
+    item "flax-gel-draught" ability="drink-draught" mirrors-item="Flax Gel Draught"
+}

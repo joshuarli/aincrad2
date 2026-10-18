@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Sac for the Smith" {
+    location "Ruhtara"
+    needs "Old Boomer's Sac"
+    quantity 1
+    reward "Boom-Sac Mace"
+}

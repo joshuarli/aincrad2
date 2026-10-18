@@ -1,0 +1,1911 @@
+{
+  "part": "floor-81-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "ledge-fulmar",
+      "name": "Ledge Fulmar",
+      "plural": "Ledge Fulmars",
+      "floor": 81,
+      "zones": [
+        "the-turf",
+        "the-low-hall"
+      ],
+      "level": 90,
+      "role": "guardian",
+      "body": "bird",
+      "bulk": 160,
+      "attributes": {
+        "might": 11,
+        "agility": 9,
+        "endurance": 17,
+        "perception": 13,
+        "will": 12,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "ledge-fulmar-tube-bill",
+          "name": "tubed bill",
+          "type": "spit",
+          "power": 5,
+          "channel": "blunt",
+          "accuracy": 2,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "ledge-fulmar-cackling-spit",
+        "ledge-fulmar-oil-dribble"
+      ],
+      "behavior": {
+        "doctrine": "warden",
+        "boldness": 500,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Holds its ledge and strikes what comes within reach of it, spitting at the front fighter first; it does not advance, and it guards when hurt."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "ledge-fulmar-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "fulmar-tube-bill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 556000,
+      "col_max": 564000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey, tube-nosed bird the size of a gull and twice as heavy, sitting one egg on a shelf of white rock that is yellow with oil below. Nine sit to a ledge, and none of them leaves it.",
+      "tell": "A fulmar throwing its head back is about to spit, and the spit throws a fighter off his footing; the next bird of the ledge does the same. Nothing follows off the ledge: the smell of oil on the wind is the warning, and the cackle is the signal.",
+      "verbs": [
+        "spat at",
+        "spattered",
+        "threw oil at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "turf-puffin",
+      "name": "Turf Puffin",
+      "plural": "Turf Puffins",
+      "floor": 81,
+      "zones": [
+        "the-turf",
+        "the-low-hall"
+      ],
+      "level": 90,
+      "role": "pack-hunter",
+      "body": "bird",
+      "bulk": 70,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 13,
+        "perception": 12,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "turf-puffin-bill",
+          "name": "banded bill",
+          "type": "pecking-beak",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 90
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "turf-puffin-banded-bill-vice",
+        "turf-puffin-burrow-roof-drop"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "threat",
+        "notes": "Comes up together round the party's feet and goes for whoever is the greatest threat, with a bite that holds or a drop through the turf whenever one is ready, and a plain peck between."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "turf-puffin-pelt",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "puffin-bill-plate",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 558000,
+      "col_max": 568000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A pied, heavy-billed bird, black above and white below, with a deep bill banded red and grey, and orange feet, whose holes have undercut the lower Turf until it rings hollow. They come up out of the ground round a party's feet, several at once.",
+      "tell": "A ring of bleached droppings round dark holes and a hollow knock under the heel mean puffins close below. A bite that takes hold pins the fighter, and a leg through a burrow roof is off balance.",
+      "verbs": [
+        "pecked",
+        "bit",
+        "clamped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stack-gannet",
+      "name": "Stack Gannet",
+      "plural": "Stack Gannets",
+      "floor": 81,
+      "zones": [
+        "the-foot-shingle",
+        "the-low-hall"
+      ],
+      "level": 91,
+      "role": "ambusher",
+      "body": "bird",
+      "bulk": 90,
+      "attributes": {
+        "might": 12,
+        "agility": 16,
+        "endurance": 12,
+        "perception": 19,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stack-gannet-bill",
+          "name": "dagger bill",
+          "type": "loon-bill",
+          "power": 6,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 160
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "stack-gannet-folded-stoop",
+        "stack-gannet-shallow-dive"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 600,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Hangs off turning its head, then stoops with its heavy at the weakest fighter when it is ready and breaks off after a hit; it stabs plainly only after a quiet spell, and leaves when hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "head",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "gannet-breast-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "gannet-beak-horn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 562000,
+      "col_max": 572000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A white diving seabird with wings as wide as a man is tall, that fishes the lagoon of the floor below and nests on the stack tops. Over a party it hangs on the Wall's draught turning its head, until it has chosen one fighter.",
+      "tell": "A gannet hanging and turning its head is choosing; when its wings fold with a crack it is coming down beak first on that fighter, hard enough to crack armor. A stagger stops the stoop while it winds up, and the gannet breaks off after it strikes.",
+      "verbs": [
+        "stooped on",
+        "speared",
+        "dived onto"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "stack-skua",
+      "name": "Stack Skua",
+      "plural": "Stack Skuas",
+      "floor": 81,
+      "zones": [
+        "the-turf",
+        "the-foot-shingle",
+        "the-low-hall"
+      ],
+      "level": 91,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 110,
+      "attributes": {
+        "might": 13,
+        "agility": 17,
+        "endurance": 13,
+        "perception": 18,
+        "will": 10,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "stack-skua-wings",
+          "name": "pinions",
+          "type": "skua-wings",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 3,
+          "penetration": 50
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "stack-skua-wall-pass",
+        "stack-skua-second-pass"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 650,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "Works along the wall: a heavy pass at the weakest fighter whenever it is ready, a swing out afterwards, then another pass from the far side. A plain blow only after a quiet spell; it goes when hurt."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skua-wing-feather",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skua-hooked-bill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 560000,
+      "col_max": 570000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark, heavy skua that lives off the colonies' catch and nests on the flat's far end, working the face of the Wall from the low sun. Its shadow crosses the rock before it arrives.",
+      "tell": "The shadow sliding along the wall comes a round before the skua, and the Cry goes silent in the patch it crosses. It makes one heavy pass that can daze, breaks off, and comes again.",
+      "verbs": [
+        "swept past",
+        "struck at",
+        "raked"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wall-guillemot",
+      "name": "Wall Guillemot",
+      "plural": "Wall Guillemots",
+      "floor": 81,
+      "zones": [
+        "the-foot-shingle",
+        "the-low-hall"
+      ],
+      "level": 90,
+      "role": "pack-hunter",
+      "body": "bird",
+      "bulk": 80,
+      "attributes": {
+        "might": 9,
+        "agility": 14,
+        "endurance": 12,
+        "perception": 14,
+        "will": 9,
+        "experience": 20
+      },
+      "natural_weapons": [
+        {
+          "id": "wall-guillemot-bill",
+          "name": "pointed bill",
+          "type": "grebe-bills",
+          "power": 5,
+          "channel": "pierce",
+          "accuracy": 3,
+          "penetration": 130
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "wall-guillemot-row-stab",
+        "wall-guillemot-shouldered-shove"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 500,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Fights as a row, stabbing the nearest fighter; it shoves with its heavy only when it is alone or cornered, and flees as soon as one of its row falls or when it is hurt."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "guillemot-breast-skin",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "guillemot-dagger-bill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 554000,
+      "col_max": 562000,
+      "world": {
+        "hp": 4320,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A black-and-white seabird that sits shoulder to shoulder with its row on the bare lower faces of the Wall, each on one pear-shaped egg laid on stone, and whose fathers walk the Foot below. The row fights from the ledge it holds.",
+      "tell": "The row leans in together before it stabs. A guillemot shoves only when it is alone or cornered, and the whole row breaks off as soon as one of them is down.",
+      "verbs": [
+        "stabbed",
+        "jabbed",
+        "pricked"
+      ]
+    },
+    {
+      "card": "move",
+      "id": "ledge-fulmar-cackling-spit",
+      "name": "cackling spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-fulmar-head-thrown-back",
+          "looks_like": "the head thrown back with the bill tubes open",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "ledge-fulmar-cackle-taken-up-along-the-ledge",
+          "looks_like": "a cackle taken up along the whole ledge",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a rope of oil at",
+        "soaked",
+        "spattered"
+      ],
+      "description": "The bird throws back its head, cackles and spits a rope of oil at the front fighter, and the next bird along the ledge takes up the cackle."
+    },
+    {
+      "card": "move",
+      "id": "ledge-fulmar-oil-dribble",
+      "name": "oil dribble",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "ledge-fulmar-head-thrown-back",
+          "looks_like": "the head thrown back with the bill tubes open",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "ledge-fulmar-cackling-spit",
+      "verbs": [
+        "dribbled oil on",
+        "spat at",
+        "spattered"
+      ],
+      "description": "A shorter dribble of oil from the same thrown-back head."
+    },
+    {
+      "card": "move",
+      "id": "turf-puffin-banded-bill-vice",
+      "name": "bill vice",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 20,
+      "active": 3,
+      "recovery": 32,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turf-puffin-hollow-knock-under-the-heel",
+          "looks_like": "a hollow knock under the heel",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "turf-puffin-banded-bill-at-the-ankle",
+          "looks_like": "a banded bill opening at the ankle",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "bit through",
+        "clamped on",
+        "took hold of"
+      ],
+      "description": "A puffin comes up at the ankle and shuts its banded bill on it like a vice, and will not let go until it is prised off."
+    },
+    {
+      "card": "move",
+      "id": "turf-puffin-burrow-roof-drop",
+      "name": "burrow roof drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 13,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turf-puffin-hollow-knock-under-the-heel",
+          "looks_like": "a hollow knock under the heel",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "turf-puffin-turf-sagging-round-a-hole",
+          "looks_like": "the turf sagging round a dark hole",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "dropped through the turf under",
+        "came up under",
+        "knocked the legs from under"
+      ],
+      "description": "The turf over a burrow gives way under a heel, and the puffins below come up through it round the leg that has gone in."
+    },
+    {
+      "card": "move",
+      "id": "stack-gannet-folded-stoop",
+      "name": "folded stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 34,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 240,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stack-gannet-head-turning-over-one-fighter",
+          "looks_like": "the white head turning over one fighter",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "stack-gannet-wings-folding-with-a-crack",
+          "looks_like": "the wings folding with a crack like a wet sheet shaken",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "speared",
+        "came down beak first on"
+      ],
+      "description": "The gannet folds its wings with a crack and comes down beak first out of sight on the fighter it chose, hard enough to crack what it lands on."
+    },
+    {
+      "card": "move",
+      "id": "stack-gannet-shallow-dive",
+      "name": "shallow dive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stack-gannet-head-turning-over-one-fighter",
+          "looks_like": "the white head turning over one fighter",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "stack-gannet-folded-stoop",
+      "verbs": [
+        "dived at",
+        "stabbed at",
+        "raked with the bill"
+      ],
+      "description": "A shallow dive at the same fighter, with the dagger bill, that rises again at once."
+    },
+    {
+      "card": "move",
+      "id": "stack-skua-wall-pass",
+      "name": "wall pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 15,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stack-skua-shadow-sliding-along-the-wall",
+          "looks_like": "a dark shadow sliding along the face of the wall",
+          "specificity": 2
+        },
+        {
+          "at": 16,
+          "cue": "stack-skua-cry-gone-silent-in-a-patch",
+          "looks_like": "the Cry gone silent in a patch of the wall",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "swept along the wall at",
+        "struck at the head of",
+        "drove past the head of"
+      ],
+      "description": "The skua comes along the face of the Wall out of the low sun and makes one heavy pass at a fighter's head, and swings out again."
+    },
+    {
+      "card": "move",
+      "id": "stack-skua-second-pass",
+      "name": "far-side pass",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "stack-skua-shadow-sliding-along-the-wall",
+          "looks_like": "a dark shadow sliding along the face of the wall",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "stack-skua-wall-pass",
+      "verbs": [
+        "came again at",
+        "clipped",
+        "buffeted"
+      ],
+      "description": "A lighter pass from the other side, with the same shadow ahead of it."
+    },
+    {
+      "card": "move",
+      "id": "wall-guillemot-row-stab",
+      "name": "row stab",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 8,
+      "cooldown": 90,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-guillemot-row-leaning-in",
+          "looks_like": "the whole row leaning in on the shelf",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "wall-guillemot-shouldered-shove",
+      "verbs": [
+        "stabbed at",
+        "jabbed",
+        "pricked"
+      ],
+      "description": "A quick stab with the pointed bill from a row that leans in as one."
+    },
+    {
+      "card": "move",
+      "id": "wall-guillemot-shouldered-shove",
+      "name": "shouldered shove",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2400,
+      "accuracy": 1,
+      "startup": 22,
+      "active": 3,
+      "recovery": 34,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "push",
+          "bands": 1
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wall-guillemot-row-leaning-in",
+          "looks_like": "the whole row leaning in on the shelf",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "wall-guillemot-shoulders-squaring",
+          "looks_like": "the shoulders squaring up shoulder to shoulder",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shouldered",
+        "shoved off the footing of",
+        "drove back"
+      ],
+      "description": "The bird drives its shoulder into a fighter who has cornered it, with the weight of the row behind it, and thrusts him back a step."
+    },
+    {
+      "card": "move",
+      "id": "heavy-gull-glide-fall",
+      "name": "glide fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heavy-gull-shadow-of-spread-wings-on-the-foot",
+          "looks_like": "the shadow of spread wings crossing the Foot",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "heavy-gull-wings-cupping-the-air-over-the-edge",
+          "looks_like": "the wings cupped over the edge of the spire",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came down on",
+        "fell on",
+        "landed with its whole weight on"
+      ],
+      "description": "The gull comes down off the spire with its wings spread and lands with the fall of its whole weight on its feet on whoever stands below."
+    },
+    {
+      "card": "move",
+      "id": "heavy-gull-wing-clout",
+      "name": "wing clout",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 1,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heavy-gull-shadow-of-spread-wings-on-the-foot",
+          "looks_like": "the shadow of spread wings crossing the Foot",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "heavy-gull-glide-fall",
+      "verbs": [
+        "clouted",
+        "buffeted",
+        "swept aside"
+      ],
+      "description": "A clout of the spread wing at the foot of the spire, from the same shadow."
+    },
+    {
+      "card": "move",
+      "id": "heavy-gull-hammering-beak",
+      "name": "hammering beak",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heavy-gull-head-drawn-back-along-the-ledge",
+          "looks_like": "the head drawn back along the ledge",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "heavy-gull-beak-raised-over-a-fighter",
+          "looks_like": "the great beak raised over a fighter",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "brought the beak down on",
+        "struck the head of"
+      ],
+      "description": "On the shelf the gull walks up to a fighter and brings its great beak down on him like a hammer."
+    },
+    {
+      "card": "move",
+      "id": "heavy-gull-ledge-peck",
+      "name": "ledge peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 10,
+      "active": 2,
+      "recovery": 20,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heavy-gull-head-drawn-back-along-the-ledge",
+          "looks_like": "the head drawn back along the ledge",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "heavy-gull-hammering-beak",
+      "verbs": [
+        "pecked",
+        "stabbed at",
+        "tore at"
+      ],
+      "description": "A short peck of the great beak in passing, struck from the same drawn-back head."
+    },
+    {
+      "card": "move",
+      "id": "heavy-gull-grounded-fall",
+      "name": "grounded fall",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "heavy-gull-shadow-of-spread-wings-on-the-foot",
+          "looks_like": "the shadow of spread wings crossing the Foot",
+          "specificity": 2
+        },
+        {
+          "at": 18,
+          "cue": "heavy-gull-wings-cupping-the-air-over-the-edge",
+          "looks_like": "the wings cupped over the edge of the spire",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "heavy-gull-glide-fall",
+      "verbs": [
+        "fell straight down on",
+        "dropped on",
+        "came down on"
+      ],
+      "description": "A fall straight down from the spire onto the ground beneath it, as the old story has the grounded bird make it."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-width-spit",
+      "name": "width spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "looks_like": "the neck drawing back over the egg",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "looks_like": "the bill tubes lifting toward the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat across",
+        "soaked the whole raid with",
+        "drenched"
+      ],
+      "description": "She spits the width of the Landing from where she sits, at the whole raid, and the oil runs to the lip."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-oil-gob",
+      "name": "oil gob",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 1,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 17,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "looks_like": "the neck drawing back over the egg",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "looks_like": "the bill tubes lifting toward the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a gob of oil at",
+        "smothered",
+        "soaked"
+      ],
+      "description": "A slow gob of oil flung at the front fighter, and the stone under him goes the way of the spit."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-spit-dribble",
+      "name": "spit dribble",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 9,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "looks_like": "the neck drawing back over the egg",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "the-old-fulmar-oil-gob",
+      "verbs": [
+        "dribbled oil on",
+        "spat at",
+        "spattered"
+      ],
+      "description": "A thin string of oil let fall from the same neck, short of a full spit."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-egg-guard-spit",
+      "name": "egg guard spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 16,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 140,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-wings-settling-over-the-egg",
+          "looks_like": "the wings settling down over the egg",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-old-fulmar-bill-turning-to-the-nearest",
+          "looks_like": "the bill turning to the fighter nearest the egg",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat at",
+        "drenched",
+        "soaked"
+      ],
+      "description": "Sitting tight, she spits at whoever stands nearest the egg."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-tight-peck",
+      "name": "tight peck",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 100,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-wings-settling-over-the-egg",
+          "looks_like": "the wings settling down over the egg",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "the-old-fulmar-egg-guard-spit",
+      "verbs": [
+        "pecked",
+        "stabbed at",
+        "jabbed"
+      ],
+      "description": "A peck from the sitting bird, at whatever comes within her neck's length."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-colony-spit",
+      "name": "colony spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "looks_like": "the fed birds' heads lifting along the lip",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "looks_like": "the bill tubes lifting toward the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat across",
+        "drenched the whole raid with",
+        "soaked"
+      ],
+      "description": "The birds that feed her spit with her across the Landing, and the oil comes at the whole raid."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-crop-spit",
+      "name": "crop spit",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 1,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 400,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "looks_like": "the fed birds' heads lifting along the lip",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "the-old-fulmar-bill-turning-to-the-nearest",
+          "looks_like": "the bill turning to the fighter nearest the egg",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "spat a whole crop at",
+        "smothered",
+        "drenched"
+      ],
+      "description": "She brings up the crop the colony has fed her and spits it at the front fighter."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-bill-hammer",
+      "name": "bill hammer",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 1,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 70,
+          "on_self": false,
+          "chance": 350
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "looks_like": "the fed birds' heads lifting along the lip",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "the-old-fulmar-crop-spit",
+      "verbs": [
+        "hammered",
+        "struck with the bill",
+        "clouted"
+      ],
+      "description": "A blow of the heavy bill from the sitting bird."
+    },
+    {
+      "card": "move",
+      "id": "the-old-fulmar-lamp-oil-flare",
+      "name": "lamp oil flare",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "fire",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": false,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "burning",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "looks_like": "the neck drawing back over the egg",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "looks_like": "the bill tubes lifting toward the lip",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "the-old-fulmar-width-spit",
+      "verbs": [
+        "set alight",
+        "burned across",
+        "flared over"
+      ],
+      "description": "A spit across the whole Landing that the old story says takes fire from a thrown torch under the raid."
+    },
+    {
+      "card": "boss",
+      "id": "the-heavy-gull",
+      "title": "The Heavy Gull",
+      "floor": 81,
+      "room": "the-foot-shingle",
+      "creature": {
+        "id": "the-heavy-gull",
+        "name": "The Heavy Gull",
+        "plural": "Heavy Gulls",
+        "floor": 81,
+        "zones": [
+          "the-foot-shingle"
+        ],
+        "level": 90,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 3200,
+        "attributes": {
+          "might": 19,
+          "agility": 11,
+          "endurance": 18,
+          "perception": 15,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-heavy-gull-beak",
+            "name": "great beak",
+            "type": "beak",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 220
+          },
+          {
+            "id": "the-heavy-gull-wing",
+            "name": "spread wing",
+            "type": "wing",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 40
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 2,
+          "fire": 0
+        },
+        "moves": [
+          "heavy-gull-glide-fall",
+          "heavy-gull-wing-clout",
+          "heavy-gull-hammering-beak",
+          "heavy-gull-ledge-peck",
+          "heavy-gull-grounded-fall"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Holds the shelf at the foot of the third spire, coming down off the spire on whoever stands below while it can, and walking the shelf and hammering when it is hurt."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "left-wing",
+            "drop": "heavy-gull-s-flight-feather",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15120,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A great black-backed gull as tall as a man at the head, too heavy to rise from the ground, living on the highest spire of the Third Stack. It has taken lambs and chicks for as long as the Stacks have had them.",
+        "tell": "The shadow of its spread wings crosses the Foot a count before it lands, and the fall comes down on whoever stands under it. The story that a bird that cannot rise cannot come down on a party is only a story: the fall under the spire is the same fall. Hurt, it walks the shelf and hammers with its beak, and the left wing is the part that yields the key.",
+        "verbs": [
+          "came down on",
+          "hammered",
+          "clouted"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Glide",
+          "moves": [
+            "heavy-gull-glide-fall",
+            "heavy-gull-wing-clout"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Stands on the highest spire of the Third Stack and comes down onto whoever stands below with the fall of its whole weight when the fall is ready, clouting with a wing between."
+        },
+        {
+          "below": 450,
+          "pattern": "On the Shelf",
+          "moves": [
+            "heavy-gull-hammering-beak",
+            "heavy-gull-ledge-peck"
+          ],
+          "adds": {
+            "monster": "stack-skua",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Walks the shelf at the foot of the spire and hammers with its beak, pecking between, while two Stack Skuas come along the wall to what is being killed on the shelf."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Grounded Wing",
+        "moves": [
+          "heavy-gull-grounded-fall"
+        ]
+      },
+      "reward": "gull-flight-feather-mantle",
+      "recommended_party": 8,
+      "recommended_level": 91
+    },
+    {
+      "card": "boss",
+      "id": "the-old-fulmar",
+      "title": "The Old Fulmar",
+      "floor": 81,
+      "room": "the-landing",
+      "creature": {
+        "id": "the-old-fulmar",
+        "name": "The Old Fulmar",
+        "plural": "Old Fulmars",
+        "floor": 81,
+        "zones": [
+          "the-landing"
+        ],
+        "level": 91,
+        "role": "field-boss",
+        "body": "bird",
+        "bulk": 11000,
+        "attributes": {
+          "might": 17,
+          "agility": 5,
+          "endurance": 20,
+          "perception": 14,
+          "will": 19,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-old-fulmar-tube-bill",
+            "name": "tubed bill",
+            "type": "spit",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 2,
+            "penetration": 0
+          },
+          {
+            "id": "the-old-fulmar-bill",
+            "name": "heavy bill",
+            "type": "beak",
+            "power": 8,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 60
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 3,
+          "fire": 0
+        },
+        "moves": [
+          "the-old-fulmar-width-spit",
+          "the-old-fulmar-oil-gob",
+          "the-old-fulmar-spit-dribble",
+          "the-old-fulmar-egg-guard-spit",
+          "the-old-fulmar-tight-peck",
+          "the-old-fulmar-colony-spit",
+          "the-old-fulmar-crop-spit",
+          "the-old-fulmar-bill-hammer",
+          "the-old-fulmar-lamp-oil-flare"
+        ],
+        "behavior": {
+          "doctrine": "warden",
+          "boldness": 650,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Sits on her egg at the top of the Landing and never leaves it, spitting across the whole width at the raid, then at whoever stands nearest the egg, and last with the birds that feed her spitting beside her."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "old-fulmar-s-bill-tube",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 39312,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest fulmar of the Stack, the size of a ram and too heavy to leave her ledge, sitting on one egg on the Landing at the top of the tower, where the stair comes out on white stone slick with oil to the lip. Nothing she does is quick, and the Landing is narrow.",
+        "tell": "She spits the width of the Landing at the whole raid from where she sits, and the oil runs to the lip; sitting tight she spits at whoever stands nearest the egg, and a raid that goes for the egg draws all the spit. The story that a torch thrown on the oil is the raid's weapon is only a story: the spit that looks like it is the same spit. The key is taken from a broken head.",
+        "verbs": [
+          "spat at",
+          "drenched",
+          "soaked"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "Across the Ledge",
+          "moves": [
+            "the-old-fulmar-width-spit",
+            "the-old-fulmar-oil-gob",
+            "the-old-fulmar-spit-dribble"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits on the egg and spits the width of the Landing at the whole raid when the spit is ready, flinging a gob at the front fighter and dribbling between."
+        },
+        {
+          "below": 640,
+          "pattern": "On the Egg",
+          "moves": [
+            "the-old-fulmar-egg-guard-spit",
+            "the-old-fulmar-tight-peck"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Sits tight over the egg and spits only at whoever stands nearest it, pecking at what comes near between."
+        },
+        {
+          "below": 300,
+          "pattern": "Fed at Her Feet",
+          "moves": [
+            "the-old-fulmar-colony-spit",
+            "the-old-fulmar-crop-spit",
+            "the-old-fulmar-bill-hammer"
+          ],
+          "adds": {
+            "monster": "ledge-fulmar",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Is fed by her mate and the birds that fledged from her egg, who drop a cropful at her feet and spit along the lip beside her; she spits the whole width again and spits her crop at the front fighter."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Lamp Oil",
+        "moves": [
+          "the-old-fulmar-lamp-oil-flare"
+        ]
+      },
+      "reward": "peg-setters-pick",
+      "recommended_party": 20,
+      "recommended_level": 91
+    },
+    {
+      "card": "armor",
+      "id": "gull-flight-feather-mantle",
+      "name": "Gull Flight-Feather Mantle",
+      "floor": 81,
+      "rarity": "rare",
+      "slot": "cloak",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 10,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 441000,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-heavy-gull"
+        }
+      ],
+      "flavor": "A mantle of gannet-neck skin faced with the long black flight feathers of the Heavy Gull, laid over each other like slates and sewn on a quilt of down, that sheds a blow the way the wing shed the rain of the Ribbon."
+    }
+  ]
+}

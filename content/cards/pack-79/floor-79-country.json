@@ -1,0 +1,399 @@
+{
+ "part": "floor-79-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "the-berry-belt",
+   "name": "The Berry Belt",
+   "floor": 79,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 89,
+   "level_max": 90,
+   "description": "The rim of the floor, a belt of wind-bent Cliff Berry trees behind the broadest of them, the Cliff Tree, with the Fall at the north end and a turf that is red in the month the fruit drops. The first light comes in level under the roof and gilds the spray; at that hour the booming has stopped and the one sound is the water going over the Lip.",
+   "connects": [
+    {
+     "to": "ruhtara",
+     "minutes": 15
+    },
+    {
+     "to": "the-old-ground",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "fern-runner",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 40
+    },
+    {
+     "monster": "floor-bat",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "gaunt-strider",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-fern-flats",
+   "name": "The Fern Flats",
+   "floor": 79,
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 89,
+   "level_max": 90,
+   "description": "The middle of the floor, tree fern with the dead fronds hanging to the ground in a brown skirt and fruiting pines forty paces high going up into the cloud. There is no undergrowth, every green shoot below the height of a bird's neck being eaten, and the only roads are the bare tracks the birds have beaten from the fruiting trees to the bowls and the water.",
+   "connects": [
+    {
+     "to": "ruhtara",
+     "minutes": 25
+    },
+    {
+     "to": "the-old-ground",
+     "minutes": 45
+    },
+    {
+     "to": "the-star-mouths",
+     "minutes": 180
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "fern-runner",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "gaunt-strider",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "fern-falcon",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "fern-tuatara",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-old-ground",
+   "name": "The Old Ground",
+   "floor": 79,
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 89,
+   "level_max": 90,
+   "description": "A ring of forty bowls scraped in the moss to bare earth, each a pace and a half across and as deep as a man's knee, around the Wide Bowl, which has been scraped deeper every year. At the south end of the ring a slab as high as a man leaning over stands with a faint charcoal figure under its lip, where the rain does not reach.",
+   "connects": [
+    {
+     "to": "the-berry-belt",
+     "minutes": 20
+    },
+    {
+     "to": "the-fern-flats",
+     "minutes": 45
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "boom-bird",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 45
+    },
+    {
+     "monster": "gaunt-strider",
+     "count_min": 2,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "fern-runner",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-star-mouths",
+   "name": "The Star Mouths",
+   "floor": 79,
+   "kind": "cave",
+   "safe": false,
+   "hidden": false,
+   "level_min": 89,
+   "level_max": 90,
+   "description": "The small cave mouths on the flank of the Rise, a dozen to the hillside, where pale beads hang in the dark of each opening in a slow beat. The roots of the tallest pines of the floor lie over the rock in a net, worn smooth where feet cross them, and the cloud comes down into the trunks so that a person sees thirty paces.",
+   "connects": [
+    {
+     "to": "the-fern-flats",
+     "minutes": 180
+    },
+    {
+     "to": "the-root-colonnade",
+     "minutes": 10
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "glow-spider",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 55
+    },
+    {
+     "monster": "floor-bat",
+     "count_min": 3,
+     "count_max": 4,
+     "weight": 45
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "the-lamp-dome",
+   "name": "The Lamp Dome",
+   "floor": 79,
+   "kind": "boss-room",
+   "safe": false,
+   "hidden": false,
+   "level_min": 90,
+   "level_max": 90,
+   "description": "The domed cavern at the head of the Root Cave, under the roof stone, where the spring wells into a warm pool and the midges breed over it in millions. The ceiling hangs with lit threads like a sky, and black glass threads lie in the corners of the stair that comes up into it.",
+   "connects": [],
+   "encounters": [],
+   "encounters_per_hour": 0,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "crossbar-stop-spear",
+   "name": "Crossbar Stop-Spear",
+   "type": "spear",
+   "floor": 79,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 1,
+   "penetration": 160,
+   "durability": 360,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 306000,
+   "sell_price": 102000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-smith"
+    }
+   ],
+   "flavor": "A spear with a crossbar lashed behind the head, so that a bird kicking at the shaft cannot walk up it. The head is black-sand steel that came up the stair as a bar, and the shaft is straight stalk pine, light and split from the bole."
+  },
+  {
+   "card": "weapon",
+   "id": "noose-bird-pole",
+   "name": "Noose Bird-Pole",
+   "type": "staff",
+   "floor": 79,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 2,
+   "penetration": 70,
+   "durability": 358,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 313500,
+   "sell_price": 104500,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-smith"
+    }
+   ],
+   "flavor": "A pole of stalk pine as long as the man who carries it, with a noose of twisted flax run through a ring at the head, for dropping over the head of a bird asleep in its bowl at noon from the side. The butt is shod and the noose is greased with bird fat so that it runs."
+  },
+  {
+   "card": "weapon",
+   "id": "plucking-shed-skinning-knife",
+   "name": "Plucking-Shed Skinning Knife",
+   "type": "knife",
+   "floor": 79,
+   "rarity": "common",
+   "power": 11,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 170,
+   "durability": 352,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 321000,
+   "sell_price": 107000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-smith"
+    }
+   ],
+   "flavor": "A short skinning knife with a blade of black-sand steel, the dearest piece of iron in most huts and handed down in a household, kept sharp on the stones of the Plucking Shed's trough. The grip is wrapped in flax cord and greased."
+  },
+  {
+   "card": "weapon",
+   "id": "stalk-pine-hand-axe",
+   "name": "Stalk-Pine Hand-Axe",
+   "type": "hand-axe",
+   "floor": 79,
+   "rarity": "common",
+   "power": 11,
+   "channel": "slash",
+   "accuracy": 1,
+   "penetration": 130,
+   "durability": 360,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 330000,
+   "sell_price": 110000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-smith"
+    }
+   ],
+   "flavor": "A hand-axe with a head of black-sand steel set in a haft of stalk pine, the light straight wood that is cut and split for hut and hearth, of a weight to be carried all day among the ferns. A thong through the butt hangs it from the belt."
+  },
+  {
+   "card": "weapon",
+   "id": "stalk-pine-club",
+   "name": "Stalk-Pine Club",
+   "type": "mace",
+   "floor": 79,
+   "rarity": "common",
+   "power": 11,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 140,
+   "durability": 372,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 342000,
+   "sell_price": 114000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-smith"
+    }
+   ],
+   "flavor": "A club of stalk pine with the head left thick, the mace of the hamlet, for the blow that a spear cannot give to a bird already down. It is rot-proof, and the grain runs the whole length."
+  },
+  {
+   "card": "weapon",
+   "id": "lit-bead-rapier",
+   "name": "Lit-Bead Rapier",
+   "type": "rapier",
+   "floor": 79,
+   "rarity": "rare",
+   "power": 12,
+   "channel": "pierce",
+   "accuracy": 3,
+   "penetration": 320,
+   "durability": 372,
+   "encumbrance": 3,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 700000,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "the-lamp-mother"
+    }
+   ],
+   "flavor": "A needle of black-sand steel drawn out long and fine, with a pale bead set in the pommel from the Lamp Mother's own threads that holds a faint green light in the dark. It goes in at a point and does not turn."
+  },
+  {
+   "card": "armor",
+   "id": "smoked-shank-sleeves",
+   "name": "Smoked Shank Sleeves",
+   "floor": 79,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 800,
+   "encumbrance": 4,
+   "durability": 400,
+   "buy_price": 1062000,
+   "sell_price": 354000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-armorer"
+    }
+   ],
+   "flavor": "Sleeves of the scaled shank of the Fern Runner, dressed with bird fat and smoked over a fire of pine chips until the scale lies flat, and laced to a quilt of flax and grey wool at the shoulder. They turn a bird's heel and rattle a little."
+  },
+  {
+   "card": "armor",
+   "id": "fat-dressed-shank-gaiters",
+   "name": "Fat-Dressed Shank Gaiters",
+   "floor": 79,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 5,
+    "fire": 1
+   },
+   "coverage": 790,
+   "encumbrance": 4,
+   "durability": 395,
+   "buy_price": 1134000,
+   "sell_price": 378000,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "ruhtara-armorer"
+    }
+   ],
+   "flavor": "Gaiters of runner shank leather, scales out, rubbed with fat from the Render House until they are supple and sealed with a coat of it against the wet. They lace up the outside of the leg to the knee and are worn under the cloak."
+  }
+ ]
+}

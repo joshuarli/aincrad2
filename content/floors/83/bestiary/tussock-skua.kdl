@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Tussock Skua. A dark heavy bird that nests in pairs on a pedestal of the tussock and has found it need not fight what it can walk off its ground. It drops a wing, drags it and hobbles.
+
+world {
+    monster "Tussock Skua" {
+        level 91
+        col-min 632000
+        col-max 648000
+        drop "Skua Wing-Down" chance=600 quantity=1
+        drop "Skua Hook-Bill" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "tussock-skua-wing-dragged-an-inch-above-the-stones"
+    cue "tussock-skua-hobble-away-from-the-party"
+    cue "tussock-skua-second-bird-rising-behind"
+    cue "tussock-skua-hooked-bill-dropping"
+
+    // The skua drops a wing and hobbles across the stones, and the fighter who watches it and goes after it lets his guard slip and loses his aim.
+    ability "tussock-skua-dragged-wing" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "shaken" ticks=80
+            }
+        }
+        telegraph at=0 cue="tussock-skua-wing-dragged-an-inch-above-the-stones" specificity=1
+        telegraph at=8 cue="tussock-skua-hobble-away-from-the-party" specificity=2
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // The skua's mate rises from the far side of the fighter who followed the lure and drops on his head with its hooked bill.
+    ability "tussock-skua-mate-comes-in" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=18 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=20
+            }
+        }
+        telegraph at=0 cue="tussock-skua-second-bird-rising-behind" specificity=2
+        telegraph at=10 cue="tussock-skua-hooked-bill-dropping" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "tussock-skua-wings" slot="jaws" natural=#true {
+        weapon family="skua-wings" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "tussock-skua-dragged-wing"
+        grants "tussock-skua-mate-comes-in"
+    }
+
+    equipment "tussock-skua-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+        }
+    }
+
+    // A wing dragged an inch above the stones is a lure: the fighter who watches it has his guard and aim shaken, and the skua's mate drops on him from the far side. The quill is taken from a broken wing.
+    species "tussock-skua" body="bird" doctrine="opportunist" bulk=70 tags="bird skirmisher" mirrors-monster="Tussock Skua" {
+        attribute "might" 11
+        attribute "agility" 18
+        attribute "endurance" 11
+        attribute "perception" 18
+        attribute "experience" 18
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tussock-skua-wings"
+        natural "tussock-skua-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tussock-skua-wing-dragged-an-inch-above-the-stones" "a wing dragged an inch above the stones"
+    term "cue" "tussock-skua-hobble-away-from-the-party" "the bird hobbling off away from its mound"
+    term "cue" "tussock-skua-second-bird-rising-behind" "a second dark bird rising on the far side"
+    term "cue" "tussock-skua-hooked-bill-dropping" "a hooked bill dropping on the head"
+    term "ability" "tussock-skua-dragged-wing" "dragged wing"
+    term "ability" "tussock-skua-mate-comes-in" "mate comes in"
+    term "equipment" "tussock-skua-wings" "wings and hooked bill"
+    term "species" "tussock-skua" "tussock skua" plural="tussock skuas"
+}

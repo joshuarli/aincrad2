@@ -449,3 +449,30 @@ single line of wear. Whoever drove it went on across the Turf in the morning and
   80, the skin falls at the rim, the feathers fall from it, the tower shows a skin, dry grass and a warm draught, the
   day is the leap and the trace is the ring.
 
+- **Against the built floor.** The ladder asks five ordinary creatures, two open zones and a boss room; the book gives
+  four creatures and names more places, so the content differs in these ways.
+  - The fifth creature is the **Wall Guillemot**, taken from the book's food web: the row that sits on the lower faces
+    of the Wall. It fights as a row of the `herd` doctrine with the stock `grebe-bills`, and flees as one when a bird
+    of it falls. The chicks and the Storm Petrel stay eaten from and not fought.
+  - The open zones are **The Turf** (the Turf, its lip and the ledges under it, the Fowler's Ledge, the Tarn behind
+    Ropehead, the Cut, the Old Stores and the clean ledge as hidden rooms) and **The Foot Shingle** (the Foot, the
+    lower faces of the Wall, the Foot Pools and the shelf at the third spire's foot). The First Stack is the
+    labyrinth, entered from the Foot, and **The Landing** is the boss room. The Notch, the Pegs and the Haul are
+    places inside these, not zones.
+  - The stair from 80 reaches Ropehead by an edge of thirty minutes from the Nesting Bowl, since a stair edge ends
+    at a settlement; the book puts its head at the Foot.
+  - The Ledge Fulmar's spit applies `off-balance`, not `slipping`: `slipping` is a parry stance in the engine.
+    Cards cannot set the `oil` zone state, so neither the ledge nor the Landing is oil and no flame catches on
+    either. The Old Fulmar's false story is a spit that applies `burning` and is in no phase.
+  - The Stack Gannet's step off the line, its miss and its daze cannot be said: its stoop is a slow heavy that a
+    stagger stops and that cracks armor, and it breaks off after any hit. The Stack Skua's shadow is its tell and
+    nothing in the engine lets a shield meet it.
+  - The Heavy Gull's second phase is named **On the Shelf**, since floor 77 took On the Ledge, and it brings two
+    Stack Skuas to the kill. The Old Fulmar has the three phases a floor boss has: Across the Ledge, On the Egg and
+    **Fed at Her Feet**, in which two Ledge Fulmars come to spit beside her, as the book has her mate and the birds
+    that fledged from her egg feed her. The keys come from the Gull's broken left wing and the Old Fulmar's broken
+    head, and the content says nothing of what breaking either does to the fight.
+  - The Cut is **The Ribbon Cut**, since floor 16 has a water called The Cut. The compiler cannot say the weeks the
+    Ribbon does not run, so the Cut's fish are not closed in them.
+  - The Tarn is a water at Ropehead; the Cut and the Foot Pools are waters of the two zones. The Wall Dove's cold
+    months are autumn and winter.

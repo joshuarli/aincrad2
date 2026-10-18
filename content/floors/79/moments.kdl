@@ -1,0 +1,214 @@
+pack "world"
+
+moment "The Cliff Tree at first light" {
+    title "The Cliff Tree at first light"
+    describe "The forest falls silent bowl by bowl from the far side as the light comes, the nearest to a person last, and the one sound left is the Fall. The sun comes in level under the roof and the spray turns gold, and below the foot of the curtain a white bank lies with a black fur of crowns in it."
+    location "The Berry Belt"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Gold in the fronds" {
+    title "Gold in the fronds"
+    describe "After a wind from the open side a fur of golden threads lies on the moss and hangs in the fronds of the belt, finer than hair and bright in the cloud's light. A finger drawn along one is cut as by a nettle, and the setters knot a thread to the peg of every snare where it will show."
+    location "The Fern Flats"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 10
+    days 14 65535
+    notice 400
+    keepsake "Snare-Gold Thread"
+}
+
+moment "Beads in the cave mouth" {
+    title "Beads in the cave mouth"
+    describe "After dark the forest is black and what shows is low: a row of pale beads in the opening of a cave on the flank of the hill, each at the end of its own thread, brightening and fading in a slow beat. Midges drift into the light and out of it."
+    location "The Star Mouths"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 20 23
+    days 28 65535
+    notice 500
+}
+
+moment "Berries over the Lip" {
+    title "Berries over the Lip"
+    describe "The turf at the Lip is red where the Cliff Berries have fallen, round and the size of a fist, and a berry that has been shaken loose rolls across it in a long curve, goes over the edge without a sound and is lost in the mist. Another follows it a little after."
+    location "The Berry Belt"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 16
+    days 42 65535
+    notice 400
+}
+
+moment "The bowls stop" {
+    title "The bowls stop"
+    describe "At the first grey the booming thins. A bowl on the far side of the ring stops, then another, each on its own pitch, and the notes go out one by one across the Old Ground until the nearest is left; it holds a breath after the rest and stops. In the quiet the water in the floors of the bowls goes still."
+    location "The Old Ground"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 7
+    days 0 65535
+    notice 400
+}
+
+moment "Cloud in the trunks" {
+    title "Cloud in the trunks"
+    describe "Where the ground rises the cloud comes down into the trunks of the great pines and the forest ends at thirty paces. The roots lie over the rock in a net, worn smooth where feet cross them, and the only sound is water running somewhere under the hill."
+    location "The Star Mouths"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "The lane at dusk" {
+    title "The lane at dusk"
+    describe "As the light goes a pole is laid across the inland end of the lane and a fat lamp is lit in every door. The doors face the water and the backs of the huts are earth to the eaves, and the lane sits in a small yellow light with the dark behind it."
+    location "Ruhtara"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 19
+    days 0 65535
+    notice 350
+}
+
+moment "The tally of cut years" {
+    title "The tally of cut years"
+    describe "Round the trunk of the Cliff Tree at the height of a child's shoulder runs a belt of notches, one cut where the last stopped, and it has gone round the tree once. The line wanders up and down with the heights of the children who cut it, so that a tall year can be told from a short one by looking."
+    location "The Berry Belt"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 18
+    days 0 65535
+    notice 400
+}
+
+moment "The boards go quiet" {
+    title "The boards go quiet"
+    describe "A sleeper with an ear to the plank at the bed's head knows the night is over when it stops carrying the sound. The hamlet wakes house by house, the pole comes off the lane, and the hunters go out in pairs by the tracks they keep."
+    location "Ruhtara"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 14 65535
+    notice 400
+}
+
+moment "The charcoal figure" {
+    title "The charcoal figure"
+    describe "Under the lip of the slab at the south end of the ring, where the rain does not reach, a figure is drawn in charcoal: a man sitting cross-legged with a long thing across his knees and a round thing in the crook of his arm. The lines are single strokes and the face is three marks, and the whole of it is no taller than a forearm. The charcoal is faint and has not been touched."
+    location "The Old Ground"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 28 65535
+    notice 450
+}
+
+moment "The first flock at the Landing Stone" {
+    title "The first flock at the Landing Stone"
+    describe "From the bench of the Plucking Shed, over the tea, the first flock of the morning crosses at the Landing Stone, brown and green and as tall as men at the back, heads up among the fronds. They go by in a long line toward the berries without hurry."
+    location "Ruhtara"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 0 65535
+    notice 400
+}
+
+moment "Minnows rising to the midges" {
+    title "Minnows rising to the midges"
+    describe "The pool under the arch of the Welling Mouth is tepid to the wrist, and the minnows come to the surface in the dusk of the cave and take the midges that drift down, each rise a ring that crosses the others. The long grey eel under the lip lies with only its head out."
+    location "The Star Mouths"
+    occasion "fish"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 14 65535
+    notice 400
+}
+
+moment "A cloak feathered" {
+    title "A cloak feathered"
+    describe "A maker sits with a flax cloak across her knees and ties on feathers from the hem up, each row overlapping the one below like thatch and glued at the quill with a paste from the floor's one flower. A cloak is a month's work for one maker, and the finished one hangs on the pole to air."
+    location "Ruhtara"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 0 65535
+    notice 400
+}
+
+moment "Flax from the retting pool" {
+    title "Flax from the retting pool"
+    describe "An old man lifts the stones off a hollow dug in the bank and draws out the leaf that has lain in it until it rotted to its fibre, and strips it with a flake of black glass held between two fingers. The children carry the fibre up the lane to the looms in armfuls, wet and smelling of leaf."
+    location "Ruhtara"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 13
+    days 14 65535
+    notice 400
+}
+
+moment "Fat for the jars" {
+    title "Fat for the jars"
+    describe "In the cool of the morning the Render House has its three pots going, and the fat of the Boom Birds is ladled off clear into clay jars and left to set. A red tear from Rahtala is pressed on the mouth of each jar before it is carried out."
+    location "Ruhtara"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 28 65535
+    notice 400
+}
+
+moment "The trough at dusk" {
+    title "The trough at dusk"
+    describe "From dusk the hamlet eats at the edge of the long trough in the Plucking Shed, standing or on the bench, with potted hen and root cake, crook fern boiled with a bone and currants stewed in fat. The stones under the trough keep the water hot."
+    location "Ruhtara"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 20
+    days 0 65535
+    notice 400
+}
+
+moment "Pine-tip tea in the small hours" {
+    title "Pine-tip tea in the small hours"
+    describe "In the small hours there is pine-tip tea in a clay cup on the sill of a lit door, green and sharp and hot. The boards still carry the sound, and a cup is drunk standing with an ear to the plank of the wall."
+    location "Ruhtara"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 21 23
+    days 14 65535
+    notice 400
+}
+
+item "Snare-Gold Thread" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

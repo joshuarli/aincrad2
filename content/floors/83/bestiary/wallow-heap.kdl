@@ -1,0 +1,96 @@
+// Imported from content cards.
+// Wallow Heap. Six bull elephant seals lie piled in a wallow of black peat in the moult, the old skin coming off them in grey sheets, with nothing in them but sleep and a deep heat. The mud steams on cold mornings and the sealers walk the rim of the wallow for the hide the peat has tanned.
+
+world {
+    monster "Wallow Heap" {
+        level 91
+        col-min 626000
+        col-max 640000
+        drop "Peat-Tanned Hide Sheet" chance=600 quantity=1
+        drop "Bull Rib-Bone" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "wallow-heap-peat-heaving-underfoot"
+    cue "wallow-heap-grey-flank-rolling-up"
+    cue "wallow-heap-pile-shifting-as-one"
+    cue "wallow-heap-bulls-rearing-over-each-other"
+
+    // The bull lying under the fighter's boots wakes and turns over in the peat, and the whole of him comes up round the legs.
+    ability "wallow-heap-roll-under" tags="melee heavy blunt natural" {
+        intent "damage" "control" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=20
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=42
+            }
+        }
+        telegraph at=0 cue="wallow-heap-peat-heaving-underfoot" specificity=2
+        telegraph at=12 cue="wallow-heap-grey-flank-rolling-up" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // The rest of the pile wakes and heaves over on top of the bull that was disturbed, and the weight of it comes down on everyone standing among them.
+    ability "wallow-heap-heave-over" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=24
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=64
+                effect "drain" gauge="stamina" amount=40
+            }
+        }
+        telegraph at=0 cue="wallow-heap-pile-shifting-as-one" specificity=2
+        telegraph at=14 cue="wallow-heap-bulls-rearing-over-each-other" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    equipment "wallow-heap-shoulders" slot="jaws" natural=#true {
+        weapon family="carter-shove" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "wallow-heap-roll-under"
+        grants "wallow-heap-heave-over"
+    }
+
+    equipment "wallow-heap-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 6
+        }
+    }
+
+    // It never begins. A fighter who steps among the bulls wakes the pile: the bull under his feet rolls and pins him, and the rest heave over and knock the footing from everyone near. A party that walks round the wallow is not touched. The shed hide is taken from a broken body.
+    species "wallow-heap" body="seal" doctrine="unafraid" bulk=5400 tags="beast seal guardian" mirrors-monster="Wallow Heap" {
+        attribute "might" 19
+        attribute "agility" 6
+        attribute "endurance" 20
+        attribute "perception" 8
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "wallow-heap-shoulders"
+        natural "wallow-heap-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "wallow-heap-peat-heaving-underfoot" "the black peat heaving under a boot"
+    term "cue" "wallow-heap-grey-flank-rolling-up" "a grey flank rolling up under the fighter's feet"
+    term "cue" "wallow-heap-pile-shifting-as-one" "the whole pile shifting as one"
+    term "cue" "wallow-heap-bulls-rearing-over-each-other" "bulls rearing up over one another"
+    term "ability" "wallow-heap-roll-under" "roll under the feet"
+    term "ability" "wallow-heap-heave-over" "heave over one another"
+    term "equipment" "wallow-heap-shoulders" "shoulders"
+    term "species" "wallow-heap" "wallow heap" plural="wallow heaps"
+}

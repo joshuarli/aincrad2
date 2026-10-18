@@ -1,0 +1,135 @@
+pack "world"
+
+floor-life "79" {
+    weather "fog" 330
+    weather "overcast" 300
+    weather "rain" 190
+    weather "wind" 100
+    weather "clear" 80
+    weather-note "The cloud lies in the canopy all year and the floor under it is a green dusk, white at the rim in the first hour when the sun comes in level beneath the roof and dim as a cellar at noon in the core. The air is cold and wet and carries only low sound: a note too deep to hum goes through the fern for a mile, and every high one dies in the first frond. Rain drips from the tree ferns rather than falls, and the mist that the Fall throws off the rim stands in the Berry Belt until the sun has been up an hour."
+    scarce "metal"
+    tempering-key "Old Boomer's Sac"
+    tempering-key "The Lamp Mother's Spool"
+    tempering-key "Gaunt Strider's Claw"
+}
+
+location "Ruhtara" {
+    kind "village"
+    safe #true
+    level-min 89
+    level-max 89
+    inn-price 49783
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 1050 1200
+    tavern-session 1200 1320
+}
+
+edge "floor-79-stair" {
+    from "The Crown Basin"
+    to "Ruhtara"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+town "Ruhtara" {
+    tavern "The Plucking Shed"
+    describe "An open-sided shed on the bank of the Run with a long trough down the middle kept hot by stones, where the birds are plucked through the day. From dusk the hamlet eats at the trough's edge, standing or on the bench, with the feathers swept into the water and a lamp of bird fat at each post."
+    house-dish "Potted Hen"
+    house-drink "Pine-Tip Tea"
+    kitchen-fee 8
+    market-day 3
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+vendor "ruhtara-tavern" {
+    location "Ruhtara"
+    smith #false
+    stock "Pine-Tip Tea" price=1500
+    stock "Currant Wine" price=7900
+}
+
+vendor "ruhtara-grocer" {
+    location "Ruhtara"
+    smith #false
+    stock "Flour" price=114
+    stock "Salt" price=228
+    stock "Bird Fat" price=1600
+    stock "Bank Currant Cuttings" price=7
+    stock "Bank Pepper Seed" price=5
+    stock "Crook Fern Crowns" price=6
+    stock "Hoops and Hinges" price=180
+    stock "Straight Seams" price=180
+    stock "The Joiner's Rule" price=220
+    stock "The Common Pot" price=150
+    stock "Small Beer and Better" price=200
+    stock "On Keeping House" price=60
+}
+
+vendor "ruhtara-smith" {
+    location "Ruhtara"
+    smith #true
+}
+
+vendor "ruhtara-armorer" {
+    location "Ruhtara"
+    smith #false
+}
+
+vendor "ruhtara-general" {
+    location "Ruhtara"
+    smith #false
+    stock "Flax Gel Draught" price=147100
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+    stock "Cooked Root Bait" price=3300
+    stock "Midge Grub Bait" price=3200
+    stock "Pine and Frond" price=109000
+    stock "Steel Up the Stair" price=155000
+    stock "Flax and Plume" price=109000
+    stock "The Trough Board" price=93000
+    stock "Pine Tea and Currant" price=109000
+    stock "Run, Pool and Hall" price=61500
+}
+
+vendor "ruhtara-apothecary" {
+    location "Ruhtara"
+    smith #false
+}
+
+vista "The Cliff Tree at First Light" {
+    location "The Berry Belt"
+    describe "At first light the whole forest falls silent bowl by bowl from the far side, and the one sound left is the Fall. The sun comes in level under the roof and the spray turns gold, and far below the foot of the curtain a white bank lies with a black fur of crowns in it, and past the Lip the cloud lies under the castle's flank like a floor."
+    best-at "dawn"
+}
+
+vista "The Old Ground at Dusk" {
+    location "The Old Ground"
+    describe "At dusk a few bowls begin, and one by one the rest of the ring takes up its own note, each on its own pitch, until the whole of the Old Ground is ringing and the sound is felt in the breastbone before it is heard. The moss between the bowls goes black and the pale beads of the Star Mouths can be seen low on the hill."
+    best-at "dusk"
+}
+
+errand "feathers-for-the-cloak-loft" {
+    title "Feathers for the Cloak Loft"
+    giver "Ruhtara"
+    summary "A cloak is a flax cloak with feathers tied on from the hem up, and the Loft is short of the long quills and the soft down that a row of them is made of. The Loft wants runner down and falcon wing-feathers for a season's cloaks, and pays in the pole that the finished cloaks hung from while they aired."
+    needs "Runner Feather-Down" 10
+    needs "Falcon Wing-Feather" 4
+    reward-key "Loft Cloak Pole"
+    reward-col 77200
+}
+
+errand "skins-for-the-render-house" {
+    title "Skins for the Render House"
+    giver "Ruhtara"
+    summary "The Render House dresses the scaled shank of the runner with fat and smokes it, and the shed wants skins that will take the fat. Its keepers want the crest-skin of the tuatara and the knuckle-leather of the floor bat, and give the book of the pole and the noose in return."
+    needs "Tuatara Crest-Skin" 6
+    needs "Bat Knuckle-Leather" 4
+    reward-book "Pole and Noose"
+    reward-col 81500
+}

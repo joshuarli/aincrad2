@@ -1,0 +1,61 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 79 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Root Colonnade" {
+    entrance "floor-79-labyrinth-door"
+    level "The Root Colonnade" stair="floor-79-level-1-stair" difficulty=540 barred-by="Old Boomer" {
+        describe "A long cavern under the roots of the great pines, where roots as thick as a man hang from the ceiling in columns and stand in the Hall Water, black and still. Three stairs cut in root go up from it, and black glass threads lie in the corners of every tread."
+        holds "The way on is the stair whose rail rings: a pebble tapped along it makes a clear note like a struck cask, because that root runs whole from the forest above, while the rails of the other two are rotted hollow and answer dull."
+    }
+    level "The Warm Flight" stair="floor-79-level-2-stair" difficulty=580 {
+        describe "A stair in a tunnel of root down which the spring runs, with a rail that is warm to the hand, the only warm wood on the floor, because the root drinks the water from the lava. A black lizard lies along the rail, and black glass threads dust the treads."
+        holds "The way on is the flight with the lizard on the rail: the true root is warm and the others are cold, and the iguana lies along the warm one."
+    }
+    level "The Lamp Stair" stair="floor-79-level-3-stair" difficulty=620 {
+        describe "A stair climbing a chimney of rock and roots to the Dome, with a faint green light lying on the treads, thrown down the chimney from the beads above. A fighter who looks up the chimney at the beads loses his place on the stair."
+        holds "The way on is the flight with the green light on its treads; the false flights are dark, and the way is to look at the treads and not up the chimney."
+    }
+}
+
+ground "The Berry Belt" {
+    is "open"
+    is "overlooked"
+    note "The turf runs out between the wind-bent Cliff Berry trunks to the Lip with no cover but the trunks, and the ground is slick where the fruit has fallen and split; the open side of the floor lies behind every fighter, and a fall off the edge is a fall to the groves of 78."
+}
+
+ground "The Fern Flats" {
+    is "wooded"
+    is "loose-footing"
+    note "The moss is springy and quiet over a mat of fern, so that a heavy bird makes no sound on it, and the trunks of the tree ferns stand a pace or two apart with their dead fronds hanging to the ground; the tracks the birds have beaten are bare brown earth, pocked with three-toed prints."
+}
+
+ground "The Old Ground" {
+    is "open"
+    is "loose-footing"
+    note "The bowls are scraped to bare earth in a ragged ring, each as deep as a knee, and a fighter driven back across the ring steps into one; there is no cover on the Old Ground but the Charcoal Rock and the lip of the Wide Bowl, and the moss between the bowls is thick and springy."
+}
+
+ground "The Star Mouths" {
+    is "dark"
+    is "narrow"
+    note "The mouths are low, a stoop under roots as thick as a man laid over the rock in a net, with the beads hung in the dark of each opening; the cloud comes down into the trunks outside and a person sees thirty paces, and inside it is dark except for the lights."
+}
+
+ground "The Root Colonnade" {
+    is "deep-water"
+    is "dark"
+}
+
+ground "The Warm Flight" {
+    is "narrow"
+    is "dark"
+}
+
+ground "The Lamp Stair" {
+    is "narrow"
+    is "heights"
+}
+

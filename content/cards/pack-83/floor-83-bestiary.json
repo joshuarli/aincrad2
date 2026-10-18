@@ -1,0 +1,1955 @@
+{
+  "part": "floor-83-bestiary",
+  "cards": [
+    {
+      "card": "monster",
+      "id": "wallow-heap",
+      "name": "Wallow Heap",
+      "plural": "Wallow Heaps",
+      "floor": 83,
+      "zones": [
+        "the-tussock-bank",
+        "surge-cave"
+      ],
+      "level": 91,
+      "role": "guardian",
+      "body": "seal",
+      "bulk": 5400,
+      "attributes": {
+        "might": 19,
+        "agility": 6,
+        "endurance": 20,
+        "perception": 8,
+        "will": 12,
+        "experience": 19
+      },
+      "natural_weapons": [
+        {
+          "id": "wallow-heap-shoulders",
+          "name": "shoulders",
+          "type": "carter-shove",
+          "power": 7,
+          "channel": "blunt",
+          "accuracy": 0,
+          "penetration": 60
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 4,
+        "pierce": 3,
+        "blunt": 6,
+        "fire": 0
+      },
+      "moves": [
+        "wallow-heap-roll-under",
+        "wallow-heap-heave-over"
+      ],
+      "behavior": {
+        "doctrine": "unafraid",
+        "boldness": 300,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Never begins: the six bulls lie in the peat in the moult and do nothing until a fighter has been hit or stands among them, and then the pile throws its heavy blow and its heave, in that order, and waits again when no one is near."
+      },
+      "group_min": 1,
+      "group_max": 1,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "body",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "peat-tanned-hide-sheet",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "bull-rib-bone",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 626000,
+      "col_max": 640000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "Six bull elephant seals lie piled in a wallow of black peat in the moult, the old skin coming off them in grey sheets, with nothing in them but sleep and a deep heat. The mud steams on cold mornings and the sealers walk the rim of the wallow for the hide the peat has tanned.",
+      "tell": "It never begins. A fighter who steps among the bulls wakes the pile: the bull under his feet rolls and pins him, and the rest heave over and knock the footing from everyone near. A party that walks round the wallow is not touched. The shed hide is taken from a broken body.",
+      "verbs": [
+        "rolled over",
+        "heaved onto",
+        "bore down on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "rock-penguin",
+      "name": "Rock Penguin",
+      "plural": "Rock Penguins",
+      "floor": 83,
+      "zones": [
+        "the-leopard-pool",
+        "surge-cave"
+      ],
+      "level": 91,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 2400,
+      "attributes": {
+        "might": 10,
+        "agility": 12,
+        "endurance": 14,
+        "perception": 9,
+        "will": 8,
+        "experience": 14
+      },
+      "natural_weapons": [
+        {
+          "id": "rock-penguin-bills",
+          "name": "bills",
+          "type": "grebe-bills",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 2,
+          "penetration": 40
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 2,
+        "fire": 0
+      },
+      "moves": [
+        "rock-penguin-line-shove",
+        "rock-penguin-file-jab"
+      ],
+      "behavior": {
+        "doctrine": "herd",
+        "boldness": 700,
+        "retreat_below": 350,
+        "focus": "nearest",
+        "notes": "Fights as one line of eight, jabbing low and weakly and shoving when its shove is ready; it does not follow past the end of its file."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "penguin-breast-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "penguin-bill-horn",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 630000,
+      "col_max": 645000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A crested penguin knee-high with a red eye and a yellow brow, that lives in the colony on the slope and in the file that runs from the colony to the water. Eight of them make a line shoulder to shoulder.",
+      "tell": "Each jab is low and weak and the shove is the danger: the line closes, leans, and the front fighter is walked back a pace toward the kelp, where the wrack can hold him. The crest feather is taken from a broken front.",
+      "verbs": [
+        "shoved",
+        "walked back",
+        "jabbed at"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "tussock-skua",
+      "name": "Tussock Skua",
+      "plural": "Tussock Skuas",
+      "floor": 83,
+      "zones": [
+        "the-tussock-bank",
+        "the-leopard-pool",
+        "surge-cave"
+      ],
+      "level": 91,
+      "role": "skirmisher",
+      "body": "bird",
+      "bulk": 70,
+      "attributes": {
+        "might": 11,
+        "agility": 18,
+        "endurance": 11,
+        "perception": 18,
+        "will": 12,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "tussock-skua-wings",
+          "name": "wings and hooked bill",
+          "type": "skua-wings",
+          "power": 6,
+          "channel": "blunt",
+          "accuracy": 4,
+          "penetration": 80
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 1,
+        "pierce": 1,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "tussock-skua-dragged-wing",
+        "tussock-skua-mate-comes-in"
+      ],
+      "behavior": {
+        "doctrine": "opportunist",
+        "boldness": 500,
+        "retreat_below": 220,
+        "focus": "weakest",
+        "notes": "Nests in pairs on a pedestal of the tussock; drags a wing and hobbles to draw a fighter's eye, and its mate comes in from the other side."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-wing",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "skua-wing-down",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "skua-hook-bill",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 632000,
+      "col_max": 648000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A dark heavy bird that nests in pairs on a pedestal of the tussock and has found it need not fight what it can walk off its ground. It drops a wing, drags it and hobbles.",
+      "tell": "A wing dragged an inch above the stones is a lure: the fighter who watches it has his guard and aim shaken, and the skua's mate drops on him from the far side. The quill is taken from a broken wing.",
+      "verbs": [
+        "struck",
+        "hooked",
+        "stooped on"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "wallow-midge",
+      "name": "Wallow Midge",
+      "plural": "Wallow Midges",
+      "floor": 83,
+      "zones": [
+        "the-tussock-bank",
+        "surge-cave"
+      ],
+      "level": 92,
+      "role": "swarm",
+      "body": "swarm",
+      "bulk": 300,
+      "attributes": {
+        "might": 6,
+        "agility": 18,
+        "endurance": 8,
+        "perception": 12,
+        "will": 6,
+        "experience": 18
+      },
+      "natural_weapons": [
+        {
+          "id": "wallow-midge-bites",
+          "name": "bites",
+          "type": "fly-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 4,
+          "penetration": 0
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 0,
+        "pierce": 0,
+        "blunt": 0,
+        "fire": 0
+      },
+      "moves": [
+        "wallow-midge-cloud-settles",
+        "wallow-midge-whine-at-the-eyes"
+      ],
+      "behavior": {
+        "doctrine": "harry",
+        "boldness": 450,
+        "retreat_below": 300,
+        "focus": "weakest",
+        "notes": "A cloud over the warm water that settles on the weakest fighter, bites, and thins out when it has been hit."
+      },
+      "group_min": 1,
+      "group_max": 2,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "front",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "midge-wing-film",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "midge-brood-bead",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 638000,
+      "col_max": 655000,
+      "world": {
+        "hp": 4416,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A cloud of small biting flies that breeds in the wallows, the tarns and the Run and hangs over warm water at dawn. It is grey and loud and settles on the face.",
+      "tell": "The cloud settles on one fighter and bites until the face swells and the eyes narrow. It thins out when struck and comes again on the weakest.",
+      "verbs": [
+        "settled on",
+        "bit",
+        "swarmed over"
+      ]
+    },
+    {
+      "card": "monster",
+      "id": "kelp-shrimp",
+      "name": "Kelp Shrimp",
+      "plural": "Kelp Shrimp",
+      "floor": 83,
+      "zones": [
+        "the-tussock-bank",
+        "the-leopard-pool",
+        "surge-cave"
+      ],
+      "level": 91,
+      "role": "fodder",
+      "body": "crawler",
+      "bulk": 120,
+      "attributes": {
+        "might": 8,
+        "agility": 15,
+        "endurance": 9,
+        "perception": 10,
+        "will": 6,
+        "experience": 15
+      },
+      "natural_weapons": [
+        {
+          "id": "kelp-shrimp-nips",
+          "name": "claws",
+          "type": "crowd-bites",
+          "power": 3,
+          "channel": "pierce",
+          "accuracy": 0,
+          "penetration": 20
+        }
+      ],
+      "wears": [],
+      "hide": {
+        "slash": 2,
+        "pierce": 1,
+        "blunt": 1,
+        "fire": 0
+      },
+      "moves": [
+        "kelp-shrimp-wrack-spring",
+        "kelp-shrimp-tail-flick"
+      ],
+      "behavior": {
+        "doctrine": "mob",
+        "boldness": 900,
+        "retreat_below": 0,
+        "focus": "nearest",
+        "notes": "Lives in the rot of the wrack line and rises from it together when something treads on the weed, going for the legs of the strongest and flicking its tail between springs."
+      },
+      "group_min": 3,
+      "group_max": 4,
+      "resists": [],
+      "weak_to": [],
+      "breakable": [
+        {
+          "part": "left-legs",
+          "drop": null,
+          "disables": []
+        }
+      ],
+      "drops": [
+        {
+          "item": "shrimp-shell-husk",
+          "chance": 600,
+          "quantity": 1
+        },
+        {
+          "item": "shrimp-tail-fan",
+          "chance": 250,
+          "quantity": 1
+        }
+      ],
+      "col_min": 620000,
+      "col_max": 636000,
+      "world": {
+        "hp": 4368,
+        "attack": 0,
+        "defense": 0
+      },
+      "lore": "A grey hopping shrimp the length of a hand that lives in the rot of the wrack line and eats it. A stride of shingle shifts under a boot and the weed comes alive.",
+      "tell": "They spring from the wrack all at once and hang on to the legs, and between springs they flick the tail at the shins. A fighter bitten many times is beset and slowed.",
+      "verbs": [
+        "nipped",
+        "sprang at",
+        "flicked at"
+      ]
+    },
+    {
+      "card": "boss",
+      "id": "the-tide-leopard",
+      "title": "The Tide Leopard",
+      "floor": 83,
+      "room": "the-leopard-pool",
+      "creature": {
+        "id": "the-tide-leopard",
+        "name": "The Tide Leopard",
+        "plural": "Tide Leopards",
+        "floor": 83,
+        "zones": [
+          "the-leopard-pool"
+        ],
+        "level": 91,
+        "role": "field-boss",
+        "body": "seal",
+        "bulk": 4200,
+        "attributes": {
+          "might": 18,
+          "agility": 17,
+          "endurance": 17,
+          "perception": 16,
+          "will": 14,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-tide-leopard-jaws",
+            "name": "gape",
+            "type": "bite",
+            "power": 9,
+            "channel": "pierce",
+            "accuracy": 2,
+            "penetration": 260
+          },
+          {
+            "id": "the-tide-leopard-flippers",
+            "name": "foreflippers",
+            "type": "slam",
+            "power": 7,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 120
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 4,
+          "fire": 0
+        },
+        "moves": [
+          "tide-leopard-jaws-at-the-lip",
+          "tide-leopard-slide-back",
+          "tide-leopard-run-on-the-sand",
+          "tide-leopard-flipper-drive",
+          "tide-leopard-pool-snap"
+        ],
+        "behavior": {
+          "doctrine": "harry",
+          "boldness": 750,
+          "retreat_below": 0,
+          "focus": "weakest",
+          "notes": "Lies submerged in the Leopard Pool with only its eyes up and takes whoever stands within ten paces of the lip; when hurt it hauls out and crosses the wet sand at a run."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "tide-leopard-s-tooth",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 15288,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "A leopard seal as long as a boat, grey above and white below with dark spots, a head like a snake's and a gape that opens past the ears. It holds the Leopard Pool behind the Sill because the penguins' file must come to the one shelf of rock to reach the water.",
+        "tell": "It lies under the brown water with its eyes up and takes anyone within ten paces of the lip, flinging him across the sand as it flings a penguin. Hurt, it hauls out and runs on the wet sand. The tooth is taken from a broken head. The story that it cannot leave the water is only a story, and the first slide on the sand is as far as ten paces.",
+        "verbs": [
+          "took in its jaws",
+          "flung",
+          "ran down"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "At the Lip",
+          "moves": [
+            "tide-leopard-jaws-at-the-lip",
+            "tide-leopard-slide-back"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies in the pool with only its eyes up, takes the nearest fighter at the lip in its jaws and flings him across the sand, and slides back into the water between takes."
+        },
+        {
+          "below": 450,
+          "pattern": "Across the Sand",
+          "moves": [
+            "tide-leopard-run-on-the-sand",
+            "tide-leopard-flipper-drive"
+          ],
+          "adds": {
+            "monster": "kelp-shrimp",
+            "count": 3,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Hauls out onto the wet sand and crosses it at a run on its foreflippers, and the shrimp of the churned wrack spring up round the raid's feet."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Ten Paces",
+        "moves": [
+          "tide-leopard-pool-snap"
+        ]
+      },
+      "reward": "tooth-studded-sealskin-cap",
+      "recommended_party": 8,
+      "recommended_level": 92
+    },
+    {
+      "card": "boss",
+      "id": "the-beachmaster",
+      "title": "The Beachmaster",
+      "floor": 83,
+      "room": "the-harem-sand",
+      "creature": {
+        "id": "the-beachmaster",
+        "name": "The Beachmaster",
+        "plural": "Beachmasters",
+        "floor": 83,
+        "zones": [
+          "the-harem-sand"
+        ],
+        "level": 92,
+        "role": "field-boss",
+        "body": "seal",
+        "bulk": 12000,
+        "attributes": {
+          "might": 20,
+          "agility": 9,
+          "endurance": 20,
+          "perception": 14,
+          "will": 17,
+          "experience": 20
+        },
+        "natural_weapons": [
+          {
+            "id": "the-beachmaster-chest",
+            "name": "chest and foreflippers",
+            "type": "slam",
+            "power": 9,
+            "channel": "blunt",
+            "accuracy": 0,
+            "penetration": 160
+          },
+          {
+            "id": "the-beachmaster-jaws",
+            "name": "canines",
+            "type": "bite",
+            "power": 7,
+            "channel": "pierce",
+            "accuracy": 0,
+            "penetration": 140
+          }
+        ],
+        "wears": [],
+        "hide": {
+          "slash": 5,
+          "pierce": 4,
+          "blunt": 6,
+          "fire": 0
+        },
+        "moves": [
+          "beachmaster-roar-down-the-beach",
+          "beachmaster-chest-to-chest",
+          "beachmaster-flipper-rake",
+          "beachmaster-up-the-slope",
+          "beachmaster-trample-the-ranks",
+          "beachmaster-bank-rake",
+          "beachmaster-fall-on-the-line",
+          "beachmaster-wheeze-and-heave",
+          "beachmaster-young-bull-bluff"
+        ],
+        "behavior": {
+          "doctrine": "bold",
+          "boldness": 800,
+          "retreat_below": 0,
+          "focus": "threat",
+          "notes": "Answers whoever stands tallest with a roar that shakes him; in his second part he leaves the sand and comes up the bank at the whole raid."
+        },
+        "group_min": 1,
+        "group_max": 1,
+        "resists": [],
+        "weak_to": [],
+        "breakable": [
+          {
+            "part": "head",
+            "drop": "beachmaster-s-trunk-skin",
+            "disables": []
+          }
+        ],
+        "drops": [],
+        "col_min": 0,
+        "col_max": 0,
+        "world": {
+          "hp": 39744,
+          "attack": 0,
+          "defense": 0
+        },
+        "lore": "The oldest bull of the Harem Sand, twice the weight of any other, who lies before the sea cave where the stair begins and has held the beach longer than the hamlet has stood by it. He does not charge a party. He answers whoever stands tallest.",
+        "tell": "He roars through the trunk of his nose at the tallest fighter and shakes him, then fights that one chest to chest with his cows round him. Hurt, he leaves the sand and comes up the slope at the whole raid. The trunk skin is taken from a broken head. Raised arms and a held ground do not stop him: he accepts them as the challenge.",
+        "verbs": [
+          "fell upon",
+          "roared at",
+          "came up the slope at"
+        ]
+      },
+      "phases": [
+        {
+          "below": 1000,
+          "pattern": "The Chest",
+          "moves": [
+            "beachmaster-roar-down-the-beach",
+            "beachmaster-chest-to-chest",
+            "beachmaster-flipper-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Lies on the sand with his cows round him and answers whoever stands tallest, shaking him with a roar and rearing and falling on him chest to chest."
+        },
+        {
+          "below": 640,
+          "pattern": "The Bank",
+          "moves": [
+            "beachmaster-up-the-slope",
+            "beachmaster-trample-the-ranks",
+            "beachmaster-bank-rake"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the sand and comes up the slope at the whole raid while the cows go into the water, trampling the ranks side to side and hammering a shield or a shoulder."
+        },
+        {
+          "below": 300,
+          "pattern": "Spent on the Bank",
+          "moves": [
+            "beachmaster-fall-on-the-line",
+            "beachmaster-wheeze-and-heave"
+          ],
+          "adds": {
+            "monster": "tussock-skua",
+            "count": 2,
+            "per_raiders": 0
+          },
+          "status": null,
+          "behavior": "Winded on the bank, he lets his weight drop on the line rather than charge, and the skuas that follow the flensing come down to the fight."
+        }
+      ],
+      "rumor": {
+        "phase": 1,
+        "believed": "The Raised Arms",
+        "moves": [
+          "beachmaster-young-bull-bluff"
+        ]
+      },
+      "reward": "bull-skull-maul",
+      "recommended_party": 20,
+      "recommended_level": 92
+    },
+    {
+      "card": "move",
+      "id": "wallow-heap-roll-under",
+      "name": "roll under the feet",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2800,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 20,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wallow-heap-peat-heaving-underfoot",
+          "looks_like": "the black peat heaving under a boot",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "wallow-heap-grey-flank-rolling-up",
+          "looks_like": "a grey flank rolling up under the fighter's feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "rolled over",
+        "pinned under",
+        "crushed under"
+      ],
+      "description": "The bull lying under the fighter's boots wakes and turns over in the peat, and the whole of him comes up round the legs."
+    },
+    {
+      "card": "move",
+      "id": "wallow-heap-heave-over",
+      "name": "heave over one another",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1200,
+      "accuracy": -2,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 24,
+      "cooldown": 280,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 800
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 40
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wallow-heap-pile-shifting-as-one",
+          "looks_like": "the whole pile shifting as one",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "wallow-heap-bulls-rearing-over-each-other",
+          "looks_like": "bulls rearing up over one another",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved over",
+        "bore down on",
+        "rolled onto"
+      ],
+      "description": "The rest of the pile wakes and heaves over on top of the bull that was disturbed, and the weight of it comes down on everyone standing among them."
+    },
+    {
+      "card": "move",
+      "id": "rock-penguin-line-shove",
+      "name": "shove of the line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 2,
+      "recovery": 34,
+      "stamina": 18,
+      "cooldown": 260,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "netted",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rock-penguin-line-closing-shoulder-to-shoulder",
+          "looks_like": "the file closing up shoulder to shoulder",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "rock-penguin-eight-red-eyes-levelled",
+          "looks_like": "eight red eyes coming level",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "shoved back",
+        "walked back",
+        "bore back"
+      ],
+      "description": "Eight birds shoulder to shoulder lean in together and walk the front fighter back a pace toward the wrack."
+    },
+    {
+      "card": "move",
+      "id": "rock-penguin-file-jab",
+      "name": "jab of the file",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 3,
+      "startup": 10,
+      "active": 2,
+      "recovery": 16,
+      "stamina": 6,
+      "cooldown": 60,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "rock-penguin-line-closing-shoulder-to-shoulder",
+          "looks_like": "the file closing up shoulder to shoulder",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "jabbed",
+        "pecked at",
+        "pricked"
+      ],
+      "description": "Each bird of the line stabs low with its short bill, one after another, and none of them hard."
+    },
+    {
+      "card": "move",
+      "id": "tussock-skua-dragged-wing",
+      "name": "dragged wing",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 22,
+      "stamina": 8,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tussock-skua-wing-dragged-an-inch-above-the-stones",
+          "looks_like": "a wing dragged an inch above the stones",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "tussock-skua-hobble-away-from-the-party",
+          "looks_like": "the bird hobbling off away from its mound",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "lured",
+        "caught as he followed",
+        "drew off"
+      ],
+      "description": "The skua drops a wing and hobbles across the stones, and the fighter who watches it and goes after it lets his guard slip and loses his aim."
+    },
+    {
+      "card": "move",
+      "id": "tussock-skua-mate-comes-in",
+      "name": "mate comes in",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 4,
+      "startup": 18,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 40,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tussock-skua-second-bird-rising-behind",
+          "looks_like": "a second dark bird rising on the far side",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "tussock-skua-hooked-bill-dropping",
+          "looks_like": "a hooked bill dropping on the head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "stooped on",
+        "struck from behind",
+        "hooked"
+      ],
+      "description": "The skua's mate rises from the far side of the fighter who followed the lure and drops on his head with its hooked bill."
+    },
+    {
+      "card": "move",
+      "id": "wallow-midge-cloud-settles",
+      "name": "cloud settles",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 4,
+      "startup": 20,
+      "active": 3,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wallow-midge-cloud-thickening-over-the-water",
+          "looks_like": "a grey cloud thickening over the warm water",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "wallow-midge-whine-rising-round-the-face",
+          "looks_like": "a whine rising round the face",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "settled on",
+        "swarmed over",
+        "bit all over"
+      ],
+      "description": "The whole cloud comes down on one fighter's face and neck and bites until the skin swells."
+    },
+    {
+      "card": "move",
+      "id": "wallow-midge-whine-at-the-eyes",
+      "name": "whine at the eyes",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1300,
+      "accuracy": 6,
+      "startup": 10,
+      "active": 2,
+      "recovery": 18,
+      "stamina": 6,
+      "cooldown": 80,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "fly-bitten",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "wallow-midge-cloud-thickening-over-the-water",
+          "looks_like": "a grey cloud thickening over the warm water",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "whined at",
+        "bit at the eyes of",
+        "pricked"
+      ],
+      "description": "A thin part of the cloud goes for the eyes and the corners of the mouth."
+    },
+    {
+      "card": "move",
+      "id": "kelp-shrimp-wrack-spring",
+      "name": "spring from the wrack",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2400,
+      "accuracy": 2,
+      "startup": 16,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 240,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "beset",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kelp-shrimp-wrack-stirring-at-the-boots",
+          "looks_like": "the wrack stirring at the boots",
+          "specificity": 2
+        },
+        {
+          "at": 8,
+          "cue": "kelp-shrimp-grey-backs-bunching",
+          "looks_like": "grey backs bunching to spring",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "sprang at",
+        "nipped at",
+        "swarmed up"
+      ],
+      "description": "The shrimp of the wrack line spring up all together at one fighter's legs and hang on by their claws."
+    },
+    {
+      "card": "move",
+      "id": "kelp-shrimp-tail-flick",
+      "name": "flick of the tail",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 2500,
+      "accuracy": 0,
+      "startup": 20,
+      "active": 2,
+      "recovery": 30,
+      "stamina": 14,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "kelp-shrimp-wrack-stirring-at-the-boots",
+          "looks_like": "the wrack stirring at the boots",
+          "specificity": 1
+        },
+        {
+          "at": 10,
+          "cue": "kelp-shrimp-tails-curling-under",
+          "looks_like": "tails curling under the bodies",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "flicked at",
+        "snapped at",
+        "lashed"
+      ],
+      "description": "The shrimp bend double and straighten with a flick of the tail, and the blow lands on the shins and ankles."
+    },
+    {
+      "card": "move",
+      "id": "tide-leopard-jaws-at-the-lip",
+      "name": "jaws at the lip",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3200,
+      "accuracy": 2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 24,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 1000
+        },
+        {
+          "effect": "push",
+          "bands": 2
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-leopard-eyes-lifting-out-of-the-brown-water",
+          "looks_like": "two eyes lifting out of the brown water",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tide-leopard-wake-running-at-the-lip",
+          "looks_like": "a wake running straight at the lip",
+          "specificity": 2
+        },
+        {
+          "at": 20,
+          "cue": "tide-leopard-gape-opening-past-the-ears",
+          "looks_like": "a gape opening past the ears",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "took in its jaws",
+        "flung across the sand",
+        "snatched"
+      ],
+      "description": "The leopard rises out of the pool at the lip, takes the nearest fighter in its jaws and flings him across the wet sand as it flings a penguin."
+    },
+    {
+      "card": "move",
+      "id": "tide-leopard-slide-back",
+      "name": "slide back",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1500,
+      "accuracy": 3,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-leopard-eyes-lifting-out-of-the-brown-water",
+          "looks_like": "two eyes lifting out of the brown water",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "tide-leopard-body-sliding-off-the-shelf",
+          "looks_like": "a long grey body sliding off the shelf",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked as it slid",
+        "caught on the slide",
+        "snapped at"
+      ],
+      "description": "The leopard slides back down the shelf into the water, and its teeth rake whoever is nearest on the way."
+    },
+    {
+      "card": "move",
+      "id": "tide-leopard-run-on-the-sand",
+      "name": "run on the sand",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3000,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 22,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 800
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-leopard-foreflippers-planted-on-the-wet-sand",
+          "looks_like": "foreflippers planted on the wet sand",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "tide-leopard-long-body-humping-forward",
+          "looks_like": "a long body humping forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran down",
+        "bore down on",
+        "crossed the sand at"
+      ],
+      "description": "Hauled out, the leopard crosses the wet sand at a run on its foreflippers and puts its whole length into the fighter in front."
+    },
+    {
+      "card": "move",
+      "id": "tide-leopard-flipper-drive",
+      "name": "flipper drive",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-leopard-foreflippers-planted-on-the-wet-sand",
+          "looks_like": "foreflippers planted on the wet sand",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "tide-leopard-head-swinging-low",
+          "looks_like": "the head swinging low",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "drove into",
+        "battered",
+        "swung at"
+      ],
+      "description": "The leopard drives with the foreflippers and swings its head low across the legs of the raid."
+    },
+    {
+      "card": "move",
+      "id": "tide-leopard-pool-snap",
+      "name": "snap from the pool",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 2600,
+      "accuracy": 0,
+      "startup": 26,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 20,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "tide-leopard-eyes-lifting-out-of-the-brown-water",
+          "looks_like": "two eyes lifting out of the brown water",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "tide-leopard-head-held-short-of-the-lip",
+          "looks_like": "the head held short of the lip",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "tide-leopard-jaws-at-the-lip",
+      "verbs": [
+        "snapped short",
+        "rose and fell back",
+        "missed at"
+      ],
+      "description": "A snap that rises at the lip and goes no farther, which is the pool-bound leopard the Haulout children are taught."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-roar-down-the-beach",
+      "name": "roar down the beach",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": null,
+      "damage": 0,
+      "accuracy": 0,
+      "startup": 16,
+      "active": 3,
+      "recovery": 24,
+      "stamina": 10,
+      "cooldown": 300,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "shaken",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 1000
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-chest-swelling-and-trunk-lifting",
+          "looks_like": "the chest swelling and the trunk lifting",
+          "specificity": 2
+        },
+        {
+          "at": 10,
+          "cue": "beachmaster-trunk-blown-out-to-a-roar",
+          "looks_like": "the trunk blown out into a roar",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "roared at",
+        "bellowed at",
+        "shook"
+      ],
+      "description": "The bull blows a roar through the trunk of his nose that carries the length of the beach, and the fighter standing tallest is shaken by it."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-chest-to-chest",
+      "name": "chest to chest",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3200,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 26,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 900
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-forebody-rearing-up",
+          "looks_like": "the forebody rearing up",
+          "specificity": 2
+        },
+        {
+          "at": 14,
+          "cue": "beachmaster-full-weight-tipping-forward",
+          "looks_like": "the full weight tipping forward",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell upon",
+        "reared and fell on",
+        "crushed"
+      ],
+      "description": "The bull rears to his full height and falls forward onto the fighter he has answered, chest to chest."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-flipper-rake",
+      "name": "rake of the foreflipper",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 12,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 8,
+      "cooldown": 140,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 400
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-forebody-rearing-up",
+          "looks_like": "the forebody rearing up",
+          "specificity": 1
+        },
+        {
+          "at": 6,
+          "cue": "beachmaster-foreflipper-lifted-clear",
+          "looks_like": "a foreflipper lifted clear of the sand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "clawed at",
+        "swept"
+      ],
+      "description": "Between rearings the bull rakes at whoever is beside the held fighter with a foreflipper, its nails dragging."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-up-the-slope",
+      "name": "up the slope",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3400,
+      "accuracy": 0,
+      "startup": 24,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 28,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-bull-turning-from-the-water",
+          "looks_like": "the bull turning from the water",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "beachmaster-bulk-surging-up-the-slope",
+          "looks_like": "the bulk surging up the slope",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "came up the slope at",
+        "bore down on",
+        "ran over"
+      ],
+      "description": "The bull leaves the sand and comes up the slope at the whole raid, and what he runs into is pressed under him."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-trample-the-ranks",
+      "name": "trample of the ranks",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": -2,
+      "startup": 26,
+      "active": 3,
+      "recovery": 38,
+      "stamina": 24,
+      "cooldown": 260,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-bull-turning-from-the-water",
+          "looks_like": "the bull turning from the water",
+          "specificity": 1
+        },
+        {
+          "at": 12,
+          "cue": "beachmaster-flippers-churning-the-sand",
+          "looks_like": "the flippers churning the sand",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "trampled",
+        "ploughed through",
+        "scattered"
+      ],
+      "description": "On the slope he does not stop for any one fighter but goes through the ranks side to side and leaves them winded."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-bank-rake",
+      "name": "rake on the bank",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 10,
+      "cooldown": 160,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "armor-cracked",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 450
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-bull-turning-from-the-water",
+          "looks_like": "the bull turning from the water",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "beachmaster-head-coming-down",
+          "looks_like": "the head coming down",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "hammered",
+        "struck down",
+        "raked"
+      ],
+      "description": "He swings his head down onto a shield or a shoulder and drives the blow home with the weight of his neck."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-fall-on-the-line",
+      "name": "fall on the line",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 30,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "pinned",
+          "ticks": 60,
+          "on_self": false,
+          "chance": 700
+        },
+        {
+          "effect": "drain",
+          "gauge": "stamina",
+          "amount": 30
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-bull-turning-from-the-water",
+          "looks_like": "the bull turning from the water",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "beachmaster-bulk-sagging-and-dropping",
+          "looks_like": "the bulk sagging and dropping",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "fell on",
+        "dropped on",
+        "pressed down"
+      ],
+      "description": "Spent, he does not charge but lets his whole weight drop on the line, and the fighters under it cannot rise."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-wheeze-and-heave",
+      "name": "wheeze and heave",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 12,
+      "active": 2,
+      "recovery": 28,
+      "stamina": 8,
+      "cooldown": 180,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "winded",
+          "ticks": 80,
+          "on_self": false,
+          "chance": 600
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-bull-turning-from-the-water",
+          "looks_like": "the bull turning from the water",
+          "specificity": 1
+        },
+        {
+          "at": 8,
+          "cue": "beachmaster-chest-working-like-a-bellows",
+          "looks_like": "the chest working like a bellows",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "heaved at",
+        "breathed on",
+        "shouldered"
+      ],
+      "description": "He heaves in great breaths with his chest working and throws his shoulder out between them."
+    },
+    {
+      "card": "move",
+      "id": "beachmaster-young-bull-bluff",
+      "name": "young bull's bluff",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "beachmaster-forebody-rearing-up",
+          "looks_like": "the forebody rearing up",
+          "specificity": 1
+        },
+        {
+          "at": 14,
+          "cue": "beachmaster-forebody-held-high",
+          "looks_like": "the forebody held high and not falling",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": "beachmaster-chest-to-chest",
+      "verbs": [
+        "reared at",
+        "bluffed at",
+        "stood over"
+      ],
+      "description": "A rearing that does not fall, as a young bull's does when the sealers of Haulout stand their ground, and not the Beachmaster's."
+    },
+    {
+      "card": "armor",
+      "id": "tooth-studded-sealskin-cap",
+      "name": "Tooth-Studded Sealskin Cap",
+      "floor": 83,
+      "rarity": "rare",
+      "slot": "head",
+      "class": "hide",
+      "protection": {
+        "slash": 9,
+        "pierce": 10,
+        "blunt": 8,
+        "fire": 0
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 410,
+      "buy_price": null,
+      "sell_price": 486300,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "the-tide-leopard"
+        }
+      ],
+      "flavor": "A cap of oiled sealskin over deer hide with a row of the Tide Leopard's small teeth set along the brow in a ridge of seal fat and left to harden, so that a blow glances off the forehead the way a penguin's bill glances off the wet rock of the Pool."
+    }
+  ]
+}

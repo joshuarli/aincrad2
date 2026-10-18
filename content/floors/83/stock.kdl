@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 83 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "haulout-apothecary" {
+    stock "Peat Moss Binding" price=129200
+    stock "Seal Fat Salve" price=151100
+    stock "Kelp-Ash Lye Wash" price=199500
+    stock "Peat Berry Tonic" price=170000
+    stock "Cushion-Peat Smoke Pot" price=137700
+    stock "Hair-Rope Throw Net" price=150000
+}
+
+shelf "haulout-armorer" {
+    stock "Soled Sealskin Boots" price=1370700
+    stock "Oiled Sealskin Mittens" price=1290300
+}
+
+shelf "haulout-smith" {
+    stock "Barbed Sealing Harpoon" price=390600
+    stock "Flensing Knife" price=415500
+}
+

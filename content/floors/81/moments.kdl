@@ -1,0 +1,321 @@
+pack "world"
+
+moment "The Fowler's Ledge at dawn" {
+    title "The Fowler's Ledge at dawn"
+    describe "The sun comes in through the Notch low and gold along the Wall, and the birds wheel below the watcher's feet, small and white, with the Stacks standing out of the shade. Gannets leave in lines for the cloud, and the Cry swells as the ledges wake."
+    location "The Turf"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The snow over the Notch" {
+    title "The snow over the Notch"
+    describe "The down of the fulmars, the white of the gannets and the long quills of the gulls rise in the draught that the Wall turns, and go out over the Notch in a stream that the fowlers call the snow. It falls into the cloud without a sound, and no one sweeps the Turf of what it leaves."
+    location "The Turf"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 15
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Snow feather"
+}
+
+item "Snow feather" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Stacks at noon" {
+    title "The Stacks at noon"
+    describe "For one hour the sun comes down into the bowl and the shingle is lit. The three Stacks stand out of it in their line, the Second white from its crown halfway down, and the needle of the Third ends a stone's throw under the roof."
+    location "The Foot Shingle"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The white flower on the ledge" {
+    title "The white flower on the ledge"
+    describe "On a ledge that a fulmar has sat for three seasons a single white star stands on a stem as thick as a straw, in a stain of orange lichen where the thrift was killed. The stem is full of a white pith that burns, and the households pull the stalk for the wicks of their lamps and call it nothing else."
+    location "The Turf"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 42 65535
+    notice 500
+    weather "overcast"
+    keepsake "Pith wick"
+}
+
+item "Pith wick" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A hole in the Cry" {
+    title "A hole in the Cry"
+    describe "A skua runs along the face of the Wall and the Cry goes silent in the patch where its shadow falls, a gap that moves along the rock like a hand drawn across a cloth. A fowler on his rope listens for the patch behind him and ahead of him and nothing else."
+    location "The Foot Shingle"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 0 65535
+    notice 350
+}
+
+moment "The shingle shifting" {
+    title "The shingle shifting"
+    describe "At dusk the Foot goes dark under the Wall and the shingle shifts with no one on it, a long dry rattle that rises and falls. The gannets have come in and the Second Stack is white to its foot, and the Cry has sunk to the crooning of birds on eggs."
+    location "The Foot Shingle"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 14 65535
+    notice 350
+}
+
+moment "Cloud on the Turf" {
+    title "Cloud on the Turf"
+    describe "The cloud that climbs the castle's flank in the night lies on the Turf until the sun takes it, and every blade of the grass is beaded. The beads run down the tilt of the Turf into the Tarn, which has no stream in or out and is full of cloud."
+    location "The Turf"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 4 8
+    days 28 65535
+    notice 350
+    weather "fog"
+}
+
+moment "The ring at the lip" {
+    title "The ring at the lip"
+    describe "An iron ring a hand across is driven into the rock beside the Haul, black, with a bar worn bright and deep on the side that faces the Wall where the ropes have run through it. On the side that faces the Row there is a second line, fine as a cord, that is not so deep."
+    location "Ropehead"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 42 65535
+    notice 350
+}
+
+moment "Ropes down or ropes up" {
+    title "Ropes down or ropes up"
+    describe "The Senior Rope sits at the iron ring in the morning and reads the Cry, and then says ropes down or ropes up. The households go to their posts or they go home."
+    location "Ropehead"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 0 65535
+    notice 400
+}
+
+moment "Ropes drawn up at dusk" {
+    title "Ropes drawn up at dusk"
+    describe "At dusk the ropes are drawn up over the lip, because nobody climbs a Wall he cannot see. The shutters of the windows that face the Notch are closed, since a lit window draws a petrel, which strikes it and falls."
+    location "Ropehead"
+    occasion "evening"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "A strand from the old rope" {
+    title "A strand from the old rope"
+    describe "When a rope is retired the head of the household draws one strand out of its core and plaits it into the new one, and the rest is cut up for the net that holds the roof down. Nobody can say how many hands are in the rope a fowler hangs from."
+    location "Ropehead"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 15
+    days 28 65535
+    notice 400
+}
+
+moment "The Haul is manned" {
+    title "The Haul is manned"
+    describe "A cord from the Foot, hung beside the porters' bench, moves a bone clapper at the Ring Bench, and within the hour the four nearest households are at the capstan on the lip. They turn it in turn, and a net of rope comes up over the lip with the load in it."
+    location "Ropehead"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "Gannets leaving in lines" {
+    title "Gannets leaving in lines"
+    describe "At the first light the gannets of the Second Stack go out through the Notch in lines, one behind another, dropping into the cloud, and come back at noon heavy in the air with full crops."
+    location "The Turf"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 8
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "Sheep among the fulmars" {
+    title "Sheep among the fulmars"
+    describe "At dusk the sheep go down from the Turf onto the ledges out of the wind and lie down among the sitting fulmars, dark brown with a pale belly, half the size of the Marches' sheep."
+    location "The Turf"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 14 65535
+    notice 400
+}
+
+moment "Wool raked from the Turf" {
+    title "Wool raked from the Turf"
+    describe "Children go over the Turf with combs of gannet bone, raking up the hanks of short wool that the sheep leave on the grass in summer, and nobody shears the sheep: what the comb does not take stays on the grass."
+    location "The Turf"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "Skin on the Turf at first light" {
+    title "Skin on the Turf at first light"
+    describe "After a cold night thin grey sheets of skin lie on the Turf, or come down turning, the length of a hand to the length of an arm, each scale raised on the outer face and printed on the inner. The children bring them in to the Rope Shed, some with a toe whole in them."
+    location "The Turf"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 5 9
+    days 42 65535
+    notice 400
+    weather "fog"
+    keepsake "Slough scale"
+}
+
+item "Slough scale" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Rope laid on the Walk" {
+    title "Rope laid on the Walk"
+    describe "The whole of a rope is laid out on the Rope Walk and plaited in one run, a hundred strides of sheep's hair twisted down the flat. A rope of that length can be laid nowhere else on the floor."
+    location "Ropehead"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 0 65535
+    notice 400
+}
+
+moment "The end whipped with skin" {
+    title "The end whipped with skin"
+    describe "A fowler wets a strip of the skin that falls at the rim and winds it round the end of his rope. As it dries it shrinks and bites tighter than twine, and a rope-end whipped with skin does not fray in a lifetime."
+    location "Ropehead"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 400
+}
+
+moment "Pegs counted by tens" {
+    title "Pegs counted by tens"
+    describe "Pegs of dead bristlecone, each a forearm long, are driven one above another in the crack in the Wall a little west of the Haul, and the households count them by tens. A house is given a ten to mend, and a peg that is not renewed is how a fowler dies."
+    location "The Turf"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 14
+    days 28 65535
+    notice 400
+}
+
+moment "A Store laid open" {
+    title "A Store laid open"
+    describe "The Stores are small huts of stone roofed in turf with the walls laid open, so that the wind goes through the gaps between the stones and a bird hung inside keeps dry for a year. Each is known by the pattern of notches on its lintel."
+    location "The Turf"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 42 65535
+    notice 400
+}
+
+moment "Broth over seven wicks" {
+    title "Broth over seven wicks"
+    describe "In the evening the pot of fulmar broth hangs over seven wicks on an iron frame at the Ring Bench, the one place in Ropehead that burns oil freely. The bench sits round it with their bowls."
+    location "Ropehead"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Bannock on a hot stone" {
+    title "Bannock on a hot stone"
+    describe "Meal is baked on a hot stone and eaten at the Ring Bench in the evening. Bread is the dear thing in Ropehead, because the flour comes up from the mills of Lindarth thirty-three flights down."
+    location "Ropehead"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 16 20
+    days 14 65535
+    notice 400
+}
+
+moment "Eggs in the cold of the Tarn" {
+    title "Eggs in the cold of the Tarn"
+    describe "Eggs are boiled in water carried from the Tarn, which is the only sweet water on the floor and cold. One egg is taken from each nest in the first week of laying, and no more."
+    location "Ropehead"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 12
+    days 28 65535
+    notice 400
+}
+
+moment "Sorrel on the damp turf" {
+    title "Sorrel on the damp turf"
+    describe "In the damp of the Turf the arrow-leaves of the sorrel stand up green out of the grass, and a handful pulled and chewed on the spot is as sour as a green apple. The households boil it with fulmar and steep it for a drink."
+    location "The Turf"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 42 65535
+    notice 400
+    weather "overcast"
+}

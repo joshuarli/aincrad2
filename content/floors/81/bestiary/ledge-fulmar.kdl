@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Ledge Fulmar. A grey, tube-nosed bird the size of a gull and twice as heavy, sitting one egg on a shelf of white rock that is yellow with oil below. Nine sit to a ledge, and none of them leaves it.
+
+world {
+    monster "Ledge Fulmar" {
+        level 90
+        col-min 556000
+        col-max 564000
+        drop "Ledge Fulmar Down" chance=600 quantity=1
+        drop "Fulmar Tube-Bill" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "ledge-fulmar-head-thrown-back"
+    cue "ledge-fulmar-cackle-taken-up-along-the-ledge"
+
+    // The bird throws back its head, cackles and spits a rope of oil at the front fighter, and the next bird along the ledge takes up the cackle.
+    ability "ledge-fulmar-cackling-spit" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=108
+            }
+        }
+        telegraph at=0 cue="ledge-fulmar-head-thrown-back" specificity=2
+        telegraph at=12 cue="ledge-fulmar-cackle-taken-up-along-the-ledge" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // A shorter dribble of oil from the same thrown-back head.
+    ability "ledge-fulmar-oil-dribble" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=31
+            }
+        }
+        telegraph at=0 cue="ledge-fulmar-head-thrown-back" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "ledge-fulmar-tube-bill" slot="jaws" natural=#true {
+        weapon family="spit" power=4 channel="blunt" hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "ledge-fulmar-cackling-spit"
+        grants "ledge-fulmar-oil-dribble"
+    }
+
+    equipment "ledge-fulmar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A fulmar throwing its head back is about to spit, and the spit throws a fighter off his footing; the next bird of the ledge does the same. Nothing follows off the ledge: the smell of oil on the wind is the warning, and the cackle is the signal.
+    species "ledge-fulmar" body="bird" doctrine="warden" bulk=160 tags="bird guardian" mirrors-monster="Ledge Fulmar" {
+        attribute "might" 11
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "ledge-fulmar-tube-bill"
+        natural "ledge-fulmar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "ledge-fulmar-head-thrown-back" "the head thrown back with the bill tubes open"
+    term "cue" "ledge-fulmar-cackle-taken-up-along-the-ledge" "a cackle taken up along the whole ledge"
+    term "ability" "ledge-fulmar-cackling-spit" "cackling spit"
+    term "ability" "ledge-fulmar-oil-dribble" "oil dribble"
+    term "equipment" "ledge-fulmar-tube-bill" "tubed bill"
+    term "species" "ledge-fulmar" "ledge fulmar" plural="ledge fulmars"
+}

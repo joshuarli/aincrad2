@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Fern Runner. A flightless browser as tall as a man at the back, brown and green, that keeps its crop full of red berries and its head up among the fronds. It feeds in flocks, and the fronds of a feeding ground are bitten to the height of its neck.
+
+world {
+    monster "Fern Runner" {
+        level 89
+        col-min 503000
+        col-max 511000
+        drop "Runner Feather-Down" chance=600 quantity=1
+        drop "Runner Shin-Bone" chance=240 quantity=1
+    }
+}
+
+battle {
+    cue "fern-runner-head-turned-to-the-fronds"
+    cue "fern-runner-both-legs-gathered-under"
+
+    // One leg thrown straight back off the ground as the bird turns to go, landing on whoever is nearest behind it and sending him back a pace.
+    ability "fern-runner-bolting-kick" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1800 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="fern-runner-head-turned-to-the-fronds" specificity=1
+        interrupt by="stagger"
+        cooldown 160
+    }
+
+    // A bird with nowhere left to run kicks with both legs and the whole weight of the body, and the fighter it catches loses his footing.
+    ability "fern-runner-cornered-thrash" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=49
+            }
+        }
+        telegraph at=0 cue="fern-runner-head-turned-to-the-fronds" specificity=1
+        telegraph at=14 cue="fern-runner-both-legs-gathered-under" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    equipment "fern-runner-feet" slot="jaws" natural=#true {
+        weapon family="runner-feet" power=5 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "fern-runner-bolting-kick"
+        grants "fern-runner-cornered-thrash"
+    }
+
+    equipment "fern-runner-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
+        }
+    }
+
+    // A ring of red berries dropped where the flock stood the night before and fronds bitten to one height are a flock's. The birds kick backward off the ground as they go, so a party that chases is kicked and the kick throws the one it hits back a pace. When one of the flock falls the rest run, and a runner left alone or cornered thrashes. A broken leg gives up a shank-scale whole.
+    species "fern-runner" body="runner" doctrine="herd" bulk=1000 tags="bird runner skirmisher" mirrors-monster="Fern Runner" {
+        attribute "might" 15
+        attribute "agility" 14
+        attribute "endurance" 14
+        attribute "perception" 13
+        attribute "experience" 19
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "fern-runner-feet"
+        natural "fern-runner-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "fern-runner-head-turned-to-the-fronds" "the head turned away from the fight to the fronds"
+    term "cue" "fern-runner-both-legs-gathered-under" "both legs gathered under the body"
+    term "ability" "fern-runner-bolting-kick" "bolting kick"
+    term "ability" "fern-runner-cornered-thrash" "cornered thrash"
+    term "equipment" "fern-runner-feet" "feet"
+    term "species" "fern-runner" "fern runner" plural="fern runners"
+}

@@ -1,0 +1,81 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 83 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Peat-Block Back Room" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 372700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room at the back of a house cut into the peat to its eaves, behind the blind wall of laid peat blocks a pace thick, with a bed-shelf, a window the width of a hand that looks inland to the tussock, and the smell of drying turf."
+    drawback "The wall is a pace of peat and holds every sound but the bulls, and when a bull bellows under it the lodger feels it in the shelf."
+}
+
+dwelling "Stem-Frame Loft" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 403700
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A loft over a household's stores, floored on a frame of dried kelp stem rubbed with seal oil and roofed in turf, with coiled flensing lines of plaited hair hung from the rafters."
+    drawback "The household brings the lines in from the beach at dusk and the lodger hears the stair take them."
+}
+
+dwelling "Gully-Side Room" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 467200
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the end of the row with its one window on the gully behind the houses, where the Peat Run's crack runs down toward the Run Steps and the tarns lie in the hollows beyond."
+    drawback "The gully is where the cold of the hollows spills at night, and the window frosts on the inside."
+}
+
+dwelling "Tally Shed Store Room" {
+    location "Haulout"
+    rung "let-room"
+    rent-weekly 543700
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 4
+    describe "A low room built on the end of the Tally Shed, with a bench along the wall on which the shed's notched sticks are laid out, and the sound of loads being counted in and out through the boards."
+    drawback "Every load that comes up the Tor is counted out at the shed's door at first light, aloud."
+}
+
+dwelling "Sealers' Row House" {
+    location "Haulout"
+    rung "lease"
+    rent-weekly 2297300
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 6
+    describe "A long house of a sealing household, cut into the peat with a kitchen under a hood of turf, a cellar for the winter's stock, a bench along the inland wall and a door barred with a hollow stem."
+    drawback "The house is at the beach end of the row and hears the bulls first, and its bar is the first in Haulout to rattle."
+}
+
+dwelling "Oil-Store House" {
+    location "Haulout"
+    rung "lease"
+    rent-weekly 2565000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 6
+    describe "A house with a front to the Bank Walk, where oil and skins are weighed out, a kitchen under a turf hood, a larder cut into the dry peat, a rack for curing skins and a counter in the inland window."
+    drawback "The room smells of rendered fat from the first cold week to the last, and the larder takes the smell of oil."
+}
+

@@ -1,0 +1,21 @@
+pack "world"
+
+game "Tussock Goose" {
+    location "The Tussock Bank"
+    meat "Game Bird"
+    stock 9
+    regrow 2
+    wariness 220
+}
+
+game "Bay Steamer" {
+    location "The Tussock Bank"
+    meat "Game Bird"
+    stock 6
+    regrow 2
+    wariness 320
+    season "autumn"
+    season "winter"
+    from-hour 7
+    to-hour 12
+}
