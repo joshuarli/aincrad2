@@ -94,7 +94,7 @@ water "The Basins" {
     catch "Basin Stickleback" weight=480 min-proficiency=450
 }
 
-water "The Sink" {
+water "The Sink Lip" {
     location "The Goat Slopes"
     describe "The mouth in the slope below the Old Groves, rimmed with Basin Moss, into which every runnel of the floor runs and drops into the limestone, fished from its lip on a line long enough to reach the pools where the runnels gather before the drop. The barbel lies in the pale water of the pools and the loach turns the grit."
     stock-per-day 70

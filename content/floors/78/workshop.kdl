@@ -259,7 +259,7 @@ world {
     }
 
     key "Sink Trout's Fin" {
-        from how="fish" id="The Sink"
+        from how="fish" id="The Sink Lip"
         chance 1000
     }
 
