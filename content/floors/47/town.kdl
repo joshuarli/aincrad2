@@ -1,0 +1,129 @@
+pack "world"
+
+floor-life "47" {
+    weather "clear" 430
+    weather "wind" 210
+    weather "fog" 170
+    weather "overcast" 110
+    weather "rain" 80
+    weather-note "The weather is the day wind and the dawn draught: in the dry months fog comes up the flank before first light and lies on the Lip until the sun is a hand high, the wind blows in from the rim all day and turns outward at dawn, and the rain, which falls in winter only, comes in steady grey days out of the west and stops all at once, leaving the sand dark for an hour and the glass mats full."
+    scarce "wood"
+}
+
+location "Floria" {
+    kind "town"
+    safe #true
+    level-min 54
+    level-max 54
+    inn-price 10447
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 690 780
+    tavern-session 1080 1200
+    tavern-session 1200 1380
+}
+
+location "Copperbed" {
+    kind "village"
+    safe #true
+    level-min 54
+    level-max 54
+    inn-price 10447
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+    tavern-session 720 780
+    tavern-session 1080 1260
+}
+
+edge "floor-47-stair" {
+    from "The Chamber"
+    to "Floria"
+    minutes 12
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-47-hill-road" {
+    from "Floria"
+    to "Copperbed"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+town "Floria" {
+    tavern "The Vat House"
+    describe "A long low room built round the oldest dye vat of Vat Row, with the vat itself left standing under the roof-hole as a table-high ring of stained brick, and every stool and wall around it dyed a different colour by the spill of a hundred years, so that a stranger is told where each man works by the cuffs he sits down in."
+    house-dish "Sandbulb and Thistle"
+    house-drink "Night Cordial"
+    kitchen-fee 9
+    market-day 2
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+town "Copperbed" {
+    tavern "The Pay Table"
+    describe "A shed of cane and clay at the foot of the smelting yard, with the diggers' pay table run down the middle of it, a plank on trestles scarred by the weights of three shifts of copper cake, and the bell on the wall over it that is rung at the end of every shift and does not need to be rung again to bring the room in."
+    house-dish "Sun Daisy Fritters"
+    house-drink "Petal Wine"
+    kitchen-fee 9
+    market-day 5
+    grocer-lacks "Cream"
+    grocer-lacks "Butter"
+    grocer-lacks "Milk"
+    grocer-lacks "Eggs"
+}
+
+vendor "floria-tavern" {
+    location "Floria"
+    smith #false
+    stock "Night Cordial" price=3140
+}
+
+vendor "floria-grocer" {
+    location "Floria"
+    smith #false
+    stock "Flour" price=52
+    stock "Salt" price=130
+}
+
+vendor "floria-smith" {
+    location "Floria"
+    smith #true
+}
+
+vendor "floria-armorer" {
+    location "Floria"
+    smith #false
+}
+
+vendor "floria-general" {
+    location "Floria"
+    smith #false
+    stock "Orange Thistle Draught" price=31341
+    stock "Wire Snare" price=30
+    stock "Hunting Bow" price=140
+}
+
+vendor "floria-apothecary" {
+    location "Floria"
+    smith #false
+}
+
+vendor "copperbed-tavern" {
+    location "Copperbed"
+    smith #false
+    stock "Petal Wine" price=2410
+}
+
+vendor "copperbed-grocer" {
+    location "Copperbed"
+    smith #false
+    stock "Flour" price=56
+    stock "Salt" price=138
+}
