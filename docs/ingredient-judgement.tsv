@@ -2100,3 +2100,20 @@ The Drain Eel	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyon
 The First Carp	fish	75	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 ||||||| 86eb4489
 ||||||| fb75461c
+Clint Houseleek	greens	86	safe-raw				Safe raw; analogue: houseleek
+Grike Tongue	greens	86	dangerous-unless-prepared	food-poisoned		boil	The young curled fronds of the grike fern gripe the gut raw and are boiled before they are eaten.
+Cone Seed	grain	86	safe-raw				Safe raw; analogue: pine nut
+Needle Tip	greens	86	safe-raw				Safe raw; analogue: young pine shoots
+Rain Cap	mushroom	86	dangerous-unless-prepared	food-poisoned		cook-through	The brown cap of the wet mould is hard on the gut raw and is cooked through before it is eaten.
+Drip Cap	mushroom	86	poisonous-raw	poisoning		none	The Drip Cap is a look-alike of the Rain Cap whose poison survives any cooking, and no cooking takes it out.
+Cleft Shrimp	fish	86	dangerous-unless-prepared	food-poisoned		cook-through	Raw blind shrimp of the Cleft Pool host parasites and are cooked through before they are eaten.
+Cleft Eel	fish	86	dangerous-unless-prepared	violent-sickness	400	cook-through	Raw eel blood holds a toxin that cooking breaks down, and the eel is never served until it is cooked through.
+Nest Scrap Bait	bait	86	safe-raw				Safe raw; analogue: bread crumb
+Swiftlet Feather Bait	bait	86	safe-raw				Safe raw; analogue: down feather
+Rain Loach	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Rain Chub	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Cleft Blindfish	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Beck Minnow	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Beck Bullhead	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Rain Carp	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Cleft Burbot	fish	86	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
