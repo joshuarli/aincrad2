@@ -1,0 +1,94 @@
+// Imported from content cards.
+// Honey Bear. A short-legged, long-clawed bear of the ledges behind the combs, with a tongue as long as a forearm and a nose scarred as hard as a boot sole by a lifetime of stings. The bees of a ledge find nothing on it to sting.
+
+world {
+    monster "Honey Bear" {
+        level 51
+        col-min 96000
+        col-max 99300
+        drop "Honey Bear Pelt" chance=600 quantity=1
+        drop "Honey Bear Claw" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "honey-bear-forepaws-coming-up-off-the-ledge"
+    cue "honey-bear-arms-opening-wide"
+    cue "honey-bear-one-paw-drawn-back-over-the-shoulder"
+
+    // The bear rises on its hind legs, opens its arms round the front fighter and closes them, and does not let go for a long count.
+    ability "honey-bear-ledge-hug" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=160
+            }
+        }
+        telegraph at=0 cue="honey-bear-forepaws-coming-up-off-the-ledge" specificity=1
+        telegraph at=14 cue="honey-bear-arms-opening-wide" specificity=2
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    // The paw that held comes back over the shoulder and ends the hold with a blow to the head.
+    ability "honey-bear-hold-ending-cuff" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=70
+            }
+        }
+        telegraph at=0 cue="honey-bear-forepaws-coming-up-off-the-ledge" specificity=1
+        telegraph at=16 cue="honey-bear-one-paw-drawn-back-over-the-shoulder" specificity=3
+        interrupt by="stagger"
+        cooldown 400
+    }
+
+    equipment "honey-bear-paws" slot="jaws" natural=#true {
+        weapon family="sow-paws" power=6 channel="slash" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "honey-bear-ledge-hug"
+        grants "honey-bear-hold-ending-cuff"
+    }
+
+    equipment "honey-bear-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 6
+            protection "fire" 1
+        }
+    }
+
+    // It comes straight at the front fighter, rises, opens its arms and closes them, and the hold binds him tight; a second blow to the head follows the hold. The look of the two is the same until the paw goes back over the shoulder. Its nose is armoured against stings, so a fight with it beside a comb gains nothing from the bees, and drawing it into them does the party no good.
+    species "honey-bear" body="quadruped" doctrine="mob" bulk=3500 tags="beast quadruped bruiser" mirrors-monster="Honey Bear" {
+        attribute "might" 20
+        attribute "agility" 9
+        attribute "endurance" 19
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "honey-bear-paws"
+        natural "honey-bear-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "honey-bear-forepaws-coming-up-off-the-ledge" "the forepaws coming up off the ledge"
+    term "cue" "honey-bear-arms-opening-wide" "the arms opening wide round the front fighter"
+    term "cue" "honey-bear-one-paw-drawn-back-over-the-shoulder" "one paw drawn back over the shoulder"
+    term "ability" "honey-bear-ledge-hug" "ledge hug"
+    term "ability" "honey-bear-hold-ending-cuff" "hold-ending cuff"
+    term "equipment" "honey-bear-paws" "paws"
+    term "species" "honey-bear" "honey bear" plural="honey bears"
+}
