@@ -1052,7 +1052,7 @@ The Snow Pupfish	fish	32	safe-raw				Safe raw; no species-specific raw hazard be
 Fern Pith	grain	33	dangerous-unless-prepared	food-poisoned		cook-through	Raw fern pith gripes the gut and is baked through before it is eaten.
 Pig Lard	spice	33	safe-raw				Safe raw; analogue: rendered lard
 Butt Grub Bait	bait	33	safe-raw				Safe raw; analogue: grub bait
-Spray Midge Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae scooped from the spray moss carry gut germs raw, and the bait is not eaten before it is cooked.
+Spray Midge Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Midge larvae from the spray moss carry gut germs raw, and the bait is not eaten before it is cooked.
 Stream Leech Bait	bait	33	dangerous-unless-prepared	food-poisoned		cook-through	Stream leech flesh is thick with the blood it drank and carries the germs of whatever it drank from, and it is cooked before it is eaten.
 Gully Crozier	greens	33	dangerous-unless-prepared	food-poisoned		boil	A raw crozier carries a bitter poison that the first water of the pot takes out, so it is boiled twice with the first water poured off.
 Yard Bracken	greens	33	poisonous-raw	violent-sickness		none	Yard bracken is the look-alike of the crozier, with a poison that survives the pot, and it sickens violently whoever swallows it, raw or boiled.
