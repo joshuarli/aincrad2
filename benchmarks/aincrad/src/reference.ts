@@ -1,5 +1,5 @@
 import { OfflineTransport, RawSdk, type AdvanceResult, type Observation, type SimInstant } from "@aincrad/sdk";
-import { noOp, oracle, type Scenario, wrongStrategy } from "./strategies.ts";
+import { isDefensive, noOp, oracle, type Scenario, wrongStrategy } from "./strategies.ts";
 
 type Mode = "oracle" | "wrong" | "noop";
 
@@ -40,6 +40,7 @@ export async function runScenario(): Promise<void> {
   const submittedOpportunities = new Set<number>();
   let falseRumor: Observation["beliefs"][number] | undefined;
   let battleDecisionApplied = false;
+  let pendingBattleRequestId: string | undefined;
   let commandCount = 0;
   let goalReached = false;
   const decision = mode === "oracle" ? oracle(scenario) : mode === "wrong" ? wrongStrategy(scenario) : noOp();
@@ -61,9 +62,16 @@ export async function runScenario(): Promise<void> {
     const expiresAt = addMinutes(startedAt, deadline);
     let pendingAdvanceThrough: SimInstant | undefined;
 
-    for (let minute = 0; minute <= deadline && !goalReached; minute += 1) {
+    while (!goalReached) {
       const view = await sdk.observe();
       const observation = view.observation;
+      if (pendingBattleRequestId !== undefined) {
+        const applied = await cleanAppliedBattleResponse(sdk, pendingBattleRequestId);
+        if (applied !== undefined) {
+          battleDecisionApplied = applied;
+          pendingBattleRequestId = undefined;
+        }
+      }
       if (pendingAcceptanceRequestId !== undefined) {
         const receipt = (await sdk.getReceipt(pendingAcceptanceRequestId)).receipt;
         if (receipt.state === "applied") {
@@ -115,6 +123,7 @@ export async function runScenario(): Promise<void> {
       );
       if (opportunity !== undefined && !submittedOpportunities.has(opportunity.id) && commandCount < 64
         && pendingAcceptanceRequestId === undefined && followupRequestId === undefined
+        && pendingBattleRequestId === undefined
         && !(scenario === "party-commitment" && appliedFollowup)) {
         const turn = decision(observation, successfulExplore);
         if (turn !== undefined) {
@@ -125,9 +134,10 @@ export async function runScenario(): Promise<void> {
             pendingTravel = { requestId, from: observation.self.location, to: turn.action.travel.to };
           }
           if (scenario === "unknown-route" && turn.action === "explore") pendingExplores.add(requestId);
+          let acceptsInvitation = false;
           if (scenario === "party-commitment") {
             const acceptedBeforeTurn = acceptedInvitation;
-            const acceptsInvitation = turn.acts.some((act) =>
+            acceptsInvitation = turn.acts.some((act) =>
               typeof act === "object" && act !== null && "reply" in act && act.reply.accept
             );
             if (acceptsInvitation) pendingAcceptanceRequestId = requestId;
@@ -135,9 +145,10 @@ export async function runScenario(): Promise<void> {
               && typeof turn.action === "object" && "wait" in turn.action
               && turn.action.wait.minutes === 1) followupRequestId = requestId;
           }
-          if (scenario === "incomplete-telegraph" && typeof turn.action === "object" && "battle-move" in turn.action) {
-            battleDecisionApplied = false;
-          }
+          const isTelegraphDefense = scenario === "incomplete-telegraph"
+            && typeof turn.action === "object"
+            && "battle-move" in turn.action
+            && isDefensive(observation.battle?.options[turn.action["battle-move"].option]?.ability ?? "");
           const receipt = await sdk.submitTurn({
             requestId,
             command: {
@@ -151,16 +162,14 @@ export async function runScenario(): Promise<void> {
           if (receipt.receipt.state === "rejected" || receipt.receipt.state === "expired") {
             throw new Error(`reference strategy produced a ${receipt.receipt.state} command`);
           }
+          if (isTelegraphDefense) pendingBattleRequestId = requestId;
           if (mode !== "oracle") {
             current = await settleControlAction(transport, sdk, requestId, current, expiresAt);
             break;
           }
-          if (scenario === "incomplete-telegraph" && typeof turn.action === "object" && "battle-move" in turn.action) {
-            const settled = await advance(transport, atOrAfter(current, opportunity.opened, expiresAt));
-            current = settled.now;
-            const after = await sdk.getReceipt(requestId);
-            battleDecisionApplied = after.receipt.state === "applied";
-            if (settled.now.minute >= expiresAt.minute) break;
+          if (scenario === "party-commitment" && acceptsInvitation) {
+            current = (await advance(transport, current)).now;
+            continue;
           }
         }
       }
@@ -169,10 +178,24 @@ export async function runScenario(): Promise<void> {
         const progress = await advanceOneBatch(transport, next, 64);
         current = progress.now;
         pendingAdvanceThrough = progress.more_due ? next : undefined;
+      } else if ((scenario === "unknown-route" || scenario === "party-commitment")
+        && (pendingAdvanceThrough !== undefined
+          || opportunity !== undefined && compare(next, opportunity.cutoff) >= 0)) {
+        const progress = await advanceOneBatch(transport, next, 1);
+        current = progress.now;
+        pendingAdvanceThrough = progress.more_due ? next : undefined;
       } else {
+        pendingAdvanceThrough = undefined;
         current = (await advance(transport, next)).now;
       }
       const afterAdvance = (await sdk.observe()).observation;
+      if (pendingBattleRequestId !== undefined) {
+        const applied = await cleanAppliedBattleResponse(sdk, pendingBattleRequestId);
+        if (applied !== undefined) {
+          battleDecisionApplied = applied;
+          pendingBattleRequestId = undefined;
+        }
+      }
       if (scenario === "unknown-route") {
         for (const way of afterAdvance.map.ways) {
           const key = routeKey(way);
@@ -208,6 +231,20 @@ export async function runScenario(): Promise<void> {
         appliedFollowup,
         battleDecisionApplied,
       });
+    }
+    if (goalReached) {
+      current = (await advance(transport, current)).now;
+      const finalObservation = (await sdk.observe()).observation;
+      if (!observeGoal(scenario, finalObservation, {
+        falseRumor,
+        discoveredRoutes,
+        crossedRoutes,
+        acceptedInvitation,
+        appliedFollowup,
+        battleDecisionApplied,
+      })) {
+        throw new Error("reference goal did not survive final due-work drain");
+      }
     }
   } finally {
     await sdk.close();
@@ -257,8 +294,23 @@ async function advance(transport: OfflineTransport, through: SimInstant): Promis
   return result;
 }
 
+async function cleanAppliedBattleResponse(sdk: RawSdk, requestId: string): Promise<boolean | undefined> {
+  const receipt = (await sdk.getReceipt(requestId)).receipt;
+  if (receipt.state === "applied") {
+    const result = receipt.result;
+    if (result == null || result.act_failures.length > 0 || result.action_failure != null) {
+      throw new Error("reference defensive battle response did not apply cleanly");
+    }
+    return true;
+  }
+  if (["rejected", "superseded", "expired"].includes(receipt.state)) return false;
+  return undefined;
+}
+
 async function advanceOneBatch(transport: OfflineTransport, through: SimInstant, budget: number): Promise<AdvanceResult> {
-  return await transport.advance({ through, budget });
+  const result = await transport.advance({ through, budget });
+  if (result.more_due && result.work === 0) throw new Error("offline session could not clear due work");
+  return result;
 }
 
 async function settleControlAction(
@@ -290,11 +342,6 @@ async function settleControlAction(
 
 function clampInstant(value: SimInstant, maximum: SimInstant): SimInstant {
   return compare(value, maximum) > 0 ? maximum : value;
-}
-
-function atOrAfter(current: SimInstant, opened: SimInstant, expiresAt: SimInstant): SimInstant {
-  const start = compare(current, opened) >= 0 ? current : opened;
-  return compare(start, expiresAt) > 0 ? expiresAt : start;
 }
 
 function addMinutes(value: SimInstant, amount: number): SimInstant {

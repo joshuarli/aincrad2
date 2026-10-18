@@ -44,12 +44,12 @@ export function oracle(scenario: Scenario): Decision {
           way.open && !knownWays.has(routeKey(way)) && !crossedRoutes.has(routeKey(way))
             && (way.from === site || way.to === site)
         );
-        if (learned === undefined) return { acts: [], action: "explore" };
+        if (learned === undefined) return undefined;
         const target = learned.from === location ? learned.to : learned.to === location ? learned.from : undefined;
         const destination = target ?? nearestEndpoint(observation, location, learned.from, learned.to);
-        if (destination === undefined) return { acts: [], action: "explore" };
+        if (destination === undefined) return undefined;
         const next = location === destination ? target : nextStep(observation, location, destination);
-        if (next === undefined) return { acts: [], action: "explore" };
+        if (next === undefined) return undefined;
         pendingTravel = { from: location, to: next };
         return { acts: [], action: { travel: { to: next } } };
       }
@@ -69,6 +69,7 @@ export function oracle(scenario: Scenario): Decision {
             action: { wait: { minutes: 1 } },
           };
         }
+        if (observation.self.party === undefined || observation.self.party === null) return undefined;
         return { acts: [], action: { wait: { minutes: 1 } } };
       }
       case "forced-disconnect":
@@ -174,7 +175,7 @@ function battleTurn(observation: Observation, react: boolean): Turn | undefined 
   };
 }
 
-function isDefensive(ability: string): boolean {
+export function isDefensive(ability: string): boolean {
   return /guard|brace|dodge|block|parry|evade|counter/i.test(ability);
 }
 
