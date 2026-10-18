@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Park Rook. A black rook of the pollard heads, nesting in colonies of a hundred, that eats the chafer grubs under the turf and what the herds leave. It mobs: the whole rookery goes up when anything is struck within a bowshot of it, and wheels once, silent, before it comes down.
+
+world {
+    monster "Park Rook" {
+        level 44
+        col-min 71500
+        col-max 72800
+        drop "Rook Quill" chance=620 quantity=1
+    }
+}
+
+battle {
+    cue "park-rook-whole-rookery-going-up"
+    cue "park-rook-wheel-closing-silent"
+    cue "park-rook-wings-beating-close"
+
+    // A rook leaves the wheel and drops on the fighter the crowd has settled on, bill first.
+    ability "park-rook-wheeling-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=30
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="park-rook-whole-rookery-going-up" specificity=1
+        telegraph at=10 cue="park-rook-wheel-closing-silent" specificity=3
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    // Wings and feet beat about one fighter's head until he staggers, the rook only one of a dozen that came at him.
+    ability "park-rook-crowd-cuff" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=36
+            }
+        }
+        telegraph at=0 cue="park-rook-wings-beating-close" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "park-rook-bill" slot="jaws" natural=#true {
+        weapon family="pecking-beak" power=3 channel="pierce" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "park-rook-wheeling-stoop"
+        grants "park-rook-crowd-cuff"
+    }
+
+    equipment "park-rook-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+        }
+    }
+
+    // Strike one and you are the fighter the crowd will fight. Every rook in hearing goes up and wheels once without a sound, and the blows that follow all fall on the one who struck first or hardest; none is heavy, but there is no end of them. A party that strikes first with its best-armored fighter, and not its worst, has chosen who is mobbed.
+    species "park-rook" body="bird" doctrine="mob" bulk=90 tags="bird skirmisher" mirrors-monster="Park Rook" {
+        attribute "might" 7
+        attribute "agility" 16
+        attribute "endurance" 8
+        attribute "perception" 15
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "park-rook-bill"
+        natural "park-rook-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "park-rook-whole-rookery-going-up" "the whole rookery going up out of the pollard heads"
+    term "cue" "park-rook-wheel-closing-silent" "the wheel closing silent over the party"
+    term "cue" "park-rook-wings-beating-close" "wings beating close about the head"
+    term "ability" "park-rook-wheeling-stoop" "wheeling stoop"
+    term "ability" "park-rook-crowd-cuff" "crowd cuff"
+    term "equipment" "park-rook-bill" "bill"
+    term "species" "park-rook" "park rook" plural="park rooks"
+}

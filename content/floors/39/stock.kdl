@@ -1,0 +1,29 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 39 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "nolfret-apothecary" {
+    stock "Limed Hide Bandage" price=16200
+    stock "Bark Pith Poultice" price=24300
+    stock "Oak-Bark Water" price=28600
+    stock "Ride Tonic" price=34100
+    stock "Wet-Bracken Smudge" price=15200
+    stock "Hazel Hurdle Net" price=17400
+}
+
+shelf "nolfret-armorer" {
+    stock "Boiled-Hide Bracers" price=144000
+    stock "Oak-Tanned Leggings" price=158400
+}
+
+shelf "nolfret-smith" {
+    stock "Stinted Yew Bow" price=42600
+    stock "Cross-Barred Boar Spear" price=43500
+    stock "Long Pollard Billhook" price=44700
+    stock "Lopping Hook" price=46200
+    stock "Faggot Hand-Axe" price=47700
+    stock "Antler-Hafted Knife" price=49500
+    stock "Leap Hurdle Maul" price=51300
+}
+

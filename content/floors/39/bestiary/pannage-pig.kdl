@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Pannage Pig. One of the town's own pigs, turned out into the swine walks each autumn with a notch cut in the ear for its owner. The ones that are not driven in by the first frost stay, and grow lean and bold and breed.
+
+world {
+    monster "Pannage Pig" {
+        level 44
+        col-min 71900
+        col-max 73100
+        drop "Pannage Hide" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "pannage-pig-three-snouts-in-a-line"
+    cue "pannage-pig-notched-ear-turning"
+    cue "pannage-pig-shoulder-dropping-over-a-fallen-mate"
+
+    // Three pigs come at one fighter in file, each hitting in its turn so that the second finds the first's work half done.
+    ability "pannage-pig-line-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="pannage-pig-three-snouts-in-a-line" specificity=1
+        telegraph at=10 cue="pannage-pig-notched-ear-turning" specificity=3
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    // When the pig in front goes down the next goes over it and does not bolt, and takes the fighter who dropped it.
+    ability "pannage-pig-stepped-over-rush" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=28
+            }
+        }
+        telegraph at=0 cue="pannage-pig-shoulder-dropping-over-a-fallen-mate" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "pannage-pig-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=4 channel="pierce" penetration=110 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "pannage-pig-line-charge"
+        grants "pannage-pig-stepped-over-rush"
+    }
+
+    equipment "pannage-pig-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 2
+        }
+    }
+
+    // A notched ear on a gaunt flank is a pig that has been out a winter. Three charge in a line at one fighter, each hitting in turn, and when the first falls the second steps over it and goes on; they do not bolt, so a party that counts on the herd breaking will be waiting a long time. Take the first pig quickly, for the others then have one fighter less to find.
+    species "pannage-pig" body="boar" doctrine="mob" bulk=400 tags="beast boar packhunter" mirrors-monster="Pannage Pig" {
+        attribute "might" 14
+        attribute "agility" 13
+        attribute "endurance" 14
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pannage-pig-tusks"
+        natural "pannage-pig-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pannage-pig-three-snouts-in-a-line" "three snouts in a line, each behind the haunch of the last"
+    term "cue" "pannage-pig-notched-ear-turning" "the notched ear turning toward one fighter"
+    term "cue" "pannage-pig-shoulder-dropping-over-a-fallen-mate" "the shoulder dropping as it goes over a fallen mate"
+    term "ability" "pannage-pig-line-charge" "line charge"
+    term "ability" "pannage-pig-stepped-over-rush" "stepped-over rush"
+    term "equipment" "pannage-pig-tusks" "tusks"
+    term "species" "pannage-pig" "pannage pig" plural="pannage pigs"
+}

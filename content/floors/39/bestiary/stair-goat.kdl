@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Stair Goat. A wild goat of the pillars of the floor above, living badly on a stair landing, where it licks the lime from the walls and the lichen from the sills. It is slow to learn that a landing is not a ledge.
+
+world {
+    monster "Stair Goat" {
+        level 44
+        col-min 72600
+        col-max 74200
+        drop "Stair Goat Hair" chance=560 quantity=1
+        drop "Goat Horn Boss" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "stair-goat-lime-licked-bare"
+    cue "stair-goat-hooves-set-on-the-step"
+    cue "stair-goat-salt-streak-below-the-lime"
+
+    // The goat sets its hooves square on the landing and brings its head up under whoever is in front of it.
+    ability "stair-goat-braced-butt" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=35
+            }
+        }
+        telegraph at=0 cue="stair-goat-lime-licked-bare" specificity=1
+        telegraph at=12 cue="stair-goat-hooves-set-on-the-step" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // Swinging its head from side to side across the width of the landing, the goat clears every fighter within its horns.
+    ability "stair-goat-landing-sweep" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=120
+            }
+        }
+        telegraph at=0 cue="stair-goat-salt-streak-below-the-lime" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "stair-goat-horns" slot="jaws" natural=#true {
+        weapon family="butting-horn" power=5 channel="blunt" penetration=70 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "stair-goat-braced-butt"
+        grants "stair-goat-landing-sweep"
+    }
+
+    equipment "stair-goat-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // The wall tells: the lime is licked bare to the height of a goat's reach, with a salt streak below it. It stands braced with its hooves set square, and falls only to a blow it cannot turn aside, so strike at the legs and the flank before the head. It is the lodge's, not the park's, and it does not do well here.
+    species "stair-goat" body="quadruped" doctrine="warden" bulk=700 tags="beast quadruped guardian" mirrors-monster="Stair Goat" {
+        attribute "might" 14
+        attribute "agility" 14
+        attribute "endurance" 15
+        attribute "perception" 12
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stair-goat-horns"
+        natural "stair-goat-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "stair-goat-lime-licked-bare" "the lime on the wall licked bare to the height of a goat's reach"
+    term "cue" "stair-goat-hooves-set-on-the-step" "the hooves set square on the step"
+    term "cue" "stair-goat-salt-streak-below-the-lime" "a salt streak on the wall below the bare lime"
+    term "ability" "stair-goat-braced-butt" "braced butt"
+    term "ability" "stair-goat-landing-sweep" "landing sweep"
+    term "equipment" "stair-goat-horns" "horns"
+    term "species" "stair-goat" "stair goat" plural="stair goats"
+}

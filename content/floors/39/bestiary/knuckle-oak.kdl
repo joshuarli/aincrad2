@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Knuckle Oak. A pollard that has been lopped so often that each winter's cut left a stub, and the stubs have hardened to knuckles and gone on into arms, so that the crown is a knot of fists. The foresters paint a band of lime round the bole of a tree like this and do not cut it at the lopping.
+
+world {
+    monster "Knuckle Oak" {
+        level 44
+        col-min 72200
+        col-max 73900
+        drop "Oak Withy" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "knuckle-oak-green-ring-rank-and-bare-of-grazing"
+    cue "knuckle-oak-arms-drawing-back"
+    cue "knuckle-oak-lime-band-on-the-bole"
+    cue "knuckle-oak-crown-knotting-up"
+
+    // The arms draw back as one and come down on a single fighter; the wood that took the blow is a little sounder after it.
+    ability "knuckle-oak-fist-drive" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=28 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        effect "heal" share=80 who="actor"
+        telegraph at=0 cue="knuckle-oak-green-ring-rank-and-bare-of-grazing" specificity=1
+        telegraph at=16 cue="knuckle-oak-arms-drawing-back" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Every arm of the crown strikes at once, and each fighter within reach of the trunk takes a fist of it.
+    ability "knuckle-oak-arms-all-round" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=36
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="blunt" {
+            on-hit {
+                effect "drain" gauge="poise" amount=150
+            }
+        }
+        telegraph at=0 cue="knuckle-oak-lime-band-on-the-bole" specificity=1
+        telegraph at=12 cue="knuckle-oak-crown-knotting-up" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "knuckle-oak-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=6 channel="blunt" penetration=40 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "knuckle-oak-fist-drive"
+        grants "knuckle-oak-arms-all-round"
+    }
+
+    equipment "knuckle-oak-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 3
+        }
+    }
+
+    // Nothing grazes under a Knuckle Oak, and its green ring is rank and knee deep. It strikes with many arms at once, and the fists that land heal it a little: a fighter who goes on cutting arms fights for ever. Break the knuckle at the root of an arm instead; that takes the knuckle whole, and leaves the others as they were.
+    species "knuckle-oak" body="plant" doctrine="warden" bulk=4800 tags="plant guardian" mirrors-monster="Knuckle Oak" {
+        attribute "might" 18
+        attribute "agility" 4
+        attribute "endurance" 19
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "knuckle-oak-limbs"
+        natural "knuckle-oak-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "knuckle-oak-green-ring-rank-and-bare-of-grazing" "a green ring under the crown, rank and knee deep, that nothing has grazed"
+    term "cue" "knuckle-oak-arms-drawing-back" "the knuckled arms drawing back together"
+    term "cue" "knuckle-oak-lime-band-on-the-bole" "a band of lime round the bole"
+    term "cue" "knuckle-oak-crown-knotting-up" "the crown knotting into fists"
+    term "ability" "knuckle-oak-fist-drive" "fist drive"
+    term "ability" "knuckle-oak-arms-all-round" "arms all round"
+    term "equipment" "knuckle-oak-limbs" "arms"
+    term "species" "knuckle-oak" "knuckle oak" plural="knuckle oaks"
+}

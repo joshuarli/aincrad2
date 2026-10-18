@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 39: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A bow cut from a stave of the Deerless yew, one tree in a decade by the foresters' stint and two years seasoning before it is tillered; the horns at the tips are cast antler, and the string is nine-sinew twist that came up from Sledgemark.
+    item "Stinted Yew Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 42600
+        sell-price 14200
+    }
+
+    // A spear on a shaft of pollard pole with a leaf-shaped head of Holdweir iron socketed on and a crossbar lashed behind it, so that a boar run onto the point cannot run up the shaft; the iron is marked with its owner's sign.
+    item "Cross-Barred Boar Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 43500
+        sell-price 14500
+    }
+
+    // The long-hafted billhook of the lopping, a hooked blade of finished steel on an ash shaft, with a notch ground into the back to hold a pole while the cut is made; the shaft is wrapped in hank yarn where it is gripped.
+    item "Long Pollard Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 44700
+        sell-price 14900
+    }
+
+    // A hooked pole of the lopping, a curved blade and a spike on a shaft long enough to reach the second crown of a row, that a household carries out on the first hard frost and to a boar in the bracken the rest of the year.
+    item "Lopping Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 46200
+        sell-price 15400
+    }
+
+    // A short axe with a broad head and a haft of hornbeam, for the faggot piles at the rides and for the poles too thick for a billhook; the poll is flat and worn from being used as a hammer.
+    item "Faggot Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 47700
+        sell-price 15900
+    }
+
+    // The parker's knife for the cull on the Bell Table, a narrow blade ground from an iron bar with a hilt of cast antler pegged on, kept in the same sheath for the hind and for anything that comes at the hind.
+    item "Antler-Hafted Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 49500
+        sell-price 16500
+    }
+
+    // A maul of oak with an iron-bound head, for driving the stakes of the hazel hurdle across the sill of the Leap in the rut; it is heavier than it looks, and the foresters swing it at a Kennel Hound the same way.
+    item "Leap Hurdle Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 51300
+        sell-price 17100
+    }
+
+    // A pole of the old oak's cutting, grey and ridged and thick as a wrist at the tip, with the mark of a billhook on it where the one lopping of the lodge's roof timbers took it off; bound with hank yarn at the grip, it is as heavy as an iron bar and it rings like the trees.
+    item "Hollin's Cut Staff" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "staff"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 96000
+    }
+
+    // The grey hide of the old hart's back and shoulders, cured in oak bark until it hangs stiff as a board and cut whole into a mantle that sheds the rain and turns a tusk; the winters of the white muzzle are in the hair, and it is warm to put on.
+    item "Old Hart's Grey Mantle" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 61700
+    }
+
+    // Bracers cut from the hide of a hind and boiled in oak-bark liquor until they ring when struck, laced up the forearm with hank yarn; they turn a boar's tusk where it glances along the arm, and crack if they are left to dry before a fire.
+    item "Boiled-Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 144000
+        sell-price 48000
+    }
+
+    // Leggings of pig hide limed in the pits and tanned in oak bark in the Tan-Yard below the town, tied at the knee with a thong, that keep the thorn of the Verge and the bracken of the swine walks out of the skin of the shin.
+    item "Oak-Tanned Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 158400
+        sell-price 52800
+    }
+
+}
+
+battle {
+    equipment "stinted-yew-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Stinted Yew Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+    }
+
+    equipment "cross-barred-boar-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Cross-Barred Boar Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "long-pollard-billhook" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Long Pollard Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=120 reach=0 hands=1 block=4
+    }
+
+    equipment "lopping-hook" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Lopping Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "faggot-hand-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Faggot Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "antler-hafted-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Antler-Hafted Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "leap-hurdle-maul" slot="main-hand" integrity=364 encumbrance=7 tags="able-to-parry" mirrors-item="Leap Hurdle Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=60 reach=0 hands=1 block=7
+    }
+
+    equipment "hollins-cut-staff" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Hollin's Cut Staff" {
+        weapon family="staff" power=33 channel="blunt" penetration=240 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "old-harts-grey-mantle" slot="torso" integrity=440 encumbrance=7 mirrors-item="Old Hart's Grey Mantle" {
+        armor layer=1 {
+            covers "torso" 588
+            covers "arm" 336
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "boiled-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Boiled-Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 790
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+        }
+    }
+
+    equipment "oak-tanned-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Oak-Tanned Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "stinted-yew-bow" "Stinted Yew Bow"
+    term "equipment" "cross-barred-boar-spear" "Cross-Barred Boar Spear"
+    term "equipment" "long-pollard-billhook" "Long Pollard Billhook"
+    term "equipment" "lopping-hook" "Lopping Hook"
+    term "equipment" "faggot-hand-axe" "Faggot Hand-Axe"
+    term "equipment" "antler-hafted-knife" "Antler-Hafted Knife"
+    term "equipment" "leap-hurdle-maul" "Leap Hurdle Maul"
+    term "equipment" "hollins-cut-staff" "Hollin's Cut Staff"
+    term "equipment" "old-harts-grey-mantle" "Old Hart's Grey Mantle"
+    term "equipment" "boiled-hide-bracers" "Boiled-Hide Bracers"
+    term "equipment" "oak-tanned-leggings" "Oak-Tanned Leggings"
+}
