@@ -357,13 +357,6 @@ fn two_profiles_restart_without_duplicate_effects() {
     );
     assert_eq!(opportunity_status, 200);
     let (opportunity, opened, _) = first_opportunity(opportunity_response, alice.actor.0);
-    let (bob_opportunity_status, bob_opportunity_response) = get_json(
-        first_gateway.address,
-        &format!("{bob_path}/opportunities"),
-    );
-    assert_eq!(bob_opportunity_status, 200);
-    let (bob_opportunity, bob_opened, bob_cutoff) = first_opportunity(bob_opportunity_response, bob.actor.0);
-
     let command_path = format!("{alice_path}/commands");
     let request_id = "restart-idempotency-key";
     let sdk_driver = std::env::var_os("A2_SERVER_TEST_SDK_BUN").map(PathBuf::from);
@@ -378,6 +371,12 @@ fn two_profiles_restart_without_duplicate_effects() {
             alice.generation.0,
         )
     });
+    let (bob_opportunity_status, bob_opportunity_response) = get_json(
+        first_gateway.address,
+        &format!("{bob_path}/opportunities"),
+    );
+    assert_eq!(bob_opportunity_status, 200);
+    let (bob_opportunity, bob_opened, bob_cutoff) = first_opportunity(bob_opportunity_response, bob.actor.0);
     let command = sdk_result.as_ref().map_or_else(
         || {
             serde_json::from_value(json!({
