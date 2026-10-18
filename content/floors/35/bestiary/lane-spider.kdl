@@ -42,7 +42,7 @@ battle {
         selector "enemy"
         effect "damage" scale=1500 accuracy=4 channel="pierce" {
             on-hit {
-                effect "apply-status" "poisoned" ticks=55
+                effect "apply-status" "slowed" ticks=55
             }
         }
         telegraph at=0 cue="lane-spider-shadow-moving-on-the-wall" specificity=2

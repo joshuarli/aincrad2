@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Sheet Spider. A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing: it stops whoever walks into it.
+// Sheet Spider. A spider that strings a dry sheet from wall to wall and roof to floor of a tunnel at a cut face, where the moths are, and sits off to one side in the leaf. The sheet is not sticky and holds nothing of its own: whoever walks into it is netted.
 
 world {
     monster "Sheet Spider" {
@@ -16,7 +16,7 @@ battle {
     cue "sheet-spider-leaf-stirring-by-the-sheet"
     cue "sheet-spider-spider-clear-of-the-leaf"
 
-    // The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites; the rest of the file is behind him in a tunnel and cannot pass.
+    // The first fighter has walked into the dry sheet or cut it, and the spider comes out of the leaf beside him and bites while the net of the sheet is on him.
     ability "sheet-spider-sheet-wall-bite" tags="melee heavy pointed natural" {
         intent "damage" "control" "single"
         phases startup=24 resolve=3 recovery=38
@@ -68,7 +68,7 @@ battle {
         }
     }
 
-    // A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first, or cut a way round through the leaf wall and take the spider from its side.
+    // A line of dead moths hung at head height in nothing is a sheet. Whoever walks into it is netted and bitten, so send the one who can stand it first.
     species "sheet-spider" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Sheet Spider" {
         attribute "might" 11
         attribute "agility" 15

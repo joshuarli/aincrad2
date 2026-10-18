@@ -221,12 +221,12 @@ Over them stand the hunters. The Whitemouth lies in a bough over a lane and eats
 Drowner Python eats the Island Hog, the teal and the Pole Frog, and the young of the gators. The Moss Gator eats
 turtles, pike and whatever stands at the water's edge; the Hull Gator eats the same and whatever a boat spills; Old
 Stump eats what the Stump Turtle does on a scale nobody has measured; and Orrigan eats what the Hull Gator does
-and, in the Low Hall, the eels the throats send up. Nothing hunts the three of them. The Hull Leech and the Marsh
-Fly drink blood, the leech under hulls and the fly over the water, and the fly is the frogs' chief food, which is
-why they are loud at dusk. The Quake Mat is a mat of rooted moss that takes what sinks into it and lives on the rot
-of what the swamp drowns, so it grows thickest where something has died. The Mallet Reed nets what comes into its
-stand and drowns it, and its roots take the rot. In the tower the Mud Roe grazes the moss that falls on the stair
-and the Sapling Pollard's leaf, and the Sapling Pollard drinks the wet of its tread.
+and, in the Low Hall, the eels the throats send up. Nothing hunts the three of them. The Hull Leech and the Marsh Fly
+drink blood, the leech under hulls from the hog that wades and the fly over the water from the turtle on its log, and
+the fly is the frogs' chief food, which is why they are loud at dusk. The Quake Mat is a mat of rooted moss that takes
+what sinks into it and lives on the rot of what the swamp drowns, so it grows thickest where something has died. The
+Mallet Reed nets what comes into its stand and drowns it, and its roots take the rot. In the tower the Mud Roe grazes
+the moss that falls on the stair and the Sapling Pollard's leaf, and the Sapling Pollard drinks the wet of its tread.
 
 Green things beyond these stand in the mats and on the shelf. Black Cypress is the swamp: crooked, thick and
 plentiful, the timber of every house and hull. Throat Cypress grows straight and tall in the thin peat round the
@@ -270,9 +270,9 @@ that has not has met it. The tell is a sweet rank musk under a bough, like a cut
 boughs with a forked stick. The **Drowner Python** lies in the black water among the knees like a log. The Frond
 Constrictor of 33 is strong only while its tail holds a crown, and the Thicket Coil of 36 plugs a tunnel; this one
 needs no anchor but the water. It coils the legs of a fighter who wades or steps from a hull and takes him under,
-and holds him (held under) until another fighter breaks the hold. It cannot coil a plank or a hull, and is helpless
-on one. The tell is cleanliness: a log with no moss on it lying across a lane that was clear yesterday, since
-everything still in the water wears a skin of green and the python is rubbed bare by moving.
+and holds him (held under) for as long as the status lasts. It cannot coil a plank or a hull, and is helpless on one.
+The tell is cleanliness: a log with no moss on it lying across a lane that was clear yesterday, since everything still
+in the water wears a skin of green and the python is rubbed bare by moving.
 
 **Crabs and turtles: the stump.** A veteran of 14's Black Snapper, which lies under a pool and bites once, of 18's
 Marsh Terrapin, which never begins, or of 23's Gorge Terrapin, which strikes only at what steps on its stone, has
@@ -289,10 +289,10 @@ slow, so a party in the water gets them one at a time. Lime drives it off, and t
 it at dusk; the tell is the waterline, grey with a fringe of dark threads where it is unlimed and white where it is
 clean. The Puddle Leech of 37's stair is this leech living badly. The Fern Fly of 33 only wears. The **Marsh Fly**
 is small and grey as wet slate and rises off the open water at dusk in a column that leans with the wind like
-smoke. Its cloud wears stamina and leaves a fever behind, a shaking tiredness that comes on the second day and
-lasts a week, and no fight is won against it, since no blow takes enough of it. A boat goes through it at speed,
-with cedar oil on every face and a veil. The tell is the water, which fish dimple like rain under a clear sky a
-quarter of an hour before the cloud.
+smoke. Its cloud wears stamina, dulls the eye and the aim and winds the breath, and no fight is won against it, since
+no blow takes enough of it. The pole-men count a shaking tiredness on the second day as the fly's own; the fight does
+not carry it. A boat goes through it at speed, with cedar oil on every face and a veil. The tell is the water, which
+fish dimple like rain under a clear sky a quarter of an hour before the cloud.
 
 **Frogs: the bellow.** The Hummock Peeper of 29 sings to cover a footfall. The **Black Bullfrog** is the size of a
 boat cushion, black-green with a pale throat, and its bellow is the floor's sound at its fullest. In a fight the
@@ -324,11 +324,11 @@ lies along the water at the foot of the first plank of the Throat Stair. The yar
 and call it the Stump, and take it for one. It does not move until the tie is cut, and then it dives with whoever
 is on it and comes up under another boat. A party can take it. It is fought in two phases. In **At the Tie** it
 lies as a stump with its head drawn in, and snaps sidelong from beside the plank at whoever stands nearest the
-water. In **Under the Boats** it dives with the tied hulls and whoever is on its back, holds them under (held
-under) until a friend staggers it, and comes up under a moored boat of the raid and throws it. The seedling is its
-armour and its weakness: a cypress rooted through the shell plates, which turns a blade like a trunk. Cut through
-at the root collar with a mallet and chisel, it opens the plate beneath and brings off a scute whole. The tell is
-the seedling's leaves, which tremble a breath before it dives.
+water. In **Under the Boats** it dives with the tied hulls and whoever is on its back, holds them under (held under)
+for as long as the status lasts, and comes up under a moored boat of the raid and throws it. The seedling is its
+armour and its weakness: a cypress rooted through the shell plates, which turns a blade like a trunk. Cut through at
+the root collar with a mallet and chisel, it opens the plate beneath and brings off a scute whole. The tell is the
+seedling's leaves, which tremble a breath before it dives.
 
 *The false story.* **The Tied Boat**: that a boat tied to it keeps it from diving, since it has never moved a boat.
 It has never been struck while tied. It takes the boat and the tie with it.
@@ -340,10 +340,10 @@ the high end of it by the stair. She needs a real raid. She fights from the wate
 as the throats beneath the hall stop running. In **The Ebb** the hall is nearly dry, the floor is a ramp, and she
 is on the keel of it and comes down at the raid in a charge as long as the hall. In **The Rising** the water climbs
 the ramp from the low end to the knee, and she comes down into it and rolls, and whoever she takes goes under. In
-**The Full** the hall is water to the waist from wall to wall and she lies in it and holds fighters under (held
-under) until the raid breaks the hold. Breaking the plate at the root of her tail stops the roll and brings off a
-tail plate whole. The tell is the grates in the floor, which gulp once, the throats' last run, a breath before the
-water rises.
+**The Full** the hall is water to the waist from wall to wall and she lies in it and holds fighters under (held under)
+for as long as the status lasts. Breaking the plate at the root of her tail stops every named move she has, since her
+tail carries them all, leaves her jaws, and brings off a tail plate whole. The tell is the grates in the floor, which
+gulp once, the throats' last run, a breath before the water rises.
 
 *The false story.* **The Low Water**: that at low water in the hall she is stranded and slow, so the raid should
 fight in the Ebb. At low water she is on the keel of the hall, which is a ramp, and charges down it.
@@ -389,11 +389,21 @@ Design reasons the content does not state:
   cypress-knee slats and a round buckler cut from a Plank Turtle's shell.
 - The cooks have turtle soup of the Plank Turtle boiled with bay and lily seed; frog's legs fried in whitefish oil;
   bream smoked over knee charcoal; pike steaks in a crust of parched lily seed; dumplings of bought flour boiled in
-  the soup; teal on a spit; and cattail pith stewed. The drink is the lane tea and a thin wine pressed from the
-  grapes. The medicine is lime on a leech bite, willow bark in the fever, cedar oil on the skin and a petal of the
-  flower. The keys that finish good gear come from fights read rightly: Old Stump's scute, Orrigan's tail plate, a
-  Hull Gator's seam scute, a Whitemouth's fang, a Drowner Python's scale, a Stump Turtle's beak and the two fish of
-  legend.
+  the soup; teal on a spit; cattail pith stewed; and eel stewed with catfish, which only a pole-man who has fished a
+  collar in a rest can make. The yards talk of a Launching Table of the two fish nobody has landed, and nobody has
+  seen it laid. The drink is the lane tea and a thin wine pressed from the grapes. The medicine is lime on a leech
+  bite, willow bark in the fever, cedar oil on the skin, a draught of boiled bay leaf after a bite from a bough or the
+  wrong grape, and a petal of the flower. The field tools are a pot of cured moss lit upwind when the fly column rises
+  and a weighted net of tarred bast that the timber-getters throw over a sinker that has rolled. Small parts have
+  small uses that the yards and rafts know: a Hull Gator's claw is set in the head of a caulking iron, a python's rib
+  is split to a netting needle, a Stump Turtle's claw is filed to a slip chisel, a spike of roe antler is cut to the
+  pin that fixes a cap to a stake when the cast racks run short, a dried Mallet Reed stem is laid beside a doubtful
+  knock to hear which is the reed, a Hull Leech's sucker-skin is shown to the other yards to say where a yard's lime
+  failed, a pollard's withy lashes a cap to its stake and its heartwood is cut to the peg at the corner of a hull
+  where cypress would split, a Moss Gator's tooth is drilled for the painter-knot a boy carries into the troughs, and
+  the women of Landless wrap their querns in felt from the underside of a Quake Mat and bind the frames with withy.
+  The keys that finish good gear come from fights read rightly: Old Stump's scute, Orrigan's tail plate, a Hull
+  Gator's seam scute, a Whitemouth's fang, a Drowner Python's scale, a Stump Turtle's beak and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the
 **Landing Hare** (Field Hare), about all day and all year, on the shelf and the stone round Bottomless; the
@@ -467,15 +477,16 @@ blocks at a glance, set for one keel and not for six, and none has said so aloud
   Landless's tavern and its beds are priced like Bottomless's; the book's Landless has neither. No fish can be fished
   in a rest or in a run: the Throat Eel and the Draw Eel are fished between 5 and 11 and 6 and 10, the morning hours,
   and the Keel Gar under a fog and the Draw Eel under an overcast sky. A hull cannot be sold or hired in the data, so
-  the Knock House's boats are in the words only. Held under is a status of 100 ticks that drains a fighter and stops
-  him acting; it cannot be broken by a blow to the holder, so the Drowner Python's hold, Old Stump's dive and Orrigan's
-  hold last the status and no longer, and the python's lighter wrap is a constricting move. Orrigan carries every
-  named move of hers on her tail, the first of her two natural weapons, so breaking the tail plate stops all of them
-  and leaves her jaws; the shell Old Stump's scute comes from carries no weapon, so breaking it takes none. The Hull
-  Gator and the Moss Gator work the water zones only, which is all that keeps them off a plank; nothing in the
-  compiler says they do not follow. The Marsh Fly's cloud swells, winds and drains the stamina of whoever it settles
-  on, and its fever is told in the codex and not carried in a fight, and the book's flower is a moment and its
-  keepsake, the petal, a line in the codex and not a remedy. The shelf's four remedies are a lime bandage, a
-  willow-bark slow draught, a cedar-oil tonic and a bay-leaf antidote; the book names no antidote, and the
-  Whitemouth, Stake Arum and Landing Moonseed ask for one. The gators' hides, the Stump Turtle's shell and the
-  python's skin are told as hides, not as resistances.
+  the Knock House's boats are in the words only. Held under is a status of 100 ticks that winds a fighter, takes his
+  evasion, guard and footing and drains him; it cannot be broken by a blow to the holder, so the Drowner Python's
+  hold, Old Stump's dive and Orrigan's hold last the status and no longer, and the python's lighter wrap is a
+  constricting move. Nothing in the compiler keeps the python off a plank; it is met only in the water zones, as the
+  gators are. Orrigan carries every named move of hers on her tail, the first of her two natural weapons, so breaking
+  the tail plate stops all of them and leaves her jaws; the shell Old Stump's scute comes from carries no weapon, so
+  breaking it takes none. The Hull Gator and the Moss Gator work the water zones only, which is all that keeps them
+  off a plank; nothing in the compiler says they do not follow. The Marsh Fly's cloud dulls, winds and drains the
+  stamina of whoever it settles on, and the fever the pole-men tell of is lore in the book, the flower and the willow
+  bark, and not carried in a fight; the flower is a moment and its keepsake, the petal, a line in the codex and not a
+  remedy. The shelf's four remedies are a lime bandage, a willow-bark slow draught, a cedar-oil tonic and a bay-leaf
+  antidote, which the Whitemouth, Stake Arum and Landing Moonseed ask for. The gators' hides, the Stump Turtle's shell
+  and the python's skin are told as hides, not as resistances.
