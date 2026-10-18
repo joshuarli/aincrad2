@@ -61,7 +61,7 @@ dwelling "First Stake House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The house of the crew that keeps the first of the six stakes, built of drift posts and grey-plastered wattle with a sod roof, a kitchen with a stone trough for charcoal, a cellar dug into the slate under the hearth and a bench along the lee wall where the lines are mended."
+    describe "The house of the crew that keeps the first of the six stakes, built of drift posts and grey-plastered wattle with a sod roof, a kitchen with a stone trough for charcoal, a cellar cut into the slate below the hearth and a bench against the sheltered wall for mending lines."
     drawback "The crew's line is hung at first light from the stake nearest the door, and whoever sleeps in the house wakes to the creak of it."
 }
 
@@ -137,7 +137,7 @@ dwelling "Raft Master's House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "The house of the man who lashes the rafts for Farbank, on two peeled skids with a kitchen at the end, a cellar dug into the gravel under the floor and a bench along the wall where the lashings are spliced."
+    describe "The house of the man who lashes the rafts for Farbank, on two peeled skids with a kitchen at the end, a cellar sunk in the gravel below the floor and a bench against the wall for splicing the lashings."
     drawback "A raft leaves on every good morning and the whole house is up to see it down the braid."
 }
 

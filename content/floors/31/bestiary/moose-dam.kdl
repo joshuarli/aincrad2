@@ -17,7 +17,7 @@ battle {
     cue "moose-dam-forehoof-lifting"
     cue "moose-dam-head-swinging-to-the-calf"
 
-    // The cow plants her hind legs and throws a forehoof at the fighter before her, then a hind hoof at the one behind, so that a fighter on either side of her is in reach of the blow.
+    // The cow plants her hind legs and throws a forehoof at the fighter before her and a hind hoof straight after it, one stroke with no pause between, and whoever stands nearest is in reach of both.
     ability "moose-dam-front-and-back-kick" tags="melee heavy blunt natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=42
@@ -69,7 +69,7 @@ battle {
         }
     }
 
-    // Keep out of reach of the cow lying in the willow and she stays where she is. Inside her reach she kicks front and back in one stroke, so a fighter on each side of her takes a hoof; her ears go back flat first, and her stamp comes between the kicks.
+    // Keep out of reach of the cow lying in the willow and she stays where she is. Inside her reach she kicks front and back in one stroke; her ears go back flat first, and her stamp comes between the kicks.
     species "moose-dam" body="ox" doctrine="warden" bulk=3000 tags="beast ox guardian" mirrors-monster="Moose Dam" {
         attribute "might" 16
         attribute "agility" 11

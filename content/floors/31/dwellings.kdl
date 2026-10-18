@@ -51,7 +51,7 @@ dwelling "The Old Bar House" {
     feature "view"
     feature "garden"
     furnish-slots 8
-    describe "The one house on the shelf built of redpeel logs and not posts, sunk to its sill in the cemented gravel of the Old Bar with its back to the Old Willows, and a cellar cut in the slate under the hearth, a kitchen with a stone trough and a bench in the window that looks along the six stakes."
+    describe "The one house on the shelf built of redpeel logs and not posts, sunk to its sill in the cemented gravel of the Old Bar with its back to the Old Willows, and a cellar cut in the slate under the hearth, a kitchen with a stone trough, and in the window a bench from which the six stakes can be seen."
     drawback "The ravens go up into the willows behind it at dusk and are loud until the cold comes, and a withy from the grove costs the whole town a fine."
 }
 

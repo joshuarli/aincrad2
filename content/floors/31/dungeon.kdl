@@ -141,7 +141,7 @@ chest "old-willows-withy-box" {
 
 chest "braids-snag-cache" {
     location "The Braids"
-    describe "A cache dug into the heart of a drift snag on a bar that has stood a few years, its mouth shut with a slab of slate and the bast of a crossing line tied through a hole in it, where a crew that lost its stake left what it could not carry."
+    describe "A cache dug into the heart of a drift snag on a bar that has stood a few years, its mouth shut with a slab of slate, a hank of crossing line knotted through a hole bored in it, where a crew that lost its stake left what it could not carry."
     searching-min 820
     book "Under the Iron Cap"
     col 18800

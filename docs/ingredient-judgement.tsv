@@ -1008,11 +1008,11 @@ Bar Vetch	greens	31	poisonous-raw	violent-sickness		none	Bar vetch is a look-ali
 Bar Sorrel	greens	31	safe-raw				Safe raw; analogue: mountain sorrel
 Bar Cranberry	fruit	31	safe-raw				Safe raw; analogue: lingonberry
 Bar Hip	fruit	31	dangerous-unless-prepared	food-poisoned		dress	The seed of a rose hip is packed in irritant hairs that sicken the gut, and a hip is dressed, split and scraped clean of its seed, before it is eaten.
-Poplar Morel	mushroom	31	dangerous-unless-prepared	food-poisoned		cook-through	A raw morel holds a heat-labile toxin that sickens the gut, and it is cooked through before it is eaten.
+Poplar Morel	mushroom	31	dangerous-unless-prepared	food-poisoned		cook-through	The flesh of a raw morel holds a toxin that heat destroys, and it sickens the gut until the mushroom has been cooked through.
 Poplar Brain	mushroom	31	poisonous-raw	violent-sickness		none	Poplar brain is a look-alike of the poplar morel, a brain-folded false morel with a poison that heat does not take out, and it sickens violently whoever eats it, raw or cooked.
 Flat Sedge Shoot	greens	31	safe-raw				Safe raw; analogue: sedge shoot
 Yard Turnip	greens	31	safe-raw				Safe raw; analogue: turnip
-Braid Moose Haunch	red-meat	31	dangerous-unless-prepared	violent-sickness	400	cook-through	Moose carry tapeworm cysts in the muscle, and the meat must be cooked through.
+Braid Moose Haunch	red-meat	31	dangerous-unless-prepared	violent-sickness	400	cook-through	A moose's flesh carries tapeworm cysts through the muscle, and the haunch is cooked through before anyone eats it.
 Dried Whitefish	fish	31	safe-raw				Safe raw; analogue: dried whitefish
 Whitefish Oil	spice	31	safe-raw				Safe raw; analogue: fish oil
 Cranberry Crock	sweet	31	safe-raw				Safe raw; analogue: cranberry preserve

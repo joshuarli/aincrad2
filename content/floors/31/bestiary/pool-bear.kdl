@@ -17,7 +17,7 @@ battle {
     cue "pool-bear-weight-going-back"
     cue "pool-bear-forepaw-dipping"
 
-    // The bear rears to its full height in the pool and brings both forepaws down together on whoever stands nearest, a blow that can be watched the whole way down and cannot be turned by a fighter who stays under it.
+    // The bear rears to its full height in the pool and brings both forepaws down together on whoever stands nearest, a blow that can be watched the whole way down, and a fighter who stays under it takes the full weight of the bear.
     ability "pool-bear-paired-blow" tags="melee heavy edged natural" {
         intent "damage" "control" "single"
         phases startup=34 resolve=3 recovery=44

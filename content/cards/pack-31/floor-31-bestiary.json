@@ -330,7 +330,7 @@
         "defense": 0
       },
       "lore": "A cow moose the colour of the shade she lies in, with a calf folded down in the willow beside her where the thicket meets the open bar. She does not stir for a party that stays clear of the willow.",
-      "tell": "Keep out of reach of the cow lying in the willow and she stays where she is. Inside her reach she kicks front and back in one stroke, so a fighter on each side of her takes a hoof; her ears go back flat first, and her stamp comes between the kicks.",
+      "tell": "Keep out of reach of the cow lying in the willow and she stays where she is. Inside her reach she kicks front and back in one stroke; her ears go back flat first, and her stamp comes between the kicks.",
       "verbs": [
         "kicked",
         "stamped",
@@ -750,8 +750,8 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A pale-breasted eagle, long in the wing, that rides the air off the fans and hunts the shallows for grayling and the thicket edge for a calf. It makes one stoop at a party and is out of reach again for a long count.",
-      "tell": "The eagle wheels high first, then folds its wings, and the stoop falls on the weakest fighter, so cover the wounded. After the one stoop it is out of reach for a long count; the broken left wing yields a flight feather whole.",
+      "lore": "A pale-breasted eagle, long in the wing, that rides the air off the fans and hunts the shallows for grayling and the thicket edge for a calf. It makes one stoop at a party and is up and away again for a long count.",
+      "tell": "The eagle wheels high first, then folds its wings, and the stoop falls on the weakest fighter, so cover the wounded. After the one stoop it breaks off and is hard to strike for a long count; the broken left wing yields a flight feather whole.",
       "verbs": [
         "stooped on",
         "gripped",
@@ -1416,7 +1416,7 @@
         "crushed",
         "flattened"
       ],
-      "description": "The bear rears to its full height in the pool and brings both forepaws down together on whoever stands nearest, a blow that can be watched the whole way down and cannot be turned by a fighter who stays under it."
+      "description": "The bear rears to its full height in the pool and brings both forepaws down together on whoever stands nearest, a blow that can be watched the whole way down, and a fighter who stays under it takes the full weight of the bear."
     },
     {
       "card": "move",
@@ -1620,7 +1620,7 @@
         "drove back",
         "trampled"
       ],
-      "description": "The cow plants her hind legs and throws a forehoof at the fighter before her, then a hind hoof at the one behind, so that a fighter on either side of her is in reach of the blow."
+      "description": "The cow plants her hind legs and throws a forehoof at the fighter before her and a hind hoof straight after it, one stroke with no pause between, and whoever stands nearest is in reach of both."
     },
     {
       "card": "move",
@@ -2093,7 +2093,7 @@
         "gripped",
         "struck from above"
       ],
-      "description": "The eagle folds its wings and falls on the weakest of the party, a grip of both feet in the shoulder, and is up and out of reach on the rising air off the fans."
+      "description": "The eagle folds its wings and falls on the weakest of the party, a grip of both feet in the shoulder, and is up again on the rising air off the fans."
     },
     {
       "card": "move",

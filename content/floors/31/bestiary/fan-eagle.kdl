@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Fan Eagle. A pale-breasted eagle, long in the wing, that rides the air off the fans and hunts the shallows for grayling and the thicket edge for a calf. It makes one stoop at a party and is out of reach again for a long count.
+// Fan Eagle. A pale-breasted eagle, long in the wing, that rides the air off the fans and hunts the shallows for grayling and the thicket edge for a calf. It makes one stoop at a party and is up and away again for a long count.
 
 world {
     monster "Fan Eagle" {
@@ -16,7 +16,7 @@ battle {
     cue "fan-eagle-wings-folding"
     cue "fan-eagle-dropping-on-the-rear-rank"
 
-    // The eagle folds its wings and falls on the weakest of the party, a grip of both feet in the shoulder, and is up and out of reach on the rising air off the fans.
+    // The eagle folds its wings and falls on the weakest of the party, a grip of both feet in the shoulder, and is up again on the rising air off the fans.
     ability "fan-eagle-rear-rank-stoop" tags="melee heavy pointed natural" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=36
@@ -65,7 +65,7 @@ battle {
         }
     }
 
-    // The eagle wheels high first, then folds its wings, and the stoop falls on the weakest fighter, so cover the wounded. After the one stoop it is out of reach for a long count; the broken left wing yields a flight feather whole.
+    // The eagle wheels high first, then folds its wings, and the stoop falls on the weakest fighter, so cover the wounded. After the one stoop it breaks off and is hard to strike for a long count; the broken left wing yields a flight feather whole.
     species "fan-eagle" body="bird" doctrine="harry" bulk=80 tags="bird skirmisher" mirrors-monster="Fan Eagle" {
         attribute "might" 12
         attribute "agility" 18
