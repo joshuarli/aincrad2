@@ -3,6 +3,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use serde_json::{Map, Value, json};
 use syn::parse::Parse;
 use syn::punctuated::Punctuated;
 use syn::{Attribute, Expr, Fields, Ident, Item, LitStr, Token, Type, UseTree, Visibility, braced, parenthesized};
@@ -66,6 +67,18 @@ struct Definition {
     attrs: SerdeAttrs,
     kind: DefinitionKind,
     source: String,
+}
+
+struct WireModel {
+    selected: BTreeMap<String, Definition>,
+    constants: BTreeMap<String, Expr>,
+    default_values: BTreeMap<(String, String), String>,
+}
+
+struct GeneratedArtifacts {
+    typescript: String,
+    enum_cases: String,
+    rust_oracle: String,
 }
 
 #[derive(Clone)]
@@ -183,22 +196,37 @@ fn run() -> Result<()> {
         .join("../..")
         .canonicalize()
         .map_err(|error| error.to_string())?;
-    let output = root.join("packages/sdk/src/raw/generated.ts");
-    let rendered = generate(&root)?;
-    if mode == "--check" {
-        let existing = fs::read_to_string(&output).map_err(|error| format!("{}: {error}", output.display()))?;
-        if existing != rendered {
-            return Err(format!("{} is stale; run with --write", output.display()));
+    let artifacts = generate(&root)?;
+    for (relative, rendered) in [
+        ("packages/sdk/src/raw/generated.ts", artifacts.typescript),
+        ("tests/conformance/sdk-enum-variants.json", artifacts.enum_cases),
+        ("tools/protocol-export/tests/enum-oracle-generated.rs", artifacts.rust_oracle),
+    ] {
+        let output = root.join(relative);
+        if mode == "--check" {
+            let existing = fs::read_to_string(&output).map_err(|error| format!("{}: {error}", output.display()))?;
+            if existing != rendered {
+                return Err(format!("{} is stale; run with --write", output.display()));
+            }
+        } else {
+            fs::create_dir_all(output.parent().ok_or("generated output has no parent directory")?)
+                .map_err(|error| format!("{}: {error}", output.display()))?;
+            fs::write(&output, rendered).map_err(|error| format!("{}: {error}", output.display()))?;
         }
-    } else {
-        fs::create_dir_all(output.parent().ok_or("generated output has no parent directory")?)
-            .map_err(|error| format!("{}: {error}", output.display()))?;
-        fs::write(&output, rendered).map_err(|error| format!("{}: {error}", output.display()))?;
     }
     Ok(())
 }
 
-fn generate(root: &Path) -> Result<String> {
+fn generate(root: &Path) -> Result<GeneratedArtifacts> {
+    let model = load_wire_model(root)?;
+    Ok(GeneratedArtifacts {
+        typescript: generate_typescript(&model)?,
+        enum_cases: generate_enum_cases(&model)?,
+        rust_oracle: generate_rust_oracle(&model)?,
+    })
+}
+
+fn load_wire_model(root: &Path) -> Result<WireModel> {
     let mut definitions = BTreeMap::new();
     let mut constants = BTreeMap::new();
     let mut default_values = BTreeMap::new();
@@ -230,6 +258,13 @@ fn generate(root: &Path) -> Result<String> {
         return Err("the protocol roots Observation and Turn were not found".into());
     }
     let selected = select_definitions(&definitions, &constants)?;
+    Ok(WireModel { selected, constants, default_values })
+}
+
+fn generate_typescript(model: &WireModel) -> Result<String> {
+    let selected = &model.selected;
+    let constants = &model.constants;
+    let default_values = &model.default_values;
     let command_definitions = definition_closure(&selected, &["Command"], &constants)?;
     let mut rendered = String::new();
     rendered.push_str("import { normalizeWireForRust, rejectUnserializedWireFields, validateWire, type WireSchema } from \"./decoder-runtime\";\n\n");
@@ -263,6 +298,167 @@ fn generate(root: &Path) -> Result<String> {
         }
     }
     Ok(rendered)
+}
+
+fn generate_enum_cases(model: &WireModel) -> Result<String> {
+    let mut enums = Vec::new();
+    for definition in model.selected.values() {
+        let DefinitionKind::Enum { .. } = &definition.kind else { continue; };
+        let schema = schema_for_definition(definition, &model.selected, &model.constants)?;
+        let Schema::Enum { variants, .. } = schema else { return Err(format!("{} did not export an enum schema", definition.name)); };
+        let mut cases = Vec::new();
+        for (tag, variant) in variants {
+            let wire = json_for_variant(&tag, &variant, &model.selected, &model.constants, &mut BTreeSet::new())?;
+            cases.push(json!({ "tag": tag, "wire": wire }));
+        }
+        enums.push(json!({ "name": definition.name, "variants": cases }));
+    }
+    serde_json::to_string_pretty(&json!({ "enums": enums }))
+        .map(|value| value + "\n")
+        .map_err(|error| error.to_string())
+}
+
+fn generate_rust_oracle(model: &WireModel) -> Result<String> {
+    let mut rendered = String::from("pub fn validate_enum_case(name: &str, wire: serde_json::Value) -> Result<(), String> {\n    match name {\n");
+    for definition in model.selected.values() {
+        if !matches!(definition.kind, DefinitionKind::Enum { .. }) { continue; }
+        if definition.name == "GatewayResult" {
+            rendered.push_str("        \"GatewayResult\" => validate_gateway_result(wire),\n");
+            continue;
+        }
+        let path = rust_type_path(definition)?;
+        rendered.push_str(&format!(
+            "        {:?} => serde_json::from_value::<{}>(wire).map(|_| ()).map_err(|error| error.to_string()),\n",
+            definition.name, path
+        ));
+    }
+    rendered.push_str("        _ => Err(format!(\"no Rust serde oracle for {name}\")),\n    }\n}\n\n");
+    rendered.push_str(
+        "fn validate_gateway_result(wire: serde_json::Value) -> Result<(), String> {\n    let variants = wire.as_object().ok_or(\"gateway result is not an object\")?;\n    if variants.len() != 1 { return Err(\"gateway result must have one variant\".into()); }\n    let (tag, payload) = variants.iter().next().ok_or(\"gateway result is empty\")?;\n    let (result, category, message) = match tag.as_str() {\n        \"ok\" => {\n            let payload = serde_json::from_value::<a2_server::bridge::BridgePayload>(payload.clone()).map_err(|error| error.to_string())?;\n            (a2_gateway::GatewayResult::Ok(payload), None, None)\n        }\n        \"err\" => {\n            let category = serde_json::from_value::<a2_server::bridge::BridgeErrorCategory>(payload.get(\"category\").cloned().ok_or(\"gateway error has no category\")?).map_err(|error| error.to_string())?;\n            let message = payload.get(\"message\").and_then(serde_json::Value::as_str).ok_or(\"gateway error has no string message\")?;\n            (a2_gateway::GatewayResult::Err(a2_gateway::GatewayFailure { category, message: \"\" }), Some(category), Some(message))\n        }\n        _ => return Err(format!(\"unknown gateway result variant {tag}\")),\n    };\n    let encoded = serde_json::to_value(result).map_err(|error| error.to_string())?;\n    if encoded.get(tag).is_none() { return Err(format!(\"gateway result serialized with a different tag: {encoded}\")); }\n    if let Some(category) = category {\n        let expected = serde_json::to_value(category).map_err(|error| error.to_string())?;\n        if encoded.get(\"err\").and_then(|value| value.get(\"category\")) != Some(&expected) { return Err(\"gateway error category changed during Rust serialization\".into()); }\n        if message != Some(\"\") { return Err(\"generated gateway error witness did not use the static empty message\".into()); }\n    }\n    Ok(())\n}\n",
+    );
+    Ok(rendered)
+}
+
+fn rust_type_path(definition: &Definition) -> Result<String> {
+    let source = definition.source.as_str();
+    if source.starts_with("crates/gateway/src/") {
+        return Ok(format!("a2_gateway::{}", definition.name));
+    }
+    let (crate_name, rust_crate) = if source.starts_with("crates/base/src/") {
+        ("base", "a2_base")
+    } else if source.starts_with("crates/protocol/src/") {
+        ("protocol", "a2_protocol")
+    } else if source.starts_with("crates/runtime/src/") {
+        ("runtime", "a2_runtime")
+    } else if source.starts_with("crates/server/src/") {
+        ("server", "a2_server")
+    } else if source.starts_with("crates/release/src/") {
+        ("release", "a2_release")
+    } else {
+        return Err(format!("no Rust serde crate mapping for {} from {source}", definition.name));
+    };
+    let module = source.strip_prefix(&format!("crates/{crate_name}/src/")).ok_or("Rust source path lost its crate root")?;
+    let module = module.strip_suffix(".rs").ok_or("Rust source file has no .rs suffix")?;
+    if module == "lib" {
+        return Ok(format!("{rust_crate}::{}", definition.name));
+    }
+    if module.ends_with("/mod") {
+        let module = module.strip_suffix("/mod").unwrap();
+        return Ok(format!("{rust_crate}::{}::{}", module.replace('/', "::"), definition.name));
+    }
+    if crate_name == "release" {
+        return Ok(format!("a2_release::{}", definition.name));
+    }
+    Ok(format!("{rust_crate}::{}::{}", module.replace('/', "::"), definition.name))
+}
+
+fn json_for_variant(
+    tag: &str,
+    variant: &SchemaVariant,
+    definitions: &BTreeMap<String, Definition>,
+    constants: &BTreeMap<String, Expr>,
+    active: &mut BTreeSet<String>,
+) -> Result<Value> {
+    match variant {
+        SchemaVariant::Unit => Ok(json!(tag)),
+        SchemaVariant::Newtype(value) => {
+            let mut output = Map::new();
+            output.insert(tag.to_owned(), json_for_schema(value, definitions, constants, active)?);
+            Ok(Value::Object(output))
+        }
+        SchemaVariant::Tuple(values) => {
+            let values = values.iter().map(|value| json_for_schema(value, definitions, constants, active)).collect::<Result<Vec<_>>>()?;
+            let mut output = Map::new();
+            output.insert(tag.to_owned(), Value::Array(values));
+            Ok(Value::Object(output))
+        }
+        SchemaVariant::Object { fields, .. } => {
+            let mut output = Map::new();
+            output.insert(tag.to_owned(), json_for_object(fields, definitions, constants, active)?);
+            Ok(Value::Object(output))
+        }
+    }
+}
+
+fn json_for_schema(
+    schema: &Schema,
+    definitions: &BTreeMap<String, Definition>,
+    constants: &BTreeMap<String, Expr>,
+    active: &mut BTreeSet<String>,
+) -> Result<Value> {
+    match schema {
+        Schema::Null => Ok(Value::Null),
+        Schema::Boolean => Ok(json!(false)),
+        Schema::String => Ok(json!("")),
+        Schema::Integer { min, .. } | Schema::SignedInteger { min, .. } => Ok(json!(min)),
+        Schema::Reference(name) => {
+            if !active.insert(name.clone()) { return Err(format!("recursive minimum wire value for {name}")); }
+            let definition = definitions.get(name).ok_or_else(|| format!("missing definition for {name}"))?;
+            let schema = schema_for_definition(definition, definitions, constants)?;
+            let value = json_for_schema(&schema, definitions, constants, active);
+            active.remove(name);
+            value
+        }
+        Schema::Nullable(_) => Ok(Value::Null),
+        Schema::Array { item, exact, .. } => {
+            let count = exact.unwrap_or(0);
+            (0..count).map(|_| json_for_schema(item, definitions, constants, active)).collect::<Result<Vec<_>>>().map(Value::Array)
+        }
+        Schema::Tuple(items) => items.iter().map(|item| json_for_schema(item, definitions, constants, active)).collect::<Result<Vec<_>>>().map(Value::Array),
+        Schema::Object { fields, .. } => json_for_object(fields, definitions, constants, active),
+        Schema::Enum { variants, .. } => {
+            let mut failure = None;
+            for (tag, variant) in variants {
+                match json_for_variant(tag, variant, definitions, constants, active) {
+                    Ok(value) => return Ok(value),
+                    Err(error) => failure = Some(error),
+                }
+            }
+            Err(failure.unwrap_or_else(|| "enum has no variants".into()))
+        }
+        Schema::Digest => Ok(json!("0".repeat(64))),
+        Schema::Permille | Schema::BoundedSigned => Ok(json!(0)),
+        Schema::SimInstant { fields } => json_for_object(fields, definitions, constants, active),
+        Schema::OutcomeResult { success, lowercase, .. } => {
+            let tag = if *lowercase { "ok" } else { "Ok" };
+            let mut output = Map::new();
+            output.insert(tag.to_owned(), json_for_schema(success, definitions, constants, active)?);
+            Ok(Value::Object(output))
+        }
+    }
+}
+
+fn json_for_object(
+    fields: &[SchemaField],
+    definitions: &BTreeMap<String, Definition>,
+    constants: &BTreeMap<String, Expr>,
+    active: &mut BTreeSet<String>,
+) -> Result<Value> {
+    let mut output = Map::new();
+    for field in fields.iter().filter(|field| field.required) {
+        output.insert(field.name.clone(), json_for_schema(&field.schema, definitions, constants, active)?);
+    }
+    Ok(Value::Object(output))
 }
 
 fn collect_rust_files(directory: &Path, output: &mut Vec<PathBuf>) -> Result<()> {

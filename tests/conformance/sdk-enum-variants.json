@@ -1,0 +1,3801 @@
+{
+  "enums": [
+    {
+      "name": "Act",
+      "variants": [
+        {
+          "tag": "set-support-availability",
+          "wire": {
+            "set-support-availability": {
+              "available": false
+            }
+          }
+        },
+        {
+          "tag": "set-romantic-preference",
+          "wire": {
+            "set-romantic-preference": {
+              "preference": "any"
+            }
+          }
+        },
+        {
+          "tag": "lift",
+          "wire": {
+            "lift": {
+              "from": 0,
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "steal",
+          "wire": {
+            "steal": {
+              "goods": {
+                "goods": []
+              },
+              "target": {
+                "home": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "rob",
+          "wire": {
+            "rob": {
+              "from": 0,
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "accuse",
+          "wire": {
+            "accuse": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "person": 0
+            }
+          }
+        },
+        {
+          "tag": "answer-posting",
+          "wire": {
+            "answer-posting": {
+              "facts": [],
+              "posting": 0
+            }
+          }
+        },
+        {
+          "tag": "attack-player",
+          "wire": {
+            "attack-player": {
+              "situation": "defense",
+              "target": 0
+            }
+          }
+        },
+        {
+          "tag": "post-bounty",
+          "wire": {
+            "post-bounty": {
+              "amount": 0,
+              "target": 0
+            }
+          }
+        },
+        {
+          "tag": "name-moment",
+          "wire": {
+            "name-moment": {
+              "moment": 0,
+              "name": ""
+            }
+          }
+        },
+        {
+          "tag": "give-keepsake",
+          "wire": {
+            "give-keepsake": {
+              "item": 0,
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "give-gift",
+          "wire": {
+            "give-gift": {
+              "gift": {
+                "food": {
+                  "grade": 0,
+                  "kind": 0
+                }
+              },
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "throw-treat",
+          "wire": {
+            "throw-treat": {
+              "grade": 0,
+              "kind": 0,
+              "monster": 0
+            }
+          }
+        },
+        {
+          "tag": "enter-cook-off",
+          "wire": {
+            "enter-cook-off": {
+              "grade": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "buy",
+          "wire": {
+            "buy": {
+              "item": 0,
+              "qty": 0,
+              "vendor": 0
+            }
+          }
+        },
+        {
+          "tag": "sell",
+          "wire": {
+            "sell": {
+              "item": 0,
+              "qty": 0,
+              "vendor": 0
+            }
+          }
+        },
+        {
+          "tag": "take-quest",
+          "wire": {
+            "take-quest": {
+              "quest": 0
+            }
+          }
+        },
+        {
+          "tag": "turn-in",
+          "wire": {
+            "turn-in": {
+              "quest": 0
+            }
+          }
+        },
+        {
+          "tag": "equip",
+          "wire": {
+            "equip": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "light",
+          "wire": {
+            "light": {
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "use",
+          "wire": {
+            "use": {
+              "grade": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "read",
+          "wire": {
+            "read": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "set-skill-slot",
+          "wire": {
+            "set-skill-slot": {
+              "skill": 0,
+              "slot": 0
+            }
+          }
+        },
+        {
+          "tag": "set-policy",
+          "wire": {
+            "set-policy": {
+              "policy": {
+                "encounters": "avoid-stronger",
+                "fights": "habit",
+                "lodging": "rough",
+                "potion_below": 0,
+                "retreat_below": 0,
+                "share": "open",
+                "tavern_talk": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "tell",
+          "wire": {
+            "tell": {
+              "facts": [],
+              "incidents": [],
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "propose",
+          "wire": {
+            "propose": {
+              "proposal": {
+                "duel": {
+                  "at": 0,
+                  "public": false,
+                  "terms": "first-blood",
+                  "window": {
+                    "end": 0,
+                    "start": 0
+                  }
+                }
+              },
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "reply",
+          "wire": {
+            "reply": {
+              "accept": false,
+              "message": 0
+            }
+          }
+        },
+        {
+          "tag": "withdraw",
+          "wire": {
+            "withdraw": {
+              "commitment": 0
+            }
+          }
+        },
+        {
+          "tag": "leave-party",
+          "wire": "leave-party"
+        },
+        {
+          "tag": "ask-turn-back",
+          "wire": "ask-turn-back"
+        },
+        {
+          "tag": "announce-raid",
+          "wire": {
+            "announce-raid": {
+              "at": 0,
+              "boss": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "npc-service",
+          "wire": {
+            "npc-service": {
+              "item": 0,
+              "service": {
+                "upgrade": {
+                  "plus": 0
+                }
+              },
+              "vendor": 0
+            }
+          }
+        },
+        {
+          "tag": "consume",
+          "wire": {
+            "consume": {
+              "grade": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "rent",
+          "wire": {
+            "rent": {
+              "dwelling": 0
+            }
+          }
+        },
+        {
+          "tag": "move-out",
+          "wire": "move-out"
+        },
+        {
+          "tag": "furnish",
+          "wire": {
+            "furnish": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "stow",
+          "wire": {
+            "stow": {
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "take",
+          "wire": {
+            "take": {
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "name-heir",
+          "wire": {
+            "name-heir": {}
+          }
+        },
+        {
+          "tag": "collect",
+          "wire": {
+            "collect": {
+              "batch": 0
+            }
+          }
+        },
+        {
+          "tag": "buy-stock",
+          "wire": {
+            "buy-stock": {
+              "amount": 0,
+              "stock": "hide",
+              "vendor": 0
+            }
+          }
+        },
+        {
+          "tag": "sell-stock",
+          "wire": {
+            "sell-stock": {
+              "amount": 0,
+              "stock": "hide",
+              "vendor": 0
+            }
+          }
+        },
+        {
+          "tag": "belt",
+          "wire": {
+            "belt": {
+              "places": []
+            }
+          }
+        },
+        {
+          "tag": "practise",
+          "wire": {
+            "practise": {
+              "open": false
+            }
+          }
+        },
+        {
+          "tag": "end-apprenticeship",
+          "wire": {
+            "end-apprenticeship": {
+              "with": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-constitution",
+          "wire": {
+            "guild-constitution": {
+              "rule": "founder"
+            }
+          }
+        },
+        {
+          "tag": "guild-attack-order",
+          "wire": {
+            "guild-attack-order": {
+              "target": 0,
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "set-guild-combat-order",
+          "wire": {
+            "set-guild-combat-order": {
+              "order": "focus-target"
+            }
+          }
+        },
+        {
+          "tag": "guild-bounty",
+          "wire": {
+            "guild-bounty": {
+              "amount": 0,
+              "target": 0
+            }
+          }
+        },
+        {
+          "tag": "register-guild",
+          "wire": {
+            "register-guild": {
+              "rule": "founder"
+            }
+          }
+        },
+        {
+          "tag": "raise-guild-level",
+          "wire": "raise-guild-level"
+        },
+        {
+          "tag": "let-go",
+          "wire": {
+            "let-go": {
+              "member": 0
+            }
+          }
+        },
+        {
+          "tag": "appoint",
+          "wire": {
+            "appoint": {
+              "member": 0,
+              "power": "treasurer"
+            }
+          }
+        },
+        {
+          "tag": "guild-policy",
+          "wire": {
+            "guild-policy": {
+              "open_admission": false,
+              "probation_days": 0,
+              "shelter": false
+            }
+          }
+        },
+        {
+          "tag": "name-guild-heir",
+          "wire": {
+            "name-guild-heir": {
+              "heir": 0
+            }
+          }
+        },
+        {
+          "tag": "lease-hall",
+          "wire": {
+            "lease-hall": {
+              "dwelling": 0
+            }
+          }
+        },
+        {
+          "tag": "pool",
+          "wire": {
+            "pool": {
+              "facts": []
+            }
+          }
+        },
+        {
+          "tag": "consult-pool",
+          "wire": "consult-pool"
+        },
+        {
+          "tag": "build-work",
+          "wire": {
+            "build-work": {
+              "hall": 0,
+              "work": "mess"
+            }
+          }
+        },
+        {
+          "tag": "choose-standard",
+          "wire": {
+            "choose-standard": {
+              "standard": "shield-wall"
+            }
+          }
+        },
+        {
+          "tag": "form-squad",
+          "wire": {
+            "form-squad": {
+              "captain": 0,
+              "members": []
+            }
+          }
+        },
+        {
+          "tag": "set-aim",
+          "wire": {
+            "set-aim": {}
+          }
+        },
+        {
+          "tag": "guild-order",
+          "wire": {
+            "guild-order": {
+              "at": 0,
+              "to": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "call-meeting",
+          "wire": {
+            "call-meeting": {
+              "challenger": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-vote",
+          "wire": {
+            "guild-vote": {
+              "support": false
+            }
+          }
+        },
+        {
+          "tag": "guild-schism",
+          "wire": {
+            "guild-schism": {
+              "members": []
+            }
+          }
+        },
+        {
+          "tag": "set-stance",
+          "wire": {
+            "set-stance": {
+              "group": 0,
+              "stance": "neutral",
+              "until": 0
+            }
+          }
+        },
+        {
+          "tag": "cast-out",
+          "wire": {
+            "cast-out": {
+              "member": 0
+            }
+          }
+        },
+        {
+          "tag": "found-band",
+          "wire": {
+            "found-band": {
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "leave-group",
+          "wire": {
+            "leave-group": {
+              "reason": "cost"
+            }
+          }
+        },
+        {
+          "tag": "group-policy",
+          "wire": {
+            "group-policy": {
+              "dues": 0,
+              "loot": "by-turn"
+            }
+          }
+        },
+        {
+          "tag": "give-purse",
+          "wire": {
+            "give-purse": {
+              "amount": 0
+            }
+          }
+        },
+        {
+          "tag": "pay-from-purse",
+          "wire": {
+            "pay-from-purse": {
+              "amount": 0,
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "group-stow",
+          "wire": {
+            "group-stow": {
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "group-take",
+          "wire": {
+            "group-take": {
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "separate",
+          "wire": "separate"
+        },
+        {
+          "tag": "tell-affair",
+          "wire": {
+            "tell-affair": {
+              "accused": 0,
+              "claim": false,
+              "lover": 0,
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "accuse-affair",
+          "wire": {
+            "accuse-affair": {
+              "accused": 0,
+              "lover": 0
+            }
+          }
+        },
+        {
+          "tag": "answer-accusation",
+          "wire": {
+            "answer-accusation": {
+              "confess": false,
+              "lover": 0,
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "forgive-incident",
+          "wire": {
+            "forgive-incident": {
+              "incident": 0
+            }
+          }
+        },
+        {
+          "tag": "admit-fabrication",
+          "wire": {
+            "admit-fabrication": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "open-counter",
+          "wire": {
+            "open-counter": {
+              "kind": "house",
+              "menu": []
+            }
+          }
+        },
+        {
+          "tag": "post-menu",
+          "wire": {
+            "post-menu": {
+              "menu": []
+            }
+          }
+        },
+        {
+          "tag": "close-counter",
+          "wire": "close-counter"
+        },
+        {
+          "tag": "order",
+          "wire": {
+            "order": {
+              "grade": 0,
+              "keeper": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "keep-tavern",
+          "wire": "keep-tavern"
+        },
+        {
+          "tag": "leave-tavern",
+          "wire": "leave-tavern"
+        },
+        {
+          "tag": "tavern-credit",
+          "wire": {
+            "tavern-credit": {
+              "patrons": []
+            }
+          }
+        },
+        {
+          "tag": "run-tab",
+          "wire": {
+            "run-tab": {
+              "amount": 0
+            }
+          }
+        },
+        {
+          "tag": "tavern-guild",
+          "wire": {
+            "tavern-guild": {
+              "guild": false
+            }
+          }
+        },
+        {
+          "tag": "post-rumours",
+          "wire": {
+            "post-rumours": {
+              "rumours": []
+            }
+          }
+        },
+        {
+          "tag": "buy-rumour",
+          "wire": {
+            "buy-rumour": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "keeper": 0
+            }
+          }
+        },
+        {
+          "tag": "make-song",
+          "wire": {
+            "make-song": {
+              "deed": 0,
+              "subject": 0
+            }
+          }
+        },
+        {
+          "tag": "review",
+          "wire": {
+            "review": {
+              "keeper": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Action",
+      "variants": [
+        {
+          "tag": "travel",
+          "wire": {
+            "travel": {
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "rest",
+          "wire": {
+            "rest": {
+              "hours": 0
+            }
+          }
+        },
+        {
+          "tag": "hunt",
+          "wire": {
+            "hunt": {
+              "hours": 0
+            }
+          }
+        },
+        {
+          "tag": "explore",
+          "wire": "explore"
+        },
+        {
+          "tag": "hang-out",
+          "wire": {
+            "hang-out": {
+              "slot": 0
+            }
+          }
+        },
+        {
+          "tag": "repair",
+          "wire": {
+            "repair": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "write-guide",
+          "wire": {
+            "write-guide": {
+              "facts": []
+            }
+          }
+        },
+        {
+          "tag": "copy-guide",
+          "wire": {
+            "copy-guide": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "fight-boss",
+          "wire": "fight-boss"
+        },
+        {
+          "tag": "wait",
+          "wire": {
+            "wait": {
+              "minutes": 0
+            }
+          }
+        },
+        {
+          "tag": "treat",
+          "wire": {
+            "treat": {
+              "patient": 0
+            }
+          }
+        },
+        {
+          "tag": "forage",
+          "wire": {
+            "forage": {
+              "hours": 0
+            }
+          }
+        },
+        {
+          "tag": "rest-to-heal",
+          "wire": {
+            "rest-to-heal": {
+              "hours": 0
+            }
+          }
+        },
+        {
+          "tag": "battle-move",
+          "wire": {
+            "battle-move": {
+              "instance": 0,
+              "option": 0
+            }
+          }
+        },
+        {
+          "tag": "make",
+          "wire": {
+            "make": {
+              "recipe": 0
+            }
+          }
+        },
+        {
+          "tag": "fish",
+          "wire": {
+            "fish": {
+              "hours": 0,
+              "water": 0
+            }
+          }
+        },
+        {
+          "tag": "relax",
+          "wire": {
+            "relax": {
+              "hours": 0,
+              "pastime": 0
+            }
+          }
+        },
+        {
+          "tag": "picnic",
+          "wire": {
+            "picnic": {
+              "food": 0,
+              "grade": 0,
+              "moment": 0,
+              "with": 0
+            }
+          }
+        },
+        {
+          "tag": "confide",
+          "wire": {
+            "confide": {
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "keep-wake",
+          "wire": {
+            "keep-wake": {
+              "dead": 0
+            }
+          }
+        },
+        {
+          "tag": "relationship",
+          "wire": {
+            "relationship": {
+              "commitment": 0
+            }
+          }
+        },
+        {
+          "tag": "care-for-spouse",
+          "wire": "care-for-spouse"
+        },
+        {
+          "tag": "stalk",
+          "wire": {
+            "stalk": {
+              "hours": 0
+            }
+          }
+        },
+        {
+          "tag": "garden",
+          "wire": {
+            "garden": {
+              "plot": 0,
+              "work": {
+                "sow": {
+                  "seed": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "tag": "keep-counter",
+          "wire": {
+            "keep-counter": {
+              "hours": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ActivityCategory",
+      "variants": [
+        {
+          "tag": "rest",
+          "wire": "rest"
+        },
+        {
+          "tag": "travel",
+          "wire": "travel"
+        },
+        {
+          "tag": "combat",
+          "wire": "combat"
+        },
+        {
+          "tag": "work",
+          "wire": "work"
+        },
+        {
+          "tag": "social",
+          "wire": "social"
+        }
+      ]
+    },
+    {
+      "name": "AffairSource",
+      "variants": [
+        {
+          "tag": "participant",
+          "wire": "participant"
+        },
+        {
+          "tag": "observation",
+          "wire": {
+            "observation": {
+              "event": 0
+            }
+          }
+        },
+        {
+          "tag": "disclosure",
+          "wire": {
+            "disclosure": {
+              "event": 0,
+              "speaker": 0
+            }
+          }
+        },
+        {
+          "tag": "rumor",
+          "wire": {
+            "rumor": {
+              "event": 0,
+              "speaker": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AttackSituation",
+      "variants": [
+        {
+          "tag": "defense",
+          "wire": "defense"
+        },
+        {
+          "tag": "vengeance",
+          "wire": "vengeance"
+        },
+        {
+          "tag": "witness",
+          "wire": "witness"
+        },
+        {
+          "tag": "desperation",
+          "wire": "desperation"
+        },
+        {
+          "tag": "order",
+          "wire": "order"
+        },
+        {
+          "tag": "break",
+          "wire": "break"
+        },
+        {
+          "tag": "bounty",
+          "wire": "bounty"
+        },
+        {
+          "tag": "evil",
+          "wire": "evil"
+        }
+      ]
+    },
+    {
+      "name": "BattleCondition",
+      "variants": [
+        {
+          "tag": "wounded",
+          "wire": "wounded"
+        },
+        {
+          "tag": "crippled",
+          "wire": "crippled"
+        },
+        {
+          "tag": "gone",
+          "wire": "gone"
+        }
+      ]
+    },
+    {
+      "name": "BattleOrderKind",
+      "variants": [
+        {
+          "tag": "focus-target",
+          "wire": {
+            "focus-target": 0
+          }
+        },
+        {
+          "tag": "focus-part",
+          "wire": {
+            "focus-part": ""
+          }
+        },
+        {
+          "tag": "retreat-at",
+          "wire": {
+            "retreat-at": -2147483648
+          }
+        },
+        {
+          "tag": "hold-rear",
+          "wire": "hold-rear"
+        }
+      ]
+    },
+    {
+      "name": "BattleOrderScope",
+      "variants": [
+        {
+          "tag": "side",
+          "wire": "side"
+        },
+        {
+          "tag": "recipients",
+          "wire": "recipients"
+        }
+      ]
+    },
+    {
+      "name": "BeliefSource",
+      "variants": [
+        {
+          "tag": "observed",
+          "wire": "observed"
+        },
+        {
+          "tag": "registry",
+          "wire": {
+            "registry": {
+              "location": 0
+            }
+          }
+        },
+        {
+          "tag": "told",
+          "wire": {
+            "told": {
+              "source": 0
+            }
+          }
+        },
+        {
+          "tag": "guide",
+          "wire": {
+            "guide": {
+              "author": 0,
+              "item": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BoundStep",
+      "variants": [
+        {
+          "tag": "action",
+          "wire": {
+            "action": {
+              "travel": {
+                "to": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "repeat",
+          "wire": {
+            "repeat": {
+              "action": {
+                "travel": {
+                  "to": 0
+                }
+              },
+              "goal": 0,
+              "target": -2147483648,
+              "until": "boss-defeated"
+            }
+          }
+        },
+        {
+          "tag": "act",
+          "wire": {
+            "act": {
+              "set-support-availability": {
+                "available": false
+              }
+            }
+          }
+        },
+        {
+          "tag": "attend",
+          "wire": {
+            "attend": {
+              "commitment": 0
+            }
+          }
+        },
+        {
+          "tag": "pending",
+          "wire": {
+            "pending": {
+              "goal": 0,
+              "method": 0,
+              "step": 0,
+              "target": -2147483648
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BribePurpose",
+      "variants": [
+        {
+          "tag": "silence",
+          "wire": {
+            "silence": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "false-witness",
+          "wire": {
+            "false-witness": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "value": -2147483648
+            }
+          }
+        },
+        {
+          "tag": "vote",
+          "wire": {
+            "vote": {
+              "candidate": 0,
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "blind-eye",
+          "wire": {
+            "blind-eye": {
+              "group": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BridgeErrorCategory",
+      "variants": [
+        {
+          "tag": "invalid-input",
+          "wire": "invalid-input"
+        },
+        {
+          "tag": "missing-profile",
+          "wire": "missing-profile"
+        },
+        {
+          "tag": "stale-control",
+          "wire": "stale-control"
+        },
+        {
+          "tag": "conflict",
+          "wire": "conflict"
+        },
+        {
+          "tag": "expired-opportunity",
+          "wire": "expired-opportunity"
+        },
+        {
+          "tag": "incompatible-version",
+          "wire": "incompatible-version"
+        },
+        {
+          "tag": "busy",
+          "wire": "busy"
+        },
+        {
+          "tag": "unavailable-writer",
+          "wire": "unavailable-writer"
+        },
+        {
+          "tag": "missing-resource",
+          "wire": "missing-resource"
+        },
+        {
+          "tag": "internal",
+          "wire": "internal"
+        }
+      ]
+    },
+    {
+      "name": "BridgeOperation",
+      "variants": [
+        {
+          "tag": "profile",
+          "wire": {
+            "profile": {
+              "profile": ""
+            }
+          }
+        },
+        {
+          "tag": "observe",
+          "wire": {
+            "observe": {
+              "profile": ""
+            }
+          }
+        },
+        {
+          "tag": "opportunities",
+          "wire": {
+            "opportunities": {
+              "profile": ""
+            }
+          }
+        },
+        {
+          "tag": "submit-turn",
+          "wire": {
+            "submit-turn": {
+              "command": {
+                "actor": 0,
+                "generation": 0,
+                "intent": {
+                  "act": {
+                    "opportunity": 0,
+                    "turn": {
+                      "action": {
+                        "travel": {
+                          "to": 0
+                        }
+                      },
+                      "acts": []
+                    }
+                  }
+                },
+                "not_before": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                }
+              },
+              "profile": "",
+              "request_id": ""
+            }
+          }
+        },
+        {
+          "tag": "set-standing-plan",
+          "wire": {
+            "set-standing-plan": {
+              "command": {
+                "actor": 0,
+                "generation": 0,
+                "intent": {
+                  "act": {
+                    "opportunity": 0,
+                    "turn": {
+                      "action": {
+                        "travel": {
+                          "to": 0
+                        }
+                      },
+                      "acts": []
+                    }
+                  }
+                },
+                "not_before": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                }
+              },
+              "profile": "",
+              "request_id": ""
+            }
+          }
+        },
+        {
+          "tag": "get-receipt",
+          "wire": {
+            "get-receipt": {
+              "profile": "",
+              "request_id": ""
+            }
+          }
+        },
+        {
+          "tag": "events",
+          "wire": {
+            "events": {
+              "limit": 0,
+              "profile": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BridgePayload",
+      "variants": [
+        {
+          "tag": "profile",
+          "wire": {
+            "profile": {
+              "active": false,
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        {
+          "tag": "observation",
+          "wire": {
+            "observation": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "observation": {
+                "beliefs": [],
+                "commitments": [],
+                "failures": [],
+                "here": {
+                  "barred": [],
+                  "crime": {
+                    "accused": [],
+                    "attempted_today": false,
+                    "postings": [],
+                    "thefts": [],
+                    "wanted": []
+                  },
+                  "landmarks": [],
+                  "life": {
+                    "housing": {
+                      "beds": [],
+                      "dwellings": [],
+                      "estate": []
+                    },
+                    "leisure": {
+                      "at_leisure": [],
+                      "market_day": false,
+                      "pastimes": [],
+                      "withdrawn": []
+                    },
+                    "stations": [],
+                    "waters": [],
+                    "weather": "clear"
+                  },
+                  "location": 0,
+                  "players": [],
+                  "quest_givers": [],
+                  "routes": [],
+                  "vendors": []
+                },
+                "inbox": [],
+                "map": {
+                  "places": [],
+                  "ways": []
+                },
+                "mind": {
+                  "candidate_reviews": 0,
+                  "career_since": 0,
+                  "goals": [],
+                  "traits": [],
+                  "unproductive_training": []
+                },
+                "opportunities": [],
+                "protocol": 0,
+                "relationships": [],
+                "self": {
+                  "alive": false,
+                  "armor": {},
+                  "col": 0,
+                  "conditions": [],
+                  "explored_locations": [],
+                  "fame_rung": "unknown",
+                  "fatigue": 0,
+                  "gender": "man",
+                  "habits": [],
+                  "hp": 0,
+                  "hp_max": 0,
+                  "id": 0,
+                  "impressions": [],
+                  "incidents": [],
+                  "injuries": [],
+                  "inventory": [],
+                  "knowledge_sales_this_week": 0,
+                  "larder": {
+                    "drunk_today": 0,
+                    "last_meals": [],
+                    "pantry": []
+                  },
+                  "leisure": {
+                    "lifestyle": [],
+                    "minutes_today": 0,
+                    "recent": []
+                  },
+                  "level": 0,
+                  "location": 0,
+                  "making": {
+                    "apprenticeships": [],
+                    "batches": [],
+                    "handed_down": [],
+                    "parts": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "plots": [],
+                    "recipes": [],
+                    "stocks": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "mark": "clear",
+                  "medicine": {
+                    "hand": 0
+                  },
+                  "name": "",
+                  "pack": {
+                    "belt": [],
+                    "belt_places": 0,
+                    "packed": false,
+                    "places": 0,
+                    "used": 0
+                  },
+                  "policy": {
+                    "encounters": "avoid-stronger",
+                    "fights": "habit",
+                    "lodging": "rough",
+                    "potion_below": 0,
+                    "retreat_below": 0,
+                    "share": "open",
+                    "tavern_talk": 0
+                  },
+                  "quests": [],
+                  "romance": {
+                    "courtships": [],
+                    "evidence": [],
+                    "preference": "any",
+                    "previous": []
+                  },
+                  "sheet": {
+                    "age": 0,
+                    "background": 0,
+                    "budget": 0,
+                    "comfort_food": 0,
+                    "traits": []
+                  },
+                  "skills": [],
+                  "stress": 0,
+                  "stress_shaken": 0,
+                  "whimsy": {
+                    "journal": [],
+                    "keepsakes": [],
+                    "moments": [],
+                    "ways": []
+                  },
+                  "xp": 0,
+                  "xp_next": 0
+                },
+                "time": {
+                  "day": 0,
+                  "minute_of_day": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "tag": "opportunities",
+          "wire": {
+            "opportunities": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "opportunities": []
+            }
+          }
+        },
+        {
+          "tag": "receipt",
+          "wire": {
+            "receipt": {
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              "receipt": {
+                "request_id": "",
+                "state": "received"
+              }
+            }
+          }
+        },
+        {
+          "tag": "events",
+          "wire": {
+            "events": {
+              "events": [],
+              "identity": {
+                "actor": 0,
+                "generation": 0,
+                "position": "",
+                "release": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Care",
+      "variants": [
+        {
+          "tag": "own",
+          "wire": "own"
+        },
+        {
+          "tag": "medic",
+          "wire": {
+            "medic": {
+              "medic": 0
+            }
+          }
+        },
+        {
+          "tag": "town",
+          "wire": "town"
+        }
+      ]
+    },
+    {
+      "name": "CommitmentState",
+      "variants": [
+        {
+          "tag": "proposed",
+          "wire": "proposed"
+        },
+        {
+          "tag": "accepted",
+          "wire": "accepted"
+        },
+        {
+          "tag": "active",
+          "wire": "active"
+        },
+        {
+          "tag": "kept",
+          "wire": "kept"
+        },
+        {
+          "tag": "broken",
+          "wire": "broken"
+        },
+        {
+          "tag": "withdrawn",
+          "wire": "withdrawn"
+        },
+        {
+          "tag": "refused",
+          "wire": "refused"
+        },
+        {
+          "tag": "expired",
+          "wire": "expired"
+        }
+      ]
+    },
+    {
+      "name": "Condition",
+      "variants": [
+        {
+          "tag": "boss-defeated",
+          "wire": "boss-defeated"
+        },
+        {
+          "tag": "craft-unslotted",
+          "wire": "craft-unslotted"
+        },
+        {
+          "tag": "creel-full",
+          "wire": "creel-full"
+        },
+        {
+          "tag": "fatigue-high",
+          "wire": "fatigue-high"
+        },
+        {
+          "tag": "friend-unavailable",
+          "wire": "friend-unavailable"
+        },
+        {
+          "tag": "knowledge-sales-at-least",
+          "wire": "knowledge-sales-at-least"
+        },
+        {
+          "tag": "known-locations-at-least",
+          "wire": "known-locations-at-least"
+        },
+        {
+          "tag": "level-at-least",
+          "wire": "level-at-least"
+        },
+        {
+          "tag": "location-known",
+          "wire": "location-known"
+        },
+        {
+          "tag": "no-profitable-trade",
+          "wire": "no-profitable-trade"
+        },
+        {
+          "tag": "no-safe-hunting-zone",
+          "wire": "no-safe-hunting-zone"
+        },
+        {
+          "tag": "no-upgrade-path",
+          "wire": "no-upgrade-path"
+        },
+        {
+          "tag": "nothing-sellable",
+          "wire": "nothing-sellable"
+        },
+        {
+          "tag": "ongoing",
+          "wire": "ongoing"
+        },
+        {
+          "tag": "owns-target-item",
+          "wire": "owns-target-item"
+        },
+        {
+          "tag": "proficiency-at-least",
+          "wire": "proficiency-at-least"
+        },
+        {
+          "tag": "quest-items-owned",
+          "wire": "quest-items-owned"
+        },
+        {
+          "tag": "raid-level-ready",
+          "wire": "raid-level-ready"
+        },
+        {
+          "tag": "source-exhausted",
+          "wire": "source-exhausted"
+        },
+        {
+          "tag": "upgrade-materials-owned",
+          "wire": "upgrade-materials-owned"
+        },
+        {
+          "tag": "wallet-at-least",
+          "wire": "wallet-at-least"
+        },
+        {
+          "tag": "weapon-plus-at-least",
+          "wire": "weapon-plus-at-least"
+        },
+        {
+          "tag": "game-bag-full",
+          "wire": "game-bag-full"
+        }
+      ]
+    },
+    {
+      "name": "CounterKind",
+      "variants": [
+        {
+          "tag": "house",
+          "wire": "house"
+        },
+        {
+          "tag": "stall",
+          "wire": "stall"
+        },
+        {
+          "tag": "bar",
+          "wire": "bar"
+        }
+      ]
+    },
+    {
+      "name": "DuelTerms",
+      "variants": [
+        {
+          "tag": "first-blood",
+          "wire": "first-blood"
+        },
+        {
+          "tag": "half",
+          "wire": "half"
+        },
+        {
+          "tag": "death",
+          "wire": "death"
+        }
+      ]
+    },
+    {
+      "name": "EncounterPolicy",
+      "variants": [
+        {
+          "tag": "avoid-stronger",
+          "wire": "avoid-stronger"
+        },
+        {
+          "tag": "take-weaker",
+          "wire": "take-weaker"
+        },
+        {
+          "tag": "always-fight",
+          "wire": "always-fight"
+        }
+      ]
+    },
+    {
+      "name": "Failure",
+      "variants": [
+        {
+          "tag": "target-unavailable",
+          "wire": "target-unavailable"
+        },
+        {
+          "tag": "not-at-location",
+          "wire": "not-at-location"
+        },
+        {
+          "tag": "not-allowed-here",
+          "wire": "not-allowed-here"
+        },
+        {
+          "tag": "unknown-route",
+          "wire": "unknown-route"
+        },
+        {
+          "tag": "insufficient-col",
+          "wire": "insufficient-col"
+        },
+        {
+          "tag": "missing-items",
+          "wire": "missing-items"
+        },
+        {
+          "tag": "missing-skill",
+          "wire": "missing-skill"
+        },
+        {
+          "tag": "weapon-broken",
+          "wire": "weapon-broken"
+        },
+        {
+          "tag": "party-full",
+          "wire": "party-full"
+        },
+        {
+          "tag": "boss-engaged",
+          "wire": "boss-engaged"
+        },
+        {
+          "tag": "lie-not-allowed",
+          "wire": "lie-not-allowed"
+        },
+        {
+          "tag": "invalid-params",
+          "wire": "invalid-params"
+        },
+        {
+          "tag": "no-room",
+          "wire": "no-room"
+        },
+        {
+          "tag": "boss-fallen",
+          "wire": "boss-fallen"
+        },
+        {
+          "tag": "route-barred",
+          "wire": "route-barred"
+        },
+        {
+          "tag": "harmful-food",
+          "wire": "harmful-food"
+        }
+      ]
+    },
+    {
+      "name": "FameRung",
+      "variants": [
+        {
+          "tag": "unknown",
+          "wire": "unknown"
+        },
+        {
+          "tag": "heard-of-here",
+          "wire": "heard-of-here"
+        },
+        {
+          "tag": "known-on-floor",
+          "wire": "known-on-floor"
+        },
+        {
+          "tag": "known-everywhere",
+          "wire": "known-everywhere"
+        }
+      ]
+    },
+    {
+      "name": "FightMode",
+      "variants": [
+        {
+          "tag": "habit",
+          "wire": "habit"
+        },
+        {
+          "tag": "by-hand",
+          "wire": "by-hand"
+        }
+      ]
+    },
+    {
+      "name": "GardenWork",
+      "variants": [
+        {
+          "tag": "sow",
+          "wire": {
+            "sow": {
+              "seed": 0
+            }
+          }
+        },
+        {
+          "tag": "tend",
+          "wire": "tend"
+        },
+        {
+          "tag": "harvest",
+          "wire": "harvest"
+        }
+      ]
+    },
+    {
+      "name": "GatewayResult",
+      "variants": [
+        {
+          "tag": "ok",
+          "wire": {
+            "ok": {
+              "profile": {
+                "active": false,
+                "identity": {
+                  "actor": 0,
+                  "generation": 0,
+                  "position": "",
+                  "release": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tag": "err",
+          "wire": {
+            "err": {
+              "category": "invalid-input",
+              "message": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gender",
+      "variants": [
+        {
+          "tag": "man",
+          "wire": "man"
+        },
+        {
+          "tag": "woman",
+          "wire": "woman"
+        }
+      ]
+    },
+    {
+      "name": "Gift",
+      "variants": [
+        {
+          "tag": "food",
+          "wire": {
+            "food": {
+              "grade": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "keepsake",
+          "wire": {
+            "keepsake": {
+              "item": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GoalOrigin",
+      "variants": [
+        {
+          "tag": "career",
+          "wire": {
+            "career": 0
+          }
+        },
+        {
+          "tag": "event",
+          "wire": {
+            "event": 0
+          }
+        },
+        {
+          "tag": "commitment",
+          "wire": {
+            "commitment": 0
+          }
+        },
+        {
+          "tag": "relationship",
+          "wire": {
+            "relationship": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Good",
+      "variants": [
+        {
+          "tag": "col",
+          "wire": {
+            "col": {
+              "amount": 0
+            }
+          }
+        },
+        {
+          "tag": "items",
+          "wire": {
+            "items": {
+              "kind": 0,
+              "qty": 0
+            }
+          }
+        },
+        {
+          "tag": "item",
+          "wire": {
+            "item": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "fact",
+          "wire": {
+            "fact": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "stock",
+          "wire": {
+            "stock": {
+              "amount": 0,
+              "stock": "hide"
+            }
+          }
+        },
+        {
+          "tag": "graded",
+          "wire": {
+            "graded": {
+              "grade": 0,
+              "kind": 0,
+              "qty": 0
+            }
+          }
+        },
+        {
+          "tag": "parts",
+          "wire": {
+            "parts": {
+              "part": "haft",
+              "qty": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GroupLeaveReason",
+      "variants": [
+        {
+          "tag": "cost",
+          "wire": "cost"
+        },
+        {
+          "tag": "leader",
+          "wire": "leader"
+        },
+        {
+          "tag": "company",
+          "wire": "company"
+        },
+        {
+          "tag": "fear",
+          "wire": "fear"
+        },
+        {
+          "tag": "death",
+          "wire": "death"
+        },
+        {
+          "tag": "dismissed",
+          "wire": "dismissed"
+        },
+        {
+          "tag": "dissolved",
+          "wire": "dissolved"
+        }
+      ]
+    },
+    {
+      "name": "GroupLoot",
+      "variants": [
+        {
+          "tag": "by-turn",
+          "wire": "by-turn"
+        },
+        {
+          "tag": "by-claim",
+          "wire": "by-claim"
+        },
+        {
+          "tag": "to-the-store",
+          "wire": "to-the-store"
+        }
+      ]
+    },
+    {
+      "name": "GuildAim",
+      "variants": [
+        {
+          "tag": "boss",
+          "wire": {
+            "boss": 0
+          }
+        },
+        {
+          "tag": "chart",
+          "wire": {
+            "chart": 0
+          }
+        },
+        {
+          "tag": "purse",
+          "wire": {
+            "purse": 0
+          }
+        },
+        {
+          "tag": "recruits",
+          "wire": {
+            "recruits": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "GuildCombatOrder",
+      "variants": [
+        {
+          "tag": "focus-target",
+          "wire": "focus-target"
+        },
+        {
+          "tag": "hold-rear",
+          "wire": "hold-rear"
+        },
+        {
+          "tag": "retreat-at",
+          "wire": {
+            "retreat-at": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "GuildPower",
+      "variants": [
+        {
+          "tag": "treasurer",
+          "wire": "treasurer"
+        },
+        {
+          "tag": "quartermaster",
+          "wire": "quartermaster"
+        },
+        {
+          "tag": "recruiter",
+          "wire": "recruiter"
+        },
+        {
+          "tag": "marshal",
+          "wire": "marshal"
+        },
+        {
+          "tag": "loremaster",
+          "wire": "loremaster"
+        },
+        {
+          "tag": "steward",
+          "wire": "steward"
+        }
+      ]
+    },
+    {
+      "name": "GuildRank",
+      "variants": [
+        {
+          "tag": "leader",
+          "wire": "leader"
+        },
+        {
+          "tag": "officer",
+          "wire": "officer"
+        },
+        {
+          "tag": "captain",
+          "wire": "captain"
+        },
+        {
+          "tag": "member",
+          "wire": "member"
+        },
+        {
+          "tag": "recruit",
+          "wire": "recruit"
+        }
+      ]
+    },
+    {
+      "name": "GuildRule",
+      "variants": [
+        {
+          "tag": "founder",
+          "wire": "founder"
+        },
+        {
+          "tag": "council",
+          "wire": "council"
+        },
+        {
+          "tag": "assembly",
+          "wire": "assembly"
+        },
+        {
+          "tag": "blade",
+          "wire": "blade"
+        }
+      ]
+    },
+    {
+      "name": "GuildStance",
+      "variants": [
+        {
+          "tag": "neutral",
+          "wire": "neutral"
+        },
+        {
+          "tag": "pact",
+          "wire": "pact"
+        },
+        {
+          "tag": "feud",
+          "wire": "feud"
+        },
+        {
+          "tag": "merger",
+          "wire": "merger"
+        }
+      ]
+    },
+    {
+      "name": "GuildStandard",
+      "variants": [
+        {
+          "tag": "shield-wall",
+          "wire": "shield-wall"
+        },
+        {
+          "tag": "switch-drill",
+          "wire": "switch-drill"
+        },
+        {
+          "tag": "no-one-left-behind",
+          "wire": "no-one-left-behind"
+        },
+        {
+          "tag": "scouts-eyes",
+          "wire": "scouts-eyes"
+        },
+        {
+          "tag": "one-voice",
+          "wire": "one-voice"
+        },
+        {
+          "tag": "quartermaster",
+          "wire": "quartermaster"
+        },
+        {
+          "tag": "iron-discipline",
+          "wire": "iron-discipline"
+        },
+        {
+          "tag": "fellowship",
+          "wire": "fellowship"
+        },
+        {
+          "tag": "hunters",
+          "wire": "hunters"
+        },
+        {
+          "tag": "long-road",
+          "wire": "long-road"
+        },
+        {
+          "tag": "open-hand",
+          "wire": "open-hand"
+        },
+        {
+          "tag": "blood-oath",
+          "wire": "blood-oath"
+        }
+      ]
+    },
+    {
+      "name": "GuildWork",
+      "variants": [
+        {
+          "tag": "mess",
+          "wire": "mess"
+        },
+        {
+          "tag": "dormitory",
+          "wire": "dormitory"
+        },
+        {
+          "tag": "bathhouse",
+          "wire": "bathhouse"
+        },
+        {
+          "tag": "infirmary",
+          "wire": "infirmary"
+        },
+        {
+          "tag": "forge",
+          "wire": "forge"
+        },
+        {
+          "tag": "workshop",
+          "wire": "workshop"
+        },
+        {
+          "tag": "kitchen",
+          "wire": "kitchen"
+        },
+        {
+          "tag": "still-room",
+          "wire": "still-room"
+        },
+        {
+          "tag": "library",
+          "wire": "library"
+        },
+        {
+          "tag": "yard",
+          "wire": "yard"
+        },
+        {
+          "tag": "vault",
+          "wire": "vault"
+        },
+        {
+          "tag": "war-room",
+          "wire": "war-room"
+        },
+        {
+          "tag": "memorial",
+          "wire": "memorial"
+        },
+        {
+          "tag": "trophy-hall",
+          "wire": "trophy-hall"
+        },
+        {
+          "tag": "cellar",
+          "wire": "cellar"
+        },
+        {
+          "tag": "soup-kitchen",
+          "wire": "soup-kitchen"
+        }
+      ]
+    },
+    {
+      "name": "IncidentSource",
+      "variants": [
+        {
+          "tag": "took-part",
+          "wire": "took-part"
+        },
+        {
+          "tag": "saw",
+          "wire": "saw"
+        },
+        {
+          "tag": "told",
+          "wire": {
+            "told": {
+              "by": 0
+            }
+          }
+        },
+        {
+          "tag": "read",
+          "wire": {
+            "read": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "board",
+          "wire": {
+            "board": {
+              "location": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "IncidentStatus",
+      "variants": [
+        {
+          "tag": "held",
+          "wire": "held"
+        },
+        {
+          "tag": "contested",
+          "wire": "contested"
+        },
+        {
+          "tag": "withdrawn",
+          "wire": "withdrawn"
+        }
+      ]
+    },
+    {
+      "name": "InputStage",
+      "variants": [
+        {
+          "tag": "scheduled",
+          "wire": "scheduled"
+        },
+        {
+          "tag": "applied",
+          "wire": "applied"
+        },
+        {
+          "tag": "rejected",
+          "wire": "rejected"
+        },
+        {
+          "tag": "superseded",
+          "wire": "superseded"
+        }
+      ]
+    },
+    {
+      "name": "Intent",
+      "variants": [
+        {
+          "tag": "act",
+          "wire": {
+            "act": {
+              "opportunity": 0,
+              "turn": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "acts": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "set-plan",
+          "wire": {
+            "set-plan": {
+              "plan": {
+                "allowed_activities": [],
+                "allowed_acts": [],
+                "combat": {
+                  "encounters": "avoid-stronger",
+                  "fights": "habit",
+                  "lodging": "rough",
+                  "potion_below": 0,
+                  "retreat_below": 0,
+                  "share": "open",
+                  "tavern_talk": 0
+                },
+                "commitments": [],
+                "destinations": [],
+                "expires": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                },
+                "fallback": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "mode": "live-intervention",
+                "resources": [],
+                "spending_limit": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "JournalSubject",
+      "variants": [
+        {
+          "tag": "moment",
+          "wire": {
+            "moment": 0
+          }
+        },
+        {
+          "tag": "dish",
+          "wire": {
+            "dish": 0
+          }
+        },
+        {
+          "tag": "fish",
+          "wire": {
+            "fish": 0
+          }
+        },
+        {
+          "tag": "plant",
+          "wire": {
+            "plant": 0
+          }
+        },
+        {
+          "tag": "place",
+          "wire": {
+            "place": 0
+          }
+        },
+        {
+          "tag": "song",
+          "wire": {
+            "song": 0
+          }
+        },
+        {
+          "tag": "keepsake",
+          "wire": {
+            "keepsake": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lodging",
+      "variants": [
+        {
+          "tag": "rough",
+          "wire": "rough"
+        },
+        {
+          "tag": "bunk",
+          "wire": "bunk"
+        },
+        {
+          "tag": "room",
+          "wire": "room"
+        }
+      ]
+    },
+    {
+      "name": "Mark",
+      "variants": [
+        {
+          "tag": "clear",
+          "wire": "clear"
+        },
+        {
+          "tag": "orange",
+          "wire": "orange"
+        },
+        {
+          "tag": "red",
+          "wire": "red"
+        }
+      ]
+    },
+    {
+      "name": "MarriageEnd",
+      "variants": [
+        {
+          "tag": "separation",
+          "wire": "separation"
+        },
+        {
+          "tag": "death",
+          "wire": "death"
+        }
+      ]
+    },
+    {
+      "name": "MealMemory",
+      "variants": [
+        {
+          "tag": "with-loved",
+          "wire": {
+            "with-loved": {
+              "loved": 0
+            }
+          }
+        },
+        {
+          "tag": "after-boss",
+          "wire": {
+            "after-boss": {
+              "boss": 0
+            }
+          }
+        },
+        {
+          "tag": "cook-off-won",
+          "wire": {
+            "cook-off-won": {
+              "feast": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MessageContent",
+      "variants": [
+        {
+          "tag": "proposal",
+          "wire": {
+            "proposal": {
+              "duel": {
+                "at": 0,
+                "public": false,
+                "terms": "first-blood",
+                "window": {
+                  "end": 0,
+                  "start": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "tag": "information",
+          "wire": {
+            "information": []
+          }
+        },
+        {
+          "tag": "reply",
+          "wire": {
+            "reply": {
+              "accept": false,
+              "message": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "NpcService",
+      "variants": [
+        {
+          "tag": "upgrade",
+          "wire": {
+            "upgrade": {
+              "plus": 0
+            }
+          }
+        },
+        {
+          "tag": "repair",
+          "wire": "repair"
+        }
+      ]
+    },
+    {
+      "name": "NpcServiceQuote",
+      "variants": [
+        {
+          "tag": "repair",
+          "wire": {
+            "repair": {
+              "fee": 0,
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "upgrade",
+          "wire": {
+            "upgrade": {
+              "fee": 0,
+              "item": 0,
+              "plus": 0,
+              "recipe": 0,
+              "success": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ObligationDuty",
+      "variants": [
+        {
+          "tag": "guild-backing",
+          "wire": {
+            "guild-backing": {
+              "challenger": 0,
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-pact",
+          "wire": {
+            "guild-pact": {
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "membership",
+          "wire": {
+            "membership": {
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "dues",
+          "wire": {
+            "dues": {
+              "amount": 0,
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "attend",
+          "wire": "attend"
+        },
+        {
+          "tag": "give",
+          "wire": {
+            "give": {
+              "goods": {
+                "goods": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "make",
+          "wire": {
+            "make": {
+              "recipe": 0
+            }
+          }
+        },
+        {
+          "tag": "deliver",
+          "wire": "deliver"
+        },
+        {
+          "tag": "return",
+          "wire": {
+            "return": {
+              "item": 0
+            }
+          }
+        },
+        {
+          "tag": "escort",
+          "wire": {
+            "escort": {
+              "to": 0
+            }
+          }
+        },
+        {
+          "tag": "raid-signup",
+          "wire": "raid-signup"
+        }
+      ]
+    },
+    {
+      "name": "ObligationState",
+      "variants": [
+        {
+          "tag": "pending",
+          "wire": "pending"
+        },
+        {
+          "tag": "kept",
+          "wire": "kept"
+        },
+        {
+          "tag": "broken",
+          "wire": "broken"
+        },
+        {
+          "tag": "withdrawn",
+          "wire": "withdrawn"
+        },
+        {
+          "tag": "cancelled",
+          "wire": "cancelled"
+        }
+      ]
+    },
+    {
+      "name": "Part",
+      "variants": [
+        {
+          "tag": "haft",
+          "wire": "haft"
+        },
+        {
+          "tag": "grip",
+          "wire": "grip"
+        },
+        {
+          "tag": "fittings",
+          "wire": "fittings"
+        },
+        {
+          "tag": "cask",
+          "wire": "cask"
+        },
+        {
+          "tag": "pot",
+          "wire": "pot"
+        }
+      ]
+    },
+    {
+      "name": "PlanMode",
+      "variants": [
+        {
+          "tag": "live-intervention",
+          "wire": "live-intervention"
+        },
+        {
+          "tag": "authorized-autonomy",
+          "wire": "authorized-autonomy"
+        },
+        {
+          "tag": "seek-safety",
+          "wire": "seek-safety"
+        }
+      ]
+    },
+    {
+      "name": "PresumedWhat",
+      "variants": [
+        {
+          "tag": "fact",
+          "wire": {
+            "fact": {
+              "fact": {
+                "a": 0,
+                "b": 0,
+                "kind": 0
+              },
+              "value": -2147483648
+            }
+          }
+        },
+        {
+          "tag": "incident",
+          "wire": {
+            "incident": {
+              "incident": {
+                "day": 0,
+                "doer": 0,
+                "kind": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proposal",
+      "variants": [
+        {
+          "tag": "duel",
+          "wire": {
+            "duel": {
+              "at": 0,
+              "public": false,
+              "terms": "first-blood",
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "bribe",
+          "wire": {
+            "bribe": {
+              "amount": 0,
+              "at": 0,
+              "purpose": {
+                "silence": {
+                  "fact": {
+                    "a": 0,
+                    "b": 0,
+                    "kind": 0
+                  }
+                }
+              },
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "exchange",
+          "wire": {
+            "exchange": {
+              "at": 0,
+              "give": {
+                "goods": []
+              },
+              "want": {
+                "goods": []
+              },
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "commission",
+          "wire": {
+            "commission": {
+              "at": 0,
+              "materials": {
+                "goods": []
+              },
+              "payment": {
+                "goods": []
+              },
+              "recipe": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "pay",
+          "wire": {
+            "pay": {
+              "amount": 0,
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "meet",
+          "wire": {
+            "meet": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "escort",
+          "wire": {
+            "escort": {
+              "payment": {
+                "goods": []
+              },
+              "to": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "guild-attack-order",
+          "wire": {
+            "guild-attack-order": {
+              "target": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-backing",
+          "wire": {
+            "guild-backing": {
+              "bribe": 0,
+              "challenger": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-pact",
+          "wire": {
+            "guild-pact": {
+              "group": 0,
+              "until": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-merger",
+          "wire": {
+            "guild-merger": {
+              "group": 0
+            }
+          }
+        },
+        {
+          "tag": "guild-order",
+          "wire": {
+            "guild-order": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "membership",
+          "wire": "membership"
+        },
+        {
+          "tag": "party-invite",
+          "wire": "party-invite"
+        },
+        {
+          "tag": "friend",
+          "wire": "friend"
+        },
+        {
+          "tag": "raid-signup",
+          "wire": {
+            "raid-signup": {
+              "boss": 0
+            }
+          }
+        },
+        {
+          "tag": "lesson",
+          "wire": {
+            "lesson": {
+              "at": 0,
+              "fee": 0,
+              "recipe": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "apprenticeship",
+          "wire": {
+            "apprenticeship": {
+              "at": 0,
+              "days": 0,
+              "fee": 0,
+              "skill": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "outing",
+          "wire": {
+            "outing": {
+              "at": 0,
+              "pastime": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "spar",
+          "wire": {
+            "spar": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "tenancy",
+          "wire": {
+            "tenancy": {
+              "dwelling": 0
+            }
+          }
+        },
+        {
+          "tag": "loan",
+          "wire": {
+            "loan": {
+              "at": 0,
+              "item": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "date",
+          "wire": {
+            "date": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "marriage",
+          "wire": {
+            "marriage": {
+              "at": 0,
+              "exclusive": false,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "intimacy",
+          "wire": {
+            "intimacy": {
+              "at": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "reconcile",
+          "wire": {
+            "reconcile": {
+              "at": 0,
+              "incident": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "meal",
+          "wire": {
+            "meal": {
+              "at": 0,
+              "dish": 0,
+              "window": {
+                "end": 0,
+                "start": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ProposalClass",
+      "variants": [
+        {
+          "tag": "commercial",
+          "wire": "commercial"
+        },
+        {
+          "tag": "practical",
+          "wire": "practical"
+        },
+        {
+          "tag": "social",
+          "wire": "social"
+        },
+        {
+          "tag": "information",
+          "wire": "information"
+        },
+        {
+          "tag": "command",
+          "wire": "command"
+        }
+      ]
+    },
+    {
+      "name": "PublicationPayload",
+      "variants": [
+        {
+          "tag": "receipt",
+          "wire": {
+            "receipt": {
+              "request_id": "",
+              "state": "received"
+            }
+          }
+        },
+        {
+          "tag": "projection-ref",
+          "wire": {
+            "projection-ref": {
+              "actor": 0,
+              "generation": 0,
+              "position": "",
+              "release": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ReasonRef",
+      "variants": [
+        {
+          "tag": "consideration",
+          "wire": {
+            "consideration": {
+              "id": 0,
+              "name": ""
+            }
+          }
+        },
+        {
+          "tag": "belief",
+          "wire": {
+            "belief": {
+              "a": 0,
+              "b": 0,
+              "kind": 0
+            }
+          }
+        },
+        {
+          "tag": "memory",
+          "wire": {
+            "memory": {
+              "about": 0,
+              "slot": 0
+            }
+          }
+        },
+        {
+          "tag": "commitment",
+          "wire": {
+            "commitment": 0
+          }
+        },
+        {
+          "tag": "event",
+          "wire": {
+            "event": 0
+          }
+        },
+        {
+          "tag": "trait",
+          "wire": {
+            "trait": 0
+          }
+        },
+        {
+          "tag": "appeal",
+          "wire": {
+            "appeal": 0
+          }
+        },
+        {
+          "tag": "condition",
+          "wire": {
+            "condition": 0
+          }
+        },
+        {
+          "tag": "impression",
+          "wire": {
+            "impression": {
+              "about": 0,
+              "impression": 0
+            }
+          }
+        },
+        {
+          "tag": "expected-answer",
+          "wire": {
+            "expected-answer": {
+              "class": "commercial",
+              "of": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ReceiptState",
+      "variants": [
+        {
+          "tag": "received",
+          "wire": "received"
+        },
+        {
+          "tag": "accepted",
+          "wire": "accepted"
+        },
+        {
+          "tag": "applied",
+          "wire": "applied"
+        },
+        {
+          "tag": "rejected",
+          "wire": "rejected"
+        },
+        {
+          "tag": "superseded",
+          "wire": "superseded"
+        },
+        {
+          "tag": "expired",
+          "wire": "expired"
+        }
+      ]
+    },
+    {
+      "name": "RomanticPreference",
+      "variants": [
+        {
+          "tag": "any",
+          "wire": "any"
+        },
+        {
+          "tag": "men",
+          "wire": "men"
+        },
+        {
+          "tag": "women",
+          "wire": "women"
+        },
+        {
+          "tag": "none",
+          "wire": "none"
+        }
+      ]
+    },
+    {
+      "name": "RunEnd",
+      "variants": [
+        {
+          "tag": "floor-cleared",
+          "wire": "floor-cleared"
+        },
+        {
+          "tag": "all-dead",
+          "wire": "all-dead"
+        },
+        {
+          "tag": "stalled",
+          "wire": "stalled"
+        }
+      ]
+    },
+    {
+      "name": "SessionInput",
+      "variants": [
+        {
+          "tag": "take-control",
+          "wire": {
+            "take-control": {
+              "actor": 0,
+              "generation": 0
+            }
+          }
+        },
+        {
+          "tag": "revoke-control",
+          "wire": {
+            "revoke-control": {
+              "actor": 0,
+              "generation": 0
+            }
+          }
+        },
+        {
+          "tag": "set-plan",
+          "wire": {
+            "set-plan": {
+              "actor": 0,
+              "generation": 0,
+              "plan": {
+                "allowed_activities": [],
+                "allowed_acts": [],
+                "combat": {
+                  "encounters": "avoid-stronger",
+                  "fights": "habit",
+                  "lodging": "rough",
+                  "potion_below": 0,
+                  "retreat_below": 0,
+                  "share": "open",
+                  "tavern_talk": 0
+                },
+                "commitments": [],
+                "destinations": [],
+                "expires": {
+                  "minute": 0,
+                  "subminute_millis": 0
+                },
+                "fallback": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "mode": "live-intervention",
+                "resources": [],
+                "spending_limit": 0
+              }
+            }
+          }
+        },
+        {
+          "tag": "act",
+          "wire": {
+            "act": {
+              "actor": 0,
+              "generation": 0,
+              "opportunity": 0,
+              "turn": {
+                "action": {
+                  "travel": {
+                    "to": 0
+                  }
+                },
+                "acts": []
+              }
+            }
+          }
+        },
+        {
+          "tag": "pause",
+          "wire": {
+            "pause": {
+              "paused": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ShareMode",
+      "variants": [
+        {
+          "tag": "open",
+          "wire": "open"
+        },
+        {
+          "tag": "guarded",
+          "wire": "guarded"
+        },
+        {
+          "tag": "secretive",
+          "wire": "secretive"
+        }
+      ]
+    },
+    {
+      "name": "Station",
+      "variants": [
+        {
+          "tag": "forge",
+          "wire": "forge"
+        },
+        {
+          "tag": "bench",
+          "wire": "bench"
+        },
+        {
+          "tag": "loom",
+          "wire": "loom"
+        },
+        {
+          "tag": "curing-rack",
+          "wire": "curing-rack"
+        },
+        {
+          "tag": "kitchen",
+          "wire": "kitchen"
+        },
+        {
+          "tag": "campfire",
+          "wire": "campfire"
+        },
+        {
+          "tag": "still",
+          "wire": "still"
+        },
+        {
+          "tag": "cellar",
+          "wire": "cellar"
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "variants": [
+        {
+          "tag": "hide",
+          "wire": "hide"
+        },
+        {
+          "tag": "metal",
+          "wire": "metal"
+        },
+        {
+          "tag": "wood",
+          "wire": "wood"
+        },
+        {
+          "tag": "fibre",
+          "wire": "fibre"
+        },
+        {
+          "tag": "bone",
+          "wire": "bone"
+        }
+      ]
+    },
+    {
+      "name": "StoreTarget",
+      "variants": [
+        {
+          "tag": "home",
+          "wire": {
+            "home": 0
+          }
+        },
+        {
+          "tag": "group",
+          "wire": {
+            "group": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "TheftTarget",
+      "variants": [
+        {
+          "tag": "person",
+          "wire": {
+            "person": 0
+          }
+        },
+        {
+          "tag": "home",
+          "wire": {
+            "home": 0
+          }
+        },
+        {
+          "tag": "group",
+          "wire": {
+            "group": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather",
+      "variants": [
+        {
+          "tag": "clear",
+          "wire": "clear"
+        },
+        {
+          "tag": "overcast",
+          "wire": "overcast"
+        },
+        {
+          "tag": "rain",
+          "wire": "rain"
+        },
+        {
+          "tag": "fog",
+          "wire": "fog"
+        },
+        {
+          "tag": "snow",
+          "wire": "snow"
+        },
+        {
+          "tag": "wind",
+          "wire": "wind"
+        },
+        {
+          "tag": "heat",
+          "wire": "heat"
+        }
+      ]
+    }
+  ]
+}

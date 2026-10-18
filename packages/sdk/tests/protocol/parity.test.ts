@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import * as generated from "../../src/raw/generated";
 import {
   normalizeCommandForRust,
   validateActionWire,
@@ -47,6 +48,21 @@ function expectWire(validated: unknown, source: unknown): void {
 }
 
 describe("protocol_parity", () => {
+  test("every generated enum variant has a Rust serde witness accepted by TypeScript", async () => {
+    const corpus = object(await fixture("sdk-enum-variants.json"));
+    for (const definition of corpus["enums"] as unknown[]) {
+      const item = object(definition);
+      const name = item["name"] as string;
+      const validator = (generated as Record<string, unknown>)[`validate${name}Wire`];
+      expect(typeof validator).toBe("function");
+      for (const variant of item["variants"] as unknown[]) {
+        const witness = object(variant);
+        const wire = witness["wire"];
+        expect((validator as (value: unknown) => unknown)(wire)).toEqual(wire);
+      }
+    }
+  });
+
   test("Rust Turn fixtures retain their externally tagged shapes", async () => {
     for (const name of ["turn.json", "battle-move.json", "tell-incident.json", "meal.json", "apprenticeship.json", "counter.json", "bar.json"]) {
       const value = await fixture(name);
