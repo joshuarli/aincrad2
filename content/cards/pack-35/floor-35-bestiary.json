@@ -1493,14 +1493,14 @@
         },
         {
           "at": 16,
-          "cue": "elder-ape-club-limb-lifted-in-both-hands",
-          "looks_like": "the limb-club lifted in both hands",
+          "cue": "elder-ape-club-limb-lifted-over-the-shoulder",
+          "looks_like": "the limb-club lifted back over the shoulder",
           "specificity": 2
         },
         {
           "at": 26,
-          "cue": "elder-ape-club-head-hanging-over-the-shoulder",
-          "looks_like": "the head of the club hanging over the shoulder",
+          "cue": "elder-ape-club-head-hanging-behind-the-back",
+          "looks_like": "the head of the club hanging behind the back",
           "specificity": 3
         }
       ],
@@ -1510,7 +1510,7 @@
         "crushed",
         "brought the limb down on"
       ],
-      "description": "The old male stands, takes the dead limb in both hands and brings it down once on the fighter before him, with all the slow weight of his shoulders."
+      "description": "The old male stands, takes up the dead limb and brings it down once on the fighter before him, with all the slow weight of his shoulders."
     },
     {
       "card": "move",

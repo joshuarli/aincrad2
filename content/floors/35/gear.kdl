@@ -1,0 +1,226 @@
+// Imported from content cards.
+// The weapons and armor of floor 35: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A straight pole of red thicket wood from Blindpath, as long as the guide who walks with it, shod at the foot with a ferrule of hard steel from Holdweir; it sounds the moss for the crack that hides under it, and it is the one thing a guide carries that is not of the floor's wood.
+    item "Shod Guide's Staff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 34902
+        sell-price 11634
+    }
+
+    // A short hatchet with a head of hard steel on a haft of rim camellia, bearing the sign of its owner struck into the cheek of the head; the guide who carries it freshens the lips of a cut on the marking day, and it is marked with his sign the day the steel arrives.
+    item "Blaze Hatchet" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 36356
+        sell-price 12118
+    }
+
+    // A maul with a head of rim camellia burl as heavy as a loaf, driven on a haft of the same wood, that the carvers swing on their wedges at the spring's run and that a guide uses to drive a stake or settle a quarrel; it dents and does not cut.
+    item "Carver's Maul" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 37810
+        sell-price 12603
+    }
+
+    // A short knife whose point is turned in a hook, ground from a worn bar of hard steel and set in a grip of camellia, made to lift a knot of bark cloth from a blaze without cutting the cloth; it is carried in the sleeve and kept sharp on the granite of the court.
+    item "Tie-Lifting Hook-Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 39264
+        sell-price 13088
+    }
+
+    // A spear with a shaft cut straight from a young rim camellia, hard as horn and the length of a man and a half, and a head of hard steel socketed on and bound with bast; the shaft is the dear part, and the head came up twelve stairs.
+    item "Camellia-Shafted Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 40718
+        sell-price 13572
+    }
+
+    // A bow of one stave of rim camellia, no longer than a man, strung with a cord twisted of sinew from Sledgemark, that the hunters of Midway draw at the roe in the glades at first and last light; it is the only bow on the floor that does not warp in the wet.
+    item "Camellia Stave Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 42172
+        sell-price 14057
+    }
+
+    // A short harpoon with a barbed head of hard steel and a shaft of camellia, a cord of bast made fast to the wrist, kept for the char of the basin at the Hall's foot and for whatever comes out of the moss after the char.
+    item "Hall Spring Gaff" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 43626
+        sell-price 14542
+    }
+
+    // A billhook whose head is the pale curved claw of the bird that hung from the roof trunk, mounted in a socket of hard steel on a haft of red heartwood; it hangs from the hand as the bird hung from the roof, and rings when it is knocked on stone.
+    item "Roof-Trunk Hanging Hook" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 376
+        buy-price 0
+        sell-price 76400
+    }
+
+    // Wraps of the grey hair she sheds on the Call Limb, felted with resin on a backing of bark cloth and bound up the forearm in long turns; they take the jar out of a blow as the moss takes a step, and ring faintly when struck.
+    item "Great Lookout's Grey Drum Wraps" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "arms"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 48900
+    }
+
+    // Vambraces of cedar splints lashed in overlapping rows on a backing of roe hide and lacquered in resin until they shine amber, which stop a blow as a row of shingles stops rain; the splints are split from windfall and the lashing is redone on the day of the marking.
+    item "Lacquered Splint Vambraces" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 125000
+        sell-price 41666
+    }
+
+    // Leggings of woven bast hung from the knee with overlapping strips of bark, which shed the slow drip of the crowns off the shin in a line of drops; they are worn in the glades and hung on a peg under the eaves of a house, never left to dry on the moss.
+    item "Bark-Hung Bast Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 150000
+        sell-price 50000
+    }
+
+}
+
+battle {
+    equipment "shod-guides-staff" slot="main-hand" integrity=360 encumbrance=6 tags="able-to-parry" mirrors-item="Shod Guide's Staff" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "blaze-hatchet" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Blaze Hatchet" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "carvers-maul" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Carver's Maul" {
+        weapon family="hammer" power=31 channel="blunt" penetration=120 reach=0 hands=1 block=7
+    }
+
+    equipment "tie-lifting-hook-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Tie-Lifting Hook-Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "camellia-shafted-spear" slot="main-hand" integrity=358 encumbrance=5 tags="able-to-parry" mirrors-item="Camellia-Shafted Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=140 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "camellia-stave-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Camellia Stave Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+    }
+
+    equipment "hall-spring-gaff" slot="main-hand" integrity=358 encumbrance=6 mirrors-item="Hall Spring Gaff" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "roof-trunk-hanging-hook" slot="main-hand" integrity=376 encumbrance=7 tags="able-to-parry" mirrors-item="Roof-Trunk Hanging Hook" {
+        weapon family="billhook" power=32 channel="slash" penetration=230 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "great-lookouts-grey-drum-wraps" slot="arms" integrity=440 encumbrance=6 mirrors-item="Great Lookout's Grey Drum Wraps" {
+        armor layer=1 {
+            covers "arm" 840
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "lacquered-splint-vambraces" slot="arms" integrity=400 encumbrance=4 mirrors-item="Lacquered Splint Vambraces" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "bark-hung-bast-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Bark-Hung Bast Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "shod-guides-staff" "Shod Guide's Staff"
+    term "equipment" "blaze-hatchet" "Blaze Hatchet"
+    term "equipment" "carvers-maul" "Carver's Maul"
+    term "equipment" "tie-lifting-hook-knife" "Tie-Lifting Hook-Knife"
+    term "equipment" "camellia-shafted-spear" "Camellia-Shafted Spear"
+    term "equipment" "camellia-stave-bow" "Camellia Stave Bow"
+    term "equipment" "hall-spring-gaff" "Hall Spring Gaff"
+    term "equipment" "roof-trunk-hanging-hook" "Roof-Trunk Hanging Hook"
+    term "equipment" "great-lookouts-grey-drum-wraps" "Great Lookout's Grey Drum Wraps"
+    term "equipment" "lacquered-splint-vambraces" "Lacquered Splint Vambraces"
+    term "equipment" "bark-hung-bast-leggings" "Bark-Hung Bast Leggings"
+}

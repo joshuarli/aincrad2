@@ -1,0 +1,97 @@
+// Imported from content cards.
+// Tie Worm. A grub as long as a forearm, pale as cloth, that hangs on a thread beneath a blaze at the height where a guide ties a strip of bark cloth. It drinks at the weeping edge of the cut and has found that a hand reaches for the tie beneath.
+
+world {
+    monster "Tie Worm" {
+        level 41
+        col-min 59200
+        col-max 60500
+        drop "Tie Worm Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "tie-worm-pale-strip-hanging-plumb-from-a-thread"
+    cue "tie-worm-strip-turning-toward-the-reaching-hand"
+    cue "tie-worm-mouth-opening-under-the-cut"
+    cue "tie-worm-strip-swelling-on-the-wrist"
+
+    // The pale strip closes round the hand that reaches for it, and the mouth in its end fastens on the wrist.
+    ability "tie-worm-hand-grip" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2400 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=90
+                effect "drain" gauge="stamina" amount=60
+            }
+        }
+        telegraph at=0 cue="tie-worm-pale-strip-hanging-plumb-from-a-thread" specificity=1
+        telegraph at=12 cue="tie-worm-strip-turning-toward-the-reaching-hand" specificity=2
+        telegraph at=18 cue="tie-worm-mouth-opening-under-the-cut" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Fastened on the wrist, the worm drinks, and the fighter it holds grows slow and cold as the strip grows fat.
+    ability "tie-worm-drink" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=1 recovery=24
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "drain" gauge="stamina" amount=50
+                effect "apply-status" "bleeding" ticks=30
+            }
+        }
+        telegraph at=0 cue="tie-worm-pale-strip-hanging-plumb-from-a-thread" specificity=1
+        telegraph at=6 cue="tie-worm-strip-swelling-on-the-wrist" specificity=2
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "tie-worm-mouth" slot="jaws" natural=#true {
+        weapon family="bite" power=4 channel="pierce" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-48
+        grants "tie-worm-hand-grip"
+        grants "tie-worm-drink"
+    }
+
+    equipment "tie-worm-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A real tie is knotted; the worm hangs plumb from a thread with none, and a tie that is whiter than the year is a worm. It grips the hand that reaches and drains it, and it hurts only the one it holds, so whoever is near can kill it. Do not reach for a tie that has no knot.
+    species "tie-worm" body="serpent" doctrine="lurk" bulk=300 tags="insect serpent ambusher" mirrors-monster="Tie Worm" {
+        attribute "might" 11
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "tie-worm-mouth"
+        natural "tie-worm-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "tie-worm-pale-strip-hanging-plumb-from-a-thread" "a pale strip hanging plumb from a thread"
+    term "cue" "tie-worm-strip-turning-toward-the-reaching-hand" "the strip turning toward the reaching hand"
+    term "cue" "tie-worm-mouth-opening-under-the-cut" "a mouth opening in the strip under the cut"
+    term "cue" "tie-worm-strip-swelling-on-the-wrist" "the strip swelling on the wrist it holds"
+    term "ability" "tie-worm-hand-grip" "hand grip"
+    term "ability" "tie-worm-drink" "drink"
+    term "equipment" "tie-worm-mouth" "mouth"
+    term "species" "tie-worm" "tie worm" plural="tie worms"
+}

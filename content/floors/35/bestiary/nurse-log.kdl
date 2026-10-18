@@ -1,0 +1,98 @@
+// Imported from content cards.
+// Nurse Log. A fallen cedar with a row of seedlings along its back that drags itself on their roots, slowly, and drinks through them whatever falls on the moss. The roots reach out from the seedlings and take hold of the ground on both sides of the trunk.
+
+world {
+    monster "Nurse Log" {
+        level 41
+        col-min 61400
+        col-max 62800
+        drop "Seedling Root Mat" chance=600 quantity=1
+        drop "Nurse Log Heartwood" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "nurse-log-seedlings-trembling-along-its-back"
+    cue "nurse-log-trough-of-torn-moss-filling"
+    cue "nurse-log-whole-length-rolling-forward"
+    cue "nurse-log-seedling-roots-lifting-from-the-moss"
+    cue "nurse-log-roots-reaching-both-sides-of-the-trunk"
+
+    // The log hauls itself forward on its roots in one long drag, and the length of it goes over the fighter in its path.
+    ability "nurse-log-drag-over" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3200 accuracy=-2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="nurse-log-seedlings-trembling-along-its-back" specificity=1
+        telegraph at=18 cue="nurse-log-trough-of-torn-moss-filling" specificity=2
+        telegraph at=28 cue="nurse-log-whole-length-rolling-forward" specificity=3
+        interrupt by="stagger"
+        cooldown 300
+    }
+
+    // The roots of the seedlings come out of the moss on both sides of the trunk and take hold of the feet of every fighter within the stride of it.
+    ability "nurse-log-seedling-pin" tags="melee area blunt natural" {
+        intent "damage" "control" "area"
+        phases startup=20 resolve=2 recovery=32
+        cost stamina=10
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=900 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=70
+            }
+        }
+        telegraph at=0 cue="nurse-log-seedling-roots-lifting-from-the-moss" specificity=2
+        telegraph at=10 cue="nurse-log-roots-reaching-both-sides-of-the-trunk" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "nurse-log-limbs" slot="jaws" natural=#true {
+        weapon family="treant-limbs" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-52
+        grants "nurse-log-drag-over"
+        grants "nurse-log-seedling-pin"
+    }
+
+    equipment "nurse-log-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 3
+            protection "blunt" 4
+        }
+    }
+
+    // A real nurse log's seedlings come in every year's height and it lies in a bed that matches it; this one's are all one height and it lies in a trough of torn moss its own length. The seedlings are the target and not the log, and the pinning roots reach everyone within a stride of the trunk, so fight from beyond the roots' reach and keep one fighter free of them.
+    species "nurse-log" body="plant" doctrine="warden" bulk=5000 tags="plant guardian" mirrors-monster="Nurse Log" {
+        attribute "might" 17
+        attribute "agility" 5
+        attribute "endurance" 19
+        attribute "perception" 10
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "nurse-log-limbs"
+        natural "nurse-log-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "nurse-log-seedlings-trembling-along-its-back" "the row of seedlings trembling along its back"
+    term "cue" "nurse-log-trough-of-torn-moss-filling" "the trough of torn moss filling with the log's weight"
+    term "cue" "nurse-log-whole-length-rolling-forward" "the whole length rolling forward on its roots"
+    term "cue" "nurse-log-seedling-roots-lifting-from-the-moss" "the seedling roots lifting out of the moss"
+    term "cue" "nurse-log-roots-reaching-both-sides-of-the-trunk" "the roots reaching out on both sides of the trunk"
+    term "ability" "nurse-log-drag-over" "drag over"
+    term "ability" "nurse-log-seedling-pin" "seedling pin"
+    term "equipment" "nurse-log-limbs" "limbs"
+    term "species" "nurse-log" "nurse log" plural="nurse logs"
+}

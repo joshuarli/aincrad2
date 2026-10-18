@@ -1,0 +1,85 @@
+// Imported from content cards.
+// The shelf of floor 35: its remedies and its field tools, each one thing in the
+// world and one thing in a fight.
+
+world {
+    item "Cedar Beard Pad" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12900
+        sell-price 3225
+    }
+
+    remedy "Cedar Beard Pad" {
+        kind "bandage"
+        condition "dressed"
+    }
+
+    item "Warm Cedar Balm" {
+        rarity "common"
+        kind "consumable"
+        buy-price 16800
+        sell-price 4200
+    }
+
+    remedy "Warm Cedar Balm" {
+        kind "slow-draught"
+        heals 2630
+    }
+
+    item "Bilberry Rim Antidote" {
+        rarity "common"
+        kind "consumable"
+        buy-price 22600
+        sell-price 5650
+    }
+
+    remedy "Bilberry Rim Antidote" {
+        kind "antidote"
+    }
+
+    item "Count-Off Cordial" {
+        rarity "common"
+        kind "consumable"
+        buy-price 27200
+        sell-price 6800
+    }
+
+    remedy "Count-Off Cordial" {
+        kind "nerve-draught"
+        eases 15
+        condition "steadied"
+    }
+
+    item "Still Yard Chip Smudge" {
+        rarity "common"
+        kind "consumable"
+        buy-price 12600
+        sell-price 3150
+    }
+
+    remedy "Still Yard Chip Smudge" {
+        kind "smoke-pot"
+    }
+
+    item "Tie-Cord Net" {
+        rarity "common"
+        kind "consumable"
+        buy-price 14900
+        sell-price 3725
+    }
+
+    remedy "Tie-Cord Net" {
+        kind "net"
+    }
+
+}
+
+battle {
+    item "cedar-beard-pad" ability="bind-wound" mirrors-item="Cedar Beard Pad"
+    item "warm-cedar-balm" ability="drink-slow-draught" mirrors-item="Warm Cedar Balm"
+    item "bilberry-rim-antidote" ability="drink-antidote" mirrors-item="Bilberry Rim Antidote"
+    item "count-off-cordial" ability="drink-nerve" mirrors-item="Count-Off Cordial"
+    item "still-yard-chip-smudge" ability="throw-smoke" mirrors-item="Still Yard Chip Smudge"
+    item "tie-cord-net" ability="throw-net" mirrors-item="Tie-Cord Net"
+}

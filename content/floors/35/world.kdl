@@ -1,0 +1,291 @@
+pack "world"
+
+// Imported from content cards.
+
+// The flat roof of the Hall of Trunks, laid on whole cedar trunks side by side from wall to wall and reached from the court by the carvers' ramp of cut cedar. The cedar over the Hall's door puts a dead hollow limb as thick as a man out across the stones, and on a clear morning the dawn calls of every troop on the floor come in over it one after another from the rim.
+location "Hall Roof" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Hall Roof"
+}
+
+// The first glade out from the Hall on the east side, a lawn of moss forty paces across with a fallen cedar lying over a part of it. In the oldest trunk of the ring, at eye height, six cuts stand in a row a hand apart, each of a different shape, with their lips rolled over a little as bark does over a wound.
+location "First Glade" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "First Glade"
+}
+
+// The middle of the forest, rings of cedar past counting round lawns of moss that gives back no sound, each with the same fallen cedar and the same fall of light in the same place. A tarn the width of a room, brown with cedar, lies in the hollow of some of them, and the wolves hold the rims.
+location "Uncounted Glades" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Uncounted Glades"
+}
+
+// A stand of cone-bearing cedars an hour above Midway, where the cones open in the autumn weeks and the pigeons come in to the falling seed. The moss is littered with scales and the boles are pale with peeling bark, and a troop's lookout calls from the top of the tallest cedar of the stand.
+location "Cone Stand" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Cone Stand"
+}
+
+// The glades past Midway whose lawns the roe come out on at dawn and dusk to browse bilberry, camellia leaf and sorrel, with a wolf at the foot of every cedar of the rim. A column of day goes round each lawn like the shadow of a pin, and the webs go up across the crossing as the light goes.
+location "Roe Rims" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "Roe Rims"
+}
+
+// The one glade not like the others, because its far side is the sky: the cedars thin, the moss gives way to slope bamboo and the bamboo to granite, and the lawn ends at a lip of bare rock with cloud below it. A last cedar leans out over the lip with its crown dead and white, and on its trunk at the height of a hand is a blaze with a strip of bark cloth knotted under it.
+location "The Last Glade" {
+    kind "field"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Last Glade"
+}
+
+// The top hall of the tower, a long room with a floor of granite flags roofed on whole cedar trunks, and at its far end an arcade of four arches with a strip of bark cloth hung from every lintel, of which only the one over the true arch stirs. The roof trunk above the stair is worn pale along its length where a great claw has hung from it, and the stair to the floor above goes up behind the stirring strip.
+location "Hanging Hall" {
+    kind "boss"
+    safe #false
+    level-min 41
+    level-max 41
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// A long room with a floor of granite flags, an arcade of four arches at its far end and a stair in the corner, roofed on whole cedar trunks laid side by side from wall to wall. In the pier of each arch an iron staple stands at the height of a hand, put in for the first guides' cords, and a pale strip hangs from a thread below the cord that runs along the wall.
+location "Tie Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Tie Hall"
+}
+
+// A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar lies in the middle of the flags, brought in by the damp as much as by any hand, with a row of seedlings along its back.
+location "Drip Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Drip Hall"
+}
+
+// The flights between the Drip Hall and the top hall, choked with rhododendron leaves drawn down by the draught from the stair above and banked to the stairwell's roof, so that a low tunnel runs through them with a single way through. A sheet has been strung across the turns of it, and a green adder lies flat on the leaf along the walls.
+location "Leaf Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 40
+    level-max 41
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Leaf Stair"
+}
+
+edge "floor-35-route-0" {
+    from "Hall Roof"
+    to "Mishe"
+    minutes 15
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-labyrinth-door" {
+    from "Hall Roof"
+    to "Tie Hall"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-1" {
+    from "First Glade"
+    to "Mishe"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-2" {
+    from "First Glade"
+    to "Uncounted Glades"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-3" {
+    from "Cone Stand"
+    to "Uncounted Glades"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-4" {
+    from "Cone Stand"
+    to "Midway"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-5" {
+    from "Midway"
+    to "Roe Rims"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-route-6" {
+    from "Roe Rims"
+    to "The Last Glade"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-35-level-1-stair" {
+    from "Drip Hall"
+    to "Tie Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-35-level-2-stair" {
+    from "Drip Hall"
+    to "Leaf Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-35-level-3-stair" {
+    from "Hanging Hall"
+    to "Leaf Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "Hall Roof" {
+    group "Cedar Ape" count=2 weight=17
+    group "Cedar Ape" count=3 weight=11
+    group "Cedar Ape" count=4 weight=5
+    group "Lookout Ape" count=1 weight=25
+    group "Elder Ape" count=1 weight=20
+    group "Crier" count=1 weight=20
+}
+
+encounter-table "First Glade" {
+    group "Cedar Ape" count=2 weight=20
+    group "Cedar Ape" count=3 weight=10
+    group "Elder Ape" count=1 weight=25
+    group "Nurse Log" count=1 weight=20
+    group "Tail Wolf" count=1 weight=25
+}
+
+encounter-table "Uncounted Glades" {
+    group "Glade Wolf" count=3 weight=20
+    group "Glade Wolf" count=4 weight=10
+    group "Glade Weaver" count=1 weight=25
+    group "Standing Cedar" count=1 weight=20
+    group "Tie Worm" count=1 weight=16
+    group "Tie Worm" count=2 weight=8
+}
+
+encounter-table "Cone Stand" {
+    group "Cedar Ape" count=2 weight=16
+    group "Cedar Ape" count=3 weight=8
+    group "Crier" count=1 weight=25
+    group "Standing Cedar" count=1 weight=25
+    group "Nurse Log" count=1 weight=25
+}
+
+encounter-table "Roe Rims" {
+    group "Glade Wolf" count=3 weight=20
+    group "Glade Wolf" count=4 weight=10
+    group "Tail Wolf" count=1 weight=20
+    group "Glade Weaver" count=1 weight=25
+    group "Lookout Ape" count=1 weight=25
+}
+
+encounter-table "The Last Glade" {
+    group "Lookout Ape" count=1 weight=20
+    group "Tie Worm" count=1 weight=20
+    group "Tie Worm" count=2 weight=10
+    group "Crier" count=1 weight=25
+    group "Glade Wolf" count=2 weight=16
+    group "Glade Wolf" count=3 weight=8
+}
+
+encounter-table "Tie Hall" {
+    group "Tie Worm" count=1 weight=26
+    group "Tie Worm" count=2 weight=13
+    group "Crier" count=1 weight=35
+    group "Tail Wolf" count=1 weight=25
+}
+
+encounter-table "Drip Hall" {
+    group "Glade Weaver" count=1 weight=35
+    group "Nurse Log" count=1 weight=35
+    group "Crier" count=1 weight=30
+}
+
+encounter-table "Leaf Stair" {
+    group "Lane Spider" count=1 weight=40
+    group "Leaf Adder" count=1 weight=40
+    group "Tie Worm" count=1 weight=20
+}
+
