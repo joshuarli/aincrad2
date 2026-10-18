@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Moraine Urchin. A ball of grey spines as broad as a cartwheel that rolls through the cobbles of the flats and the ridges, grazing the film of lichen off the stones and then the stone itself, and leaving the cobbles in flour. Nothing of it shows but spines.
+
+world {
+    monster "Moraine Urchin" {
+        level 62
+        col-min 141400
+        col-max 154900
+        drop "Urchin Spine" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "moraine-urchin-shell-rocking-forward"
+    cue "moraine-urchin-spines-opening-to-either-side"
+    cue "moraine-urchin-grey-mouth-showing-under-the-brow"
+
+    // The urchin tips onto its brow and throws its spines out to either side in a fan, to rake whoever is standing round it.
+    ability "moraine-urchin-spine-fan" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=96
+            }
+        }
+        telegraph at=0 cue="moraine-urchin-shell-rocking-forward" specificity=2
+        telegraph at=11 cue="moraine-urchin-spines-opening-to-either-side" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // The same tip with the spines held in, and the mouth that grinds stone put down on whatever is nearest.
+    ability "moraine-urchin-grazing-grind" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=60
+            }
+        }
+        telegraph at=0 cue="moraine-urchin-shell-rocking-forward" specificity=2
+        telegraph at=9 cue="moraine-urchin-grey-mouth-showing-under-the-brow" specificity=3
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "moraine-urchin-spines" slot="jaws" natural=#true {
+        weapon family="shoal-spines" power=5 channel="pierce" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "moraine-urchin-spine-fan"
+        grants "moraine-urchin-grazing-grind"
+    }
+
+    equipment "moraine-urchin-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 9
+            protection "pierce" 8
+            protection "blunt" 3
+        }
+    }
+
+    // It shows its mouth only when it tips forward onto its brow to graze, and the tip comes on a count of three: the shell rocks, the spines open to either side and the grinding starts. Its spines turn the cut and the thrust and give way to a weight, so the maul and the mace go in first. The shell, broken, may yield the longest spine.
+    species "moraine-urchin" body="turtle" doctrine="warden" bulk=1200 tags="beast turtle guardian" mirrors-monster="Moraine Urchin" {
+        attribute "might" 14
+        attribute "agility" 6
+        attribute "endurance" 18
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "moraine-urchin-spines"
+        natural "moraine-urchin-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "moraine-urchin-shell-rocking-forward" "the shell rocking forward onto its brow"
+    term "cue" "moraine-urchin-spines-opening-to-either-side" "the spines opening out to either side"
+    term "cue" "moraine-urchin-grey-mouth-showing-under-the-brow" "a grey mouth showing under the brow"
+    term "ability" "moraine-urchin-spine-fan" "spine fan"
+    term "ability" "moraine-urchin-grazing-grind" "grazing grind"
+    term "equipment" "moraine-urchin-spines" "spines"
+    term "species" "moraine-urchin" "moraine urchin" plural="moraine urchins"
+}
