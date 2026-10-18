@@ -214,7 +214,7 @@
         "boldness": 600,
         "retreat_below": 300,
         "focus": "nearest",
-        "notes": "Browses belly-deep in the channel and takes no notice of a party until a fighter is within a rack's reach; fights alone, with its sweep of the rack whenever it is ready and a shove between, and goes off when it is badly hurt."
+        "notes": "Browses belly-deep in the channel and takes no notice of a party until a fighter is within a rack's reach; fights alone, with its sweep of the rack whenever it is ready and a shove between, and does not leave the channel."
       },
       "group_min": 1,
       "group_max": 1,
@@ -381,11 +381,11 @@
         "channel-wolf-edge-run"
       ],
       "behavior": {
-        "doctrine": "wolf-pack",
+        "doctrine": "harry",
         "boldness": 600,
         "retreat_below": 300,
         "focus": "weakest",
-        "notes": "Runs the edge of the water in a pack of three or four and every wolf closes on the weakest in reach; the pack fights with its plain snap at the channel's edge, which leaves its target soaked, and a wolf that is badly hurt turns back."
+        "notes": "Runs the edge of the water in a pack of three or four and every wolf closes on the weakest in reach: the lunge from the water's edge leaves its target soaked, the snap at the back of a leg as the wolf runs past slows him, and a plain bite follows only after a quiet spell; a wolf that is badly hurt turns back."
       },
       "group_min": 3,
       "group_max": 4,
@@ -412,7 +412,7 @@
         "defense": 0
       },
       "lore": "A lean grey-brown wolf that runs in fours and drives the moose herds from bar to bar, since a calf on a bar is a calf cut off by the next channel. Met on a bar, it comes along the water's edge from both sides at once.",
-      "tell": "They come in threes and fours, and the snap at the water's edge leaves a fighter soaked and slow on his feet. Fight with your back to dry gravel and not to the water, and take the wolves on the weaker side one at a time.",
+      "tell": "They come in threes and fours, the haunches gathering at the water before the lunge that leaves a fighter soaked and slow on his feet. Fight with your back to dry gravel and not to the water, and take the wolves on the weaker side one at a time.",
       "verbs": [
         "snapped at",
         "bit",
@@ -810,7 +810,7 @@
         "boldness": 500,
         "retreat_below": 350,
         "focus": "weakest",
-        "notes": "Waits on the drift line while the party is whole, and once the fight has gone against someone it drops on the weakest in reach with its heaviest blow and works that one fighter alone; any wound sends it off, and so does a second fighter turning on it."
+        "notes": "Waits on the drift line while the party is whole, and once the fight has gone against someone it drops on the weakest in reach with its heaviest blow and works that one fighter alone; it goes off when it is badly hurt, and at the first blow it takes while a second fighter is there to turn on it."
       },
       "group_min": 1,
       "group_max": 2,
@@ -887,7 +887,7 @@
         "boldness": 400,
         "retreat_below": 400,
         "focus": "nearest",
-        "notes": "Lies in the stair moss until a fighter is within a tongue's reach, pins an arm once with its heavy blow, strikes between with its leap and goes off when it is hurt."
+        "notes": "Lies in the stair moss until a fighter is within a tongue's reach, pins an arm once with its heavy blow, strikes between with its leap and stays in its cushion, never following."
       },
       "group_min": 1,
       "group_max": 2,
@@ -909,7 +909,7 @@
         "defense": 0
       },
       "lore": "A grey-green moss frog the size of a hand, brought down the stair from the floor above by the cloud on the draught, that lives badly on a wet wall where there is moss and no cloud. The cushion it sits in is darker and wetter than the moss round it.",
-      "tell": "The cushion of moss that is darker and wetter than the rest is the frog's, and a throat swells in it before the tongue goes out. The tongue pins an arm once; it leaves when it is hurt, so do not chase it up the stair.",
+      "tell": "The cushion of moss that is darker and wetter than the rest is the frog's, and a throat swells in it before the tongue goes out. The tongue pins an arm once, and the frog stays in its cushion and follows no one, so there is nothing to chase up the stair.",
       "verbs": [
         "pinned",
         "leapt at",

@@ -161,7 +161,7 @@ book "The Deep Pool Rod" {
     teaches "make-reach-cut-panel"
     teaches "make-spinneret-fir-bow"
     min-proficiency 760
-    from how="quest" id="hooks-for-the-heads"
+    from how="quest" id="fangs-for-the-door-reach"
 }
 
 item "The Long Tunnel" {

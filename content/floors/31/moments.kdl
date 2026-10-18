@@ -124,9 +124,9 @@ moment "The grey roof over the grove" {
     weather "overcast"
 }
 
-moment "A hand on the rope" {
-    title "A hand on the rope"
-    describe "A wader going over a crossing takes the willow-bast line at the height of his hand and counts the knots one by one from stake to stake, an arm's length apart, to know how far across he has come. The water is at the thigh and the line hums with the current."
+moment "The line goes over" {
+    title "The line goes over"
+    describe "At first light two of a crew paddle the coil of willow-bast rope across the channel in a bowl-boat while a third pays it out from the near stake, and the far stake is driven into a bar that was somewhere else yesterday. The rope comes up out of the water thumb-thick, and the first wader to take it hauls it taut before the others follow."
     location "The Braids"
     occasion "walk"
     flavour "resolve"
@@ -290,7 +290,7 @@ moment "A kneeler in every seam" {
 
 moment "Grayling baked in clay" {
     title "Grayling baked in clay"
-    describe "On a hot bar at the end of the day a crew breaks the baked clay off the grayling with the back of an axe, and the skin comes away with it, and the steam smells of thyme and sorrel."
+    describe "On a hot bar at the end of the day a crew breaks the baked clay off the grayling with the back of an axe, and the skin comes away with it, and the steam smells of sorrel and river clay."
     location "The Braids"
     occasion "evening"
     flavour "appetite"

@@ -64,7 +64,7 @@ battle {
         }
     }
 
-    // Two green points of light on a cushion, where a lamp swings across it, are its eyes. The first leap lands a pace short and is a feint; the bite comes from the side the fighter turned to, so do not turn toward the leap.
+    // Two green points of light on a cushion, where a lamp swings across it, are its eyes. Its short leaps land a pace in front of the fighter and are feints; the bite comes from the side he turned to, so do not turn toward a short leap.
     species "cushion-spider" body="spider" doctrine="harry" bulk=30 tags="spider ambusher" mirrors-monster="Cushion Spider" {
         attribute "might" 8
         attribute "agility" 16

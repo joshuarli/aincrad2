@@ -3,7 +3,7 @@
 A forest of fallen giants, fungus taller than a man, one road laid along the tops of the logs and a
 town that makes tinder and may not strike a spark. Plain country, wet and dim, and rotten underfoot.
 
-Written ahead of its content: the floor has no directory in the tree yet and is not listed in
+Built in `content/floors/34/` and `content/cards/pack-34/`, and not yet listed in
 `content/pack.kdl`. Its interfaces are in [SPINE.md](SPINE.md) and its roster in
 [31-40-stratum.md](31-40-stratum.md). Words, cards and KDL follow this book, which keeps the design
 they will not state.
@@ -242,7 +242,7 @@ roofs and seeded with oyster, a row of Moss Garlic and a cane or two of raspberr
 people eat comes up the stair.
 
 The log gnat breeds in the wet punk and feeds the Hollow Bat, which hunts it over the road at dusk,
-with the flies of the Carrion Horn. The Log Borer eats lime and oak heart from inside and is eaten
+with the flies of the Carrion Horn. The Log Borer eats lime and oak heart from inside, oyster shelves and all, and is eaten
 by the Dead-Wood Tusker, which roots for it in the rotten logs, and by the Windfall Wolf only when a
 borer is bursting from a trunk. The Great Borer eats the same on a larger scale and eats the Log
 Borers. The Truffle Boar eats the Knoll Truffle, the Knoll Acorn, the Windfall Puffball and the
@@ -254,7 +254,7 @@ oak and the lime, alive and dead, and kills the standing lime from the roots; it
 dies on them. The Carrion Horn eats what has died on the floor, which the Bootlace, the Borer and
 the wolf supply. Armund is the Black Bootlace in every log of the floor and eats all of it, and what
 dies on its mat. The Cone Ape lives on cedar cones and bark that fall on the stair and has found
-nothing else. The Stair Wolf follows what it follows and eats the ape's leavings.
+nothing else. The Stair Wolf follows what it follows, eats the ape's leavings and will leave a file for a hare dropped on a landing.
 
 In the water the Tea Carp eats rotted leaf and gnat larvae and the Tea Loach the larvae in the silt.
 The Run Bullhead eats larvae and the loach that wash down, and the Run Minnow eats gnats. The
@@ -496,6 +496,11 @@ What the content does that the book above leaves open or cannot say.
   first autumn rain, so the foraged fungi come up after rain in autumn and the moments name no day of the year.
 - Glowrot's glow lowers a fighter's guard for a spell (the nearest status that moves a stat); the Carrion Horn's smell
   brings one Windfall Wolf to the fight; a cap or head broken in a fight is what yields a key.
+- Each boss has one reinforcement phase and no more: in Open Ground the Great Borer is joined by Log Borers out of the
+  shells, one for every four of the raid, and in The Fruiting Armund puts up Shelf Conks, one for every six; a raid
+  smaller than that count meets none. The Carrion Horn's call can bring a Windfall Wolf no oftener than once in six
+  hundred ticks, as long a wait as any summoner of the floors below keeps, because the Horn is weak and the wolf is not. The Stair Wolf's snap throws a fighter off balance where the
+  Windfall Wolf's hamstrings him.
 - The Tinder Hoof is a keepsake found in the Soak Yard, not an ingredient. The oil is the shared cooking oil, said in
   the codex to come up from Farbank, and the roast is the Pickers' Roast Bean bought in Sunless.
 
