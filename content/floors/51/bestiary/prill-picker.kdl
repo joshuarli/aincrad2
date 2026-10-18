@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Prill Picker. A kobold of the sieve, narrow and quick, with a long rake on its shoulder for working the beads of iron out of old slag and a short pick at its belt. It will take coin if coin is lying about, but it goes first for a blade, because a blade is iron already made.
+
+world {
+    monster "Prill Picker" {
+        level 59
+        col-min 129000
+        col-max 132000
+        drop "Sieve Cloth Scrap" chance=520 quantity=1
+    }
+}
+
+battle {
+    cue "prill-picker-rake-lifting-off-the-shoulder"
+    cue "prill-picker-rake-tines-turning-to-the-hand"
+    cue "prill-picker-short-pick-dropping-into-the-hand"
+
+    // The rake comes round slowly on its long haft and hooks the hand that holds the weapon, and the picker hauls on it from behind its own heap.
+    ability "prill-picker-sieve-rake-hook" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=32 resolve=2 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=180
+            }
+        }
+        telegraph at=0 cue="prill-picker-rake-lifting-off-the-shoulder" specificity=1
+        telegraph at=18 cue="prill-picker-rake-tines-turning-to-the-hand" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+    }
+
+    // While the rake is hauled back for the next hook it jabs with the digger's pick, a small quick blow at the wrist or the knee.
+    ability "prill-picker-pick-jab" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1400 channel="pierce"
+        telegraph at=0 cue="prill-picker-short-pick-dropping-into-the-hand" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "prill-picker-digger's-pick" slot="jaws" natural=#true {
+        weapon family="kobold-pick" power=4 channel="pierce" penetration=180 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "prill-picker-sieve-rake-hook"
+        grants "prill-picker-pick-jab"
+    }
+
+    equipment "prill-picker-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+            protection "fire" 2
+        }
+    }
+
+    // The hook is slow to draw, and the slow rise of the long rake off its shoulder is the tell. Kill it before it reaches the heap, or fight on without the blade and dig for it afterward. The rake is taken whole by breaking the hand that holds it.
+    species "prill-picker" body="humanoid" doctrine="harry" bulk=550 tags="humanoid skirmisher" mirrors-monster="Prill Picker" {
+        attribute "might" 11
+        attribute "agility" 17
+        attribute "endurance" 11
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "prill-picker-digger's-pick"
+        natural "prill-picker-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "prill-picker-rake-lifting-off-the-shoulder" "the long sieve rake lifting off the shoulder"
+    term "cue" "prill-picker-rake-tines-turning-to-the-hand" "the tines of the rake turning toward the weapon hand"
+    term "cue" "prill-picker-short-pick-dropping-into-the-hand" "the short pick dropping from the belt into the free hand"
+    term "ability" "prill-picker-sieve-rake-hook" "sieve-rake hook"
+    term "ability" "prill-picker-pick-jab" "pick jab"
+    term "equipment" "prill-picker-digger's-pick" "digger's pick"
+    term "species" "prill-picker" "prill picker" plural="prill pickers"
+}

@@ -1,0 +1,300 @@
+pack "world"
+
+// Imported from content cards.
+
+// The east rim of the floor, where the Feeder lands from the badlands as a rope of ochre water and the Feed Pond, the colour of brick and ruffled all day by the wind, lies against a shingle of flat grey stones striped with red that chink underfoot like coin. The sky comes in bright along the rim, an old tip grasses over at the shingle's end, and the first mile of the Long Gill runs out of the pond's west side between its ridges.
+location "The Feed Shingle" {
+    kind "field"
+    safe #false
+    level-min 59
+    level-max 59
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Feed Shingle"
+}
+
+// The chain of held water west of the Feed Pond, a steep-sided cleft with a bay of puddled earth across it every mile or so: the Forge Pond the colour of strong tea below the second furnace, the washing floors where the diggers wash the clay off the ironstone, the quench troughs where the clinker drains, and at the west rim the Spill Pond, warm and red again. The tips of the old furnaces stand at its back and steam in the rain.
+location "The Long Gill" {
+    kind "field"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Long Gill"
+}
+
+// The round above the minepits behind the town, a field of stools and bracken fenced against deer while it is young, with an oak left standing every few paces and the hollow ways of the ore carts worn between banks as high as a man. Rings of hazel mark the pits, each with a black pool, the clay-ironstone shows in the banks as a brown band a spade wide, and the round runs north up the slope into the uncut beech of the Shaw, where the Last Clamp stands on the lip.
+location "The Mine Round" {
+    kind "field"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Mine Round"
+}
+
+// The round of the gill banks south of the Long Gill, where the ferny clefts run down to the Cold Gill and the tallest of the standard oaks stands over a thicket nobody can see through. By the fourteenth year the poles are as thick as an arm under a low green roof, and the rides through it are grass strips the width of a cart that the reeve mows.
+location "The Gill Round" {
+    kind "field"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Gill Round"
+}
+
+// The biggest heap on the floor, the clinker the Cold Stack made in its one firing and the kobolds have kept growing since, a hill of fused glass wooded with birch on its old flank and bare and black on its new, with the stack standing on the flat at its foot and the yard gate beyond. The canopy is closed round it, the air does not move, and the reeve's stakes at its edge are buried in rows.
+location "The Cold Tip" {
+    kind "field"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Cold Tip"
+}
+
+// The mouth of the Cold Stack, a round room at the top of the climb with a planked floor rutted by barrows and a lane of paired ruts across it to the stair-head. The clay plug that closed the throat hangs over the planks, a gallery runs round the wall above, and the draught of the stack stands steady on the cheek.
+location "The Throat Room" {
+    kind "boss"
+    safe #false
+    level-min 60
+    level-max 60
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The foot of the Cold Stack, a hall of sand floor ruled into channels, one long channel down the middle and short troughs either side where the iron once ran from the tap and filled them. In two of the three arches off the yard the sand along the long channel is soft and pale, raked smooth; in the third it is fused to a black glaze.
+location "The Cast House" {
+    kind "labyrinth"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Cast House"
+}
+
+// The belly of the stack, a tapering shaft ringed with galleries and with the eyes of the tuyeres, the nozzles the blast went in at, set round the wall at the height of a man. All but one are clayed shut; red dust lies in the galleries, and ochre has run down the brick in long stains.
+location "The Bosh" {
+    kind "labyrinth"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Bosh"
+}
+
+// The open top of the stack, planked and rutted, where ore, charcoal and lime were barrowed in. Three lanes of ruts cross the planking toward the throat; in the top flights the treads are slabs banded grey and red, and the dust rubs off on the hand as red as brick.
+location "The Charging Floor" {
+    kind "labyrinth"
+    safe #false
+    level-min 59
+    level-max 60
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Charging Floor"
+}
+
+edge "floor-51-route-0" {
+    from "Hammerpond"
+    to "The Feed Shingle"
+    minutes 70
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-1" {
+    from "The Feed Shingle"
+    to "The Long Gill"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-2" {
+    from "Hammerpond"
+    to "The Long Gill"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-3" {
+    from "The Long Gill"
+    to "The Mine Round"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-4" {
+    from "The Gill Round"
+    to "The Long Gill"
+    minutes 45
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-5" {
+    from "The Cold Tip"
+    to "The Long Gill"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-6" {
+    from "Hammerpond"
+    to "The Mine Round"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-7" {
+    from "The Cold Tip"
+    to "The Mine Round"
+    minutes 55
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-route-8" {
+    from "Burners' Green"
+    to "The Gill Round"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-labyrinth-door" {
+    from "The Cast House"
+    to "The Cold Tip"
+    minutes 20
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-51-level-1-stair" {
+    from "The Cast House"
+    to "The Bosh"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-51-level-2-stair" {
+    from "The Bosh"
+    to "The Charging Floor"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-51-level-3-stair" {
+    from "The Charging Floor"
+    to "The Throat Room"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Feed Shingle" {
+    group "Warm-Heap Hound" count=1 weight=20
+    group "Warm-Heap Hound" count=2 weight=10
+    group "Prill Picker" count=1 weight=20
+    group "Prill Picker" count=2 weight=10
+    group "Clinker Roller" count=1 weight=20
+    group "Coppice Boar" count=3 weight=20
+}
+
+encounter-table "The Long Gill" {
+    group "Warm-Heap Hound" count=1 weight=20
+    group "Warm-Heap Hound" count=2 weight=10
+    group "Bellows Kobold" count=1 weight=16
+    group "Bellows Kobold" count=2 weight=8
+    group "Clinker Kobold" count=1 weight=16
+    group "Clinker Kobold" count=2 weight=8
+    group "Slag Limpet" count=1 weight=20
+}
+
+encounter-table "The Mine Round" {
+    group "Coppice Boar" count=3 weight=35
+    group "Prill Picker" count=1 weight=16
+    group "Prill Picker" count=2 weight=8
+    group "Clamp Boar" count=1 weight=20
+    group "Standard Spider" count=1 weight=20
+}
+
+encounter-table "The Gill Round" {
+    group "Standard Spider" count=1 weight=30
+    group "Clamp Boar" count=1 weight=16
+    group "Clamp Boar" count=2 weight=8
+    group "Coppice Boar" count=3 weight=25
+    group "Slag-Wool Spider" count=1 weight=13
+    group "Slag-Wool Spider" count=2 weight=6
+}
+
+encounter-table "The Cold Tip" {
+    group "Slag Limpet" count=1 weight=30
+    group "Clinker Roller" count=1 weight=16
+    group "Clinker Roller" count=2 weight=8
+    group "Clinker Kobold" count=1 weight=16
+    group "Clinker Kobold" count=2 weight=8
+    group "Bellows Kobold" count=1 weight=13
+    group "Bellows Kobold" count=2 weight=6
+}
+
+encounter-table "The Cast House" {
+    group "Tether Hound" count=1 weight=30
+    group "Prill Picker" count=1 weight=16
+    group "Prill Picker" count=2 weight=8
+    group "Clinker Kobold" count=1 weight=16
+    group "Clinker Kobold" count=2 weight=8
+    group "Slag-Wool Spider" count=1 weight=20
+}
+
+encounter-table "The Bosh" {
+    group "Bellows Kobold" count=1 weight=23
+    group "Bellows Kobold" count=2 weight=11
+    group "Slag-Wool Spider" count=1 weight=16
+    group "Slag-Wool Spider" count=2 weight=8
+    group "Prill Picker" count=1 weight=13
+    group "Prill Picker" count=2 weight=6
+    group "Clinker Kobold" count=1 weight=13
+    group "Clinker Kobold" count=2 weight=6
+}
+
+encounter-table "The Charging Floor" {
+    group "Clinker Kobold" count=1 weight=20
+    group "Clinker Kobold" count=2 weight=13
+    group "Clinker Kobold" count=3 weight=6
+    group "Bellows Kobold" count=1 weight=23
+    group "Bellows Kobold" count=2 weight=11
+    group "Prill Picker" count=1 weight=16
+    group "Prill Picker" count=2 weight=8
+}
+

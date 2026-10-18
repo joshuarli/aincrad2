@@ -1,0 +1,227 @@
+// Imported from content cards.
+// The weapons and armor of floor 51: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // The founder's sledge, an ash helve through a forged head, sold by the weight of the iron in it, and the weapon Hammerpond's smiths hand to whoever is going to the Heap Mother: slow to come round, and a plate gives under it that a blade would only scratch.
+    item "Founder's Sledge" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "maul"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 78000
+        sell-price 26000
+    }
+
+    // The coppice cutter's axe, a thin bit of hard Hammerpond iron on a short ash haft, whetted every morning in the round that is being cut and good for a stool, a pole or a boar's neck in the same stroke.
+    item "Woodman's Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 360
+        buy-price 80100
+        sell-price 26700
+    }
+
+    // A billhook with a hooked bit forged at Hammerpond for trimming the stools of a cut round, the haft worn dark by the hand; the hook takes a hand from a bough, and in a fight takes a weapon hand from a guard.
+    item "Coppice Billhook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "billhook"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 362
+        buy-price 82200
+        sell-price 27400
+    }
+
+    // A sword whose blade is forged at the Second Furnace and faced along the edge with Holdweir steel, which is why it is dear; the iron behind the face is the hard Hammerpond sort, good for a tool and brittle for a hoop.
+    item "Faced Forge Sword" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "sword"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 84300
+        sell-price 28100
+    }
+
+    // The woodman's beetle that drives a cleaving wedge, a head of ash hooped at both ends with iron and a haft cut from the same bole, and heavy enough in a fight to break a bone through a quilt.
+    item "Iron-Hooped Beetle" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "mace"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 368
+        buy-price 86400
+        sell-price 28800
+    }
+
+    // A cleaving wedge of Hammerpond iron socketed on a long haft, the splitting tool of a cut round turned to a pick, that goes into a plate or a shell along the line a beetle would drive it.
+    item "Cleaving Wedge Pick" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "war-pick"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 356
+        buy-price 88500
+        sell-price 29500
+    }
+
+    // The burners' ash pole, shod at the foot with an iron ferrule, that stops a vent in a clamp and prods the turf over it, and that a burner swings at a boar when the boar is in the clamp.
+    item "Vent Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "staff"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 348
+        buy-price 90600
+        sell-price 30200
+    }
+
+    // The point of the Tapper's bar, broken off in the clay when the plug fell and forged out into a spear head, socketed on a long ash haft and hooped at the neck with iron that still smells of the stack; it goes through a plate where an ordinary spear skids, and rings once when it is struck on iron.
+    item "Taphole Spear" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "spear"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 380
+        buy-price 0
+        sell-price 150000
+    }
+
+    // A jack of waste wool quilted thick as a mattress, with plates of the Heap Mother's glazed shell sewn on in overlapping rows, each cut to a hand and bound at the corners with iron wire from the nailers' benches, that turns an edge as the heap turned the kobolds' picks and rings like a bell when one strikes it.
+    item "Glazed Shell Jack" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 430
+        buy-price 0
+        sell-price 112000
+    }
+
+    // Bracers of deerskin tanned in coppice oak bark and finished in the iron liquor of the nailers' barrels until they are black, laced up the forearm with a thong and stiffened at the wrist with a strip of hoop iron.
+    item "Black Deerskin Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 262800
+        sell-price 87600
+    }
+
+    // Leggings quilted thick from waste wool, stitched in lozenges and tied at the knee, that turn a clinker burn and soften a blow where the cloth lies double.
+    item "Waste-Wool Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 285600
+        sell-price 95200
+    }
+
+}
+
+battle {
+    equipment "founders-sledge" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Founder's Sledge" {
+        weapon family="maul" power=33 channel="blunt" penetration=110 reach=0 hands=2 block=4
+        modifier stat="accuracy" kind="flat" amount=-1
+    }
+
+    equipment "woodmans-axe" slot="main-hand" integrity=360 encumbrance=4 tags="able-to-parry" mirrors-item="Woodman's Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "coppice-billhook" slot="main-hand" integrity=362 encumbrance=5 tags="able-to-parry" mirrors-item="Coppice Billhook" {
+        weapon family="billhook" power=30 channel="slash" penetration=130 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "faced-forge-sword" slot="main-hand" integrity=352 encumbrance=5 tags="able-to-parry" mirrors-item="Faced Forge Sword" {
+        weapon family="sword" power=31 channel="slash" penetration=150 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "iron-hooped-beetle" slot="main-hand" integrity=368 encumbrance=7 tags="able-to-parry" mirrors-item="Iron-Hooped Beetle" {
+        weapon family="mace" power=31 channel="blunt" penetration=140 reach=0 hands=1 block=4
+    }
+
+    equipment "cleaving-wedge-pick" slot="main-hand" integrity=356 encumbrance=6 tags="able-to-parry" mirrors-item="Cleaving Wedge Pick" {
+        weapon family="war-pick" power=31 channel="pierce" penetration=220 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "vent-pole" slot="main-hand" integrity=348 encumbrance=6 tags="able-to-parry" mirrors-item="Vent Pole" {
+        weapon family="staff" power=31 channel="blunt" penetration=60 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "taphole-spear" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Taphole Spear" {
+        weapon family="spear" power=33 channel="pierce" penetration=270 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "glazed-shell-jack" slot="torso" integrity=430 encumbrance=7 mirrors-item="Glazed Shell Jack" {
+        armor layer=3 {
+            covers "torso" 800
+            protection "slash" 10
+            protection "pierce" 10
+            protection "blunt" 9
+            protection "fire" 2
+        }
+    }
+
+    equipment "black-deerskin-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Black Deerskin Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "waste-wool-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Waste-Wool Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "founders-sledge" "Founder's Sledge"
+    term "equipment" "woodmans-axe" "Woodman's Axe"
+    term "equipment" "coppice-billhook" "Coppice Billhook"
+    term "equipment" "faced-forge-sword" "Faced Forge Sword"
+    term "equipment" "iron-hooped-beetle" "Iron-Hooped Beetle"
+    term "equipment" "cleaving-wedge-pick" "Cleaving Wedge Pick"
+    term "equipment" "vent-pole" "Vent Pole"
+    term "equipment" "taphole-spear" "Taphole Spear"
+    term "equipment" "glazed-shell-jack" "Glazed Shell Jack"
+    term "equipment" "black-deerskin-bracers" "Black Deerskin Bracers"
+    term "equipment" "waste-wool-leggings" "Waste-Wool Leggings"
+}

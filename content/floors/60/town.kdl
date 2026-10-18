@@ -38,7 +38,7 @@ location "Dyers' Steps" {
 }
 
 edge "floor-60-stair" {
-    from "Top Loft"
+    from "The Top Loft"
     to "Dyers' Steps"
     minutes 12
     hidden #false

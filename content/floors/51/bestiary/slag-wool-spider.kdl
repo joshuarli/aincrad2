@@ -1,0 +1,89 @@
+// Imported from content cards.
+// Slag-Wool Spider. A small spider of the heap hollows that gathers the glass fibre blowing from a tuyere or a tap, as fine as hair and as bright as water, and strings it across the places the heat draws moths and midges. It spins no silk of its own.
+
+world {
+    monster "Slag-Wool Spider" {
+        level 59
+        col-min 128000
+        col-max 130500
+        drop "Glass Wool Hank" chance=640 quantity=1
+        drop "Slag-Wool Spider Fang" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "slag-wool-spider-fibres-glinting-across-the-hollow"
+    cue "slag-wool-spider-wool-drawing-taut-round-the-legs"
+    cue "slag-wool-spider-legs-gathering-in-the-wool"
+
+    // It draws the strung glass wool tight about everyone in the hollow, and whoever struggles in it is cut by every strand.
+    ability "slag-wool-spider-glass-web-snare" tags="melee area edged natural" {
+        intent "damage" "area"
+        phases startup=22 resolve=3 recovery=38
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 accuracy=3 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=170
+            }
+        }
+        telegraph at=0 cue="slag-wool-spider-fibres-glinting-across-the-hollow" specificity=1
+        telegraph at=10 cue="slag-wool-spider-wool-drawing-taut-round-the-legs" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // A small quick bite from the middle of the wool, and the spider is back among the strands before it is answered.
+    ability "slag-wool-spider-hollow-bite" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1300 channel="pierce"
+        telegraph at=0 cue="slag-wool-spider-legs-gathering-in-the-wool" specificity=2
+        interrupt by="stagger"
+        cooldown 120
+    }
+
+    equipment "slag-wool-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=3 channel="pierce" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "slag-wool-spider-glass-web-snare"
+        grants "slag-wool-spider-hollow-bite"
+    }
+
+    equipment "slag-wool-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 2
+            protection "blunt" 3
+            protection "fire" 2
+        }
+    }
+
+    // A fighter who struggles in the wool is cut; one who stands still and cuts the strands one at a time with a knife is not. A sweep of the blade clears a strand at a time. The wool comes from the spinnerets, and a broken pair yields it whole.
+    species "slag-wool-spider" body="spider" doctrine="lurk" bulk=120 tags="spider ambusher" mirrors-monster="Slag-Wool Spider" {
+        attribute "might" 7
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 14
+        attribute "experience" 20
+        attribute "will" 9
+        gauges "blood" "stamina" "shock" "poise"
+        natural "slag-wool-spider-fangs"
+        natural "slag-wool-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "slag-wool-spider-fibres-glinting-across-the-hollow" "fibres fine as hair glinting across the hollow"
+    term "cue" "slag-wool-spider-wool-drawing-taut-round-the-legs" "the wool drawing taut about the legs"
+    term "cue" "slag-wool-spider-legs-gathering-in-the-wool" "the legs gathering in the wool"
+    term "ability" "slag-wool-spider-glass-web-snare" "glass web snare"
+    term "ability" "slag-wool-spider-hollow-bite" "hollow bite"
+    term "equipment" "slag-wool-spider-fangs" "fangs"
+    term "species" "slag-wool-spider" "slag-wool spider" plural="slag-wool spiders"
+}

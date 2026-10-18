@@ -38,7 +38,7 @@ location "Burners' Green" {
 }
 
 edge "floor-51-stair" {
-    from "The Weighing Room"
+    from "Counter Bay"
     to "Hammerpond"
     minutes 30
     hidden #false

@@ -38,7 +38,7 @@ location "Salters' Strand" {
 }
 
 edge "floor-58-stair" {
-    from "The Horn"
+    from "Horn Ledge"
     to "Stockfish"
     minutes 10
     hidden #false

@@ -1,0 +1,92 @@
+// Imported from content cards.
+// Standard Spider. A pale spider of the standard oaks, as big as a dinner plate, that the cutters leave in the trees as they leave the oaks themselves. It lives on the pigeons, the jays and the dormice of the round and now and then on a fawn, and it waits for them.
+
+world {
+    monster "Standard Spider" {
+        level 60
+        col-min 136500
+        col-max 140500
+        drop "Standard Spider Silk" chance=580 quantity=1
+        drop "Standard Spider Fang" chance=230 quantity=1
+    }
+}
+
+battle {
+    cue "standard-spider-single-line-paying-out-of-the-oak"
+    cue "standard-spider-loop-dropping-over-the-front-man"
+    cue "standard-spider-line-running-out-through-its-legs"
+
+    // It lowers a single line onto the front man and hauls him off his feet into the branches, where he fights from the air until the line is cut.
+    ability "standard-spider-line-hoist" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "netted" ticks=187
+            }
+        }
+        telegraph at=0 cue="standard-spider-single-line-paying-out-of-the-oak" specificity=1
+        telegraph at=16 cue="standard-spider-loop-dropping-over-the-front-man" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Hurt, it lets the line run and drops whoever it holds from the height of the tree.
+    ability "standard-spider-branch-drop" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=40
+            }
+        }
+        telegraph at=0 cue="standard-spider-line-running-out-through-its-legs" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    equipment "standard-spider-fangs" slot="jaws" natural=#true {
+        weapon family="spider-fangs" power=5 channel="pierce" penetration=130 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "standard-spider-line-hoist"
+        grants "standard-spider-branch-drop"
+    }
+
+    equipment "standard-spider-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // The tell is the oak whose lowest bough is clean of leaf and bright with silk. Whoever is hoisted fights from the air until the line is cut: cut at his waist it drops him the height of the tree, cut at the branch it brings him down the line. Hurt, the spider lets the line run.
+    species "standard-spider" body="spider" doctrine="lurk" bulk=700 tags="spider ambusher" mirrors-monster="Standard Spider" {
+        attribute "might" 13
+        attribute "agility" 13
+        attribute "endurance" 12
+        attribute "perception" 16
+        attribute "experience" 20
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "standard-spider-fangs"
+        natural "standard-spider-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "standard-spider-single-line-paying-out-of-the-oak" "one bright line paying out of the oak"
+    term "cue" "standard-spider-loop-dropping-over-the-front-man" "the loop dropping over the front man"
+    term "cue" "standard-spider-line-running-out-through-its-legs" "the line running out through its legs"
+    term "ability" "standard-spider-line-hoist" "line hoist"
+    term "ability" "standard-spider-branch-drop" "branch drop"
+    term "equipment" "standard-spider-fangs" "fangs"
+    term "species" "standard-spider" "standard spider" plural="standard spiders"
+}

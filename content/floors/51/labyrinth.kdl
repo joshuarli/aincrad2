@@ -1,0 +1,67 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 51 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Cast House" {
+    entrance "floor-51-labyrinth-door"
+    level "The Cast House" stair="floor-51-level-1-stair" difficulty=540 barred-by="Heap Mother" {
+        describe "The foot of the Cold Stack, a hall of sand floor ruled into channels, one long channel down the middle and short troughs either side where the iron once ran from the tap and filled them. In two of the three arches off the yard the sand along the long channel is soft and pale, raked smooth; in the third it is fused to a black glaze."
+        holds "The way on is the hall where the sand along the long channel is fused to a black glaze; the soft pale sand has been raked by kobolds and leads to a wall."
+    }
+    level "The Bosh" stair="floor-51-level-2-stair" difficulty=580 {
+        describe "The belly of the stack, a tapering shaft ringed with galleries and with the eyes of the tuyeres, the nozzles the blast went in at, set round the wall at the height of a man. All but one are clayed shut; red dust lies in the galleries, and ochre has run down the brick in long stains."
+        holds "The way on is the one eye that is not clayed shut: a flame held to the ring leans into it, for the stack still draws like a chimney."
+    }
+    level "The Charging Floor" stair="floor-51-level-3-stair" difficulty=620 {
+        describe "The open top of the stack, planked and rutted, where ore, charcoal and lime were barrowed in. Three lanes of ruts cross the planking toward the throat; in the top flights the treads are slabs banded grey and red, and the dust rubs off on the hand as red as brick."
+        holds "The way on is the lane with paired ruts, worn by a barrow's two wheels; a kobold's handcart leaves one rut, and a single rut leads nowhere."
+    }
+}
+
+ground "The Feed Shingle" {
+    is "open"
+    is "loose-footing"
+    note "The shingle is flat stones that shift and chink, with the wind along the whole rim and no cover on it but the bank of the pond; whatever comes down the old tip sees the party from a long way off."
+}
+
+ground "The Long Gill" {
+    is "narrow"
+    is "wooded"
+    note "The gill is a steep cleft with a bay across it, the banks close on both hands and the heaps standing at the back; a party in the bottom has a bank on each side and the clinker above."
+}
+
+ground "The Mine Round" {
+    is "wooded"
+    is "narrow"
+    note "The hollow ways are lanes the carts have worn between banks as high as a man, and the stools between them are low stumps with bracken over; the lane is the only level ground and there is nowhere to step out of it."
+}
+
+ground "The Gill Round" {
+    is "wooded"
+    is "dark"
+    note "The thicket nobody can see through, poles as thick as an arm under a low green roof, with the standard oaks standing up out of it and their lowest boughs overhead."
+}
+
+ground "The Cold Tip" {
+    is "open"
+    is "loose-footing"
+    note "A hill of fused glass with a black bare flank and a wooded old one, plates of clinker that ring and shift underfoot; whoever stands at the foot is under the heap and whoever stands at the head is above it."
+}
+
+ground "The Cast House" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Bosh" {
+    is "dark"
+    is "overlooked"
+}
+
+ground "The Charging Floor" {
+    is "heights"
+    is "overlooked"
+}
+

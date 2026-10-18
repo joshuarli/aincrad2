@@ -1,0 +1,155 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 51 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Flue Bench Room" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 80000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A shelf room in the wall of the Blowing House over the flue, with a mattress of waste wool and a hook for the coat, warm all year, rented by the week to a guest who has stopped being one."
+    drawback "The bellows' long breath comes through the party wall and puts the lodger to sleep at the same hours as the house."
+}
+
+dwelling "Tile-Hung Back Room" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 95000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A back room in a timber house on the Forge Road, hung outside with red clay tiles against the damp and looking, as every founder's house looks, away from the pond."
+    drawback "The house keeps its pond-side shutters closed, and the lodger who opens them is told that nobody looks at the water who does not work it."
+}
+
+dwelling "Casting House Loft" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 130000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft at the foot of the Old Furnace with a window on the casting house, from which the glow of the evening tap can be watched coming up under the roof of the floor."
+    drawback "The tap is at dusk, and the lodger who is not at the window by then sees only a red wall."
+}
+
+dwelling "Slitting Mill Room" {
+    location "Hammerpond"
+    rung "let-room"
+    rent-weekly 160000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room above the slitting mill by the Forge Pond, with a bench worn by the bar iron that is cut into nail rods below and the shriek of the rollers coming through the boards."
+    drawback "The mill runs from the first cast to the last, and the bench shakes the whole time."
+}
+
+dwelling "Founder's Clerk's House" {
+    location "Hammerpond"
+    rung "lease"
+    rent-weekly 480000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on the bay held by the clerk of a founder, with a kitchen under a charcoal hood, a cellar dug in the puddled clay for the grain and the small beer, and a bench where the tally of the carts is kept."
+    drawback "The carts come in at all hours with their bar iron, and the house is woken by each of them."
+}
+
+dwelling "Nail Shop House" {
+    location "Hammerpond"
+    rung "lease"
+    rent-weekly 520000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "The house of a nailer, with a shopfront on the Forge Road where nails are sold by the hundred, a rack under the beams for eel smoked over hornbeam chips, and a larder cut into the clay behind."
+    drawback "The nailers' boys gather at the shopfront for the sweepings, and the hatch is never left open."
+}
+
+dwelling "Turf Corner Room" {
+    location "Burners' Green"
+    rung "let-room"
+    rent-weekly 78000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A corner of a timber cottage on the Green with a tile-hung gable, a pallet on the boards and the smell of the black earth, rented to a guest who has come to watch the vents."
+    drawback "The cottage is the last on the Green to go dark in clamp week, and the lodger sleeps behind a burner's boots."
+}
+
+dwelling "Measure Yard Room" {
+    location "Burners' Green"
+    rung "let-room"
+    rent-weekly 92000
+    beds 2
+    comfort 3
+    furnish-slots 4
+    describe "A room off the yard of the Measure, the hopper of ash planks hooped with iron, with the tally sticks of the year hung on pegs along the wall."
+    drawback "The hopper is struck with a hoop at every tally, and the lodger learns the hours of the burners by the strokes."
+}
+
+dwelling "Bark-Roofed Barn Loft" {
+    location "Burners' Green"
+    rung "let-room"
+    rent-weekly 125000
+    beds 3
+    comfort 3
+    feature "view"
+    furnish-slots 5
+    describe "A loft in a barn roofed with bark at the edge of the Green, with a window on the rides and the nearest pitstead, the charcoal sacked on the floor below."
+    drawback "The barn is filled in the weeks after a burning, and the loft is black with the dust of it."
+}
+
+dwelling "Tally Cutter's Room" {
+    location "Burners' Green"
+    rung "let-room"
+    rent-weekly 155000
+    beds 3
+    comfort 4
+    feature "bench"
+    furnish-slots 5
+    describe "A room at the end of a row of cottages with a bench for cutting tally sticks, notched for the sacks of every burner, and a shelf of the splints that are nailed above doors."
+    drawback "The burners come in to settle their tallies at any hour, and the bench is a table for them."
+}
+
+dwelling "Pitstead Reeve's House" {
+    location "Burners' Green"
+    rung "lease"
+    rent-weekly 470000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house at the ford where the rides of all the rounds meet the Cold Gill, held by a household of the reeve's, with a kitchen over charcoal, a cellar dug in the black earth for the grain and a bench in the yard where the rides are marked on boards."
+    drawback "The ford is crossed at all hours by the carts of the rounds, and the house hears every one."
+}
+
+dwelling "Grain Cottage" {
+    location "Burners' Green"
+    rung "lease"
+    rent-weekly 515000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 6
+    describe "A low cottage of the Green with a larder cut deep for the year's grain, which is bought with the tally and carried up from the town, and a rack in the roof for dried honeycap."
+    drawback "The grain is sacked at the end of every week, and the cottage smells of the mice."
+}
+

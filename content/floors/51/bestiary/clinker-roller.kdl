@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Clinker Roller. The heap's other grazer, a horned and hump-backed animal that crops the glass in the cool of the evening and sleeps curled at the top of a slope with its plate to the sky. It is a fraction of a limpet's weight and twice its speed, and it has no mouth for a fighter, only the weight of its roll.
+
+world {
+    monster "Clinker Roller" {
+        level 60
+        col-min 130000
+        col-max 133500
+        drop "Roller Shell Chip" chance=560 quantity=1
+        drop "Roller Horn Tip" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "clinker-roller-shell-curling-at-the-slope-head"
+    cue "clinker-roller-horned-edge-tipping-over"
+    cue "clinker-roller-shell-tucking-on-the-flat"
+
+    // Curled at the head of the slope it tips over and comes down the face in one roll that takes the first rank off its feet, and it lies uncurled at the bottom, soft side up, for a count.
+    ability "clinker-roller-head-of-slope-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "push" bands=1
+                effect "apply-status" "off-balance" ticks=112
+            }
+        }
+        telegraph at=0 cue="clinker-roller-shell-curling-at-the-slope-head" specificity=1
+        telegraph at=14 cue="clinker-roller-horned-edge-tipping-over" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+    }
+
+    // Without a slope the roll goes a body's length and no more, and it spends that length on the nearest fighter.
+    ability "clinker-roller-level-ground-roll" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=36
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=2500 channel="blunt"
+        telegraph at=0 cue="clinker-roller-shell-tucking-on-the-flat" specificity=2
+        interrupt by="stagger"
+        cooldown 220
+    }
+
+    equipment "clinker-roller-horned-shell" slot="jaws" natural=#true {
+        weapon family="beetle-shell" power=6 channel="blunt" penetration=60 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "clinker-roller-head-of-slope-roll"
+        grants "clinker-roller-level-ground-roll"
+    }
+
+    equipment "clinker-roller-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 7
+            protection "pierce" 6
+            protection "blunt" 5
+            protection "fire" 3
+        }
+    }
+
+    // Stand at the head of a heap and it is below you; stand at the foot and it is above. The roll takes a rank off its feet and leaves the roller winded at the bottom, soft side up, so strike it then. On level ground it rolls a body's length and stops.
+    species "clinker-roller" body="valved" doctrine="mob" bulk=1300 tags="valved bruiser" mirrors-monster="Clinker Roller" {
+        attribute "might" 17
+        attribute "agility" 8
+        attribute "endurance" 16
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "clinker-roller-horned-shell"
+        natural "clinker-roller-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "clinker-roller-shell-curling-at-the-slope-head" "the shell curling tight at the head of the slope"
+    term "cue" "clinker-roller-horned-edge-tipping-over" "the horned edge tipping over the lip of the slope"
+    term "cue" "clinker-roller-shell-tucking-on-the-flat" "the shell tucking in on level ground"
+    term "ability" "clinker-roller-head-of-slope-roll" "head-of-slope roll"
+    term "ability" "clinker-roller-level-ground-roll" "level-ground roll"
+    term "equipment" "clinker-roller-horned-shell" "horned shell"
+    term "species" "clinker-roller" "clinker roller" plural="clinker rollers"
+}

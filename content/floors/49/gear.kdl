@@ -172,7 +172,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "ashgreen-beater" slot="main-hand" integrity=352 encumbrance=4 mirrors-item="Ashgreen Beater" {
+    equipment "ashgreen-beater" slot="main-hand" integrity=352 encumbrance=4 tags="able-to-parry" mirrors-item="Ashgreen Beater" {
         weapon family="beater" power=30 channel="blunt" penetration=40 reach=0 hands=1 block=4
     }
 

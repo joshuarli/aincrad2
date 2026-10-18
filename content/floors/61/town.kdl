@@ -38,7 +38,7 @@ location "Almoner's Landing" {
 }
 
 edge "floor-61-stair" {
-    from "The Throat Court"
+    from "Throat Court"
     to "Selmburg"
     minutes 10
     hidden #false

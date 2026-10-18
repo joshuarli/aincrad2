@@ -1,0 +1,90 @@
+// Imported from content cards.
+// Slag Limpet. A limpet as broad as a cartwheel, black as the glass it grazes, that crawls over the heaps at night and leaves a polished track behind it. Three plates ride over a soft foot, and the whole animal fits the heap beneath it so closely that a stranger sees only a shining place on the clinker.
+
+world {
+    monster "Slag Limpet" {
+        level 59
+        col-min 128000
+        col-max 131000
+        drop "Limpet Shell Flake" chance=600 quantity=1
+        drop "Limpet Rasp-Tooth" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "slag-limpet-front-edge-lifting"
+    cue "slag-limpet-pale-mouth-under-the-edge"
+    cue "slag-limpet-shell-dropping-flat"
+
+    // It lets the front edge up off the heap and drags its mouth across whatever stands before it, a grind so slow that the armour is through before the man is.
+    ability "slag-limpet-front-edge-grind" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=170
+            }
+        }
+        telegraph at=0 cue="slag-limpet-front-edge-lifting" specificity=2
+        telegraph at=16 cue="slag-limpet-pale-mouth-under-the-edge" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // It comes down on the clinker with the whole of its rim, pressing what is in reach, and is braced on the heap when the blow is done.
+    ability "slag-limpet-flat-clamp" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=28
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1300 channel="blunt"
+        effect "apply-status" "braced" ticks=160 who="actor"
+        telegraph at=0 cue="slag-limpet-shell-dropping-flat" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "slag-limpet-rasping-mouth" slot="jaws" natural=#true {
+        weapon family="grit-mouth" power=5 channel="blunt" penetration=80 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "slag-limpet-front-edge-grind"
+        grants "slag-limpet-flat-clamp"
+    }
+
+    equipment "slag-limpet-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 10
+            protection "pierce" 10
+            protection "blunt" 2
+            protection "fire" 3
+        }
+    }
+
+    // A heap that shines where it should not is a limpet, and the polished track leads to it. Struck, it clamps flat and turns every edge and point, so bring a maul or a beetle; when the front edge comes up to rasp the foot is open under it. Each of the three plates is a part that can be broken off.
+    species "slag-limpet" body="valved" doctrine="warden" bulk=1500 tags="valved guardian" mirrors-monster="Slag Limpet" {
+        attribute "might" 15
+        attribute "agility" 4
+        attribute "endurance" 19
+        attribute "perception" 9
+        attribute "experience" 20
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        natural "slag-limpet-rasping-mouth"
+        natural "slag-limpet-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "slag-limpet-front-edge-lifting" "the front edge of the shell lifting a finger's breadth off the clinker"
+    term "cue" "slag-limpet-pale-mouth-under-the-edge" "a pale mouth showing under the lifted edge"
+    term "cue" "slag-limpet-shell-dropping-flat" "the shell dropping flat against the glass"
+    term "ability" "slag-limpet-front-edge-grind" "front-edge grind"
+    term "ability" "slag-limpet-flat-clamp" "flat clamp"
+    term "equipment" "slag-limpet-rasping-mouth" "rasping mouth"
+    term "species" "slag-limpet" "slag limpet" plural="slag limpets"
+}

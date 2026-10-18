@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Clamp Boar. A big black boar, black to the shoulder with the charcoal of the clamps it digs open when they are set to cool, which it eats for its guts. It lives in the thickets by the rides and goes down to the clamps at night, and the hollow ways are its roads.
+
+world {
+    monster "Clamp Boar" {
+        level 60
+        col-min 133000
+        col-max 136500
+        drop "Clamp Boar Bristle" chance=540 quantity=1
+        drop "Clamp Boar Tusk" chance=220 quantity=1
+    }
+}
+
+battle {
+    cue "clamp-boar-forefoot-scraping-a-furrow"
+    cue "clamp-boar-tusks-lowering-down-the-furrow"
+    cue "clamp-boar-snout-plunging-into-the-ash"
+
+    // After one long scrape it charges straight down the furrow it has cut and cannot turn out of it; whoever stands on the line is run over, and a charge that finds nobody leaves it winded at the furrow's end.
+    ability "clamp-boar-furrow-charge" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=32 resolve=3 recovery=44
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=84
+            }
+        }
+        telegraph at=0 cue="clamp-boar-forefoot-scraping-a-furrow" specificity=2
+        telegraph at=16 cue="clamp-boar-tusks-lowering-down-the-furrow" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // It drives its snout into the ash of a spent clamp and throws it up into the faces of the front rank.
+    ability "clamp-boar-ash-toss" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=20 resolve=2 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=2500 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="clamp-boar-snout-plunging-into-the-ash" specificity=2
+        interrupt by="stagger"
+        cooldown 240
+    }
+
+    equipment "clamp-boar-tusks" slot="jaws" natural=#true {
+        weapon family="boar-tusk" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "clamp-boar-furrow-charge"
+        grants "clamp-boar-ash-toss"
+    }
+
+    equipment "clamp-boar-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 4
+            protection "fire" 1
+        }
+    }
+
+    // It scrapes a furrow before it charges, a body wide and three paces long, and the furrow is the line: stand off it and the charge goes by, stand on it and you are run over. A wall, a stool or a standard oak stops it short and stunned. On the bank above a hollow way you are over its head.
+    species "clamp-boar" body="boar" doctrine="mob" bulk=1100 tags="beast boar bruiser" mirrors-monster="Clamp Boar" {
+        attribute "might" 18
+        attribute "agility" 9
+        attribute "endurance" 17
+        attribute "perception" 8
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "clamp-boar-tusks"
+        natural "clamp-boar-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "clamp-boar-forefoot-scraping-a-furrow" "a forefoot dragging a furrow a body wide in the black earth"
+    term "cue" "clamp-boar-tusks-lowering-down-the-furrow" "the tusks lowering along the length of the furrow"
+    term "cue" "clamp-boar-snout-plunging-into-the-ash" "the snout plunging into the black ash of a spent clamp"
+    term "ability" "clamp-boar-furrow-charge" "furrow charge"
+    term "ability" "clamp-boar-ash-toss" "ash toss"
+    term "equipment" "clamp-boar-tusks" "tusks"
+    term "species" "clamp-boar" "clamp boar" plural="clamp boars"
+}
