@@ -1,0 +1,404 @@
+world {
+
+    item "Silk Pupae" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 850
+        sell-price 212
+    }
+
+    ingredient "Silk Pupae" {
+        group "bait"
+        from how="shop" id="palebank-general"
+        raw-risk "food-poisoned" chance=600
+    }
+
+    item "Brined Duck Egg" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 3200
+        sell-price 800
+    }
+
+    ingredient "Brined Duck Egg" {
+        group "fowl"
+        from how="quest" id="skins-for-the-basket-lining"
+    }
+
+    recipe "carp-in-pupa-oil" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Carp in Pupa Oil" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Milk Carp" 2
+        ingredient "Silk Pupae" 1
+        ingredient "Pond Shield" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    recipe "soybeans-in-mustard" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Soybeans in Mustard" qty=1
+        difficulty 466
+        minutes 80
+        ingredient "Dyke Soybean" 2
+        ingredient "Mustard Greens" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Crucian and Loach Fry" {
+        rarity "common"
+        kind "food"
+        buy-price 12600
+        sell-price 3150
+    }
+
+    dish "Crucian and Loach Fry" {
+        savour "fish"
+        price 12600
+    }
+
+    recipe "crucian-and-loach-fry" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Crucian and Loach Fry" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Rust Crucian" 1
+        ingredient "Ditch Loach" 2
+        ingredient "Mustard Greens" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Bream in Leaf" {
+        rarity "common"
+        kind "food"
+        buy-price 13100
+        sell-price 3275
+    }
+
+    dish "Bream in Leaf" {
+        savour "fish"
+        price 13100
+    }
+
+    recipe "bream-in-leaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Bream in Leaf" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Pupa Bream" 2
+        ingredient "Mulberry Leaf" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Leaf Carp with Spinach" {
+        rarity "common"
+        kind "food"
+        buy-price 13200
+        sell-price 3300
+    }
+
+    dish "Leaf Carp with Spinach" {
+        savour "fish"
+        price 13200
+    }
+
+    recipe "leaf-carp-with-spinach" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Leaf Carp with Spinach" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Leaf Carp" 2
+        ingredient "Pond Spinach" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Mud Eel Pot" {
+        rarity "common"
+        kind "food"
+        buy-price 12800
+        sell-price 3200
+    }
+
+    dish "Mud Eel Pot" {
+        savour "fish"
+        price 12800
+    }
+
+    recipe "mud-eel-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mud Eel Pot" qty=1
+        difficulty 464
+        minutes 60
+        ingredient "Mud Eel" 2
+        ingredient "Pond Shield" 1
+        ingredient "Mustard Greens" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Hare in Mustard" {
+        rarity "common"
+        kind "food"
+        buy-price 13300
+        sell-price 3325
+    }
+
+    dish "Hare in Mustard" {
+        savour "red-meat"
+        price 13300
+    }
+
+    recipe "hare-in-mustard" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare in Mustard" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Mustard Greens" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Teal with Mulberry" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 42400
+        sell-price 10600
+    }
+
+    dish "Teal with Mulberry" {
+        savour "red-meat"
+        price 42400
+    }
+
+    recipe "teal-with-mulberry" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Teal with Mulberry" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Dyke Mulberry" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Reed Deer with Beans" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 39800
+        sell-price 9950
+    }
+
+    dish "Reed Deer with Beans" {
+        savour "red-meat"
+        price 39800
+    }
+
+    recipe "reed-deer-with-beans" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Reed Deer with Beans" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Venison" 2
+        ingredient "Dyke Soybean" 1
+        ingredient "Corner Reed Shoot" 2
+        ingredient "Salt" 1
+        step "soak"
+        servings 4
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Mulberry Fruit Cake" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 37200
+        sell-price 9300
+    }
+
+    dish "Mulberry Fruit Cake" {
+        savour "sweet"
+        price 37200
+        keeps #true
+    }
+
+    recipe "mulberry-fruit-cake" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Mulberry Fruit Cake" qty=1
+        difficulty 648
+        minutes 90
+        ingredient "Dyke Mulberry" 3
+        ingredient "Flour" 2
+        servings 4
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Hare Strips" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 40500
+        sell-price 10125
+    }
+
+    dish "Hare Strips" {
+        savour "red-meat"
+        price 40500
+        keeps #true
+    }
+
+    recipe "hare-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Hare Strips" qty=1
+        difficulty 652
+        minutes 80
+        ingredient "Field Hare" 3
+        ingredient "Salt" 2
+        servings 4
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Duck Egg Loaf" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 36900
+        sell-price 9225
+    }
+
+    dish "Duck Egg Loaf" {
+        savour "grain"
+        price 36900
+        keeps #true
+    }
+
+    recipe "duck-egg-loaf" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Duck Egg Loaf" qty=1
+        difficulty 650
+        minutes 90
+        ingredient "Flour" 2
+        ingredient "Dyke Duck Egg" 2
+        ingredient "Mulberry Leaf" 1
+        servings 4
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "Milk Pond Pot" {
+        rarity "rare"
+        kind "food"
+        buy-price 67400
+        sell-price 16850
+    }
+
+    dish "Milk Pond Pot" {
+        savour "fish"
+        price 67400
+    }
+
+    recipe "milk-pond-pot" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Milk Pond Pot" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Milk Carp" 2
+        ingredient "Pupa Bream" 1
+        ingredient "Pond Spinach" 1
+        ingredient "Pond Shield" 1
+        servings 4
+        in-book "The Fourth Sleep Board"
+    }
+
+    item "The Pale Table" {
+        rarity "epic"
+        kind "food"
+        buy-price 67400
+        sell-price 16850
+    }
+
+    dish "The Pale Table" {
+        savour "fish"
+        price 67400
+    }
+
+    recipe "the-pale-table" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Pale Table" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "Old Gold" 1
+        ingredient "The Pale Rope" 1
+        ingredient "Dyke Duck Egg" 3
+        ingredient "Pond Shield" 2
+        ingredient "Mustard Greens" 2
+        ingredient "Dyke Mulberry" 2
+        servings 12
+        in-book "The Fourth Sleep Board"
+    }
+
+    recipe "mulberry-leaf-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Mulberry-Leaf Tea" qty=1
+        difficulty 440
+        minutes 20
+        ingredient "Mulberry Leaf" 1
+        in-book "Leaf and Lees"
+    }
+
+    recipe "mulberry-wine" {
+        craft "mixing"
+        station "cellar"
+        tier "uncommon"
+        makes "Mulberry Wine" qty=1
+        difficulty 640
+        minutes 40
+        ingredient "Dyke Mulberry" 5
+        batch-days 6
+        ages #true
+        needs-cask #true
+        in-book "Leaf and Lees"
+    }
+
+}

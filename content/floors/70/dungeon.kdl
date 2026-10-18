@@ -1,0 +1,152 @@
+pack "world"
+
+trap "loose-cover-slab" {
+    location "The Sinker's Line"
+    kind "pit"
+    difficulty 450
+    describe "A cover on the shaft mounds that is a true slab and a bad one, its hand-hole broken through to the edge, so that it tips under a boot and drops the walker to the first ledge. Sand lies on it in ripples like every other cover, and only the crack in the hand-hole shows."
+}
+
+trap "tilting-plate" {
+    location "The Garden Walls"
+    kind "pit"
+    difficulty 500
+    describe "A plate of the clay path where the baking has lifted one edge over a void, a hollow worn out by a burst tank-line, that gives like a trapdoor under a heel. The plates around it ring when they are trodden, and this one answers with a dull knock."
+}
+
+trap "slimed-sill" {
+    location "The Channel"
+    kind "snare"
+    difficulty 500
+    describe "A gate-sill in the bed with the green slime grown thick across its groove, over a gap where the old sill was lifted out and the new one not yet bedded. A foot set in the groove goes in to the knee and is held there by the lip of the marble."
+}
+
+trap "conduit-lip" {
+    location "The Orchard Wall"
+    kind "pit"
+    difficulty 550
+    describe "The far lip of the Tail Pool where the rock-cut conduit goes into the stone, with no rail at the arch and the bottom of the pool sloping away under a scum of dust. A walker who stoops at the pool for a drink is a pace from the slope and the dark."
+}
+
+trap "wet-court-step" {
+    location "The Mother Well"
+    kind "pit"
+    difficulty 600
+    describe "A brick step of the sunk court worn into a dish and filmed with the damp that the roof sheds over the tower, so that a boot set on its middle slides to the edge and the next step down is a man's height."
+}
+
+trap "skinned-pan" {
+    location "Cooling Hall"
+    kind "snare"
+    difficulty 650
+    describe "A shallow clay pan of the hall whose skin of grit looks like every other pan's and lies over water a hand deeper than the rest, with a lip worn smooth on the inside, so that a foot set in it goes in and the tiles round it are wet and give nothing to push against."
+}
+
+trap "leaf-on-the-tread" {
+    location "Falls Stair"
+    kind "pit"
+    difficulty 700
+    describe "A teak leaf as big as a door laid whole across the tread of a landing, green and rain-damp, over a step that has fallen away under the seep. The leaf holds a man's weight at the edge and none at the middle."
+}
+
+trap "ridge-dust-cloud" {
+    location "Louver Gallery"
+    kind "gas"
+    difficulty 750
+    describe "A ridge of the drift dust, swept up by the draught against the foot of a louvre and lying finer than the rest, that goes up in a cloud into the eyes and throat of whoever's boot breaks its crest. The ridges all lie one way; this one lies against the way of the draught."
+}
+
+hidden-room "dry-gallery-board-stack" {
+    location "The Sinker's Line"
+    difficulty 1250
+    describe "The first tunnel the sinkers dug, a spade too high ever to carry water, reached by the ladder in the first shaft of the Line. It runs a mile beside the true Gallery to a wall of unworked gravel, and the retired tally boards of the gardens are stacked along it, cut with notches nobody counts, dry and still."
+    rest
+}
+
+hidden-room "reeves-garden-dead-palms" {
+    location "The Mother Well"
+    difficulty 1300
+    describe "The first garden laid, at the tower's foot before the Mouth was built: a square of fallen wall and dead palms standing on their trunks, stripped of bark to the height of a man's reach and more. Nobody claims it and nobody goes in, and the sweet gum on the trunks is the only thing in it that moves."
+    quiet
+}
+
+chance-at "The Sinker's Line" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=25
+}
+
+chance-at "The Garden Walls" {
+    happens "cache" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Channel" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=25
+}
+
+chance-at "The Orchard Wall" {
+    happens "spring" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Mother Well" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Cooling Hall" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Falls Stair" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Louver Gallery" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "wounded-stranger" odds=20
+}
+
+chest "sinkers-line-spoil-cache" {
+    location "The Sinker's Line"
+    describe "A pouch of salted hide pushed into a gerbil hole in the side of a spoil mound, closed with a cord that has a knot of red palm fibre in it, left by a sinker who went down a shaft with it in his teeth and came up without."
+    searching-min 820
+    book "Pole-Shoe and Pick"
+    col 29200
+}
+
+chest "orchard-wall-coping-box" {
+    location "The Orchard Wall"
+    describe "A box of tamarisk lashed under the pale clay coping of the last garden's wall, on the side where the wind does not reach, tied with a palm-fibre rope end that has been cut at both ends and has never been used for anything else."
+    searching-min 700
+    book "Cord and Cowl"
+    col 15300
+}
+
+chest "cooling-hall-ringed-pan-box" {
+    location "Cooling Hall"
+    describe "At the foot of the pan whose skin a draught breaks into slow rings, in the wet tile where the pan's lip meets the wall, a small box of fired clay with a sliding lid, set there by whoever kept the pans."
+    searching-min 900
+    key "Ringed Pan Lip"
+    col 43000
+}
+
+chest "falls-stair-dry-slot-box" {
+    location "Falls Stair"
+    describe "In the cell at the landing where the fifth slot is dry, under the keeper's bed-place, a box of black tamarisk pegged shut with a peg of the same wood, left by a keeper of the falls who did not trust the stair."
+    searching-min 1000
+    key "Dry Slot Peg"
+    col 55100
+}
+
+chest "louver-gallery-scoured-strip-box" {
+    location "Louver Gallery"
+    describe "At the stair door of the Turn Room, where one strip of the floor is scoured to bare brick, a small marble-lidded box stands in the angle of the doorpost, lipped with the groove of a gate-sill and swept clean of the drift dust that lies over everything else."
+    searching-min 1100
+    key "Grooved Sill Chip"
+    col 67100
+}

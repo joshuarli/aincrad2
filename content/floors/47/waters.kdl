@@ -1,0 +1,290 @@
+pack "world"
+
+item "Landing Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3300
+    sell-price 3300
+}
+
+fish "Landing Trout" {
+}
+
+item "Fall Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3150
+    sell-price 3150
+}
+
+fish "Fall Minnow" {
+}
+
+item "Gutter Chub" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3250
+    sell-price 3250
+}
+
+fish "Gutter Chub" {
+}
+
+item "Gutter Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3400
+    sell-price 3400
+}
+
+fish "Gutter Loach" {
+}
+
+item "Bower Barbel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3700
+    sell-price 3700
+}
+
+fish "Bower Barbel" {
+}
+
+item "Bower Tench" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3600
+    sell-price 3600
+}
+
+fish "Bower Tench" {
+}
+
+item "Bower Eel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 14200
+    sell-price 14200
+}
+
+fish "Bower Eel" {
+}
+
+item "Bluescale" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 397800
+    sell-price 397800
+}
+
+fish "Bluescale" {
+    named #true
+    strength 950
+    lore "Said at Bluefall to be a trout so black with scale that it cannot be seen against the bottom of the Landing Pond, and to have taken a net whole."
+}
+
+item "The Bower Cat" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 397800
+    sell-price 397800
+}
+
+fish "The Bower Cat" {
+    named #true
+    strength 950
+    lore "Said at Floria to be the old catfish of the Pool, to lie under the lip of the Pool Pitcher, and to have taken a surveyor's rod."
+}
+
+water "The Landing Pond" {
+    location "Bluefall"
+    describe "The deep cold pond at the foot of the east rim where the sheet from the floor above comes to rest, black at its margins with hammer scale and skinned with it in the lee of the sluice. The trout rise to the drowned mayflies the water carries down in the evening and the minnows take midge larvae at the edge, and the black trout of the stories lies under the scale where nothing shows."
+    stock-per-day 100
+    named-fish "Bluescale"
+    catch "Landing Trout" weight=540 min-proficiency=0
+    catch "Fall Minnow" weight=459 min-proficiency=350
+    catch "Bluescale" weight=1 min-proficiency=950 from-hour=18 to-hour=22 weather="clear" bait="Drowned Mayfly Bait"
+}
+
+water "The Gutter" {
+    location "Daisy Meadows"
+    describe "Three miles of stone-lined gutter, a hand's breadth lower every hundred paces, shallow and warm and quite silent, fished from the bank with a short line among the weed. The chub take what the water drifts and the loach work the sand of the bed, and the water tastes faintly of iron."
+    stock-per-day 110
+    catch "Gutter Chub" weight=540 min-proficiency=0
+    catch "Gutter Loach" weight=460 min-proficiency=350
+}
+
+water "The Bower Pool" {
+    location "The Bowers"
+    describe "The round green-brown pool at the core, a quarter mile across and walled with cane, fished from the cane on the west bank only, since the other shores belong to the flowers. The barbel take midge larvae and drowned insects, the tench root the mud, and the eel hunts the barbel in the dark."
+    stock-per-day 80
+    named-fish "The Bower Cat"
+    catch "Bower Barbel" weight=500 min-proficiency=0
+    catch "Bower Tench" weight=300 min-proficiency=400
+    catch "Bower Eel" weight=199 min-proficiency=500 from-hour=22 to-hour=4
+    catch "The Bower Cat" weight=1 min-proficiency=950 from-hour=0 to-hour=4 weather="overcast" bait="Grub Bait"
+}
+
+battle {
+
+    cue "bluescale-lifts-a-mayfly-under-the-black-margin"
+    status "work-bluescale-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-bluescale-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bluescale-lifts-a-mayfly-under-the-black-margin" specificity=1
+        telegraph at=12 cue="bluescale-lifts-a-mayfly-under-the-black-margin" specificity=2
+        telegraph at=24 cue="bluescale-lifts-a-mayfly-under-the-black-margin" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bluescale-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bluescale-sounds-to-the-scale-bottom"
+    status "work-bluescale-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-bluescale-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bluescale-sounds-to-the-scale-bottom" specificity=1
+        telegraph at=12 cue="bluescale-sounds-to-the-scale-bottom" specificity=2
+        telegraph at=24 cue="bluescale-sounds-to-the-scale-bottom" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bluescale-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bluescale-breaks-the-skin-of-scale"
+    status "work-bluescale-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-bluescale-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bluescale-breaks-the-skin-of-scale" specificity=1
+        telegraph at=12 cue="bluescale-breaks-the-skin-of-scale" specificity=2
+        telegraph at=24 cue="bluescale-breaks-the-skin-of-scale" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-bluescale-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-bluescale" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-bluescale-phase-1"
+        ability "work-bluescale-phase-2"
+        ability "work-bluescale-phase-3"
+    }
+    work-bout "work-bluescale" kind="line" title="Bluescale" worker="work-worker" challenge="work-bluescale" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Bluescale" {
+        grades 30 50 70 90
+        phase "the trout lifting a drowned mayfly under the black margin" ability="work-bluescale-phase-1" response="work-give-line" cue="bluescale-lifts-a-mayfly-under-the-black-margin" mishap="work-bluescale-line-fouled"
+        phase "the trout sounding to the scale-black bottom" ability="work-bluescale-phase-2" response="work-turn-the-fish" cue="bluescale-sounds-to-the-scale-bottom" mishap="work-bluescale-line-snagged"
+        phase "the trout breaking the skin of scale" ability="work-bluescale-phase-3" response="work-strike" cue="bluescale-breaks-the-skin-of-scale" mishap="work-bluescale-hook-slipped"
+    }
+
+    cue "bower-cat-mouths-the-grub-under-the-lip"
+    status "work-the-bower-cat-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bower-cat-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bower-cat-mouths-the-grub-under-the-lip" specificity=1
+        telegraph at=12 cue="bower-cat-mouths-the-grub-under-the-lip" specificity=2
+        telegraph at=24 cue="bower-cat-mouths-the-grub-under-the-lip" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bower-cat-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bower-cat-lays-in-the-root-mud"
+    status "work-the-bower-cat-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bower-cat-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bower-cat-lays-in-the-root-mud" specificity=1
+        telegraph at=12 cue="bower-cat-lays-in-the-root-mud" specificity=2
+        telegraph at=24 cue="bower-cat-lays-in-the-root-mud" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bower-cat-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "bower-cat-rolls-at-the-cane-wall"
+    status "work-the-bower-cat-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-bower-cat-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="bower-cat-rolls-at-the-cane-wall" specificity=1
+        telegraph at=12 cue="bower-cat-rolls-at-the-cane-wall" specificity=2
+        telegraph at=24 cue="bower-cat-rolls-at-the-cane-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-bower-cat-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-bower-cat" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-bower-cat-phase-1"
+        ability "work-the-bower-cat-phase-2"
+        ability "work-the-bower-cat-phase-3"
+    }
+    work-bout "work-the-bower-cat" kind="line" title="The Bower Cat" worker="work-worker" challenge="work-the-bower-cat" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Bower Cat" {
+        grades 30 50 70 90
+        phase "the cat mouthing the grub under the lip of the pitcher" ability="work-the-bower-cat-phase-1" response="work-give-line" cue="bower-cat-mouths-the-grub-under-the-lip" mishap="work-the-bower-cat-line-fouled"
+        phase "the cat laying in the mud of the roots" ability="work-the-bower-cat-phase-2" response="work-turn-the-fish" cue="bower-cat-lays-in-the-root-mud" mishap="work-the-bower-cat-line-snagged"
+        phase "the cat rolling at the wall of cane" ability="work-the-bower-cat-phase-3" response="work-strike" cue="bower-cat-rolls-at-the-cane-wall" mishap="work-the-bower-cat-hook-slipped"
+    }
+
+}

@@ -1,0 +1,693 @@
+pack "world"
+
+item "Dyke Mulberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pigeonberry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mulberry Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Skewerwood Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pond Shield" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pond Lily Shoot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dyke Soybean" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Goldenrain Pod" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pond Spinach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mustard Greens" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Corner Reed Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dyke Snail Meat" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Dyke Duck Egg" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Pit Snail Bait" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dyke Mulberry" {
+    group "fruit"
+    from how="forage" id="The Dyke End"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Pigeonberry" {
+    group "fruit"
+    from how="forage" id="The Dyke End"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Mulberry Leaf" {
+    group "greens"
+    from how="forage" id="The Rustwater"
+}
+
+ingredient "Skewerwood Leaf" {
+    group "greens"
+    from how="forage" id="The Rustwater"
+}
+
+ingredient "Pond Shield" {
+    group "greens"
+    from how="forage" id="The Milk Ponds"
+}
+
+ingredient "Pond Lily Shoot" {
+    group "greens"
+    from how="forage" id="The Milk Ponds"
+}
+
+ingredient "Dyke Soybean" {
+    group "grain"
+    from how="forage" id="The South Rows"
+    raw-risk "food-poisoned"
+    prepare "soak"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Goldenrain Pod" {
+    group "grain"
+    from how="forage" id="The South Rows"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Pond Spinach" {
+    group "greens"
+    from how="forage" id="The Rustwater"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Mustard Greens" {
+    group "greens"
+    from how="forage" id="The South Rows"
+    season "spring"
+    season "autumn"
+}
+
+ingredient "Corner Reed Shoot" {
+    group "greens"
+    from how="forage" id="The South Rows"
+    season "spring"
+}
+
+ingredient "Dyke Snail Meat" {
+    group "fish"
+    from how="forage" id="The Milk Ponds"
+    raw-risk "food-poisoned"
+}
+
+ingredient "Dyke Duck Egg" {
+    group "fowl"
+    from how="forage" id="The Dyke End"
+    raw-risk "food-poisoned"
+    season "spring"
+    season "summer"
+}
+
+ingredient "Pit Snail Bait" {
+    group "bait"
+    from how="forage" id="The Milk Ponds"
+    raw-risk "food-poisoned"
+}
+
+find "Dyke Mulberry" {
+    location "The Dyke End"
+    hours 6 20
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Pigeonberry" cooked-as="Pigeonberry Jam" difficulty=560 chance=350 harm="violent-sickness" trained="Dyke Mulberry hangs as a short dark cluster of crowded drupes that stain the fingers and smell sweet, on a tree cut back to a knuckled head; Pigeonberry is a smooth round berry in a loose drooping string on a bare stem, dull purple and without any smell."
+}
+
+find "Mulberry Leaf" {
+    location "The Rustwater"
+    hours 9 18
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Skewerwood Leaf" cooked-as="Steamed Skewerwood Leaf" difficulty=540 chance=350 harm="food-poisoned" trained="Mulberry Leaf is a hand wide and soft, green above and nearly white beneath, with a heart-shaped foot; Skewerwood Leaf is narrower and glossy, green on both faces, and has a foot that is cut straight across."
+}
+
+find "Pond Shield" {
+    location "The Milk Ponds"
+    hours 6 18
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Pond Lily Shoot" cooked-as="Pond Lily Shoot Broth" difficulty=560 chance=350 harm="food-poisoned" trained="Pond Shield is a floating oval leaf with a slimed underside and a shoot that is thin and wet and slippery as jelly; Pond Lily Shoot is a thicker shoot with a rolled leaf at the tip that is dry to the touch and cut ribbed along its length."
+}
+
+find "Dyke Soybean" {
+    location "The South Rows"
+    hours 7 19
+    rule "fills-more" amount=2
+    look-alike "Goldenrain Pod" cooked-as="Goldenrain Pod Boil" difficulty=580 chance=350 harm="violent-sickness" trained="Dyke Soybean grows in a short hairy pod that holds two or three fat seeds and hangs on a bush that dies back each winter; Goldenrain Pod hangs in a papery lantern of green bladders from a small tree, and each bladder holds black seeds as hard as shot."
+}
+
+find "Pond Spinach" {
+    location "The Rustwater"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+find "Mustard Greens" {
+    location "The South Rows"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+find "Corner Reed Shoot" {
+    location "The South Rows"
+    hours 5 19
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+find "Dyke Snail Meat" {
+    location "The Milk Ponds"
+    hours 0 23
+    after "rain"
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+find "Dyke Duck Egg" {
+    location "The Dyke End"
+    hours 5 10
+    rule "fills-more" amount=3
+}
+
+item "Mulberry Leather" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Mulberry Leather" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Mulberry Leather" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "mulberry-leather" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mulberry Leather" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Mulberry" 3
+    servings 2
+}
+
+item "Steamed Mulberry Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steamed Mulberry Leaf" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Steamed Mulberry Leaf" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "steamed-mulberry-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steamed Mulberry Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mulberry Leaf" 3
+    servings 2
+}
+
+item "Pond Shield Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pond Shield Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pond Shield Broth" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "pond-shield-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pond Shield Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pond Shield" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Soaked Dyke Soybeans" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Soaked Dyke Soybeans" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Soaked Dyke Soybeans" {
+    rule "fills-more" amount=2
+}
+
+recipe "soaked-dyke-soybeans" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Soaked Dyke Soybeans" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Soybean" 2
+    ingredient "Salt" 1
+    step "soak"
+    servings 2
+}
+
+item "Wilted Pond Spinach" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wilted Pond Spinach" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Wilted Pond Spinach" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "wilted-pond-spinach" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wilted Pond Spinach" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pond Spinach" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pickled Mustard Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pickled Mustard Greens" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pickled Mustard Greens" {
+    rule "ends-hangover"
+}
+
+recipe "pickled-mustard-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pickled Mustard Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mustard Greens" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Boiled Reed Shoots" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Reed Shoots" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Reed Shoots" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "boiled-reed-shoots" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Boiled Reed Shoots" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Corner Reed Shoot" 3
+    servings 2
+}
+
+item "Boiled Dyke Snails" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Dyke Snails" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Boiled Dyke Snails" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "boiled-dyke-snails" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Dyke Snails" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Snail Meat" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Duck Egg in Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Duck Egg in Leaf" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Duck Egg in Leaf" {
+    rule "fills-more" amount=3
+}
+
+recipe "duck-egg-in-leaf" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Duck Egg in Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dyke Duck Egg" 2
+    ingredient "Mulberry Leaf" 1
+    servings 2
+}
+
+item "Fried Pupae" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fried Pupae" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Fried Pupae" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "fried-pupae" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Fried Pupae" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Silk Pupae" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pigeonberry Jam" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pigeonberry Jam" {
+    savour "sweet"
+    price 18
+}
+
+recipe "pigeonberry-jam" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pigeonberry Jam" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pigeonberry" 3
+    servings 2
+}
+
+item "Steamed Skewerwood Leaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Steamed Skewerwood Leaf" {
+    savour "greens"
+    price 18
+}
+
+recipe "steamed-skewerwood-leaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Steamed Skewerwood Leaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Skewerwood Leaf" 3
+    servings 2
+}
+
+item "Pond Lily Shoot Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pond Lily Shoot Broth" {
+    savour "greens"
+    price 18
+}
+
+recipe "pond-lily-shoot-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pond Lily Shoot Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pond Lily Shoot" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Goldenrain Pod Boil" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Goldenrain Pod Boil" {
+    savour "grain"
+    price 18
+}
+
+recipe "goldenrain-pod-boil" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Goldenrain Pod Boil" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Goldenrain Pod" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Silkworm" {
+    loves "Mulberry Leaf" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A tray of silkworms drops its bough for a fresh mulberry leaf laid on the clay and feeds on it with the sound of rain. Vinegar splashed on the bough sends the tray off it."
+}
+
+creature-taste "Horn Worm" {
+    loves "Mulberry Leaf" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A horn worm will let go of a stripped bough for a fresh leaf and eat it where it lies. Pepper blown up into the bough makes it come down at the first thing beneath."
+}
+
+creature-taste "Chain Worm" {
+    loves "Mulberry Leaf" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The leader of a chain stops at a leaf laid on the dyke and the five behind it close up nose to tail and eat. Vinegar on the leaf turns the whole chain round on itself."
+}
+
+creature-taste "Week Moth" {
+    loves "Egg Moth Down" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A week moth turns from a fighter to the down of a female laid on a leaf and beats at it instead. Pepper in the air drives it off the grove."
+}
+
+creature-taste "Bolas Spider" {
+    loves "Week Moth Scale" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bolas spider drops its thread for scale scraped off a male moth and laid at the foot of its reed. Vinegar on the reed sends it down into the clump."
+}
+
+creature-taste "Dyke Orb" {
+    loves "Egg Moth Down" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "An orb leaves its web's edge for a pinch of down thrown on the strands and wraps it. Pepper blown over the web sends it off to the next bough."
+}
+
+creature-taste "Silver Spider" {
+    loves "Ditch Loach" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A silver spider comes up out of its bell for a small loach dropped on the skin of the pond and takes it down. Vinegar on the water at the edge keeps it in the bell."
+}
+
+creature-taste "Chorus Frog" {
+    loves "Week Moth Wing" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The frogs stop mid-round for a moth's wing laid on the water, and each takes at it in turn. Pepper over the pond ends the round and clears the water."
+}
+
+creature-taste "Dyke Toad" {
+    loves "Silk Pupae" does="leaves-fight"
+    hates "Black Pepper" does="enraged"
+    note "A toad lets its flanks go down for a pupa rolled across the path and eats it where it sits. Pepper in the air makes it blow itself up and spray at the nearest thing."
+}
+
+creature-taste "Stair Bearer" {
+    loves "Mulberry Leaf" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "The file breaks off to a fresh mulberry leaf laid on a stair and cuts it into discs. Vinegar on the treads turns the column back the way it came."
+}
+
+creature-taste "Column Spider" {
+    loves "Stair Bearer Jaw" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The spider in the file drops out of step for a jaw laid a pace from the column and eats it out of the line. Vinegar on the stair sends it back among the ants."
+}
+
+gift-rule "Dyke Mulberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Pond Spinach" {
+    slight "sociability" 0
+}

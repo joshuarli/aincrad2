@@ -8,6 +8,10 @@ floor-life "45" {
     weather "wind" 70
     weather-note "The ponds breathe a mist at every dawn that lies on the dyke tops until the sun has dried the leaf, thin in the dry weeks and thick enough in the wet to hide the next pond; in the weeks after the wet, when the new flush opens, the wind turns the groves pale from end to end in a breath, and the town reads from the underside of the leaf which way the weather is coming."
     scarce "wood"
+    tempering-key "Grove Eater's Silk Glands"
+    tempering-key "Moon Moth's Wing Scale"
+    tempering-key "Silver Spider's Bell"
+    tempering-key "Dyke Orb's Web"
 }
 
 location "Palebank" {
@@ -90,6 +94,8 @@ vendor "palebank-grocer" {
     smith #false
     stock "Flour" price=59
     stock "Salt" price=123
+    stock "Dyke Soybean Seed" price=4
+    stock "Mustard Green Seed" price=4
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
@@ -114,6 +120,13 @@ vendor "palebank-general" {
     stock "Mulberry Draught" price=28428
     stock "Wire Snare" price=30
     stock "Hunting Bow" price=140
+    stock "Silk Pupae" price=850
+    stock "Pole and Peg" price=26540
+    stock "Iron from Below" price=37900
+    stock "Silk and Gauze" price=26540
+    stock "The Fourth Sleep Board" price=22710
+    stock "Leaf and Lees" price=26540
+    stock "Rust, Milk and Pit" price=15190
 }
 
 vendor "palebank-apothecary" {
@@ -134,10 +147,53 @@ vendor "sweetmud-grocer" {
     smith #false
     stock "Flour" price=61
     stock "Salt" price=128
+    stock "Pond Spinach Cutting" price=4
+    stock "Mulberry Cutting" price=5
     stock "Hoops and Hinges" price=180
     stock "Straight Seams" price=180
     stock "The Joiner's Rule" price=220
     stock "The Common Pot" price=150
     stock "Small Beer and Better" price=200
     stock "On Keeping House" price=60
+}
+
+vista "The Lip Sluice at First Light" {
+    location "The Dyke End"
+    describe "From the white bench beside the two black posts the last rows of ponds lie in order away from the lip, every skin bright with low light and breathing mist, and the groves behind them go pale and green as the wind moves. Moths come off the leaves in the first warmth and drift over the lip like steam off the water, and below it the pour falls pale against the rock and loses itself in the cloud."
+    best-at "dawn"
+}
+
+vista "Hoarbank at Dusk" {
+    location "Hoarbank"
+    describe "The double row of old mulberries stands grey against a sky gone the colour of the leaf's underside, every crown still and pale, and the rasp of feeding comes down out of the boughs in the quiet like rain that does not reach the ground. Beyond the trunks the white wall of the Reeling House holds the last of the light."
+    best-at "dusk"
+}
+
+errand "web-thread-for-the-veil-mender" {
+    title "Web Thread for the Veil Mender"
+    giver "Palebank"
+    summary "A mender of the reelers' gauze veils has been asking along Cocoon Row for the dyke orb's thread and the silver spider's silk, five of the one and three of the other, and pays in coin and in the book of the rod that reaches the two deep waters."
+    needs "Dyke Orb Thread" 5
+    needs "Silver Spider Silk" 3
+    reward-book "The Bell Rod"
+    reward-col 16200
+}
+
+errand "skins-for-the-basket-lining" {
+    title "Skins for the Basket Lining"
+    giver "Sweetmud"
+    summary "A household of mud diggers at Sweetmud wants its carrying baskets lined against the wet clay, and asks for chorus frog skin by the six and dyke toad hide by the four. It pays in coin and in a jar of brined duck eggs from the cool end of its cellar."
+    needs "Chorus Frog Skin" 6
+    needs "Dyke Toad Hide" 4
+    reward-ingredient "Brined Duck Egg"
+    reward-col 15100
+}
+
+errand "down-for-the-egg-cards" {
+    title "Down for the Egg Cards"
+    giver "Palebank"
+    summary "A household short of the paper cards that seed its next brood has gone along Cocoon Row asking for the egg moth's down by the four and the week moth's scale by the four, and pays in coin."
+    needs "Egg Moth Down" 4
+    needs "Week Moth Scale" 4
+    reward-col 17400
 }
