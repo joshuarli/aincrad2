@@ -26,6 +26,7 @@ pub(crate) enum GatewayRoute {
     Opportunities { realm: Identity, profile: Identity },
     Events { realm: Identity, profile: Identity, cursor: Option<String>, limit: u32 },
     SubmitCommand { realm: Identity, profile: Identity, request_id: Identity },
+    Join { realm: Identity, profile: Identity, request_id: Identity },
     Receipt { realm: Identity, profile: Identity, request_id: Identity },
 }
 
@@ -89,6 +90,14 @@ impl GatewayRoute {
                 Ok(Self::SubmitCommand { realm, profile, request_id })
             }
             ["commands"] => Err(RouteError::MethodNotAllowed),
+            ["join"] if method == "POST" => {
+                if query.is_some() {
+                    return Err(RouteError::InvalidInput("join does not accept query parameters"));
+                }
+                let request_id = Identity::parse(idempotency_key.ok_or(RouteError::InvalidInput("Idempotency-Key header is required"))?)?;
+                Ok(Self::Join { realm, profile, request_id })
+            }
+            ["join"] => Err(RouteError::MethodNotAllowed),
             ["commands", request_id] if method == "GET" => {
                 if query.is_some() {
                     return Err(RouteError::InvalidInput("receipt lookup does not accept query parameters"));
@@ -107,6 +116,7 @@ impl GatewayRoute {
             | Self::Opportunities { realm, .. }
             | Self::Events { realm, .. }
             | Self::SubmitCommand { realm, .. }
+            | Self::Join { realm, .. }
             | Self::Receipt { realm, .. } => realm,
         }
     }
@@ -118,6 +128,7 @@ impl GatewayRoute {
             | Self::Opportunities { profile, .. }
             | Self::Events { profile, .. }
             | Self::SubmitCommand { profile, .. }
+            | Self::Join { profile, .. }
             | Self::Receipt { profile, .. } => profile,
         }
     }
@@ -307,5 +318,25 @@ mod tests {
             GatewayRoute::parse("GET", "/v1/realms/local/profiles/alice/commands/req-1", None, None),
             Ok(GatewayRoute::Receipt { request_id: Identity(id), .. }) if id == "req-1"
         ));
+    }
+
+    #[test]
+    fn join_routes_require_post_idempotency_and_no_query() {
+        assert!(matches!(
+            GatewayRoute::parse("POST", "/v1/realms/local/profiles/alice/join", None, Some("join-1")),
+            Ok(GatewayRoute::Join { request_id: Identity(id), .. }) if id == "join-1"
+        ));
+        assert_eq!(
+            GatewayRoute::parse("POST", "/v1/realms/local/profiles/alice/join", None, None),
+            Err(RouteError::InvalidInput("Idempotency-Key header is required"))
+        );
+        assert_eq!(
+            GatewayRoute::parse("POST", "/v1/realms/local/profiles/alice/join", Some("actor=1"), Some("join-1")),
+            Err(RouteError::InvalidInput("join does not accept query parameters"))
+        );
+        assert_eq!(
+            GatewayRoute::parse("GET", "/v1/realms/local/profiles/alice/join", None, None),
+            Err(RouteError::MethodNotAllowed)
+        );
     }
 }

@@ -300,8 +300,11 @@ async fn handle_request(request: Request<Incoming>, socket_path: PathBuf) -> Htt
         Err(route_error) => return route_error_response(route_error),
     };
     let realm = route.realm().as_str().to_owned();
-    let is_command = matches!(&route, GatewayRoute::SubmitCommand { .. });
-    let body = if is_command {
+    let has_request_body = matches!(
+        &route,
+        GatewayRoute::SubmitCommand { .. } | GatewayRoute::Join { .. }
+    );
+    let body = if has_request_body {
         match read_body_with_deadline(request.into_body()).await {
             Ok(body) => Some(body),
             Err(error) => return error_response(Some(realm), &error),
@@ -310,7 +313,7 @@ async fn handle_request(request: Request<Incoming>, socket_path: PathBuf) -> Htt
         if !request.body().is_end_stream() {
             let error = GatewayError::with_detail(
                 BridgeErrorCategory::InvalidInput,
-                "read routes do not accept a body",
+                "read routes do not accept a request body",
             );
             return error_response(Some(realm), &error);
         }
@@ -333,7 +336,7 @@ async fn read_body_with_deadline(body: Incoming) -> Result<Vec<u8>, GatewayError
             async_io::Timer::after(REQUEST_BODY_DEADLINE).await;
             Err(GatewayError::with_detail(
                 BridgeErrorCategory::InvalidInput,
-                "command body did not finish before its deadline",
+                "request body did not finish before its deadline",
             ))
         },
     )
@@ -350,13 +353,13 @@ async fn read_body(mut body: Incoming) -> Result<Vec<u8>, GatewayError> {
             Err(frame) if frame.is_trailers() => {
                 return Err(GatewayError::with_detail(
                     BridgeErrorCategory::InvalidInput,
-                    "command body must not contain trailers",
+                    "request body must not contain trailers",
                 ));
             }
             Err(_) => {
                 return Err(GatewayError::with_detail(
                     BridgeErrorCategory::InvalidInput,
-                    "command body contains an unsupported frame",
+                    "request body contains an unsupported frame",
                 ));
             }
         };
@@ -364,7 +367,7 @@ async fn read_body(mut body: Incoming) -> Result<Vec<u8>, GatewayError> {
             return Err(GatewayError::with_detail(
                 BridgeErrorCategory::InvalidInput,
                 format!(
-                    "HTTP command envelope exceeds the {}-byte request limit",
+                    "HTTP request envelope exceeds the {}-byte request limit",
                     a2_server::MAX_COMMAND_BYTES
                 ),
             ));
@@ -426,6 +429,29 @@ async fn dispatch(
             })
             .await;
         }
+        GatewayRoute::Join { request_id, .. } => {
+            let bytes = body.ok_or_else(|| {
+                GatewayError::with_detail(BridgeErrorCategory::InvalidInput, "join body is required")
+            })?;
+            let request: RawGatewayJoin = serde_json::from_slice(&bytes).map_err(|error| {
+                GatewayError::with_source(BridgeErrorCategory::InvalidInput, error)
+            })?;
+            if request.protocol != a2_protocol::PROTOCOL_VERSION {
+                return Err(GatewayError::new(BridgeErrorCategory::IncompatibleVersion));
+            }
+            return call_bridge(
+                socket_path,
+                BridgeRequest {
+                    protocol: a2_server::bridge::BRIDGE_PROTOCOL,
+                    realm,
+                    operation: BridgeOperation::Join {
+                        profile,
+                        request_id: request_id.as_str().to_owned(),
+                    },
+                },
+            )
+            .await;
+        }
         GatewayRoute::Receipt { request_id, .. } => BridgeOperation::GetReceipt {
             profile,
             request_id: request_id.as_str().to_owned(),
@@ -444,6 +470,12 @@ async fn dispatch(
 struct RawGatewayCommand {
     protocol: u32,
     command: serde_json::Value,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawGatewayJoin {
+    protocol: u32,
 }
 
 async fn call_bridge(

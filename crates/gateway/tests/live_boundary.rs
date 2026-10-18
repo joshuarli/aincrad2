@@ -262,6 +262,17 @@ fn two_profiles_restart_without_duplicate_effects() {
     drop(writer);
 
     let first_gateway = start_gateway(&gateway_binary, &socket_path);
+    let join_path = format!("/v1/realms/{realm}/profiles/alice/join");
+    assert_error(
+        post_json(
+            first_gateway.address,
+            &join_path,
+            "incompatible-join-request",
+            br#"{"protocol":0}"#,
+        ),
+        426,
+        BridgeErrorCategory::IncompatibleVersion,
+    );
     let pace_started = Instant::now();
     let mut writer_process = start_writer(&server_binary, &database_url, &realm, &socket_path);
     let alice_path = format!("/v1/realms/{realm}/profiles/alice");
@@ -281,6 +292,23 @@ fn two_profiles_restart_without_duplicate_effects() {
     assert_eq!(alice.release, bob.release);
     assert!(!alice.position.is_empty());
     assert!(!bob.position.is_empty());
+    let join_body = serde_json::to_vec(&json!({ "protocol": a2_protocol::PROTOCOL_VERSION })).unwrap();
+    let (join_status, join_response) = post_json(
+        first_gateway.address,
+        &join_path,
+        "already-claimed-join",
+        &join_body,
+    );
+    assert_eq!(join_status, 200);
+    match join_response.result {
+        HttpResult::Ok(BridgePayload::Join {
+            receipt: a2_server::bridge::JoinReceipt::Refused {
+                request_id,
+                reason: a2_server::bridge::JoinRefusal::ProfileUsed,
+            },
+        }) => assert_eq!(request_id, "already-claimed-join"),
+        _ => panic!("joining an active profile must return a typed profile-used receipt"),
+    }
     let alice_events_path = format!("{alice_path}/events");
     let (events_status, events_response) = get_json(first_gateway.address, &alice_events_path);
     assert_eq!(events_status, 200);
