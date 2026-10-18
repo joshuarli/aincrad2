@@ -1,0 +1,279 @@
+pack "world"
+
+item "Churn Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5600
+    sell-price 5600
+}
+
+fish "Churn Char" {
+}
+
+item "Pail Whitefish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5900
+    sell-price 5900
+}
+
+fish "Pail Whitefish" {
+}
+
+item "Run Trout" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6100
+    sell-price 6100
+}
+
+fish "Run Trout" {
+}
+
+item "Run Grayling" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 23300
+    sell-price 23300
+}
+
+fish "Run Grayling" {
+}
+
+item "Whey Loach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5500
+    sell-price 5500
+}
+
+fish "Whey Loach" {
+    raw-risk "food-poisoned" chance=400
+}
+
+item "Sink Rudd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5800
+    sell-price 5800
+}
+
+fish "Sink Rudd" {
+}
+
+item "Old Cream" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 653000
+    sell-price 653000
+}
+
+fish "Old Cream" {
+    named #true
+    strength 950
+    lore "Said by the cellarers to be a char the colour of cream and longer than a calf, to rise under the Pail at dusk where the fall lands white in the Churn, and to be the same fish every year."
+}
+
+item "The Steam Grayling" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 653000
+    sell-price 653000
+}
+
+fish "The Steam Grayling" {
+    named #true
+    strength 950
+    lore "Said at Marten to lie in the Sink Pool in the winter steam, a hand longer each time it is seen, and seen once a winter by whoever goes down to the pool at first light."
+}
+
+water "The Churn" {
+    location "The Alp"
+    describe "The pool the Pail has dug on the outer ring of the Alp, white and loud and cold enough to numb a hand in a count of ten, fished from the shingle where the dried cod heads lie with a short heavy line. The char hold in the slack water behind the stones and the whitefish rise in the foam, and what lives here came over the rim from the fresh top of the fjord above."
+    stock-per-day 110
+    named-fish "Old Cream"
+    catch "Churn Char" weight=540 min-proficiency=0
+    catch "Pail Whitefish" weight=459 min-proficiency=350
+    catch "Old Cream" weight=1 min-proficiency=950 from-hour=17 to-hour=21 weather="overcast" bait="Pail Midge Bait"
+}
+
+water "The Braided Runs" {
+    location "The Alp"
+    describe "Five streams braided and shallow over black grit across the Alp, fished from the turf with a light line. The trout lie in the pools below the summer huts and the grayling hold in the quick water between them, clear in every light."
+    stock-per-day 90
+    catch "Run Trout" weight=560 min-proficiency=0
+    catch "Run Grayling" weight=440 min-proficiency=450
+}
+
+water "The Sink Pool" {
+    location "The Sorting Yard"
+    describe "The deep still pool at the foot of the Low Meadow where the whey of the pass drain comes down, slightly warm and steaming in the cold half, fished from the clinker edge with a heavy line. The loach feed at the curd on the bottom and the rudd come up for the weed, and a line runs out further here than the pool is wide."
+    stock-per-day 70
+    named-fish "The Steam Grayling"
+    catch "Whey Loach" weight=520 min-proficiency=0
+    catch "Sink Rudd" weight=479 min-proficiency=480
+    catch "The Steam Grayling" weight=1 min-proficiency=950 from-hour=6 to-hour=10 weather="fog" bait="Whey Curd Bait"
+}
+
+battle {
+    cue "old-cream-mouths-the-midge-under-the-pail"
+    status "work-old-cream-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-cream-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-cream-mouths-the-midge-under-the-pail" specificity=1
+        telegraph at=12 cue="old-cream-mouths-the-midge-under-the-pail" specificity=2
+        telegraph at=24 cue="old-cream-mouths-the-midge-under-the-pail" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-cream-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-cream-bores-into-the-white-water"
+    status "work-old-cream-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-cream-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-cream-bores-into-the-white-water" specificity=1
+        telegraph at=12 cue="old-cream-bores-into-the-white-water" specificity=2
+        telegraph at=24 cue="old-cream-bores-into-the-white-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-cream-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-cream-rolls-at-the-lip-of-the-churn"
+    status "work-old-cream-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-cream-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-cream-rolls-at-the-lip-of-the-churn" specificity=1
+        telegraph at=12 cue="old-cream-rolls-at-the-lip-of-the-churn" specificity=2
+        telegraph at=24 cue="old-cream-rolls-at-the-lip-of-the-churn" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-cream-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-cream" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-cream-phase-1"
+        ability "work-old-cream-phase-2"
+        ability "work-old-cream-phase-3"
+    }
+    work-bout "work-old-cream" kind="line" title="Old Cream" worker="work-worker" challenge="work-old-cream" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Cream" {
+        grades 30 50 70 90
+        phase "the char mouthing the midge under the Pail" ability="work-old-cream-phase-1" response="work-give-line" cue="old-cream-mouths-the-midge-under-the-pail" mishap="work-old-cream-line-fouled"
+        phase "the char boring into the white water" ability="work-old-cream-phase-2" response="work-turn-the-fish" cue="old-cream-bores-into-the-white-water" mishap="work-old-cream-line-snagged"
+        phase "the char rolling at the lip of the Churn" ability="work-old-cream-phase-3" response="work-strike" cue="old-cream-rolls-at-the-lip-of-the-churn" mishap="work-old-cream-hook-slipped"
+    }
+
+    cue "steam-grayling-lifts-out-of-the-steam"
+    status "work-steam-grayling-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-steam-grayling-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="steam-grayling-lifts-out-of-the-steam" specificity=1
+        telegraph at=12 cue="steam-grayling-lifts-out-of-the-steam" specificity=2
+        telegraph at=24 cue="steam-grayling-lifts-out-of-the-steam" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-steam-grayling-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "steam-grayling-sounds-for-the-deep-of-the-pool"
+    status "work-steam-grayling-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-steam-grayling-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="steam-grayling-sounds-for-the-deep-of-the-pool" specificity=1
+        telegraph at=12 cue="steam-grayling-sounds-for-the-deep-of-the-pool" specificity=2
+        telegraph at=24 cue="steam-grayling-sounds-for-the-deep-of-the-pool" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-steam-grayling-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "steam-grayling-turns-broadside-on-the-curd"
+    status "work-steam-grayling-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-steam-grayling-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="steam-grayling-turns-broadside-on-the-curd" specificity=1
+        telegraph at=12 cue="steam-grayling-turns-broadside-on-the-curd" specificity=2
+        telegraph at=24 cue="steam-grayling-turns-broadside-on-the-curd" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-steam-grayling-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-steam-grayling" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-steam-grayling-phase-1"
+        ability "work-steam-grayling-phase-2"
+        ability "work-steam-grayling-phase-3"
+    }
+    work-bout "work-steam-grayling" kind="line" title="The Steam Grayling" worker="work-worker" challenge="work-steam-grayling" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Steam Grayling" {
+        grades 30 50 70 90
+        phase "the grayling lifting out of the steam" ability="work-steam-grayling-phase-1" response="work-give-line" cue="steam-grayling-lifts-out-of-the-steam" mishap="work-steam-grayling-line-fouled"
+        phase "the grayling sounding for the deep of the pool" ability="work-steam-grayling-phase-2" response="work-turn-the-fish" cue="steam-grayling-sounds-for-the-deep-of-the-pool" mishap="work-steam-grayling-line-snagged"
+        phase "the grayling turning broadside over the curd" ability="work-steam-grayling-phase-3" response="work-strike" cue="steam-grayling-turns-broadside-on-the-curd" mishap="work-steam-grayling-hook-slipped"
+    }
+
+}

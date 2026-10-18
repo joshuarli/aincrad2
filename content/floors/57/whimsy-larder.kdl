@@ -1,0 +1,509 @@
+pack "world"
+
+item "Hay Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Alp Bilberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Fourleaf Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Byre Spinach" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Shade Mercury" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Meadow Parasol" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Ring Parasol" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Cellar Beet" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rind Bloom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rind Rot" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hay Flower" {
+    group "sweet"
+    from how="forage" id="The Mowings"
+    season "summer"
+}
+
+ingredient "Alp Bilberry" {
+    group "fruit"
+    from how="forage" id="Juniper Slopes"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Fourleaf Berry" {
+    group "fruit"
+    from how="forage" id="Juniper Slopes"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Byre Spinach" {
+    group "greens"
+    from how="forage" id="The Mowings"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Shade Mercury" {
+    group "greens"
+    from how="forage" id="The Mowings"
+}
+
+ingredient "Meadow Parasol" {
+    group "mushroom"
+    from how="forage" id="The Mowings"
+    raw-risk "food-poisoned"
+    season "autumn"
+}
+
+ingredient "Ring Parasol" {
+    group "mushroom"
+    from how="forage" id="The Mowings"
+    season "autumn"
+}
+
+ingredient "Cellar Beet" {
+    group "greens"
+    from how="forage" id="The Mowings"
+}
+
+ingredient "Rind Bloom" {
+    group "dairy"
+    from how="forage" id="Old Cellar"
+}
+
+ingredient "Rind Rot" {
+    group "dairy"
+    from how="forage" id="Old Cellar"
+}
+
+find "Hay Flower" {
+    location "The Mowings"
+    hours 5 19
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+find "Alp Bilberry" {
+    location "Juniper Slopes"
+    hours 6 20
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Fourleaf Berry" cooked-as="Fourleaf Berry Jam" difficulty=560 chance=350 harm="poisoning" trained="Alp Bilberry hangs blue-black on a low bush with a crown of five small teeth at the tip of each berry and a leaf that is toothed along its edge; Fourleaf Berry is a single black berry on a bare stalk that carries four leaves in a cross, and the berry has a smooth round top."
+}
+
+find "Byre Spinach" {
+    location "The Mowings"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Shade Mercury" cooked-as="Mercury Greens" difficulty=540 chance=350 harm="poisoning" trained="Byre Spinach is a dark glossy leaf with a thick midrib that grows in the dunged ground where the herd has stood, and it is sour in the mouth raw; Shade Mercury is a dull green leaf with a toothed edge on a square stalk, growing beside it in the shade of the same wall, and it has no taste at all."
+}
+
+find "Meadow Parasol" {
+    location "The Mowings"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Ring Parasol" cooked-as="Ring Parasol Fry" difficulty=560 chance=350 harm="violent-sickness" trained="Meadow Parasol stands knee-high with a pale cap shot with brown scales and a ring on the stem that slides up and down; Ring Parasol is half the height with a brown scaled cap, and its ring is fixed to the stem and will not slide."
+}
+
+find "Cellar Beet" {
+    location "The Mowings"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+find "Rind Bloom" {
+    location "Old Cellar"
+    hours 0 23
+    rule "eases-homesick"
+    look-alike "Rind Rot" cooked-as="Rind Rot Relish" difficulty=580 chance=350 harm="food-poisoned" trained="Rind Bloom is a white velvet that lies flat on a sound rind and smells of mushroom and cold milk; Rind Rot is a grey-green fur that stands up from the rind in tufts and smells of ammonia, and it comes away with a skin of wet rind under it."
+}
+
+item "Hay Flower Posset" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Hay Flower Posset" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Hay Flower Posset" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "hay-flower-posset" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hay Flower Posset" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hay Flower" 3
+    ingredient "Whey Brown" 1
+    servings 2
+}
+
+item "Bilberry Crush" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Bilberry Crush" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Bilberry Crush" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "bilberry-crush" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Bilberry Crush" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Alp Bilberry" 3
+    servings 2
+}
+
+item "Boiled Byre Spinach" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Boiled Byre Spinach" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Boiled Byre Spinach" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "boiled-byre-spinach" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Byre Spinach" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Byre Spinach" 2
+    ingredient "Salt" 1
+    step "boil"
+    servings 2
+}
+
+item "Roast Parasol Cap" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Parasol Cap" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Parasol Cap" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "roast-parasol-cap" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Roast Parasol Cap" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Meadow Parasol" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Roast Cellar Beet" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Roast Cellar Beet" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Roast Cellar Beet" {
+    rule "fills-more" amount=2
+}
+
+recipe "roast-cellar-beet" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Roast Cellar Beet" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cellar Beet" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rind Bloom Relish" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rind Bloom Relish" {
+    savour "dairy"
+    price 18
+}
+
+fare-rule "Rind Bloom Relish" {
+    rule "eases-homesick"
+}
+
+recipe "rind-bloom-relish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rind Bloom Relish" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rind Bloom" 2
+    ingredient "Young Wheel" 1
+    servings 2
+}
+
+item "Fourleaf Berry Jam" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fourleaf Berry Jam" {
+    savour "sweet"
+    price 18
+}
+
+recipe "fourleaf-berry-jam" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fourleaf Berry Jam" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fourleaf Berry" 3
+    servings 2
+}
+
+item "Mercury Greens" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Mercury Greens" {
+    savour "greens"
+    price 18
+}
+
+recipe "mercury-greens" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mercury Greens" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Shade Mercury" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ring Parasol Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Ring Parasol Fry" {
+    savour "greens"
+    price 18
+}
+
+recipe "ring-parasol-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ring Parasol Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ring Parasol" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Rind Rot Relish" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rind Rot Relish" {
+    savour "dairy"
+    price 18
+}
+
+recipe "rind-rot-relish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rind Rot Relish" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rind Rot" 2
+    ingredient "Young Wheel" 1
+    servings 2
+}
+
+creature-taste "Outcast Cow" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A cow with her head up will drop it to a lump of salt laid on a flat stone, and lick it down to the grain with the rest of the party in plain sight. Vinegar on a cloth held out to her sends her back to the long grass."
+}
+
+creature-taste "Dairy Bull" {
+    loves "Barley" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A bull lowers his head to a measure of barley poured on the turf and eats it with the ring swinging, rush forgotten. Pepper in the air makes him throw his head up and run at whatever is nearest."
+}
+
+creature-taste "High Goat" {
+    loves "Salt" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A goat on a ledge will let go of a shield for salt set out on a flat rock. Vinegar splashed on the stone between the goat and a fighter turns it up the cliff."
+}
+
+creature-taste "Cellar Rat" {
+    loves "Young Wheel" does="leaves-fight"
+    hates "Salt" does="driven-off"
+    note "A rat leaves the cords for a young wheel set open on the floor and eats at the cut face. Salt scattered along the line sends it back into the dark."
+}
+
+creature-taste "Barn Marten" {
+    loves "Eggs" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A marten at the edge of a fight will be drawn off by eggs set out on a beam. Pepper blown along the rank turns it back."
+}
+
+creature-taste "Cave Marten" {
+    loves "Butter" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A marten on the dark bank stops for butter on a plate set beyond the lamp and eats it with its eyes on the light. Vinegar wiped across the plate turns it back into the dark."
+}
+
+creature-taste "Den Marmot" {
+    loves "Cellar Beet" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A marmot out of the heap takes a beet cut in pieces at the burrow mouth and chews quietly with the others asleep round it. Pepper in the grass of the mouth sends the whole heap down the hole."
+}
+
+creature-taste "Alp Wolf" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "A pair will leave the party for a hare thrown down in the grass and eat it between them. Pepper blown across the grass turns the pair off the slope."
+}
+
+creature-taste "Rind Mite" {
+    loves "Cellar Wheel" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A mite on its shelf will turn from a hand to a cellar wheel cut open and laid beside it, and feed at the cut face. Vinegar wiped across its rind makes it clamp its legs under it and lie still."
+}
+
+creature-taste "Rind Gull" {
+    loves "Run Trout" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A gull on a beam drops to a trout laid on the gallery floor and tears at it where it lies. Vinegar on the planks sends it up to the rafters again."
+}
+
+creature-taste "Pool Seal" {
+    loves "Churn Char" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "The seal hauls out for a char thrown on the dry stone and eats it slowly with its flippers spread. Pepper on the stone sends it back into the pool."
+}
+
+gift-rule "Hay Flower" {
+    welcome "sociability" 0
+}
+
+gift-rule "Meadow Parasol" {
+    slight "longing" 0
+}

@@ -33,6 +33,7 @@ dwelling "The Mowings Barn House" {
     feature "kitchen"
     feature "curing-rack"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A barn at the edge of the Mowings turned into a house, with its hay doors shut up and its loft floored over, a kitchen that cooks with the borrowed heat of the day's make, a rack under the rafters for grouse and roe in juniper smoke, and a bench along the wall where the kettle's wood is split."
     drawback "The dung wall on the windward side is the household's fuel for the year, and the household watches it thin all winter."
@@ -48,6 +49,7 @@ dwelling "The Beam Hall" {
     feature "cellar"
     feature "bench"
     feature "view"
+    feature "garden"
     furnish-slots 8
     describe "The hall of the oldest household on the pass, cut back into the east Spur with its rear room its own cellar, a kitchen under a stone hood, a bench in the window that looks down both streets to the beck, and a stair of lanes at its door that the whole town comes up on the day of the coming-down."
     drawback "The household's year-old wheel is carried out of the cellar and cut at the door on the morning of the coming-down, and the first slice goes to the neighbour on the left."
