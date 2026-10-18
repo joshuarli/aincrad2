@@ -1,0 +1,449 @@
+{
+  "part": "floor-64-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "the-great-avenue",
+      "name": "The Great Avenue",
+      "floor": 64,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 75,
+      "description": "A double row of limes with a ride of white gravel between, running straight from the gate of the Lodge to the Fountainier's Tower, lit on one wall and black on the other. At its head the Guard stands in a file on the lawn where the paths to the Walks leave the ride, and past it the ride is paved for the length of a long bowshot, flags set with the nozzles of the Jet Walk, and ends in the Gate Court, a round of white gravel walled in box with the Pleached Gate across the far side of it.",
+      "connects": [
+        {
+          "to": "under-gardener-s-lodge",
+          "minutes": 20
+        },
+        {
+          "to": "fountainier-s-yard",
+          "minutes": 25
+        },
+        {
+          "to": "knot-gardeners-parterre",
+          "minutes": 40
+        },
+        {
+          "to": "the-maze",
+          "minutes": 40
+        },
+        {
+          "to": "valve-hall",
+          "minutes": 20
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "yew-guard",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "parterre-peacock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "garden-shearman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "knot-gardeners-parterre",
+      "name": "Knot-Gardener's Parterre",
+      "floor": 64,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 75,
+      "description": "A rectangle of box scrolls the size of a threshing floor, grown to a thicket the height of a man but still readable from the terrace above, since the box kept to its beds while the paths between them closed. The Briar Rose stands in the middle of it, the rills cross the beds in stone channels, and the peacocks scream at whatever crosses.",
+      "connects": [
+        {
+          "to": "the-great-avenue",
+          "minutes": 40
+        },
+        {
+          "to": "head-court",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "briar-rose",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 45
+        },
+        {
+          "monster": "parterre-peacock",
+          "count_min": 1,
+          "count_max": 3,
+          "weight": 55
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "head-court",
+      "name": "Head Court",
+      "floor": 64,
+      "kind": "ruin",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 75,
+      "description": "The paved court under the Upper Head, the greatest of the five, with flags of pale limestone black and slick where a jet has been and dry as paper where it has not. The Nymph stands in the basin at its middle, and the Dialist's Court, a round of paving cut with the hour lines of a dial and green with moss in the cuts, opens off its far side.",
+      "connects": [
+        {
+          "to": "knot-gardeners-parterre",
+          "minutes": 35
+        },
+        {
+          "to": "the-statuary",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fountain-nymph",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        },
+        {
+          "monster": "dial-keeper",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 50
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-statuary",
+      "name": "The Statuary",
+      "floor": 64,
+      "kind": "mountain",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 75,
+      "description": "Three terraces of marble figures between walls of yew, with the Walk of the Months along the foot of them, twelve gardeners at the twelve works of the year, each with one hand worn bright where children shake it. The terraces step up to the rim, and the last of them is the Belvedere, a gravel walk a cart wide along the lip with a long stone seat against the hedge and no rail where the Cascade's channel goes over.",
+      "connects": [
+        {
+          "to": "head-court",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "statue-ivy",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "garden-shearman",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "parterre-peacock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 35
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-maze",
+      "name": "The Maze",
+      "floor": 64,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 74,
+      "level_max": 75,
+      "description": "Hedges twice a man's height with a strip of roof for a sky, closing round the Fountainier's Tower for a long bowshot in every direction, the oldest box stems as thick as an arm and pale as butter. The paths are two paces wide at the shaping and one by the next year, nobody has a plan of them, and the smell of box stands in the air as in a shut room.",
+      "connects": [
+        {
+          "to": "the-great-avenue",
+          "minutes": 40
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "dead-end-weaver",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 60
+        },
+        {
+          "monster": "parterre-peacock",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "roof-garden",
+      "name": "Roof Garden",
+      "floor": 64,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 75,
+      "level_max": 75,
+      "description": "The roof garden at the top of the Fountainier's Tower: the lead-lined reservoir, planted over, a lawn of moss laid on the lead between urns of box along the parapet gone to shaggy balls. A great yew stump stands in the middle of the tank and the Green Peacock grows from it, and the stair up to the floor above begins at the far end of the lawn.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "lodge-billhook",
+      "name": "Lodge Billhook",
+      "type": "billhook",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 145100,
+      "sell_price": 48366,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "The billhook the Lodge lends with the twine on the morning of the shaping, a hooked blade of Granzam steel on a haft of Avenue Lime, ground to a sliver before it is ever thrown away."
+    },
+    {
+      "card": "weapon",
+      "id": "long-hedge-shears",
+      "name": "Long Hedge-Shears",
+      "type": "curved-sword",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 3,
+      "penetration": 120,
+      "durability": 350,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": 149100,
+      "sell_price": 49700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "A pair of blades on long arms that cut on closing, of Granzam steel with the pivot riveted in brass, made to take the top of a hedge in one stroke and used on anything that comes at the person holding them."
+    },
+    {
+      "card": "weapon",
+      "id": "steel-pruning-knife",
+      "name": "Steel Pruning Knife",
+      "type": "knife",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 352,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 153800,
+      "sell_price": 51266,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "A short curved knife of Granzam steel with a haft of box, kept on the belt of every gardener of the Lodge, that cuts a shoot clean and is whetted every dusk on the limed gravel."
+    },
+    {
+      "card": "weapon",
+      "id": "hooked-lopping-pole",
+      "name": "Hooked Lopping Pole",
+      "type": "staff",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 60,
+      "durability": 360,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 159100,
+      "sell_price": 53033,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "A pole of Avenue Lime as long as the ladder it is used from, with a steel hook and blade at the head, that reaches the top of a wall of box and pulls down what it has cut."
+    },
+    {
+      "card": "weapon",
+      "id": "rim-hedge-yew-bow",
+      "name": "Rim-Hedge Yew Bow",
+      "type": "bow",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 3,
+      "penetration": 190,
+      "durability": 372,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 163500,
+      "sell_price": 54500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "A bow cut from a billet of the yew on the rim, where the wind off the cloud has bent the grain, strung with lime bast twisted tight and waxed; it throws a long shaft down the length of an avenue."
+    },
+    {
+      "card": "weapon",
+      "id": "under-gardeners-sword",
+      "name": "Under-Gardener's Sword",
+      "type": "sword",
+      "floor": 64,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 110,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 169300,
+      "sell_price": 56433,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-smith"
+        }
+      ],
+      "flavor": "A plain sword that came up the stair from below with a traveller who left it, one of the few the Lodge keeps, in a sheath of limed hare-skin, kept bright by a household that has never had to use it."
+    },
+    {
+      "card": "weapon",
+      "id": "green-peacock-beak-shears",
+      "name": "Green Peacock's Beak Shears",
+      "type": "knife",
+      "floor": 64,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 260,
+      "durability": 372,
+      "encumbrance": 3,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 322500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "green-peacock"
+        }
+      ],
+      "flavor": "A pair of shears' blades taken whole from the beak of the hedge, the steel green with age and the pivot grown through with yew, that closes with a snap on whatever lies between the blades and takes a head of box off at a stroke."
+    },
+    {
+      "card": "armor",
+      "id": "brocade-faced-gauntlets",
+      "name": "Brocade-Faced Gauntlets",
+      "floor": 64,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "cloth",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 527300,
+      "sell_price": 175766,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-armorer"
+        }
+      ],
+      "flavor": "Gauntlets quilted in bast and faced on the back of the hand with the ends of brocade that come up three stairs from Selmburg by the weight, laced at the wrist with lime twine, that turn a thorn and a shear and make a fist stiff."
+    },
+    {
+      "card": "armor",
+      "id": "limed-hare-skin-gaiters",
+      "name": "Limed Hare-Skin Gaiters",
+      "floor": 64,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 567000,
+      "sell_price": 189000,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "lodge-armorer"
+        }
+      ],
+      "flavor": "Gaiters of hare and pheasant skin limed in a tub of Head water and smoked over box faggots, thin, pale and stiff, strapped at the knee, that a gatherer wears through the box litter and the rose beds."
+    }
+  ]
+}
