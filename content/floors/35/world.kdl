@@ -105,7 +105,7 @@ location "Tie Hall" {
     encounter-table "Tie Hall"
 }
 
-// A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar lies in the middle of the flags, brought in by the damp as much as by any hand, with a row of seedlings along its back.
+// A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in.
 location "Drip Hall" {
     kind "labyrinth"
     safe #false

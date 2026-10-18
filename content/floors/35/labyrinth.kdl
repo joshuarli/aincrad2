@@ -11,7 +11,7 @@ labyrinth "Tie Hall" {
         holds "The way on is the arch whose staple is worn bright on its inner face where cords were drawn through it; the other three are rusted dull."
     }
     level "Drip Hall" stair="floor-35-level-2-stair" difficulty=580 {
-        describe "A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar lies in the middle of the flags, brought in by the damp as much as by any hand, with a row of seedlings along its back."
+        describe "A hall like the first, its roof trunks weeping a drip that has come down through the moss of the floor above, with a cup cut in the flag under each arch to catch it and the cedar of the walls slick and dark. A fallen cedar log lies along the middle of the flags with a row of seedlings along its back, and nobody in Mishe remembers hauling it in."
         holds "The way on is the arch whose cup is stone and rings at every drop; the others are grown over with moss and are dumb."
     }
     level "Leaf Stair" stair="floor-35-level-3-stair" difficulty=620 {
