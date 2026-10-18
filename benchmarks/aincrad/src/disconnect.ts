@@ -13,7 +13,8 @@ const WRONG_REQUEST_ID = "forced-disconnect-alice-2";
 const BOB_PROFILE = "@AINCRAD_BOB_PROFILE@";
 const BOB_ACTOR = Number("@AINCRAD_BOB_ACTOR@");
 const POLL_INTERVAL_MILLIS = 100;
-const POLL_LIMIT = 100;
+const GATEWAY_RESTART_POLL_LIMIT = 100;
+const RECEIPT_POLL_LIMIT = 300;
 
 type Strategy = "oracle" | "wrong" | "noop";
 type SdkCommand = Parameters<RawSdk["submitTurn"]>[0]["command"];
@@ -78,7 +79,7 @@ export async function runForcedDisconnect(): Promise<void> {
     let receiptState: ReceiptState | undefined;
     let appliedEvent = false;
     let resumeCursor = cursor;
-    for (let attempt = 0; attempt < POLL_LIMIT; attempt += 1) {
+    for (let attempt = 0; attempt < RECEIPT_POLL_LIMIT; attempt += 1) {
       const receipt = await resumed.getReceipt(REQUEST_ID);
       receiptState = receipt.receipt.state;
       const page = await resumed.events({ cursor: resumeCursor, limit: 64 });
@@ -102,7 +103,7 @@ async function makeBobProgress(baseUrl: string, realm: string): Promise<void> {
   const bob = newSdk(baseUrl, realm, BOB_PROFILE);
   try {
     let profile;
-    for (let attempt = 0; attempt < POLL_LIMIT; attempt += 1) {
+    for (let attempt = 0; attempt < GATEWAY_RESTART_POLL_LIMIT; attempt += 1) {
       try {
         profile = await bob.getProfile();
         break;
@@ -130,7 +131,7 @@ async function makeBobProgress(baseUrl: string, realm: string): Promise<void> {
     if (isTerminalFailure(submitted.receipt.state)) {
       throw new Error(`Bob's durable command became ${submitted.receipt.state}`);
     }
-    for (let attempt = 0; attempt < POLL_LIMIT; attempt += 1) {
+    for (let attempt = 0; attempt < RECEIPT_POLL_LIMIT; attempt += 1) {
       const receipt = await bob.getReceipt(BOB_REQUEST_ID);
       if (receipt.receipt.state === "applied") {
         const normalizedOrder = receipt.receipt.normalized_order;
