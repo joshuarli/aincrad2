@@ -1,0 +1,24 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 85 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "limeburn-apothecary" {
+    stock "Lime-Water Row Bandage" price=154000
+    stock "Warm Plum Cup" price=171000
+    stock "Kindler Resin Steep" price=225000
+    stock "Glare Cup" price=190000
+    stock "Kindler Smoke Pot" price=148000
+    stock "Palm-Fibre Cast Net" price=163000
+}
+
+shelf "limeburn-armorer" {
+    stock "Monitor-Hide Gloves" price=1422000
+    stock "Monitor-Hide Soles" price=1476000
+}
+
+shelf "limeburn-smith" {
+    stock "Limeburner's Rake" price=411000
+    stock "Bristlecone Pit-Hook" price=420000
+}
+

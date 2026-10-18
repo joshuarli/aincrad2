@@ -1,0 +1,172 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim and the middle of the floor, white coral rock eaten by drip and salt into knife-edged fins and mushroom-capped pillars, waist-high and set so close that a person goes through them by the lanes the tortoises have worn. The Teeth saw along the lip, the Turf grows in the wet bands between the fins, and at the near end the ground runs down to the lip of the Cut Pits above Limeburn.
+location "The Blades" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Blades"
+}
+
+// A belt of blade rock a long bowshot across between the two ends of the Flat, with the tortoises' Road worn a shell wide and a hand deep through it as the only footing, and at its mouth the Graze, a ring of cropped bare rock. Beyond it lie the Brine End, the Old Pits green and still under a skin of weed, the Troughs rimmed with salt, and the foot of the Blowhole.
+location "The Neck" {
+    kind "field"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Neck"
+}
+
+// The round room at the top of the Blowhole where the pillar meets the roof, with the pillar's shaft open in its floor, a well of black that goes down to the lens. Every heave sends a cold wet breath up it, and a fine salt rain falls in the room; a square well cut in the pale stone of the roof leads on up.
+location "The Wellhead" {
+    kind "boss"
+    safe #false
+    level-min 93
+    level-max 93
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The lowest level of the Blowhole, a round hall hollowed by the lens with six arches off it, each opening on a dry chamber of white reef rock scoured by the heaves. The pillar breathes in the dark overhead, and the floor is wet and gritty with salt.
+location "The Blowhole Foot" {
+    kind "labyrinth"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Blowhole Foot"
+}
+
+// The second level, a flight up the stack's side between windows eaten through the coral, with a ledge at every window and the wind driving the spray in over them. The walls of the ledges are rimed white with the salt of it.
+location "The Spray Ledges" {
+    kind "labyrinth"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Spray Ledges"
+}
+
+// The top of the pillar, where the coral gives over to the pale stone of the roof, dry, and every flue off it is furred with a white dust that nothing has walked. The Blowhole's thud dies in the stone here and the steps of a party come back loud.
+location "The Dust Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 92
+    level-max 93
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "The Dust Stair"
+}
+
+edge "floor-85-route-0" {
+    from "Limeburn"
+    to "The Blades"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-route-1" {
+    from "The Blades"
+    to "The Neck"
+    minutes 40
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-labyrinth-door" {
+    from "The Blowhole Foot"
+    to "The Neck"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-85-level-1-stair" {
+    from "The Blowhole Foot"
+    to "The Spray Ledges"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-85-level-2-stair" {
+    from "The Spray Ledges"
+    to "The Dust Stair"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-85-level-3-stair" {
+    from "The Dust Stair"
+    to "The Wellhead"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Blades" {
+    group "Reef Tropicbird" count=2 weight=30
+    group "Turf Beetle" count=2 weight=12
+    group "Turf Beetle" count=3 weight=8
+    group "Turf Beetle" count=4 weight=4
+    group "Blade Snail" count=3 weight=13
+    group "Blade Snail" count=4 weight=6
+    group "Coconut Crab" count=1 weight=25
+}
+
+encounter-table "The Neck" {
+    group "Coconut Crab" count=1 weight=30
+    group "Pit Midge" count=1 weight=16
+    group "Pit Midge" count=2 weight=8
+    group "Blade Snail" count=3 weight=13
+    group "Blade Snail" count=4 weight=6
+    group "Turf Beetle" count=2 weight=16
+    group "Turf Beetle" count=3 weight=8
+}
+
+encounter-table "The Blowhole Foot" {
+    group "Pit Midge" count=1 weight=26
+    group "Pit Midge" count=2 weight=13
+    group "Blade Snail" count=3 weight=20
+    group "Blade Snail" count=4 weight=10
+    group "Coconut Crab" count=1 weight=30
+}
+
+encounter-table "The Spray Ledges" {
+    group "Reef Tropicbird" count=2 weight=35
+    group "Blade Snail" count=3 weight=20
+    group "Blade Snail" count=4 weight=10
+    group "Turf Beetle" count=2 weight=23
+    group "Turf Beetle" count=3 weight=11
+}
+
+encounter-table "The Dust Stair" {
+    group "Coconut Crab" count=1 weight=40
+    group "Turf Beetle" count=2 weight=20
+    group "Turf Beetle" count=3 weight=10
+    group "Reef Tropicbird" count=2 weight=30
+}
+

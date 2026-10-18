@@ -1,0 +1,320 @@
+pack "world"
+
+moment "The Draw going over the Teeth" {
+    title "The Draw going over the Teeth"
+    describe "At low sun the Teeth stand along the lip in a line of white points with the cloud below them hard-lit and level, and the fog comes through the gaps between them in a hundred threads that join below into one sheet. It rolls off the rim like milk off a table and hangs a moment in the light before the cloud takes it. The castle's flank goes down into the cloud beyond."
+    location "The Blades"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Cones over the rim" {
+    title "Cones over the rim"
+    describe "On a blowing morning the wind carries dark red-brown cones in over the edge, and they land on the Teeth in a clatter, each stuck by a bead of amber resin to whatever it struck. A few roll off the coral into the Turf. Nobody on the floor has seen the tree."
+    location "The Blades"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 14 65535
+    notice 450
+    weather "wind"
+    keepsake "Kindler cone"
+}
+
+item "Kindler cone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The Teeth getting shorter" {
+    title "The Teeth getting shorter"
+    describe "A heave runs through the Teeth from the root of the floor, and a few of the white points break off at the base. The needles of rock go over the lip with a rattle that carries a long way down the flank of the castle, and the hamlet says only that the Teeth have got shorter."
+    location "The Blades"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 28 65535
+    notice 450
+    keepsake "Coral needle"
+}
+
+item "Coral needle" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The flower in the sweet pit" {
+    title "The flower in the sweet pit"
+    describe "In the wet at the foot of a pit wall under a band of the Dripline, a low rosette of narrow leaves carries a single white flower that opened with the Draw at dusk. A pit with the flower in it is sweet enough to drink. The children of Limeburn look for it before they look for anything and have no name for it."
+    location "The Neck"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 21
+    days 42 65535
+    notice 500
+    weather "fog"
+    keepsake "Pit flower"
+}
+
+item "Pit flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The held breath" {
+    title "The held breath"
+    describe "A hundred blowholes thud through the blades, none in time with another, a soft heavy blow with a long breath behind it. Then for the length of a held breath they all stop, and the silence is wide and white before the deepest heave comes back up through the soles."
+    location "The Neck"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 20
+    days 0 65535
+    notice 350
+}
+
+moment "The warmest place on the floor" {
+    title "The warmest place on the floor"
+    describe "The Spent Kiln holds the heat of its last firing for a week, and at night with the sack across the door it is the only warm place on the floor. The ledges round the wall are warm to the hand, and the Draw lies outside thigh-deep and does not come in."
+    location "Limeburn"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 21 23
+    days 14 65535
+    notice 350
+}
+
+moment "Domes in the lee" {
+    title "Domes in the lee"
+    describe "When the Draw has risen over the Flat the tortoises draw their heads in under the lee of the pillars and are domes, quiet as rocks. A person can walk the lane between them by lantern and hear nothing but the breath of the Breathers, louder for the quiet."
+    location "The Blades"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 22
+    days 28 65535
+    notice 350
+}
+
+moment "A ring of broken coral" {
+    title "A ring of broken coral"
+    describe "At the north end of the Teeth stands a ring of broken blade laid in courses with the cut edges turned out, two strides across and as high as a standing person's waist, with a gap a person crawls through facing the Flat. Inside lies a slab of reef rock the length of a person, a hand high and worn glossy. A broken tooth in the wall is mended with blade from the Breathers."
+    location "The Blades"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 18
+    days 42 65535
+    notice 350
+}
+
+moment "Standing aside for a dome" {
+    title "Standing aside for a dome"
+    describe "A tortoise comes along a lane between the pillars at its own pace and takes no notice of the person in front of it. The person steps into a gap between the fins and waits with his back to the blade, and the dome goes by with the grey lichen of its shell at the height of his shoulder."
+    location "The Blades"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 7 17
+    days 0 65535
+    notice 400
+}
+
+moment "The rope on the lip" {
+    title "The rope on the lip"
+    describe "Every lip of the Cut Pits has its rope and its mark: a loop of plaited hair on a peg of lee bush, with a notch cut in the peg for the household. A woman checks hers before she goes down to the water, runs the rope through her hands to the last turn and sets her foot on the first shelf."
+    location "Limeburn"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 9
+    days 14 65535
+    notice 400
+}
+
+moment "Gloves first" {
+    title "Gloves first"
+    describe "A stranger is told at the arch to buy gloves before anything else, and goes straight to the Bowl Bench with the Col still in his hand. The first thing he is shown is a pair of monitor-hide gauntlets cut long at the wrist."
+    location "Limeburn"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 28 65535
+    notice 400
+}
+
+moment "A dome hauled in on a sledge" {
+    title "A dome hauled in on a sledge"
+    describe "A dead tortoise found on the Turf has been reported at the Slaking Yard, and the household next in turn hauls it in on a sledge of bristlecone, six of them on the rope with their heads down. The dome is to be a roof, and the house it covers will have a cap older than its walls."
+    location "Limeburn"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 42 65535
+    notice 400
+}
+
+moment "The herd at the Edge" {
+    title "The herd at the Edge"
+    describe "At the end of the day the herd comes in from the Turf and grazes the sweet grass along the lip nose to tail, a dozen domes in a row, each a pace behind the last. The line creeps along the Teeth all evening, and the lit side of every dome goes gold and then grey. They give way to a person at a pace and no faster."
+    location "The Blades"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "The yearling on the landing" {
+    title "The yearling on the landing"
+    describe "A yearling tortoise no bigger than a pail has followed the smell of wet air up the Fog Stair again and sits in the arch of the first row, breathing the lichen of the draught. The children of Limeburn have carried it back down in their arms three times this month and say it knows the way."
+    location "Limeburn"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 14 65535
+    notice 400
+}
+
+moment "Stripes of green" {
+    title "Stripes of green"
+    describe "From the lip above the Turf the grass lies across the white in two sets of green stripes crossing at a slant, wet where the Dripline stands on it and dry rock between. The children say the stripes are the cracks of the roof drawn on the floor, and run along a band to see which end the water comes from."
+    location "The Blades"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 28 65535
+    notice 400
+    weather "rain"
+}
+
+moment "Noddies on the Turf" {
+    title "Noddies on the Turf"
+    describe "The small sooty terns have come to nest on the Turf in a colony, a hollow scraped in the grit to every pair, and they rise in a body when a person comes down the lane and settle again behind. A child can sit at the edge of the colony for an hour and count them."
+    location "The Blades"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 12
+    days 42 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A kiln drawn" {
+    title "A kiln drawn"
+    describe "When the three days of the fire and the three days of cooling are done the lime is drawn from the kiln mouth with a long rake, white and hot, in lumps, and carried in baskets across the yard to the slaking beds. The kiln mouth glows for an hour after."
+    location "Limeburn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 0 65535
+    notice 400
+}
+
+moment "Shell at the Bowl Bench" {
+    title "Shell at the Bowl Bench"
+    describe "A bench in the lee of the third kiln where the households cut a plate of tortoise dome into a scoop with a steel saw and polish it on a grit of crushed shell, turning it in the hand until the rings of the plate stand out. The shavings lie in a heap by the bench."
+    location "Limeburn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 14 65535
+    notice 400
+}
+
+moment "A shell set mouth-down" {
+    title "A shell set mouth-down"
+    describe "A dead tortoise's dome is lifted onto the rafters of a new house and set mouth-down as its one roof, the plates seamed with kindler resin from a pot warmed on the Yard. The household stands in the lane and watches it settle."
+    location "Limeburn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 28 65535
+    notice 400
+}
+
+moment "Lime into sacks" {
+    title "Lime into sacks"
+    describe "The slaked lime is shovelled into sacks of plain cloth and tied at the neck with hair rope, a household to a heap, and the sacks are stacked at the arch of the stair. The cloth is white to the elbow on the ones who fill it."
+    location "Limeburn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 42 65535
+    notice 400
+}
+
+moment "Rail on the kiln stone" {
+    title "Rail on the kiln stone"
+    describe "A reef rail is laid on a stone from the wall of a kiln and a split lee plum is laid over it, and the whole turned once and eaten off the stone with the fingers. The stone is warm for the rest of the evening and the children sit on the lee side of it."
+    location "Limeburn"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 0 65535
+    notice 400
+}
+
+moment "Milkfish in the wall" {
+    title "Milkfish in the wall"
+    describe "A milkfish from the Old Pits is set in a niche of the wall of the Spent Kiln, salted, and left to bake in the held heat of the last firing. It comes out at dusk with the skin split and the flesh white to the bone."
+    location "Limeburn"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 14 65535
+    notice 400
+}
+
+moment "The pot on its cord" {
+    title "The pot on its cord"
+    describe "Each household brings its dinner to the Slaking Yard in a lidded pot on a cord and lowers it into the slaking bed that is boiling, to the rim and no deeper. Pots rise and fall on the cords like buckets in a well, and the lids tick."
+    location "Limeburn"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 28 65535
+    notice 400
+}
+
+moment "Turf nuts split in the fire" {
+    title "Turf nuts split in the fire"
+    describe "A handful of turf nuts is thrown on a kiln stone and rolled with a stick until the skins split, and eaten out of the hand with a pinch of salt. The children dig them from the wettest strips of the Turf and bring them in by the pocket."
+    location "Limeburn"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 21
+    days 42 65535
+    notice 400
+    weather "overcast"
+}

@@ -1,0 +1,261 @@
+pack "world"
+
+item "Pit Milkfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 20700
+    sell-price 20700
+}
+
+fish "Pit Milkfish" {
+}
+
+item "Pit Molly" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 21800
+    sell-price 21800
+}
+
+fish "Pit Molly" {
+}
+
+item "Trough Lungfish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 24100
+    sell-price 24100
+}
+
+fish "Trough Lungfish" {
+}
+
+item "Brine Cusk" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 25000
+    sell-price 25000
+}
+
+fish "Brine Cusk" {
+}
+
+item "The Black Milkfish" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2541000
+    sell-price 2541000
+}
+
+fish "The Black Milkfish" {
+    named #true
+    strength 950
+    lore "Said to lie in the deepest of the Old Pits, black as the water and as long as a leg, older than the kilns and in the first pit the burners cut; nobody has landed it."
+}
+
+item "The Crown Cusk" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 2541000
+    sell-price 2541000
+}
+
+fish "The Crown Cusk" {
+    named #true
+    strength 950
+    lore "Said to be thrown up the Blowhole on the biggest heave and found alive on the Dust Stair, and put back by whoever found it; nobody has landed it."
+}
+
+water "The Old Pits" {
+    location "The Neck"
+    describe "The first cuttings of the burners at the Brine End, gone down into the lens and deep, green and still under a skin of weed, fished from the lip with a line and a hook of shell in the cool of the morning. The milkfish grazes the weed on the walls and the molly holds under the shadow of the lip."
+    stock-per-day 90
+    named-fish "The Black Milkfish"
+    catch "Pit Milkfish" weight=520 min-proficiency=0
+    catch "Pit Molly" weight=479 min-proficiency=400
+    catch "The Black Milkfish" weight=1 min-proficiency=950 from-hour=5 to-hour=9 weather="overcast" bait="Pit Weed Bait"
+}
+
+water "The Troughs" {
+    location "The Neck"
+    describe "The chain of eight basins in the low edge of the Flat, rimmed with white and crusted with salt, fished with a cloth held in the water in the one week the lens fills them sweet. The lungfish comes up out of the dried mud when they fill, arm-long and pale."
+    stock-per-day 40
+    catch "Trough Lungfish" weight=1000 min-proficiency=300
+}
+
+water "The Under-Flat" {
+    location "The Neck"
+    describe "The hall of open water under the Flat, dark, warm and clear, with the lens lying flat as a floor, fished from the ledge at the foot of the rope with a line and a lamp. The cusk is a pale thing of the lens that comes up to the light."
+    stock-per-day 70
+    named-fish "The Crown Cusk"
+    catch "Brine Cusk" weight=999 min-proficiency=500
+    catch "The Crown Cusk" weight=1 min-proficiency=950 from-hour=19 to-hour=4 bait="Flat Shrimp Bait"
+}
+
+battle {
+    cue "black-milkfish-mouths-the-weed-bait"
+    status "work-the-black-milkfish-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-black-milkfish-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="black-milkfish-mouths-the-weed-bait" specificity=1
+        telegraph at=12 cue="black-milkfish-mouths-the-weed-bait" specificity=2
+        telegraph at=24 cue="black-milkfish-mouths-the-weed-bait" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-black-milkfish-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "black-milkfish-turns-along-the-deep-wall"
+    status "work-the-black-milkfish-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-black-milkfish-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="black-milkfish-turns-along-the-deep-wall" specificity=1
+        telegraph at=12 cue="black-milkfish-turns-along-the-deep-wall" specificity=2
+        telegraph at=24 cue="black-milkfish-turns-along-the-deep-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-black-milkfish-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "black-milkfish-breaks-the-green-skin"
+    status "work-the-black-milkfish-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-black-milkfish-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="black-milkfish-breaks-the-green-skin" specificity=1
+        telegraph at=12 cue="black-milkfish-breaks-the-green-skin" specificity=2
+        telegraph at=24 cue="black-milkfish-breaks-the-green-skin" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-black-milkfish-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-black-milkfish" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-black-milkfish-phase-1"
+        ability "work-the-black-milkfish-phase-2"
+        ability "work-the-black-milkfish-phase-3"
+    }
+    work-bout "work-the-black-milkfish" kind="line" title="The Black Milkfish" worker="work-worker" challenge="work-the-black-milkfish" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Black Milkfish" {
+        grades 30 50 70 90
+        phase "the milkfish mouthing the weed bait at the foot of the wall" ability="work-the-black-milkfish-phase-1" response="work-give-line" cue="black-milkfish-mouths-the-weed-bait" mishap="work-the-black-milkfish-line-fouled"
+        phase "the milkfish turning along the deepest wall of the pit" ability="work-the-black-milkfish-phase-2" response="work-turn-the-fish" cue="black-milkfish-turns-along-the-deep-wall" mishap="work-the-black-milkfish-line-snagged"
+        phase "the black flank breaking the skin of weed" ability="work-the-black-milkfish-phase-3" response="work-strike" cue="black-milkfish-breaks-the-green-skin" mishap="work-the-black-milkfish-hook-slipped"
+    }
+
+    cue "crown-cusk-lifts-to-the-flat-shrimp"
+    status "work-the-crown-cusk-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crown-cusk-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crown-cusk-lifts-to-the-flat-shrimp" specificity=1
+        telegraph at=12 cue="crown-cusk-lifts-to-the-flat-shrimp" specificity=2
+        telegraph at=24 cue="crown-cusk-lifts-to-the-flat-shrimp" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crown-cusk-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "crown-cusk-turns-under-the-ledge"
+    status "work-the-crown-cusk-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crown-cusk-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crown-cusk-turns-under-the-ledge" specificity=1
+        telegraph at=12 cue="crown-cusk-turns-under-the-ledge" specificity=2
+        telegraph at=24 cue="crown-cusk-turns-under-the-ledge" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crown-cusk-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    cue "crown-cusk-breaks-the-flat-water"
+    status "work-the-crown-cusk-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-crown-cusk-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="crown-cusk-breaks-the-flat-water" specificity=1
+        telegraph at=12 cue="crown-cusk-breaks-the-flat-water" specificity=2
+        telegraph at=24 cue="crown-cusk-breaks-the-flat-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-crown-cusk-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+
+    species "work-the-crown-cusk" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-crown-cusk-phase-1"
+        ability "work-the-crown-cusk-phase-2"
+        ability "work-the-crown-cusk-phase-3"
+    }
+    work-bout "work-the-crown-cusk" kind="line" title="The Crown Cusk" worker="work-worker" challenge="work-the-crown-cusk" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Crown Cusk" {
+        grades 30 50 70 90
+        phase "the cusk lifting out of the dark to the shrimp at the lamp" ability="work-the-crown-cusk-phase-1" response="work-give-line" cue="crown-cusk-lifts-to-the-flat-shrimp" mishap="work-the-crown-cusk-line-fouled"
+        phase "the cusk turning under the ledge as the water rises up the wall" ability="work-the-crown-cusk-phase-2" response="work-turn-the-fish" cue="crown-cusk-turns-under-the-ledge" mishap="work-the-crown-cusk-line-snagged"
+        phase "the pale crown breaking the flat water as the Blowhole thuds" ability="work-the-crown-cusk-phase-3" response="work-strike" cue="crown-cusk-breaks-the-flat-water" mishap="work-the-crown-cusk-hook-slipped"
+    }
+}

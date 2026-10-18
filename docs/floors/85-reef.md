@@ -420,6 +420,38 @@ built it. The slab was worn glossy afterwards, by the children.
   the tortoise game, which the sketch says it is: nobody on 85 takes a living one, and the herd and the dead shells are
   what the hamlet lives beside. It places the households as five out of Barkam on 75, which the sketch leaves open, and has
   the yearlings go down the Fog Stair, which the tower of 84 meets as a tortoise on a landing.
+- **What the content departs on.**
+  - *Creatures.* The stratum's volume asks five ordinary creatures and the book gives two. The Blade Snail, the Turf Beetle
+    and the Pit Midge are added from the food web, as fights over ground the book already has: a bed of spirals that never
+    begins (`unafraid`), a knot of beetles on the dung (`mob`) and a cloud over the pit weed (`lurk`). The Reef Rail and the
+    Reef Noddy stay game and are not written as creatures. The Blade Snail keeps the book's size, a fingertip, and is met in
+    beds of three or four.
+  - *Zones.* The volume allows two open zones and the boss room, so the Teeth, the Blades, the Turf, the Edge and the
+    Counting Ring are one zone, The Blades (broken ground), and the Graze, the Neck and the Brine End with its Old Pits,
+    Troughs and the foot of the Blowhole are another, The Neck, which holds the Old Grazer. The Cut Pits are the lip of The
+    Blades above Limeburn. The Shell Field is a hidden room of The Blades and the Under-Flat a hidden room and a water of
+    The Neck. The boss room is The Wellhead, and the tower's levels are The Blowhole Foot, The Spray Ledges and The Dust
+    Stair, because the book's The Foot and The Ledges are names of floors 55, 57 and 69.
+  - *Bosses.* The engine moves the Old Grazer and the Elder Crab by their vitality, not by a broken part. The Old Grazer's
+    hind legs, when broken, give up the plate and take no move away (`disables` is empty on this floor), so the book's
+    sliding back is not made. The Elder Crab swaps hands in a third phase below three tenths of his vitality, not when the
+    great claw is hurt; the broken foreleg gives up the claw. The Old Grazer's second phase brings three Turf Beetles from
+    the dung of the Graze, and the Elder Crab's third two Pit Midges carried up the shaft; the book names neither. The
+    false stories are the look-alike moves the book describes: the righting roll of the Old Grazer looks like his lean until
+    the neck is planted, and the small claw's pinch looks like the swapped crack until the claws trade places.
+  - *The Coconut Crab.* The great claw pins the leg and the next blow bleeds; the engine has no pull, so the dragging down
+    the ramp is the move's description and not an effect. A kindler thrown beyond the rim is a taste (`creature-taste`), the
+    crab stops to eat Kindler Seed, and does not follow it out.
+  - *Water and game.* The compiler cannot say a water's dry months or a game's nesting weeks: the Troughs are fished all
+    year with a smaller stock, the Reef Noddy is in The Blades in spring and summer, and the Reef Rail all year. The Black
+    Milkfish and the Crown Cusk are fished with the Amber-Line Rod, made from a key found in the Dust Stair.
+  - *Gear and shop.* The shop armor of a floor is for the arms or the legs, so the Bowl Bench sells gloves and soles of
+    monitor hide; the slit goggles are made, not sold. The shell target is the Dome-Plate Round, a shield, and not a weapon.
+    The cone-sling is made, from the book of the bench, and not sold. The
+    tempering keys are the Old Grazer's plate, the Elder Crab's claw and a Coconut Crab's claw tip.
+  - *The larder.* The Lee Plum is a forage and a garden crop with the Blade Plum as the stray among the plums; the Blade
+    Plum is the poisonous double the Lee Plum's find can mistake. The Coconut Crab Meat is cooked through, and the Kindler
+    Seed is gathered and not sown.
 - **Against the spine.** None. The seep of the grikes of 86 comes through the roof and rises brackish in the pits, the pits
   give it back as vapour that goes over the rim as fog, the cones fall at the rim and the coral shards go over it, the
   tower shows dark wood, white dust and a silence, the sound is the surf in the blowholes, the edge is the Teeth at low

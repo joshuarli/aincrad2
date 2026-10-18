@@ -1,0 +1,82 @@
+// Imported from content cards.
+// Pit Midge. A grey cloud of small biting flies that breeds in the green film on the walls of the Old Pits and hangs over the warm brackish water. It is thin and loud and smells of salt weed.
+
+world {
+    monster "Pit Midge" {
+        level 92
+        col-min 676500
+        col-max 692000
+        drop "Midge Pit-Film" chance=600 quantity=1
+        drop "Midge Weed-Bead" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "pit-midge-weed-film-lifting-off-the-wall"
+    cue "pit-midge-cloud-rising-off-the-weed"
+    cue "pit-midge-cloud-narrowing-on-one-face"
+
+    // The film on the pit wall lifts into a cloud that closes over everyone at the lip and bites at the eyes.
+    ability "pit-midge-cloud-over-the-lip" tags="melee area pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1100 accuracy=2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=60
+            }
+        }
+        telegraph at=0 cue="pit-midge-weed-film-lifting-off-the-wall" specificity=1
+        telegraph at=12 cue="pit-midge-cloud-rising-off-the-weed" specificity=3
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // The cloud draws in on one face and bites until the lids swell.
+    ability "pit-midge-bite-at-the-eyes" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=24
+            }
+        }
+        telegraph at=0 cue="pit-midge-weed-film-lifting-off-the-wall" specificity=1
+        telegraph at=8 cue="pit-midge-cloud-narrowing-on-one-face" specificity=2
+        interrupt by="stagger"
+        cooldown 90
+    }
+
+    equipment "pit-midge-bites" slot="natural" natural=#true {
+        weapon family="fly-bites" power=2 channel="pierce" hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "pit-midge-cloud-over-the-lip"
+        grants "pit-midge-bite-at-the-eyes"
+    }
+
+    // The film on the pit wall lifts before the cloud does, and the cloud closes over every fighter at the lip. Struck, it thins; it does not follow a party that has left the pit. A bead is taken from a broken front.
+    species "pit-midge" body="swarm" doctrine="lurk" bulk=280 tags="insect swarm swarm" mirrors-monster="Pit Midge" {
+        attribute "might" 5
+        attribute "agility" 18
+        attribute "endurance" 8
+        attribute "perception" 12
+        attribute "experience" 16
+        attribute "will" 5
+        gauges "blood" "stamina" "shock" "poise"
+        natural "pit-midge-bites"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "pit-midge-weed-film-lifting-off-the-wall" "the green film on the pit wall lifting"
+    term "cue" "pit-midge-cloud-rising-off-the-weed" "a grey cloud rising off the weed"
+    term "cue" "pit-midge-cloud-narrowing-on-one-face" "the cloud narrowing on one face"
+    term "ability" "pit-midge-cloud-over-the-lip" "cloud over the lip"
+    term "ability" "pit-midge-bite-at-the-eyes" "bite at the eyes"
+    term "equipment" "pit-midge-bites" "bites"
+    term "species" "pit-midge" "pit midge" plural="pit midges"
+}

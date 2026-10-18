@@ -1,0 +1,49 @@
+pack "world"
+
+// Imported from content cards.
+// The labyrinth of floor 85 as the chain of levels it is climbed by, and what the
+// ground of each of the floor's places is.
+
+labyrinth "The Blowhole Foot" {
+    entrance "floor-85-labyrinth-door"
+    level "The Blowhole Foot" stair="floor-85-level-1-stair" difficulty=540 barred-by="The Old Grazer" {
+        describe "The lowest level of the Blowhole, a round hall hollowed by the lens with six arches off it, each opening on a dry chamber of white reef rock scoured by the heaves. The pillar breathes in the dark overhead, and the floor is wet and gritty with salt."
+        holds "The way on is the stair in the one chamber whose wall thuds under the hand with the heave; the other five are dead."
+    }
+    level "The Spray Ledges" stair="floor-85-level-2-stair" difficulty=580 {
+        describe "The second level, a flight up the stack's side between windows eaten through the coral, with a ledge at every window and the wind driving the spray in over them. The walls of the ledges are rimed white with the salt of it."
+        holds "The way on is behind the one ledge whose wall is bare grey, where every other is rimed white."
+    }
+    level "The Dust Stair" stair="floor-85-level-3-stair" difficulty=620 {
+        describe "The top of the pillar, where the coral gives over to the pale stone of the roof, dry, and every flue off it is furred with a white dust that nothing has walked. The Blowhole's thud dies in the stone here and the steps of a party come back loud."
+        holds "The way on is up the one flue that opens upward, where kindlers lie scattered in the dust and the dust under each has gone amber."
+    }
+}
+
+ground "The Blades" {
+    is "open"
+    is "loose-footing"
+    note "The blades are broken ground: fins of white rock waist-high with a skin of loose shards that ring like crockery, nothing to stand behind but the next pillar, and the lanes the tortoises have worn the only smooth footing. The glare off the coral is white at noon, with no shadow longer than a hand."
+}
+
+ground "The Neck" {
+    is "narrow"
+    is "loose-footing"
+    note "The Road is a groove a shell wide and a hand deep, worn smooth as a stair, and off it the blades are broken ground on both sides. Past the Graze the Flat is a soft white powder over soft white rock that takes a heel and shows every track."
+}
+
+ground "The Blowhole Foot" {
+    is "dark"
+    is "narrow"
+}
+
+ground "The Spray Ledges" {
+    is "narrow"
+    is "overlooked"
+}
+
+ground "The Dust Stair" {
+    is "dark"
+    is "overlooked"
+}
+
