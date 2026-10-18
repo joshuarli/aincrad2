@@ -32,7 +32,7 @@ battle {
         cooldown 200
     }
 
-    // At the next turn the bat is back, and takes whoever the first pass left at the rear of the file.
+    // At the next turn the bat is back, and bites at whichever fighter the first pass hurt worst.
     ability "tunnel-bat-turn-bite" tags="melee skill pointed natural" {
         intent "damage" "single"
         phases startup=10 resolve=1 recovery=20
@@ -55,7 +55,7 @@ battle {
         grants "tunnel-bat-turn-bite"
     }
 
-    // The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it. Useless in the open ravine; fight it at a turn, where it can be taken from one side.
+    // The thread at a hook swings against the draught a breath before the bat arrives, because it pushes the air ahead of it.
     species "tunnel-bat" body="bat" doctrine="harry" bulk=70 tags="bat skirmisher" mirrors-monster="Tunnel Bat" {
         attribute "might" 8
         attribute "agility" 18

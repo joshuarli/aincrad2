@@ -51,7 +51,7 @@ dwelling "The Slab House" {
     feature "view"
     feature "garden"
     furnish-slots 8
-    describe "The oldest house on the shelf above the Scour, built of limestone slab a hand thick and roofed in two thicknesses of curled leaf, with a cellar cut down to the cold of the wells, a kitchen with a stone hearth and a bench in the window that looks across the fan to the mouth of the First Tunnel."
+    describe "The oldest house on the shelf above the Scour: limestone slab a hand thick, a double roof of curled leaf, a cellar cut down to the cold of the wells and a stone hearth in the kitchen. The bench in the window looks across the fan to the mouth of the First Tunnel."
     drawback "The roof is wetted from the wells every dry month, and a night on which the bucket line is forgotten ends with the household on the gravel."
 }
 
@@ -78,6 +78,6 @@ dwelling "The Basin House" {
     feature "cellar"
     feature "garden"
     furnish-slots 6
-    describe "A house of fir pole and slab on the rim of the clearing nearest the Plunge Pool, with a kitchen that draws its water from the basin in a trough of red wood, a cellar cut into the moss and a bench along the wall where the sounding poles are shod."
+    describe "A house of fir pole and slab at the rim of the clearing, a few steps from the Plunge Pool; water comes to the kitchen from the basin in a trough of red wood, the cellar is dug into the moss, and the sounding poles are shod on the bench along the wall."
     drawback "The spray reaches the doorstep on every wind and the step is green and cold from the first frost to the last."
 }

@@ -52,7 +52,7 @@ dwelling "The Waxed Wall House" {
     feature "garden"
     furnish-slots 8
     describe "The oldest house on the main street, framed in cane that has gone black with the street's smoke and walled in bark cloth waxed so many times that it takes a thumb like horn, with a cellar cut into the rock of the spur, a kitchen with an iron pan from the Roast House and a bench in the window that looks along the hand-line toward the Bridge."
-    drawback "A knock at the door is answered by every house on the street, and the walls carry it."
+    drawback "The cane has gone black with the street's smoke and leaves a grey mark on any sleeve that leans on it."
 }
 
 dwelling "The Lid Hut" {
