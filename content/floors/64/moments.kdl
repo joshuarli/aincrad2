@@ -1,0 +1,172 @@
+pack "world"
+
+moment "The flags darken" {
+    title "The flags darken"
+    describe "Down the paved length of the Great Avenue the pale flags of the Jet Walk go dark one at a time, and a breath after the paving has darkened a jet stands up out of the stone and slaps on the flags beyond it, white against the hedge. Nobody is wet who watches the flags."
+    location "The Great Avenue"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 17 19
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The sheet and the glint" {
+    title "The sheet and the glint"
+    describe "From the end of the last terrace the Cascade leaves the lip in one sheet as wide as the avenue and falls into cloud with a held rushing that fills the ear, and a very long way down something answers it with a glint of silver."
+    location "The Statuary"
+    occasion "evening"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 18 20
+    days 28 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A court gone quiet" {
+    title "A court gone quiet"
+    describe "In the dark every court has its own pitch, the slap of jets on stone that looks dry, and a gardener who knows the note on his left knows where he stands. When the jet of a court he knows stops, he stops walking and stands until it plays again."
+    location "Head Court"
+    occasion "evening"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 19 22
+    days 14 65535
+    notice 350
+}
+
+moment "Shut-room air" {
+    title "Shut-room air"
+    describe "Between hedges twice a man's height, under a strip of roof for a sky, the air does not move at all and the smell of box stands in it as in a shut room. The light has been through leaves and is the colour of the inside of a pod, and the fountains are a long way off."
+    location "The Maze"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 15
+    days 0 65535
+    notice 350
+}
+
+moment "The pair in the niche" {
+    title "The pair in the niche"
+    describe "In a niche cut in the yew wall at the head of the Statuary two figures stand in the robes of the carvers' pattern book with a crown to each, and a ring of clipped box balls and cones has grown up round their feet, the largest higher than the figures' knees. They are better made than the marble round them, and their faces are not the faces of the Months: neither is smooth, one has a line at the mouth, and one looks at the other."
+    location "The Statuary"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 0 65535
+    notice 450
+    keepsake "Clipped box cone"
+}
+
+item "Clipped box cone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Through the side wall" {
+    title "Through the side wall"
+    describe "At the end of a path that stops against a wall of box there is a place where the wall is one box thick and has been cut through before, the old stumps pale as butter and the gap grown up again to a hand's breadth of leaf, with the hedge-top of the next path showing beyond it. The rule is never to turn round in a dead end, but to go on through the side."
+    location "The Maze"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 42 65535
+    notice 450
+}
+
+moment "The peacocks go up" {
+    title "The peacocks go up"
+    describe "At dusk the peacocks of the parterres go up into the limes of the avenue to roost, screaming at the dark as they go, and the Lodge hangs its lantern at the gate. The avenue is loud with them for a while and then, bough by bough, goes quiet."
+    location "The Great Avenue"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 20
+    days 0 65535
+    notice 400
+}
+
+moment "The bright hand" {
+    title "The bright hand"
+    describe "Along the Walk of the Months the twelve gardeners stand at the twelve works of the year, each with one hand worn bright where children shake it, and a child of the Lodge stands on tiptoe before the last in the row and shakes it as one shakes a neighbour's."
+    location "The Statuary"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 16
+    days 0 65535
+    notice 400
+    weather "clear"
+}
+
+moment "A leaf in a cup" {
+    title "A leaf in a cup"
+    describe "At every bench in the Yard a flat yellow-green leaf, greasy and curled at the margin, stands in a cup of Head water, and a pipe-mender's boy who has caught the solder pot on his wrist lays one on the burn and goes back to the work. It takes the sting out."
+    location "Fountainier's Yard"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 16
+    days 0 65535
+    notice 400
+    keepsake "Greasy leaf"
+}
+
+item "Greasy leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Butter-pale box" {
+    title "Butter-pale box"
+    describe "Where a box-cutter has taken an old stem by stint the cut face is pale as butter and close as horn, the best wood on the floor, with the stroke of the billhook bright across it and a ball of red twine paid out behind along the path."
+    location "The Maze"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 56 65535
+    notice 450
+}
+
+moment "Bite the cup, spit the stone" {
+    title "Bite the cup, spit the stone"
+    describe "Along the foot of the rim hedges and in the lee of the long seat the red arils that came over the rim lie banked and crushed, small cups of clear red slime round a black seed. The slime is sweet, the only sweet the floor has that is not a pear, and every child of the Lodge is told to bite the cup, spit the stone and never crack it."
+    location "The Statuary"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 12
+    days 0 65535
+    notice 450
+    keepsake "Rimberry cup"
+}
+
+item "Rimberry cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Fruit off the warm wall" {
+    title "Fruit off the warm wall"
+    describe "On the sunny side of the Fruiterer's Walls the brick is warm to the hand in any month the flues are fired, and the pears hung on it come off the wall warm. A gatherer eats one standing, with the other hand flat on the brick."
+    location "The Great Avenue"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 17
+    days 0 65535
+    notice 400
+}

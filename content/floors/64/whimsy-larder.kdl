@@ -196,7 +196,7 @@ ingredient "Thicket Hip" {
 ingredient "Yew Aril" {
     group "fruit"
     from how="forage" id="The Statuary"
-    raw-risk "poisoning" chance=400
+    raw-risk "poisoning"
     prepare "dress"
     season "autumn"
 }

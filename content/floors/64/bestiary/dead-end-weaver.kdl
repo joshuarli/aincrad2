@@ -66,7 +66,7 @@ battle {
         }
     }
 
-    // A dead end with a web in its top corner is the Weaver's, and a clean one is only a dead end. It fights only a fighter who turns round in it; one who cuts through the side wall and goes on has not been fought. Cut the two anchor lines at the hedge-top and the web falls slack and the way out is clear. The spinneret, if the spinnerets are broken, comes away whole.
+    // A dead end with a web in its top corner is the Weaver's, and a clean one is only a dead end. The web comes down across the way out and the bite that follows leaves the fighter poisoned. Broken spinnerets may leave the spinneret whole.
     species "dead-end-weaver" body="spider" doctrine="lurk" bulk=150 tags="spider ambusher" mirrors-monster="Dead-End Weaver" {
         attribute "might" 12
         attribute "agility" 15
