@@ -1,0 +1,299 @@
+pack "world"
+
+item "Milk Char" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4400
+    sell-price 4400
+}
+
+fish "Milk Char" {
+}
+
+item "Flour Dace" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4050
+    sell-price 4050
+}
+
+fish "Flour Dace" {
+}
+
+item "Rust Grunter" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4150
+    sell-price 4150
+}
+
+fish "Rust Grunter" {
+}
+
+item "Red Minnow" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3990
+    sell-price 3990
+}
+
+fish "Red Minnow" {
+}
+
+item "Slab Catfish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 16900
+    sell-price 16900
+}
+
+fish "Slab Catfish" {
+}
+
+item "Pale Goby" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4000
+    sell-price 4000
+}
+
+fish "Pale Goby" {
+}
+
+item "Shade Perch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4350
+    sell-price 4350
+}
+
+fish "Shade Perch" {
+}
+
+item "Cold Loach" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 17100
+    sell-price 17100
+}
+
+fish "Cold Loach" {
+}
+
+item "Old Slab" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 484500
+    sell-price 484500
+}
+
+fish "Old Slab" {
+    named #true
+    strength 950
+    lore "Said in the Row to be the catfish a digger's child carried up from the Gorge Pools in a bucket to keep the pans clear, to lie under the third pan where the corner never silts, and never to have been seen since by anyone who landed it."
+}
+
+item "The Flood Char" {
+    rarity "epic"
+    kind "ingredient"
+    buy-price 484500
+    sell-price 484500
+}
+
+fish "The Flood Char" {
+    named #true
+    strength 950
+    lore "Said at the Row to be as long as a boat and to ride the red water past the pits once a year, always the same fish, and to be seen only from the ledge above the street. Nobody has landed it."
+}
+
+water "The Milk" {
+    location "Ochre Row"
+    describe "The white water, fished from the gravel upstream of Redcut with a short line and a pinch of fly. It comes over the Overfall cold enough to ache the hand, fast over cobble and egg-stone, and the char hold the eddies behind the stones while the dace graze the film on the stones that stand out of the run."
+    stock-per-day 90
+    catch "Milk Char" weight=560 min-proficiency=0
+    catch "Flour Dace" weight=440 min-proficiency=350
+}
+
+water "The Red" {
+    location "Ochre Row"
+    describe "The brick-red water below Redcut, fished from the bank at the foot of the pans with a stout line and a lump of bait on the bottom. It runs warm and thick with iron, so that only a few fish stand it: the grunter and minnow keep to the edges of the slabs, and the catfish lie under them."
+    stock-per-day 110
+    named-fish "Old Slab"
+    catch "Rust Grunter" weight=400 min-proficiency=0
+    catch "Red Minnow" weight=330 min-proficiency=0
+    catch "Slab Catfish" weight=269 min-proficiency=450
+    catch "Old Slab" weight=1 min-proficiency=950 from-hour=13 to-hour=16 weather="heat" bait="Gum Grub"
+}
+
+water "The Gorge Pools" {
+    location "Washers' Pool"
+    describe "The chain of pools below the sill, each held by a step of blue band and floored with settled mud, clearer toward the tail, fished from the shelf under the eyes of the lizard-men with a light line and a crumb of bread. The goby keep the shallows where the current brings the drowned insects, the perch lie in the deeper pool below, and the loach work the mud of the first."
+    stock-per-day 100
+    named-fish "The Flood Char"
+    catch "Pale Goby" weight=450 min-proficiency=0
+    catch "Shade Perch" weight=350 min-proficiency=350
+    catch "Cold Loach" weight=199 min-proficiency=550
+    catch "The Flood Char" weight=1 min-proficiency=950 weather="rain" bait="Beetle Pemmican Bait"
+}
+
+battle {
+    cue "old-slab-mouths-the-grub-at-the-pan-wall"
+    status "work-old-slab-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-slab-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-slab-mouths-the-grub-at-the-pan-wall" specificity=1
+        telegraph at=12 cue="old-slab-mouths-the-grub-at-the-pan-wall" specificity=2
+        telegraph at=24 cue="old-slab-mouths-the-grub-at-the-pan-wall" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-slab-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-slab-turns-under-the-third-pan-corner"
+    status "work-old-slab-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-slab-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-slab-turns-under-the-third-pan-corner" specificity=1
+        telegraph at=12 cue="old-slab-turns-under-the-third-pan-corner" specificity=2
+        telegraph at=24 cue="old-slab-turns-under-the-third-pan-corner" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-slab-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "old-slab-rolls-the-silt-up-the-sill-race"
+    status "work-old-slab-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-old-slab-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="old-slab-rolls-the-silt-up-the-sill-race" specificity=1
+        telegraph at=12 cue="old-slab-rolls-the-silt-up-the-sill-race" specificity=2
+        telegraph at=24 cue="old-slab-rolls-the-silt-up-the-sill-race" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-old-slab-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-old-slab" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-old-slab-phase-1"
+        ability "work-old-slab-phase-2"
+        ability "work-old-slab-phase-3"
+    }
+    work-bout "work-old-slab" kind="line" title="Old Slab" worker="work-worker" challenge="work-old-slab" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Slab" {
+        grades 30 50 70 90
+        phase "old slab mouthing the grub at the pan wall" ability="work-old-slab-phase-1" response="work-give-line" cue="old-slab-mouths-the-grub-at-the-pan-wall" mishap="work-old-slab-line-fouled"
+        phase "old slab turning under the corner of the third pan" ability="work-old-slab-phase-2" response="work-turn-the-fish" cue="old-slab-turns-under-the-third-pan-corner" mishap="work-old-slab-line-snagged"
+        phase "old slab rolling the silt up the sill race" ability="work-old-slab-phase-3" response="work-strike" cue="old-slab-rolls-the-silt-up-the-sill-race" mishap="work-old-slab-hook-slipped"
+    }
+
+    cue "flood-char-lifts-the-pemmican-in-the-red-water"
+    status "work-the-flood-char-line-fouled" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-flood-char-phase-1" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="flood-char-lifts-the-pemmican-in-the-red-water" specificity=1
+        telegraph at=12 cue="flood-char-lifts-the-pemmican-in-the-red-water" specificity=2
+        telegraph at=24 cue="flood-char-lifts-the-pemmican-in-the-red-water" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-give-line-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-flood-char-line-fouled"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "flood-char-runs-the-gorge-with-the-current"
+    status "work-the-flood-char-line-snagged" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-flood-char-phase-2" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="flood-char-runs-the-gorge-with-the-current" specificity=1
+        telegraph at=12 cue="flood-char-runs-the-gorge-with-the-current" specificity=2
+        telegraph at=24 cue="flood-char-runs-the-gorge-with-the-current" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-turn-the-fish-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-flood-char-line-snagged"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    cue "flood-char-shows-its-kype-at-the-sill"
+    status "work-the-flood-char-hook-slipped" tags="work-mishap" { duration 180; lasting }
+    ability "work-the-flood-char-phase-3" {
+        intent "work"
+        phases startup=30 recovery=12
+        selector "enemy" range="0"
+        telegraph at=0 cue="flood-char-shows-its-kype-at-the-sill" specificity=1
+        telegraph at=12 cue="flood-char-shows-its-kype-at-the-sill" specificity=2
+        telegraph at=24 cue="flood-char-shows-its-kype-at-the-sill" specificity=3
+        effect "drain" gauge="morale" amount=6
+        effect "if" when="has-tag(work-strike-ready)" {
+            then { effect "restore" gauge="morale" amount=10 }
+            else {
+                effect "drain" gauge="work-quality" amount=25
+                effect "drain" gauge="moisture" amount=20
+                effect "drain" gauge="morale" amount=20
+                effect "apply-status" "work-the-flood-char-hook-slipped"
+            }
+        }
+        effect "drain" gauge="heat" amount=10
+    }
+    species "work-the-flood-char" body="humanoid" doctrine="idle" tags="work-challenge" {
+        attribute "agility" 10
+        attribute "endurance" 10
+        attribute "will" 10
+        attribute "perception" 10
+        gauges "work-quality" "heat" "moisture" "patience" "morale"
+        ability "work-the-flood-char-phase-1"
+        ability "work-the-flood-char-phase-2"
+        ability "work-the-flood-char-phase-3"
+    }
+    work-bout "work-the-flood-char" kind="line" title="The Flood Char" worker="work-worker" challenge="work-the-flood-char" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Flood Char" {
+        grades 30 50 70 90
+        phase "the char lifting the pemmican in the red water" ability="work-the-flood-char-phase-1" response="work-give-line" cue="flood-char-lifts-the-pemmican-in-the-red-water" mishap="work-the-flood-char-line-fouled"
+        phase "the char running the gorge with the current" ability="work-the-flood-char-phase-2" response="work-turn-the-fish" cue="flood-char-runs-the-gorge-with-the-current" mishap="work-the-flood-char-line-snagged"
+        phase "the char showing its kype at the sill" ability="work-the-flood-char-phase-3" response="work-strike" cue="flood-char-shows-its-kype-at-the-sill" mishap="work-the-flood-char-hook-slipped"
+    }
+}

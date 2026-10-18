@@ -440,4 +440,21 @@ because the drinkers were.
   pans and the First Pool are in it) and the Ford; the Cold Floor is the ground of the first level, the Bins. The
   Wash Worm lives in the Gorge Pools zone, because the Row and the Pool are safe towns. The Moraine Urchin and
   the Silt Slug are floor 53's cards, so the tower of 52 meets its own creatures on its levels. The stair's
-  `from` is floor 51's boss room, written "The Throat Room" until floor 51's lane names it.
+  `from` is floor 51's boss room, The Throat Room.
+- **Against the built floor.** Two hidden rooms, both the book's: the Breathing Adit, a place to rest, in the Diggings,
+  and the Lid, a still bowl of water, at the Headpool. A water names one fish of legend, so Old Slab is taken in the
+  Red, which feeds the Row's pans, and The Flood Char in the Gorge Pools, where the red water ends its run; the Milk
+  has none. The Milk and the Red are fished from Ochre Row, the Gorge Pools from Washers' Pool, and the water shares
+  its name with the zone. The hours, weather and baits of the two are ours: Old Slab takes gum grub in the heat
+  between hours 13 and 16 and The Flood Char takes beetle pemmican bait in rain. The Hummock Hare is stalked in the
+  Diggings with no hours, and the Band Pigeon (hours 17 to 20) and the Ridge Hopper (hours 4 to 8) at the Gorge
+  Pools, since a game takes one span of the day. Band sorrel is found on the ground of the Bins, where the book
+  puts the dew. The cards do not carry what the book says of the lizard-men's pace by the hour, of the smearer
+  daubing a neighbour's cut and sleeve, or of a blow into a chiton's seam taking a plate and the guard: the
+  smearer's paste goes into his own cut, the chiton's middle plate is a part that can be broken, and the codex says
+  only that. The six keys are the book's: the Chief's spearhead (a spear), the pincers with the char's kype (a pick),
+  the seam plate (a jerkin), the flight feather (the quill float rod that opens both legends) and Old Slab's barbel
+  (a salve); the rare books lie in chests of the Headpool and the Diggings and in the errand for feathers, and the
+  last in the Court of the Stamps. The three errands, the dried hopper and the pemmican bait, the Jar Tea's leaf
+  from the Pool's grocer and Slab Beer as a one-day batch of figs without a cask are ours. No moment names the day
+  of the rain; the hands above the Weep are shown as they are, with nothing said of whose they were.
