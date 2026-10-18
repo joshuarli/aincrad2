@@ -27,6 +27,7 @@ miniz_oxide.workspace = true
 # this crate; a cycle through dev-dependencies is allowed and shares only the pack type.
 [dev-dependencies]
 a2-cardinal.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

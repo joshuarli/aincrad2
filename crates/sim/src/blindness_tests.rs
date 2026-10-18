@@ -2,7 +2,7 @@
 //! changes something one named person has no way to know and requires that person's observation
 //! and decision to stay exactly as they were, at every wake, through both views of the world.
 use a2_base::ids::*;
-use a2_protocol::{Bundle,Good};
+use a2_protocol::{Bundle,Good,Turn};
 use crate::{Controller,World};
 
 /// Runs `original` and `mutated` side by side while `observer` wakes `wakes` times, and requires
@@ -50,6 +50,80 @@ fn town_world()->World {
     std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
     for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
     world
+}
+
+#[derive(serde::Deserialize)]
+struct HiddenTruth {
+    route_to:LocationId,
+    monster:MonsterId,
+    rumor_value:i32,
+}
+
+#[derive(serde::Deserialize)]
+struct PairedHiddenFixture {
+    protocol:u32,
+    save_format:u32,
+    actor:PlayerId,
+    hidden_truths:[HiddenTruth;2],
+    pre_action:Turn,
+    observation:a2_protocol::Observation,
+}
+
+#[test]
+fn paired_hidden_worlds_preserve_observation_and_decision_after_restore() {
+    use a2_content::{EdgeDef,EncounterGroupDef,EncounterTableDef,LocationKind};
+    let fixture:PairedHiddenFixture=serde_json::from_str(include_str!("../../../tests/conformance/paired-hidden-worlds-v43.json")).unwrap();
+    assert_eq!((fixture.protocol,fixture.save_format),(43,77));
+    let make_world=|route_offset:usize,rumor:i32| {
+        let base=town_world();
+        let town=base.players[0].body.location;
+        let mut content=(*base.content).clone();
+        let table_base=content.encounter_tables.len();
+        let location_base=content.locations.len();
+        let location_ids=[LocationId(u16::try_from(location_base).unwrap()),LocationId(u16::try_from(location_base+1).unwrap())];
+        for (offset,(id,name)) in location_ids.into_iter().zip(["Hidden Hollow","Hidden Den"]).enumerate() {
+            let mut location=content.locations[1].clone();
+            location.id=id;location.name=name.into();location.kind=LocationKind::Field;location.safe=false;location.hidden=true;location.encounter_table=Some(EncounterTableId(u16::try_from(table_base+offset).unwrap()));
+            content.locations.push(location);
+        }
+        let route=location_ids[route_offset];
+        let edge_id=EdgeId(u16::try_from(content.edges.len()).unwrap());
+        content.edges.push(EdgeDef {id:edge_id,from:town,to:route,minutes:40,hidden:true,encounter_rate:0,difficulty:0,opens:Default::default()});
+        let monsters=[content.monsters[0].id,content.monsters[1].id];
+        content.encounter_tables.extend([
+            EncounterTableDef {id:EncounterTableId(u16::try_from(table_base).unwrap()),name:"Hollow".into(),groups:vec![EncounterGroupDef {monster:monsters[0],count:1,weight:1}]},
+            EncounterTableDef {id:EncounterTableId(u16::try_from(table_base+1).unwrap()),name:"Den".into(),groups:vec![EncounterGroupDef {monster:monsters[1],count:1,weight:1}]},
+        ]);
+        content.resolve_runtime().unwrap();
+        let mut world=World::new_shared(std::sync::Arc::new(content),base.battle.clone(),71);
+        for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
+        let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
+        world.players[1].beliefs=vec![crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:0,b:0},value:rumor,confidence:a2_base::Permille::ONE,source:crate::state::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false}];
+        world
+    };
+    let worlds=[make_world(0,700),make_world(1,-700)];
+    let observer=fixture.actor;
+    let expected_truths=fixture.hidden_truths;
+    for (world,truth) in worlds.iter().zip(expected_truths.iter()) {
+        let edge=world.content.edges.last().unwrap();
+        assert!(edge.hidden);
+        assert_eq!(edge.to,truth.route_to);
+        let table=world.content.locations[edge.to.index()].encounter_table.unwrap();
+        assert_eq!(world.content.encounter_tables[table.index()].groups[0].monster,truth.monster);
+        assert_eq!(world.players[1].beliefs[0].value,truth.rumor_value);
+    }
+    let mut expected=fixture.observation;
+    expected.protocol=a2_protocol::PROTOCOL_VERSION;
+    let observation=worlds[0].observe(observer);
+    assert_eq!(observation,worlds[1].observe(observer));
+    assert_eq!(observation,expected);
+    let action=crate::agent::decide(&observation,&worlds[0].content);
+    assert_eq!(action,fixture.pre_action);
+    assert_eq!(action,crate::agent::decide(&worlds[1].observe(observer),&worlds[1].content));
+    for world in &worlds {
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(expected,restored.observe(observer));
+    }
 }
 
 /// Everyone is in the same town, so nobody's sight of anyone changes with who lifted.

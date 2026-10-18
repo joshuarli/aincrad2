@@ -1,0 +1,1505 @@
+{
+  "protocol": 43,
+  "session_format": 2,
+  "save_format": 77,
+  "seed": 51,
+  "actor": 0,
+  "inputs": [
+    {
+      "after": 0,
+      "at": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "input": {
+        "take-control": {
+          "actor": 0,
+          "generation": 1
+        }
+      },
+      "order": 1
+    },
+    {
+      "after": 1,
+      "at": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "input": {
+        "act": {
+          "actor": 0,
+          "generation": 1,
+          "opportunity": 1,
+          "turn": {
+            "action": {
+              "wait": {
+                "minutes": 30
+              }
+            },
+            "acts": []
+          }
+        }
+      },
+      "order": 2
+    }
+  ],
+  "outcomes": [
+    {
+      "at": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "order": 1,
+      "result": {
+        "ok": null
+      },
+      "stage": "applied"
+    },
+    {
+      "at": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "order": 2,
+      "result": {
+        "ok": null
+      },
+      "stage": "scheduled"
+    },
+    {
+      "at": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "order": 2,
+      "result": {
+        "ok": {
+          "act_failures": [],
+          "action_failure": null
+        }
+      },
+      "stage": "applied"
+    }
+  ],
+  "final_observation": {
+    "battle": null,
+    "beliefs": [
+      {
+        "confidence": 980,
+        "evidence": {
+          "known_origin": {
+            "actor": 0,
+            "at": 0
+          },
+          "observed_at": 0,
+          "observed_remainder": 0,
+          "prior_receipts": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "received": null,
+          "repetitions": 1,
+          "support": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "fact": {
+          "a": 0,
+          "b": 0,
+          "kind": 5
+        },
+        "hops": 0,
+        "last_confirmed": 0,
+        "learned": 0,
+        "retained_confidence": 980,
+        "source": "observed",
+        "value": 400
+      },
+      {
+        "confidence": 998,
+        "evidence": {
+          "known_origin": {
+            "actor": 0,
+            "at": 0
+          },
+          "observed_at": 0,
+          "observed_remainder": 0,
+          "prior_receipts": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "received": null,
+          "repetitions": 1,
+          "support": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "fact": {
+          "a": 0,
+          "b": 0,
+          "kind": 14
+        },
+        "hops": 0,
+        "last_confirmed": 0,
+        "learned": 0,
+        "retained_confidence": 998,
+        "source": "observed",
+        "value": 0
+      },
+      {
+        "confidence": 998,
+        "evidence": {
+          "known_origin": {
+            "actor": 0,
+            "at": 0
+          },
+          "observed_at": 0,
+          "observed_remainder": 0,
+          "prior_receipts": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "received": null,
+          "repetitions": 1,
+          "support": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "fact": {
+          "a": 1,
+          "b": 0,
+          "kind": 14
+        },
+        "hops": 0,
+        "last_confirmed": 0,
+        "learned": 0,
+        "retained_confidence": 998,
+        "source": "observed",
+        "value": 1
+      },
+      {
+        "confidence": 990,
+        "evidence": {
+          "known_origin": {
+            "actor": 0,
+            "at": 0
+          },
+          "observed_at": 0,
+          "observed_remainder": 0,
+          "prior_receipts": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "received": null,
+          "repetitions": 0,
+          "support": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "fact": {
+          "a": 0,
+          "b": 2,
+          "kind": 17
+        },
+        "hops": 0,
+        "last_confirmed": 0,
+        "learned": 0,
+        "retained_confidence": 990,
+        "source": "observed",
+        "value": 50
+      },
+      {
+        "confidence": 985,
+        "evidence": {
+          "known_origin": {
+            "actor": 0,
+            "at": 0
+          },
+          "observed_at": 0,
+          "observed_remainder": 0,
+          "prior_receipts": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "received": null,
+          "repetitions": 0,
+          "support": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "fact": {
+          "a": 0,
+          "b": 0,
+          "kind": 23
+        },
+        "hops": 0,
+        "last_confirmed": 0,
+        "learned": 0,
+        "retained_confidence": 985,
+        "source": "observed",
+        "value": 0
+      }
+    ],
+    "commitments": [],
+    "failures": [],
+    "here": {
+      "barred": [
+        {
+          "by": 0,
+          "to": 10
+        },
+        {
+          "by": 1,
+          "to": 22
+        },
+        {
+          "by": 3,
+          "to": 34
+        },
+        {
+          "by": 5,
+          "to": 46
+        },
+        {
+          "by": 7,
+          "to": 58
+        },
+        {
+          "by": 9,
+          "to": 70
+        },
+        {
+          "by": 11,
+          "to": 82
+        },
+        {
+          "by": 13,
+          "to": 94
+        },
+        {
+          "by": 15,
+          "to": 106
+        }
+      ],
+      "crime": {
+        "accused": [],
+        "attempted_today": false,
+        "postings": [],
+        "thefts": [
+          {
+            "good": {
+              "item": {
+                "item": 1
+              }
+            },
+            "target": {
+              "person": 1
+            }
+          },
+          {
+            "good": {
+              "item": {
+                "item": 2
+              }
+            },
+            "target": {
+              "person": 2
+            }
+          }
+        ],
+        "wanted": []
+      },
+      "inn": {
+        "fee": 10,
+        "minutes": 1050
+      },
+      "landmarks": [
+        "monument-of-life"
+      ],
+      "life": {
+        "care": {
+          "healer": {
+            "cures": [
+              60,
+              200,
+              500
+            ],
+            "quality": 3,
+            "staunch": 10,
+            "visit": 10
+          },
+          "practices": []
+        },
+        "counters": [],
+        "game": [],
+        "housing": {
+          "beds": [
+            {
+              "bed": "rough",
+              "comfort": 0,
+              "fee": 0
+            },
+            {
+              "bed": "bunk",
+              "comfort": 2,
+              "fee": 10
+            },
+            {
+              "bed": "room",
+              "comfort": 4,
+              "fee": 30
+            }
+          ],
+          "dwellings": [
+            {
+              "due": 280,
+              "dwelling": 0,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 1,
+              "weekly": 280
+            },
+            {
+              "due": 50,
+              "dwelling": 6,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 1,
+              "weekly": 50
+            },
+            {
+              "due": 30,
+              "dwelling": 7,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 24,
+              "weekly": 30
+            },
+            {
+              "due": 56,
+              "dwelling": 12,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 28,
+              "weekly": 56
+            },
+            {
+              "due": 280,
+              "dwelling": 15,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 2,
+              "weekly": 280
+            },
+            {
+              "due": 350,
+              "dwelling": 16,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 3,
+              "weekly": 350
+            },
+            {
+              "due": 210,
+              "dwelling": 17,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 3,
+              "weekly": 210
+            },
+            {
+              "due": 1600,
+              "dwelling": 18,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 5,
+              "weekly": 1600
+            },
+            {
+              "due": 1900,
+              "dwelling": 19,
+              "left": [],
+              "open": true,
+              "tenants": [],
+              "vacant": 5,
+              "weekly": 1900
+            }
+          ],
+          "estate": []
+        },
+        "leisure": {
+          "at_leisure": [],
+          "cook_off": null,
+          "feast": null,
+          "market_day": false,
+          "pastimes": [
+            {
+              "comfort": 2,
+              "fee": 25,
+              "pastime": 1
+            },
+            {
+              "comfort": 2,
+              "fee": 24,
+              "pastime": 2
+            },
+            {
+              "comfort": 2,
+              "fee": 15,
+              "pastime": 3
+            },
+            {
+              "comfort": 2,
+              "fee": 10,
+              "pastime": 6
+            },
+            {
+              "comfort": 2,
+              "fee": 5,
+              "pastime": 9
+            }
+          ],
+          "withdrawn": []
+        },
+        "market": {
+          "buy": [
+            15,
+            28,
+            8,
+            20,
+            33
+          ],
+          "sell": [
+            4,
+            7,
+            2,
+            5,
+            9
+          ]
+        },
+        "songs": [],
+        "soup_kitchens": [],
+        "stations": [
+          {
+            "fee": 10,
+            "shift": 0,
+            "station": "forge"
+          },
+          {
+            "fee": 10,
+            "shift": 0,
+            "station": "bench"
+          },
+          {
+            "fee": 10,
+            "shift": 0,
+            "station": "loom"
+          },
+          {
+            "fee": 10,
+            "shift": 0,
+            "station": "curing-rack"
+          },
+          {
+            "fee": 2,
+            "shift": 0,
+            "station": "kitchen"
+          },
+          {
+            "fee": 2,
+            "shift": 0,
+            "station": "campfire"
+          }
+        ],
+        "tavern": {
+          "barred": false,
+          "credit": 0,
+          "events": [],
+          "guild": null,
+          "keeper": null,
+          "rent": 100,
+          "rooms": 6,
+          "rooms_free": 6,
+          "standing": 400
+        },
+        "waters": [],
+        "weather": "clear"
+      },
+      "location": 0,
+      "players": [
+        {
+          "age": 16,
+          "asked_turnback": false,
+          "gender": "woman",
+          "group": null,
+          "hurt": {
+            "bleeding": false,
+            "dressing": 0,
+            "infection": 0,
+            "open": 0,
+            "unset": false
+          },
+          "level": 1,
+          "mark": "clear",
+          "missing_parts": [],
+          "nerve_band": 0,
+          "party": null,
+          "player": 1,
+          "raid": null,
+          "rank": null,
+          "spouse": null,
+          "weapon": {
+            "durability": 50,
+            "grade": 0,
+            "item": 1,
+            "kind": 45,
+            "plus": 0
+          }
+        },
+        {
+          "age": 15,
+          "asked_turnback": false,
+          "gender": "woman",
+          "group": null,
+          "hurt": {
+            "bleeding": false,
+            "dressing": 0,
+            "infection": 0,
+            "open": 0,
+            "unset": false
+          },
+          "level": 1,
+          "mark": "clear",
+          "missing_parts": [],
+          "nerve_band": 0,
+          "party": null,
+          "player": 2,
+          "raid": null,
+          "rank": null,
+          "spouse": null,
+          "weapon": {
+            "durability": 100,
+            "grade": 0,
+            "item": 2,
+            "kind": 39,
+            "plus": 0
+          }
+        }
+      ],
+      "quest_givers": [],
+      "routes": [
+        {
+          "fee": 0,
+          "minutes": 10,
+          "to": 1
+        },
+        {
+          "fee": 0,
+          "minutes": 12,
+          "to": 5
+        }
+      ],
+      "vendors": [
+        {
+          "buyback": [
+            {
+              "kind": 51,
+              "unit_price": 30
+            }
+          ],
+          "services": [
+            {
+              "repair": {
+                "fee": 20,
+                "item": 0
+              }
+            }
+          ],
+          "stock": [
+            {
+              "buy_price": 4,
+              "kind": 1603,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 7,
+              "kind": 1604,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 7,
+              "kind": 1605,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 9,
+              "kind": 1606,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 14,
+              "kind": 1607,
+              "sell_price": 3
+            },
+            {
+              "buy_price": 16,
+              "kind": 1608,
+              "sell_price": 4
+            },
+            {
+              "buy_price": 3,
+              "kind": 1610,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 11,
+              "kind": 1611,
+              "sell_price": 3
+            },
+            {
+              "buy_price": 11,
+              "kind": 1612,
+              "sell_price": 3
+            },
+            {
+              "buy_price": 37,
+              "kind": 1613,
+              "sell_price": 10
+            },
+            {
+              "buy_price": 8,
+              "kind": 97,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 169,
+              "kind": 1735,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 169,
+              "kind": 1736,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 206,
+              "kind": 1737,
+              "sell_price": 58
+            },
+            {
+              "buy_price": 141,
+              "kind": 1738,
+              "sell_price": 39
+            },
+            {
+              "buy_price": 188,
+              "kind": 1739,
+              "sell_price": 53
+            },
+            {
+              "buy_price": 56,
+              "kind": 1740,
+              "sell_price": 15
+            }
+          ],
+          "vendor": 0
+        },
+        {
+          "buyback": [
+            {
+              "kind": 51,
+              "unit_price": 30
+            }
+          ],
+          "services": [
+            {
+              "repair": {
+                "fee": 20,
+                "item": 0
+              }
+            }
+          ],
+          "stock": [
+            {
+              "buy_price": 3,
+              "kind": 1696,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 2,
+              "kind": 1697,
+              "sell_price": 0
+            },
+            {
+              "buy_price": 11,
+              "kind": 1698,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 6,
+              "kind": 1699,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 5,
+              "kind": 1700,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 5,
+              "kind": 1702,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 8,
+              "kind": 1703,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 6,
+              "kind": 1704,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 4,
+              "kind": 1705,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 4,
+              "kind": 1706,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 18,
+              "kind": 1707,
+              "sell_price": 5
+            },
+            {
+              "buy_price": 7,
+              "kind": 1708,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 5,
+              "kind": 1709,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 2,
+              "kind": 1710,
+              "sell_price": 0
+            },
+            {
+              "buy_price": 3,
+              "kind": 1711,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 11,
+              "kind": 1712,
+              "sell_price": 3
+            },
+            {
+              "buy_price": 2,
+              "kind": 26,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 3,
+              "kind": 1573,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 2,
+              "kind": 1574,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 4,
+              "kind": 1575,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 3,
+              "kind": 1576,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 7,
+              "kind": 1578,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 4,
+              "kind": 1580,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 5,
+              "kind": 1581,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 169,
+              "kind": 1735,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 169,
+              "kind": 1736,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 206,
+              "kind": 1737,
+              "sell_price": 58
+            },
+            {
+              "buy_price": 141,
+              "kind": 1738,
+              "sell_price": 39
+            },
+            {
+              "buy_price": 188,
+              "kind": 1739,
+              "sell_price": 53
+            },
+            {
+              "buy_price": 56,
+              "kind": 1740,
+              "sell_price": 15
+            }
+          ],
+          "vendor": 1
+        },
+        {
+          "buyback": [
+            {
+              "kind": 51,
+              "unit_price": 30
+            }
+          ],
+          "services": [
+            {
+              "repair": {
+                "fee": 20,
+                "item": 0
+              }
+            }
+          ],
+          "stock": [
+            {
+              "buy_price": 94,
+              "kind": 34,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 37,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 39,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 41,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 43,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 45,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 94,
+              "kind": 47,
+              "sell_price": 26
+            },
+            {
+              "buy_price": 109,
+              "kind": 49,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 109,
+              "kind": 51,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 109,
+              "kind": 53,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 109,
+              "kind": 55,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 141,
+              "kind": 57,
+              "sell_price": 39
+            },
+            {
+              "buy_price": 47,
+              "kind": 2,
+              "sell_price": 12
+            },
+            {
+              "buy_price": 56,
+              "kind": 3,
+              "sell_price": 15
+            },
+            {
+              "buy_price": 18,
+              "kind": 4,
+              "sell_price": 5
+            },
+            {
+              "buy_price": 84,
+              "kind": 5,
+              "sell_price": 23
+            },
+            {
+              "buy_price": 42,
+              "kind": 9,
+              "sell_price": 11
+            },
+            {
+              "buy_price": 18,
+              "kind": 60,
+              "sell_price": 5
+            },
+            {
+              "buy_price": 28,
+              "kind": 24,
+              "sell_price": 8
+            },
+            {
+              "buy_price": 131,
+              "kind": 25,
+              "sell_price": 37
+            },
+            {
+              "buy_price": 1,
+              "kind": 80,
+              "sell_price": 0
+            },
+            {
+              "buy_price": 188,
+              "kind": 102,
+              "sell_price": 53
+            },
+            {
+              "buy_price": 112,
+              "kind": 110,
+              "sell_price": 31
+            },
+            {
+              "buy_price": 169,
+              "kind": 1735,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 169,
+              "kind": 1736,
+              "sell_price": 47
+            },
+            {
+              "buy_price": 206,
+              "kind": 1737,
+              "sell_price": 58
+            },
+            {
+              "buy_price": 141,
+              "kind": 1738,
+              "sell_price": 39
+            },
+            {
+              "buy_price": 188,
+              "kind": 1739,
+              "sell_price": 53
+            },
+            {
+              "buy_price": 56,
+              "kind": 1740,
+              "sell_price": 15
+            }
+          ],
+          "vendor": 6
+        }
+      ]
+    },
+    "inbox": [],
+    "last_outcome": {
+      "action": {
+        "wait": {
+          "minutes": 30
+        }
+      },
+      "col": 0,
+      "damage_taken": 0,
+      "encounters_won": 0,
+      "events": [],
+      "learned": [],
+      "loot": [],
+      "minutes": 30,
+      "remedies_used": 0,
+      "xp": 0
+    },
+    "map": {
+      "places": [
+        0
+      ],
+      "ways": [
+        {
+          "from": 0,
+          "minutes": 10,
+          "open": true,
+          "to": 1
+        },
+        {
+          "from": 0,
+          "minutes": 12,
+          "open": true,
+          "to": 5
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 10
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 22
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 34
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 46
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 58
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 70
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 82
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 94
+        },
+        {
+          "from": 0,
+          "minutes": 0,
+          "open": false,
+          "to": 106
+        }
+      ]
+    },
+    "mind": {
+      "candidate_career": null,
+      "candidate_reviews": 0,
+      "career": null,
+      "career_since": 0,
+      "goals": [],
+      "intention": null,
+      "last_review_day": null,
+      "recent_shock": null,
+      "traits": [
+        {
+          "kind": 27,
+          "value": 700
+        },
+        {
+          "kind": 28,
+          "value": 365
+        },
+        {
+          "kind": 29,
+          "value": 434
+        },
+        {
+          "kind": 30,
+          "value": 700
+        },
+        {
+          "kind": 31,
+          "value": 800
+        },
+        {
+          "kind": 32,
+          "value": 200
+        },
+        {
+          "kind": 33,
+          "value": 200
+        }
+      ],
+      "unproductive_training": []
+    },
+    "opportunities": [
+      {
+        "act": {
+          "propose": {
+            "proposal": "friend",
+            "to": 1,
+            "via": 10
+          }
+        },
+        "cast": [
+          0,
+          1
+        ],
+        "description": "{p0} reaches out to {p1} in friendship.",
+        "storylet": 10
+      },
+      {
+        "act": {
+          "propose": {
+            "proposal": "friend",
+            "to": 2,
+            "via": 10
+          }
+        },
+        "cast": [
+          0,
+          2
+        ],
+        "description": "{p0} reaches out to {p1} in friendship.",
+        "storylet": 10
+      }
+    ],
+    "protocol": 43,
+    "relationships": [],
+    "run_end": null,
+    "self": {
+      "alive": true,
+      "armor": {
+        "arms": null,
+        "head": null,
+        "legs": null,
+        "shield": null,
+        "torso": null
+      },
+      "col": 300,
+      "conditions": [
+        {
+          "grade": 2,
+          "kind": 6,
+          "until": 600
+        }
+      ],
+      "counter": null,
+      "explored_locations": [],
+      "fame_rung": "unknown",
+      "fatigue": 0,
+      "gender": "man",
+      "group": null,
+      "habits": [],
+      "heir": null,
+      "home": null,
+      "hp": 480,
+      "hp_max": 480,
+      "id": 0,
+      "impressions": [],
+      "incidents": [],
+      "injuries": [],
+      "inventory": [
+        {
+          "durability": 117,
+          "grade": 0,
+          "item": 0,
+          "kind": 51,
+          "plus": 0,
+          "qty": 1
+        }
+      ],
+      "keeps": null,
+      "knowledge_sales_this_week": 0,
+      "larder": {
+        "drunk_today": 0,
+        "houses": [],
+        "last_counter": null,
+        "last_meals": [],
+        "pantry": [
+          {
+            "grade": 2,
+            "kind": 2,
+            "qty": 2
+          }
+        ],
+        "remembered": [],
+        "signature": null
+      },
+      "leisure": {
+        "asked_day": null,
+        "lifestyle": [],
+        "minutes_today": 0,
+        "mourning_until": null,
+        "outing": null,
+        "recent": [],
+        "withdrawn_until": null
+      },
+      "level": 1,
+      "location": 0,
+      "making": {
+        "apprenticeships": [],
+        "batches": [],
+        "handed_down": [],
+        "parts": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "plots": [
+          {
+            "area": 2,
+            "at": 0,
+            "crop": null,
+            "plot": 4,
+            "rent": 3,
+            "soil": 3
+          },
+          {
+            "area": 2,
+            "at": 0,
+            "crop": null,
+            "plot": 5,
+            "rent": 3,
+            "soil": 3
+          },
+          {
+            "area": 3,
+            "at": 0,
+            "crop": null,
+            "plot": 6,
+            "rent": 6,
+            "soil": 3
+          }
+        ],
+        "recipes": [],
+        "stocks": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mark": "clear",
+      "medicine": {
+        "hand": 0,
+        "kit": null,
+        "practice": null
+      },
+      "name": "Agil",
+      "nerve": {
+        "armed": 31,
+        "asked_turnback": false,
+        "background_loss_until": 0,
+        "breaks": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "collapse_until": null,
+        "confided_day": null,
+        "highest": 0,
+        "holds": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "level": 0,
+        "light_until": null,
+        "losses": [],
+        "marks": [],
+        "no_rest_until": null,
+        "poor_sleep_until": null,
+        "support_available": true,
+        "unfed_until": null,
+        "wandering_until": null
+      },
+      "pack": {
+        "belt": [
+          {
+            "grade": 2,
+            "kind": 2,
+            "qty": 2
+          }
+        ],
+        "belt_places": 4,
+        "packed": false,
+        "places": 12,
+        "style": 4,
+        "used": 1
+      },
+      "party": null,
+      "policy": {
+        "encounters": "avoid-stronger",
+        "fights": "habit",
+        "lodging": "bunk",
+        "potion_below": 400,
+        "retreat_below": 300,
+        "share": "open",
+        "tavern_talk": 1
+      },
+      "quests": [],
+      "raid": null,
+      "registry": null,
+      "romance": {
+        "asked_day": null,
+        "courtships": [],
+        "episode": null,
+        "evidence": [],
+        "last_care": null,
+        "marriage": null,
+        "preference": "any",
+        "previous": []
+      },
+      "sheet": {
+        "age": 27,
+        "background": 4,
+        "budget": 30,
+        "comfort_food": 48,
+        "traits": [
+          {
+            "kind": 37,
+            "level": 4
+          },
+          {
+            "kind": 40,
+            "level": 1
+          },
+          {
+            "kind": 41,
+            "level": 3
+          },
+          {
+            "kind": 47,
+            "level": 1
+          },
+          {
+            "kind": 51,
+            "level": 1
+          },
+          {
+            "kind": 61,
+            "level": 2
+          },
+          {
+            "kind": 70,
+            "level": 3
+          }
+        ]
+      },
+      "skills": [
+        {
+          "proficiency": 0,
+          "skill": 0,
+          "slot": 0
+        }
+      ],
+      "stress": 0,
+      "stress_shaken": 60,
+      "weapon": {
+        "durability": 117,
+        "grade": 0,
+        "item": 0,
+        "kind": 51,
+        "plus": 0
+      },
+      "whimsy": {
+        "journal": [
+          {
+            "day": 0,
+            "subject": {
+              "place": 0
+            }
+          }
+        ],
+        "keepsakes": [],
+        "moments": [],
+        "ways": []
+      },
+      "xp": 0,
+      "xp_next": 1000
+    },
+    "time": {
+      "day": 0,
+      "minute_of_day": 1110
+    }
+  }
+}

@@ -561,6 +561,34 @@ mod tests {
         })
     }
 
+    #[test]
+    fn seeded_session_matches_pre_bump_observation_and_outcome_corpus() {
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v43.json")).unwrap();
+        let mut expected_initial:a2_protocol::Observation=serde_json::from_value(full_value).unwrap();
+        expected_initial.protocol=a2_protocol::PROTOCOL_VERSION;
+        let corpus:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v43.json")).unwrap();
+        let expected_outcomes:Vec<a2_protocol::InputOutcome>=serde_json::from_value(corpus["outcomes"].clone()).unwrap();
+        let mut expected_final:a2_protocol::Observation=serde_json::from_value(corpus["final_observation"].clone()).unwrap();
+        expected_final.protocol=a2_protocol::PROTOCOL_VERSION;
+        let release=release();
+        let packs=release.packs();
+        let mut session=GameSession::new(World::new_shared(Arc::clone(packs.content()),Arc::clone(packs.battle()),51).told_in(Arc::clone(packs.telling())));
+        let actor=PlayerId(0);
+        assert_eq!(session.observe(actor).unwrap(),expected_initial);
+        let mut outcomes=Vec::new();
+        session.submit_normalized(NormalizedInput {at:SimTime::ZERO.into(),order:1,after:0,input:SessionInput::TakeControl {actor,generation:AuthorityGeneration(1)}}).unwrap();
+        outcomes.extend(session.advance_through(SimTime::ZERO.into(),1).unwrap().outcomes);
+        let slot=session.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+        session.submit_normalized(NormalizedInput {at:slot.cutoff,order:2,after:session.position(),input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:30}}}}).unwrap();
+        for _ in 0..10000 {
+            let progress=session.advance_through(SimTime(30).into(),1).unwrap();
+            outcomes.extend(progress.outcomes);
+            if !progress.more_due {break;}
+        }
+        assert_eq!(outcomes,expected_outcomes);
+        assert_eq!(session.observe(actor).unwrap(),expected_final);
+    }
+
     #[cfg(unix)]
     fn exchange(client: &mut std::os::unix::net::UnixStream, responses: &mut BufReader<std::os::unix::net::UnixStream>, operation: Operation) -> serde_json::Value {
         let request = Request { protocol: a2_protocol::PROTOCOL_VERSION, operation };
