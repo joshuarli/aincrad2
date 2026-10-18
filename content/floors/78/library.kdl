@@ -1,0 +1,185 @@
+pack "world"
+
+item "Pith and Peg" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 133000
+    sell-price 33250
+}
+
+book "Pith and Peg" {
+    craft "carpentry"
+    teaches "shape-umbrella-haft"
+    teaches "make-umbrella-wood-staff"
+    teaches "make-cushion-thorn-awl"
+    teaches "make-hide-bound-sling"
+    teaches "make-umbrella-wood-trestle"
+    teaches "make-bowl-line-rod"
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 133000
+}
+
+item "Billet and Hook" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 190000
+    sell-price 47500
+}
+
+book "Billet and Hook" {
+    craft "smithing"
+    teaches "fit-billhook-fittings"
+    teaches "make-pegging-hammer"
+    teaches "make-greased-billhook"
+    teaches "make-goat-tallow-lamp"
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 190000
+}
+
+item "Hide and Rattan" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 133000
+    sell-price 33250
+}
+
+book "Hide and Rattan" {
+    craft "tailoring"
+    teaches "make-resin-hardened-coat"
+    teaches "make-boiled-hide-cap"
+    teaches "make-quilted-flax-sleeve"
+    teaches "make-rattan-rim-round"
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 133000
+}
+
+item "The Whorl Room Slate" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 114000
+    sell-price 28500
+}
+
+book "The Whorl Room Slate" {
+    craft "cooking"
+    teaches "hot-stone-flatbread"
+    teaches "sorrel-lentils"
+    teaches "ash-baked-goat-cheese"
+    teaches "whey-stewed-kid"
+    teaches "clay-crust-partridge"
+    teaches "windfall-paste"
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 114000
+}
+
+item "Whey and Windfall" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 133000
+    sell-price 33250
+}
+
+book "Whey and Windfall" {
+    craft "mixing"
+    teaches "hot-whey"
+    teaches "windfall-wine"
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 133000
+}
+
+item "Horn and Pad" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Horn and Pad" {
+    craft "smithing"
+    teaches "make-gum-horn-mace"
+    teaches "make-sting-tipped-spear"
+    teaches "make-billy-horn-pick"
+    teaches "make-bronze-pin-lamp-stand"
+    min-proficiency 760
+    from how="chest" id="old-groves-bowl-peg-cache"
+    copies 2
+}
+
+item "Gum and Quill" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Gum and Quill" {
+    craft "tailoring"
+    teaches "make-red-shell-round"
+    teaches "make-pinion-cap"
+    teaches "make-wet-pad-gaiters"
+    teaches "make-skink-scale-bracers"
+    teaches "make-feather-quilt-jerkin"
+    min-proficiency 760
+    from how="chest" id="rim-groves-crown-fork-box"
+    copies 1
+}
+
+item "Rib and Feather" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rib and Feather" {
+    craft "carpentry"
+    teaches "make-rib-staved-bow"
+    teaches "make-red-scale-scraper"
+    teaches "make-sink-line-rod"
+    teaches "make-basin-lip-shelf"
+    teaches "make-whorl-tile-rack"
+    min-proficiency 760
+    from how="quest" id="down-and-quills-for-the-quilting"
+}
+
+item "The Basin Turns" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Basin Turns" {
+    craft "carpentry"
+    teaches "make-basin-pad-staff"
+    min-proficiency 890
+    from how="find" id="The Crown Basin"
+    copies 1
+}
+
+item "Basin, Sink and Cistern" {
+    rarity "common"
+    kind "book"
+    buy-price 76200
+    sell-price 19050
+}
+
+book "Basin, Sink and Cistern" {
+    fact "The Basins is in The Old Groves and begins a fresh day with ninety catches."
+    fact "Basin killifish and basin stickleback lie in the shadow of the basin wall."
+    fact "The Sink is in The Goat Slopes and begins a fresh day with seventy catches."
+    fact "Sink barbel lies in the pale pools above the drop and sink loach turns the grit, and The Sink Trout takes runnel shrimp bait in fog between hours 6 and 10."
+    fact "The Cellar Cistern is in Mashkama and begins a fresh day with one hundred and ten catches."
+    fact "Cellar tench lies on the bottom of the tank and cellar rudd rises to the midges, and The Red Tench takes cellar crumb bait in clear weather between hours 17 and 21."
+    fact "Neither The Red Tench nor The Sink Trout can be held on any rod but the Sink-Line Rod."
+    fact "Cliff partridge keeps to the stony fans of The Goat Slopes all year."
+    fact "Slope goat grazes the fans of The Goat Slopes in autumn and winter, and is taken only between hours 4 and 9."
+    min-proficiency 0
+    from how="shop" id="rahtala-general"
+    price 76200
+}

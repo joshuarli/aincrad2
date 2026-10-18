@@ -1,0 +1,121 @@
+pack "world"
+
+plot "The Red Pit House" {
+    dwelling "The Red Pit House"
+    area 4
+    soil "loam"
+}
+
+plot "Rahtala allotment 1" {
+    location "Rahtala"
+    rent 6
+    area 2
+    soil "loam"
+}
+
+plot "Rahtala allotment 2" {
+    location "Rahtala"
+    rent 9
+    area 2
+    soil "loam"
+}
+
+plot "Rahtala allotment 3" {
+    location "Rahtala"
+    rent 9
+    area 3
+    soil "stony"
+}
+
+item "Pit Barley Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Pit Lentil Seed" {
+    rarity "common"
+    kind "seed"
+    buy-price 5
+    sell-price 1
+}
+
+item "Rock Pomegranate Cuttings" {
+    rarity "common"
+    kind "seed"
+    buy-price 19
+    sell-price 4
+}
+
+item "Pit Barley" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Pit Barley" {
+    group "grain"
+    from how="garden"
+}
+
+item "Pit Lentil" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Pit Lentil" {
+    group "greens"
+    from how="garden"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+item "Rock Pomegranate" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 11
+    sell-price 2
+}
+
+ingredient "Rock Pomegranate" {
+    group "fruit"
+    from how="garden"
+}
+
+crop "Pit Barley" {
+    seed "Pit Barley Seed"
+    days 90
+    yield 4
+    season "spring" yield=900
+    season "autumn" yield=1000
+    season "winter" yield=800
+    hardy #true
+    thirst 3
+    blight 4
+}
+
+crop "Pit Lentil" {
+    seed "Pit Lentil Seed"
+    days 75
+    yield 3
+    season "spring" yield=1000
+    season "summer" yield=800
+    season "autumn" yield=900
+    thirst 3
+    blight 5
+}
+
+crop "Rock Pomegranate" {
+    seed "Rock Pomegranate Cuttings"
+    days 140
+    yield 2
+    season "summer" yield=600
+    season "autumn" yield=1000
+    hardy #true
+    thirst 4
+    blight 6
+}

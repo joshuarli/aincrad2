@@ -14,6 +14,7 @@ recipe "red-tear-ghee-dressing" {
     ingredient-of "dairy" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Whey and Windfall"
 }
 
 recipe "whey-aloe-posset" {
@@ -26,6 +27,7 @@ recipe "whey-aloe-posset" {
     ingredient-of "dairy" 1
     ingredient-of "greens" 1
     fuel "bone" 2
+    in-book "Whey and Windfall"
 }
 
 recipe "pale-tear-steep" {
@@ -38,6 +40,7 @@ recipe "pale-tear-steep" {
     ingredient-of "spice" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Whey and Windfall"
 }
 
 recipe "sorrel-windfall-tonic" {
@@ -50,6 +53,7 @@ recipe "sorrel-windfall-tonic" {
     ingredient-of "fruit" 1
     ingredient-of "greens" 1
     fuel "bone" 1
+    in-book "Whey and Windfall"
 }
 
 recipe "pale-tear-smoke-pot" {
@@ -61,6 +65,7 @@ recipe "pale-tear-smoke-pot" {
     minutes 40
     fuel "fibre" 5
     part "pot" 1
+    in-book "Whey and Windfall"
 }
 
 recipe "baobab-bark-throw-net" {
@@ -71,5 +76,121 @@ recipe "baobab-bark-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Hide and Rattan"
+}
+
+recipe "make-tappers-slant-billhook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Tapper's Slant Billhook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pith and Peg"
+}
+
+recipe "make-bowl-peg-pole-hook" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Bowl-Peg Pole Hook" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pith and Peg"
+}
+
+recipe "make-thorn-wood-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Thorn-Wood Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Pith and Peg"
+}
+
+recipe "make-kid-hide-sling" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Kid-Hide Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pith and Peg"
+}
+
+recipe "make-incense-scraper" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Incense Scraper" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Pith and Peg"
+}
+
+recipe "make-tappers-leather-sleeves" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Tapper's Leather Sleeves" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Hide and Rattan"
+}
+
+recipe "make-resin-boiled-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Resin-Boiled Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "fibre" 740
+    fuel "hide" 120
+    part "fittings" 1
+    in-book "Hide and Rattan"
+}
+
+pages "Hide and Rattan" {
+    teaches "baobab-bark-throw-net"
+    teaches "make-tappers-leather-sleeves"
+    teaches "make-resin-boiled-gaiters"
+}
+
+pages "Pith and Peg" {
+    teaches "make-tappers-slant-billhook"
+    teaches "make-bowl-peg-pole-hook"
+    teaches "make-thorn-wood-spear"
+    teaches "make-kid-hide-sling"
+    teaches "make-incense-scraper"
+}
+
+pages "Whey and Windfall" {
+    teaches "red-tear-ghee-dressing"
+    teaches "whey-aloe-posset"
+    teaches "pale-tear-steep"
+    teaches "sorrel-windfall-tonic"
+    teaches "pale-tear-smoke-pot"
 }
 

@@ -33,6 +33,7 @@ dwelling "The Red Pit House" {
     feature "kitchen"
     feature "larder"
     feature "bench"
+    feature "garden"
     furnish-slots 6
     describe "A house of two storeys of limestone at the upper end of the Mist Line, with a kitchen under a hood of baked clay, a larder cut down into the rock where the damp does not reach, a bench on the roof floor and a Red Pit of its own behind a wall of limestone, watered by hand from the nearest basin."
     drawback "The house stands where the mist stops, and every night the lodger hears the Fog Gecko clack at the foot of the dry wall."
