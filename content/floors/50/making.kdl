@@ -14,6 +14,7 @@ recipe "neem-wax-plaster" {
     ingredient-of "greens" 1
     fuel "fibre" 6
     fuel "hide" 2
+    in-book "Dye and Lac"
 }
 
 recipe "lotus-seed-gruel" {
@@ -26,6 +27,7 @@ recipe "lotus-seed-gruel" {
     ingredient-of "grain" 1
     ingredient-of "fruit" 1
     fuel "bone" 2
+    in-book "Cups of the Rows"
 }
 
 recipe "salt-lime-antidote" {
@@ -38,6 +40,7 @@ recipe "salt-lime-antidote" {
     ingredient-of "fruit" 1
     ingredient-of "spice" 1
     fuel "bone" 1
+    in-book "Cups of the Rows"
 }
 
 recipe "ginger-breath-tonic" {
@@ -50,6 +53,7 @@ recipe "ginger-breath-tonic" {
     ingredient-of "spice" 1
     ingredient-of "fruit" 1
     fuel "bone" 1
+    in-book "Cups of the Rows"
 }
 
 recipe "lac-oil-flask" {
@@ -61,6 +65,7 @@ recipe "lac-oil-flask" {
     minutes 40
     fuel "bone" 2
     part "pot" 1
+    in-book "Cups of the Rows"
 }
 
 recipe "loft-throw-net" {
@@ -71,5 +76,151 @@ recipe "loft-throw-net" {
     difficulty 420
     minutes 60
     fuel "fibre" 10
+    in-book "Dye and Lac"
+}
+
+recipe "make-neem-shod-bamboo-staff" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Neem-Shod Bamboo Staff" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-brass-hilted-lane-sabre" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Brass-Hilted Lane Sabre" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-porters-lane-knife" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Porter's Lane Knife" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-lime-burners-hammer" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Lime-Burner's Hammer" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-weigh-beam-mace" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Weigh-Beam Mace" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-kite-pole-spear" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Kite-Pole Spear" qty=1
+    difficulty 460
+    minutes 110
+    fuel "wood" 649
+    fuel "hide" 107
+    part "haft" 1
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-loft-keepers-sling" {
+    craft "carpentry"
+    station "bench"
+    tier "common"
+    makes "Loft-Keeper's Sling" qty=1
+    difficulty 460
+    minutes 110
+    fuel "bone" 640
+    fuel "fibre" 107
+    part "grip" 1
+    in-book "Neem and Bamboo"
+}
+
+recipe "make-lacquered-leather-bracers" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Lacquered Leather Bracers" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Dye and Lac"
+}
+
+recipe "make-vat-dyed-goat-gaiters" {
+    craft "tailoring"
+    station "curing-rack"
+    tier "common"
+    makes "Vat-Dyed Goat Gaiters" qty=1
+    difficulty 460
+    minutes 110
+    fuel "hide" 740
+    fuel "fibre" 120
+    part "fittings" 1
+    in-book "Dye and Lac"
+}
+
+pages "Cups of the Rows" {
+    teaches "lotus-seed-gruel"
+    teaches "salt-lime-antidote"
+    teaches "ginger-breath-tonic"
+    teaches "lac-oil-flask"
+}
+
+pages "Dye and Lac" {
+    teaches "neem-wax-plaster"
+    teaches "loft-throw-net"
+    teaches "make-lacquered-leather-bracers"
+    teaches "make-vat-dyed-goat-gaiters"
+}
+
+pages "Neem and Bamboo" {
+    teaches "make-neem-shod-bamboo-staff"
+    teaches "make-brass-hilted-lane-sabre"
+    teaches "make-porters-lane-knife"
+    teaches "make-lime-burners-hammer"
+    teaches "make-weigh-beam-mace"
+    teaches "make-kite-pole-spear"
+    teaches "make-loft-keepers-sling"
 }
 

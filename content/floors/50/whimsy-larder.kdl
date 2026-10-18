@@ -1,0 +1,489 @@
+pack "world"
+
+item "Wall Pepper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Bryony" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Roof Chilli" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Coral Berry" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mud Ginger" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Mud Lily Tuber" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Lane Gourd" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Rubble Gourd" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Canal Lotus Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Canal Lotus Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Canal Lime" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Wall Fig" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+item "Neem Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Pepper" {
+    group "spice"
+    from how="forage" id="The Bund"
+}
+
+ingredient "Wall Bryony" {
+    group "fruit"
+    from how="forage" id="The Bund"
+}
+
+ingredient "Roof Chilli" {
+    group "spice"
+    from how="forage" id="Pepper Row"
+}
+
+ingredient "Coral Berry" {
+    group "fruit"
+    from how="forage" id="Pepper Row"
+}
+
+ingredient "Mud Ginger" {
+    group "spice"
+    from how="forage" id="The Bund"
+}
+
+ingredient "Mud Lily Tuber" {
+    group "spice"
+    from how="forage" id="The Bund"
+}
+
+ingredient "Lane Gourd" {
+    group "greens"
+    from how="forage" id="Pepper Row"
+}
+
+ingredient "Rubble Gourd" {
+    group "greens"
+    from how="forage" id="Pepper Row"
+}
+
+ingredient "Canal Lotus Root" {
+    group "grain"
+    from how="forage" id="The Bund"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+ingredient "Canal Lotus Seed" {
+    group "grain"
+    from how="forage" id="The Bund"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Canal Lime" {
+    group "fruit"
+    from how="forage" id="The Bund"
+    season "autumn"
+    season "winter"
+}
+
+ingredient "Wall Fig" {
+    group "fruit"
+    from how="forage" id="Cold Court"
+    season "summer"
+    season "autumn"
+}
+
+ingredient "Neem Leaf" {
+    group "greens"
+    from how="forage" id="Cold Court"
+}
+
+find "Wall Pepper" {
+    location "The Bund"
+    hours 6 18
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Wall Bryony" cooked-as="Bryony Pepper Mash" difficulty=560 chance=350 harm="poisoning" trained="Wall Pepper climbs the inner face of the Bund as a vine with spikes of small green berries that go red and then black on the drying cloth; Wall Bryony climbs beside it with a bunch of small berries that are taken for pepper before they colour, and that stay red."
+}
+
+find "Roof Chilli" {
+    location "Pepper Row"
+    hours 6 18
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Coral Berry" cooked-as="Coral Berry Relish" difficulty=540 chance=350 harm="violent-sickness" trained="Roof Chilli is the long red pod of the pots on the parapets, wrinkled and warm to the thumb; Coral Berry is the shrub in the pot beside it, with bright round berries that shine like a chilli before it ripens and are never wrinkled."
+}
+
+find "Mud Ginger" {
+    location "The Bund"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Mud Lily Tuber" cooked-as="Mud Lily Slice" difficulty=580 chance=350 harm="poisoning" trained="Mud Ginger is a knobbed pale root dug from the warm mud of the pond beds that smells of ginger when it is scratched; Mud Lily Tuber grows in the same mud, knobbed and as pale, and is dug for it in the dry when both are up, and smells of nothing."
+}
+
+find "Lane Gourd" {
+    location "Pepper Row"
+    hours 0 23
+    rule "fills-more" amount=3
+    look-alike "Rubble Gourd" cooked-as="Rubble Gourd Stew" difficulty=540 chance=350 harm="violent-sickness" trained="Lane Gourd is the long pale gourd of the lane walls, smooth to the thumb; Rubble Gourd has the same leaf and comes up on the rubbish heaps where a seed has blown, a shorter fruit with a bitter skin that shows a blush of green at the stalk."
+}
+
+find "Canal Lotus Root" {
+    location "The Bund"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+find "Canal Lotus Seed" {
+    location "The Bund"
+    hours 6 18
+    rule "steadies-nerve" condition="steadied"
+}
+
+find "Canal Lime" {
+    location "The Bund"
+    hours 6 18
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+find "Wall Fig" {
+    location "Cold Court"
+    hours 5 11
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+find "Neem Leaf" {
+    location "Cold Court"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+item "Gourd Chilli Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Gourd Chilli Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Gourd Chilli Salad" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "gourd-chilli-salad" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Gourd Chilli Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lane Gourd" 2
+    ingredient "Roof Chilli" 1
+    ingredient "Canal Lime" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ginger Lime Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Ginger Lime Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Ginger Lime Broth" {
+    rule "settles-stomach"
+}
+
+recipe "ginger-lime-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ginger Lime Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mud Ginger" 2
+    ingredient "Canal Lime" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Parched Lotus Seed" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Parched Lotus Seed" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Parched Lotus Seed" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "parched-lotus-seed" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Parched Lotus Seed" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Canal Lotus Seed" 3
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Salt Fig and Neem" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Salt Fig and Neem" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Salt Fig and Neem" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "salt-fig-and-neem" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Salt Fig and Neem" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Fig" 2
+    ingredient "Neem Leaf" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bryony Pepper Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Bryony Pepper Mash" {
+    savour "greens"
+    price 18
+}
+
+recipe "bryony-pepper-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bryony Pepper Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Bryony" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Coral Berry Relish" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Coral Berry Relish" {
+    savour "greens"
+    price 18
+}
+
+recipe "coral-berry-relish" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Coral Berry Relish" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Coral Berry" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Mud Lily Slice" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Mud Lily Slice" {
+    savour "greens"
+    price 18
+}
+
+recipe "mud-lily-slice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mud Lily Slice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mud Lily Tuber" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rubble Gourd Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Rubble Gourd Stew" {
+    savour "greens"
+    price 18
+}
+
+recipe "rubble-gourd-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rubble Gourd Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rubble Gourd" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+creature-taste "Black Kite" {
+    loves "Squab" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A kite over the roof will leave the party for a squab thrown clear of the parapet and stoop on it. Vinegar flicked from a cloth sends it wheeling off down the Row."
+}
+
+creature-taste "House Crow" {
+    loves "Flour" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The mob will stop for a handful of flour scattered on the plaster and fall to picking at it. Vinegar splashed along the parapet sends it up to the wires."
+}
+
+creature-taste "Awning Langur" {
+    loves "Wall Fig" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A langur on an awning pole will drop for a wall fig held out and sit down to eat it. Vinegar on a rag held up turns it back along the cloth."
+}
+
+creature-taste "Chilli Macaque" {
+    loves "Canal Lime" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A macaque on a stall roof will leave its sack for a lime rolled up the tiles and suck it with its face screwed shut. Vinegar on the sack sends it off over the roofs."
+}
+
+creature-taste "Pariah Dog" {
+    loves "Wild Pork" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A pack in the lane will stop for a joint of pork thrown to its lead bitch, and the others will wait for her to finish. Vinegar splashed along the drain channel turns the pack back down the lane."
+}
+
+creature-taste "Chain Dog" {
+    loves "Game Bird" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A dog at the end of its chain will lie down to a bird thrown inside the ring and eat it where it lies. Vinegar on the links sends it back to its hearth."
+}
+
+creature-taste "Roof Rat" {
+    loves "Rice" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A rat on the awning will leave the cloth for rice scattered on the plaster below. Vinegar dabbed on the pole sends the four of them along the parapet."
+}
+
+creature-taste "Stair Kobold" {
+    loves "Salt" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A kobold behind a stair turn will come out for a pinch of the dear salt and lick it from the stone. Vinegar on the tread turns it up the stair."
+}
+
+creature-taste "Cinder Boar" {
+    loves "Rice" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "The boar rooting in the cinders will stop for a heap of rice poured on the tread and eat it with its snout in the grit. Vinegar thrown on the cinders sends it up the flight."
+}
+
+gift-rule "Canal Lime" {
+    welcome "longing" 0
+}
+
+gift-rule "Wall Fig" {
+    slight "sociability" 0
+}
