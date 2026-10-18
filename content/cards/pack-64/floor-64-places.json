@@ -340,7 +340,7 @@
       "floor": 64,
       "rarity": "common",
       "kind": "antidote",
-      "describe": "Lime flower steeped long and strong, with a sprig of hyssop, and given cold to a child of the Lodge who has bitten a cup and cracked the stone, or eaten the wrong pod. It draws a poison out of the blood, and does nothing for a wound.",
+      "describe": "Lime flower steeped long and strong, with a sprig of hyssop, and given cold to a child of the Lodge who has bitten a cup and cracked the stone, or eaten the wrong pod. It clears a poison from the blood; a wound it leaves alone.",
       "heals": null,
       "over_ticks": null,
       "treats": "poisoned",
