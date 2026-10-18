@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Seat Eagle. A golden eagle on a stone perch beside a lord's seat, in a hood of boar leather with a plume of grouse feather on the crown. The lords keep it for hares and unhood it in the field, and a hooded bird is blind and sits still.
+
+world {
+    monster "Seat Eagle" {
+        level 87
+        col-min 399000
+        col-max 406000
+        drop "Seat Eagle Pinion" chance=600 quantity=1
+        drop "Eagle Talon Sheath" chance=190 quantity=1
+    }
+}
+
+battle {
+    cue "seat-eagle-grouse-plume-on-the-hood"
+    cue "seat-eagle-wings-opening-on-the-perch"
+    cue "seat-eagle-talons-dropping-from-the-perch"
+
+    // It comes off the perch at the first thing it sees and strikes at the head with both feet.
+    ability "seat-eagle-hooded-stoop" tags="melee heavy pointed natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=3 recovery=38
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=3100 accuracy=4 channel="pierce" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=64
+            }
+        }
+        telegraph at=0 cue="seat-eagle-grouse-plume-on-the-hood" specificity=1
+        telegraph at=14 cue="seat-eagle-wings-opening-on-the-perch" specificity=2
+        telegraph at=22 cue="seat-eagle-talons-dropping-from-the-perch" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // It closes its talons on the arm that reached for it and holds on a breath before it lets go.
+    ability "seat-eagle-perch-grip" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=12 resolve=2 recovery=24
+        cost stamina=10
+        selector "enemy"
+        effect "damage" scale=1500 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=45
+            }
+        }
+        telegraph at=0 cue="seat-eagle-grouse-plume-on-the-hood" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    equipment "seat-eagle-talons" slot="jaws" natural=#true {
+        weapon family="raptor-talon" power=6 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "seat-eagle-hooded-stoop"
+        grants "seat-eagle-perch-grip"
+    }
+
+    equipment "seat-eagle-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
+        }
+    }
+
+    // A hooded eagle on a perch does nothing, and a party can walk past it. A blow that knocks the hood off sets it on the fighter who struck, a stoop at the head. A broken head gives up the hood whole.
+    species "seat-eagle" body="bird" doctrine="warden" bulk=450 tags="bird ambusher" mirrors-monster="Seat Eagle" {
+        attribute "might" 13
+        attribute "agility" 19
+        attribute "endurance" 10
+        attribute "perception" 20
+        attribute "experience" 20
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        natural "seat-eagle-talons"
+        natural "seat-eagle-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "seat-eagle-grouse-plume-on-the-hood" "the grouse plume on the hood trembling"
+    term "cue" "seat-eagle-wings-opening-on-the-perch" "the wings opening on the stone perch"
+    term "cue" "seat-eagle-talons-dropping-from-the-perch" "the talons dropping clear of the perch toward a head"
+    term "ability" "seat-eagle-hooded-stoop" "hooded stoop"
+    term "ability" "seat-eagle-perch-grip" "perch grip"
+    term "equipment" "seat-eagle-talons" "talons"
+    term "species" "seat-eagle" "seat eagle" plural="seat eagles"
+}

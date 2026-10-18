@@ -1,0 +1,159 @@
+pack "world"
+
+// Imported from content cards.
+// More rooms, houses and shops of floor 74 that can be lived in, for a world twice the
+// size the floor's first dwellings were written for.
+
+dwelling "Pit Court Room" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 241200
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room off the pit court of a household near the Pitch Yard, with a slab bed over the flue of the court's pit and a smoke-hole in the roof above it. The wall is black with a generation of fires."
+    drawback "The pit is fed from before dawn, and the lodger lies and hears the charcoal shovelled."
+}
+
+dwelling "Ham Loft Room" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 294700
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A room at the end of a slab-roofed shed above the Cold Mouths, with a window over the limewashed loft where the hams hang by the hock from fir poles. The boards smell of salt and crushed fir tips."
+    drawback "The floor of the loft is open to the draught of the caves, and the room is cold at the hour the hams are warmest."
+}
+
+dwelling "Counter End Room" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 380500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room over the counters at the cool end of the Warm Table, with a bench along the wall where the shopkeepers' cloth is folded and a hatch down to the slab. The room is as warm as the Table is, and no warmer."
+    drawback "On a dull day the trough under the Table is filled with stones, and the lodger is woken by the barrow."
+}
+
+dwelling "Arch Bench Room" {
+    location "Kamdet"
+    rung "let-room"
+    rent-weekly 490100
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room on the stranger's side of the Flue House, with a slab bench over the arches of the flue and a window on the Moot Floor. The keeper lays a hand on every slab at midnight."
+    drawback "The keeper comes in at midnight to feel the slab, and the stranger who sleeps lightly has the hour of it."
+}
+
+dwelling "Pit Court House" {
+    location "Kamdet"
+    rung "lease"
+    rent-weekly 1596000
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house round a pit court with a smoke-hole over the pit, six sleeping places round it with their heads outward like the spokes of a wheel, a kitchen at the back and a cellar sunk into the limestone. The doors are low and the roof is turfed."
+    drawback "The pit is the household's and is never let go cold, and the house burns a barrow of charcoal a day."
+}
+
+dwelling "Charcoal Row House" {
+    location "Kamdet"
+    rung "lease"
+    rent-weekly 1764000
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    feature "shopfront"
+    furnish-slots 7
+    describe "A house at the head of the row where the burners sell their charcoal, with a counter at the door, a larder at the back where hams keep and a rack in the roof. The dust of the clamps lies on every sill."
+    drawback "The clamps are drawn at dawn, and the whole row is under their dust until the wind turns."
+}
+
+dwelling "First Step Room" {
+    location "Detmalt"
+    rung "let-room"
+    rent-weekly 238000
+    beds 2
+    comfort 2
+    furnish-slots 3
+    describe "A room under the lowest step's retaining wall, with a slab for a bed laid across the flue of the nearest pit and a shutter that opens on the ash tips. The wall is dark rock and never cold."
+    drawback "The ash is thrown down the slope after the dawn change, and the shutter has to be kept closed against it."
+}
+
+dwelling "Sling Shed Loft" {
+    location "Detmalt"
+    rung "let-room"
+    rent-weekly 322100
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A loft over the shed of sling-stones on the fourth step, with a hatch down to the plates stacked on the floor and a window over the seven steps of the pits. The plates are cut at the Slab Cut and tried by heating and quenching."
+    drawback "A plate that cracks in the trying goes into the paving with a report, and the loft rings with it."
+}
+
+dwelling "Tong Rack Room" {
+    location "Detmalt"
+    rung "let-room"
+    rent-weekly 395500
+    beds 3
+    comfort 3
+    feature "bench"
+    furnish-slots 5
+    describe "A room above the rack where the pit tongs are hung, with a bench worn by the men who wait their turn at the pits. The iron of the rack is the dearest thing in the room."
+    drawback "Every pit's tongs are taken down and hung up at each change of charcoal, and the room hears all of it."
+}
+
+dwelling "Ash Tip Room" {
+    location "Detmalt"
+    rung "let-room"
+    rent-weekly 482800
+    beds 3
+    comfort 4
+    feature "bench"
+    feature "view"
+    furnish-slots 5
+    describe "A room at the foot of the flight, looking down the long grey tips of ash below the last step where the floor's one flower grows. The window is wide and the sill is warm from the ash."
+    drawback "The tips are fine and dry, and the grey of them is in the bedding and the air whatever is done."
+}
+
+dwelling "Step Pit House" {
+    location "Detmalt"
+    rung "lease"
+    rent-weekly 1543500
+    beds 6
+    comfort 3
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    furnish-slots 7
+    describe "A house on the third step with a pit of its own, kitchen and cellar cut into the dark rock behind it, and six sleeping places round the pit. The hearth is fed from the step's own charcoal."
+    drawback "The pit's drum on the post by the door is struck every time a stone leaves it, and the house hears it all day."
+}
+
+dwelling "Slab Cut House" {
+    location "Detmalt"
+    rung "lease"
+    rent-weekly 1606500
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "larder"
+    feature "curing-rack"
+    furnish-slots 7
+    describe "A house at the top of the village toward the Slab Cut, with a kitchen over a pit hearth, a larder cut into the rock and a rack under the eaves where hams from the lofts below are hung. The dust of the cut is on the roof."
+    drawback "The cutters go up before light, and the sound of their going comes through the wall."
+}
+

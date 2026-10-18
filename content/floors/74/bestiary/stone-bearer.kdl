@@ -1,0 +1,100 @@
+// Imported from content cards.
+// Stone-Bearer. A small narrow lizard-man in a hide apron wet to the knee, who carries a flat plate of the dark rock from a pit to a lord's seat in a leather sling at the end of a pole. He is the one thing on the Retainers' Road in a hurry, and the road is cleared for him by custom.
+
+world {
+    monster "Stone-Bearer" {
+        level 86
+        col-min 410000
+        col-max 417000
+        drop "Wet Apron Hide" chance=560 quantity=1
+        drop "Cracked Sling Plate" chance=200 quantity=1
+    }
+}
+
+battle {
+    cue "stone-bearer-hiss-of-the-wet-apron"
+    cue "stone-bearer-sling-smoking"
+    cue "stone-bearer-red-plate-swung-up"
+    cue "stone-bearer-pole-drawn-round-the-head"
+
+    // The pole is swung round like a flail with the stone red in its sling, and the plate comes down on a fighter's shoulder with all its heat.
+    ability "stone-bearer-hot-stone-swing" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2900 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=112
+                effect "apply-status" "off-balance" ticks=48
+            }
+        }
+        telegraph at=0 cue="stone-bearer-hiss-of-the-wet-apron" specificity=1
+        telegraph at=12 cue="stone-bearer-sling-smoking" specificity=2
+        telegraph at=20 cue="stone-bearer-red-plate-swung-up" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // He turns on the spot with the pole at arm's length and the sling streaming out, and the stone goes round at the height of a ribcage.
+    ability "stone-bearer-sling-whirl" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=12
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 channel="blunt" {
+            on-hit {
+                effect "apply-status" "burning" ticks=45
+            }
+        }
+        telegraph at=0 cue="stone-bearer-hiss-of-the-wet-apron" specificity=1
+        telegraph at=10 cue="stone-bearer-pole-drawn-round-the-head" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    equipment "stone-bearer-sling-pole" slot="jaws" natural=#true {
+        weapon family="thresher-flail" power=6 channel="blunt" penetration=90 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "stone-bearer-hot-stone-swing"
+        grants "stone-bearer-sling-whirl"
+    }
+
+    equipment "stone-bearer-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 1
+            protection "fire" 3
+        }
+    }
+
+    // The hiss of a wet apron and a sling smoking are the bearer with the stone still hot; he swings it at the nearest fighter, a blow that burns and throws the man off his feet. Once it has cooled he is a slow small lizard-man with a pole. The hand that holds the pole gives up the sling whole when it is broken.
+    species "stone-bearer" body="humanoid" doctrine="warden" bulk=700 tags="humanoid skirmisher" mirrors-monster="Stone-Bearer" {
+        attribute "might" 14
+        attribute "agility" 15
+        attribute "endurance" 13
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 11
+        gauges "blood" "stamina" "shock" "poise"
+        natural "stone-bearer-sling-pole"
+        natural "stone-bearer-hide"
+        natural "fists"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "stone-bearer-hiss-of-the-wet-apron" "the hiss of the wet apron as the stone is raised"
+    term "cue" "stone-bearer-sling-smoking" "the leather of the sling smoking at the end of the pole"
+    term "cue" "stone-bearer-red-plate-swung-up" "a red plate swung up on the pole's end"
+    term "cue" "stone-bearer-pole-drawn-round-the-head" "the pole drawn round the head with the sling trailing"
+    term "ability" "stone-bearer-hot-stone-swing" "hot stone swing"
+    term "ability" "stone-bearer-sling-whirl" "sling whirl"
+    term "equipment" "stone-bearer-sling-pole" "sling pole"
+    term "species" "stone-bearer" "stone-bearer" plural="stone-bearers"
+}
