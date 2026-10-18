@@ -34,12 +34,13 @@ item "Weighted Net" 15
 item "Fire Flask" 16
 item "Venom Phial" 17
 item "Queen's Venom" 18
-weapon-type "billhook" 0
-weapon-type "bow" 1
-weapon-type "flail" 2
-weapon-type "harpoon" 3
-weapon-type "loop-pole" 4
-weapon-type "sling" 5
+weapon-type "beater" 0
+weapon-type "billhook" 1
+weapon-type "bow" 2
+weapon-type "flail" 3
+weapon-type "harpoon" 4
+weapon-type "loop-pole" 5
+weapon-type "sling" 6
 cast "agil" 0
 cast "argo" 1
 cast "asuna" 2
@@ -5384,21 +5385,21 @@ trait "scarred" 123
 trait "survivor" 124
 trait "oathkeeper" 125
 trait "oathbreaker" 126
-weapon-type "curved-sword" 6
-weapon-type "greataxe" 7
-weapon-type "greatsword" 8
-weapon-type "halberd" 9
-weapon-type "hammer" 10
-weapon-type "hand-axe" 11
-weapon-type "katana" 12
-weapon-type "knife" 13
-weapon-type "mace" 14
-weapon-type "rapier" 15
-weapon-type "spear" 16
-weapon-type "staff" 17
-weapon-type "sword" 18
-weapon-type "unarmed" 19
-weapon-type "war-pick" 20
+weapon-type "curved-sword" 7
+weapon-type "greataxe" 8
+weapon-type "greatsword" 9
+weapon-type "halberd" 10
+weapon-type "hammer" 11
+weapon-type "hand-axe" 12
+weapon-type "katana" 13
+weapon-type "knife" 14
+weapon-type "mace" 15
+weapon-type "rapier" 16
+weapon-type "spear" 17
+weapon-type "staff" 18
+weapon-type "sword" 19
+weapon-type "unarmed" 20
+weapon-type "war-pick" 21
 trait "cultured" 127
 trait "naturalist" 128
 trait "gourmand" 129

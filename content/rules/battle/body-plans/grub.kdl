@@ -1,0 +1,29 @@
+pack "battle"
+
+// Imported from content cards.
+
+// A soft segmented body with no limbs: a head, three segments that carry it along and a horn or tail at the rear. The segments share the movement, so no one of them stops the grub; the head carries the jaws and the horn carries anything the rear can do.
+body-plan "grub" engage=2 {
+    part "first-segment" weight=30 integrity=60 tags="vital torso limb" vital-share=1000 {
+        capacity "breath" 1000
+        capacity "mobility" 333
+        capacity "balance" 333
+        slot "natural"
+        slot "hide"
+    }
+    part "head" source=0 parent="first-segment" weight=12 integrity=36 tags="vital head sense" severable=#true vital-share=1500 {
+        capacity "vision" 1000
+        slot "jaws"
+    }
+    part "middle-segment" parent="first-segment" weight=24 integrity=50 tags="limb" severable=#true vital-share=500 {
+        capacity "mobility" 333
+        capacity "balance" 333
+    }
+    part "rear-segment" parent="middle-segment" weight=20 integrity=46 tags="limb" severable=#true vital-share=400 {
+        capacity "mobility" 333
+        capacity "balance" 333
+    }
+    part "tail-horn" parent="rear-segment" weight=8 integrity=24 tags="horn" severable=#true vital-share=150 {
+        slot "horns"
+    }
+}
