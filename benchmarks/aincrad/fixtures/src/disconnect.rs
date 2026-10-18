@@ -2,9 +2,9 @@ use std::error::Error;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use a2_protocol::{Action, Turn, TurnReport};
+use a2_protocol::{Action, Failure, Turn, TurnReport};
 use a2_release::Digest;
-use a2_server::{Command, Intent, RealmWriter, Store};
+use a2_server::{Command, Intent, Receipt, ReceiptState, RealmWriter, Store};
 use serde::Deserialize;
 
 use crate::prepare::{Prepared, VerifyLiveArgs};
@@ -40,8 +40,11 @@ pub fn verify_live(arguments: VerifyLiveArgs) -> FixtureResult<()> {
     let mut database = database_client(&arguments.database_url)?;
     let alice_row = wait_for_applied_command(&mut database, &prepared, &prepared.alice.profile, EXPECTED_REQUEST_ID)?;
     let bob_row = wait_for_applied_command(&mut database, &prepared, &prepared.bob.profile, BOB_REQUEST_ID)?;
-    verify_command_row(&mut database, &prepared, &alice_row, &prepared.alice, &prepared.alice_opportunity, EXPECTED_REQUEST_ID)?;
-    verify_command_row(&mut database, &prepared, &bob_row, &prepared.bob, &prepared.bob_opportunity, BOB_REQUEST_ID)?;
+    let mut receipt_store = Store::connect_nominated_build(&arguments.database_url, &arguments.server_binary)?;
+    let alice_receipt = receipt_store.receipt(&prepared.realm, &prepared.alice.profile, EXPECTED_REQUEST_ID)?;
+    let bob_receipt = receipt_store.receipt(&prepared.realm, &prepared.bob.profile, BOB_REQUEST_ID)?;
+    verify_command_row(&mut database, &prepared, &alice_row, &alice_receipt, &prepared.alice, &prepared.alice_opportunity, EXPECTED_REQUEST_ID)?;
+    verify_command_row(&mut database, &prepared, &bob_row, &bob_receipt, &prepared.bob, &prepared.bob_opportunity, BOB_REQUEST_ID)?;
     let alice_position = required_i64(&alice_row, 4, "Alice command has no committed journal position")?;
     let bob_position = required_i64(&bob_row, 4, "Bob command has no committed journal position")?;
     let alice_order = required_i64(&alice_row, 3, "Alice command has no normalized causal order")?;
@@ -120,7 +123,7 @@ fn wait_for_applied_command(database: &mut a2_server::pg::Client, prepared: &Pre
     let deadline = Instant::now() + MAX_RECEIPT_WAIT;
     loop {
         if let Some(row) = database.query_opt(
-            "SELECT request_id,principal,state,normalized_order,position,result,payload FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
+            "SELECT request_id,principal,state,normalized_order,position,payload FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3",
             &[&prepared.realm, &profile, &request_id],
         )? {
             let state: String = row.get(2);
@@ -140,22 +143,15 @@ fn wait_for_applied_command(database: &mut a2_server::pg::Client, prepared: &Pre
     }
 }
 
-fn verify_command_row(database: &mut a2_server::pg::Client, prepared: &Prepared, row: &a2_server::pg::Row, profile: &crate::prepare::ProfileControl, opportunity: &a2_protocol::SessionOpportunity, request_id: &str) -> FixtureResult<()> {
+fn verify_command_row(database: &mut a2_server::pg::Client, prepared: &Prepared, row: &a2_server::pg::Row, receipt: &Receipt, profile: &crate::prepare::ProfileControl, opportunity: &a2_protocol::SessionOpportunity, request_id: &str) -> FixtureResult<()> {
     let stored_request_id: String = row.get(0);
     let stored_profile: String = row.get(1);
     let state: String = row.get(2);
-    if stored_request_id != request_id || stored_profile != profile.profile || state != "applied" {
+    if stored_request_id != request_id || stored_profile != profile.profile || state != "applied" || receipt.request_id != request_id {
         return Err(invalid("the durable receipt identity or state differs from the expected command").into());
     }
-    let result_bytes: Option<Vec<u8>> = row.get(5);
-    let result: TurnReport = a2_release::decode_json(
-        &result_bytes.ok_or_else(|| invalid("an applied command has no durable turn result"))?,
-        "forced-disconnect receipt result",
-    )?;
-    if !result.act_failures.is_empty() || result.action_failure.is_some() {
-        return Err(invalid("a durable receipt reports a failed action").into());
-    }
-    let command_bytes: Vec<u8> = row.get(6);
+    successful_receipt_result(receipt)?;
+    let command_bytes: Vec<u8> = row.get(5);
     let expected = expected_command(profile, opportunity);
     if command_bytes != a2_release::canonical_json(&expected)? {
         return Err(invalid("the durable command differs from the offered actor action").into());
@@ -169,6 +165,18 @@ fn verify_command_row(database: &mut a2_server::pg::Client, prepared: &Prepared,
         return Err(invalid("the normalized command order is not unique").into());
     }
     Ok(())
+}
+
+fn successful_receipt_result(receipt: &Receipt) -> FixtureResult<&TurnReport> {
+    if receipt.state != ReceiptState::Applied {
+        return Err(invalid("the durable receipt is not applied").into());
+    }
+    let result = receipt.result.as_ref()
+        .ok_or_else(|| invalid("an applied command has no durable turn result"))?;
+    if !result.act_failures.is_empty() || result.action_failure.is_some() {
+        return Err(invalid("a durable receipt reports a failed action").into());
+    }
+    Ok(result)
 }
 
 fn verify_fault(record: &FaultRecord, prepared: &Prepared) -> FixtureResult<()> {
@@ -218,4 +226,31 @@ fn required_i64(row: &a2_server::pg::Row, column: usize, message: &str) -> Fixtu
 
 fn invalid(message: impl Into<String>) -> std::io::Error {
     std::io::Error::new(std::io::ErrorKind::InvalidData, message.into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn applied_receipt_requires_a_successful_turn_report() {
+        let successful = Receipt {
+            request_id: "request".into(),
+            state: ReceiptState::Applied,
+            normalized_order: Some(1),
+            position: Some("1".into()),
+            reason: None,
+            result: Some(TurnReport { act_failures: Vec::new(), action_failure: None }),
+        };
+        assert!(successful_receipt_result(&successful).is_ok());
+
+        let failed = Receipt {
+            result: Some(TurnReport { act_failures: Vec::new(), action_failure: Some(Failure::MissingItems) }),
+            ..successful.clone()
+        };
+        assert!(successful_receipt_result(&failed).is_err());
+
+        let missing = Receipt { result: None, ..successful };
+        assert!(successful_receipt_result(&missing).is_err());
+    }
 }
