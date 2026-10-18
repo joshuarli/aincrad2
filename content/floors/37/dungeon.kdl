@@ -1,0 +1,178 @@
+pack "world"
+
+trap "leaf-mat-sink" {
+    location "Lipless"
+    kind "pit"
+    difficulty 450
+    describe "A place under the mat of leaf where a fig root has rotted out and the black soil has slumped into the hollow, so that the mat holds a boot at the edge and lets it through to the knee a pace in. The mat on the sound ground rustles; this does not."
+}
+
+trap "dung-skin-ledge" {
+    location "Roost Shelves"
+    kind "pit"
+    difficulty 500
+    describe "A ledge whose dung has dried to a skin over nothing where a block of the shelf fell away, the skin as grey and as flat as the ledge on either side. It bears a hand's weight and no more, and the drop to the bench is a man's height and a half."
+}
+
+trap "silt-gully" {
+    location "Sump Mouth"
+    kind "pit"
+    difficulty 550
+    describe "A gully cut in the silt of the shallows by the pool's outflow, hidden under a skin of water that lies as level as the rest, deep enough to take a fighter to the chest and loose enough that he cannot find his feet."
+}
+
+trap "fallen-rope-loop" {
+    location "Coil Ledge"
+    kind "snare"
+    difficulty 600
+    describe "A loop of old rope lying in the dust of the ledge among the coils of the vine, one of the many that climbers have left, that takes a boot as it is stepped in and draws tight when the foot is lifted. Its lay is slack and its knot is a climber's knot."
+}
+
+trap "unbridged-slab-crack" {
+    location "Slab Road"
+    kind "pit"
+    difficulty 450
+    describe "A crack under a slab of the laid road that was never wedged, so that the slab tilts under a boot and drops its near edge into a gap that takes the leg to the knee. The limewash on the slab is as clean as on the slabs either side."
+}
+
+trap "lip-stone-no-ground" {
+    location "The Pit Lip"
+    kind "pit"
+    difficulty 600
+    describe "A lip stone whitened like its fellows with nothing behind it but the fall, set on a flake of rock that has parted from the sill, which holds the weight of a hand laid on it and goes over with the weight of a man who sits."
+}
+
+trap "moss-crack-flight" {
+    location "Spray Stair"
+    kind "pit"
+    difficulty 650
+    describe "A flight that stays wet in every run where the spray has opened a crack across the treads and a skin of green moss has grown over it, as slick as soap and as level as the stone on either side, so that a boot slides into the crack to the shin."
+}
+
+trap "wing-grease-cord" {
+    location "Cracks"
+    kind "alarm"
+    difficulty 700
+    describe "A cord of bast hung across a crack at the height of a wing and greased with the dust of the walls, that sings when a shoulder touches it and carries up the stair through the rock to the colony that listens for it."
+}
+
+trap "standing-flight-lip" {
+    location "Seep Flights"
+    kind "pit"
+    difficulty 750
+    describe "A flight where the black water stands full to the lip of its head, so that the top tread is under a hand's depth of water that looks like the shallows of the flight below, and a boot set on it finds the lip and the drop behind."
+}
+
+hidden-room "soundless-pit" {
+    location "The Pit Lip"
+    difficulty 1250
+    describe "A lesser pit a long walk from the rim of Pitless toward the edge, the only dry pit on the floor, with no throat over it and no roar, where the hush at its lip is so complete that a stranger stops with his ears ringing. A quarrel settled at the foot of its ladder is not taken up again, and a person can rest in it as he can in no other place on the pavement."
+    rest
+}
+
+hidden-room "shaftless-pit" {
+    location "Slab Road"
+    difficulty 1400
+    describe "A pit whose south wall leans out over its floor, so that the shaft has never reached it, and the wood in it has grown in a dim that does not change and has gone pale, the leaves the colour of paper and the trunks white. Nothing in it is eaten or cut, and a little col lies among the roots where a household has left it."
+    cache col=4100
+}
+
+hidden-room "sun-floor-lime-ring" {
+    location "Lipless"
+    difficulty 1300
+    describe "The Sun Floor, a plot of bare ground on the north shore of the Floor Pool where the one shaft of the year falls, ringed by the household stones whitened with lime, and open to the sky by a gap in the crowns that the pool keeps clear. Six can lie down on the bare ground and none is troubled by the roar."
+    rest
+}
+
+hidden-room "lesser-roost-niche" {
+    location "Roost Shelves"
+    difficulty 1200
+    describe "A niche cut by water high on the Roost Wall, out of reach of the shelf ropes, where a small colony of the roost hangs from a roof stained black with guano and the floor is a drift of it the depth of a man's knee."
+    lair "Pit Bat" count=3
+}
+
+chance-at "Lipless" {
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Roost Shelves" {
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Sump Mouth" {
+    happens "met-in-the-dark" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Coil Ledge" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Slab Road" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "The Pit Lip" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Spray Stair" {
+    happens "met-in-the-dark" odds=50
+    happens "spring" odds=40
+}
+
+chance-at "Cracks" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Seep Flights" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "cache" odds=30
+}
+
+chest "pit-lip-peg-box" {
+    location "The Pit Lip"
+    describe "A box of fall bamboo wedged in the sill behind the peg of the descent rope and whitened with lime like the stones, closed with a knot of bast, where a climber who went down by the knotted rope left what he did not care to carry back up."
+    searching-min 700
+    book "The Chalk Door and the Bead"
+    col 13200
+}
+
+chest "slab-road-lime-cache" {
+    location "Slab Road"
+    describe "Under a slab of the laid road that rocks, a cache lined with the grey crust of old limewash, holding a bundle wrapped in a muntjac hide and tied with duck sinew, put there by a household that never came back for it."
+    searching-min 820
+    book "Under the Heart Coil"
+    col 25200
+}
+
+chest "roost-shelves-ledge-box" {
+    location "Roost Shelves"
+    describe "A box of ledge box on a ledge above the line of the dung, bound to a peg with iron and closed with a lid of split bamboo, where a shelf man kept what he would not leave in the house."
+    searching-min 1100
+    gear "Shell Jacket"
+    col 58000
+}
+
+chest "cracks-wing-rubbed-box" {
+    location "Cracks"
+    describe "In a crack whose edges the wings have worn glassy, a wedge of rung-wood is driven in beside a small box of bast that the colony has not touched, with the dust of the walls grey on its lid."
+    searching-min 900
+    key "Polished Rung"
+    col 37100
+}
+
+chest "seep-flights-limb-cache" {
+    location "Seep Flights"
+    describe "Jammed under drowned limbs in the corner of a flight, below the black water-line and sealed with a stopper of pitch, a bundle that nobody can have put there and that has not rotted, with a limb of the dark wood with knobs on it tied to it."
+    searching-min 1000
+    key "Drowned Limb Knot"
+    col 47500
+}
