@@ -1,0 +1,27 @@
+pack "world"
+
+// Imported from content cards.
+// What the shops of floor 74 sell of the weapons, armor, remedies and field tools the cards bring.
+
+shelf "kamdet-apothecary" {
+    stock "Boar Pit Broth" price=94100
+    stock "Fir-Tip Tea" price=117000
+    stock "Fir Pitch Dressing" price=82000
+    stock "Ground Charcoal Draught" price=138700
+    stock "Pitch Fire-Flask" price=91500
+    stock "Charcoal-Smoke Pot" price=88700
+}
+
+shelf "kamdet-armorer" {
+    stock "Boar-Hide Retainer's Sleeves" price=850500
+    stock "Fir-Bark-Tanned Leggings" price=945000
+}
+
+shelf "kamdet-smith" {
+    stock "Retainer's Slab Halberd" price=273000
+    stock "Bearer's Sling Pole" price=255000
+    stock "Skirmisher's Beech Spear" price=249000
+    stock "Woodman's Felling Axe" price=243000
+    stock "Fir-Stave Shortbow" price=261000
+}
+

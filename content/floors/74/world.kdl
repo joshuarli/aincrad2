@@ -1,0 +1,248 @@
+pack "world"
+
+// Imported from content cards.
+
+// The rim of the upland, where the ground heaves into a knuckle of rock higher than the wood behind it and a seat is cut in the living stone for something much larger than a man, with a stair up its flank. Fir stands run along the edge, combed flat by the wind and standing clear of each other, with a pale drift of torn cone scale under each and the turf rooted up for grubs; the sand that falls from above lies in raked ridges round every rim rock on the morning side.
+location "The Lords' Seat" {
+    kind "field"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Lords' Seat"
+}
+
+// The round red-clay bowls the water has cut in the limestone, two hundred paces across, with the wood standing round each like a wall and the frost lying in it until the middle of the morning. The Retainers' Road runs along the lip of one bowl after another, paved with dark slab and worn in two grooves by the bearers' feet, with a village on the lip of every bowl, a lesser seat a short way up the road from each and a pit shed beside the paving.
+location "The Sun Clearings" {
+    kind "field"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Sun Clearings"
+}
+
+// The high wood of tall beeches, where the light lies on the copper litter in coins that move and the husks of the mast crackle underfoot. The Noon Cut runs through it forty paces wide, felled of every sapling by the lords, and in the leaf pits off the Cut the Hearth Boars lie in heaps for the warmth.
+location "The Beech Wood" {
+    kind "field"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Beech Wood"
+}
+
+// The oldest wood on the floor, a belt of great beeches along the foot of the pale bluff with their roots in the gravel of the springs, the biggest of them, the Old Beech, eleven paces round with the bark rubbed bare in a ring at the height of a bear's back. The mast lies a hand deep in a good year, the light does not reach the ground except along the Noon Cut, and the Cold Mouths breathe a dry draught that smells of wet stone from the base of the cliff behind.
+location "The Mast Grove" {
+    kind "field"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 60
+    respawn-per-hour 15
+    encounter-table "The Mast Grove"
+}
+
+// The floor of the great seat's hall, laid with a square of hearthstone for every household of the upland, each of its own shape and worn to the size of the sitting of the people it belongs to. The great seat stands at the head of the floor in dark stone, cut for something much larger than a man, with a groove under its face where the bearers lay their stones and a slot in the rock above it, the high window, through which the noon sun falls on the seat cloth; behind the seat a narrow cut smelling of lime goes on up through the roof stone.
+location "Hall Floor" {
+    kind "boss"
+    safe #false
+    level-min 87
+    level-max 87
+    inn-price 0
+    encounters-per-hour 0
+    spawn-pool 0
+    respawn-per-hour 0
+}
+
+// The retainers' seats, row on row of dark slab cut into the face of the bluff above the Moot Floor, with a narrow stair through the side of the rows and the bearers' stone doors shut behind every seat. At the head of the flight a beam of fir as thick as a man's thigh lies across the passage in two iron-shod sockets, with a pale keeper of stone standing beside it.
+location "Foot Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Foot Flight"
+}
+
+// The wardens' seats in the middle of the bluff, a long pitch of rows with a warden's place at the head of every pitch and the galleries hot and sooty behind. Every seat arm is cut with the noon shadow of its sitter, a hand's width longer for each row up, so that the flight reads as a ledger of bulk.
+location "Warders' Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Warders' Flight"
+}
+
+// The top seats, of dark slab, facing the great seat's hall across a high arch, with a slot cut clean through the face of the bluff above the arch on the line of the Noon Cut. The galleries behind the rows are choked with scorch and soot, and their false stairs are clean.
+location "Lords' Flight" {
+    kind "labyrinth"
+    safe #false
+    level-min 86
+    level-max 87
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Lords' Flight"
+}
+
+edge "floor-74-route-0" {
+    from "The Lords' Seat"
+    to "The Sun Clearings"
+    minutes 160
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-route-1" {
+    from "Kamdet"
+    to "The Sun Clearings"
+    minutes 60
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-route-2" {
+    from "The Beech Wood"
+    to "The Sun Clearings"
+    minutes 50
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-route-3" {
+    from "The Beech Wood"
+    to "Detmalt"
+    minutes 35
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-route-4" {
+    from "The Beech Wood"
+    to "The Mast Grove"
+    minutes 30
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-route-5" {
+    from "Kamdet"
+    to "The Mast Grove"
+    minutes 25
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-labyrinth-door" {
+    from "Foot Flight"
+    to "The Mast Grove"
+    minutes 10
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-74-level-1-stair" {
+    from "Foot Flight"
+    to "Warders' Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-74-level-2-stair" {
+    from "Lords' Flight"
+    to "Warders' Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-74-level-3-stair" {
+    from "Hall Floor"
+    to "Lords' Flight"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+encounter-table "The Lords' Seat" {
+    group "Fir Bear" count=1 weight=45
+    group "Patch Skirmisher" count=1 weight=16
+    group "Patch Skirmisher" count=2 weight=8
+    group "Seat Hound" count=2 weight=30
+}
+
+encounter-table "The Sun Clearings" {
+    group "Patch Skirmisher" count=1 weight=15
+    group "Patch Skirmisher" count=2 weight=10
+    group "Patch Skirmisher" count=3 weight=5
+    group "Seat Hound" count=2 weight=20
+    group "Stone-Bearer" count=1 weight=20
+    group "Stone-Bearer" count=2 weight=10
+    group "Seat Warden" count=1 weight=20
+}
+
+encounter-table "The Beech Wood" {
+    group "Hearth Boar" count=1 weight=20
+    group "Hearth Boar" count=2 weight=13
+    group "Hearth Boar" count=3 weight=6
+    group "Patch Skirmisher" count=1 weight=16
+    group "Patch Skirmisher" count=2 weight=8
+    group "Stone-Bearer" count=1 weight=20
+    group "Seat Hound" count=2 weight=15
+}
+
+encounter-table "The Mast Grove" {
+    group "Seat Warden" count=1 weight=20
+    group "Seat Warden" count=2 weight=10
+    group "Stone-Bearer" count=1 weight=16
+    group "Stone-Bearer" count=2 weight=8
+    group "Seat Eagle" count=1 weight=20
+    group "Hearth Boar" count=1 weight=16
+    group "Hearth Boar" count=2 weight=8
+}
+
+encounter-table "Foot Flight" {
+    group "Stone-Bearer" count=1 weight=20
+    group "Stone-Bearer" count=2 weight=10
+    group "Seat Warden" count=1 weight=35
+    group "Gate Warden" count=1 weight=15
+    group "Seat Eagle" count=1 weight=20
+}
+
+encounter-table "Warders' Flight" {
+    group "Seat Warden" count=1 weight=26
+    group "Seat Warden" count=2 weight=13
+    group "Stone-Bearer" count=1 weight=30
+    group "Seat Eagle" count=1 weight=20
+    group "Seat Eagle" count=2 weight=10
+}
+
+encounter-table "Lords' Flight" {
+    group "Stone-Bearer" count=1 weight=26
+    group "Stone-Bearer" count=2 weight=13
+    group "Seat Eagle" count=1 weight=25
+    group "Seat Warden" count=2 weight=20
+    group "Gate Warden" count=1 weight=15
+}
+

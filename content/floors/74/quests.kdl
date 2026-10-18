@@ -1,0 +1,8 @@
+pack "world"
+
+quest "The Smith's Claw-Bit Axe" {
+    location "Detmalt"
+    needs "The Old Mast Bear's Claw"
+    quantity 1
+    reward "Claw-Bit Axe"
+}

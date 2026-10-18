@@ -1,0 +1,184 @@
+pack "world"
+
+item "Beech and Fir" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109200
+    sell-price 27300
+}
+
+book "Beech and Fir" {
+    craft "carpentry"
+    teaches "shape-slab-road-haft"
+    teaches "make-charcoal-burners-staff"
+    teaches "make-fir-bark-knife"
+    teaches "make-beech-trestle-table"
+    teaches "make-cold-mouth-line-rod"
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 109200
+}
+
+item "Slab and Steel" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 155900
+    sell-price 38975
+}
+
+book "Slab and Steel" {
+    craft "smithing"
+    teaches "fit-pit-tong-fittings"
+    teaches "make-pitch-boilers-hammer"
+    teaches "make-hide-scrapers-billhook"
+    teaches "make-slab-banded-mace"
+    teaches "make-boar-lard-lamp"
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 155900
+}
+
+item "Bark and Quilt" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109200
+    sell-price 27300
+}
+
+book "Bark and Quilt" {
+    craft "tailoring"
+    teaches "make-pitch-daubed-boar-hide-coat"
+    teaches "make-quilted-fir-bark-cap"
+    teaches "make-slab-faced-quilted-sleeves"
+    teaches "make-fir-plank-targe"
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 109200
+}
+
+item "The Slab Room Board" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 93600
+    sell-price 23400
+}
+
+book "The Slab Room Board" {
+    craft "cooking"
+    teaches "ham-with-beech-nuts"
+    teaches "garlic-nut-dumplings"
+    teaches "roe-in-its-own-fat"
+    teaches "bilberry-honey-cakes"
+    teaches "barrel-turnip"
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 93600
+}
+
+item "Pitch and Tip" {
+    rarity "uncommon"
+    kind "book"
+    buy-price 109200
+    sell-price 27300
+}
+
+book "Pitch and Tip" {
+    craft "mixing"
+    teaches "fir-tip-ale"
+    teaches "beech-leaf-cordial"
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 109200
+}
+
+item "Sling and Tusk" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Sling and Tusk" {
+    craft "smithing"
+    teaches "make-hot-sling-flail"
+    teaches "make-tusk-head-pick"
+    teaches "make-hilt-pommel-mace"
+    teaches "make-claw-bit-axe"
+    teaches "make-pit-slab-stove"
+    min-proficiency 760
+    from how="chest" id="mast-grove-heap-cache"
+    copies 2
+}
+
+item "Rim and Hood" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Rim and Hood" {
+    craft "tailoring"
+    teaches "make-rim-faced-targe"
+    teaches "make-hooded-plume-cap"
+    teaches "make-cone-scale-leggings"
+    teaches "make-collar-studded-cuffs"
+    teaches "make-hearth-scale-cuirass"
+    min-proficiency 760
+    from how="chest" id="lords-seat-sand-ridge-box"
+    copies 1
+}
+
+item "Cone and Rod" {
+    rarity "rare"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "Cone and Rod" {
+    craft "carpentry"
+    teaches "make-patch-head-spear"
+    teaches "make-bast-slung-chairs"
+    teaches "make-seat-arm-mantel"
+    teaches "make-funnel-lip-rod"
+    min-proficiency 760
+    from how="quest" id="spear-heads-for-the-villages"
+}
+
+item "The Bed-Stone Ledger" {
+    rarity "epic"
+    kind "book"
+    buy-price 0
+    sell-price 0
+}
+
+book "The Bed-Stone Ledger" {
+    craft "smithing"
+    teaches "make-bed-stone-halberd"
+    min-proficiency 890
+    from how="find" id="Hall Floor"
+    copies 1
+}
+
+item "The Cold Mouths, the Mast Water and the Funnel" {
+    rarity "common"
+    kind "book"
+    buy-price 62600
+    sell-price 15650
+}
+
+book "The Cold Mouths, the Mast Water and the Funnel" {
+    fact "The Cold Mouths is in Kamdet and begins a fresh day with ninety catches."
+    fact "Mouth trout lies in the tail of each spring pool and mouth bullhead under the stones, and The Hall Trout takes stone larva bait under an overcast sky between hours 1 and 5."
+    fact "The Mast Water is in The Beech Wood and begins a fresh day with one hundred and ten catches."
+    fact "Mast grayling holds the head of each run and mast chub the slack under the banks."
+    fact "The Funnel is in The Sun Clearings and begins a fresh day with seventy catches."
+    fact "Funnel tench lies in the mud of the pool's floor and funnel roach shoals over the neck, and The Funnel Pike takes pool worm bait in clear weather between hours 11 and 13."
+    fact "Neither The Hall Trout nor The Funnel Pike can be held on any rod but the Funnel-Lip Rod."
+    fact "Clearing hare lies out in the bowls of The Sun Clearings all year, and beech roe comes to the wood's edge at The Lords' Seat in the cold months and is taken only between hours 4 and 8."
+    fact "Wood boar roots in The Beech Wood in the weeks the mast falls."
+    min-proficiency 0
+    from how="shop" id="kamdet-general"
+    price 62600
+}
