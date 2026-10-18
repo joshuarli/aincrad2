@@ -1,0 +1,441 @@
+pack "world"
+
+item "Felt Willow Bark" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Felt Willow Bark" {
+    group "spice"
+    from how="forage" id="The Thicket"
+    raw-risk "food-poisoned"
+    prepare "boil"
+}
+
+find "Felt Willow Bark" {
+    location "The Thicket"
+    hours 6 18
+    rule "ends-hangover"
+}
+
+item "Bar Root" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bar Root" {
+    group "greens"
+    from how="forage" id="Gravel Fans"
+    season "spring"
+}
+
+find "Bar Root" {
+    location "Gravel Fans"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Bar Vetch" cooked-as="Bar Vetch Mash" difficulty=560 chance=350 harm="violent-sickness" trained="Bar Root has a root that snaps clean and white and sweet at the break, and a pea flower the colour of dusk held in a close spike; Bar Vetch has the same leaf, a root that bends before it breaks and is bitter at the cut, and a paler flower held along one side of the stalk."
+}
+
+item "Bar Vetch" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bar Vetch" {
+    group "greens"
+    from how="forage" id="Gravel Fans"
+    season "spring"
+}
+
+item "Bar Sorrel" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bar Sorrel" {
+    group "greens"
+    from how="forage" id="The Flats"
+    season "spring"
+}
+
+find "Bar Sorrel" {
+    location "The Flats"
+    hours 6 20
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Bar Cranberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bar Cranberry" {
+    group "fruit"
+    from how="forage" id="The Thicket"
+    season "autumn"
+}
+
+find "Bar Cranberry" {
+    location "The Thicket"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Bar Hip" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bar Hip" {
+    group "fruit"
+    from how="forage" id="Old Willows"
+    raw-risk "food-poisoned"
+    prepare "dress"
+    season "autumn"
+}
+
+find "Bar Hip" {
+    location "Old Willows"
+    hours 8 18
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Poplar Morel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Poplar Morel" {
+    group "mushroom"
+    from how="forage" id="The Thicket"
+    raw-risk "food-poisoned"
+    season "spring"
+}
+
+find "Poplar Morel" {
+    location "The Thicket"
+    hours 0 23
+    after "rain"
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Poplar Brain" cooked-as="Poplar Brain Fry" difficulty=580 chance=350 harm="violent-sickness" trained="Poplar Morel has a cap pitted like a honeycomb that is hollow right through when it is split, and a stalk the same colour as the cap; Poplar Brain has a cap folded and wrinkled like a brain, stuffed with cottony threads when it is split, and a stalk that is paler than the cap."
+}
+
+item "Poplar Brain" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Poplar Brain" {
+    group "mushroom"
+    from how="forage" id="The Thicket"
+    season "spring"
+}
+
+item "Flat Sedge Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Flat Sedge Shoot" {
+    group "greens"
+    from how="forage" id="The Flats"
+}
+
+find "Flat Sedge Shoot" {
+    location "The Flats"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Boiled Bar Root" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Boiled Bar Root" {
+    savour "greens"
+    price 18
+}
+fare-rule "Boiled Bar Root" {
+    rule "fills-more" amount=2
+}
+recipe "boiled-bar-root" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Boiled Bar Root" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bar Root" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sorrel Sour" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Sorrel Sour" {
+    savour "greens"
+    price 18
+}
+fare-rule "Sorrel Sour" {
+    rule "wakes" amount=180 condition="alert"
+}
+recipe "sorrel-sour" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel Sour" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bar Sorrel" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cranberry Flat Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Cranberry Flat Cakes" {
+    savour "grain"
+    price 18
+}
+fare-rule "Cranberry Flat Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+recipe "cranberry-flat-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cranberry Flat Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bar Cranberry" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Dressed Hip Compote" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Dressed Hip Compote" {
+    savour "sweet"
+    price 18
+}
+fare-rule "Dressed Hip Compote" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+recipe "dressed-hip-compote" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dressed Hip Compote" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bar Hip" 1
+    step "dress"
+    servings 2
+}
+
+item "Morel Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Morel Fry" {
+    savour "greens"
+    price 18
+}
+fare-rule "Morel Fry" {
+    rule "steadies-nerve" condition="steadied"
+}
+recipe "morel-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Morel Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Poplar Morel" 1
+    ingredient "Whitefish Oil" 1
+    servings 2
+}
+
+item "Felt-Willow Steep" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+drink "Felt-Willow Steep" {
+    kind "soft"
+    strength 0
+}
+fare-rule "Felt-Willow Steep" {
+    rule "ends-hangover"
+}
+recipe "felt-willow-steep" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Felt-Willow Steep" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Felt Willow Bark" 1
+    step "boil"
+    servings 2
+}
+
+item "Salted Sedge Shoot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Salted Sedge Shoot" {
+    savour "greens"
+    price 18
+}
+fare-rule "Salted Sedge Shoot" {
+    rule "no-kitchen"
+}
+recipe "salted-sedge-shoot" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Salted Sedge Shoot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Flat Sedge Shoot" 2
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Bar Vetch Mash" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Bar Vetch Mash" {
+    savour "greens"
+    price 18
+}
+recipe "bar-vetch-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bar Vetch Mash" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bar Vetch" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Poplar Brain Fry" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+dish "Poplar Brain Fry" {
+    savour "greens"
+    price 18
+}
+recipe "poplar-brain-fry" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Poplar Brain Fry" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Poplar Brain" 1
+    ingredient "Whitefish Oil" 1
+    servings 2
+}
+
+creature-taste "Willow Bear" {
+    loves "Bar Root" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "A bear that has dug the new bars for root all spring will stop for a root held out, whatever else is in its way. The sour of vinegar on the air sends it back into the willow."
+}
+
+creature-taste "Braid Moose" {
+    loves "Bar Sorrel" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A bull standing in the channel lowers his head to a rosette of sorrel held out over the water and eats it where he stands. Pepper in the wind makes him swing his rack away and wade for the far bar."
+}
+
+creature-taste "Channel Wolf" {
+    loves "Field Hare" does="leaves-fight"
+    hates "Vinegar" does="driven-off"
+    note "A wolf running the edge of a channel will drop the run for a hare thrown on the bar and eat where it lies. Vinegar on the stones sends the pack off along the bank."
+}
+
+creature-taste "Stake Hound" {
+    loves "Creek Whitefish" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A hound lying by its stake rises for a whitefish thrown beside it, as for the gut of every fish a crew has cleaned there. Pepper on the wind sends it back to its paws, sneezing."
+}
+
+creature-taste "Bar Otter" {
+    loves "Braid Grayling" does="leaves-fight"
+    hates "Black Pepper" does="driven-off"
+    note "An otter in the shallows will go after a grayling thrown into the slack and leave the fight. Pepper on the water makes it go under and not come up in reach."
+}
+
+creature-taste "Fan Eagle" {
+    loves "Braid Sculpin" does="stops-to-eat"
+    hates "Vinegar" does="driven-off"
+    note "An eagle wheeling over the fans comes down to a sculpin laid on a flat stone and takes it where it lies. Vinegar on the air turns it off the bar and up into the wind."
+}
+
+creature-taste "Wrack Raven" {
+    loves "Braid Moose Haunch" does="stops-to-eat"
+    hates "Black Pepper" does="driven-off"
+    note "A raven working the drift line comes down to a haunch of moose left on the gravel and tears at it. Pepper on the wrack sends it up into the Old Willows, croaking."
+}
+
+creature-taste "Glutton" {
+    loves "Pool Blackfish" does="stops-to-eat"
+    hates "Black Pepper" does="enraged"
+    note "A glutton over its leavings will stop for a blackfish thrown to it and gnaw at it where it lies. Pepper in its nose drives it wild, and it bites at anything in reach."
+}
+
+gift-rule "Bar Cranberry" {
+    welcome "sociability" 0
+}
+
+gift-rule "Poplar Brain" {
+    slight "sociability" 0
+}

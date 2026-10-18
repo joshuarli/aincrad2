@@ -1,0 +1,577 @@
+{
+  "part": "floor-31-country",
+  "cards": [
+    {
+      "card": "zone",
+      "id": "gravel-fans",
+      "name": "Gravel Fans",
+      "floor": 31,
+      "kind": "field",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "The two bright ends of the plain under one name: at the head the apron where the melt of the floor above comes over the rim at a score of notches and lands on the gravel with the drift of a cloud forest, and at the foot the fans where the channels spread and find the ten notches of the sill. The stones move under the feet while a person stands, and the roll of the bedload is loudest here.",
+      "connects": [
+        {
+          "to": "overbar",
+          "minutes": 20
+        },
+        {
+          "to": "the-braids",
+          "minutes": 45
+        },
+        {
+          "to": "the-flats",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "fan-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "channel-wolf",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 25
+        },
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "stake-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-braids",
+      "name": "The Braids",
+      "floor": 31,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "The main channels of the plain, a dozen on a still morning and thirty after rain, parting and joining round bars of every size, grey with stone dust and cold enough to ache, and deep only where they are narrow. Every crossing is a willow-bast rope hung at the height of a wader's hand from stake to stake, with a knot at every arm's length to count the way over.",
+      "connects": [
+        {
+          "to": "old-willows",
+          "minutes": 30
+        },
+        {
+          "to": "the-thicket",
+          "minutes": 35
+        },
+        {
+          "to": "back-channel",
+          "minutes": 25
+        },
+        {
+          "to": "gravel-fans",
+          "minutes": 45
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "braid-moose",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "stake-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "channel-wolf",
+          "count_min": 3,
+          "count_max": 4,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-thicket",
+      "name": "The Thicket",
+      "floor": 31,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "The broad grey felt willow of the bars that have stood a few years, growing in stands that close over a man's head, with alder behind it and mist lying on the water between until mid-morning. A person on a bar sees the next bar and the water between and nothing past it, and the wind that sets down the plain combs the whole stand one way.",
+      "connects": [
+        {
+          "to": "the-braids",
+          "minutes": 35
+        },
+        {
+          "to": "the-flats",
+          "minutes": 35
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "willow-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 35
+        },
+        {
+          "monster": "moose-dam",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "glutton",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        },
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 15
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "the-flats",
+      "name": "The Flats",
+      "floor": 31,
+      "kind": "swamp",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "The silt below the thicket where a channel has left its bed, grey in the first season and green with sedge by the next, with the pools a shift leaves standing warm in the hollows of the bars and sinking into the gravel in a week. A dull step on the flats is silt, which takes a boot for a stride and lets go only as the wet reaches it.",
+      "connects": [
+        {
+          "to": "the-thicket",
+          "minutes": 35
+        },
+        {
+          "to": "gravel-fans",
+          "minutes": 50
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "pool-bear",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "fan-eagle",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 25
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 25
+        },
+        {
+          "monster": "glutton",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "old-willows",
+      "name": "Old Willows",
+      "floor": 31,
+      "kind": "forest",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "A grove of twenty willows on the Old Bar in the lee of the shelf, with trunks as thick as a cart and crowns that hold the mist, whose roots hold the bar. Six drift redpeel stakes stand across the cemented gravel in a line six paces apart, with a groove worn round each at the height of a hand, and at dusk the ravens go up into the branches and are loud until the cold comes.",
+      "connects": [
+        {
+          "to": "farbank",
+          "minutes": 10
+        },
+        {
+          "to": "the-braids",
+          "minutes": 30
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 40
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "glutton",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        }
+      ],
+      "encounters_per_hour": 2,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "back-channel",
+      "name": "Back Channel",
+      "floor": 31,
+      "kind": "water",
+      "safe": false,
+      "hidden": false,
+      "level_min": 35,
+      "level_max": 36,
+      "description": "The channel behind the shelf, which runs against the rock and has not left its bed since the shelf was a shelf. The door of the tower is in the back wall above it, and the afternoon rise fills the cave mouth of the stair from the floor below to the lintel.",
+      "connects": [
+        {
+          "to": "farbank",
+          "minutes": 15
+        },
+        {
+          "to": "the-braids",
+          "minutes": 25
+        },
+        {
+          "to": "drift-flights",
+          "minutes": 15
+        }
+      ],
+      "encounters": [
+        {
+          "monster": "braid-moose",
+          "count_min": 1,
+          "count_max": 1,
+          "weight": 30
+        },
+        {
+          "monster": "bar-otter",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 30
+        },
+        {
+          "monster": "stake-hound",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        },
+        {
+          "monster": "wrack-raven",
+          "count_min": 1,
+          "count_max": 2,
+          "weight": 20
+        }
+      ],
+      "encounters_per_hour": 3,
+      "inn_price": null
+    },
+    {
+      "card": "zone",
+      "id": "spill-hall",
+      "name": "Spill Hall",
+      "floor": 31,
+      "kind": "boss-room",
+      "safe": false,
+      "hidden": false,
+      "level_min": 36,
+      "level_max": 36,
+      "description": "The long top room of the Wrack Stair, where the river comes down over a weir of steps, with a heap of drift timber piled at its far end and the tide-mark of every wet that has gone up and down the stair lodged in it. The gravel shifts under whoever stands in the hall, and the stair to the floor above goes up through the water.",
+      "connects": [],
+      "encounters": [],
+      "encounters_per_hour": 0,
+      "inn_price": null
+    },
+    {
+      "card": "weapon",
+      "id": "iron-shod-ferry-pole",
+      "name": "Iron-Shod Ferry Pole",
+      "type": "loop-pole",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "blunt",
+      "accuracy": 3,
+      "penetration": 140,
+      "durability": 366,
+      "encumbrance": 7,
+      "upgrade_cap": 5,
+      "buy_price": 32400,
+      "sell_price": 10800,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A willow pole as long as two men with a loop of plaited bast on one end and an iron shoe on the other, the shoe cut from a bar of hard steel and marked with its crew's sign. It fends a boat off a stake, sounds the bed ahead of a wader and fishes a swimmer out by the loop."
+    },
+    {
+      "card": "weapon",
+      "id": "barbed-pike-harpoon",
+      "name": "Barbed Pike Harpoon",
+      "type": "harpoon",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 2,
+      "penetration": 150,
+      "durability": 358,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 33300,
+      "sell_price": 11100,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A redpeel shaft with a barbed iron head and a line of willow bast made fast at the butt, the head ground from the smith's scrap and the barb cut deep for a pike that rolls. It is thrown into the pools after the shifts and kept on the rack over the door for the rest of the year."
+    },
+    {
+      "card": "weapon",
+      "id": "salvagers-hand-axe",
+      "name": "Salvager's Hand-Axe",
+      "type": "hand-axe",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 1,
+      "penetration": 120,
+      "durability": 364,
+      "encumbrance": 4,
+      "upgrade_cap": 5,
+      "buy_price": 30600,
+      "sell_price": 10200,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A short axe with a poll of hard steel and a haft of dry redpeel, small enough to be swung one-handed from the top of a log jam. The head is cut with the family's sign so that a log marked with a chop of it is its owner's."
+    },
+    {
+      "card": "weapon",
+      "id": "ferrymans-fish-knife",
+      "name": "Ferryman's Fish Knife",
+      "type": "knife",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 4,
+      "penetration": 170,
+      "durability": 350,
+      "encumbrance": 2,
+      "upgrade_cap": 5,
+      "buy_price": 29700,
+      "sell_price": 9900,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A long narrow knife that has done the cutting of whitefish on the racks since it was ground, and is carried in a sheath of moose hide at the belt of every crew. The blade is thin from the whetstone and the point is kept for the gut."
+    },
+    {
+      "card": "weapon",
+      "id": "horn-tipped-willow-bow",
+      "name": "Horn-Tipped Willow Bow",
+      "type": "bow",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 0,
+      "penetration": 190,
+      "durability": 352,
+      "encumbrance": 6,
+      "upgrade_cap": 5,
+      "buy_price": 31500,
+      "sell_price": 10500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A bow of straight willow no longer than a man, its tips capped in cast antler and its string twisted from the sinew that comes down one stair from Sledgemark. It brings down the goose on the flats in autumn and the hare in the willow edge."
+    },
+    {
+      "card": "weapon",
+      "id": "gravel-bar-fish-spear",
+      "name": "Gravel-Bar Fish-Spear",
+      "type": "spear",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "pierce",
+      "accuracy": 1,
+      "penetration": 130,
+      "durability": 346,
+      "encumbrance": 5,
+      "upgrade_cap": 5,
+      "buy_price": 31050,
+      "sell_price": 10350,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A spear with a shaft of drift redpeel and a two-barbed iron head, for the grayling that lie in the slack behind a bar. It is stood upright in the gravel at the head of a crossing when the crew is not using it."
+    },
+    {
+      "card": "weapon",
+      "id": "iron-boat-hook",
+      "name": "Iron Boat-Hook",
+      "type": "halberd",
+      "floor": 31,
+      "rarity": "common",
+      "power": 11,
+      "channel": "slash",
+      "accuracy": 2,
+      "penetration": 190,
+      "durability": 366,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": 34500,
+      "sell_price": 11500,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-smith"
+        }
+      ],
+      "flavor": "A long redpeel pole with a hook and a spike of finished steel socketed on, the steel brought up eight stairs from Holdweir in a bar and drawn out in the smith's yard. A crew hooks a punt in to a landing with it and cuts the line of a boat that has fouled."
+    },
+    {
+      "card": "armor",
+      "id": "tarred-moose-hide-bracers",
+      "name": "Tarred Moose-Hide Bracers",
+      "floor": 31,
+      "rarity": "common",
+      "slot": "arms",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 4,
+        "blunt": 5,
+        "fire": 0
+      },
+      "coverage": 780,
+      "encumbrance": 4,
+      "durability": 400,
+      "buy_price": 104100,
+      "sell_price": 34700,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-armorer"
+        }
+      ],
+      "flavor": "Bracers cut from a drowned moose's hide, tanned in willow bark and painted over with birch tar so that the water runs off them. They are laced up the forearm with sinew and carry a plate of cast antler on the outer edge where a pole is gripped."
+    },
+    {
+      "card": "armor",
+      "id": "waders-hide-leggings",
+      "name": "Wader's Hide Leggings",
+      "floor": 31,
+      "rarity": "common",
+      "slot": "legs",
+      "class": "hide",
+      "protection": {
+        "slash": 5,
+        "pierce": 5,
+        "blunt": 5,
+        "fire": 1
+      },
+      "coverage": 800,
+      "encumbrance": 5,
+      "durability": 396,
+      "buy_price": 118200,
+      "sell_price": 39400,
+      "sources": [
+        {
+          "how": "shop",
+          "from": "farbank-armorer"
+        }
+      ],
+      "flavor": "Leggings of moose hide lined with moss felt that came down the stair from Skyless, belted at the thigh and tied at the ankle over the boot. They are made to be waded in, and a pair kept dry in the lee of the board is a ferryman's best gear."
+    },
+    {
+      "card": "weapon",
+      "id": "drift-beam-maul",
+      "name": "Drift-Beam Maul",
+      "type": "hammer",
+      "floor": 31,
+      "rarity": "rare",
+      "power": 12,
+      "channel": "blunt",
+      "accuracy": 2,
+      "penetration": 240,
+      "durability": 372,
+      "encumbrance": 9,
+      "upgrade_cap": 5,
+      "buy_price": null,
+      "sell_price": 52500,
+      "sources": [
+        {
+          "how": "boss-reward",
+          "from": "hurrod-the-drift-bear"
+        }
+      ],
+      "flavor": "A length of the red drift timber from the heap in the Spill Hall, trimmed at one end into a head as thick as a thigh and bound with moose-hide at the grip, silt still lodged in the grain. It has the weight of the heap behind it and the water's polish on it, and the red does not wear."
+    }
+  ]
+}

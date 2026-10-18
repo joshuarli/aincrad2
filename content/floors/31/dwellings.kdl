@@ -1,0 +1,82 @@
+pack "world"
+
+dwelling "The Punt Loft" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 37300
+    beds 2
+    comfort 2
+    feature "dock"
+    furnish-slots 3
+    describe "A loft under the family's boat, turned up on its rack over the door, so that the lodger sleeps beneath a hull of redpeel planks with a kneeler tucked in each seam and the smell of tar in the roof; a pole-ladder goes down to the street."
+    drawback "The boat is taken down at first light for the first crossing, and the whole rack shakes with it."
+}
+
+dwelling "The Board Room" {
+    location "Farbank"
+    rung "let-room"
+    rent-weekly 50300
+    beds 2
+    comfort 3
+    feature "view"
+    furnish-slots 4
+    describe "A plank room at the lip of the shelf with a shutter cut toward the Ferry Office, from which the stakes board can be read by whoever lies awake, white at dusk, written on at first light and white again by night."
+    drawback "The clerk walks the lines at first light with an iron-shod pole and strikes it on the stones of the lip at every step."
+}
+
+dwelling "The Whitefish Rack House" {
+    location "Farbank"
+    rung "lease"
+    rent-weekly 253200
+    beds 5
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    feature "garden"
+    furnish-slots 6
+    describe "A house of drift posts and silt-plastered wattle on the Fish Bars side of the shelf, with a kitchen at the gable, a bench along the lee wall where the whitefish are gutted and a rack of willow lath across the roof-tree where the strips are hung to ring."
+    drawback "Every strip on the rack is turned by hand twice a day in the weeks of the run, and the house smells of whitefish oil all the year."
+}
+
+dwelling "The Old Bar House" {
+    location "Farbank"
+    rung "deed"
+    price 22585000
+    beds 5
+    comfort 5
+    feature "kitchen"
+    feature "cellar"
+    feature "bench"
+    feature "view"
+    feature "garden"
+    furnish-slots 8
+    describe "The one house on the shelf built of redpeel logs and not posts, sunk to its sill in the cemented gravel of the Old Bar with its back to the Old Willows, and a cellar cut in the slate under the hearth, a kitchen with a stone trough, and in the window a bench from which the six stakes can be seen."
+    drawback "The ravens go up into the willows behind it at dusk and are loud until the cold comes, and a withy from the grove costs the whole town a fine."
+}
+
+dwelling "The Raft Pole Room" {
+    location "Overbar"
+    rung "let-room"
+    rent-weekly 32000
+    beds 1
+    comfort 2
+    feature "dock"
+    furnish-slots 3
+    describe "A bunk partitioned off the end of a hut on its skids, with the raft-poles racked along the wall and a wedge of gravel under the door to keep the floor level where the skids have settled."
+    drawback "The crews come in off the braids wet and hang their lashings from the roof-tree over the bunk."
+}
+
+dwelling "The Drying Floor House" {
+    location "Overbar"
+    rung "lease"
+    rent-weekly 215600
+    beds 4
+    comfort 3
+    feature "kitchen"
+    feature "curing-rack"
+    feature "bench"
+    furnish-slots 6
+    describe "A hut on two long skids at the edge of the sun-floor where the redpeel is stacked to dry, with a kitchen at one end, a bench for the axes and a rack across the beams for the bark that is peeled off the logs."
+    drawback "The skids are jacked up and shifted a few paces whenever a thread cuts at the apron, and a house that has been moved is never quite level again."
+}

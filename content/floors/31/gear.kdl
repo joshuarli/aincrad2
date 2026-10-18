@@ -1,0 +1,228 @@
+// Imported from content cards.
+// The weapons and armor of floor 31: the world's items, and for what is carried into a
+// fight, the piece it is there and what it is called.
+
+world {
+    // A willow pole as long as two men with a loop of plaited bast on one end and an iron shoe on the other, the shoe cut from a bar of hard steel and marked with its crew's sign. It fends a boat off a stake, sounds the bed ahead of a wader and fishes a swimmer out by the loop.
+    item "Iron-Shod Ferry Pole" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "loop-pole"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 32400
+        sell-price 10800
+    }
+
+    // A redpeel shaft with a barbed iron head and a line of willow bast made fast at the butt, the head ground from the smith's scrap and the barb cut deep for a pike that rolls. It is thrown into the pools after the shifts and kept on the rack over the door for the rest of the year.
+    item "Barbed Pike Harpoon" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "harpoon"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 358
+        buy-price 33300
+        sell-price 11100
+    }
+
+    // A short axe with a poll of hard steel and a haft of dry redpeel, small enough to be swung one-handed from the top of a log jam. The head is cut with the family's sign so that a log marked with a chop of it is its owner's.
+    item "Salvager's Hand-Axe" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "hand-axe"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 364
+        buy-price 30600
+        sell-price 10200
+    }
+
+    // A long narrow knife that has done the cutting of whitefish on the racks since it was ground, and is carried in a sheath of moose hide at the belt of every crew. The blade is thin from the whetstone and the point is kept for the gut.
+    item "Ferryman's Fish Knife" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "knife"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 350
+        buy-price 29700
+        sell-price 9900
+    }
+
+    // A bow of straight willow no longer than a man, its tips capped in cast antler and its string twisted from the sinew that comes down one stair from Sledgemark. It brings down the goose on the flats in autumn and the hare in the willow edge.
+    item "Horn-Tipped Willow Bow" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "bow"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 352
+        buy-price 31500
+        sell-price 10500
+    }
+
+    // A spear with a shaft of drift redpeel and a two-barbed iron head, for the grayling that lie in the slack behind a bar. It is stood upright in the gravel at the head of a crossing when the crew is not using it.
+    item "Gravel-Bar Fish-Spear" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "spear"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 346
+        buy-price 31050
+        sell-price 10350
+    }
+
+    // A long redpeel pole with a hook and a spike of finished steel socketed on, the steel brought up eight stairs from Holdweir in a bar and drawn out in the smith's yard. A crew hooks a punt in to a landing with it and cuts the line of a boat that has fouled.
+    item "Iron Boat-Hook" {
+        rarity "common"
+        kind "weapon"
+        weapon-type "halberd"
+        attack 102
+        per-plus 4
+        max-plus 5
+        durability 366
+        buy-price 34500
+        sell-price 11500
+    }
+
+    // A length of the red drift timber from the heap in the Spill Hall, trimmed at one end into a head as thick as a thigh and bound with moose-hide at the grip, silt still lodged in the grain. It has the weight of the heap behind it and the water's polish on it, and the red does not wear.
+    item "Drift-Beam Maul" {
+        rarity "rare"
+        kind "weapon"
+        weapon-type "hammer"
+        attack 110
+        per-plus 4
+        max-plus 5
+        durability 372
+        buy-price 0
+        sell-price 52500
+    }
+
+    // The shoulder hide of the old bull, cured in willow bark and hung with the ferry line he had worn into his rack, plaited into a fringe along the hem; the rope-bast has taken the colour of the hide and keeps the water out where a cloak is wrapped round the shoulders in a wind.
+    item "Bull-Rope Cloak" {
+        rarity "rare"
+        kind "armor"
+        armor-slot "torso"
+        defense 30
+        durability 440
+        buy-price 0
+        sell-price 41200
+    }
+
+    // Bracers cut from a drowned moose's hide, tanned in willow bark and painted over with birch tar so that the water runs off them. They are laced up the forearm with sinew and carry a plate of cast antler on the outer edge where a pole is gripped.
+    item "Tarred Moose-Hide Bracers" {
+        rarity "common"
+        kind "armor"
+        armor-slot "arms"
+        defense 15
+        durability 400
+        buy-price 104100
+        sell-price 34700
+    }
+
+    // Leggings of moose hide lined with moss felt that came down the stair from Skyless, belted at the thigh and tied at the ankle over the boot. They are made to be waded in, and a pair kept dry in the lee of the board is a ferryman's best gear.
+    item "Wader's Hide Leggings" {
+        rarity "common"
+        kind "armor"
+        armor-slot "legs"
+        defense 15
+        durability 396
+        buy-price 118200
+        sell-price 39400
+    }
+
+}
+
+battle {
+    equipment "iron-shod-ferry-pole" slot="main-hand" integrity=366 encumbrance=7 tags="able-to-parry" mirrors-item="Iron-Shod Ferry Pole" {
+        weapon family="loop-pole" power=32 channel="blunt" penetration=140 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=3
+    }
+
+    equipment "barbed-pike-harpoon" slot="main-hand" integrity=358 encumbrance=6 tags="able-to-parry" mirrors-item="Barbed Pike Harpoon" {
+        weapon family="harpoon" power=32 channel="pierce" penetration=150 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "salvagers-hand-axe" slot="main-hand" integrity=364 encumbrance=4 tags="able-to-parry" mirrors-item="Salvager's Hand-Axe" {
+        weapon family="hand-axe" power=31 channel="slash" penetration=120 reach=0 hands=1 block=4
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "ferrymans-fish-knife" slot="main-hand" integrity=350 encumbrance=2 tags="able-to-parry" mirrors-item="Ferryman's Fish Knife" {
+        weapon family="knife" power=31 channel="pierce" penetration=170 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=4
+    }
+
+    equipment "horn-tipped-willow-bow" slot="main-hand" integrity=352 encumbrance=6 tags="able-to-parry" mirrors-item="Horn-Tipped Willow Bow" {
+        weapon family="bow" power=33 channel="pierce" penetration=190 reach=1 hands=2 block=5
+    }
+
+    equipment "gravel-bar-fish-spear" slot="main-hand" integrity=346 encumbrance=5 tags="able-to-parry" mirrors-item="Gravel-Bar Fish-Spear" {
+        weapon family="spear" power=31 channel="pierce" penetration=130 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=1
+    }
+
+    equipment "iron-boat-hook" slot="main-hand" integrity=366 encumbrance=9 tags="able-to-parry" mirrors-item="Iron Boat-Hook" {
+        weapon family="halberd" power=32 channel="slash" penetration=190 reach=1 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "drift-beam-maul" slot="main-hand" integrity=372 encumbrance=9 tags="able-to-parry" mirrors-item="Drift-Beam Maul" {
+        weapon family="hammer" power=33 channel="blunt" penetration=240 reach=0 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=2
+    }
+
+    equipment "bull-rope-cloak" slot="torso" integrity=440 encumbrance=5 mirrors-item="Bull-Rope Cloak" {
+        armor layer=1 {
+            covers "torso" 560
+            covers "arm" 320
+            protection "slash" 8
+            protection "pierce" 8
+            protection "blunt" 10
+            protection "fire" 1
+        }
+    }
+
+    equipment "tarred-moose-hide-bracers" slot="arms" integrity=400 encumbrance=4 mirrors-item="Tarred Moose-Hide Bracers" {
+        armor layer=1 {
+            covers "arm" 780
+            protection "slash" 5
+            protection "pierce" 4
+            protection "blunt" 5
+        }
+    }
+
+    equipment "waders-hide-leggings" slot="legs" integrity=396 encumbrance=5 mirrors-item="Wader's Hide Leggings" {
+        armor layer=1 {
+            covers "leg" 800
+            protection "slash" 5
+            protection "pierce" 5
+            protection "blunt" 5
+            protection "fire" 1
+        }
+    }
+}
+
+text {
+    term "equipment" "iron-shod-ferry-pole" "Iron-Shod Ferry Pole"
+    term "equipment" "barbed-pike-harpoon" "Barbed Pike Harpoon"
+    term "equipment" "salvagers-hand-axe" "Salvager's Hand-Axe"
+    term "equipment" "ferrymans-fish-knife" "Ferryman's Fish Knife"
+    term "equipment" "horn-tipped-willow-bow" "Horn-Tipped Willow Bow"
+    term "equipment" "gravel-bar-fish-spear" "Gravel-Bar Fish-Spear"
+    term "equipment" "iron-boat-hook" "Iron Boat-Hook"
+    term "equipment" "drift-beam-maul" "Drift-Beam Maul"
+    term "equipment" "bull-rope-cloak" "Bull-Rope Cloak"
+    term "equipment" "tarred-moose-hide-bracers" "Tarred Moose-Hide Bracers"
+    term "equipment" "waders-hide-leggings" "Wader's Hide Leggings"
+}

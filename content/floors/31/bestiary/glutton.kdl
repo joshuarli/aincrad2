@@ -1,0 +1,95 @@
+// Imported from content cards.
+// Glutton. A dark, humped, short-legged animal that eats what the bears leave on a bar and drives off whatever comes to the leavings, bear or wolf or party. It has no ground and no cache, and the stink of it hangs in the willow before it is seen.
+
+world {
+    monster "Glutton" {
+        level 36
+        col-min 51800
+        col-max 53100
+        drop "Glutton Pelt" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "glutton-musk-hanging-in-the-willow"
+    cue "glutton-humped-back-rising"
+    cue "glutton-jaws-gaping"
+    cue "glutton-forepaw-hooking-in"
+
+    // The glutton throws itself across the bones it has been guarding and bites down on the first thing that comes within reach of them, and does not let go for the shake.
+    ability "glutton-leavings-maul" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=84
+            }
+        }
+        telegraph at=0 cue="glutton-musk-hanging-in-the-willow" specificity=1
+        telegraph at=12 cue="glutton-humped-back-rising" specificity=2
+        telegraph at=20 cue="glutton-jaws-gaping" specificity=3
+        interrupt by="stagger"
+        cooldown 280
+    }
+
+    // It hooks a forepaw into a fighter's gear as it would into a carcass and wrenches, tearing at plate and strap together.
+    ability "glutton-bone-wrench" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=3 recovery=40
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2800 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=144
+            }
+        }
+        telegraph at=0 cue="glutton-musk-hanging-in-the-willow" specificity=1
+        telegraph at=14 cue="glutton-forepaw-hooking-in" specificity=2
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    equipment "glutton-jaws" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=140 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "glutton-leavings-maul"
+        grants "glutton-bone-wrench"
+    }
+
+    equipment "glutton-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 2
+        }
+    }
+
+    // A dead moose on a bar with nothing at it and a musk stink in the willow is the glutton's. It hits harder than anything of its size, does not break and does not leave, so the fight is won by killing it; the first heavy comes with the stink and the humped back rising.
+    species "glutton" body="tailed-quadruped" doctrine="mob" bulk=450 tags="beast tailed-quadruped bruiser" mirrors-monster="Glutton" {
+        attribute "might" 17
+        attribute "agility" 13
+        attribute "endurance" 17
+        attribute "perception" 13
+        attribute "experience" 20
+        attribute "will" 16
+        gauges "blood" "stamina" "shock" "poise"
+        natural "glutton-jaws"
+        natural "glutton-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "glutton-musk-hanging-in-the-willow" "a thick musk stink hanging in the willow"
+    term "cue" "glutton-humped-back-rising" "the humped back rising over the bones"
+    term "cue" "glutton-jaws-gaping" "the jaws gaping over the stripped bone"
+    term "cue" "glutton-forepaw-hooking-in" "a forepaw hooking in under the nearest fighter's gear"
+    term "ability" "glutton-leavings-maul" "leavings maul"
+    term "ability" "glutton-bone-wrench" "bone wrench"
+    term "equipment" "glutton-jaws" "jaws"
+    term "species" "glutton" "glutton" plural="gluttons"
+}

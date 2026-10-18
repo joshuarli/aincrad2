@@ -1,0 +1,449 @@
+world {
+
+    item "Braid Moose Haunch" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 980
+        sell-price 245
+    }
+
+    ingredient "Braid Moose Haunch" {
+        group "red-meat"
+        from how="drop" id="Braid Moose"
+        raw-risk "violent-sickness" chance=400
+    }
+
+    item "Dried Whitefish" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 1270
+        sell-price 317
+    }
+
+    ingredient "Dried Whitefish" {
+        group "fish"
+        from how="shop" id="farbank-grocer"
+    }
+
+    item "Whitefish Oil" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 150
+        sell-price 37
+    }
+
+    ingredient "Whitefish Oil" {
+        group "spice"
+        from how="shop" id="farbank-grocer"
+    }
+
+    item "Cranberry Crock" {
+        rarity "uncommon"
+        kind "ingredient"
+        buy-price 550
+        sell-price 137
+    }
+
+    ingredient "Cranberry Crock" {
+        group "sweet"
+        from how="quest" id="pelts-for-the-pole-crews"
+    }
+
+    item "Caddis Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 440
+        sell-price 110
+    }
+
+    ingredient "Caddis Bait" {
+        group "bait"
+        from how="forage" id="The Braids"
+        raw-risk "food-poisoned"
+    }
+
+    item "Whitefish Gut Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 440
+        sell-price 110
+    }
+
+    ingredient "Whitefish Gut Bait" {
+        group "bait"
+        from how="shop" id="farbank-general"
+        raw-risk "food-poisoned"
+    }
+
+    item "Sedge Grub Bait" {
+        rarity "common"
+        kind "ingredient"
+        buy-price 440
+        sell-price 110
+    }
+
+    ingredient "Sedge Grub Bait" {
+        group "bait"
+        from how="forage" id="The Flats"
+    }
+
+    item "Mashed Bar Root" {
+        rarity "common"
+        kind "food"
+        buy-price 6040
+        sell-price 1510
+    }
+    dish "Mashed Bar Root" {
+        savour "greens"
+        price 6040
+    }
+
+    recipe "mashed-bar-root" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Mashed Bar Root" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Bar Root" 3
+        ingredient "Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Last Fare Board"
+    }
+
+    item "Hare with Turnips" {
+        rarity "common"
+        kind "food"
+        buy-price 6320
+        sell-price 1580
+    }
+    dish "Hare with Turnips" {
+        savour "red-meat"
+        price 6320
+    }
+
+    recipe "hare-with-turnips" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hare with Turnips" qty=1
+        difficulty 470
+        minutes 80
+        ingredient "Field Hare" 2
+        ingredient "Yard Turnip" 2
+        ingredient "Bar Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Pike Baked in Clay" {
+        rarity "common"
+        kind "food"
+        buy-price 6400
+        sell-price 1600
+    }
+    dish "Pike Baked in Clay" {
+        savour "fish"
+        price 6400
+    }
+
+    recipe "pike-baked-in-clay" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Pike Baked in Clay" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Pool Pike" 2
+        ingredient "Bar Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Blackfish and Bar Root" {
+        rarity "common"
+        kind "food"
+        buy-price 6150
+        sell-price 1537
+    }
+    dish "Blackfish and Bar Root" {
+        savour "fish"
+        price 6150
+    }
+
+    recipe "blackfish-and-bar-root" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Blackfish and Bar Root" qty=1
+        difficulty 466
+        minutes 70
+        ingredient "Pool Blackfish" 2
+        ingredient "Bar Root" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Sculpin Soup" {
+        rarity "common"
+        kind "food"
+        buy-price 5980
+        sell-price 1495
+    }
+    dish "Sculpin Soup" {
+        savour "fish"
+        price 5980
+    }
+
+    recipe "sculpin-soup" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Sculpin Soup" qty=1
+        difficulty 462
+        minutes 60
+        ingredient "Braid Sculpin" 3
+        ingredient "Bar Root" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Last Fare Board"
+    }
+
+    item "Fried Sticklebacks" {
+        rarity "common"
+        kind "food"
+        buy-price 5900
+        sell-price 1475
+    }
+    dish "Fried Sticklebacks" {
+        savour "fish"
+        price 5900
+    }
+
+    recipe "fried-sticklebacks" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Fried Sticklebacks" qty=1
+        difficulty 462
+        minutes 40
+        ingredient "Creek Stickleback" 3
+        ingredient "Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Ringing Whitefish Strips" {
+        rarity "common"
+        kind "food"
+        buy-price 6250
+        sell-price 1562
+    }
+    dish "Ringing Whitefish Strips" {
+        savour "fish"
+        price 6250
+        keeps #true
+    }
+
+    recipe "ringing-whitefish-strips" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Ringing Whitefish Strips" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Creek Whitefish" 3
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Hot-Stone Cakes" {
+        rarity "common"
+        kind "food"
+        buy-price 6160
+        sell-price 1540
+    }
+    dish "Hot-Stone Cakes" {
+        savour "grain"
+        price 6160
+        keeps #true
+    }
+
+    recipe "hot-stone-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Hot-Stone Cakes" qty=1
+        difficulty 462
+        minutes 70
+        ingredient "Flour" 3
+        ingredient "Whitefish Oil" 1
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Last Fare Board"
+    }
+
+    item "Goose with Sorrel" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 20100
+        sell-price 5025
+    }
+    dish "Goose with Sorrel" {
+        savour "red-meat"
+        price 20100
+    }
+
+    recipe "goose-with-sorrel" {
+        craft "cooking"
+        station "campfire"
+        tier "uncommon"
+        makes "Goose with Sorrel" qty=1
+        difficulty 650
+        minutes 50
+        ingredient "Game Bird" 2
+        ingredient "Bar Sorrel" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    item "Moose with Cranberries" {
+        rarity "uncommon"
+        kind "food"
+        buy-price 18900
+        sell-price 4725
+    }
+    dish "Moose with Cranberries" {
+        savour "red-meat"
+        price 18900
+    }
+
+    recipe "moose-with-cranberries" {
+        craft "cooking"
+        station "kitchen"
+        tier "uncommon"
+        makes "Moose with Cranberries" qty=1
+        difficulty 655
+        minutes 100
+        ingredient "Braid Moose Haunch" 2
+        ingredient "Bar Cranberry" 2
+        ingredient "Salt" 1
+        servings 4
+        in-book "The Last Fare Board"
+    }
+
+    item "Whitefish Chowder" {
+        rarity "rare"
+        kind "food"
+        buy-price 31900
+        sell-price 7975
+    }
+    dish "Whitefish Chowder" {
+        savour "fish"
+        price 31900
+    }
+
+    recipe "whitefish-chowder" {
+        craft "cooking"
+        station "kitchen"
+        tier "rare"
+        makes "Whitefish Chowder" qty=1
+        difficulty 838
+        minutes 90
+        ingredient "Creek Whitefish" 2
+        ingredient "Creek Stickleback" 1
+        ingredient "Bar Root" 1
+        ingredient "Whitefish Oil" 1
+        servings 4
+        in-book "The Last Fare Board"
+    }
+
+    item "The Shift Supper" {
+        rarity "epic"
+        kind "food"
+        buy-price 31900
+        sell-price 7975
+    }
+    dish "The Shift Supper" {
+        savour "fish"
+        price 31900
+    }
+
+    recipe "the-shift-supper" {
+        craft "cooking"
+        station "kitchen"
+        tier "epic"
+        makes "The Shift Supper" qty=1
+        difficulty 950
+        minutes 100
+        ingredient "The Shift Fish" 1
+        ingredient "The Stake Pike" 1
+        ingredient "Braid Moose Haunch" 3
+        ingredient "Bar Root" 2
+        ingredient "Bar Cranberry" 2
+        ingredient "Dried Whitefish" 2
+        servings 12
+        in-book "The Last Fare Board"
+    }
+
+    recipe "clay-baked-grayling" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Clay-Baked Grayling" qty=1
+        difficulty 468
+        minutes 70
+        ingredient "Braid Grayling" 2
+        ingredient "Bar Sorrel" 1
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    recipe "whitefish-on-hot-stone-cakes" {
+        craft "cooking"
+        station "kitchen"
+        tier "common"
+        makes "Whitefish on Hot-Stone Cakes" qty=1
+        difficulty 466
+        minutes 60
+        ingredient "Dried Whitefish" 2
+        ingredient "Flour" 2
+        ingredient "Salt" 1
+        servings 3
+        in-book "The Last Fare Board"
+    }
+
+    recipe "willow-bark-tea" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Willow-Bark Tea" qty=1
+        difficulty 452
+        minutes 25
+        ingredient "Felt Willow Bark" 3
+        ingredient "Bar Cranberry" 1
+        step "boil"
+        in-book "Bark and Berry"
+    }
+
+    recipe "cranberry-water" {
+        craft "mixing"
+        station "kitchen"
+        tier "common"
+        makes "Cranberry Water" qty=1
+        difficulty 450
+        minutes 30
+        ingredient "Bar Cranberry" 5
+        ingredient-of "sweet" 1
+        in-book "Bark and Berry"
+    }
+
+}
