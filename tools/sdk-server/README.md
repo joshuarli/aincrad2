@@ -65,7 +65,7 @@ are disabled:
 
 ```sh
 opencode2 models --standalone
-model=opencode/beam-free
+read -r -p 'Enter one model exactly as listed above: ' model
 opencode2 models --standalone | rg -Fx "$model"
 PYTHONPATH="$PWD/benchmarks/aincrad${PYTHONPATH:+:$PYTHONPATH}" \
   "$AINCRADBENCH_HARBOR" run \
@@ -75,7 +75,7 @@ PYTHONPATH="$PWD/benchmarks/aincrad${PYTHONPATH:+:$PYTHONPATH}" \
   --agent-kwarg "verified_free_model=$model" \
   --max-retries 0 \
   --n-concurrent 1 \
-  --jobs-dir "$AINCRADBENCH_JOBS/free-model-unknown-route"
+  --jobs-dir "$AINCRADBENCH_JOBS/model-trial-unknown-route"
 ```
 
 The adapter requires the explicit model and matching `verified_free_model`, checks that the
