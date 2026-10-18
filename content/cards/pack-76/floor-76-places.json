@@ -568,7 +568,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-gutter-head-room",
+      "id": "cloudcord-gutter-head-room",
       "name": "Gutter Head Room",
       "floor": 76,
       "zone": "net-line",
@@ -584,7 +584,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-net-pole-loft",
+      "id": "cloudcord-net-pole-loft",
       "name": "Net Pole Loft",
       "floor": 76,
       "zone": "net-line",
@@ -602,7 +602,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-lip-bench-room",
+      "id": "cloudcord-lip-bench-room",
       "name": "Lip Bench Room",
       "floor": 76,
       "zone": "net-line",
@@ -620,7 +620,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-beaded-wall-room",
+      "id": "cloudcord-beaded-wall-room",
       "name": "Beaded Wall Room",
       "floor": 76,
       "zone": "net-line",
@@ -638,7 +638,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-trough-side-house",
+      "id": "cloudcord-trough-side-house",
       "name": "Trough Side House",
       "floor": 76,
       "zone": "net-line",
@@ -658,7 +658,7 @@
     },
     {
       "card": "dwelling",
-      "id": "netline-net-pole-house",
+      "id": "cloudcord-net-pole-house",
       "name": "Net Pole House",
       "floor": 76,
       "zone": "net-line",
@@ -673,7 +673,7 @@
         "bench"
       ],
       "furnish_slots": 7,
-      "describe": "A house at the foot of the first pole of the Net Line with a kitchen under a stone hood, a cellar cut into the brink rock and a long bench in the lee of the wall.",
+      "describe": "A house at the foot of the first pole of the Cloud Cord with a kitchen under a stone hood, a cellar cut into the brink rock and a long bench in the lee of the wall.",
       "drawback": "The wind from the lip gets round every corner of it, and the household lives in cloaks."
     }
   ]

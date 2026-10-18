@@ -79,7 +79,7 @@ dwelling "Slab Side House" {
 }
 
 dwelling "Gutter Head Room" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "let-room"
     rent-weekly 274700
     beds 2
@@ -90,7 +90,7 @@ dwelling "Gutter Head Room" {
 }
 
 dwelling "Net Pole Loft" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "let-room"
     rent-weekly 309500
     beds 2
@@ -102,7 +102,7 @@ dwelling "Net Pole Loft" {
 }
 
 dwelling "Lip Bench Room" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "let-room"
     rent-weekly 351100
     beds 3
@@ -114,7 +114,7 @@ dwelling "Lip Bench Room" {
 }
 
 dwelling "Beaded Wall Room" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "let-room"
     rent-weekly 396600
     beds 3
@@ -126,7 +126,7 @@ dwelling "Beaded Wall Room" {
 }
 
 dwelling "Trough Side House" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "lease"
     rent-weekly 1782200
     beds 5
@@ -140,7 +140,7 @@ dwelling "Trough Side House" {
 }
 
 dwelling "Net Pole House" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "lease"
     rent-weekly 1632000
     beds 6
@@ -149,7 +149,7 @@ dwelling "Net Pole House" {
     feature "cellar"
     feature "bench"
     furnish-slots 7
-    describe "A house at the foot of the first pole of the Net Line with a kitchen under a stone hood, a cellar cut into the brink rock and a long bench in the lee of the wall."
+    describe "A house at the foot of the first pole of the Cloud Cord with a kitchen under a stone hood, a cellar cut into the brink rock and a long bench in the lee of the wall."
     drawback "The wind from the lip gets round every corner of it, and the household lives in cloaks."
 }
 

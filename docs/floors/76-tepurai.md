@@ -47,7 +47,7 @@ like sugar; on the benches bare rock that rings under a heel, slick with algae i
 mats; and here and there a line in the sand a hand wide, dark and damp when the sand round it is dry, which is not a crack in
 the rock. Crystal stands in the slot walls in clear points the length of a finger, and the children keep the pretty ones.
 
-**The edge.** The Cloud Edge, at dawn. It is a bare lip of rock with the Net Line along it, a net of black cord between two
+**The edge.** The Cloud Edge, at dawn. It is a bare lip of rock with the Cloud Cord along it, a net of black cord between two
 poles every twenty paces, each net hung with beads of cloud. Past the lip there is nothing: the cloud below is lit from the
 side by the sun under the roof, so that the floor of the world is a white field with a gold edge, and on a clear morning a
 very long way down the plateau of 75 shows through a break in it as a white tongue. To the east the Fall Head sends the
@@ -105,7 +105,7 @@ rock of 75, for three reasons. A slab as long as a hall has fallen across a spli
 paces back from the lip, and what is under it is the one roofed ground on the floor, dry, with the drip running off its back
 into a channel. The stair from the Hypogeum Crown climbs inside the rock and comes out through the back wall of the cleft by
 a low arch the guides call the Door, so that every party from 75 stands in the cleft first and has a guide offered it. And
-the Net Line is a trough's length away. The slab is the **Wedge**. Under it the houses are dry stone of the table's own
+the Cloud Cord is a trough's length away. The slab is the **Wedge**. Under it the houses are dry stone of the table's own
 rock, roofed with slabs the width of a door, in two rows with a lane between; the Wedge House and the Cord Reader's seat are
 cut white stone from Barkam, mortared in its lime.
 
@@ -138,7 +138,7 @@ only as good as the eye that knows the cairns. In the weeks before the opening t
 hooks and glass knives and cut the green sealed pitchers for the medicine, and the red ones with them at every crack along
 the path, so that those cracks have no pitcher to draw for a year; each is marked with a heath peg.
 
-**The Net Line, the Fall Ledge and the Fall Head.** The nets comb the cloud as it streams over the lip and let it run down
+**The Cloud Cord, the Fall Ledge and the Fall Head.** The nets comb the cloud as it streams over the lip and let it run down
 the **Raikora**, a trough of hollowed heath and clay a hundred and fifty paces long that ends in the cistern behind the
 Wedge House: the only drinking water on the floor that does not taste of peat. The Net-menders keep the nets. The Fall Ledge
 is the shelf of the north brink where the river's water lands in the rains, scoured to bare rock, with the pins lying in its
@@ -443,7 +443,7 @@ is stones set down by guides, one a crossing, for a man who walked on.
 - **Canon.** Nothing: floor 76 has no place in the source, and Tepurai is ours.
 - **Against the stratum sketch.** The roster and both bosses are as it gives them. The book moves the hub: the sketch puts
   Kamarai at the foot of the Cloud Stair, and the book puts it at the head of the Door Stair from 75 and keeps the Cloud
-  Stair for the Needle, at the far end of the Long Cord. It adds the Net Line, the Fall Head, the Glass Hollow and the Steep,
+  Stair for the Needle, at the far end of the Long Cord. It adds the Cloud Cord, the Fall Head, the Glass Hollow and the Steep,
   the green sealed pitchers that open red on the night of the opening, the guides' pouch of stones as the test for a pool and
   a cairn, the Slot Beetle, Pool Midge and Pool Sedge as the floor's small life, and Cleft Heath as its only wood. Floor 35's
   guides tie routes to trees and floor 46's sound the ground with a pole; these carry their count in a cord and test the
@@ -454,8 +454,8 @@ is stones set down by guides, one a crossing, for a man who walked on.
   with one thorn.
 - **Against the book of floor 75.** None. Its cups are the old pitchers, its four threads the Fall Head's, its black puddles
   the drip under the pools, and the lime, stone and matting up and the medicine and tannin down are the goods here.
-- **Built: the settlements.** The ladder asks two settlements of every floor to 80 and the book has one. Kamarai is the town; the Net Line, where the nets comb the cloud along the Cloud Edge, is the village, with its own tavern (the Net Bench, with Tea Wheat and Raikora Tea) and a road of twenty minutes to the cleft. The Cloud Edge is therefore the Net Line's own ground and not a zone, and its vista is the village's.
-- **Built: the zones.** Four open zones and the Round, as the ladder asks: the Gate Slots, the Dry Shelves, the Black Pools and the Needle Slots. The Camp Shelf, the Old Cairn, the Pool Walk and the End of the Cord are places in them, the Glass Hollow is a hidden room of the Dry Shelves and the hollow behind the End of the Cord a hidden room of the Needle Slots. The Joints are fished from the Gate Slots, the Black Pools from their own zone and the Brink Pool from the Net Line.
+- **Built: the settlements.** The ladder asks two settlements of every floor to 80 and the book has one. Kamarai is the town; the Cloud Cord, where the nets comb the cloud along the Cloud Edge, is the village, with its own tavern (the Net Bench, with Tea Wheat and Raikora Tea) and a road of twenty minutes to the cleft. The Cloud Edge is therefore the Cloud Cord's own ground and not a zone, and its vista is the village's.
+- **Built: the zones.** Four open zones and the Round, as the ladder asks: the Gate Slots, the Dry Shelves, the Black Pools and the Needle Slots. The Camp Shelf, the Old Cairn, the Pool Walk and the End of the Cord are places in them, the Glass Hollow is a hidden room of the Dry Shelves and the hollow behind the End of the Cord a hidden room of the Needle Slots. The Joints are fished from the Gate Slots, the Black Pools from their own zone and the Brink Pool from the Cloud Cord.
 - **Built: names that hit.** The tower is Weeping Flight, Spine Flight and Cloud Chimney, because the Chimney is floor 42's; the water the book calls the Fall Pool is the Brink Pool, because floor 63 fishes a Fall Pool; the Round keeps the book's name although floor 13 has a boss pattern of that name. The stair of floor 76 starts from the Hypogeum Crown, the boss room named in floor 75's book.
 - **Built: what a card cannot say.** The Spine Pod's fan comes at the area cooldown of 400 ticks and not once, because a heavy or area move may not wait longer. The Corkscrew Weed pins and the way out is not a step deeper; the Tarn Skin's rim and the Cairn Thing's pebble ring are in the codex as signs and not as cures; the Water Spider's three paces and the Roll Frog's bare ledge are the book's, not the engine's. A Lure Pitcher's scent is the short `drawn` of a heavy move with no damage, and ends when the bulb is broken or the pitcher is down. The Great Cairn has two phases and not three: Standing, then Walking and Scattered with two Cairn Things; the Lee of the Cairn is a look-alike heavy and wakes at no rest. The cement is not a part: the weapon is mounted on the mouth, and the key hide comes from the foot. The Matron's bell is her abdomen and its break lets no one go; she has three phases, In the Pool, On the Wall (with two Water Spiders) and Dry and Fast, and the Held Breath is a look-alike of her dry rush.
 - **Built: the larder.** The Mist Quail is stalked in summer, the nearest season to the dry weeks. The honey is Cleft Honey and the wheat Stair Wheat; honey cakes are a dish of the Black Kettle Board and name no night. The eel of the Joints is the only non-safe fish, and the Slot Camas the only look-alike.

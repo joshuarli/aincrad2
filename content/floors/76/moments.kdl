@@ -3,7 +3,7 @@ pack "world"
 moment "The cloud edge at dawn" {
     title "The cloud edge at dawn"
     describe "The brink is a bare lip of rock with a net of black cord between two poles every twenty paces, each net beaded with cloud, and past the lip there is nothing. The cloud below is lit from the side by the sun under the roof, so that the floor of the world is a white field with a gold edge, and a very long way down a white tongue of the plateau shows through a break in it."
-    location "Net Line"
+    location "Cloud Cord"
     occasion "vista"
     flavour "wonder"
     condition "inspired-wonder"
@@ -16,7 +16,7 @@ moment "The cloud edge at dawn" {
 moment "Pins on the Fall Ledge" {
     title "Pins on the Fall Ledge"
     describe "On the bare shelf of the north brink the cracks of the rock are full of pale spines a hand long, grey-white and fine as a needle, from a forest the table has never seen. A child fills a pocket with them and carries them back to the cleft, where a spine through the loose end of a cord keeps it from running."
-    location "Net Line"
+    location "Cloud Cord"
     occasion "walk"
     flavour "wonder"
     condition "inspired-wonder"
@@ -166,7 +166,7 @@ moment "The Pool Walk in file" {
 moment "Children at the nets" {
     title "Children at the nets"
     describe "At first light the guides' children shake the nets down, one pole at a time, and the cloud runs off the cord into the gutter in a rush. Then they sit on the lip with their feet over the cloud and wait for the gutter to fill."
-    location "Net Line"
+    location "Cloud Cord"
     occasion "walk"
     flavour "delight"
     condition "inspired-delight"
@@ -287,7 +287,7 @@ moment "Quail baked on a slab" {
 moment "Wheat cooked in tea" {
     title "Wheat cooked in tea"
     describe "Wheat that came up the stair is cooked in tea steeped black in a pot at the foot of the last pole, and eaten from the pot with a horn spoon out of the wind. It comes out dark and sweet, and tastes of the heath."
-    location "Net Line"
+    location "Cloud Cord"
     occasion "evening"
     flavour "appetite"
     condition "inspired-appetite"

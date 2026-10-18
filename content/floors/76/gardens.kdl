@@ -33,22 +33,22 @@ plot "Kamarai allotment 3" {
     soil "loam"
 }
 
-plot "Net Line allotment 1" {
-    location "Net Line"
+plot "Cloud Cord allotment 1" {
+    location "Cloud Cord"
     rent 6
     area 2
     soil "loam"
 }
 
-plot "Net Line allotment 2" {
-    location "Net Line"
+plot "Cloud Cord allotment 2" {
+    location "Cloud Cord"
     rent 9
     area 2
     soil "loam"
 }
 
-plot "Net Line allotment 3" {
-    location "Net Line"
+plot "Cloud Cord allotment 3" {
+    location "Cloud Cord"
     rent 9
     area 3
     soil "loam"

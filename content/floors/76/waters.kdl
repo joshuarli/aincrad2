@@ -106,7 +106,7 @@ water "The Joints" {
 }
 
 water "The Brink Pool" {
-    location "Net Line"
+    location "Cloud Cord"
     describe "The pool of the Fall Head where the drains of the pools meet before they go over the brink in four threads, fished from a ledge of dry rock. The chub hangs in the current at the lip and the sucker holds the wet rock below it."
     stock-per-day 90
     named-fish "The Climbing Chub"

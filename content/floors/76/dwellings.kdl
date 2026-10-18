@@ -55,7 +55,7 @@ dwelling "The White Stone House" {
 }
 
 dwelling "The Pole-Foot Room" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "let-room"
     rent-weekly 287800
     beds 1
@@ -66,7 +66,7 @@ dwelling "The Pole-Foot Room" {
 }
 
 dwelling "The Raikora Head House" {
-    location "Net Line"
+    location "Cloud Cord"
     rung "lease"
     rent-weekly 1936000
     beds 4

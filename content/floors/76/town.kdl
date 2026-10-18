@@ -27,7 +27,7 @@ location "Kamarai" {
     tavern-session 1200 1320
 }
 
-location "Net Line" {
+location "Cloud Cord" {
     kind "village"
     safe #true
     level-min 88
@@ -50,7 +50,7 @@ edge "floor-76-stair" {
 
 edge "floor-76-net-road" {
     from "Kamarai"
-    to "Net Line"
+    to "Cloud Cord"
     minutes 20
     hidden #false
     encounter-rate 0
@@ -68,9 +68,9 @@ town "Kamarai" {
     grocer-lacks "Milk"
 }
 
-town "Net Line" {
+town "Cloud Cord" {
     tavern "The Net Bench"
-    describe "A plank bench under the last pole of the Net Line with a hollow stone of burning peat at its foot, where the net-menders eat wheat cooked in tea out of the wind and the cloud comes up over the lip and goes through the cloak."
+    describe "A plank bench under the last pole of the Cloud Cord with a hollow stone of burning peat at its foot, where the net-menders eat wheat cooked in tea out of the wind and the cloud comes up over the lip and goes through the cloak."
     house-dish "Tea Wheat"
     house-drink "Raikora Tea"
     kitchen-fee 8
@@ -137,16 +137,16 @@ vendor "kamarai-apothecary" {
     smith #false
 }
 
-vendor "netline-tavern" {
-    location "Net Line"
+vendor "cloudcord-tavern" {
+    location "Cloud Cord"
     smith #false
     stock "Small Beer" price=31
     stock "Table Wine" price=330
     stock "Raikora Tea" price=1450
 }
 
-vendor "netline-grocer" {
-    location "Net Line"
+vendor "cloudcord-grocer" {
+    location "Cloud Cord"
     smith #false
     stock "Flour" price=114
     stock "Salt" price=216
@@ -163,7 +163,7 @@ vendor "netline-grocer" {
 }
 
 vista "The Cloud Edge at Dawn" {
-    location "Net Line"
+    location "Cloud Cord"
     describe "The brink is a bare lip of rock with a net of black cord hung between two poles every twenty paces, each net beaded with cloud, and past the lip there is nothing: the cloud below is lit from the side by the sun under the roof, so that the floor of the world is a white field with a gold edge. On a clear morning a very long way down the plateau of the floor below shows through a break in it as a white tongue, and to the east the Fall Head sends the table's water over without a sound."
     best-at "dawn"
 }
@@ -186,7 +186,7 @@ errand "pegs-for-the-cut-pitchers" {
 
 errand "pins-for-the-cords" {
     title "Pins for the Cords"
-    giver "Net Line"
+    giver "Cloud Cord"
     summary "A spine through the loose end of a cord keeps the end from running, and every cord of Kamarai has four or five through it. The net-menders have used the last of the pins that fell with the water, and want the spines of the pods on the Spine Flight in their place, and pay in honey from the stair."
     needs "Pod Spine" 12
     reward-ingredient "Cleft Honey"
