@@ -1952,3 +1952,19 @@ Cistern Tench	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyon
 The Vigil Carp	fish	65	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Cistern Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
 The Lime Eel	fish	65	dangerous-unless-prepared	violent-sickness	300	cook-through	Raw eel blood holds a toxin, so the eel is cooked through before it is eaten.
+Baobab Pulp	fruit	77	safe-raw				Safe raw; analogue: baobab fruit pulp
+Well Tamarind	fruit	77	safe-raw				Safe raw; analogue: tamarind
+Pillar Leaf	greens	77	safe-raw				Safe raw; analogue: sorrel
+Well Millet	grain	77	safe-raw				Safe raw; analogue: millet
+Well Bean	grain	77	dangerous-unless-prepared	food-poisoned		cook-through	Well beans hold a lectin that gripes the gut raw, and they are cooked through before they are eaten.
+Well Yam	grain	77	dangerous-unless-prepared	food-poisoned		boil	Raw Well Yam is acrid and upsets the gut, and it is boiled before it is eaten.
+Thorn Yam	grain	77	poisonous-raw	poisoning		none	Thorn Yam is a look-alike of the Well Yam that poisons whether it is eaten raw or cooked, and no cooking spoils the poison.
+Crack Snail	fish	77	dangerous-unless-prepared	food-poisoned		cook-through	Raw crack snail holds gut germs and is boiled in the shell before it is eaten.
+Thorn Locust	bait	77	dangerous-unless-prepared	food-poisoned		cook-through	Raw locust holds gut germs and is roasted before it is eaten.
+Flask Midge Bait	bait	77	safe-raw				Safe raw; analogue: bloodworm
+Tank Larva Bait	bait	77	safe-raw				Safe raw; analogue: mosquito larvae
+Well Rainbowfish	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Shaft Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Bark Gudgeon	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Drawn Goby	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tank Elder	fish	77	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
