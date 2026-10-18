@@ -44,7 +44,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-runs-brand-stone-box"
+      ],
       "holds": "The way on is the run whose roots are cropped to the height of a dog, since the curtains hang where nothing has walked."
     },
     {
@@ -90,7 +92,9 @@
         }
       ],
       "encounters_per_hour": 2,
-      "chests": [],
+      "chests": [
+        "the-larders-peg-brand-box"
+      ],
       "holds": "The way on is the one chamber that gives back nothing: a shout dies in it, because it opens on a shaft."
     },
     {

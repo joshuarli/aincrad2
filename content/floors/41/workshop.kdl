@@ -594,7 +594,7 @@ world {
         fuel "fibre" 142
         part "fittings" 1
         key "Brand-Stone Chip" 1
-        in-book "The Long Rod"
+        in-book "The Creek Rod"
     }
 
     item "Household Brand Board" {
@@ -620,7 +620,7 @@ world {
         fuel "fibre" 162
         part "fittings" 1
         key "Rack Peg Brand" 1
-        in-book "The Long Rod"
+        in-book "The Creek Rod"
     }
 
     item "Board Peg Frame" {
@@ -646,7 +646,7 @@ world {
         fuel "fibre" 162
         part "fittings" 1
         key "Warden's Board Peg" 1
-        in-book "The Long Rod"
+        in-book "The Creek Rod"
     }
 
     item "Barbel Salve" {

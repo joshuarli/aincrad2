@@ -180,7 +180,7 @@ errand "pelts-for-the-rack-wirer" {
     summary "The man who draws the brass wire for the beaters lines every paddle with a pelt before the wire goes on, so that the flap lies down on the stubble, and a household's beater is new each spring. He buys coyote pelts by the five and sentry pelts by the three, and pays in coin and in the book of the longest rod on the floor."
     needs "Flint Coyote Pelt" 5
     needs "Sod Sentry Pelt" 3
-    reward-book "The Long Rod"
+    reward-book "The Creek Rod"
     reward-col 14400
 }
 

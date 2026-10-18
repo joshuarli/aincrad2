@@ -1002,3 +1002,33 @@ Fell Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond th
 The Sail Fin	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 The Blind Char	fish	30	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
 Winter Burbot	fish	30	dangerous-unless-prepared	violent-sickness	400	dress	Burbot liver and roe sicken violently and are cut out and thrown away before the fish is cooked.
+Draw Plum	fruit	41	safe-raw				Safe raw; analogue: wild plum
+Draw Grape	fruit	41	safe-raw				Safe raw; analogue: wild grape
+Draw Moonseed	fruit	41	poisonous-raw	poisoning		none	Draw moonseed is a look-alike of the grape whose blue-black berries each hold one crescent seed that carries a poison no cooking drives out, and it poisons whoever eats it, raw or cooked.
+Husk Cherry	fruit	41	safe-raw				Safe raw; analogue: ground cherry
+Nettle Berry	fruit	41	poisonous-raw	violent-sickness		none	Nettle berry is a look-alike of the husk cherry, a yellow nightshade-kin berry that sickens violently whether it is eaten raw or cooked.
+Red Sumac	spice	41	safe-raw				Safe raw; analogue: sumac
+Compass Gum	sweet	41	safe-raw				Safe raw; analogue: resin gum (mastic type)
+Prairie Turnip	greens	41	safe-raw				Safe raw; analogue: turnip
+Sun Root	greens	41	safe-raw				Safe raw; analogue: sunchoke
+Coneflower Root	greens	41	safe-raw				Safe raw; analogue: echinacea root
+Sunflower Seed	grain	41	safe-raw				Safe raw; analogue: sunflower seed
+Milkweed Bud	greens	41	dangerous-unless-prepared	food-poisoned		boil	Raw milkweed bud holds a milky bitter that sickens the gut and must be boiled in two waters.
+Dogbane Bud	greens	41	poisonous-raw	poisoning		none	Dogbane bud is a look-alike of the milkweed bud whose bitter milk poisons whoever eats it, raw or boiled.
+Ash Morel	mushroom	41	dangerous-unless-prepared	food-poisoned		cook-through	A raw ash morel carries a gut irritant that only cooking right through drives out.
+Ash Brain	mushroom	41	poisonous-raw	violent-sickness		none	Ash brain is a look-alike of the ash morel, a false morel whose folded cap turns the gut violently whether it is eaten raw or fried.
+Bison Hump	red-meat	41	dangerous-unless-prepared	food-poisoned	400	cook-through	Uncured wild bison from the wallows carries gut germs and must be cooked through, or cured.
+Bison Tongue	red-meat	41	dangerous-unless-prepared	food-poisoned	400	cook-through	Raw bison tongue carries the gut germs of the wallow water and is boiled through before it is eaten.
+Bison Strip	red-meat	41	safe-raw				Safe raw; analogue: dried jerky
+Bison Tallow	spice	41	safe-raw				Safe raw; analogue: rendered tallow
+Cured Bison Hump	red-meat	41	safe-raw				Safe raw; analogue: cured ham
+Hopper Bait	bait	41	safe-raw				Safe raw; analogue: grasshopper
+Ash Worm Bait	bait	41	dangerous-unless-prepared	food-poisoned		cook-through	Raw worms from the burnt ground carry gut germs and ash and are not eaten uncooked.
+Blue Darter	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Copper Shiner	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Buff Sucker	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Creek Catfish	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Tank Sunfish	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+Ash Minnow	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Fall Cat	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)
+The Tank Bass	fish	41	safe-raw				Safe raw; no species-specific raw hazard beyond the general parasite caution (left to the cook)

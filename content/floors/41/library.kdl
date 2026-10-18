@@ -156,14 +156,14 @@ book "Feather and Robe" {
     copies 1
 }
 
-item "The Long Rod" {
+item "The Creek Rod" {
     rarity "rare"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "The Long Rod" {
+book "The Creek Rod" {
     craft "carpentry"
     teaches "make-long-creek-rod"
     teaches "make-household-brand-board"
