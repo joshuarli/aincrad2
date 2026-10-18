@@ -15,7 +15,7 @@ world {
     }
 
     boss "The Castellan" {
-        location "Banner Room"
+        location "The Banner Room"
         sentinel "Banner Bat"
         reward "Castellan's Staff of Keys"
         recommended-power 31200

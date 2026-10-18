@@ -231,8 +231,8 @@
     },
     {
       "card": "zone",
-      "id": "banner-room",
-      "name": "Banner Room",
+      "id": "the-banner-room",
+      "name": "The Banner Room",
       "floor": 66,
       "kind": "boss-room",
       "safe": false,

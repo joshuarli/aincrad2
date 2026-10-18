@@ -68,7 +68,7 @@ location "Marshal's Hall" {
 }
 
 // The round room under the roof at the head of the Standard Tower's last stair, its beams of cedar black and split along their length and the household's standards hanging from them in rags. Its one window opens on the staff outside where two cloths hang; the stair up behind the stair-head comes out on the floor above.
-location "Banner Room" {
+location "The Banner Room" {
     kind "boss"
     safe #false
     level-min 78
@@ -199,8 +199,8 @@ edge "floor-66-level-2-stair" {
 }
 
 edge "floor-66-level-3-stair" {
-    from "Banner Room"
-    to "Colour Stair"
+    from "Colour Stair"
+    to "The Banner Room"
     minutes 30
     hidden #true
     encounter-rate 0

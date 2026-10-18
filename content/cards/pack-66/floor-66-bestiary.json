@@ -1018,14 +1018,14 @@
       "id": "the-castellan",
       "title": "The Castellan",
       "floor": 66,
-      "room": "banner-room",
+      "room": "the-banner-room",
       "creature": {
         "id": "the-castellan",
         "name": "The Castellan",
         "plural": "Castellans",
         "floor": 66,
         "zones": [
-          "banner-room"
+          "the-banner-room"
         ],
         "level": 78,
         "role": "field-boss",
