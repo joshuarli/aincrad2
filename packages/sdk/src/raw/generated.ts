@@ -260,6 +260,37 @@ export type BoundStep = { readonly "action": Action } | { readonly "repeat": { r
 
 export type BribePurpose = { readonly "silence": { readonly "fact": FactRef } } | { readonly "false-witness": { readonly "fact": FactRef; readonly "value": number } } | { readonly "vote": { readonly "group": GroupId; readonly "candidate": PlayerId } } | { readonly "blind-eye": { readonly "group": GroupId } };
 
+export interface BridgeError {
+  readonly "category": BridgeErrorCategory;
+  readonly "retryable": boolean;
+  readonly "message": string;
+}
+
+export type BridgeErrorCategory = "invalid-input" | "missing-profile" | "stale-control" | "conflict" | "expired-opportunity" | "incompatible-version" | "busy" | "unavailable-writer" | "missing-resource" | "internal";
+
+export interface BridgeIdentity {
+  readonly "release": Digest;
+  readonly "actor": PlayerId;
+  readonly "generation": AuthorityGeneration;
+  readonly "position": string;
+}
+
+export type BridgeOperation = { readonly "profile": { readonly "profile": string } } | { readonly "observe": { readonly "profile": string } } | { readonly "opportunities": { readonly "profile": string } } | { readonly "submit-turn": { readonly "profile": string; readonly "request_id": string; readonly "command": Command } } | { readonly "set-standing-plan": { readonly "profile": string; readonly "request_id": string; readonly "command": Command } } | { readonly "get-receipt": { readonly "profile": string; readonly "request_id": string } } | { readonly "events": { readonly "profile": string; readonly "cursor"?: EventCursor | null; readonly "limit": number } };
+
+export type BridgePayload = { readonly "profile": { readonly "identity": BridgeIdentity; readonly "active": boolean } } | { readonly "observation": { readonly "identity": BridgeIdentity; readonly "observation": Observation } } | { readonly "opportunities": { readonly "identity": BridgeIdentity; readonly "opportunities": ReadonlyArray<SessionOpportunity> } } | { readonly "receipt": { readonly "identity": BridgeIdentity; readonly "receipt": Receipt } } | { readonly "events": { readonly "identity": BridgeIdentity; readonly "events": ReadonlyArray<Event>; readonly "cursor"?: EventCursor | null } };
+
+export interface BridgeRequest {
+  readonly "protocol": number;
+  readonly "realm": string;
+  readonly "operation": BridgeOperation;
+}
+
+export interface BridgeResponse {
+  readonly "protocol": number;
+  readonly "realm": string;
+  readonly "result": { readonly Ok: BridgePayload } | { readonly Err: BridgeError };
+}
+
 export interface Bundle {
   readonly "goods": ReadonlyArray<Good>;
 }
@@ -448,6 +479,8 @@ export interface Event {
   readonly "id": string;
   readonly "payload": PublicationPayload;
 }
+
+export type EventCursor = string;
 
 export type EventId = number & { readonly [wireBrand]: "EventId" };
 
@@ -1574,10 +1607,14 @@ export const wireLimits = {
   MAX_COMMAND_BYTES: 65536,
   MAX_PENDING: 1024,
   MAX_BATCH: 64,
+  MAX_EVENT_PAGE: 64,
   MAX_OUTBOX_PENDING: 4096,
   MAX_WORK: 4096,
   MAX_DATABASE_WAIT_MILLIS: 5000,
   MAX_DATABASE_SILENCE_MILLIS: 15000,
+  MAX_BRIDGE_FRAME_BYTES: 8388608,
+  MAX_BRIDGE_REQUESTS: 64,
+  BRIDGE_DEADLINE_MILLIS: 5000,
 } as const;
 
 export const wireSchemas = {
@@ -1623,6 +1660,13 @@ export const wireSchemas = {
   BossId: { kind: "integer", minimum: 0, maximum: 65535 },
   BoundStep: { kind: "enum", variants: [{ name: "action", shape: { kind: "newtype", value: { kind: "reference", name: "Action" } } }, { name: "repeat", shape: { kind: "object", fields: [{ name: "action", required: true, schema: { kind: "reference", name: "Action" } }, { name: "until", required: true, schema: { kind: "reference", name: "Condition" } }, { name: "goal", required: true, schema: { kind: "reference", name: "GoalKindId" } }, { name: "target", required: true, schema: { kind: "integer", minimum: -2147483648, maximum: 2147483647 } }], denyUnknownFields: false } }, { name: "act", shape: { kind: "newtype", value: { kind: "reference", name: "Act" } } }, { name: "attend", shape: { kind: "object", fields: [{ name: "commitment", required: true, schema: { kind: "reference", name: "CommitmentId" } }], denyUnknownFields: false } }, { name: "pending", shape: { kind: "object", fields: [{ name: "method", required: true, schema: { kind: "reference", name: "MethodId" } }, { name: "step", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "goal", required: true, schema: { kind: "reference", name: "GoalKindId" } }, { name: "target", required: true, schema: { kind: "integer", minimum: -2147483648, maximum: 2147483647 } }], denyUnknownFields: false } }], denyUnknownFields: false },
   BribePurpose: { kind: "enum", variants: [{ name: "silence", shape: { kind: "object", fields: [{ name: "fact", required: true, schema: { kind: "reference", name: "FactRef" } }], denyUnknownFields: true } }, { name: "false-witness", shape: { kind: "object", fields: [{ name: "fact", required: true, schema: { kind: "reference", name: "FactRef" } }, { name: "value", required: true, schema: { kind: "integer", minimum: -2147483648, maximum: 2147483647 } }], denyUnknownFields: true } }, { name: "vote", shape: { kind: "object", fields: [{ name: "group", required: true, schema: { kind: "reference", name: "GroupId" } }, { name: "candidate", required: true, schema: { kind: "reference", name: "PlayerId" } }], denyUnknownFields: true } }, { name: "blind-eye", shape: { kind: "object", fields: [{ name: "group", required: true, schema: { kind: "reference", name: "GroupId" } }], denyUnknownFields: true } }], denyUnknownFields: true },
+  BridgeError: { kind: "object", fields: [{ name: "category", required: true, schema: { kind: "reference", name: "BridgeErrorCategory" } }, { name: "retryable", required: true, schema: { kind: "boolean" } }, { name: "message", required: true, schema: { kind: "string" } }], denyUnknownFields: true },
+  BridgeErrorCategory: { kind: "enum", variants: [{ name: "invalid-input", shape: { kind: "unit" } }, { name: "missing-profile", shape: { kind: "unit" } }, { name: "stale-control", shape: { kind: "unit" } }, { name: "conflict", shape: { kind: "unit" } }, { name: "expired-opportunity", shape: { kind: "unit" } }, { name: "incompatible-version", shape: { kind: "unit" } }, { name: "busy", shape: { kind: "unit" } }, { name: "unavailable-writer", shape: { kind: "unit" } }, { name: "missing-resource", shape: { kind: "unit" } }, { name: "internal", shape: { kind: "unit" } }], denyUnknownFields: false },
+  BridgeIdentity: { kind: "object", fields: [{ name: "release", required: true, schema: { kind: "reference", name: "Digest" } }, { name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }, { name: "position", required: true, schema: { kind: "string" } }], denyUnknownFields: true },
+  BridgeOperation: { kind: "enum", variants: [{ name: "profile", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }], denyUnknownFields: false } }, { name: "observe", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }], denyUnknownFields: false } }, { name: "opportunities", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }], denyUnknownFields: false } }, { name: "submit-turn", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }, { name: "request_id", required: true, schema: { kind: "string" } }, { name: "command", required: true, schema: { kind: "reference", name: "Command" } }], denyUnknownFields: false } }, { name: "set-standing-plan", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }, { name: "request_id", required: true, schema: { kind: "string" } }, { name: "command", required: true, schema: { kind: "reference", name: "Command" } }], denyUnknownFields: false } }, { name: "get-receipt", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }, { name: "request_id", required: true, schema: { kind: "string" } }], denyUnknownFields: false } }, { name: "events", shape: { kind: "object", fields: [{ name: "profile", required: true, schema: { kind: "string" } }, { name: "cursor", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EventCursor" } } }, { name: "limit", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false } }], denyUnknownFields: false },
+  BridgePayload: { kind: "enum", variants: [{ name: "profile", shape: { kind: "object", fields: [{ name: "identity", required: true, schema: { kind: "reference", name: "BridgeIdentity" } }, { name: "active", required: true, schema: { kind: "boolean" } }], denyUnknownFields: false } }, { name: "observation", shape: { kind: "object", fields: [{ name: "identity", required: true, schema: { kind: "reference", name: "BridgeIdentity" } }, { name: "observation", required: true, schema: { kind: "reference", name: "Observation" } }], denyUnknownFields: false } }, { name: "opportunities", shape: { kind: "object", fields: [{ name: "identity", required: true, schema: { kind: "reference", name: "BridgeIdentity" } }, { name: "opportunities", required: true, schema: { kind: "array", items: { kind: "reference", name: "SessionOpportunity" } } }], denyUnknownFields: false } }, { name: "receipt", shape: { kind: "object", fields: [{ name: "identity", required: true, schema: { kind: "reference", name: "BridgeIdentity" } }, { name: "receipt", required: true, schema: { kind: "reference", name: "Receipt" } }], denyUnknownFields: false } }, { name: "events", shape: { kind: "object", fields: [{ name: "identity", required: true, schema: { kind: "reference", name: "BridgeIdentity" } }, { name: "events", required: true, schema: { kind: "array", items: { kind: "reference", name: "Event" } } }, { name: "cursor", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EventCursor" } } }], denyUnknownFields: false } }], denyUnknownFields: false },
+  BridgeRequest: { kind: "object", fields: [{ name: "protocol", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "realm", required: true, schema: { kind: "string" } }, { name: "operation", required: true, schema: { kind: "reference", name: "BridgeOperation" } }], denyUnknownFields: true },
+  BridgeResponse: { kind: "object", fields: [{ name: "protocol", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "realm", required: true, schema: { kind: "string" } }, { name: "result", required: true, schema: { kind: "enum", variants: [{ name: "Ok", shape: { kind: "newtype", value: { kind: "reference", name: "BridgePayload" } } }, { name: "Err", shape: { kind: "newtype", value: { kind: "reference", name: "BridgeError" } } }], denyUnknownFields: true } }], denyUnknownFields: true },
   Bundle: { kind: "object", fields: [{ name: "goods", required: true, schema: { kind: "array", items: { kind: "reference", name: "Good" } } }], denyUnknownFields: true },
   BuybackQuote: { kind: "object", fields: [{ name: "kind", required: true, schema: { kind: "reference", name: "ItemKindId" } }, { name: "unit_price", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
   Care: { kind: "enum", variants: [{ name: "own", shape: { kind: "unit" } }, { name: "medic", shape: { kind: "object", fields: [{ name: "medic", required: true, schema: { kind: "reference", name: "PlayerId" } }], denyUnknownFields: true } }, { name: "town", shape: { kind: "unit" } }], denyUnknownFields: true },
@@ -1661,6 +1705,7 @@ export const wireSchemas = {
   EquipmentStatus: { kind: "object", fields: [{ name: "item", required: true, schema: { kind: "reference", name: "ItemId" } }, { name: "kind", required: true, schema: { kind: "reference", name: "ItemKindId" } }, { name: "plus", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "durability", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "grade", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }], denyUnknownFields: false },
   EstateQuote: { kind: "object", fields: [{ name: "vendor", required: true, schema: { kind: "reference", name: "VendorId" } }, { name: "kind", required: true, schema: { kind: "reference", name: "ItemKindId" } }, { name: "item", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "ItemId" } } }, { name: "qty", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "price", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
   Event: { kind: "object", fields: [{ name: "id", required: true, schema: { kind: "string" } }, { name: "payload", required: true, schema: { kind: "reference", name: "PublicationPayload" } }], denyUnknownFields: false },
+  EventCursor: { kind: "string" },
   EventId: { kind: "integer", minimum: 0, maximum: 4294967295 },
   EvidenceId: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "at", required: true, schema: { kind: "reference", name: "SimTime" } }], denyUnknownFields: false },
   EvidenceStatus: { kind: "object", fields: [{ name: "known_origin", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EvidenceId" } } }, { name: "observed_at", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "SimTime" } } }, { name: "received", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EvidenceId" } } }, { name: "prior_receipts", required: true, schema: { kind: "array", items: { kind: "nullable", value: { kind: "reference", name: "EvidenceId" } }, maximumItems: 4, exactItems: 4 } }, { name: "support", required: true, schema: { kind: "array", items: { kind: "nullable", value: { kind: "reference", name: "EvidenceId" } }, maximumItems: 4, exactItems: 4 } }, { name: "repetitions", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "observed_remainder", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
@@ -2025,6 +2070,34 @@ export function validateBribePurposeWire(value: unknown): BribePurpose {
   return validateWire(wireSchemas, wireSchemas.BribePurpose, value, "BribePurpose") as BribePurpose;
 }
 
+export function validateBridgeErrorWire(value: unknown): BridgeError {
+  return validateWire(wireSchemas, wireSchemas.BridgeError, value, "BridgeError") as BridgeError;
+}
+
+export function validateBridgeErrorCategoryWire(value: unknown): BridgeErrorCategory {
+  return validateWire(wireSchemas, wireSchemas.BridgeErrorCategory, value, "BridgeErrorCategory") as BridgeErrorCategory;
+}
+
+export function validateBridgeIdentityWire(value: unknown): BridgeIdentity {
+  return validateWire(wireSchemas, wireSchemas.BridgeIdentity, value, "BridgeIdentity") as BridgeIdentity;
+}
+
+export function validateBridgeOperationWire(value: unknown): BridgeOperation {
+  return validateWire(wireSchemas, wireSchemas.BridgeOperation, value, "BridgeOperation") as BridgeOperation;
+}
+
+export function validateBridgePayloadWire(value: unknown): BridgePayload {
+  return validateWire(wireSchemas, wireSchemas.BridgePayload, value, "BridgePayload") as BridgePayload;
+}
+
+export function validateBridgeRequestWire(value: unknown): BridgeRequest {
+  return validateWire(wireSchemas, wireSchemas.BridgeRequest, value, "BridgeRequest") as BridgeRequest;
+}
+
+export function validateBridgeResponseWire(value: unknown): BridgeResponse {
+  return validateWire(wireSchemas, wireSchemas.BridgeResponse, value, "BridgeResponse") as BridgeResponse;
+}
+
 export function validateBundleWire(value: unknown): Bundle {
   return validateWire(wireSchemas, wireSchemas.Bundle, value, "Bundle") as Bundle;
 }
@@ -2175,6 +2248,10 @@ export function validateEstateQuoteWire(value: unknown): EstateQuote {
 
 export function validateEventWire(value: unknown): Event {
   return validateWire(wireSchemas, wireSchemas.Event, value, "Event") as Event;
+}
+
+export function validateEventCursorWire(value: unknown): EventCursor {
+  return validateWire(wireSchemas, wireSchemas.EventCursor, value, "EventCursor") as EventCursor;
 }
 
 export function validateEventIdWire(value: unknown): EventId {

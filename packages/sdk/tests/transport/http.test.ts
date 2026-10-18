@@ -1,0 +1,160 @@
+import { describe, expect, test } from "bun:test";
+import { HttpTransport, type Fetcher, type RetryClock } from "../../src/transport/http";
+import { validateCommandWire, wireLimits, type BridgeOperation, type Command } from "../../src/raw/generated";
+import { SdkError } from "../../src/raw/errors";
+
+const realm = "harbor";
+const profile = "alice";
+const actor = 4;
+const generation = 3;
+const release = "0".repeat(64);
+
+function command(): Command {
+  return validateCommandWire({
+    actor,
+    generation,
+    not_before: { minute: 0, subminute_millis: 0 },
+    expires: null,
+    intent: { act: { opportunity: 11, turn: { acts: [], action: "explore" } } },
+  });
+}
+
+function receiptPayload() {
+  return {
+    receipt: {
+      identity: { release, actor, generation, position: "12" },
+      receipt: { request_id: "turn-1", state: "received", position: null, reason: null, result: null },
+    },
+  };
+}
+
+function gatewayResponse(result: unknown, status = 200, responseRealm: string | undefined = realm): Response {
+  return new Response(JSON.stringify({
+    protocol: wireLimits.PROTOCOL_VERSION,
+    ...(responseRealm === undefined ? {} : { realm: responseRealm }),
+    result,
+  }), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function expectWire(actual: unknown, expected: unknown): void {
+  expect(actual).toEqual(expected);
+}
+
+function testClock(): { clock: RetryClock; sleeps: number[] } {
+  let now = 0;
+  const sleeps: number[] = [];
+  return {
+    sleeps,
+    clock: {
+      now: () => now,
+      sleep: async (milliseconds, signal) => {
+        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        sleeps.push(milliseconds);
+        now += milliseconds;
+      },
+    },
+  };
+}
+
+function transport(fetch: Fetcher, retryClock = testClock().clock): HttpTransport {
+  return new HttpTransport({ baseUrl: "http://127.0.0.1:4090", realm, profile, fetch, retryClock });
+}
+
+describe("http_transport", () => {
+  test("read paths decode Rust payloads and preserve opaque event cursors", async () => {
+    const calls: Array<{ url: URL; init: RequestInit }> = [];
+    const http = transport(async (input, init = {}) => {
+      calls.push({ url: new URL(input.toString()), init });
+      return gatewayResponse({ ok: { events: {
+        identity: { release, actor, generation, position: "12" },
+        events: [],
+        cursor: "opaque:cursor/7",
+      } } });
+    });
+    const operation: BridgeOperation = {
+      events: { profile, cursor: "opaque:cursor/7", limit: 12 },
+    };
+
+    const payload = await http.request(operation);
+
+    expectWire(payload, { events: {
+      identity: { release, actor, generation, position: "12" },
+      events: [],
+      cursor: "opaque:cursor/7",
+    } });
+    expect(calls[0]!.url.pathname).toBe(`/v1/realms/${realm}/profiles/${profile}/events`);
+    expect(calls[0]!.url.searchParams.get("cursor")).toBe("opaque:cursor/7");
+    expect(calls[0]!.url.searchParams.get("limit")).toBe("12");
+  });
+
+  test("command retries reuse the exact request id and serialized body", async () => {
+    const attempts: Array<{ url: URL; body: BodyInit | null | undefined; headers: Headers }> = [];
+    const clock = testClock();
+    let count = 0;
+    const http = transport(async (input, init = {}) => {
+      attempts.push({ url: new URL(input.toString()), body: init.body, headers: new Headers(init.headers) });
+      count += 1;
+      if (count < 3) {
+        return gatewayResponse({ err: { category: "busy", message: "capacity is full" } }, 503);
+      }
+      return gatewayResponse({ ok: receiptPayload() });
+    }, clock.clock);
+    const turn = command();
+    const operation: BridgeOperation = { "submit-turn": { profile, request_id: "same-request", command: turn } };
+
+    const payload = await http.request(operation);
+    const encoded = JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, command: turn });
+
+    expectWire(payload, receiptPayload());
+    expect(attempts).toHaveLength(3);
+    expect(attempts.map((attempt) => attempt.headers.get("Idempotency-Key"))).toEqual([
+      "same-request", "same-request", "same-request",
+    ]);
+    expect(attempts.map((attempt) => attempt.body)).toEqual([encoded, encoded, encoded]);
+    expect(attempts.every((attempt) => attempt.url.pathname === `/v1/realms/${realm}/profiles/${profile}/commands`)).toBe(true);
+    expect(clock.sleeps).toEqual([50, 100]);
+  });
+
+  test("stale opportunities do not retry an idempotent command", async () => {
+    let attempts = 0;
+    const http = transport(async () => {
+      attempts += 1;
+      return gatewayResponse({ err: { category: "expired-opportunity", message: "observe again" } }, 409);
+    });
+
+    await expect(http.request({ "submit-turn": { profile, request_id: "stale-turn", command: command() } }))
+      .rejects.toMatchObject({ category: "expired-opportunity", retryable: false });
+    expect(attempts).toBe(1);
+  });
+
+  test("protocol and realm mismatches are typed failures", async () => {
+    const wrongVersion = transport(async () => new Response(JSON.stringify({ protocol: 42, realm, result: { ok: receiptPayload() } })));
+    await expect(wrongVersion.request({ profile: { profile } })).rejects.toMatchObject({ category: "incompatible-version" });
+
+    const wrongRealm = transport(async () => gatewayResponse({ ok: { profile: { identity: { release, actor, generation, position: "12" }, active: true } } }, 200, "other"));
+    await expect(wrongRealm.request({ profile: { profile } })).rejects.toMatchObject({ category: "internal" });
+  });
+
+  test("response frames over the Rust bridge limit are rejected before parsing", async () => {
+    const oversized = transport(async () => new Response(new Uint8Array(wireLimits.MAX_BRIDGE_FRAME_BYTES + 1)));
+    await expect(oversized.request({ profile: { profile } })).rejects.toMatchObject({
+      category: "malformed-response",
+      status: 200,
+    });
+  });
+
+  test("close cancels an in-flight request and releases the transport", async () => {
+    let markEntered: () => void = () => {};
+    const entered = new Promise<void>((resolve) => { markEntered = resolve; });
+    const http = transport((_input, init = {}) => new Promise<Response>((_resolve, reject) => {
+      markEntered();
+      init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    }));
+    const pending = http.request({ profile: { profile } });
+    await entered;
+    await http.close();
+
+    await expect(pending).rejects.toBeInstanceOf(SdkError);
+    await expect(http.request({ profile: { profile } })).rejects.toMatchObject({ category: "transport" });
+  });
+});

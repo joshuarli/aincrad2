@@ -1,0 +1,158 @@
+import { describe, expect, test } from "bun:test";
+import type { BridgeOperation, BridgePayload, Command, Observation, SessionOpportunity, Turn } from "../../src/raw/generated";
+import { RawSdk, type SdkTransport } from "../../src/raw/client";
+import { SdkError } from "../../src/raw/errors";
+import { runCharacter, type RunnerClock } from "../../src/runner/character";
+
+const release = "0".repeat(64);
+
+function identity(generation: number, position: string) {
+  return { release, actor: 4, generation, position };
+}
+
+function opportunity(id: number, generation: number, minute: number): SessionOpportunity {
+  return {
+    id: id as never,
+    actor: 4 as never,
+    generation: generation as never,
+    opened: { minute: minute as never, subminute_millis: 0 },
+    cutoff: { minute: (minute + 1) as never, subminute_millis: 0 },
+    revision: 1,
+    category: null,
+    encounter: null,
+  };
+}
+
+function observation(minute: number): Observation {
+  return {
+    protocol: 43,
+    run_end: null,
+    time: { day: 0, minute_of_day: minute },
+    self: { alive: true },
+    opportunities: [],
+  } as unknown as Observation;
+}
+
+function payload<T extends BridgePayload>(value: unknown): T {
+  return value as T;
+}
+
+class JourneyTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  readonly commands: Command[] = [];
+  closed = false;
+  #observations = [
+    payload<BridgePayload>({ observation: { identity: identity(3, "1"), observation: observation(0) } }),
+    payload<BridgePayload>({ observation: { identity: identity(3, "2"), observation: observation(1) } }),
+  ];
+  #opportunities = [
+    payload<BridgePayload>({ opportunities: { identity: identity(3, "1"), opportunities: [opportunity(10, 3, 0)] } }),
+    payload<BridgePayload>({ opportunities: { identity: identity(3, "2"), opportunities: [opportunity(11, 3, 1)] } }),
+  ];
+  #submissions = 0;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) return this.#observations.shift()!;
+    if ("opportunities" in operation) return this.#opportunities.shift()!;
+    if ("submit-turn" in operation) {
+      this.#submissions += 1;
+      this.commands.push(operation["submit-turn"].command);
+      if (this.#submissions === 1) throw new SdkError("expired-opportunity", "decision slot expired");
+      return payload<BridgePayload>({ receipt: {
+        identity: identity(3, "2"),
+        receipt: { request_id: operation["submit-turn"].request_id, state: "received", position: null, reason: null, result: null },
+      } });
+    }
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "2"), events: [], cursor: "cursor-2" } });
+    if ("get-receipt" in operation) return payload<BridgePayload>({ receipt: {
+      identity: identity(3, "2"),
+      receipt: { request_id: operation["get-receipt"].request_id, state: "applied", position: "3", reason: null, result: null },
+    } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
+class EmptyTransport implements SdkTransport {
+  readonly requests: BridgeOperation[] = [];
+  closed = false;
+
+  async request(operation: BridgeOperation): Promise<BridgePayload> {
+    this.requests.push(operation);
+    if ("observe" in operation) return payload<BridgePayload>({ observation: {
+      identity: identity(3, "1"),
+      observation: observation(0),
+    } });
+    if ("opportunities" in operation) return payload<BridgePayload>({ opportunities: { identity: identity(3, "1"), opportunities: [] } });
+    if ("events" in operation) return payload<BridgePayload>({ events: { identity: identity(3, "1"), events: [], cursor: null } });
+    throw new Error("unexpected operation");
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+  }
+}
+
+describe("character_runner", () => {
+  test("resume_never_replays_stale_choice", async () => {
+    const transport = new JourneyTransport();
+    const decisions: Array<{ minute: number; opportunity: number }> = [];
+    let request = 0;
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      maxSteps: 1,
+      createRequestId: () => `turn-${++request}`,
+      decide: ({ observation: view, opportunity: slot }) => {
+        decisions.push({ minute: view.time.minute_of_day, opportunity: Number(slot.id) });
+        return { acts: [], action: { wait: { minutes: Number(slot.id) } } } as unknown as Turn;
+      },
+    });
+
+    expect(result.status).toBe("max-steps");
+    expect(result.steps).toHaveLength(1);
+    expect(decisions).toEqual([{ minute: 0, opportunity: 10 }, { minute: 1, opportunity: 11 }]);
+    expect(transport.commands).toHaveLength(2);
+    expect((transport.commands[0]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(10);
+    expect((transport.commands[1]!.intent as { act: { opportunity: number } }).act.opportunity).toBe(11);
+    expect(result.steps[0]!.requestId).toBe("turn-2");
+    expect(result.steps[0]!.receipt.state).toBe("applied");
+    expect(result.cursor).toBe("cursor-2");
+    expect(transport.closed).toBe(true);
+  });
+
+  test("abort during an idle wait returns without submitting a turn", async () => {
+    const transport = new EmptyTransport();
+    const abort = new AbortController();
+    const clock: RunnerClock = {
+      sleep: async (_milliseconds, signal) => {
+        expect(signal).toBe(abort.signal);
+        abort.abort("test stop");
+        throw new SdkError("aborted", "test stop");
+      },
+    };
+    const result = await runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      decide: () => ({ acts: [], action: "explore" }),
+      signal: abort.signal,
+      clock,
+    });
+
+    expect(result.status).toBe("aborted");
+    expect(transport.requests.some((operation) => "submit-turn" in operation)).toBe(false);
+    expect(transport.closed).toBe(true);
+  });
+
+  test("invalid step bounds close the owned SDK", async () => {
+    const transport = new EmptyTransport();
+    await expect(runCharacter({
+      sdk: new RawSdk({ transport, profile: "alice" }),
+      decide: () => ({ acts: [], action: "explore" }),
+      maxSteps: 17,
+    })).rejects.toMatchObject({ category: "invalid-input" });
+    expect(transport.closed).toBe(true);
+  });
+});

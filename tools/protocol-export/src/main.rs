@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use syn::parse::Parse;
 use syn::punctuated::Punctuated;
-use syn::{Attribute, Expr, Fields, Ident, Item, LitStr, Token, Type, Visibility, braced, parenthesized};
+use syn::{Attribute, Expr, Fields, Ident, Item, LitStr, Token, Type, UseTree, Visibility, braced, parenthesized};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -189,6 +189,7 @@ fn run() -> Result<()> {
 fn generate(root: &Path) -> Result<String> {
     let mut definitions = BTreeMap::new();
     let mut constants = BTreeMap::new();
+    let runtime_aliases = public_use_aliases(&root.join("crates/runtime/src/lib.rs"))?;
     let mut sources = Vec::new();
     collect_rust_files(&root.join("crates/protocol/src"), &mut sources)?;
     collect_rust_files(&root.join("crates/server/src"), &mut sources)?;
@@ -209,7 +210,7 @@ fn generate(root: &Path) -> Result<String> {
     sources.sort();
     sources.dedup();
     for path in &sources {
-        parse_source(root, path, &mut definitions, &mut constants)?;
+        parse_source(root, path, &mut definitions, &mut constants, &runtime_aliases)?;
     }
     if !definitions.contains_key("Observation") || !definitions.contains_key("Turn") {
         return Err("the protocol roots Observation and Turn were not found".into());
@@ -222,7 +223,7 @@ fn generate(root: &Path) -> Result<String> {
         render_type(&mut rendered, definition, &selected, &constants)?;
     }
     rendered.push_str("export const wireLimits = {\n");
-    for name in ["PROTOCOL_VERSION", "MAX_ACTS_PER_TURN", "MAX_COMMAND_BYTES", "MAX_PENDING", "MAX_BATCH", "MAX_EVENT_PAGE", "MAX_OUTBOX_PENDING", "MAX_WORK", "MAX_DATABASE_WAIT_MILLIS", "MAX_DATABASE_SILENCE_MILLIS", "MAX_BRIDGE_QUEUE", "MAX_BRIDGE_RESPONSE_BYTES"] {
+    for name in ["PROTOCOL_VERSION", "MAX_ACTS_PER_TURN", "MAX_COMMAND_BYTES", "MAX_PENDING", "MAX_BATCH", "MAX_EVENT_PAGE", "MAX_OUTBOX_PENDING", "MAX_WORK", "MAX_DATABASE_WAIT_MILLIS", "MAX_DATABASE_SILENCE_MILLIS", "MAX_BRIDGE_QUEUE", "MAX_BRIDGE_RESPONSE_BYTES", "MAX_BRIDGE_FRAME_BYTES", "MAX_BRIDGE_REQUESTS", "BRIDGE_DEADLINE_MILLIS"] {
         if let Some(expression) = constants.get(name) {
             let value = eval_integer(expression, &constants)?;
             rendered.push_str(&format!("  {name}: {value},\n"));
@@ -258,6 +259,94 @@ fn collect_rust_files(directory: &Path, output: &mut Vec<PathBuf>) -> Result<()>
         }
     }
     Ok(())
+}
+
+fn public_use_aliases(path: &Path) -> Result<BTreeMap<String, String>> {
+    let source = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let file = syn::parse_file(&source).map_err(|error| format!("{}: {error}", path.display()))?;
+    let mut aliases = BTreeMap::new();
+    for item in file.items {
+        let Item::Use(item) = item else { continue; };
+        if !matches!(item.vis, Visibility::Public(_)) { continue; }
+        let mut imports = Vec::new();
+        flatten_use_tree(&item.tree, "", &mut imports);
+        for (path, local) in imports {
+            if !path.starts_with("a2_protocol::") { continue; }
+            let exported = path.rsplit("::").next().ok_or("empty public protocol re-export")?;
+            insert_alias(&mut aliases, local, exported.to_owned(), "runtime re-export")?;
+        }
+    }
+    Ok(aliases)
+}
+
+fn runtime_import_aliases(items: &[Item], runtime_aliases: &BTreeMap<String, String>) -> Result<BTreeMap<String, String>> {
+    let mut aliases = BTreeMap::new();
+    for item in items {
+        let Item::Use(item) = item else { continue; };
+        let mut imports = Vec::new();
+        flatten_use_tree(&item.tree, "", &mut imports);
+        for (path, local) in imports {
+            if !path.starts_with("a2_runtime::") { continue; }
+            let imported = path.rsplit("::").next().ok_or("empty runtime import")?;
+            let canonical = runtime_aliases.get(imported).cloned().unwrap_or_else(|| imported.to_owned());
+            insert_alias(&mut aliases, local, canonical, "runtime import")?;
+        }
+    }
+    Ok(aliases)
+}
+
+fn flatten_use_tree(tree: &UseTree, prefix: &str, imports: &mut Vec<(String, String)>) {
+    match tree {
+        UseTree::Path(path) => {
+            let next = if prefix.is_empty() { path.ident.to_string() } else { format!("{prefix}::{}", path.ident) };
+            flatten_use_tree(&path.tree, &next, imports);
+        }
+        UseTree::Name(name) => {
+            let ident = name.ident.to_string();
+            let path = if prefix.is_empty() { ident.clone() } else { format!("{prefix}::{ident}") };
+            imports.push((path, ident));
+        }
+        UseTree::Rename(rename) => {
+            let ident = rename.ident.to_string();
+            let path = if prefix.is_empty() { ident } else { format!("{prefix}::{ident}") };
+            imports.push((path, rename.rename.to_string()));
+        }
+        UseTree::Group(group) => group.items.iter().for_each(|item| flatten_use_tree(item, prefix, imports)),
+        UseTree::Glob(_) => {}
+    }
+}
+
+fn insert_alias(aliases: &mut BTreeMap<String, String>, name: String, canonical: String, source: &str) -> Result<()> {
+    if let Some(previous) = aliases.insert(name.clone(), canonical.clone()) {
+        if previous != canonical {
+            return Err(format!("ambiguous {source} for {name}: {previous} and {canonical}"));
+        }
+    }
+    Ok(())
+}
+
+fn resolve_type_aliases(ty: &mut Type, aliases: &BTreeMap<String, String>) {
+    match ty {
+        Type::Path(path) => {
+            for segment in &mut path.path.segments {
+                if let Some(canonical) = aliases.get(&segment.ident.to_string()) {
+                    segment.ident = Ident::new(canonical, segment.ident.span());
+                }
+                if let syn::PathArguments::AngleBracketed(arguments) = &mut segment.arguments {
+                    for argument in &mut arguments.args {
+                        if let syn::GenericArgument::Type(inner) = argument {
+                            resolve_type_aliases(inner, aliases);
+                        }
+                    }
+                }
+            }
+        }
+        Type::Array(array) => resolve_type_aliases(&mut array.elem, aliases),
+        Type::Tuple(tuple) => tuple.elems.iter_mut().for_each(|inner| resolve_type_aliases(inner, aliases)),
+        Type::Group(group) => resolve_type_aliases(&mut group.elem, aliases),
+        Type::Paren(paren) => resolve_type_aliases(&mut paren.elem, aliases),
+        _ => {}
+    }
 }
 
 fn select_definitions(all: &BTreeMap<String, Definition>, constants: &BTreeMap<String, Expr>) -> Result<BTreeMap<String, Definition>> {
@@ -321,9 +410,11 @@ fn parse_source(
     path: &Path,
     definitions: &mut BTreeMap<String, Definition>,
     constants: &mut BTreeMap<String, Expr>,
+    runtime_aliases: &BTreeMap<String, String>,
 ) -> Result<()> {
     let source = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let file = syn::parse_file(&source).map_err(|error| format!("{}: {error}", path.display()))?;
+    let type_aliases = runtime_import_aliases(&file.items, runtime_aliases)?;
     let mut macro_policies = BTreeMap::new();
     for item in &file.items {
         if let Item::Macro(item) = item {
@@ -341,7 +432,7 @@ fn parse_source(
         if !source_item_is_selected(&relative, &item) {
             continue;
         }
-        parse_item(&relative, item, &macro_policies, definitions, constants)?;
+        parse_item(&relative, item, &macro_policies, &type_aliases, definitions, constants)?;
     }
     Ok(())
 }
@@ -394,6 +485,7 @@ fn parse_item(
     source: &str,
     item: Item,
     macros: &BTreeMap<String, MacroPolicy>,
+    type_aliases: &BTreeMap<String, String>,
     definitions: &mut BTreeMap<String, Definition>,
     constants: &mut BTreeMap<String, Expr>,
 ) -> Result<()> {
@@ -407,7 +499,7 @@ fn parse_item(
             if item.fields.is_empty() && attrs.transparent {
                 return Err(format!("transparent unit struct {} is unsupported in {source}", item.ident));
             }
-            let (fields, style) = parse_fields(&item.fields)?;
+            let (fields, style) = parse_fields(&item.fields, type_aliases)?;
             insert_definition(definitions, Definition {
                 name: item.ident.to_string(), attrs, kind: DefinitionKind::Struct { fields, style }, source: source.into(),
             })
@@ -418,7 +510,7 @@ fn parse_item(
                 return Ok(());
             }
             let attrs = parse_serde_attrs(&item.attrs)?;
-            let variants = item.variants.iter().map(parse_variant).collect::<Result<Vec<_>>>()?;
+            let variants = item.variants.iter().map(|variant| parse_variant(variant, type_aliases)).collect::<Result<Vec<_>>>()?;
             insert_definition(definitions, Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Enum { variants }, source: source.into() })
         }
         Item::Const(item) if matches!(item.vis, Visibility::Public(_)) => {
@@ -435,7 +527,7 @@ fn parse_item(
                     let policy = macros.get("contract").ok_or_else(|| format!("contract invocation without a source definition in {source}"))?;
                     let expanded = syn::parse2::<syn::File>(item.mac.tokens).map_err(|error| format!("contract! in {source}: {error}"))?;
                     for item in expanded.items {
-                        parse_contract_item(source, item, policy, definitions, constants)?;
+                        parse_contract_item(source, item, policy, type_aliases, definitions, constants)?;
                     }
                     Ok(())
                 }
@@ -443,9 +535,11 @@ fn parse_item(
                     let policy = macros.get("define_id").ok_or_else(|| format!("define_id invocation without a source definition in {source}"))?;
                     let input = syn::parse2::<IdInput>(item.mac.tokens).map_err(|error| format!("define_id! in {source}: {error}"))?;
                     let attrs = SerdeAttrs { transparent: policy.transparent, ..SerdeAttrs::default() };
+                    let mut repr = input.repr;
+                    resolve_type_aliases(&mut repr, type_aliases);
                     insert_definition(definitions, Definition {
                         name: input.name.to_string(), attrs,
-                        kind: DefinitionKind::Struct { fields: vec![WireField { name: None, ty: input.repr, attrs: SerdeAttrs::default() }], style: Style::Newtype },
+                        kind: DefinitionKind::Struct { fields: vec![WireField { name: None, ty: repr, attrs: SerdeAttrs::default() }], style: Style::Newtype },
                         source: source.into(),
                     })
                 }
@@ -478,6 +572,7 @@ fn parse_contract_item(
     source: &str,
     item: Item,
     policy: &MacroPolicy,
+    type_aliases: &BTreeMap<String, String>,
     definitions: &mut BTreeMap<String, Definition>,
     constants: &mut BTreeMap<String, Expr>,
 ) -> Result<()> {
@@ -486,13 +581,13 @@ fn parse_contract_item(
         Item::Struct(item) if matches!(item.vis, Visibility::Public(_)) => {
             let mut attrs = parse_serde_attrs(&item.attrs)?;
             attrs.deny_unknown_fields |= policy.deny_unknown_fields;
-            let (fields, style) = parse_fields(&item.fields)?;
+            let (fields, style) = parse_fields(&item.fields, type_aliases)?;
             definitions_with_policy.insert(item.ident.to_string(), Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Struct { fields, style }, source: source.into() });
         }
         Item::Enum(item) if matches!(item.vis, Visibility::Public(_)) => {
             let mut attrs = parse_serde_attrs(&item.attrs)?;
             attrs.deny_unknown_fields |= policy.deny_unknown_fields;
-            let variants = item.variants.iter().map(parse_variant).collect::<Result<Vec<_>>>()?;
+            let variants = item.variants.iter().map(|variant| parse_variant(variant, type_aliases)).collect::<Result<Vec<_>>>()?;
             definitions_with_policy.insert(item.ident.to_string(), Definition { name: item.ident.to_string(), attrs, kind: DefinitionKind::Enum { variants }, source: source.into() });
         }
         Item::Const(item) if matches!(item.vis, Visibility::Public(_)) => {
@@ -533,8 +628,8 @@ fn insert_definition(definitions: &mut BTreeMap<String, Definition>, definition:
     Ok(())
 }
 
-fn parse_variant(variant: &syn::Variant) -> Result<WireVariant> {
-    let (fields, style) = parse_fields(&variant.fields)?;
+fn parse_variant(variant: &syn::Variant, type_aliases: &BTreeMap<String, String>) -> Result<WireVariant> {
+    let (fields, style) = parse_fields(&variant.fields, type_aliases)?;
     let attrs = parse_serde_attrs(&variant.attrs)?;
     if attrs.transparent || attrs.default || attrs.with.is_some() {
         return Err(format!("unsupported serde attributes on variant {}", variant.ident));
@@ -545,16 +640,21 @@ fn parse_variant(variant: &syn::Variant) -> Result<WireVariant> {
     Ok(WireVariant { name: variant.ident.to_string(), fields, style, attrs })
 }
 
-fn parse_fields(fields: &Fields) -> Result<(Vec<WireField>, Style)> {
+fn parse_fields(fields: &Fields, type_aliases: &BTreeMap<String, String>) -> Result<(Vec<WireField>, Style)> {
     match fields {
         Fields::Unit => Ok((Vec::new(), Style::Unit)),
-        Fields::Named(fields) => Ok((fields.named.iter().map(|field| Ok(WireField {
-            name: field.ident.as_ref().map(ToString::to_string),
-            ty: field.ty.clone(), attrs: parse_serde_attrs(&field.attrs)?,
-        })).collect::<Result<Vec<_>>>()?, Style::Named)),
+        Fields::Named(fields) => Ok((fields.named.iter().map(|field| {
+            let mut ty = field.ty.clone();
+            resolve_type_aliases(&mut ty, type_aliases);
+            Ok(WireField { name: field.ident.as_ref().map(ToString::to_string), ty, attrs: parse_serde_attrs(&field.attrs)? })
+        }).collect::<Result<Vec<_>>>()?, Style::Named)),
         Fields::Unnamed(fields) => {
             let style = if fields.unnamed.len() == 1 { Style::Newtype } else { Style::Tuple };
-            Ok((fields.unnamed.iter().map(|field| Ok(WireField { name: None, ty: field.ty.clone(), attrs: parse_serde_attrs(&field.attrs)? })).collect::<Result<Vec<_>>>()?, style))
+            Ok((fields.unnamed.iter().map(|field| {
+                let mut ty = field.ty.clone();
+                resolve_type_aliases(&mut ty, type_aliases);
+                Ok(WireField { name: None, ty, attrs: parse_serde_attrs(&field.attrs)? })
+            }).collect::<Result<Vec<_>>>()?, style))
         }
     }
 }
